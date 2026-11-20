@@ -9,7 +9,34 @@ sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs 
 
 **Read this first after a context compaction.** It holds the request in progress, every answer the developer gave, what is done and what is next. Update it after each step. When a part is finished, it moves to a batch note in `70 Batches/` and the line here says so.
 
-## NEWEST request (2026-11-20 late night): ALL SEVEN PARTS DONE, see [[2026-11-20 Smooth Enemies Patrols and Dropped Duffels]]
+## NEWEST request in progress (2026-11-20 night, after the push): Bank police, patrol paths, vault shots, knockback, faction priority, trees, faces
+Verbatim: [[2026-11-20 Bank Police Patrol Paths Vault Shots Knockback Faces Trees]]. Seven parts:
+1. **Bank heist police and security guards stuck in the air, not moving**: they must move around.
+2. **Patrols walk along buildings only**, not across the open platforms.
+3. **Vault: shots blocked at the open vault door** (an invisible part suspected).
+4. **Kill knockback too weak**: stronger, from the hit part, noticeable like OBT.
+5. **Faction priority**: police facing a criminal and a player take the criminal first; criminals take police first.
+6. **Trees on the empty grass block** beside the park, like the park.
+7. **NPC faces**: replace the one default animated head with a variety of faces.
+
+### Answers (pickers)
+- **Knockback:** "OBT's numbers": 20 to 80 studs/s by the size of the killing blow (blow / MaxHealth x 2, clamped), 35 % upward, the hit part first (OBT `EnemyService` death fling: `20 + 60 * clamp(blow / maxHealth * 2, 0, 1)`, every part the same velocity).
+- **Faces:** "Classic faces, random": static classic decal faces on a plain mesh head, a random one each time an NPC spawns or stands.
+- **Patrols:** "Footpaths by buildings": legs only to footpath points with a building beside them; paths avoid empty plot plates and open plazas (high path cost).
+- **Trees:** "Same mix as the park": the park's own models (leafy trees, palms, bushes, a couple of ponds), about the same density, kept off the road edges.
+
+### Status
+| Part | Status |
+|---|---|
+| 1 Bank police stuck | **done** (version 79): they were the Bank's 4 guards. Cause 1: the 6 `HeistMarkers.CoverPoint` markers (and the 4 `GuardPost` markers) were invisible SOLID 2x1x2 blocks 2.7 studs above the vault floor; a gun guard walked to its cover point and stood on it, root 6.38 above the floor. Made non-colliding in Edit. Cause 2: in a robbery a gun guard held its cover and a Baton guard its post with nobody in sight. `GuardPost`: with no robber in sight for 4 s a guard walks a beat 14 studs round its post at its own pace (cover given back); a gun guard ending a burst moves to another free cover point (40 %); sight through `ShotResolver.hasLineOfSight` (a plain ray stopped at the zone boxes). Live: unseen, the 4 walked 25 to 58 studs in 15 s; seen, 47 hits in 20 s, cover CoverPoint4 -> 3, roots at most 3.96 above the floor |
+| 2 Patrol paths | to build |
+| 3 Vault shots | **done**: cause: the zone boxes. `HeistZones.VaultZone` (the vault room) meets `BankVaultZone3` exactly at the door (z 2585); `castRays` spherecasts hit any queryable part, so a shot leaving the room stopped on the corridor's invisible box. 302 such parts in the city (zones, prompt anchors, spawn pads). Fix once in `Blaster.Utility.castRays` (new mirror): a hit on an invisible (T >= 0.95), non-collidable part that is nobody's body is filtered and the cast runs again (at most 8). Players' and NPCs' shots, the client's and enemy sight all route through it. Edit: zone2 -> zone3 cast stopped at BankVaultZone3 z 2505 before, at the real Barrier after; door open in Play: shot from the vault room stopped at z 2585.0 before, flies 56 studs out (z 2543.8) after |
+| 4 Knockback | **done**: `ShotResolver.killPushFor(weapon, blow, maxHealth)` = OBT's 20 + 60 x clamp(blow / MaxHealth x 2, 0, 1) studs/s, the blow = health when this shot first hit (`healthAtShot`, a shotgun volley counts whole); body share 0.75 -> 1 (OBT), hit part 1.6x, 35 % up; `killPush` attribute still wins. Live (open ground): finishing shots at 15 hp 18.7 to 22.9 studs (before: an AUG kill 2.0); 40 hp blow 18.4; one-shot from full health 39.8 studs, 5.9 up, peak 92 studs/s |
+| 5 Faction priority | **done**: `EnemyAI:_findHostileNpc` runs first in `_findVisibleTarget` (an NPC of the other faction in sight beats any player, a squad's own included); Chase and Attack call `_preferHostileNpc` (every 0.5 s while on a player); a player's shot does not pull it off a living hostile NPC. Test case in `FactionFights_Test`. Live: a cop attacking a wanted player turned to an Offender put in view within 2 s (0 deg to it, 133 from the player); the Offender faced and shot the cop, 0 hits on the player |
+| 6 Trees | to build |
+| 7 Faces | to build |
+
+## Previous request (2026-11-20 late night): ALL SEVEN PARTS DONE, see [[2026-11-20 Smooth Enemies Patrols and Dropped Duffels]]
 Only the gacha Robux products of an earlier request still wait (the developer must approve `open_cloud_invoke`).
 Verbatim: [[2026-11-20 Smooth Enemies Action Lock Crouch Gun Police Patrols Ragdoll]]. Five parts:
 1. **Enemies jitter and lag** while running, chasing and shooting: smooth them.

@@ -39,6 +39,44 @@ return function(t)
 			expect.truthy(fakeEnemy(thug):_accepts(cop))
 		end)
 
+		t.test("a hostile NPC in sight comes before a nearer player (faction priority)", function()
+			local ShotResolver = require(ServerScriptService.Blaster.Scripts.ShotResolver)
+			local savedPlayers, savedSight = EnemyAI._players, ShotResolver.hasLineOfSight
+			local function body(x: number, faction: string?): (Model, Humanoid)
+				local model = Instance.new("Model")
+				local root = Instance.new("Part")
+				root.Name = "HumanoidRootPart"
+				root.Anchored = true
+				root.Position = Vector3.new(x, 5000, 0)
+				root.Parent = model
+				local humanoid = Instance.new("Humanoid")
+				humanoid.Parent = model
+				if faction then
+					model:SetAttribute("Faction", faction)
+				end
+				model.Parent = workspace
+				table.insert(made, model)
+				return model, humanoid
+			end
+			local playerBody = body(5)
+			local crookBody, crookHumanoid = body(40, "Criminal")
+			local crook = { character = crookBody, humanoid = crookHumanoid, state = "Patrol", destroyed = false }
+			EnemyAI._activeEnemies[crook] = true
+			EnemyAI._players = function() return { { Name = "P", Character = playerBody } } end
+			ShotResolver.hasLineOfSight = function() return true end
+			local copBody = npc("Police")
+			local ai = setmetatable({ character = copBody, config = { detectionRadius = 100 } }, EnemyAI)
+			ai._eyePosition = function() return Vector3.new(0, 5000, 0) end
+			local okCase, errCase = pcall(function()
+				expect.equal(ai:_findVisibleTarget(), crookBody)
+			end)
+			EnemyAI._activeEnemies[crook] = nil
+			EnemyAI._players, ShotResolver.hasLineOfSight = savedPlayers, savedSight
+			if not okCase then
+				error(errCase, 0)
+			end
+		end)
+
 		t.test("AI shots hurt the other faction only, never a heist guard", function()
 			expect.truthy(canDamageHumanoid(cop, thug:FindFirstChildOfClass("Humanoid") :: Humanoid))
 			expect.truthy(canDamageHumanoid(thug, cop:FindFirstChildOfClass("Humanoid") :: Humanoid))

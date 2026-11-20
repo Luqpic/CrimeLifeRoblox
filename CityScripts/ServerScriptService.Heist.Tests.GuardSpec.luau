@@ -554,7 +554,7 @@ return function()
 		marker:Destroy()
 	end)
 
-	suite:test("a guard pays only during a robbery; outside one it walks a beat round its post, in one it heads back", function(expect)
+	suite:test("a guard pays only during a robbery; it walks a beat round its post outside one, and in one with no robber in sight", function(expect)
 		local marker = tempMarker(Vector3.new(0, 4000, 0))
 		local state = "Idle"
 		local noCover = table.clone(Config)
@@ -572,7 +572,8 @@ return function()
 		state = "Active"
 		post:Update()
 		expect.equal(post._guard:GetAttribute("NoKillReward"), nil, "pays during a robbery")
-		expect.equal(post._walkGoal or post._walkDone, marker.Position, "engaged with no cover: back to its post")
+		local beat = post._walkGoal or post._walkDone
+		expect.truthy(beat ~= nil and (beat - marker.Position).Magnitude <= 14 + 1e-6, "no robber in sight: still a beat round the post")
 		expect.equal(post._humanoid.WalkSpeed, post._walkSpeed, "at its own speed")
 		post:Destroy()
 		marker:Destroy()

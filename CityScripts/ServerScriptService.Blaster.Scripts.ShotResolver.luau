@@ -90,26 +90,23 @@ local FLING_UPWARD_RATIO = 0.35
 -- With both, the response is steep -- 30 studs/s travels ~13 studs, 38 travels ~19, 45 travels ~24,
 -- 100 travels ~108 -- so knockbackForce is a sensitive dial for these weapons, not a linear one.
 -- Every killing shot knocks the body back from the part it hit (2026-11-20, developer: "if the enemy dies from a
--- headshot, their head gets first impact and the whole body knocks back"; picker "By weapon": pistols and rifles a
--- few studs, shotguns and snipers launched like OBT). studs/s into flingRagdoll (see the travel table above); a
--- weapon's killPush attribute wins.
-local KILL_PUSH = { Pistol = 18, AutoRifle = 22, Melee = 20, Shotgun = 55 }
-local KILL_PUSH_MARKSMAN = 42 -- semi-automatic rifles (M14 EBR, HK G3): the nearest this game has to snipers
-local KILL_PUSH_DEFAULT = 20
+-- headshot, their head gets first impact and the whole body knocks back"). Strength (2026-11-20 night, developer: "it
+-- wasn't that noticeable ... Like OBT"; picker "OBT's numbers"): OBT's death fling, KILL_PUSH_MIN + KILL_PUSH_RANGE x
+-- clamp(blow / MaxHealth x 2, 0, 1) studs/s, the blow being the health the target had when this shot first hit it (a
+-- shotgun's whole volley counts, not only its last pellet): a finishing tap 20, a blow of half its health or more 80,
+-- about 8 to 70 studs of travel (the table above). A weapon's killPush attribute wins.
+local KILL_PUSH_MIN = 20
+local KILL_PUSH_RANGE = 60
 local HIT_PART_LEAD = 1.6 -- the hit part moves first at this share of the push, dragging the body after it
-local BODY_SHARE = 0.75 -- the rest of the body's share
+local BODY_SHARE = 1 -- the rest of the body: the full push, as OBT
 local HIT_SPIN = 0.06 -- torso spin from an off-centre hit: rad/s per stud of lever per stud/s of push
 
-local function killPushFor(weapon: Tool): number
+local function killPushFor(weapon: Tool, blow: number, maxHealth: number): number
 	local override = weapon:GetAttribute("killPush")
 	if typeof(override) == "number" then
 		return override
 	end
-	local category = weapon:GetAttribute("Category")
-	if category == "AutoRifle" and weapon:GetAttribute(Constants.FIRE_MODE_ATTRIBUTE) == Constants.FIRE_MODE.SEMI then
-		return KILL_PUSH_MARKSMAN
-	end
-	return if typeof(category) == "string" and KILL_PUSH[category] then KILL_PUSH[category] else KILL_PUSH_DEFAULT
+	return KILL_PUSH_MIN + KILL_PUSH_RANGE * math.clamp(blow / math.max(maxHealth, 1) * 2, 0, 1)
 end
 
 -- The body part a hit belongs to: an accessory (hat, hair) counts as the part it is worn on.
@@ -613,6 +610,7 @@ function ShotResolver.resolveShot(request: ShotRequest): ShotResult
 	local hits: { ShotHit } = {}
 
 	local reacted: { [Humanoid]: boolean } = {} -- hit reactions: once per shot per enemy
+	local healthAtShot: { [Humanoid]: number } = {} -- the kill push's blow: health when this shot first hit
 	local defended: { [Humanoid]: { factor: number, parried: boolean } } = {} -- block: once per swing per victim
 	local staggered: { [Humanoid]: boolean } = {} -- heavy swing: once per swing per victim
 	local function applyDamage(taggedHumanoid: Humanoid, rayResult: castRays.RayResult)
@@ -668,6 +666,7 @@ function ShotResolver.resolveShot(request: ShotRequest): ShotResult
 
 		-- Apply damage and fire any relevant events. The attacker passed to Tagged/Eliminated is a
 		-- Player or an enemy character Model -- listeners must not assume Player.
+		healthAtShot[taggedHumanoid] = healthAtShot[taggedHumanoid] or taggedHumanoid.Health
 		taggedHumanoid:TakeDamage(appliedDamage)
 		taggedEvent:Fire(shooter, taggedHumanoid, appliedDamage)
 		-- Enemy hit reactions (combat, 2026-11-20): a player's hit on an NPC flashes and pushes it, a headshot staggers
@@ -699,10 +698,10 @@ function ShotResolver.resolveShot(request: ShotRequest): ShotResult
 			then (if killedByThisRay then knockbackForce else 0)
 			else knockbackPerRay
 		if killedByThisRay then
-			-- Every killing shot (2026-11-20): from the exact part and point it hit, by weapon (killPushFor).
+			-- Every killing shot (2026-11-20): from the exact part and point it hit, OBT-strong (killPushFor).
 			local offset = rayResult.position - origin.Position
 			local direction = if offset.Magnitude > 1e-3 then offset.Unit else origin.LookVector
-			flingRagdoll(taggedHumanoid, direction, killPushFor(weapon), bodyPartOf(rayResult.instance, taggedHumanoid.Parent :: Instance), rayResult.position)
+			flingRagdoll(taggedHumanoid, direction, killPushFor(weapon, healthAtShot[taggedHumanoid], taggedHumanoid.MaxHealth), bodyPartOf(rayResult.instance, taggedHumanoid.Parent :: Instance), rayResult.position)
 		elseif appliedKnockback > 0 then
 			local rootPart = taggedHumanoid.RootPart
 			if rootPart then

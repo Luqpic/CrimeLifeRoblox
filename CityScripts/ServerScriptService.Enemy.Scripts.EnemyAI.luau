@@ -480,7 +480,55 @@ end
 -- Nearest living player inside DETECTION_RADIUS with a clear line of sight, using the resolver's own
 -- occlusion query so "can I see you" and "can I shoot you" cannot disagree. An enemy whose config has
 -- `preferTarget` (police: its squad's player) takes that player whenever it is visible.
+-- The nearest hostile NPC (another faction, faction fights 2026-11-20) in sight within detectionRadius, or nil.
+function EnemyAI:_findHostileNpc(): (Model?, Humanoid?)
+	if not self:_faction() then
+		return nil, nil
+	end
+	local eyePosition = self:_eyePosition()
+	local best, bestHumanoid, bestDistance = nil, nil, math.huge
+	for other in activeEnemies do
+		if other == self or other.destroyed or other.state == STATE.Dead or not self:_hostileTo(other.character) then
+			continue
+		end
+		local humanoid = other.humanoid
+		local aimPosition = humanoid.Health > 0 and getAimPosition(humanoid)
+		local distance = if aimPosition then (aimPosition - eyePosition).Magnitude else math.huge
+		if distance > self.config.detectionRadius or distance >= bestDistance then
+			continue
+		end
+		if ShotResolver.hasLineOfSight(self.character, eyePosition, humanoid) then
+			best, bestHumanoid, bestDistance = other.character, humanoid, distance
+		end
+	end
+	return best, bestHumanoid
+end
+
+-- Faction priority (2026-11-20 night, developer: police faced with a criminal and a player "prioritise the criminal
+-- first and the criminal will also prioritise the police first"): while fighting a player, a hostile NPC that comes
+-- into sight takes over (looked for at most every FACTION_RECHECK seconds). True when it switched.
+local FACTION_RECHECK = 0.5
+function EnemyAI:_preferHostileNpc(now: number): boolean
+	local target = self.target
+	if typeof(target) ~= "Instance" or not target:IsA("Player") or now < (self.nextFactionCheck or 0) then
+		return false
+	end
+	self.nextFactionCheck = now + FACTION_RECHECK
+	local npc, humanoid = self:_findHostileNpc()
+	if not npc or not humanoid then
+		return false
+	end
+	self:_setTarget(npc)
+	self.lastKnownPosition = getAimPosition(humanoid)
+	return true
+end
+
 function EnemyAI:_findVisibleTarget(): (any, Humanoid?)
+	-- Faction priority (2026-11-20 night): a hostile NPC in sight comes before any player, a squad's own included.
+	local npc, npcHumanoid = self:_findHostileNpc()
+	if npc then
+		return npc, npcHumanoid
+	end
 	local eyePosition = self:_eyePosition()
 	local bestPlayer, bestHumanoid, bestDistance = nil, nil, math.huge
 	local preferred = self.config.preferTarget and self.config.preferTarget()
@@ -517,24 +565,6 @@ function EnemyAI:_findVisibleTarget(): (any, Humanoid?)
 		end
 
 		bestPlayer, bestHumanoid, bestDistance = player, humanoid, distance
-	end
-
-	-- Faction fights (2026-11-20): a hostile NPC in sight competes with the players on distance.
-	if self:_faction() then
-		for other in activeEnemies do
-			if other == self or other.destroyed or other.state == STATE.Dead or not self:_hostileTo(other.character) then
-				continue
-			end
-			local humanoid = other.humanoid
-			local aimPosition = humanoid.Health > 0 and getAimPosition(humanoid)
-			local distance = if aimPosition then (aimPosition - eyePosition).Magnitude else math.huge
-			if distance > self.config.detectionRadius or distance >= bestDistance then
-				continue
-			end
-			if ShotResolver.hasLineOfSight(self.character, eyePosition, humanoid) then
-				bestPlayer, bestHumanoid, bestDistance = other.character, humanoid, distance
-			end
-		end
 	end
 
 	return bestPlayer, bestHumanoid
@@ -1202,6 +1232,7 @@ function EnemyAI:_thinkPatrol(now: number)
 end
 
 function EnemyAI:_thinkChase(now: number)
+	self:_preferHostileNpc(now)
 	local targetHumanoid = self:_targetHumanoid()
 	if not targetHumanoid then
 		-- Dead means ignore it entirely and return to Patrol -- searching a corpse's last known
@@ -1251,6 +1282,7 @@ function EnemyAI:_thinkChase(now: number)
 end
 
 function EnemyAI:_thinkAttack(now: number)
+	self:_preferHostileNpc(now)
 	local targetHumanoid = self:_targetHumanoid()
 	if not targetHumanoid then
 		self:_setState(if self:_isTargetDead() then STATE.Patrol else STATE.Search)
@@ -1483,6 +1515,11 @@ function EnemyAI:onDamagedBy(attacker: Player | Model)
 	-- fight: police do not roll from a player who is not wanted).
 	if self.weapon and not self:_isMelee() and (self.state == STATE.Attack or self.state == STATE.Chase) and humanoid.RootPart then
 		EnemyMoves.dodge(self, humanoid.RootPart.Position)
+	end
+
+	-- Faction priority (2026-11-20 night): a player's shot does not pull it off a hostile NPC it is fighting.
+	if attacker:IsA("Player") and typeof(self.target) == "Instance" and self.target:IsA("Model") and self:_targetHumanoid() then
+		return
 	end
 
 	self:_setTarget(attacker)

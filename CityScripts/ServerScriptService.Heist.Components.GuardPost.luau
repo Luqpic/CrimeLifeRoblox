@@ -37,6 +37,13 @@ local PATROL_DWELL_MIN, PATROL_DWELL_MAX = 3, 6
 -- A melee guard (Security's Baton) has no use for cover: it goes for its target while the target stays within
 -- MELEE_LEASH studs of its post.
 local MELEE_LEASH = 20
+-- During a robbery (developer, 2026-11-20 night: the guards "were stuck in the air and isn't moving. I need them to
+-- move around"): with no robber in sight for ENGAGE_HOLD seconds a guard walks a beat ROBBERY_BEAT_RADIUS round its
+-- post at its own pace and gives its cover back; a gun guard ending a burst moves to another free cover point with
+-- COVER_SHIFT_CHANCE.
+local ROBBERY_BEAT_RADIUS = 14
+local ENGAGE_HOLD = 4
+local COVER_SHIFT_CHANCE = 0.4
 
 local function flatDistance(a: Vector3, b: Vector3): number
 	return Vector3.new(a.X - b.X, 0, a.Z - b.Z).Magnitude
@@ -424,6 +431,38 @@ function GuardPost:_moveToCover()
 	self:_walkTo(self._coverTarget, true)
 end
 
+-- Gives this guard's cover point back (it claims one again when it next engages).
+function GuardPost:_releaseCover()
+	if self._coverTarget == nil then return end
+	self._coverTarget = nil
+	local coverTag = self.config.Tags.HeistCoverPoint
+	for _, marker in ipairs(if coverTag then CollectionService:GetTagged(coverTag) else {}) do
+		if marker:GetAttribute("ClaimedBy") == self.marker.Name then
+			marker:SetAttribute("ClaimedBy", nil)
+		end
+	end
+end
+
+-- After a burst: on to the nearest other free cover point, if there is one.
+function GuardPost:_shiftCover()
+	local old = self._coverTarget
+	local coverTag = self.config.Tags.HeistCoverPoint
+	local root = self._guard and self._guard.PrimaryPart
+	if old == nil or not coverTag or not root then return end
+	local markers = CollectionService:GetTagged(coverTag) -- one call, indices from it (see _moveToCover)
+	local points, claimed = {}, {}
+	for i, marker in ipairs(markers) do
+		points[i] = marker.Position
+		claimed[i] = marker:GetAttribute("ClaimedBy") ~= nil or marker.Position == old
+	end
+	local index, position = GuardPost.assignCover(root.Position, points, claimed)
+	if not position then return end
+	self:_releaseCover()
+	self._coverTarget = position
+	markers[index]:SetAttribute("ClaimedBy", self.marker.Name)
+	self:_walkTo(position, true)
+end
+
 -- Starts a walk to `goal`; a no-op while already walking there or once the last walk there has ended (so a guard in
 -- cover computes no more paths). The path is computed on its own thread; with none the guard goes straight at the
 -- goal when `straight`, else the walk ends.
@@ -487,8 +526,8 @@ end
 -- Before a robbery, with no provocation running (developer picker, 2026-11-20 morning): a beat round the post at
 -- PATROL_WALK_SPEED, to a point within PATROL_RADIUS, then a pause of PATROL_DWELL_MIN to MAX seconds; a point with
 -- no path is skipped.
-function GuardPost:_patrol(now: number)
-	self:_pace(PATROL_WALK_SPEED)
+function GuardPost:_patrol(now: number, radius: number?, speed: number?)
+	self:_pace(speed or PATROL_WALK_SPEED)
 	if self._walkGoal then
 		if self:_stepWalk(now) then
 			self._patrolNextAt = now + PATROL_DWELL_MIN + math.random() * (PATROL_DWELL_MAX - PATROL_DWELL_MIN)
@@ -497,7 +536,7 @@ function GuardPost:_patrol(now: number)
 	end
 	if now < self._patrolNextAt then return end
 	self._patrolNextAt = now + PATROL_DWELL_MAX -- the wait when this leg's path fails
-	local angle, distance = math.random() * 2 * math.pi, PATROL_RADIUS * math.sqrt(math.random())
+	local angle, distance = math.random() * 2 * math.pi, (radius or PATROL_RADIUS) * math.sqrt(math.random())
 	self:_walkTo(self.marker.Position + Vector3.new(math.cos(angle) * distance, 0, math.sin(angle) * distance), false)
 end
 
@@ -524,16 +563,16 @@ function GuardPost:_candidates()
 		local playerRoot = character and character:FindFirstChild("HumanoidRootPart")
 		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 		if playerRoot and humanoid and humanoid.Health > 0 then
-			local params = RaycastParams.new()
-			params.FilterType = Enum.RaycastFilterType.Exclude
-			params.FilterDescendantsInstances = { self._guard, character }
+			-- The shared line of sight (2026-11-20 night): a plain ray stopped at the vault's invisible zone boxes, so a
+			-- guard never saw a robber across them; ShotResolver's (castRays) passes them, as every shot does.
+			local ShotResolver = require(ServerScriptService.Blaster.Scripts.ShotResolver) :: any
 			local direction = playerRoot.Position - root.Position
-			local hit = workspace:Raycast(root.Position, direction, params)
+			local clear = ShotResolver.hasLineOfSight(self._guard, root.Position, humanoid)
 			table.insert(candidates, {
 				player = player,
 				position = playerRoot.Position,
 				-- crouch stealth (2026-11-20): a crouched or hidden player is seen only within its StealthRange
-				visible = hit == nil and direction.Magnitude <= Stealth.noticeRange(character, math.huge),
+				visible = clear and direction.Magnitude <= Stealth.noticeRange(character, math.huge),
 			})
 		end
 	end
@@ -632,6 +671,9 @@ function GuardPost:_shotFired(target, now: number)
 		self._burstLeft = nil
 		self.tokens:release(target, self)
 		self._pauseUntil = now + Combat.burstPause()
+		if not self._melee and math.random() < COVER_SHIFT_CHANCE then
+			self:_shiftCover()
+		end
 	end
 end
 
@@ -684,6 +726,32 @@ function GuardPost:Update()
 		self:_patrol(now)
 		return
 	end
+	local candidates = self:_candidates()
+
+	-- Hold fire until a player is actually near. See shouldActivate.
+	if not self._activated then
+		local positions = {}
+		for _, candidate in ipairs(candidates) do
+			table.insert(positions, candidate.position)
+		end
+		if GuardPost.shouldActivate(self.marker.Position, positions, self.config.GuardActivationRange) then
+			self._activated = true
+		end
+	end
+
+	local target = if self._activated
+		then GuardPost.selectTarget(root.Position, candidates, self.config.GuardSightRange, function(player)
+			return GuardPost.mayTarget(self.bank, player) or self:_isProvokedBy(player)
+		end)
+		else nil
+	self:_track(target, now)
+
+	-- No robber in sight for ENGAGE_HOLD (2026-11-20 night): a beat round the post at its own pace, cover given back.
+	if not target and now - (self._lastSightAt or -math.huge) >= ENGAGE_HOLD then
+		self:_releaseCover()
+		self:_patrol(now, ROBBERY_BEAT_RADIUS, self._walkSpeed)
+		return
+	end
 	self:_pace(self._walkSpeed)
 
 	-- Engaged (developer picker, 2026-11-20 morning): a gun guard runs for cover at once (back to its post where the
@@ -696,25 +764,6 @@ function GuardPost:Update()
 		end
 		self:_stepWalk(now)
 	end
-
-	local candidates = self:_candidates()
-
-	-- Hold fire until a player is actually near. See shouldActivate.
-	if not self._activated then
-		local positions = {}
-		for _, candidate in ipairs(candidates) do
-			table.insert(positions, candidate.position)
-		end
-		if not GuardPost.shouldActivate(self.marker.Position, positions, self.config.GuardActivationRange) then
-			return
-		end
-		self._activated = true
-	end
-
-	local target = GuardPost.selectTarget(root.Position, candidates, self.config.GuardSightRange, function(player)
-		return GuardPost.mayTarget(self.bank, player) or self:_isProvokedBy(player)
-	end)
-	self:_track(target, now)
 
 	if self._melee then
 		-- Combat balance (2026-11-20): a guard holding a melee weapon (Security's Baton) strikes only within its
