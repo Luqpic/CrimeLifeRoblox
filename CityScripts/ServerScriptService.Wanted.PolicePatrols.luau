@@ -7,6 +7,7 @@
 -- start() is called by WantedRunner.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Workspace = game:GetService("Workspace")
 
 local Constants = require(ReplicatedStorage.Wanted.Constants)
 local PoliceDispatcher = require(script.Parent.PoliceDispatcher)
@@ -51,10 +52,50 @@ local function isLive(ai): boolean
 	return ai ~= nil and not ai.destroyed and ai.state ~= "Dead"
 end
 
--- Walk to a new road point PATROL_LEG_MIN..MAX away (its patrol circles there); false when none was found.
+-- Patrol paths (2026-11-20 night, developer: patrols "walk alongside the random buildings only, no need to make them
+-- walk around the open platforms"; picker "Footpaths by buildings"). A leg ends on the walkway beside a building: the
+-- ground under it a BaseBrick or footpath plate that is not an open platform, a building part within
+-- PATROL_BUILDING_NEAR studs and none on the spot. Patrol officers' paths cost PATROL_OPEN_COST a stud on the open
+-- platforms (PathfindingModifier "OpenLot", set in Edit on the empty BaseBricks and the plots), so they walk round them.
+local walkGround = RaycastParams.new()
+walkGround.FilterType = Enum.RaycastFilterType.Include
+walkGround.RespectCanCollide = true
+local nearBuildings = OverlapParams.new()
+nearBuildings.FilterType = Enum.RaycastFilterType.Include
+nearBuildings.MaxParts = 1
+local walkwaysReady = false
+
+local function besideBuilding(from: Vector3): Vector3?
+	if not walkwaysReady then
+		local city = Workspace.Map.City
+		walkGround.FilterDescendantsInstances = { city.BaseBricks, city.FootPaths }
+		nearBuildings.FilterDescendantsInstances = { city.Buildings }
+		walkwaysReady = true
+	end
+	for i = 1, Constants.PATROL_LEG_SAMPLES do
+		if i % 50 == 0 then
+			task.wait()
+		end
+		local angle = math.random() * 2 * math.pi
+		local radius = Constants.PATROL_LEG_MIN + math.random() * (Constants.PATROL_LEG_MAX - Constants.PATROL_LEG_MIN)
+		local top = Vector3.new(from.X + math.cos(angle) * radius, Constants.SAMPLE_TOP_Y, from.Z + math.sin(angle) * radius)
+		local hit = Workspace:Raycast(top, Vector3.new(0, -Constants.SAMPLE_DEPTH, 0), walkGround)
+		if hit and not hit.Instance:FindFirstChild("OpenLot") then
+			local body = hit.Position + Vector3.new(0, 3, 0)
+			if #Workspace:GetPartBoundsInBox(CFrame.new(body), Vector3.new(3, 5, 3), nearBuildings) == 0
+				and #Workspace:GetPartBoundsInRadius(body, Constants.PATROL_BUILDING_NEAR, nearBuildings) > 0
+			then
+				return body
+			end
+		end
+	end
+	return nil
+end
+
+-- Walk to a new walkway point beside a building (its patrol circles there); false when none was found.
 local function newLeg(slot, now: number): boolean
 	local ai = slot.ai
-	local point = PoliceDispatcher._findSpawn(ai.rootPart.Position, Constants.PATROL_LEG_MIN, Constants.PATROL_LEG_MAX, nil, nil)
+	local point = besideBuilding(ai.rootPart.Position)
 	if not point or not PoliceDispatcher._reaches(ai.rootPart.Position, point) then
 		return false
 	end
@@ -76,6 +117,7 @@ local function spawnInto(slot, roots: { BasePart }, now: number)
 			local _, ai = PoliceDispatcher.spawnLoose("Police", point)
 			if ai then
 				ai.character:SetAttribute("Patrol", true)
+				ai.config.pathCosts = { OpenLot = Constants.PATROL_OPEN_COST }
 				slot.ai, slot.freeAt = ai, nil
 				newLeg(slot, now)
 			end

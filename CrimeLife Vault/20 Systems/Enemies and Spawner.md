@@ -98,6 +98,7 @@ Details: [[2026-11-20 Combat Feel]].
 - A flank spot must see the target (else the other side, else no flank). The wound's kneel clip is Action4. [[2026-11-20 Enemy Movement and Store Police]]
 
 ## History
+- 2026-11-20 night: faction priority (`_findHostileNpc` first, `_preferHostileNpc` in Chase and Attack, a player's shot does not pull it off a hostile NPC); `config.pathCosts` into `_computePath`; every NPC's default animated head is hidden under a welded classic head with a random classic face (`ServerScriptService.NpcFaces`, `NpcFacesRunner`). [[2026-11-20 Bank Guards Vault Shots Patrol Paths Park and Faces]]
 - 2026-11-20: faction fights: police and criminal NPCs target each other on sight by the models' `Faction` (a target is a Player or a hostile NPC's Model: `characterOf`, `_hostileTo`), retaliate, and their shots land (`canDamageHumanoid`; guards excluded); NPC kills pay nobody. [[2026-11-20 Smooth Enemies Patrols and Dropped Duffels]]
 - 2026-11-20: smooth facing in Attack (an AlignOrientation `Facing` on the root instead of 4 Hz CFrame snaps fighting AutoRotate; developer: enemies "jitter and lag"). [[2026-11-20 Smooth Enemies Patrols and Dropped Duffels]]
 - 2026-11-20: the takedown is a client ProximityPrompt and a 1.6 s chokehold (`Finishers.chokehold`, both anchored, Choked clip); headshot stagger plays `CrimeStagger` once uploaded. [[2026-11-20 Interaction Animations and Takedown Prompt]]

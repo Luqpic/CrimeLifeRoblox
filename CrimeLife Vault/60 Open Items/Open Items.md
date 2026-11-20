@@ -159,6 +159,11 @@ From [[2026-11-20 Walking Bank Guards and Edit Rigs]].
 - One patrolling guard was seen standing on a low object in the guard room (the path agent can jump). Cosmetic; a `PathfindingModifier` or `AgentCanJump = false` would stop it.
 - Not checked: two players, a phone, NewsStation guards in a robbery.
 
+### Bank guards, vault shots, patrol paths, park and faces (2026-11-20 night)
+All from [[2026-11-20 Bank Guards Vault Shots Patrol Paths Park and Faces]].
+- **Phones and other players:** the second park (34 models, 72 bed tiles) and the classic faces are not profiled or seen on a device; the faces as other players see them. -> [[City Map and Plots]] [[Enemies and Spawner]]
+- **A full Bank robbery** with the new guard beat and cover shifts, start to end (only pieces were run). -> [[Robbery Heists and Getaway]]
+
 ### Smooth enemies, patrols and dropped duffels (2026-11-20 late night)
 All from [[2026-11-20 Smooth Enemies Patrols and Dropped Duffels]].
 - **Two-player checks:** how another player sees the crouch with a gun (priority change on the client), the action lock and a picked-up bag on the back; another player (not the owner) picking up a dropped bag. -> [[Character Movement and Animation]] [[Robbery Heists and Getaway]]

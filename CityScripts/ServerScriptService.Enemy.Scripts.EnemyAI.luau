@@ -270,6 +270,8 @@ function EnemyAI:_computePath(destination: Vector3, now: number): boolean
 		AgentRadius = 1.5,
 		AgentHeight = 5,
 		AgentCanJump = true,
+		-- An AI's own costs (2026-11-20 night: patrol police walk round the open platforms, Wanted.PolicePatrols).
+		Costs = self.config.pathCosts,
 	})
 
 	local ok = pcall(function()

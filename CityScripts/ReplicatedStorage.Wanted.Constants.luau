@@ -88,6 +88,11 @@ return {
 	PATROL_LEG_TIMEOUT = 60,
 	PATROL_FAR = 600,
 	PATROL_RESPOND = 250,
+	-- Patrol paths (2026-11-20 night): legs end beside buildings (a building part within PATROL_BUILDING_NEAR studs; up
+	-- to PATROL_LEG_SAMPLES tries a leg) and the open platforms ("OpenLot" modifiers) cost PATROL_OPEN_COST a stud.
+	PATROL_BUILDING_NEAR = 12,
+	PATROL_LEG_SAMPLES = 300,
+	PATROL_OPEN_COST = 25,
 
 	-- Security guards
 	NEWSSTATION_GUARDS = 3,

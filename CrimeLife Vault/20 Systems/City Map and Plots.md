@@ -66,6 +66,7 @@ Not recorded: no system code exists yet. The plots feed the tycoon phase of the 
 - East arm of the city's road crossing: valid road only 180 to 220 studs from the spawn (`Building_15` across its end); one Thug stood stuck there at about (215, 5, 2485) on 2026-11-15; a 185 s Play on 2026-11-17 did not reproduce it, so the Thug point was not moved.
 
 ## History
+- 2026-11-20 night: a second park on the empty Terrain grass block (x -395..-245, z 2275..2760): the next park's models turned 180 degrees (`Map.City.nature.GrassBlockPark`, 34 models, a pond on 30 bed tiles over the concrete slab under the block), kept clear of the Thug and Offender pads and the Level 1 Quest giver; `PathfindingModifier` "OpenLot" on the empty BaseBricks and the plots. [[2026-11-20 Bank Guards Vault Shots Patrol Paths Park and Faces]]
 - 2026-11-17: `Workspace.HQ` quarantined, the four map prompts saved `Custom`, the stuck Thug not reproduced. [[2026-11-17 Known Issues Pass]]
 - 2026-11-20: the city moved to the cloud place "Crimelife Tycoon" (published privately into SolarArc Studios by the developer; group animation clips load there). [[2026-11-20 Admin Animations Third Person]]
 - 2026-11-16: the four heists placed on the city's Robbery buildings, vault underground, art quarantined ([[2026-11-16 Robbery Systems Into City]]).

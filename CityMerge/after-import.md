@@ -1376,3 +1376,33 @@ NOT published
 Place version 78.
 
 NOT published
+
+## Bank guards, vault shots, kill push, faction priority 2026-11-20 night
+
+| Script | Before | After |
+|---|---|---|
+| ReplicatedStorage.Blaster.Utility.castRays | 4,341 / 1818418528 | 5,524 / 3910496437 |
+| ServerScriptService.Blaster.Scripts.ShotResolver | 43,510 / 245144580 | 43,722 / 2650137724 |
+| ServerScriptService.Heist.Components.GuardPost | 34,901 / 416649834 | 37,282 / 2020979522 |
+| ServerScriptService.Heist.Tests.GuardSpec | 29,699 / 4045192435 | 29,784 / 1597364117 |
+| ServerScriptService.Enemy.Scripts.EnemyAI | 60,996 / 669938887 | 62,527 / 1974042644 |
+| ServerStorage.UnitTest.Cases.FactionFights_Test | 2,223 / 1158081121 | 3,853 / 2951739408 |
+
+Edit: the 6 `HeistMarkers.CoverPoint*` and 4 `GuardPost*` markers CanCollide and CanTouch off. Place version 88.
+
+NOT published
+
+## Patrol paths, second park, NPC faces 2026-11-20 night
+
+| Script | Before | After |
+|---|---|---|
+| ServerScriptService.Wanted.PolicePatrols | 5,320 / 3216108942 | 7,328 / 2148044411 |
+| ReplicatedStorage.Wanted.Constants | 4,957 / 1098450189 | 5,268 / 2206229436 |
+| ServerScriptService.Enemy.Scripts.EnemyAI | 62,527 / 1974042644 | 62,670 / 1449373452 |
+| ServerScriptService.NpcFaces (new ModuleScript) | none | 3,623 / 1543082323 |
+| ServerScriptService.NpcFacesRunner (new Script) | none | 157 / 1862218759 |
+| ServerStorage.UnitTest.Cases.NpcFaces_Test (new ModuleScript) | none | 1,897 / 443704754 |
+
+Edit: 14 `PathfindingModifier` "OpenLot" (6 empty BaseBricks, 8 plots); `Map.City.nature.GrassBlockPark` (34 models, 30 PondBed tiles) and Terrain on x -396..-240 z 2276..2764 (one pond); 60 NPC heads hidden under a welded `ClassicHead` with a face decal (FaceControls removed). Place version 93.
+
+NOT published
