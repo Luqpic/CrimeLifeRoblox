@@ -45,6 +45,7 @@ function NPCSpawnManager.new(deps)
 		controllerClass = deps.controllerClass,
 		controllerDeps = deps.controllerDeps or {},
 		_npcs = {},
+		_rigs = {}, -- [spawner] = its Edit rig: the clone source (2026-11-20 night)
 	}, NPCSpawnManager)
 
 	-- The very first construction (server boot) has nothing tracked in
@@ -71,13 +72,18 @@ end
 
 -- Edit is the truth (developer rule, 2026-11-20): a placeholder's Model child is its NPC as the developer sees it in
 -- Edit. On the server the first search (at boot) takes it: the placeholder moves to it and it leaves the world
--- (ServerScriptService.Heist.EditRig), so moving the rig in Edit moves the NPC. The clone still comes from `template`.
+-- (ServerScriptService.Heist.EditRig), so moving the rig in Edit moves the NPC. The clone comes from that rig
+-- (2026-11-20 night, developer: the store and bank NPCs "appeared grey": the plain template has no clothes or
+-- accessories); `template` only for a spawner with no rig.
 function NPCSpawnManager:_findSpawners()
 	local spawners = {}
 	for _, part in ipairs(CollectionService:GetTagged("NPCSpawner")) do
 		if part:GetAttribute("NPCTemplate") == self.spawnerTemplateValue then
 			if RunService:IsServer() and part:FindFirstChildWhichIsA("Model") then
-				require((game:GetService("ServerScriptService") :: any).Heist.EditRig).take(part)
+				local rig = require((game:GetService("ServerScriptService") :: any).Heist.EditRig).take(part)
+				if rig then
+					self._rigs[part] = rig
+				end
 			end
 			table.insert(spawners, part)
 		end
@@ -91,7 +97,7 @@ end
 function NPCSpawnManager:_spawnAll()
 	for _, spawner in ipairs(self:_findSpawners()) do
 		local ok, result = pcall(function()
-			local clone = self.template:Clone()
+			local clone = (self._rigs[spawner] or self.template):Clone()
 			clone:PivotTo(spawner.CFrame)
 			clone.Parent = self.npcParent
 			CollectionService:AddTag(clone, self.npcTag)

@@ -228,6 +228,9 @@ function trySpawn(): boolean
 		getEnemiesFolder()
 	)
 
+	-- Gang areas (2026-11-20 night, developer: criminals "never leave their designated area"; picker "Their 70-stud wander
+	-- circle"): it never walks further than PATROL_RADIUS from its spawn point (EnemyAI:_leashed).
+	config.leashRadius = Constants.PATROL_RADIUS
 	EnemyAI.new(character, weapon, spawnPosition, onEnemyDied, config)
 
 	pendingCounts[enemyType] -= 1

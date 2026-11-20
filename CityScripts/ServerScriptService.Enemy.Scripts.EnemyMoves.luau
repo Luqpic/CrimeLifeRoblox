@@ -219,6 +219,9 @@ function EnemyMoves.rollTo(ai: any, target: Vector3): boolean
 		return false
 	end
 	local destination = root.Position + flat.Unit * math.min(flat.Magnitude, EnemyMoves.ROLL_DISTANCE)
+	if ai._leashed then
+		destination = ai:_leashed(destination) -- a gang member rolls within its area (2026-11-20 night)
+	end
 	if worldCast(root.Position, destination - root.Position) then
 		return false -- something in the way
 	end

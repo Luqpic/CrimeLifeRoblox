@@ -1,12 +1,13 @@
--- NPC faces (2026-11-20 night): a default dynamic head is hidden under a welded classic head with a face from the pool;
--- a head with its own face is left alone.
+-- NPC faces (2026-11-20 night): a default dynamic head is hidden under a welded classic head; the face follows the
+-- mood (fighters serious / angry / scared, civilians calm / scared); a head with its own face is left alone.
 return function(t)
+	local CollectionService = game:GetService("CollectionService")
 	local ServerScriptService = game:GetService("ServerScriptService")
 	local NpcFaces = require(ServerScriptService.NpcFaces)
 	local expect = t.expect
 
 	local made = {}
-	local function npc(dynamic: boolean): (Model, BasePart)
+	local function npc(dynamic: boolean): (Model, BasePart, Humanoid)
 		local model = Instance.new("Model")
 		local head = Instance.new("Part")
 		head.Name = "Head"
@@ -17,29 +18,54 @@ return function(t)
 		if dynamic then
 			Instance.new("FaceControls").Parent = head
 		end
-		Instance.new("Humanoid").Parent = model
+		local humanoid = Instance.new("Humanoid")
+		humanoid.Parent = model
 		table.insert(made, model)
-		return model, head
+		return model, head, humanoid
+	end
+	local function faceOf(head: BasePart): number?
+		local decal = head:FindFirstChild("ClassicHead") and head.ClassicHead:FindFirstChild("face") :: Decal
+		return decal and tonumber(decal.Texture:match("%d+"))
 	end
 
 	local ok, err = pcall(function()
-		t.test("a default head is hidden under a classic head with a face from the pool", function()
+		t.test("a default head is hidden under a classic head (no collision, no queries)", function()
 			local model, head = npc(true)
-			expect.truthy(NpcFaces.dress(model))
+			expect.truthy(NpcFaces.dress(model, true))
 			expect.equal(head.Transparency, 1)
 			expect.equal(head:FindFirstChildOfClass("FaceControls"), nil)
 			local classic = head:FindFirstChild("ClassicHead") :: BasePart
 			expect.truthy(classic ~= nil and not classic.CanCollide and not classic.CanQuery and classic.Massless)
-			local id = tonumber((classic:FindFirstChild("face") :: Decal).Texture:match("%d+"))
-			expect.truthy(table.find(NpcFaces.FACES, id) ~= nil)
-			-- dressed again (a respawned copy): a new face on the same classic head
-			expect.truthy(NpcFaces.dress(model, NpcFaces.FACES[1]))
+			expect.truthy(NpcFaces.dress(model, true)) -- dressed again (a respawned copy): the same classic head
 			expect.equal(#head:GetChildren(), 1)
+		end)
+
+		t.test("a fighter is serious, angry with a target, scared when hurt", function()
+			local model, head, humanoid = npc(true)
+			model:SetAttribute("Faction", "Criminal")
+			NpcFaces.dress(model, true)
+			expect.truthy(table.find(NpcFaces.POOLS.serious, faceOf(head)) ~= nil)
+			model:SetAttribute("Aware", true)
+			NpcFaces.apply(model)
+			expect.truthy(table.find(NpcFaces.POOLS.angry, faceOf(head)) ~= nil)
+			humanoid.Health = humanoid.MaxHealth * 0.2
+			NpcFaces.apply(model)
+			expect.truthy(table.find(NpcFaces.POOLS.scared, faceOf(head)) ~= nil)
+		end)
+
+		t.test("a civilian is calm, scared while robbed", function()
+			local model, head = npc(true)
+			CollectionService:AddTag(model, "Witness")
+			NpcFaces.dress(model, true)
+			expect.truthy(table.find(NpcFaces.POOLS.calm, faceOf(head)) ~= nil)
+			model:SetAttribute("Scared", true)
+			NpcFaces.apply(model)
+			expect.truthy(table.find(NpcFaces.POOLS.scared, faceOf(head)) ~= nil)
 		end)
 
 		t.test("a head with its own face is left alone", function()
 			local model, head = npc(false)
-			expect.falsy(NpcFaces.dress(model))
+			expect.falsy(NpcFaces.dress(model, true))
 			expect.equal(head:FindFirstChild("ClassicHead"), nil)
 		end)
 	end)

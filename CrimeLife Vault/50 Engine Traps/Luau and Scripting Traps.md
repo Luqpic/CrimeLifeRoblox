@@ -1,7 +1,7 @@
 ---
 type: trap
 tags: [trap, luau, scripting, signals]
-updated: 2026-11-20
+updated: 2026-11-21
 sources: [".superpowers/sdd/2026-11-17-police-and-wanted/task-1-report.md", ".superpowers/sdd/2026-11-17-police-and-wanted/task-2-report.md", ".superpowers/sdd/2026-11-17-police-and-wanted/task-4-report.md", "docs/superpowers/plans/2026-09-23-persistence-phase-3.md (The medium)", "70 Batches/FPS System/FPS-Spraypaint-Phase-2.md", "70 Batches/FPS System/FPS-Persistence-Phase-3.md", "70 Batches/FPS System/Notification-Queue-While-Panel-Open.md", "70 Batches/Robbery System/Puzzle-Prompt-Guard-Cash-Logo-And-GUI-Fades.md", "70 Batches/FPS System/FPS-Knife-Bleed-Melee.md", "70 Batches/FPS System/FPS-New-Guns-Missing-MuzzleAttachment-Fix.md", "70 Batches/FPS System/FPS-Enemy-Search-State-Spin-Fix.md", "70 Batches/Robbery System/Performance-Optimization-And-Unification.md", "OBT Vault/50 Engine Traps/Luau and Scripting Traps.md (generic traps)", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -65,6 +65,12 @@ Language and runtime behaviour that shipped bugs or misled a measurement.
 - **`Path:ComputeAsync` can fail without yielding** (an agent far off the navmesh). Work spawned with `task.spawn` around it may finish before the next line of the caller runs; a test should accept either the in-progress or the finished state. [[2026-11-20 Walking Bank Guards and Edit Rigs]]
 
 ## Setup and structure
+
+### The Workspace is a Model
+- `part:FindFirstAncestorWhichIsA("Model")` is never nil for a part in the Workspace: `Workspace` inherits from Model. A "loose part, not in a model" filter matched nothing (0 gang pads, 0 turf boxes). Use a tag (`EnemySpawnPoint`) or `FindFirstAncestorOfClass("Model")` (the exact class). [[2026-11-21 Serious Faces Killable Civilians Priority Gang Areas]]
+
+### A temporary Script takes its connections with it
+- A test Script that respawns NPCs (`bank:_rearm()`) makes the NPCs' `Died` hooks in its own thread; destroying the Script drops them (the connection still reads `Connected`), so a later kill in the same Play did nothing (no ragdoll, root still anchored). Keep the Script alive through every check that needs those hooks, or respawn them from the place's own scripts. [[2026-11-21 Serious Faces Killable Civilians Priority Gang Areas]]
 
 ### One strict check at the top of a setup aborts all wiring
 - The weapon setup demands `MuzzleAttachment` first; without it nothing after (equip, fire, reload listeners) connects, and the game holds the weapon as a plain object. [[FPS-New-Guns-Missing-MuzzleAttachment-Fix]].

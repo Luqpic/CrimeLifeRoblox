@@ -1,7 +1,7 @@
 ---
 type: decision
 tags: [decision, enemies, npc, movement]
-updated: 2026-11-20
+updated: 2026-11-21
 sources: ["CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Enemy-Roster-Rework-3-New-Recruits.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Sprint-Landing-Dead-Stop.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-All-Landings-Dead-Stop.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Quest-Givers-Law-Enforcement-Outfits.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Miss-Tracers-And-Spawn-Cap.md"]
 ---
 
@@ -11,6 +11,7 @@ Calls about enemies, NPCs and how the player moves. The code is in [[Enemies and
 
 ## Newest first
 
+- **2026-11-21: police take players first, criminals take police first; gangs stay in their circle, patrols stay away.** Developer: "police prioritise players but criminals still prioritise police" (the mutual NPC priority of the night before backfired). A cop on a criminal switches to a wanted player who comes into sight (Claude, after a live test). Pickers: "Their 70-stud wander circle" (gangs chase only to its edge and shoot beyond it), "Out of sight: 200 studs" (no patrol leg or spawn within 200 studs of a gang pad, paths cost 50 a stud there; a wanted player can still draw them in). Faces: picker "Reacts to the fight" (serious, angry with a target, scared when hurt; civilians calm, scared while robbed); the face sets are Claude's picks. [[2026-11-21 Serious Faces Killable Civilians Priority Gang Areas]]
 - **2026-11-20 night: police and criminal NPCs come before players for each other; patrols keep to walkways by buildings.** Developer: police faced with a criminal and a player "prioritise the criminal first" and criminals the police; picker "Footpaths by buildings" (open platforms cost 25 a stud for patrols). Faces: picker "Classic faces, random" (a classic head welded over the hidden dynamic head, 16 Roblox faces). The second park: picker "Same mix as the park", turned 180 degrees, ponds kept 25 studs from the gang pads (Claude). [[2026-11-20 Bank Guards Vault Shots Patrol Paths Park and Faces]]
 - **2026-11-20 late night: 6 road patrols, and police and criminals fight on sight.** Picker "6, also chase wanted": six loose Police walk random road legs near the players, a new one 30 s after a death; they answer a wanted player only within 250 studs of where the police believe them (Claude's number, so one star is not swarmed by all six). Police and criminal NPCs target and hurt each other by `Faction`; heist guards stay out of NPC fire; NPC-on-NPC kills pay nobody. [[2026-11-20 Smooth Enemies Patrols and Dropped Duffels]]
 - **2026-11-20: an enemy shooter is limited to a readable rhythm.** At most 2 shooters fire at one player; the first shot waits behind a visible red aim line; aim tightens over 2 s; guns fire in bursts; shots lose damage with distance (x1 to 25 studs, x0.5 from 90). Melee enemies are exempt from tokens, the line and bursts. Developer's words and picker answers: see [[Weapon and Combat Decisions]]. [[2026-11-20 Readable Gunfights and Level Toughness]]

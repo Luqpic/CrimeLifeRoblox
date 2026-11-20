@@ -1,7 +1,7 @@
 ---
 type: decision
 tags: [decision, robbery]
-updated: 2026-11-20
+updated: 2026-11-21
 sources: ["CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Getaway-Distance-Replaces-Claim-Zone.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Supplier-Dialogue-On-Shared-Billboard-Engine.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Prompt-Circle-Liquid-And-Glow.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Post-Move-Fixes-And-GUI-Polish.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Performance-Optimization-And-Unification.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/NewsStation-Hacking-Randomize-Word-Button.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Shared-UI-Effects-FOV-Blur-And-Sounds.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Close-Button-Unified-With-FPS.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Timer-Hourglass-And-Duffel-Upgrade-GUI.md"]
 ---
 
@@ -11,6 +11,7 @@ Calls about the **Robbery System** place. The code is in [[Robbery Heists and Ge
 
 ## Newest first
 
+- **2026-11-21: the robbery civilians can be killed.** Developer: they "ragdoll like everyone else and disappear once the robbery ends", back alive at the next opening. Picker "Heat only, no pay": the usual +0.5 heat when a witness sees it, no cash, XP or quest credit; NPC fire still cannot hurt them. A killed Manager keeps the storage key on his body (Claude). [[2026-11-21 Serious Faces Killable Civilians Priority Gang Areas]]
 - **2026-11-20 night: the Bank's guards move during a robbery.** Developer: they were "stuck in the air and isn't moving. I need them to move around". With nobody in sight a guard walks a 14-stud beat after 4 s and gives its cover back; a gun guard moves cover after a burst (40 %); the numbers are Claude's. [[2026-11-20 Bank Guards Vault Shots Patrol Paths Park and Faces]]
 - **2026-11-20 late night: a dead robber's bag drops for 2 minutes and anyone can take it.** The developer: "if a player dies, they drop their duffelbag in which other players or themselves can carry"; pickers "2 minutes" and "Anyone". The picker joins that run of the robbery and banks through the location's normal getaway; the bag also goes when the run ends (Claude). [[2026-11-20 Smooth Enemies Patrols and Dropped Duffels]]
 - **2026-11-20 morning: armed police stay upstairs; police also spawn after the obby pit.** The developer: "just stay at teh upper level of teh bank, only teh normal polices come to teh vault ... I don't want it ot be overcrowded in teh vault" and "Polices also spawn right after the obby pit so players can have a gun fight while stayong inside of the money vault". Picker: "Split each wave" (old spawn and after-pit spawn in turn). Claude's placement: the after-pit spawns between the glass wall and the vault corridor; the armed police fight only robbers in the lobby. [[2026-11-20 Walking Bank Guards and Edit Rigs]]

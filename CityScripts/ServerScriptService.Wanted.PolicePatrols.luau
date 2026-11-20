@@ -65,6 +65,29 @@ nearBuildings.FilterType = Enum.RaycastFilterType.Include
 nearBuildings.MaxParts = 1
 local walkwaysReady = false
 
+-- Gang areas (2026-11-20 night, developer: patrols fought the gangs players want to fight; picker "Out of sight: 200
+-- studs"): no leg ends and no patrol stands up within PATROL_GANG_GAP studs of a gang pad (tag EnemySpawnPoint),
+-- and their paths pay PATROL_GANG_COST a stud in the "GangTurf" squares round the pads (set in Edit). A wanted player
+-- they answer may still draw them in.
+local gangPads: { Vector3 }? = nil
+local function nearGang(point: Vector3): boolean
+	if not gangPads then
+		local pads = {}
+		for _, part in game:GetService("CollectionService"):GetTagged("EnemySpawnPoint") do
+			if part:IsA("BasePart") then
+				table.insert(pads, part.Position)
+			end
+		end
+		gangPads = pads
+	end
+	for _, pad in gangPads :: { Vector3 } do
+		if Vector3.new(point.X - pad.X, 0, point.Z - pad.Z).Magnitude < Constants.PATROL_GANG_GAP then
+			return true
+		end
+	end
+	return false
+end
+
 local function besideBuilding(from: Vector3): Vector3?
 	if not walkwaysReady then
 		local city = Workspace.Map.City
@@ -80,7 +103,7 @@ local function besideBuilding(from: Vector3): Vector3?
 		local radius = Constants.PATROL_LEG_MIN + math.random() * (Constants.PATROL_LEG_MAX - Constants.PATROL_LEG_MIN)
 		local top = Vector3.new(from.X + math.cos(angle) * radius, Constants.SAMPLE_TOP_Y, from.Z + math.sin(angle) * radius)
 		local hit = Workspace:Raycast(top, Vector3.new(0, -Constants.SAMPLE_DEPTH, 0), walkGround)
-		if hit and not hit.Instance:FindFirstChild("OpenLot") then
+		if hit and not hit.Instance:FindFirstChild("OpenLot") and not nearGang(hit.Position) then
 			local body = hit.Position + Vector3.new(0, 3, 0)
 			if #Workspace:GetPartBoundsInBox(CFrame.new(body), Vector3.new(3, 5, 3), nearBuildings) == 0
 				and #Workspace:GetPartBoundsInRadius(body, Constants.PATROL_BUILDING_NEAR, nearBuildings) > 0
@@ -113,11 +136,11 @@ local function spawnInto(slot, roots: { BasePart }, now: number)
 	local player = Players:GetPlayerFromCharacter(root.Parent)
 	if player then
 		local point = PoliceDispatcher._findSpawn(root.Position, Constants.PATROL_SPAWN_MIN, Constants.PATROL_SPAWN_MAX, player, { paths = Constants.PATROL_SPAWN_PATHS })
-		if point and not seenByAny(point, roots) then
+		if point and not nearGang(point) and not seenByAny(point, roots) then
 			local _, ai = PoliceDispatcher.spawnLoose("Police", point)
 			if ai then
 				ai.character:SetAttribute("Patrol", true)
-				ai.config.pathCosts = { OpenLot = Constants.PATROL_OPEN_COST }
+				ai.config.pathCosts = { OpenLot = Constants.PATROL_OPEN_COST, GangTurf = Constants.PATROL_GANG_COST }
 				slot.ai, slot.freeAt = ai, nil
 				newLeg(slot, now)
 			end

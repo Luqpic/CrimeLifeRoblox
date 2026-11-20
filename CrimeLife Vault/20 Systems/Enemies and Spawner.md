@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, enemies, npc-ai, fps]
-updated: 2026-11-20
+updated: 2026-11-21
 sources: ["70 Batches/2026-11-17 Known Issues Pass.md", "70 Batches/2026-11-17 Police and Wanted.md", "CLAUDE.md (Instance tree, Systems)", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Enemy-AI-6-Types.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Enemy-Roster-Rework-3-New-Recruits.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Miss-Tracers-And-Spawn-Cap.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/Enemy-Spread-Spawn-Rate-And-Slot-Click-Equip.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Clustered-Enemies-Stop-Attacking.md", "CrimeLifeRoblox/CrimeLife Vault/90 Reference/Original Prompts/FPSSystem/FPS-Enemy-AI-6-Types.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-1-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-1-review.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -98,6 +98,7 @@ Details: [[2026-11-20 Combat Feel]].
 - A flank spot must see the target (else the other side, else no flank). The wound's kneel clip is Action4. [[2026-11-20 Enemy Movement and Store Police]]
 
 ## History
+- 2026-11-21: faces by mood (`NpcFaces` v2: fighters serious, angry with a target, scared when hurt or wounded; civilians calm, scared while robbed; others serious); priority: police a player first, criminals a police NPC first, `_preferBetterTarget` switches both ways mid-fight (was `_preferHostileNpc`); gang leash: `config.leashRadius` (`PATROL_RADIUS` 70, set by `EnemySpawner`) clamps every move goal and roll (`EnemyAI:_leashed`, `EnemyMoves.rollTo`), they still shoot beyond it. [[2026-11-21 Serious Faces Killable Civilians Priority Gang Areas]]
 - 2026-11-20 night: faction priority (`_findHostileNpc` first, `_preferHostileNpc` in Chase and Attack, a player's shot does not pull it off a hostile NPC); `config.pathCosts` into `_computePath`; every NPC's default animated head is hidden under a welded classic head with a random classic face (`ServerScriptService.NpcFaces`, `NpcFacesRunner`). [[2026-11-20 Bank Guards Vault Shots Patrol Paths Park and Faces]]
 - 2026-11-20: faction fights: police and criminal NPCs target each other on sight by the models' `Faction` (a target is a Player or a hostile NPC's Model: `characterOf`, `_hostileTo`), retaliate, and their shots land (`canDamageHumanoid`; guards excluded); NPC kills pay nobody. [[2026-11-20 Smooth Enemies Patrols and Dropped Duffels]]
 - 2026-11-20: smooth facing in Attack (an AlignOrientation `Facing` on the root instead of 4 Hz CFrame snaps fighting AutoRotate; developer: enemies "jitter and lag"). [[2026-11-20 Smooth Enemies Patrols and Dropped Duffels]]

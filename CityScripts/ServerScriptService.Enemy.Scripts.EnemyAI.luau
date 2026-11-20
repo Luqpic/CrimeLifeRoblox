@@ -290,7 +290,26 @@ function EnemyAI:_computePath(destination: Vector3, now: number): boolean
 	return true
 end
 
+-- Gang areas (2026-11-20 night, developer: "Ensure the criminals never leave their designated area (but can still
+-- attack from a distance)"; picker "Their 70-stud wander circle"): an enemy whose config has leashRadius (EnemySpawner
+-- sets it for the gangs) never walks further than that from its spawn point; a goal beyond it moves onto the edge,
+-- from where it still fires at a target in range.
+function EnemyAI:_leashed(point: Vector3): Vector3
+	local radius = self.config.leashRadius
+	if not radius then
+		return point
+	end
+	local home = self.spawnPosition
+	local flat = Vector3.new(point.X - home.X, 0, point.Z - home.Z)
+	if flat.Magnitude <= radius then
+		return point
+	end
+	local edge = home + flat.Unit * radius
+	return Vector3.new(edge.X, point.Y, edge.Z)
+end
+
 function EnemyAI:_followPath(destination: Vector3, speed: number, now: number)
+	destination = self:_leashed(destination)
 	self.humanoid.WalkSpeed = speed
 
 	if self:_needsNewPath(destination, now) then
@@ -479,9 +498,6 @@ function EnemyAI._players(): { Player }
 	return Players:GetPlayers()
 end
 
--- Nearest living player inside DETECTION_RADIUS with a clear line of sight, using the resolver's own
--- occlusion query so "can I see you" and "can I shoot you" cannot disagree. An enemy whose config has
--- `preferTarget` (police: its squad's player) takes that player whenever it is visible.
 -- The nearest hostile NPC (another faction, faction fights 2026-11-20) in sight within detectionRadius, or nil.
 function EnemyAI:_findHostileNpc(): (Model?, Humanoid?)
 	if not self:_faction() then
@@ -506,31 +522,57 @@ function EnemyAI:_findHostileNpc(): (Model?, Humanoid?)
 	return best, bestHumanoid
 end
 
--- Faction priority (2026-11-20 night, developer: police faced with a criminal and a player "prioritise the criminal
--- first and the criminal will also prioritise the police first"): while fighting a player, a hostile NPC that comes
--- into sight takes over (looked for at most every FACTION_RECHECK seconds). True when it switched.
+-- Priority (2026-11-20 night, developer: "police prioritise players but criminals still prioritise police"; NPCs of both
+-- sides putting each other first backfired): a criminal takes a police NPC in sight before any player and, while
+-- fighting a player, switches to one that comes into sight; police take a player first and a criminal NPC only when
+-- no player is in sight, and while fighting a criminal switch to a player who comes into sight (live test: a cop
+-- locked on a gang member ignored a wanted player beside him). Looked for at most every FACTION_RECHECK seconds.
+-- True when it switched.
+local POLICE_FACTION = "Police"
 local FACTION_RECHECK = 0.5
-function EnemyAI:_preferHostileNpc(now: number): boolean
+function EnemyAI:_preferBetterTarget(now: number): boolean
 	local target = self.target
-	if typeof(target) ~= "Instance" or not target:IsA("Player") or now < (self.nextFactionCheck or 0) then
+	if target == nil or now < (self.nextFactionCheck or 0) then
 		return false
+	end
+	local police = self:_faction() == POLICE_FACTION
+	if (typeof(target) == "Instance" and target:IsA("Model")) ~= police then
+		return false -- already on what it wants first: police on a player, criminals on an NPC
 	end
 	self.nextFactionCheck = now + FACTION_RECHECK
-	local npc, humanoid = self:_findHostileNpc()
-	if not npc or not humanoid then
+	local better, humanoid
+	if police then
+		better, humanoid = self:_findVisiblePlayer()
+	else
+		better, humanoid = self:_findHostileNpc()
+	end
+	if not better or not humanoid then
 		return false
 	end
-	self:_setTarget(npc)
+	self:_setTarget(better)
 	self.lastKnownPosition = getAimPosition(humanoid)
 	return true
 end
 
 function EnemyAI:_findVisibleTarget(): (any, Humanoid?)
-	-- Faction priority (2026-11-20 night): a hostile NPC in sight comes before any player, a squad's own included.
-	local npc, npcHumanoid = self:_findHostileNpc()
-	if npc then
-		return npc, npcHumanoid
+	local npcFirst = self:_faction() ~= POLICE_FACTION
+	if npcFirst then
+		local npc, npcHumanoid = self:_findHostileNpc()
+		if npc then
+			return npc, npcHumanoid
+		end
 	end
+	local player, humanoid = self:_findVisiblePlayer()
+	if player or npcFirst then
+		return player, humanoid
+	end
+	return self:_findHostileNpc()
+end
+
+-- Nearest living player inside DETECTION_RADIUS with a clear line of sight, using the resolver's own
+-- occlusion query so "can I see you" and "can I shoot you" cannot disagree. An enemy whose config has
+-- `preferTarget` (police: its squad's player) takes that player whenever it is visible.
+function EnemyAI:_findVisiblePlayer(): (any, Humanoid?)
 	local eyePosition = self:_eyePosition()
 	local bestPlayer, bestHumanoid, bestDistance = nil, nil, math.huge
 	local preferred = self.config.preferTarget and self.config.preferTarget()
@@ -734,7 +776,7 @@ function EnemyAI:_sidestep(aimPosition: Vector3)
 	end
 	self:_clearPath()
 	self.humanoid.WalkSpeed = self.config.walkSpeed
-	self.humanoid:MoveTo(from + side * Constants.ALLY_SIDESTEP)
+	self.humanoid:MoveTo(self:_leashed(from + side * Constants.ALLY_SIDESTEP))
 end
 
 -- ============================================================================
@@ -1234,7 +1276,7 @@ function EnemyAI:_thinkPatrol(now: number)
 end
 
 function EnemyAI:_thinkChase(now: number)
-	self:_preferHostileNpc(now)
+	self:_preferBetterTarget(now)
 	local targetHumanoid = self:_targetHumanoid()
 	if not targetHumanoid then
 		-- Dead means ignore it entirely and return to Patrol -- searching a corpse's last known
@@ -1273,7 +1315,7 @@ function EnemyAI:_thinkChase(now: number)
 	elseif self.lastKnownPosition then
 		-- Lost sight and reached where the target was last seen: search there (2026-11-20). Chase used to go on
 		-- standing on that spot for as long as the target stayed in range ("Thugs freeze with health left").
-		local offset = self.lastKnownPosition - self.rootPart.Position
+		local offset = self:_leashed(self.lastKnownPosition) - self.rootPart.Position -- at its area's edge counts
 		if Vector3.new(offset.X, 0, offset.Z).Magnitude < 6 then
 			self:_setState(STATE.Search)
 			return
@@ -1284,7 +1326,7 @@ function EnemyAI:_thinkChase(now: number)
 end
 
 function EnemyAI:_thinkAttack(now: number)
-	self:_preferHostileNpc(now)
+	self:_preferBetterTarget(now)
 	local targetHumanoid = self:_targetHumanoid()
 	if not targetHumanoid then
 		self:_setState(if self:_isTargetDead() then STATE.Patrol else STATE.Search)
@@ -1303,7 +1345,7 @@ function EnemyAI:_thinkAttack(now: number)
 		self:_setTactic("Cover")
 		self:_clearPath()
 		self.humanoid.WalkSpeed = self.config.chaseSpeed
-		self.humanoid:MoveTo(self.coverPoint)
+		self.humanoid:MoveTo(self:_leashed(self.coverPoint))
 		return
 	end
 
@@ -1344,7 +1386,7 @@ function EnemyAI:_thinkAttack(now: number)
 		if distance < engageRange * Tactics.BACK_OFF_UNTIL then
 			self:_clearPath()
 			self.humanoid.WalkSpeed = self.config.walkSpeed
-			self.humanoid:MoveTo(Tactics.backOffPoint(self.rootPart.Position, aimPosition))
+			self.humanoid:MoveTo(self:_leashed(Tactics.backOffPoint(self.rootPart.Position, aimPosition)))
 		else
 			self:_stopMoving()
 		end
@@ -1392,7 +1434,7 @@ function EnemyAI:_thinkSearch(now: number)
 	-- Search sweep (2026-11-20): it goes to the last known position, looks round once, then keeps walking to spots
 	-- within SEARCH_SWEEP_RADIUS of it until the search ends (it used to stand there the whole SEARCH_DURATION, which
 	-- read as frozen).
-	local goal = self.searchPoint or lastKnown
+	local goal = self:_leashed(self.searchPoint or lastKnown)
 	local offset = goal - self.rootPart.Position
 	if Vector3.new(offset.X, 0, offset.Z).Magnitude < 6 then
 		if not self.hasLookedAround then
@@ -1519,8 +1561,8 @@ function EnemyAI:onDamagedBy(attacker: Player | Model)
 		EnemyMoves.dodge(self, humanoid.RootPart.Position)
 	end
 
-	-- Faction priority (2026-11-20 night): a player's shot does not pull it off a hostile NPC it is fighting.
-	if attacker:IsA("Player") and typeof(self.target) == "Instance" and self.target:IsA("Model") and self:_targetHumanoid() then
+	-- Priority (2026-11-20 night): a player's shot does not pull a criminal off a police NPC it is fighting; police turn to the player.
+	if attacker:IsA("Player") and self:_faction() ~= POLICE_FACTION and typeof(self.target) == "Instance" and self.target:IsA("Model") and self:_targetHumanoid() then
 		return
 	end
 

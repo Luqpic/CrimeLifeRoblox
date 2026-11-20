@@ -137,12 +137,14 @@ return function(t)
 		local ok = pcall(function()
 			-- every sample passes the cheap checks; no path leads anywhere
 			PoliceDispatcher._cheapReason = function() return nil end
-			PoliceDispatcher._reaches = function() paths += 1 return false end
+			-- Only checks toward the stand-in (y 5000) count: a live patrol choosing its next leg calls _reaches too
+			-- (PolicePatrols newLeg) and made this test flaky by one (2026-11-21).
+			PoliceDispatcher._reaches = function(_, to) if to.Y > 4000 then paths += 1 end return false end
 			PoliceDispatcher._spawnRound(player, 10, road, 4, 6)
 			results.noPath = { paths, spawned }
 			paths, spawned = 0, 0
 			-- every path leads: one path check per officer
-			PoliceDispatcher._reaches = function() paths += 1 return true end
+			PoliceDispatcher._reaches = function(_, to) if to.Y > 4000 then paths += 1 end return true end
 			PoliceDispatcher._spawnRound(player, 10, road, 4, 6)
 			results.allPath = { paths, spawned }
 			paths, spawned = 0, 0

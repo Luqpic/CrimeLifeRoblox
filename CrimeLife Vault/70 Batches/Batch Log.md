@@ -1,7 +1,7 @@
 ---
 type: moc
 tags: [batch, moc]
-updated: 2026-11-20
+updated: 2026-11-21
 sources: ["git log of Luqpic/CrimeLifeRoblox"]
 ---
 
@@ -13,6 +13,7 @@ Before 2026-11-14 every change was a change log (`FPSSystem/*.md`, `RobberySyste
 
 | Date | Place | Batch | What |
 |---|---|---|---|
+| 2026-11-21 | City (cloud place "Crimelife Tycoon") | [[2026-11-21 Serious Faces Killable Civilians Priority Gang Areas]] | NPC faces by mood (fighters serious, angry with a target, scared when hurt; civilians calm, scared while robbed); store and bank NPCs dressed again (cloned from their Edit rigs, not the plain template); civilians killable (ragdoll, heat only, body gone at the robbery's end, back at the next opening), the SlowFoods Manager too; police take players first and switch to a wanted player mid-fight, criminals take police first; gangs held to their 70-stud circle; patrols 200 studs from gang pads. City 402 / 402, heist 770 / 0; version 101, not published |
 | 2026-11-20 | City (cloud place "Crimelife Tycoon") | [[2026-11-20 Bank Guards Vault Shots Patrol Paths Park and Faces]] | Bank guards no longer stand on invisible solid cover markers and walk a beat when nobody is in sight; shots pass invisible zone boxes and other ghost parts (`castRays`); OBT kill push (20 to 80 studs/s by the blow); NPCs of the other faction come before players; patrols keep to walkways by buildings and walk round the open platforms; a second park on the empty grass block; every NPC gets a classic head with a random face (`NpcFaces`). City 400 / 400, heist 767 / 0; versions 88 and 93, not published |
 | 2026-11-20 | City (cloud place "Crimelife Tycoon") | [[2026-11-20 Smooth Enemies Patrols and Dropped Duffels]] | Enemies turn smoothly in Attack (AlignOrientation `Facing`); robbery prompts lock the player in place facing the object; crouching with a tool keeps the tool's hold; 6 road patrols (`Wanted.PolicePatrols`) and police against criminal NPC fights; killing shots fling the body from the hit part by weapon; a dead robber's bag drops for 2 minutes and anyone can pick it up and bank it (`Heist.Services.DuffelDrop`); the level-up popup no longer sticks after a death. City 397 / 397, heist 767 / 0; versions 70 to 78, not published |
 | 2026-11-20 | City (cloud place "Crimelife Tycoon") | [[2026-11-20 Interaction Animations and Takedown Prompt]] | Robbery prompts and minigames play clips everyone sees (`InteractionAnimations`, `Combat.Clips`); the takedown is a ProximityPrompt and a 1.6 s chokehold (enemy plays Choked); 5 new Blender clips made (CrimeRegister, CrimeType, CrimePickUp, CrimeChoke, CrimeStagger) but the upload was refused (403, the key's account may not create Animation assets for the group); city 394 / 394, heist 764 / 0; version 68, not published |

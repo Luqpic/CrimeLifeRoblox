@@ -1,7 +1,7 @@
 ---
 type: open
 tags: [open-items, bugs, watch-list]
-updated: 2026-11-20
+updated: 2026-11-21
 sources: [".superpowers/sdd/2026-11-17-known-issues-pass/progress.md", ".superpowers/sdd/2026-11-17-police-and-wanted/progress.md", "CrimeLifeRoblox/CityMerge/police/final-run.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/*.md (Status lines and Notes)", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/*.md (Status lines and Notes)", "CrimeLifeRoblox/docs/superpowers/specs/2026-09-23-persistence-phase-3-design.md", "CrimeLifeRoblox/docs/superpowers/specs/2026-09-23-renown-phase-2-design.md", ".superpowers/sdd/2026-11-18-open-items-pass/open-items-closure.md", ".superpowers/sdd/2026-11-18-open-items-pass/progress.md", ".superpowers/sdd/2026-11-18-open-items-pass/task-1-report.md to task-6-report.md", ".superpowers/sdd/2026-11-20-admin-anim-thirdperson/progress.md", ".superpowers/sdd/2026-11-20-admin-anim-thirdperson/task-1-report.md to task-3-4-report.md", ".superpowers/sdd/2026-11-20-admin-anim-thirdperson/task-1-review.md, task-2-review.md, task-3-4-review.md, task-3-security-review.md", "CityMerge/after-import.md (2026-11-20 blocks)"]
 ---
 
@@ -169,6 +169,12 @@ All from [[2026-11-20 Smooth Enemies Patrols and Dropped Duffels]].
 - **Two-player checks:** how another player sees the crouch with a gun (priority change on the client), the action lock and a picked-up bag on the back; another player (not the owner) picking up a dropped bag. -> [[Character Movement and Animation]] [[Robbery Heists and Getaway]]
 - **Bank and NewsStation drops** run the same code as SlowFoods and Gas2Go but were not run live; a bag dropped in the Bank vault is reachable only by players who get into the vault. -> [[Robbery Heists and Getaway]]
 - **Patrol cost and spread:** not profiled over a long session with 24 gang NPCs, nor with several players far apart. -> [[Police and Wanted]]
+
+### Serious faces, killable civilians, priority, gang areas (2026-11-21)
+All from [[2026-11-21 Serious Faces Killable Civilians Priority Gang Areas]].
+- **A civilian killed outside a robbery** stays a body until a robbery at that place ends (only `Seal` removes it, only `Rearm` replaces it). Decide whether it should go sooner. -> [[Robbery Heists and Getaway]]
+- **Other players and phones:** the mood faces and the ragdolled civilians not seen on a second client or a device. -> [[Enemies and Spawner]]
+- **Patrol gap over a long session:** measured in 25 s windows only (closest 185 studs while answering a wanted player near a pad). -> [[Police and Wanted]]
 
 ### Product calls waiting
 - **Tycoon compound look (2026-11-18):** the approved Flow top view (`docs/compound-views/flow-top-result.jpg`) has a fourth guard tower at the SE corner and pyramid tower roofs; the plan has three corner towers. Confirm whether the plan should add the SE tower. [[2026-11-17 Compound Floor Plan]]

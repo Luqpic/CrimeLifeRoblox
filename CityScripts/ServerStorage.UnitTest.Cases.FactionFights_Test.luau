@@ -39,7 +39,7 @@ return function(t)
 			expect.truthy(fakeEnemy(thug):_accepts(cop))
 		end)
 
-		t.test("a hostile NPC in sight comes before a nearer player (faction priority)", function()
+		t.test("priority: a criminal takes a police NPC before a nearer player; police take the player first, and both switch to it mid-fight", function()
 			local ShotResolver = require(ServerScriptService.Blaster.Scripts.ShotResolver)
 			local savedPlayers, savedSight = EnemyAI._players, ShotResolver.hasLineOfSight
 			local function body(x: number, faction: string?): (Model, Humanoid)
@@ -60,17 +60,39 @@ return function(t)
 			end
 			local playerBody = body(5)
 			local crookBody, crookHumanoid = body(40, "Criminal")
+			local copNpcBody, copNpcHumanoid = body(40, "Police")
 			local crook = { character = crookBody, humanoid = crookHumanoid, state = "Patrol", destroyed = false }
+			local copNpc = { character = copNpcBody, humanoid = copNpcHumanoid, state = "Patrol", destroyed = false }
 			EnemyAI._activeEnemies[crook] = true
-			EnemyAI._players = function() return { { Name = "P", Character = playerBody } } end
+			EnemyAI._activeEnemies[copNpc] = true
+			local stand = { Name = "P", Character = playerBody }
+			EnemyAI._players = function() return { stand } end
 			ShotResolver.hasLineOfSight = function() return true end
-			local copBody = npc("Police")
-			local ai = setmetatable({ character = copBody, config = { detectionRadius = 100 } }, EnemyAI)
-			ai._eyePosition = function() return Vector3.new(0, 5000, 0) end
+			local function fighter(faction: string)
+				local ai = setmetatable({ character = npc(faction), config = { detectionRadius = 100 } }, EnemyAI)
+				ai._eyePosition = function() return Vector3.new(0, 5000, 0) end
+				return ai
+			end
+			local cop, criminal = fighter("Police"), fighter("Criminal")
 			local okCase, errCase = pcall(function()
-				expect.equal(ai:_findVisibleTarget(), crookBody)
+				expect.equal(cop:_findVisibleTarget(), stand) -- police: the player first
+				expect.equal(criminal:_findVisibleTarget(), copNpcBody) -- criminals: the police NPC first
+				EnemyAI._players = function() return {} end
+				expect.equal(cop:_findVisibleTarget(), crookBody) -- police with no player in sight: the criminal
+				-- While fighting: a cop on a criminal switches to a player who comes into sight; a criminal on a player
+				-- switches to a police NPC; one already on what it wants first stays.
+				EnemyAI._players = function() return { stand } end
+				cop.target = crookBody
+				expect.truthy(cop:_preferBetterTarget(1))
+				expect.equal(cop.target, stand)
+				criminal.target = stand
+				expect.truthy(criminal:_preferBetterTarget(1))
+				expect.equal(criminal.target, copNpcBody)
+				expect.falsy(criminal:_preferBetterTarget(5))
+				expect.falsy(cop:_preferBetterTarget(5))
 			end)
 			EnemyAI._activeEnemies[crook] = nil
+			EnemyAI._activeEnemies[copNpc] = nil
 			EnemyAI._players, ShotResolver.hasLineOfSight = savedPlayers, savedSight
 			if not okCase then
 				error(errCase, 0)

@@ -4,11 +4,15 @@
 -- participant within config.ManagerKeyRange who holds "Take Key" (config.ManagerKeyHold, timed
 -- here, distance re-measured here) gets the key through onKeyTaken and he stops and cowers. If he
 -- reaches the point he is hidden (unparented) until NPCSpawnManager:Rearm clones a fresh one.
+-- A robbed civilian like the cashiers since 2026-11-20 night (developer: robbed NPCs look scared; they can be
+-- killed, ragdoll and are gone when the robbery ends): Scared while it runs (his face follows, NpcFaces); killed,
+-- he ragdolls (RagdollController), the key stays on his body and the body goes at Seal.
 --
 -- deps = {bank, config, escapePoint: BasePart, onKeyTaken(player), measure(player)->number?,
 --         pathTo(model, Vector3, keepGoing?), clock?}
 local PathfindingService = game:GetService("PathfindingService")
 local Players = game:GetService("Players")
+local RagdollController = require((game:GetService("ReplicatedStorage") :: any).Modules.RagdollController)
 
 local FleeingManager = {}
 FleeingManager.__index = FleeingManager
@@ -113,12 +117,15 @@ function FleeingManager.new(model: Model, deps)
 		_walkTrack = loadTrack(humanoid, walkAnim and walkAnim.AnimationId, true),
 		_scaredTrack = loadTrack(humanoid, SCARED_ANIMATION_ID, true),
 		_leaveConn = nil :: RBXScriptConnection?,
+		_diedConn = nil :: RBXScriptConnection?,
 	}, FleeingManager)
 	-- Behind the counter he must not drift or be shoved before the alarm.
 	self.root.Anchored = true
 	-- Leftovers (2026-11-18): a leaver's begun hold goes with them. Disconnected in Destroy (NPCSpawnManager
 	-- destroys each Manager at Rearm).
 	self._leaveConn = Players.PlayerRemoving:Connect(function(player) self:Forget(player) end)
+	RagdollController.prepare(model)
+	self._diedConn = humanoid.Died:Connect(function() self:_die() end)
 	return self
 end
 
@@ -139,8 +146,16 @@ function FleeingManager:_stop()
 	self._runId += 1
 	self:_removePrompt()
 	if self.model.Parent then self.humanoid:MoveTo(self.root.Position) end
-	self.root.Anchored = true
+	if self.humanoid.Health > 0 then self.root.Anchored = true end -- a body stays a ragdoll
 	if self._walkTrack then self._walkTrack:Stop() end
+end
+
+-- Killed: the path thread ends and the body falls (Died can fire more than once; ragdoll is idempotent).
+function FleeingManager:_die()
+	self._runId += 1
+	if self._walkTrack then self._walkTrack:Stop() end
+	self.root.Anchored = false
+	RagdollController.ragdoll(self.model)
 end
 
 function FleeingManager:OnSessionStart()
@@ -148,6 +163,7 @@ function FleeingManager:OnSessionStart()
 	self.state = "fleeing"
 	self._runId += 1
 	local runId = self._runId
+	self.model:SetAttribute("Scared", true)
 
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.Name = "TakeKeyPrompt"
@@ -160,6 +176,9 @@ function FleeingManager:OnSessionStart()
 	prompt.Triggered:Connect(function(player) self:_onPromptTriggered(player) end)
 	prompt.Parent = self.root
 	self._prompt = prompt
+	if self.humanoid.Health <= 0 then
+		return -- killed before the alarm: the key is taken from his body
+	end
 
 	self.root.Anchored = false
 	-- Measured in Play: without these two lines he lay toppled ~3 s after unanchoring; with them
@@ -211,6 +230,12 @@ end
 
 -- Session end: he stops where he is (or stays hidden) until Rearm respawns a fresh Manager.
 function FleeingManager:Seal()
+	if self.humanoid.Health <= 0 then
+		self:_removePrompt()
+		self.model:Destroy()
+		return
+	end
+	self.model:SetAttribute("Scared", false)
 	if self.state == "fleeing" or self.state == "caught" then
 		self.state = "idle"
 	end
@@ -223,6 +248,10 @@ function FleeingManager:Destroy()
 	if self._leaveConn then
 		self._leaveConn:Disconnect()
 		self._leaveConn = nil
+	end
+	if self._diedConn then
+		self._diedConn:Disconnect()
+		self._diedConn = nil
 	end
 	self:_removePrompt()
 	if self._walkTrack then self._walkTrack:Stop() end

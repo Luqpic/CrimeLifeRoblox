@@ -949,7 +949,9 @@ return function()
 			local humanoid = template:FindFirstChildOfClass("Humanoid")
 			expect.truthy(humanoid ~= nil and template:FindFirstChild("HumanoidRootPart") ~= nil, "a real rig")
 			expect.equal(humanoid and humanoid.DisplayName, "Manager", "overhead name Manager")
-			expect.truthy(CollectionService:HasTag(template, "Witness") and CollectionService:HasTag(template, "Invulnerable"), "keeps Witness and Invulnerable")
+			-- Killable since 2026-11-20 night (developer: NPCs can be killed): no Invulnerable, no kill reward.
+			expect.truthy(CollectionService:HasTag(template, "Witness") and not CollectionService:HasTag(template, "Invulnerable")
+				and template:GetAttribute("NoKillReward") == true, "a Witness, killable, no kill reward")
 			expect.falsy(CollectionService:HasTag(template, "SlowFoodsManager"), "the template itself is never tagged")
 		end
 		local escape = workspace.SlowFoodsMarkers:FindFirstChild("ManagerEscapePoint")

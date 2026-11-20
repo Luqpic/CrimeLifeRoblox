@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, police, wanted, npc-ai, heists, hud]
-updated: 2026-11-20
+updated: 2026-11-21
 sources: ["70 Batches/2026-11-17 Known Issues Pass.md", "70 Batches/2026-11-17 Police and Wanted.md", "70 Batches/2026-11-17 Police Slow Fill.md", "CrimeLifeRoblox/docs/superpowers/specs/2026-11-17-police-and-wanted-design.md", "CrimeLifeRoblox/docs/superpowers/plans/2026-11-17-police-and-wanted.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-17-police-and-wanted/progress.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-17-police-and-wanted/task-1-report.md to task-6-report.md", "CrimeLifeRoblox/CityMerge/police/final-run.md", "CrimeLifeRoblox/CityScripts/ReplicatedStorage.Wanted.Constants.luau", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-1-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-1-review.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-2-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/progress.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -87,6 +87,7 @@ Details: [[2026-11-20 Heist Police and Bank Guards]], [[2026-11-20 Readable Gunf
 `ServerScriptService.Wanted.PolicePatrols` (WantedRunner starts it; `Constants` `PATROL_*`) keeps 6 loose Police (attribute `Patrol`) on the roads: each stands up 120 to 300 studs from a random player on road or footpath ground, out of every player's sight and with a path to them (`_findSpawn` with that player and a 4-path budget), and walks legs to road points 60 to 200 studs away (a new leg on arrival or after 60 s). A dead patrol is replaced 30 s later; one 600+ studs from every player and unseen is recycled near a player at once. They engage wanted players and criminal NPCs on sight (faction fights, [[Enemies and Spawner]]); a wanted player believed (`PoliceDispatcher.believedPosition`) within 250 studs draws them in. They count against `POLICE_CAP`. [[2026-11-20 Smooth Enemies Patrols and Dropped Duffels]]
 
 ## History
+- 2026-11-21: police take a player first (a criminal NPC only with no player in sight) and switch to a wanted player who comes into sight mid-fight; patrols keep 200 studs (`PATROL_GANG_GAP`) from the gang pads (tag `EnemySpawnPoint`) for leg ends and spawns, and the "GangTurf" boxes (`Workspace.PatrolKeepOut`) cost them 50 a stud (`PATROL_GANG_COST`); they still answer a wanted player near a pad. [[2026-11-21 Serious Faces Killable Civilians Priority Gang Areas]]
 - 2026-11-20 night: patrol legs end on walkways beside buildings (`besideBuilding`) and patrol paths cost 25 a stud on the "OpenLot" platforms (6 empty BaseBricks, 8 plots); police take a criminal NPC before a player. [[2026-11-20 Bank Guards Vault Shots Patrol Paths Park and Faces]]
 - 2026-11-20: road patrols (`PolicePatrols`), police against criminal NPC fights, `PoliceDispatcher.believedPosition`, `_findSpawn` without a player. [[2026-11-20 Smooth Enemies Patrols and Dropped Duffels]]
 - 2026-11-20: `POLICE_AGENT` radius 1.5; squads go for a robber inside a store they can walk into (not its entrance) and close in to 0.1 of their engage range there. [[2026-11-20 Enemy Movement and Store Police]]

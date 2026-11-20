@@ -1406,3 +1406,27 @@ NOT published
 Edit: 14 `PathfindingModifier` "OpenLot" (6 empty BaseBricks, 8 plots); `Map.City.nature.GrassBlockPark` (34 models, 30 PondBed tiles) and Terrain on x -396..-240 z 2276..2764 (one pond); 60 NPC heads hidden under a welded `ClassicHead` with a face decal (FaceControls removed). Place version 93.
 
 NOT published
+
+## Serious faces, killable civilians, priority, gang areas 2026-11-21
+
+| Script | Before | After |
+|---|---|---|
+| ServerScriptService.NpcFaces | 3,623 / 1543082323 | 6,646 / 2740089576 |
+| ServerStorage.UnitTest.Cases.NpcFaces_Test | 1,897 / 443704754 | 3,074 / 75951085 |
+| ReplicatedStorage.SharedSystems.NPCSpawnManager | 6,706 / 2524640644 | 7,036 / 2556059274 |
+| ReplicatedStorage.SharedSystems.NPCReactionAnimator (new mirror) | 9,140 / 3379899680 | 10,030 / 3932443166 |
+| ServerScriptService.Heist.Tests.NPCReactionAnimatorSpec (new mirror) | 18,396 / 3395839462 | 18,730 / 3395276393 |
+| ServerScriptService.Heist.Components.FleeingManager | 9,165 / 1199256278 | 10,442 / 1179116757 |
+| ServerScriptService.Heist.Tests.FleeingManagerSpec | 8,400 / 940425162 | 9,700 / 822569829 |
+| ServerScriptService.Heist.Tests.WorldSpec | 58,158 / 3500618456 | 58,325 / 151676914 |
+| ServerScriptService.Enemy.Scripts.EnemyAI | 62,670 / 1449373452 | 64,413 / 2063990472 |
+| ServerScriptService.Enemy.Scripts.EnemyMoves | 10,428 / 3521284780 | 10,553 / 3317412710 |
+| ServerScriptService.Enemy.Scripts.EnemySpawner | 11,742 / 4169185854 | 12,006 / 119280166 |
+| ServerStorage.UnitTest.Cases.FactionFights_Test | 3,853 / 2951739408 | 5,118 / 1740086757 |
+| ServerScriptService.Wanted.PolicePatrols | 7,328 / 2148044411 | 8,312 / 1374277845 |
+| ReplicatedStorage.Wanted.Constants | 5,268 / 2206229436 | 5,480 / 3543376640 |
+| ServerStorage.UnitTest.Cases.PoliceSpawnPoint_Test | 7,231 / 1710898277 | 7,473 / 2706278503 |
+
+Edit: `Invulnerable` off and `NoKillReward = true` on the 14 civilian rigs and templates; `Workspace.PatrolKeepOut` with 6 `GangTurf_<Spawner>` boxes (400x60x400, invisible, no collision, queries or touch) each with a `PathfindingModifier` "GangTurf"; 60 NPCs re-dressed with mood faces. Place version 101.
+
+NOT published

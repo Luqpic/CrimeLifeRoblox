@@ -93,6 +93,10 @@ return {
 	PATROL_BUILDING_NEAR = 12,
 	PATROL_LEG_SAMPLES = 300,
 	PATROL_OPEN_COST = 25,
+	-- Gang areas (2026-11-20 night): no patrol leg or patrol spawn within PATROL_GANG_GAP of a gang pad; "GangTurf"
+	-- costs PATROL_GANG_COST a stud on their paths.
+	PATROL_GANG_GAP = 200,
+	PATROL_GANG_COST = 50,
 
 	-- Security guards
 	NEWSSTATION_GUARDS = 3,

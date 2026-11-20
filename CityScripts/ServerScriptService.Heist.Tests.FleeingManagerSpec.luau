@@ -218,5 +218,33 @@ return function()
 		cleanup()
 	end)
 
+	-- 2026-11-20 night: robbed like the cashiers (the face follows Scared) and killable.
+	suite:test("Scared while the robbery runs, calm after Seal", function(expect)
+		local manager, bank, _, _, _, _, _, cleanup = setup()
+		expect.falsy(manager.model:GetAttribute("Scared"), "calm before")
+		bank:TryStart("p1")
+		expect.equal(manager.model:GetAttribute("Scared"), true, "scared on the alarm")
+		manager:Seal()
+		expect.equal(manager.model:GetAttribute("Scared"), false, "calm after")
+		cleanup()
+	end)
+
+	suite:test("killed while fleeing: ragdolls, the key is taken from the body, the body goes at Seal", function(expect)
+		local manager, bank, distances, taken, _, _, _, cleanup = setup()
+		bank:TryStart("p1")
+		bank:AddParticipant("p1")
+		manager.humanoid.Health = 0
+		manager:_die() -- what Died runs (a bare test rig never fires Died, as in NPCReactionAnimatorSpec; checked live)
+		expect.truthy(manager.model:GetAttribute("IsRagdolled"), "ragdolled")
+		expect.falsy(manager.root.Anchored, "the body falls")
+		distances.p1 = 3
+		expect.truthy((manager:TryTakeKey("p1")), "key taken from the body")
+		expect.falsy(manager.root.Anchored, "a body is not frozen")
+		manager:Seal()
+		expect.equal(manager.model.Parent, nil, "the body is gone")
+		expect.equal(#taken, 1, "one key")
+		cleanup()
+	end)
+
 	return suite:run()
 end

@@ -1,7 +1,7 @@
 ---
 type: reference
 tags: [start, in-progress]
-updated: 2026-11-20
+updated: 2026-11-21
 sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs Combat Stealth Gacha]]"]
 ---
 
@@ -9,7 +9,35 @@ sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs 
 
 **Read this first after a context compaction.** It holds the request in progress, every answer the developer gave, what is done and what is next. Update it after each step. When a part is finished, it moves to a batch note in `70 Batches/` and the line here says so.
 
-## NEWEST request (2026-11-20 night, after the push): ALL SEVEN PARTS DONE, see [[2026-11-20 Bank Guards Vault Shots Patrol Paths Park and Faces]]
+## NEWEST request (2026-11-20 night, after the faces batch): ALL SIX PARTS DONE 2026-11-21, see [[2026-11-21 Serious Faces Killable Civilians Priority Gang Areas]]
+Nothing in progress. Only the gacha Robux products of an earlier request still wait (the developer must approve `open_cloud_invoke`).
+Verbatim: [[2026-11-20 Serious Faces Killable Civilians Grey NPCs Priority Gang Areas]]. Parts:
+1. **Faces:** police and criminals serious / angry / fearful (the 16 classic faces were too silly); civilians neutral or happy, scared or fearful while their place is being robbed.
+2. **Killable civilians:** shop and bank NPCs can be killed, ragdoll like everyone, stay until the robbery ends, then disappear; they respawn alive at the next opening session.
+3. **Grey civilians:** the store and bank NPCs showed grey (no clothes or accessories) in the test run.
+4. **Priority:** police prioritise players; criminals still prioritise police (the mutual NPC priority backfired).
+5. **Patrols away from gang areas** (they fought the gangs players want to fight).
+6. **Criminals never leave their area**, but still attack from a distance.
+
+### Answers (pickers)
+- **Fight faces:** "Reacts to the fight": serious or stern on patrol, angry once they have a target, scared when wounded or badly hurt; a small serious set for each mood.
+- **Civilians:** "Heat only, no pay": a kill a witness or guard sees gives the usual +0.5 heat; no cash, XP or quest credit; NPC fire still cannot hurt them.
+- **Gang area:** "Their 70-stud wander circle": they chase only to its edge (melee Thugs wait there), shoot beyond it when in weapon range.
+- **Patrol gap:** "Out of sight: 200 studs": no patrol leg ends within 200 studs of a gang pad, and their paths avoid that circle; patrols still answer a wanted player nearby.
+
+### Status
+| Part | Status |
+|---|---|
+| 1 Faces | **done**: `NpcFaces` v2, four pools (calm 7, serious 8, angry 7, scared 7); fighters serious / angry with a target / scared when hurt or wounded, civilians calm / scared while robbed, others serious; live: 49 fighters all matching, a gang member at 20 % scared |
+| 2 Killable civilians | **done**: Invulnerable off the 14 civilian rigs and templates, `NoKillReward`; `NPCReactionAnimator` ragdolls via `RagdollController`, a dead body goes at `Seal`; `FleeingManager` (the SlowFoods Manager) the same, key stays on his body; live: cashier and Manager killed, ragdolled, no pay, gone at the robbery's end, back at the reopening |
+| 3 Grey civilians | **done**: cause: `NPCSpawnManager` cloned the plain template, not the dressed Edit rig; now the rig; live: all 10 dressed at the four places |
+| 4 Priority | **done**: police a player first, criminals a police NPC first; `_preferBetterTarget` switches both ways mid-fight; live: a cop on a gang member switched to a wanted player in 0.5 s |
+| 5 Patrol gap | **done**: no leg end or spawn within 200 studs of a gang pad, "GangTurf" boxes cost 50 a stud; live: closest patrol 185 studs while answering a wanted player near a pad |
+| 6 Gang leash | **done**: `leashRadius` 70 on every gang move goal and roll; live: furthest 62 to 74 studs from their pads, shooting from the edge |
+
+City 402 / 402, heist 770 / 0; saved as version 101, not published. Vault and commit done.
+
+## Previous request (2026-11-20 night, after the push): ALL SEVEN PARTS DONE, see [[2026-11-20 Bank Guards Vault Shots Patrol Paths Park and Faces]]
 Verbatim: [[2026-11-20 Bank Police Patrol Paths Vault Shots Knockback Faces Trees]]. Seven parts:
 1. **Bank heist police and security guards stuck in the air, not moving**: they must move around.
 2. **Patrols walk along buildings only**, not across the open platforms.

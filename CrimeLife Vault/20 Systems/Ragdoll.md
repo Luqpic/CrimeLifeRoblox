@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, combat, physics, ragdoll]
-updated: 2026-11-14
+updated: 2026-11-21
 sources: ["CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Baton-Stun-Becomes-A-Stagger.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Shotgun-Kill-Knockback.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-RPG-Gamepass-Launcher.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Upgrade-Button-Sounds-Recoil-Respawn-Hotbar-PFP-Landing.md", "CrimeLifeRoblox/CrimeLife Vault/90 Reference/Original Prompts/FPSSystem/FPS-Rifle-Enemy-Balance-Death-Camera-Cleanup.md", "CrimeLifeRoblox/CrimeLife Vault/90 Reference/Original Prompts/FPSSystem/FPS-Death-Screen-Stuck-Crowbar-Desync-Lean-Turning-Errors.md", "CrimeLifeRoblox/FPSSystem/Blaster/ShotResolver.luau"]
 ---
 
@@ -37,6 +37,7 @@ Any knock-down effect should call `RagdollController.stagger` (it restores captu
 - Settled distance varies with terrain (16.5 vs 41 studs at the same speed in one test).
 
 ## History
+- 2026-11-21: the robbery civilians use it too (`NPCReactionAnimator._ragdoll`, `FleeingManager._die`): their root is anchored while alive and unanchored just before `RagdollController.ragdoll`, so the kill push (`ShotResolver.flingRagdoll`) throws them like anyone; settle-anchor after 4 s. [[2026-11-21 Serious Faces Killable Civilians Priority Gang Areas]]
 - 2026-09-24: RPG uses `flingRagdoll` for the killed and `stagger` (1.2 s) for survivors. [[FPS-RPG-Gamepass-Launcher]]
 - 2026-09-21: `stagger` / `recover`; onFinished moved above the guard. [[FPS-Baton-Stun-Becomes-A-Stagger]]
 - 2026-09-20: `flingRagdoll` waits for the ragdoll and pushes every part. [[FPS-Shotgun-Kill-Knockback]]
