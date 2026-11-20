@@ -40,6 +40,34 @@ return function(t)
 	end
 	local feet, forward = Vector3.zero, Vector3.xAxis
 
+	-- A 20-stud wall from x 2 to x 2.5 with a 2.5-stud planter behind it (x 2.5 to 5): the Bank lobby (2026-11-21).
+	local function wallAndPlanter(origin: Vector3, direction: Vector3): RaycastResult?
+		local finish = origin + direction
+		local function hit(position: Vector3)
+			return ({ Position = position } :: any) :: RaycastResult
+		end
+		if direction.Y == 0 then
+			if origin.X < 2 and finish.X >= 2 and origin.Y <= 20 then
+				return hit(Vector3.new(2, origin.Y, origin.Z))
+			end
+			return nil
+		end
+		if direction.Y > 0 then
+			return nil
+		end
+		if origin.X >= 2.5 and origin.X <= 5 and finish.Y <= 2.5 then
+			return hit(Vector3.new(origin.X, 2.5, origin.Z))
+		end
+		if finish.Y <= 0 then
+			return hit(Vector3.new(origin.X, 0, origin.Z))
+		end
+		return nil
+	end
+
+	t.test("measureLedge: no vault through a tall wall onto a planter behind it (2026-11-21)", function()
+		expect.equal((EnemyMoves.measureLedge(feet, forward, wallAndPlanter)), nil)
+	end)
+
 	t.test("ledgeKind: vault 1.5 to 3.8, climb 3.8 to 8, nothing else", function()
 		expect.equal(EnemyMoves.ledgeKind(1.4), nil)
 		expect.equal(EnemyMoves.ledgeKind(2), "vault")

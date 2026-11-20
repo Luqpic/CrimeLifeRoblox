@@ -86,6 +86,8 @@ return function()
 			innerMarkers = opts.inner,
 			vaultMarkers = opts.upper,
 			vaultFilter = opts.vaultFilter,
+			goldPlan = if opts.goldMarkers then BankConfig.HeistPoliceGold else nil,
+			goldMarkers = opts.goldMarkers,
 			isInside = function(player) return f.inside[player] == true end,
 			now = function() return f.clock end,
 			players = function() return opts.players end,
@@ -187,6 +189,34 @@ return function()
 		f.at(1170)
 		f.at(1230)
 		expect.equal(f.count("Armed Police"), 8, "8 armed at most")
+		robber.Character:Destroy()
+	end)
+
+	suite:test("the gold room plan (2026-11-21): 3 police at its markers when the vault door opens, +2 at 60 s, 6 at most", function(expect)
+		local robber = standIn(3)
+		local gold = Instance.new("Part")
+		gold.Position = Vector3.new(400, 5000, 0)
+		local f = fixture({ players = { robber }, goldMarkers = { gold } })
+		f.bank:TryStart(robber)
+		f.inside[robber] = true
+		local function inGold()
+			local n = 0
+			for _, ai in ipairs(f.spawned) do
+				if not ai.destroyed and (ai.position - gold.Position).Magnitude <= SCATTER * 1.5 then n += 1 end
+			end
+			return n
+		end
+		f.at(1050)
+		expect.equal(inGold(), 0, "nothing before the opening")
+		f.police:OnVaultOpened()
+		f.at(1050)
+		expect.equal(inGold(), 3, "3 at the opening")
+		f.at(1110)
+		expect.equal(inGold(), 5, "+2 at 60 s")
+		f.at(1170)
+		f.at(1230)
+		expect.equal(inGold(), 6, "6 at most")
+		expect.equal(f.spawned[1].filter(robber), true, "they fight the robbers")
 		robber.Character:Destroy()
 	end)
 

@@ -8,8 +8,8 @@
 -- Priority orders are deliberately explicit here (not inferred from connection order):
 --   FieldOfView:           Menu > Dialogue > ADS > Sprint > Crouch
 --   CameraOffset:          Shoulder > ADS > Crouch
---   MinZoomDistance:       Shoulder > Blaster > BobbingCamera
---   MaxZoomDistance:       Shoulder > Blaster > BobbingCamera
+--   MinZoomDistance:       Glide > Shoulder > Blaster > BobbingCamera
+--   MaxZoomDistance:       Glide > Shoulder > Blaster > BobbingCamera
 --   MouseBehavior:         Blaster > ShiftLock
 --   MouseDeltaSensitivity: ADS
 --
@@ -28,13 +28,17 @@ local Players = game:GetService("Players")
 local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 local TweenService = game:GetService("TweenService")
+local RunService = game:GetService("RunService")
 
 local PropertyAuthority = require(script.Parent.PropertyAuthority)
 
 local player = Players.LocalPlayer
 local camera = Workspace.CurrentCamera
 
-local TWEEN_INFO = TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+-- Every camera change glides over GLIDE_TIME (2026-11-21, developer: "Ensure all camera movements are fluid, no sudden
+-- cuts when using the weapons"; picker "Quick 0.2 s"; 0.3 before).
+local GLIDE_TIME = 0.2
+local TWEEN_INFO = TweenInfo.new(GLIDE_TIME, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 
 local function currentHumanoid(): Humanoid?
 	local character = player.Character
@@ -74,13 +78,51 @@ CameraAuthority.CameraOffset = PropertyAuthority.new(Vector3.new(0, 0, 0), { "Sh
 	cameraOffsetTween:Play()
 end)
 
-CameraAuthority.MinZoomDistance = PropertyAuthority.new(0.5, { "Shoulder", "Blaster", "BobbingCamera" }, function(value: number)
+CameraAuthority.MinZoomDistance = PropertyAuthority.new(0.5, { "Glide", "Shoulder", "Blaster", "BobbingCamera" }, function(value: number)
 	player.CameraMinZoomDistance = value
 end)
 
-CameraAuthority.MaxZoomDistance = PropertyAuthority.new(30, { "Shoulder", "Blaster", "BobbingCamera" }, function(value: number)
+CameraAuthority.MaxZoomDistance = PropertyAuthority.new(30, { "Glide", "Shoulder", "Blaster", "BobbingCamera" }, function(value: number)
 	player.CameraMaxZoomDistance = value
 end)
+
+-- Glides the zoom distance from where the camera is to `to` over GLIDE_TIME (eased), then lets go and calls `done`
+-- (2026-11-21). Roblox's camera jumps to a new zoom limit at once (into first person, out after an unequip); this walks
+-- a pinned limit ("Glide", above every other source) there instead. A new glide replaces a running one (its `done` is
+-- dropped).
+local glideId = 0
+function CameraAuthority.glideZoom(to: number, done: (() -> ())?)
+	glideId += 1
+	local id = glideId
+	local from = (camera.CFrame.Position - camera.Focus.Position).Magnitude
+	local start = os.clock()
+	task.spawn(function()
+		while id == glideId do
+			local t = math.clamp((os.clock() - start) / GLIDE_TIME, 0, 1)
+			local zoom = from + (to - from) * (t * t * (3 - 2 * t))
+			-- the max first when growing, the min first when shrinking, so the pair never crosses
+			if zoom >= player.CameraMaxZoomDistance then
+				CameraAuthority.MaxZoomDistance:Set("Glide", zoom)
+				CameraAuthority.MinZoomDistance:Set("Glide", zoom)
+			else
+				CameraAuthority.MinZoomDistance:Set("Glide", zoom)
+				CameraAuthority.MaxZoomDistance:Set("Glide", zoom)
+			end
+			if t >= 1 then
+				break
+			end
+			RunService.RenderStepped:Wait()
+		end
+		if id ~= glideId then
+			return
+		end
+		CameraAuthority.MinZoomDistance:Clear("Glide")
+		CameraAuthority.MaxZoomDistance:Clear("Glide")
+		if done then
+			done()
+		end
+	end)
+end
 
 -- Set only while this module is itself writing UserInputService.MouseBehavior, so the
 -- property-changed listener at the bottom of this file can tell our own writes apart from an

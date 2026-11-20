@@ -38,7 +38,11 @@ local BIND_PRIORITY = Enum.RenderPriority.Camera.Value - 1
 local MAX_PITCH = math.rad(Constants.SHOULDER_MAX_PITCH_DEGREES)
 local FACE_LERP = 0.35
 local SWAP_TIME = 0.15
-local BLEND_TIME = 0.35
+-- Into and out of the shoulder view, and aiming in it, glide over 0.2 s (2026-11-21, developer: "I want the camera to
+-- glide when you aim, change 3rd person to 1st person"; picker "Quick 0.2 s"; the blend was 0.35, aiming jumped).
+local BLEND_TIME = 0.2
+local AIM_TIME = 0.2
+local FIRST_PERSON_ZOOM = 0.5
 local SEND_STEP = math.rad(2)
 
 local preferThird = true -- the session's choice (V)
@@ -201,14 +205,20 @@ local function update(dt: number)
 	-- the shoulder side (animated by a swap) and the wall clamp along the character's right
 	local step = dt / SWAP_TIME * 2
 	sideValue += math.clamp(side - sideValue, -step, step)
-	local base = if s.aiming then Constants.SHOULDER_AIM_OFFSET else Constants.SHOULDER_OFFSET
+	local aimStep = dt / AIM_TIME
+	s.aimBlend += math.clamp((if s.aiming then 1 else 0) - s.aimBlend, -aimStep, aimStep)
+	local base = Constants.SHOULDER_OFFSET:Lerp(Constants.SHOULDER_AIM_OFFSET, shoulderMath.smooth(s.aimBlend))
 	local wantX = base.X * sideValue
 	local origin = s.root.Position + Vector3.new(0, base.Y, 0)
 	local x = shoulderMath.clampSide(wantX, clearance(origin, s.root.CFrame.RightVector * wantX, s.character))
 	local offset = Vector3.new(x, base.Y, 0) + (CameraAuthority.CameraOffset:Get("Crouch") or Vector3.zero)
 	local e = shoulderMath.smooth((os.clock() - s.blendStart) / BLEND_TIME)
 	setZoom(s.zoomFrom + (s.zoomTo - s.zoomFrom) * e)
-	CameraAuthority.CameraOffset:Set("Shoulder", offset * e)
+	CameraAuthority.CameraOffset:Set("Shoulder", offset * (if s.leaving then 1 - e else e))
+	if s.leaving and e >= 1 then
+		ShoulderCamera.exit() -- runs s.leaving
+		return
+	end
 	-- face the camera heading, unless a move (roll, ledge climb) owns the facing
 	s.humanoid.AutoRotate = false
 	local look = camera.CFrame.LookVector
@@ -260,6 +270,8 @@ function ShoulderCamera.enter(): boolean
 		humanoid = humanoid,
 		root = root,
 		aiming = wantAiming,
+		aimBlend = if wantAiming then 1 else 0,
+		leaving = nil :: (() -> ())?,
 		waist = ShoulderCamera.joint(character, "UpperTorso", "Waist"),
 		neck = ShoulderCamera.joint(character, "Head", "Neck"),
 		lower = character:FindFirstChild("LowerTorso"),
@@ -327,6 +339,24 @@ function ShoulderCamera.exit()
 	if s.sentPitch ~= 0 then
 		aimRemote:FireServer(0)
 	end
+	if s.leaving then
+		task.spawn(s.leaving)
+	end
+end
+
+-- Glides out of the shoulder view into the head (2026-11-21): the zoom to FIRST_PERSON_ZOOM and the shoulder offset to
+-- nothing over BLEND_TIME, then exits and calls `done` (the caller locks first person there). An exit before the end
+-- (a panel, a seat, death) calls `done` too. Not active: `done` at once.
+function ShoulderCamera.leave(done: () -> ())
+	local s = state
+	if not s then
+		done()
+		return
+	end
+	s.zoomFrom = (camera.CFrame.Position - camera.Focus.Position).Magnitude
+	s.zoomTo = FIRST_PERSON_ZOOM
+	s.blendStart = os.clock()
+	s.leaving = done
 end
 
 -- Cursor re-arm (OBT, 2026-10-21): Roblox drops the mouse lock when the window loses focus and does not always take

@@ -62,6 +62,13 @@ function EnemyMoves.measureLedge(feet: Vector3, forward: Vector3, cast: Cast): (
 	if not kind then
 		return nil, nil
 	end
+	-- The way over must be open at the top's height: a wall taller than CLIMB_MAX with something low behind it (a
+	-- planter) read as a vault, and the tween carried the body through the wall (2026-11-21, developer: armed police
+	-- "walk through this wall" in the Bank lobby, two potted palms behind it).
+	local over = Vector3.new(knee.X, top.Position.Y + 0.5, knee.Z)
+	if cast(over, Vector3.new(top.Position.X, over.Y, top.Position.Z) - over) then
+		return nil, nil
+	end
 	if cast(top.Position + Vector3.yAxis * 0.1, Vector3.yAxis * EnemyMoves.HEADROOM) then
 		return nil, nil -- no room to stand on it
 	end

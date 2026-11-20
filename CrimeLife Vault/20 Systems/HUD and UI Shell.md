@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, ui, hud]
-updated: 2026-11-20
+updated: 2026-11-21
 sources: ["70 Batches/2026-11-17 Known Issues Pass.md", "70 Batches/2026-11-17 Police and Wanted.md", ".superpowers/sdd/2026-11-17-police-and-wanted/task-4-report.md", "CLAUDE.md (Instance tree, Systems, Known traps)", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Figma-1to1-Image-Export-And-Font-Fix.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Figma-UI-Bugfix-Pass.md … Pass-5.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Quest-Overflow-And-Dead-Code-Removal.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Shop-Polish-And-Denied-Feedback.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/Close-Button-Unified-With-Robbery.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Banner-Title-Centring-And-UI-Fades.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-UltimateUIPack-Effects-Integration.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Shared-UI-Effects-FOV-Blur-And-Sounds.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/Notification-Card-Fix-And-Weapon-HUD-Move.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/Notification-Blank-Card-ZIndexBehavior.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-4-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-4-review.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/progress.md", ".superpowers/sdd/2026-11-18-open-items-pass/task-6-report.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -71,6 +71,7 @@ The admin panel (`AdminPanelGui`, F2) and its HUD button (`AdminHudGui`, a 76 x 
 - `ReplicatedStorage.UI.Theme` was dead code and was deleted on 2026-09-18 (its asset registry survives in the Figma change logs). Styling lives on instances.
 
 ## History
+- 2026-11-21: the quest tracker (`StarterPlayerScripts.QuestTracker`) under the star meter, and the sneak eye bar above the crosshair (`StealthVignette.EyeBar`, while crouched). [[2026-11-21 Vault Police Realistic Heat Quest HUD Patrols Sneak Camera Cleanup Underground]]
 - 2026-11-20: admin panel and HUD button, roll and VIEW and SWAP touch buttons. [[2026-11-20 Admin Animations Third Person]]
 - 2026-11-18: heist puzzles register with `UI.Panels`; `LevelingHud` re-lays out on a viewport resize; `UIScaleController` cap 1 confirmed (every scale 1.000); safe keypad focus released on close; `WantedHud` header comment only. [[2026-11-18 Open Items Pass]]
 - 2026-11-18: `DeathScreenGui` joined the `Sibling` list; the admin panel title reads "Admin: Set Level" (it used a spaced hyphen after "Admin", `AdminLevelController`); the streamed-in prompt restyle was measured and left unchanged. Name/tag separators (the hyphen between a quest giver's name and its level on the nameplate) are kept, like the one in "Name - [$Price]". [[2026-11-18 Open Items Pass]]

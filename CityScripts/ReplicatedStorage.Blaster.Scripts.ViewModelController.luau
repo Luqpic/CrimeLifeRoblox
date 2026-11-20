@@ -203,7 +203,8 @@ function ViewModelController:update(deltaTime: number)
 		return
 	end
 
-	local isFirstPerson = player.CameraMode == Enum.CameraMode.LockFirstPerson or not self.thirdPerson
+	-- Gliding into first person after an equip (2026-11-21): still drawn as third person until the camera arrives.
+	local isFirstPerson = player.CameraMode == Enum.CameraMode.LockFirstPerson or (not self.thirdPerson and not self.glidingIn)
 
 	self.model.Parent = Workspace
 	for _, part in self.model:GetDescendants() do
@@ -235,7 +236,7 @@ function ViewModelController:update(deltaTime: number)
 	-- death, and is entered again from here); it owns the facing and the camera offset.
 	if isFirstPerson then
 		ShoulderCamera.exit()
-	elseif not ShoulderCamera.active() then
+	elseif not ShoulderCamera.active() and not self.glidingIn then
 		ShoulderCamera.enter()
 	end
 
@@ -398,7 +399,17 @@ function ViewModelController:enable()
 	-- viewmodel renders as if the camera were at the head; third person must be Classic for the shoulder camera.
 	self.thirdPerson = ShoulderCamera.prefersThird()
 	player:SetAttribute("ViewMode", if self.thirdPerson then "third" else "first")
-	player.CameraMode = if self.thirdPerson then Enum.CameraMode.Classic else Enum.CameraMode.LockFirstPerson
+	player.CameraMode = Enum.CameraMode.Classic
+	if not self.thirdPerson then
+		-- First person glides in from wherever the camera was (2026-11-21; LockFirstPerson alone cut straight in).
+		self.glidingIn = true
+		CameraAuthority.glideZoom(0.5, function()
+			self.glidingIn = false
+			if self.enabled and not self.thirdPerson then
+				player.CameraMode = Enum.CameraMode.LockFirstPerson
+			end
+		end)
+	end
 	CameraAuthority.MouseBehavior:Set("Blaster", Enum.MouseBehavior.LockCenter)
 
 	RunService:BindToRenderStep(
@@ -444,21 +455,15 @@ function ViewModelController:disable()
 	-- free to orbit/zoom normally again.
 	player.CameraMode = Enum.CameraMode.Classic
 
-	-- Pull the camera back to a clear third-person distance so it's obvious no weapon is active.
-	-- Deferred so a same-frame re-equip (swapping weapons) is reflected in equippedCount before this
-	-- decides whether to actually run, instead of always firing on every single unequip.
+	-- Pull the camera back to a clear third-person distance so it's obvious no weapon is active: a glide there
+	-- (2026-11-21; it was pinned for one frame, a cut from first person). Deferred so a same-frame re-equip (swapping
+	-- weapons) is reflected in equippedCount before this decides whether to actually run.
+	self.glidingIn = false
 	task.defer(function()
 		if equippedCount > 0 then
 			return
 		end
-		CameraAuthority.MinZoomDistance:Set("Blaster", UNEQUIPPED_ZOOM_DISTANCE)
-		CameraAuthority.MaxZoomDistance:Set("Blaster", UNEQUIPPED_ZOOM_DISTANCE)
-		task.wait()
-		if equippedCount > 0 then
-			return
-		end
-		CameraAuthority.MinZoomDistance:Clear("Blaster")
-		CameraAuthority.MaxZoomDistance:Clear("Blaster")
+		CameraAuthority.glideZoom(UNEQUIPPED_ZOOM_DISTANCE)
 	end)
 
 	self.motion:reset()
@@ -468,15 +473,27 @@ function ViewModelController:disable()
 end
 
 function ViewModelController:toggleThirdPerson()
-	if not self.enabled then
+	if not self.enabled or self.switching then
 		return
 	end
-	self.thirdPerson = not self.thirdPerson
-	ShoulderCamera.setPrefersThird(self.thirdPerson)
-	if not self.thirdPerson then
-		ShoulderCamera.exit()
+	if self.thirdPerson then
+		-- Third to first person glides into the head, then locks there (2026-11-21; it cut straight in).
+		self.switching = true
+		ShoulderCamera.leave(function()
+			self.switching = false
+			if not self.enabled then
+				return
+			end
+			self.thirdPerson = false
+			ShoulderCamera.setPrefersThird(false)
+			player.CameraMode = Enum.CameraMode.LockFirstPerson
+		end)
+		return
 	end
-	player.CameraMode = if self.thirdPerson then Enum.CameraMode.Classic else Enum.CameraMode.LockFirstPerson
+	-- First to third: Classic, and the shoulder view blends out from the head (ShoulderCamera.enter).
+	self.thirdPerson = true
+	ShoulderCamera.setPrefersThird(true)
+	player.CameraMode = Enum.CameraMode.Classic
 end
 
 function ViewModelController:destroy()

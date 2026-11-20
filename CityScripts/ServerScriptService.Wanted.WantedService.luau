@@ -2,12 +2,13 @@
 --
 -- Heat per player (0..5, saved nowhere), replicated as the player attributes WantedHeat and WantedStars;
 -- the client only reads those. Raised by robbery alarms (onAlarm, called where each robbery path announces
--- NotifyRobberyTriggered), by hits and kills on police, and by witnessed crimes on other NPCs (onDamaged /
+-- NotifyRobberyTriggered), by police kills, and by witnessed crimes on other NPCs (onDamaged /
 -- onEliminated, fed by Blaster.Events.Damaged and Eliminated). Unseen for DRAIN_INTERVAL seconds, heat drops
 -- one step; seen, the timer restarts. Leaving clears it, and so does a death after damage; a death with no
 -- damage in the last RESET_DAMAGE_SECONDS (a self-reset) keeps it (open items pass 2026-11-18). Each step also
 -- publishes WantedSeen (seen, or the active-robbery bypass) and WantedDraining (the unseen timer is running)
--- for the star meter (Task 4).
+-- for the star meter (Task 4). Since 2026-11-21 a wanted spell (heat above 0) is capped: STREET_HEAT_CAP, or the
+-- HEAT_CAPS of the biggest robbery alarmed in it (capOf); an admin's setStars may go past it.
 --
 -- Requiring this connects nothing: WantedRunner calls start() and steps the drain at SEEN_CHECK_HZ.
 -- _deps holds the clock, the seen provider, the witness check and the character-to-player lookup, so the
@@ -76,7 +77,7 @@ local deps = WantedService._deps
 local heatOf = {} -- [player] = heat, only while > 0
 local timerFrom = {} -- [player] = when the drain timer last restarted
 local raisedAt = {} -- [player] = when heat last rose (the search window runs from here)
-local lastPoliceHit = {} -- [player] = { [Humanoid] = time of the last credited hit }
+local capOf = {} -- [player] = the most heat this wanted spell may reach, while above STREET_HEAT_CAP
 local hurtAt = {} -- [player] = when the server last saw them take damage (_watchCharacter, _onTaggedEvent)
 local lastSeenWarning = -math.huge
 
@@ -112,7 +113,7 @@ WantedService.Alarmed, fireAlarmed = newSignal()
 local function set(player, heat: number)
 	if not deps.inGame(player) then
 		-- Departed: drop every entry, so nothing steps them forever.
-		heatOf[player], timerFrom[player], raisedAt[player], lastPoliceHit[player] = nil, nil, nil, nil
+		heatOf[player], timerFrom[player], raisedAt[player], capOf[player] = nil, nil, nil, nil
 		return
 	end
 	local old = heatOf[player] or 0
@@ -122,7 +123,7 @@ local function set(player, heat: number)
 		heatOf[player] = nil
 		timerFrom[player] = nil
 		raisedAt[player] = nil
-		lastPoliceHit[player] = nil
+		capOf[player] = nil -- the spell is over: the next one starts at the street cap
 		player:SetAttribute("WantedSeen", false)
 		player:SetAttribute("WantedDraining", false)
 	end
@@ -142,10 +143,17 @@ function WantedService.setSeenProvider(fn: (Player) -> boolean)
 	deps.seen = fn
 end
 
--- reason is for reading call sites and debugging only.
+-- The most heat `player`'s wanted spell may reach.
+function WantedService.capOf(player): number
+	return capOf[player] or Constants.STREET_HEAT_CAP
+end
+
+-- reason is for reading call sites and debugging only. Never past the spell's cap (and never lowers heat that is
+-- already above it).
 function WantedService.addHeat(player, amount: number, _reason: string)
 	if amount <= 0 or not deps.inGame(player) then return end
-	set(player, HeatModel.raise(WantedService.getHeat(player), amount))
+	local heat = WantedService.getHeat(player)
+	set(player, math.min(HeatModel.raise(heat, amount), math.max(WantedService.capOf(player), heat)))
 	timerFrom[player] = deps.now()
 	raisedAt[player] = deps.now()
 	player:SetAttribute("WantedDraining", false) -- the search window starts now, not at the next step
@@ -160,6 +168,7 @@ function WantedService.onAlarm(locationName: string, players: { Player })
 	for _, player in players do
 		if deps.inGame(player) then
 			table.insert(present, player)
+			capOf[player] = math.max(WantedService.capOf(player), Constants.HEAT_CAPS[locationName] or Constants.STREET_HEAT_CAP)
 			set(player, HeatModel.atLeast(WantedService.getHeat(player), level))
 			timerFrom[player] = deps.now()
 			raisedAt[player] = deps.now()
@@ -178,6 +187,7 @@ end
 function WantedService.setStars(player, stars: number)
 	WantedService.clear(player)
 	if stars > 0 then
+		capOf[player] = math.max(Constants.STREET_HEAT_CAP, stars) -- an admin may set any level
 		WantedService.addHeat(player, stars, "admin")
 	end
 end
@@ -191,31 +201,33 @@ local function isNpc(character): boolean
 	return deps.playerFromCharacter(character) == nil
 end
 
--- attacker is a Player (start()'s handlers filter) still in the game and alive. Police hit: +0.25, pellets of one shot counted once. A heist
--- civilian (tagged Witness) hurt while a witness sees: +0.25. Anything else: nothing.
+-- Seen by the police or a guard, `except` (the victim) not counting; a throwing provider counts as not seen.
+local function seenBy(player, except: Instance?): boolean
+	local ok, result = pcall(deps.seen, player, except)
+	return ok and result == true
+end
+
+-- attacker is a Player (start()'s handlers filter) still in the game and alive. A hit on police: nothing (2026-11-21,
+-- picker "Alarm floor + kills"; it was +0.25). A heist civilian (tagged Witness) hurt while a witness sees: +0.25.
+-- Anything else: nothing.
 function WantedService.onDamaged(attacker, humanoid: Humanoid, _amount: number?)
 	local character = humanoid.Parent
-	if not character or not deps.attackerActive(attacker) then return end
-	if isPolice(character) then
-		local now = deps.now()
-		local hits = lastPoliceHit[attacker]
-		local last = hits and hits[humanoid]
-		if last and now - last < Constants.HIT_MERGE_WINDOW then return end
-		WantedService.addHeat(attacker, Constants.POLICE_HIT_HEAT, "police hit")
-		hits = lastPoliceHit[attacker] or setmetatable({}, { __mode = "k" })
-		hits[humanoid] = now
-		lastPoliceHit[attacker] = hits
-	elseif isNpc(character) and CollectionService:HasTag(character, "Witness") and deps.witness(attacker, character) then
+	if not character or not deps.attackerActive(attacker) or isPolice(character) then return end
+	if isNpc(character) and CollectionService:HasTag(character, "Witness") and deps.witness(attacker, character) then
 		WantedService.addHeat(attacker, Constants.PUBLIC_HURT_HEAT, "civilian hurt")
 	end
 end
 
--- Police kill: +1. Any other NPC killed while a witness sees: +0.5. A player killed: nothing.
-function WantedService.onEliminated(attacker, humanoid: Humanoid)
+-- Police kill: at least POLICE_KILL_FLOOR, else +POLICE_KILL_HEAT (2026-11-21; it was +1). Any other NPC killed
+-- while a witness sees: +0.5. A player killed: nothing. A silent takedown on police (`kind` "Takedown", 2026-11-21,
+-- picker "Heat only if seen") counts only when a witness or another officer sees it.
+function WantedService.onEliminated(attacker, humanoid: Humanoid, kind: string?)
 	local character = humanoid.Parent
 	if not character or not deps.attackerActive(attacker) then return end
 	if isPolice(character) then
-		WantedService.addHeat(attacker, Constants.POLICE_KILL_HEAT, "police kill")
+		if kind == "Takedown" and not (deps.witness(attacker, character) or seenBy(attacker, character)) then return end
+		local heat = WantedService.getHeat(attacker)
+		WantedService.addHeat(attacker, math.max(Constants.POLICE_KILL_HEAT, Constants.POLICE_KILL_FLOOR - heat), "police kill")
 	elseif isNpc(character) and deps.witness(attacker, character) then
 		WantedService.addHeat(attacker, Constants.PUBLIC_KILL_HEAT, "public kill")
 	end
@@ -329,9 +341,9 @@ function WantedService._onDamagedEvent(attacker, humanoid, amount)
 	end
 end
 
-function WantedService._onEliminatedEvent(attacker, humanoid)
+function WantedService._onEliminatedEvent(attacker, humanoid, _amount, kind)
 	if isPlayer(attacker) and isHumanoid(humanoid) then
-		WantedService.onEliminated(attacker, humanoid)
+		WantedService.onEliminated(attacker, humanoid, if type(kind) == "string" then kind else nil)
 	end
 end
 

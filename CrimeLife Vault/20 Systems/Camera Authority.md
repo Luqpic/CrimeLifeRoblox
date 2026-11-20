@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, camera, input]
-updated: 2026-11-20
+updated: 2026-11-21
 sources: ["CLAUDE.md (Systems, Known traps)", "CrimeLifeRoblox/FPSSystem/ViewmodelAnimations/BlasterController.luau", "CrimeLifeRoblox/FPSSystem/ViewmodelAnimations/ViewModelController.luau", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-UltimateUIPack-Effects-Integration.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Landing-Camera-Jolt.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Landing-Jolt-Root-Cause.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Rifle-Enemy-Balance-Death-Camera-Cleanup.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Monetization-Cosmetics-Spec.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Shared-UI-Effects-FOV-Blur-And-Sounds.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-3-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-3-review.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/progress.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -40,6 +40,7 @@ Arbitrates every claim on camera and mouse properties (field of view, camera off
 - `Bobbing Camera` rotates by an angle times frame time; its frame time is clamped to the 30 fps value, and its lean divides by `max(WalkSpeed, MovementConstants.WALK_SPEED_BASELINE)` (landing set `WalkSpeed` to 0 and the lean exploded). See [[Movement and Stamina]].
 
 ## History
+- 2026-11-21: tweens 0.2 s (were 0.3); the "Glide" zoom source and `CameraAuthority.glideZoom(to, done)`; the shoulder view blends its aim offset and glides out into first person (`ShoulderCamera.leave`); equip into first person and unequip glide. [[2026-11-21 Vault Police Realistic Heat Quest HUD Patrols Sneak Camera Cleanup Underground]]
 - 2026-11-20: "Shoulder" source and `PropertyAuthority.Get` added for the shoulder camera; `SmoothShiftLock` stands aside while `ShoulderCam` or `MoveAction` is set. [[2026-11-20 Admin Animations Third Person]]
 - 2026-11-18: third-person shots cast from the head toward the crosshair (`thirdPersonAim`), with a far-distance aim point for a miss; no change to the authority channels. [[2026-11-18 Open Items Pass]]
 - 2026-09-19 (Robbery): `PropertyAuthority`, `CameraAuthority`, `MenuFovBlur` ported verbatim. [[Shared-UI-Effects-FOV-Blur-And-Sounds]]

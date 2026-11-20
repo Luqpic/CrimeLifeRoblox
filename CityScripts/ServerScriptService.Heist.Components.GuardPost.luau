@@ -634,6 +634,10 @@ function GuardPost:_track(target, now: number?)
 		self._lastTarget, self._lastSightAt = target, now
 	end
 	self._target = target
+	-- Takedowns and faces (2026-11-21): whether the guard has a target, as EnemyAI publishes it.
+	if self._guard then
+		self._guard:SetAttribute("Aware", if target then true else nil)
+	end
 end
 
 function GuardPost:_endTell()
@@ -708,6 +712,7 @@ function GuardPost:Update()
 	if not self:IsAlive() then return end
 	local root = self._guard.PrimaryPart
 	if not root then return end
+	if self._guard:GetAttribute("TakenDown") then return end -- held in a takedown (Finishers, 2026-11-21)
 	local now = self.now()
 	-- Guard pay (developer, 2026-11-20 morning): XP, cash, spraypaint and quest credit only for a guard killed during a
 	-- robbery (CashService, LevelingService, QuestService and SpraypaintService skip a NoKillReward body).

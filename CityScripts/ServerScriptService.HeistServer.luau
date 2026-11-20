@@ -978,6 +978,9 @@ local heistPolice = HeistPolice.new({
 	vaultFilter = function(player)
 		return zoneService:IsInside("Lobby", player)
 	end,
+	-- The gold room (2026-11-21): normal police just inside the vault door from its opening (Config.HeistPoliceGold).
+	goldPlan = Config.HeistPoliceGold,
+	goldMarkers = HeistPolice.markersIn(heistMarkers, "HeistPoliceGoldSpawn"),
 	isInside = isInsideBank,
 	now = now,
 })

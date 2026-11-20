@@ -68,12 +68,12 @@ return function(t)
 		expect.equal(player:GetAttribute("WantedStars") or 0, math.floor(heat))
 	end
 
-	t.test("an alarm sets the location's level: Bank 3, Gas2Go 1", function()
+	t.test("an alarm sets the location's level: Bank 4, Gas2Go 2 (2026-11-21)", function()
 		local a, b = standIn(), standIn()
 		WantedService.onAlarm("Bank", { a })
 		WantedService.onAlarm("Gas2Go", { b })
-		check(a, 3)
-		check(b, 1)
+		check(a, 4)
+		check(b, 2)
 		WantedService.clear(a)
 		WantedService.clear(b)
 	end)
@@ -93,14 +93,14 @@ return function(t)
 		local p = standIn()
 		WantedService.onAlarm("Bank", { p })
 		WantedService.onAlarm("SlowFoods", { p })
-		check(p, 3)
+		check(p, 4)
 		WantedService.clear(p)
 	end)
 
 	t.test("unseen for 8 s drops one step; seen at 7 s restarts the timer", function()
 		local p = standIn()
 		clock = 2000
-		WantedService.onAlarm("Bank", { p })
+		WantedService.addHeat(p, 3, "test")
 		clock = 2007.9; WantedService._step()
 		check(p, 3)
 		clock = 2008; WantedService._step()
@@ -211,10 +211,10 @@ return function(t)
 		deps.searchSeconds = 0
 		WantedService.clear(p)
 		expect.truthy(died)
-		expect.equal(kept, 3)
+		expect.equal(kept, 4)
 		expect.equal(draining, false)
-		expect.equal(beforeDrain, 3)
-		expect.equal(afterDrain, 2)
+		expect.equal(beforeDrain, 4)
+		expect.equal(afterDrain, 3)
 	end)
 
 	t.test("a Blaster hit (Tagged) counts as damage: a death right after it clears heat", function()
@@ -251,7 +251,7 @@ return function(t)
 		local kept = WantedService.getHeat(p)
 		WantedService.clear(p)
 		expect.truthy(died)
-		expect.equal(kept, 3)
+		expect.equal(kept, 4)
 	end)
 
 	-- Task 1 review minor 1 (2026-11-18): a death that clears heat also forgets the damage, so a new crime and a
@@ -277,7 +277,7 @@ return function(t)
 		WantedService.clear(p)
 		expect.truthy(died and died2)
 		expect.equal(cleared, 0)
-		expect.equal(kept, 3)
+		expect.equal(kept, 4)
 	end)
 
 	-- Task 2 (2026-11-18): the Bank death pit kills from full health, which reads as a self-reset; it marks the
@@ -302,32 +302,82 @@ return function(t)
 		check(p, 0)
 	end)
 
-	t.test("a hit on police +0.25, a police kill +1 (Police and Armed Police)", function()
+	-- 2026-11-21 (picker "Alarm floor + kills"): hits add nothing; a police kill makes 1 star at least, then +0.25.
+	t.test("a hit on police adds nothing; the first police kill makes 1 star, each after +0.25 (Police and Armed Police)", function()
 		local p = standIn()
 		local cop = victim("Police")
 		local armed = victim("Armed Police")
 		clock = 5000
 		WantedService.onDamaged(p, cop, 10)
-		check(p, 0.25)
-		clock = 5001
 		WantedService.onDamaged(p, armed, 10)
-		check(p, 0.5)
+		check(p, 0)
 		WantedService.onEliminated(p, cop)
-		check(p, 1.5)
+		check(p, 1)
 		WantedService.onEliminated(p, armed)
-		check(p, 2.5)
+		check(p, 1.25)
 		WantedService.clear(p)
 	end)
 
-	t.test("the pellets of one shot on one officer count as one hit", function()
+	t.test("caps: the street tops at 3, every store robbed still 3, the Bank 5; the cap ends with the spell", function()
 		local p = standIn()
 		local cop = victim("Police")
-		clock = 6000
-		for _ = 1, 8 do WantedService.onDamaged(p, cop, 5) end
-		check(p, 0.25)
-		clock = 6000 + Constants.HIT_MERGE_WINDOW
-		WantedService.onDamaged(p, cop, 5)
-		check(p, 0.5)
+		for _ = 1, 20 do WantedService.onEliminated(p, cop) end
+		check(p, 3)
+		WantedService.onAlarm("Gas2Go", { p })
+		WantedService.onAlarm("SlowFoods", { p })
+		WantedService.onAlarm("NewsStation", { p })
+		for _ = 1, 20 do WantedService.onEliminated(p, cop) end
+		check(p, 3)
+		WantedService.onAlarm("Bank", { p })
+		check(p, 4)
+		for _ = 1, 3 do WantedService.onEliminated(p, cop) end
+		check(p, 4.75)
+		WantedService.onEliminated(p, cop)
+		check(p, 5)
+		WantedService.clear(p)
+		expect.equal(WantedService.capOf(p), Constants.STREET_HEAT_CAP)
+		WantedService.addHeat(p, 9, "test")
+		check(p, 3)
+		WantedService.clear(p)
+	end)
+
+	t.test("a store robbery: the alarm gives 2 stars, four police kills the third", function()
+		local p = standIn()
+		local cop = victim("Police")
+		WantedService.onAlarm("SlowFoods", { p })
+		check(p, 2)
+		for _ = 1, 3 do WantedService.onEliminated(p, cop) end
+		check(p, 2.75)
+		WantedService.onEliminated(p, cop)
+		check(p, 3)
+		WantedService.clear(p)
+	end)
+
+	t.test("a silent takedown on police gives stars only when a witness or another officer sees it", function()
+		local p = standIn()
+		local cop = victim("Police")
+		local seenExcept
+		WantedService.setSeenProvider(function(player, except) seenExcept = except return seen[player] == true end)
+		WantedService.onEliminated(p, cop, "Takedown")
+		check(p, 0)
+		expect.equal(seenExcept, cop.Parent) -- the victim is not a watcher
+		seen[p] = true
+		WantedService.onEliminated(p, cop, "Takedown")
+		seen[p] = nil
+		check(p, 1)
+		WantedService.clear(p)
+		witnessed = true
+		WantedService.onEliminated(p, cop, "Takedown")
+		witnessed = false
+		check(p, 1)
+		WantedService.setSeenProvider(testSeen)
+		WantedService.clear(p)
+	end)
+
+	t.test("an admin may set 5 stars without a robbery", function()
+		local p = standIn()
+		WantedService.setStars(p, 5)
+		check(p, 5)
 		WantedService.clear(p)
 	end)
 
@@ -470,12 +520,12 @@ return function(t)
 		WantedService._onEliminatedEvent(real, "not a humanoid")
 		local ignored = WantedService.getHeat(real)
 		-- and the same handler does pass a live Player on a Humanoid
-		WantedService._onDamagedEvent(real, cop, 10)
+		WantedService._onEliminatedEvent(real, cop)
 		local passed = WantedService.getHeat(real)
 		WantedService.clear(real)
 		deps.attackerActive = testAttackerActive
 		expect.equal(ignored, 0)
-		expect.equal(passed, 0.25)
+		expect.equal(passed, 1)
 	end)
 
 	t.test("PlayerRemoving clears heat; a hit from the departed player afterwards gives nothing", function()
@@ -512,7 +562,7 @@ return function(t)
 		local stepped = pcall(WantedService._step)
 		WantedService.setSeenProvider(testSeen)
 		expect.truthy(stepped)
-		check(p, 2)
+		check(p, 3)
 		WantedService.clear(p)
 	end)
 
@@ -530,9 +580,9 @@ return function(t)
 			if clock == 10027.5 then at27_5 = WantedService.getHeat(p) end
 		end
 		deps.searchSeconds = 0
-		expect.equal(at8, 3)
-		expect.equal(at27_5, 3)
-		check(p, 2) -- at 10028
+		expect.equal(at8, 4)
+		expect.equal(at27_5, 4)
+		check(p, 3) -- at 10028
 		WantedService.clear(p)
 	end)
 
@@ -545,13 +595,14 @@ return function(t)
 			clock = 11000 + i * 0.5
 			WantedService._step()
 		end
-		check(p, 1)
+		check(p, 2)
 		expect.truthy(WantedService.knowsWhere(p))
 		robbing[p] = nil
 		clock = 11307.9; WantedService._step()
-		check(p, 1)
+		check(p, 2)
 		clock = 11308; WantedService._step()
-		check(p, 0)
+		check(p, 1)
+		WantedService.clear(p)
 	end)
 
 	t.test("knowsWhere: during the search window and an active robbery only", function()
@@ -635,8 +686,9 @@ return function(t)
 		conn:Disconnect()
 		deps.searchSeconds = 0
 		deps.activeRobbery = function(player) return robbing[player] == true end
-		expect.equal(at27_5, 1)
-		check(p, 0) -- at 13028
+		expect.equal(at27_5, 2) -- SlowFoods' alarm is 2 since 2026-11-21
+		check(p, 1) -- at 13028
+		WantedService.clear(p)
 	end)
 
 	-- Task 4: the star meter reads WantedSeen (pulse) and WantedDraining (blink), both set at each step.

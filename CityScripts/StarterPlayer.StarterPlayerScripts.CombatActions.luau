@@ -36,7 +36,7 @@ local function pick(): (Model?, string?)
 			if distance < bestDistance then
 				if model:GetAttribute("Wounded") == true and distance <= FINISH_RANGE then
 					best, bestKind, bestDistance = model, "Finish", distance
-				elseif crouched and model:GetAttribute("Aware") ~= true and distance <= TAKEDOWN_RANGE then
+				elseif crouched and (model:GetAttribute("Aware") ~= true or model:GetAttribute("AIState") == "Search") and distance <= TAKEDOWN_RANGE then
 					local look = Vector3.new(enemyRoot.CFrame.LookVector.X, 0, enemyRoot.CFrame.LookVector.Z)
 					local flat = Vector3.new(offset.X, 0, offset.Z)
 					if look.Magnitude > 0.01 and flat.Magnitude > 0.01 and look.Unit:Dot(flat.Unit) <= BEHIND_DOT then

@@ -9,8 +9,48 @@ sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs 
 
 **Read this first after a context compaction.** It holds the request in progress, every answer the developer gave, what is done and what is next. Update it after each step. When a part is finished, it moves to a batch note in `70 Batches/` and the line here says so.
 
-## NEWEST request (2026-11-20 night, after the faces batch): ALL SIX PARTS DONE 2026-11-21, see [[2026-11-21 Serious Faces Killable Civilians Priority Gang Areas]]
+## NEWEST request (2026-11-21, after the serious faces batch): ALL TEN PARTS DONE, see [[2026-11-21 Vault Police Realistic Heat Quest HUD Patrols Sneak Camera Cleanup Underground]]
 Nothing in progress. Only the gacha Robux products of an earlier request still wait (the developer must approve `open_cloud_invoke`).
+Verbatim: [[2026-11-21 Vault Police Realistic Heat Quest HUD Wall Patrols Sneak Camera Cleanup Underworld]]. Parts:
+1. **More police in the Bank vault** (the gold room, Image 3).
+2. **Realistic heat:** stores (Gas2Go, NewsStation, SlowFoods) max 2 to 3 stars by police kills, the Bank 4 to 5; robbing every place must not leave 5 stars.
+3. **Quest HUD:** an active quest (like the police quests) shows on the side HUD.
+4. **Bug: armed police walked through a lobby wall** (Image 4: a wall with two potted palms).
+5. **Patrols nearer the colourful side buildings all over the map** (Image 5).
+6. **Sneak attack (takedown) on police too.**
+7. **Eye level bar** showing sneak visibility, on top of the faint vignette.
+8. **Fluid camera:** no sudden cuts with weapons; glide on aim, third to first person, etc. (Image 6).
+9. **Clean up everything outside the map** (behind the scenes).
+10. **No underworld view underground** (Image 7: under the Bank the sky and outside show).
+
+### Answers (pickers)
+- **Rob stars:** "Alarm floor + kills": the alarm sets stores to 2 stars, the Bank to 4; police kills in the robbery add only the last star (stores max 3, Bank max 5); a non-lethal hit adds nothing; robbing every store still tops at 3.
+- **Street stars:** "Biggest robbery sets cap": street violence alone tops at 3; after robbing the Bank in this wanted spell the cap is 5.
+- **Vault cops:** "Waves into the gold room": from the vault door opening, normal police come in through the vault door: 3 at once, +2 every 60 s, at most 6 in the gold room, on top of today's waves.
+- **Quest HUD:** "Right side, under stars": each active quest's name and objective with progress (Kill Bandits 2 / 5), up to 3, a tick and fade when done; hidden with none.
+- **Cop sneak:** "Heat only if seen": unseen no stars; seen by a witness or officer it counts as a police kill (+1, within the caps); pays the takedown bonus.
+- **Eye bar:** "Above crosshair, crouched": an eye icon with a bar above the crosshair filling as the nearest enemy, cop or guard nears noticing you (white, amber, red when seen); only while crouched.
+- **Glide speed:** "Quick 0.2 s": aim zoom, first / third person, shoulder swap (and sprint, crouch) ease over about 0.2 s.
+- **Cleanup:** "Archive in ServerStorage": outside-the-city stuff no script uses moves to `ServerStorage.OutsideMapArchive`; list what moved.
+- **Underground:** "Seal it in": matching dark ceilings and walls close every underground space, built in Edit.
+- **Patrol walk:** "Hug buildings, whole map": legs end on the pavement 3 to 6 studs from a colourful building's wall, picked across the whole city.
+
+### Status
+| Part | Status |
+|---|---|
+| 1 Vault police | **built, live OK** (v108): `Config.HeistPoliceGold` 3 + 2 / 60 s, cap 6, at `HeistMarkers.HeistPoliceGoldSpawn1..3` (just inside the vault door, Edit rigs) from the vault opening; live: 3 stood up and targeted the robber |
+| 2 Realistic heat | **built, live OK** (v108): `ALARM_LEVELS` stores 2 / Bank 4, `HEAT_CAPS` 3 / 5, `STREET_HEAT_CAP` 3 (capOf per spell), police kill floor 1 then +0.25, hits nothing; live SlowFoods 2 (cap 3), Bank 4 (cap 5) |
+| 3 Quest HUD | **done** (v108): `StarterPlayerScripts.QuestTracker`; live: two quests under the stars (screenshot), a handed-in one faded |
+| 4 Wall bug | **fixed** (v108): cause `EnemyMoves.measureLedge` read a planter behind a tall wall as a vault and tweened the anchored body through; now the way over must be open; 202 such spots on the Bank upper floor rejected |
+| 5 Patrols by buildings | **built, live OK** (v108): legs and spawns 3..6 studs from a wall, anywhere in the city, no far despawn; live 6 patrols, all legs by a wall, 7 map cells |
+| 6 Cop sneak attack | **done** (v108): `Finishers.unaware`, GuardPost Aware and TakenDown, heat only if seen; live: a lobby guard taken down (seen by guards, 1 star); unseen case by unit test |
+| 7 Eye bar | **done** (v108): `StealthVignette.EyeBar` + controller; live: far empty white, inside the range full red, hidden standing |
+| 8 Camera glide | **done** (v108): live: V 8.5 -> 0.5 studs over about 0.25 s and back over 0.2 s, no errors |
+| 9 Cleanup | **done** (v110): 106 units, 1,679 parts south of the border fence (z < 751) and Plot7 / Plot8 to `ServerStorage.OutsideMapArchive`; the baseplate kept (city ground) |
+| 10 Underworld | **done** (v110): `Map.UndergroundShells.BankVault`, six dark slabs; 0 of 5,640 rays escape |
+
+## Previous request (2026-11-20 night, after the faces batch): ALL SIX PARTS DONE 2026-11-21, see [[2026-11-21 Serious Faces Killable Civilians Priority Gang Areas]]
+Only the gacha Robux products of an earlier request still wait (the developer must approve `open_cloud_invoke`).
 Verbatim: [[2026-11-20 Serious Faces Killable Civilians Grey NPCs Priority Gang Areas]]. Parts:
 1. **Faces:** police and criminals serious / angry / fearful (the 16 classic faces were too silly); civilians neutral or happy, scared or fearful while their place is being robbed.
 2. **Killable civilians:** shop and bank NPCs can be killed, ragdoll like everyone, stay until the robbery ends, then disappear; they respawn alive at the next opening session.

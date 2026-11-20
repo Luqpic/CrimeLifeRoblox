@@ -12,6 +12,17 @@ return function(t)
 		expect.equal(Finishers.isBehind(enemy, Vector3.new(0, 0, 6), 5), false)
 	end)
 
+	t.test("unaware: no target or searching; a guard without Aware (2026-11-21)", function()
+		local model = Instance.new("Model")
+		expect.equal(Finishers.unaware({ target = nil, state = "Patrol" }, model), true)
+		expect.equal(Finishers.unaware({ target = "someone", state = "Search" }, model), true)
+		expect.equal(Finishers.unaware({ target = "someone", state = "Attack" }, model), false)
+		expect.equal(Finishers.unaware(nil, model), true)
+		model:SetAttribute("Aware", true)
+		expect.equal(Finishers.unaware(nil, model), false)
+		model:Destroy()
+	end)
+
 	t.test("request: refuses a model that is not a tagged enemy", function()
 		local player = game:GetService("Players"):GetPlayers()[1]
 		expect.truthy(player)

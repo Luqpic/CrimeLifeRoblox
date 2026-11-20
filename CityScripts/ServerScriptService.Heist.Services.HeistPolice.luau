@@ -5,7 +5,8 @@
 -- location's heartbeat and acts once a HEIST_POLICE_TICK. `plan` (the location Config's HeistPolice) sends waves from
 -- the session's start: plan.count officers at plan.first seconds, then plan.more every plan.every seconds, never more
 -- than plan.cap of the plan alive. The Bank's `vaultPlan` (HeistPoliceVault) does the same from the vault door's
--- opening (OnVaultOpened, once a session). A wave goes only while a robber is inside (a participant, or a wanted
+-- opening (OnVaultOpened, once a session), and so does its `goldPlan` (HeistPoliceGold, 2026-11-21: normal police at
+-- the gold room's own markers, steered like the timed plan). A wave goes only while a robber is inside (a participant, or a wanted
 -- player, in the building); a wave due with nobody inside is skipped, and dead officers wait for the next wave.
 --
 -- Officers come from PoliceDispatcher.spawnLoose, so they look, fight, count and pay like police (faction Police,
@@ -82,6 +83,7 @@ end
 
 -- deps: bank, plan, vaultPlan (optional), markers, innerMarkers (optional: a second side for the timed plan),
 -- vaultMarkers and vaultFilter(player) (optional: the vault plan's own markers and an extra test for its targets),
+-- goldPlan and goldMarkers (optional, together: the gold room plan, 2026-11-21),
 -- isInside(player); seams: now, spawn, room, reaches, players, wait, addSquadHold, addActiveRobbery.
 function HeistPolice.new(deps)
 	local dispatcher = require(ServerScriptService.Wanted.PoliceDispatcher)
@@ -97,6 +99,7 @@ function HeistPolice.new(deps)
 		wait = deps.wait or task.wait,
 		_timed = { plan = deps.plan, officers = {}, fired = 0 },
 		_vault = if deps.vaultPlan then { plan = deps.vaultPlan, officers = {}, fired = 0 } else nil,
+		_gold = if deps.goldPlan then { plan = deps.goldPlan, officers = {}, fired = 0 } else nil,
 		_nextTick = 0,
 		_origin = setmetatable({}, { __mode = "k" }), -- [officer] = the first marker of the side it stood up on
 		_steerTurn = 0,
@@ -104,7 +107,7 @@ function HeistPolice.new(deps)
 		_insideAtStart = {}, -- [player] = true: inside the building when this session started
 		_session = 0, -- bumped by every clear: a wave still sending from an earlier session stops
 	}, HeistPolice)
-	self._plans = { self._timed, self._vault }
+	self._plans = { self._timed, self._vault, self._gold }
 	self._filter = function(player)
 		return self:mayTarget(player)
 	end
@@ -128,6 +131,12 @@ function HeistPolice.new(deps)
 				return self:mayTarget(player) and vaultFilter(player) == true
 			end
 			else self._filter
+	end
+	local gold = self._gold
+	if gold then
+		assert(deps.goldMarkers and #deps.goldMarkers > 0, "HeistPolice's gold plan needs HeistPoliceGoldSpawn markers")
+		sides(gold, { deps.goldMarkers })
+		gold.filter = self._filter
 	end
 	local function holds(player)
 		return self:holdsSquad(player)
@@ -184,12 +193,16 @@ function HeistPolice:Rearm()
 	self:_clear()
 end
 
--- The Bank's vault door has opened (HeistServer's once-a-session latch): the vault plan starts now.
+-- The Bank's vault door has opened (HeistServer's once-a-session latch): the vault and gold room plans start now.
 function HeistPolice:OnVaultOpened()
-	local vault = self._vault
-	if vault and not vault.startedAt and self.bank:GetState() == "Active" then
-		vault.startedAt = self.now()
-		self._nextTick = 0
+	if self.bank:GetState() ~= "Active" then
+		return
+	end
+	for _, entry in { self._vault, self._gold } do
+		if not entry.startedAt then
+			entry.startedAt = self.now()
+			self._nextTick = 0
+		end
 	end
 end
 

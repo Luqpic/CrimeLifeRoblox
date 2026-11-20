@@ -176,6 +176,12 @@ All from [[2026-11-21 Serious Faces Killable Civilians Priority Gang Areas]].
 - **Other players and phones:** the mood faces and the ragdolled civilians not seen on a second client or a device. -> [[Enemies and Spawner]]
 - **Patrol gap over a long session:** measured in 25 s windows only (closest 185 studs while answering a wanted player near a pad). -> [[Police and Wanted]]
 
+### Vault police, heat, quest HUD, patrols, sneak, camera, cleanup, underground (2026-11-21)
+All from [[2026-11-21 Vault Police Realistic Heat Quest HUD Patrols Sneak Camera Cleanup Underground]].
+- **Delete `ServerStorage.OutsideMapArchive`** once nothing in it is missed (106 units from south of the city, Plot7 / Plot8). -> [[City Map and Plots]]
+- **By eye in a real session:** the aim offset glide, the equip and unequip glides, the eye bar's amber band, the quest tracker on a phone; a full Bank robbery with the gold room waves; an unseen takedown on a patrol cop. -> [[Camera Authority]] [[HUD and UI Shell]] [[Robbery Heists and Getaway]]
+- **NewsStation broadcast** still raises its robbers to 3 stars at once (`BroadcastHeatFloor` 3, the store cap); say if it should only allow it. -> [[Police and Wanted]]
+
 ### Product calls waiting
 - **Tycoon compound look (2026-11-18):** the approved Flow top view (`docs/compound-views/flow-top-result.jpg`) has a fourth guard tower at the SE corner and pyramid tower roofs; the plan has three corner towers. Confirm whether the plan should add the SE tower. [[2026-11-17 Compound Floor Plan]]
 - **Tycoon compound plan (2026-11-17):** share the artifact with the builder (Share menu), pick a room for the F2 spare slot, confirm Claude's layout rulings and price stages 0 to 8. [[2026-11-17 Compound Floor Plan]] -> [[Compound Floor Plan]]

@@ -3,16 +3,21 @@
 return {
 	-- Heat and stars
 	MAX_HEAT = 5,
-	-- "heat becomes at least" this on the robbery's alarm; keys are the names the robbery paths announce
-	ALARM_LEVELS = { Gas2Go = 1, SlowFoods = 1, NewsStation = 2, Bank = 3 },
-	POLICE_HIT_HEAT = 0.25,
-	POLICE_KILL_HEAT = 1,
+	-- "heat becomes at least" this on the robbery's alarm; keys are the names the robbery paths announce.
+	-- Realistic heat (2026-11-21, developer: "max stars ... from robbing small stores ... 2-3 stars depending on how
+	-- much polices you kill, while bank should be 4-5"; picker "Alarm floor + kills"): stores 2, the Bank 4, and
+	-- the most a wanted spell can reach is the biggest place robbed in it (HEAT_CAPS), STREET_HEAT_CAP without a
+	-- robbery (picker "Biggest robbery sets cap"). Robbing every store still tops out at 3.
+	ALARM_LEVELS = { Gas2Go = 2, SlowFoods = 2, NewsStation = 2, Bank = 4 },
+	HEAT_CAPS = { Gas2Go = 3, SlowFoods = 3, NewsStation = 3, Bank = 5 },
+	STREET_HEAT_CAP = 3,
+	-- A police kill: at least POLICE_KILL_FLOOR (a cop killed makes you wanted), else +POLICE_KILL_HEAT, so about
+	-- four kills earn a robbery's last star. A hit that does not kill adds nothing (2026-11-21; it was +0.25).
+	POLICE_KILL_HEAT = 0.25,
+	POLICE_KILL_FLOOR = 1,
 	PUBLIC_KILL_HEAT = 0.5, -- killing any NPC while a witness sees it
 	PUBLIC_HURT_HEAT = 0.25, -- hurting a heist civilian while a witness sees it
 	WITNESS_RANGE = 120,
-	-- The pellets of one shotgun blast, or the rays of one melee swing, land within one frame: hits on the
-	-- same officer by the same player this close together count once (not in the spec; the builder's call).
-	HIT_MERGE_WINDOW = 0.1,
 
 	-- Being seen and the drain
 	SEEN_RANGE = 150,
@@ -73,24 +78,22 @@ return {
 	HEIST_POLICE_SCATTER = 1.5,
 
 	-- Patrols (2026-11-20, Wanted.PolicePatrols; developer picker "6, also chase wanted"): PATROL_COUNT Police walk
-	-- the roads; one that dies is replaced PATROL_RESPAWN s later. Each stands up on road ground PATROL_SPAWN_MIN..MAX
-	-- studs from a player, out of every player's sight, then walks legs to road points PATROL_LEG_MIN..MAX away (a
-	-- new leg on arrival or after PATROL_LEG_TIMEOUT). One further than PATROL_FAR from every player and unseen goes
-	-- and comes back near a player at once. A wanted player believed within PATROL_RESPOND draws them in.
+	-- the city; one that dies is replaced PATROL_RESPAWN s later. Since 2026-11-21 (picker "Hug buildings, whole map")
+	-- each stands up anywhere in the city beside a building, out of every player's sight, then walks legs to walkway
+	-- points PATROL_LEG_MIN..MAX away (a new leg on arrival or after PATROL_LEG_TIMEOUT), however far the players are.
+	-- A wanted player believed within PATROL_RESPOND draws them in.
 	PATROL_COUNT = 6,
 	PATROL_RESPAWN = 30,
 	PATROL_TICK = 2,
-	PATROL_SPAWN_MIN = 120,
-	PATROL_SPAWN_MAX = 300,
-	PATROL_SPAWN_PATHS = 4,
 	PATROL_LEG_MIN = 60,
 	PATROL_LEG_MAX = 200,
 	PATROL_LEG_TIMEOUT = 60,
-	PATROL_FAR = 600,
 	PATROL_RESPOND = 250,
-	-- Patrol paths (2026-11-20 night): legs end beside buildings (a building part within PATROL_BUILDING_NEAR studs; up
-	-- to PATROL_LEG_SAMPLES tries a leg) and the open platforms ("OpenLot" modifiers) cost PATROL_OPEN_COST a stud.
-	PATROL_BUILDING_NEAR = 12,
+	-- Patrol paths (2026-11-20 night): legs end beside buildings (a building part within PATROL_BUILDING_NEAR studs, none
+	-- within PATROL_WALL_GAP; up to PATROL_LEG_SAMPLES tries a leg) and the open platforms ("OpenLot" modifiers) cost
+	-- PATROL_OPEN_COST a stud. 12 studs and no gap before 2026-11-21 ("nearer to the colorful side buildings").
+	PATROL_BUILDING_NEAR = 6,
+	PATROL_WALL_GAP = 3,
 	PATROL_LEG_SAMPLES = 300,
 	PATROL_OPEN_COST = 25,
 	-- Gang areas (2026-11-20 night): no patrol leg or patrol spawn within PATROL_GANG_GAP of a gang pad; "GangTurf"

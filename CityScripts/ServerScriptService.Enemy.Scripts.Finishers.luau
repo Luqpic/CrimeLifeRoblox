@@ -30,6 +30,16 @@ Finishers.KNEEL_CLIP = "rbxassetid://89055632668771" -- Animate2's crouch idle
 Finishers.CHOKE_SECONDS = 1.6
 Finishers.CHOKE_BEHIND = 1.6 -- studs behind the enemy's root
 
+-- Has the enemy not noticed the player? An EnemyAI with no target, or searching (it lost sight; 2026-11-21, developer:
+-- "You can also do a sneak attack to polices too": a cop hunting a wanted player who lost him); a heist guard (no
+-- EnemyAI, GuardPost) without Aware.
+function Finishers.unaware(ai: any?, model: Instance): boolean
+	if ai then
+		return ai.target == nil or ai.state == "Search"
+	end
+	return model:GetAttribute("Aware") ~= true
+end
+
 -- Pure: is a player at `playerPos` behind an enemy at `enemyCFrame` (within range, outside its view)?
 function Finishers.isBehind(enemyCFrame: CFrame, playerPos: Vector3, range: number): boolean
 	local offset = playerPos - enemyCFrame.Position
@@ -187,7 +197,7 @@ function Finishers.request(player: Player, model: unknown, kind: unknown): boole
 	elseif kind == "Takedown" then
 		local Stealth = require(ServerScriptService.Movement.Scripts.Stealth) :: any
 		local ai = aiFor(humanoid)
-		if not (Stealth.isCrouched(player) and ai and ai.target == nil and Finishers.isBehind(enemyRoot.CFrame, root.Position, Finishers.TAKEDOWN_RANGE)) then
+		if not (Stealth.isCrouched(player) and Finishers.unaware(ai, model) and Finishers.isBehind(enemyRoot.CFrame, root.Position, Finishers.TAKEDOWN_RANGE)) then
 			return false
 		end
 	else

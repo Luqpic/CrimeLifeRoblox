@@ -1,7 +1,7 @@
 ---
 type: trap
 tags: [trap, physics, character, humanoid, raycast]
-updated: 2026-11-20
+updated: 2026-11-21
 sources: ["70 Batches/FPS System/FPS-Carried-Weapons-Absorbed-Hits.md", "70 Batches/FPS System/FPS-Clustered-Enemies-Stop-Attacking.md", "70 Batches/FPS System/Enemies-Climbing-Each-Other-And-Nameplate-Gap.md", "70 Batches/FPS System/FPS-Shotgun-Kill-Knockback.md", "70 Batches/FPS System/FPS-RPG-Gamepass-Launcher.md", "70 Batches/FPS System/FPS-Viewmodel-KeyframeSequence-Export.md", "70 Batches/FPS System/FPS-Knife-Bleed-Melee.md", "70 Batches/FPS System/FPS-Baton-Stun-Becomes-A-Stagger.md", "OBT Vault/50 Engine Traps/Physics and Character Traps.md (generic traps)", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-1-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-2-report.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -10,6 +10,14 @@ sources: ["70 Batches/FPS System/FPS-Carried-Weapons-Absorbed-Hits.md", "70 Batc
 Humanoids, raycasts, collision groups, rigs and knockback. Systems: [[Weapons and Blaster]], [[Melee]], [[Enemies and Spawner]], [[Ragdoll]].
 
 ## Raycasts and hits
+
+### A ledge probe past a wall finds what is behind it
+- **Symptom:** armed police walked through a lobby wall (two potted palms behind it).
+- **Cause:** the climb / vault check probed for a top 0.7 studs past the face its knee ray hit; past a thin wall taller than the climb limit that point was over a planter, so the planter's top read as a 2.5-stud vault, and the anchored tween carried the body through the wall.
+- **Fix:** check the way over is open at the top's height (a level ray to the top) before going over (`EnemyMoves.measureLedge`). [[2026-11-21 Vault Police Realistic Heat Quest HUD Patrols Sneak Camera Cleanup Underground]]
+
+### A big part's Position is only its centre
+- An "outside the map" filter by Position put the 2048-stud baseplate (centre at the origin) outside the city, though it reaches z 1024 and is ground under the city's south edge. Filter by extent (Position plus the size). [[2026-11-21 Vault Police Realistic Heat Quest HUD Patrols Sneak Camera Cleanup Underground]]
 
 ### A hit on a carried weapon finds no Humanoid
 - **Symptom:** a baton swing failed to land 20 times in a row; shots on armed enemies did nothing.

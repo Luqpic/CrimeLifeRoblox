@@ -647,7 +647,8 @@ end
 
 -- Seen: a live officer, not leaving, within SEEN_RANGE has line of sight to the player, or a live guard
 -- within SEEN_RANGE does (Task 3); records where. Strictly a boolean.
-function PoliceDispatcher.isSeen(player: Player): boolean
+-- `except` (2026-11-21): a body that does not count, the officer a takedown is killing.
+function PoliceDispatcher.isSeen(player: Player, except: Instance?): boolean
 	local root = rootOf(player)
 	if not root then
 		return false
@@ -656,6 +657,7 @@ function PoliceDispatcher.isSeen(player: Player): boolean
 	local range = Stealth.noticeRange(player.Character, Constants.SEEN_RANGE)
 	for _, ai in EnemyAI.getLive() do
 		if ai.config.faction == FACTION
+			and ai.character ~= except
 			and not leavingAi[ai]
 			and (ai.rootPart.Position - root.Position).Magnitude <= range
 			and ai:canSee(player.Character)
@@ -664,7 +666,7 @@ function PoliceDispatcher.isSeen(player: Player): boolean
 			return true
 		end
 	end
-	if Witnesses.guardSees(root.Position, range) then
+	if Witnesses.guardSees(root.Position, range, except) then
 		lastSeen[player] = root.Position
 		return true
 	end

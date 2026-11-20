@@ -1430,3 +1430,33 @@ NOT published
 Edit: `Invulnerable` off and `NoKillReward = true` on the 14 civilian rigs and templates; `Workspace.PatrolKeepOut` with 6 `GangTurf_<Spawner>` boxes (400x60x400, invisible, no collision, queries or touch) each with a `PathfindingModifier` "GangTurf"; 60 NPCs re-dressed with mood faces. Place version 101.
 
 NOT published
+
+## Vault police, realistic heat, quest HUD, patrols, sneak, camera, cleanup, underground 2026-11-21
+
+| Script | Before | After |
+|---|---|---|
+| ReplicatedStorage.Wanted.Constants | 5,480 / 3543376640 | 5,995 / 2421572639 |
+| ServerScriptService.Wanted.WantedService | 15,312 / 2822734272 | 16,465 / 2468282518 |
+| ServerStorage.UnitTest.Cases.WantedService_Test | 26,085 / 10615261 | 28,002 / 93153595 |
+| ServerScriptService.Wanted.PoliceDispatcher | 27,019 / 2174252459 | 27,165 / 2620958087 |
+| ServerScriptService.Wanted.Witnesses | 2,684 / 1945931860 | 2,711 / 952932812 |
+| ServerScriptService.Wanted.PolicePatrols | 8,312 / 1374277845 | 8,600 / 4163773899 |
+| ServerScriptService.Enemy.Scripts.Finishers | 8,936 / 80850049 | 9,393 / 1016743513 |
+| ServerStorage.UnitTest.Cases.Finishers_Test | 1,201 / 2275184061 | 1,757 / 1416709597 |
+| ServerScriptService.Enemy.Scripts.EnemyMoves | 10,553 / 3317412710 | 11,024 / 202329942 |
+| ServerStorage.UnitTest.Cases.EnemyMoves_Test | 2,661 / 2957464572 | 3,622 / 1869578068 |
+| ServerScriptService.Heist.Components.GuardPost | 37,282 / 2020979522 | 37,573 / 2459505292 |
+| ServerScriptService.Heist.Services.HeistPolice | 12,854 / 1749409788 | 13,454 / 2491983395 |
+| ServerScriptService.Heist.Tests.HeistPoliceSpec | 14,284 / 511578777 | 15,360 / 843406986 |
+| ReplicatedStorage.HeistShared.Config | 17,766 / 4013245980 | 18,160 / 3898525962 |
+| ServerScriptService.HeistServer | 55,599 / 1200774115 | 55,827 / 2019797467 |
+| StarterPlayer.StarterPlayerScripts.CombatActions | 4,085 / 248207702 | 4,132 / 510683227 |
+| StarterPlayer.StarterPlayerScripts.QuestTracker (new LocalScript) | none | 7,124 / 2269793289 |
+| StarterGui.StealthVignette.StealthVignetteController | 1,523 / 1815874126 | 4,908 / 3512754468 |
+| ReplicatedStorage.Modules.CameraAuthority | 7,407 / 551032463 | 9,095 / 1457664767 |
+| ReplicatedStorage.Blaster.Scripts.ShoulderCamera | 13,887 / 2176473364 | 15,111 / 1832968148 |
+| ReplicatedStorage.Blaster.Scripts.ViewModelController | 18,800 / 132407314 | 19,427 / 3372492796 |
+
+Edit: `HeistMarkers.HeistPoliceGoldSpawn1..3` (with Police rigs) just inside the vault door; `StarterGui.StealthVignette.EyeBar`; `ServerStorage.OutsideMapArchive` (106 units, 1,679 parts from south of the border fence, and Plot7 / Plot8); `Workspace.Map.UndergroundShells.BankVault` (6 slabs). Place versions 108 and 110.
+
+NOT published

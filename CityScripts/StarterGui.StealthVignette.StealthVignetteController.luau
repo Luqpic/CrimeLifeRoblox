@@ -34,3 +34,74 @@ player.CharacterAdded:Connect(watch)
 if player.Character then
 	watch(player.Character)
 end
+
+-- The eye bar (2026-11-21, developer: "Add an eye level bar that shows your sneak visibility on top of the faint
+-- vignette"; picker "Above crosshair, crouched"). EyeBar (built in Edit above the crosshair, hidden) shows while
+-- crouched. It fills as the nearest enemy, cop or guard (tag Enemy) that faces you with a clear line nears your notice
+-- range (the character's StealthRange, from the server's Stealth): empty at NOTICE_FROM times the range, full at it.
+-- White, amber from AMBER, red inside the range (it notices you). Worked out every STEP seconds.
+local CollectionService = game:GetService("CollectionService")
+local RunService = game:GetService("RunService")
+local ENEMY_TAG = require(game:GetService("ReplicatedStorage"):WaitForChild("Enemy"):WaitForChild("Constants")).ENEMY_TAG
+
+local eyeBar = script.Parent:WaitForChild("EyeBar")
+local eye = eyeBar:WaitForChild("Eye")
+local eyeStroke = eye:WaitForChild("UIStroke")
+local pupil = eye:WaitForChild("Pupil")
+local fill = eyeBar:WaitForChild("Track"):WaitForChild("Fill")
+local NOTICE_FROM, AMBER, STEP = 2, 0.5, 0.1
+local WHITE, AMBER_COLOR, RED = Color3.fromRGB(255, 255, 255), Color3.fromRGB(255, 213, 74), Color3.fromRGB(255, 75, 75)
+local FILL = TweenInfo.new(STEP, Enum.EasingStyle.Linear)
+local sight = RaycastParams.new()
+sight.FilterType = Enum.RaycastFilterType.Exclude
+sight.RespectCanCollide = true -- zone boxes and other ghost parts hide nobody
+
+-- 0 (nobody near noticing) .. 1 (inside the notice range of an enemy facing you with a clear line).
+local function visibility(character: Model, range: number): number
+	local head = character:FindFirstChild("Head") :: BasePart?
+	if not head then
+		return 0
+	end
+	local best = 0
+	for _, model in CollectionService:GetTagged(ENEMY_TAG) do
+		local enemyHead = model:FindFirstChild("Head") :: BasePart?
+		local humanoid = model:FindFirstChildOfClass("Humanoid")
+		if enemyHead and humanoid and humanoid.Health > 0 then
+			local offset = head.Position - enemyHead.Position
+			local distance = offset.Magnitude
+			if distance > 0.01 and distance < range * NOTICE_FROM then
+				local root = model:FindFirstChild("HumanoidRootPart") :: BasePart?
+				local look = (root or enemyHead).CFrame.LookVector
+				-- Facing you: an enemy does not notice a crouched player behind it (EnemyAI).
+				if look:Dot(offset.Unit) >= 0 then
+					sight.FilterDescendantsInstances = { character, model }
+					if not workspace:Raycast(enemyHead.Position, offset, sight) then
+						best = math.max(best, math.clamp((range * NOTICE_FROM - distance) / (range * (NOTICE_FROM - 1)), 0, 1))
+					end
+				end
+			end
+		end
+	end
+	return best
+end
+
+local since = 0
+RunService.Heartbeat:Connect(function(dt)
+	since += dt
+	if since < STEP then
+		return
+	end
+	since = 0
+	local character = player.Character
+	local range = character and character:GetAttribute("StealthRange")
+	local crouched = character ~= nil and character:GetAttribute("Stealth") ~= nil and typeof(range) == "number"
+	eyeBar.Visible = crouched
+	if not crouched then
+		fill.Size = UDim2.fromScale(0, 1)
+		return
+	end
+	local seen = visibility(character :: Model, range :: number)
+	local color = if seen >= 1 then RED elseif seen >= AMBER then AMBER_COLOR else WHITE
+	TweenService:Create(fill, FILL, { Size = UDim2.fromScale(seen, 1) }):Play()
+	fill.BackgroundColor3, eyeStroke.Color, pupil.BackgroundColor3 = color, color, color
+end)

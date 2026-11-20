@@ -57,8 +57,8 @@ function Witnesses.sees(position: Vector3, except: Instance?): boolean
 end
 
 -- `range` (crouch stealth, 2026-11-20): the watched player's notice range when it is shorter than SEEN_RANGE.
-function Witnesses.guardSees(position: Vector3, range: number?): boolean
-	return anySees(position, range or Constants.SEEN_RANGE, true)
+function Witnesses.guardSees(position: Vector3, range: number?, except: Instance?): boolean
+	return anySees(position, range or Constants.SEEN_RANGE, true, except)
 end
 
 return Witnesses

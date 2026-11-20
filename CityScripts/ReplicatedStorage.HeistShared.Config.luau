@@ -94,6 +94,10 @@ Config.HeistPolice = table.freeze({ template = "Police", first = 120, count = 3,
 -- polices come to the vault"). The timed plan takes HeistPoliceSpawn<n> (before the obby pit) and
 -- HeistPoliceInnerSpawn<n> (after it) in turn.
 Config.HeistPoliceVault = table.freeze({ template = "Armed Police", first = 0, count = 4, every = 60, more = 2, cap = 8, patrolRadius = 12 })
+-- The gold room (2026-11-21, developer: "There should be more of the police spawning here", the vault; picker "Waves into
+-- the gold room"): normal police at HeistMarkers.HeistPoliceGoldSpawn<n>, just inside the vault door, from its opening,
+-- on top of the two plans above.
+Config.HeistPoliceGold = table.freeze({ template = "Police", first = 0, count = 3, every = 60, more = 2, cap = 6 })
 
 -- C4 breach (replaces "both terminals -> teleport unlocked" with "both
 -- terminals -> plant C4 -> countdown -> explosion -> teleport unlocked")
