@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, city, plots, streaming]
-updated: 2026-11-21
+updated: 2026-11-28
 sources: ["70 Batches/2026-11-17 Known Issues Pass.md", "70 Batches/2026-11-15 FPS Systems Into City.md", "CrimeLifeRoblox/CityMerge/after-import.md", "CrimeLifeRoblox/CityMerge/placement.md", "CrimeLifeRoblox/CityCleanup/after-task5.md", "CrimeLifeRoblox/CityCleanup/after-task6.md", "CrimeLifeRoblox/CityCleanup/workspace-layout-plan.md", "70 Batches/2026-11-14 City Baseline and Cleanup.md"]
 ---
 
@@ -42,6 +42,9 @@ The Crimelife City map (since 2026-11-20 the cloud place "Crimelife Tycoon", pla
 - **Bank vault underground:** 147.75 studs below its transformed spot, y -154 to -44, above `FallenPartsDestroyHeight` (-500); the Terrain under it (646 solid voxels) was cleared.
 - **New Workspace children:** the 14 imported roots plus `Illegal Supplier` (`ImportedFrom = "Robbery System"`; `Workspace` 29 direct children, 236,393 descendants). The four marker containers (`HeistMarkers`, `SlowFoodsMarkers`, `Gas2GoMarkers`, `NewsStationMarkers`) are Models, `Persistent`; `Illegal Supplier` is `Persistent`.
 - **Prompts:** the four prompts left in `Workspace.Map` (3 warehouse buttons, the casino button) are saved `Custom` since 2026-11-17 (before: Default 4, Custom 0; after: Default 0, Custom 4); `PromptUiController` also forces `Custom` at runtime ([[Robbery Prompts]]). `Workspace.TycoonPreview` and `ServerStorage.HQ` keep prompts of their own.
+
+## The casino (2026-11-28)
+`Map.Robbery.CasinoMain` is a heist now (see [[Robbery Heists and Getaway]]). `UnderGroundCasino` left `CityQuarantine.StagingSlab` for `Map.Robbery.CasinoUnderground` (centre -700, -300, 2790), sealed by `Map.UndergroundShells.Casino`. The balconies' invisible solid walls (`BalconyGhostWall`) are non-solid and non-queryable. `StagingSlab` keeps `WareHouseP2`. [[2026-11-28 New Guns and Casino Heist]]
 
 ## How it works
 

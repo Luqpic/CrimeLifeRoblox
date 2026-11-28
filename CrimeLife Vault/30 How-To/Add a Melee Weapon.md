@@ -1,7 +1,7 @@
 ---
 type: howto
 tags: [howto, weapons, melee]
-updated: 2026-11-14
+updated: 2026-11-28
 sources: ["CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Knife-Bleed-Melee.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Kill-Toast-Title-Buy-To-Equip-Knife-Backstab.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Melee-Viewmodel-Swing.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Enemy-AI-6-Types.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Equip-Sound-Fix-And-Crowbar-Hit-Sync.md", "CrimeLifeRoblox/FPSSystem/Blaster/ShotResolver.luau"]
 ---
 
@@ -20,6 +20,9 @@ Skills: `roblox-game-systems`, `roblox-physics` (knockback).
 6. **Swing:** nothing to author. `ViewModelController.playShootAnimation` runs the procedural wind-up / strike / settle arc for any weapon with `meleeHitEffect`, choosing among the `Shoot`, `Shoot2`, `Shoot3` names in the viewmodel's `Animations` folder. Tune with `MELEE_SWING_DURATION` / `MELEE_SWING_REACH`.
 7. **Enemy use:** an enemy template carrying it needs an `EngageRangeFraction` override, or a short-range weapon never counts as in range. See [[Add an Enemy Type]].
 8. Icon and sounds: [[Icon Pipeline]], [[Add a Sound]] (equip and swing sounds play explicitly, not from animation markers).
+
+## Re-runnable build (2026-11-28)
+`FPSSystem/Blaster/BuildMeleeFromCrowbar.luau`: a row per weapon (`name`, `len`, optional `roll`, `stats`) and a staged source (handle at -X, tip at +X, spine +Y). It clones the Crowbar, hides Body, drops the Trims and welds the mesh with its handle end 0.32 behind the Tool hand (Body 0, 0.13, 0.98) and at the Knife viewmodel's handle point (-0.295, -0.042, 0.35), blade toward Body -Z. Do not anchor a melee mesh at the Tool's `Handle` part: it is not the hand.
 
 ## Files to touch
 `ServerStorage.Weapons.<name>`, `ReplicatedStorage.Blaster.ViewModels.<name>`, `WeaponViewmodelMotion` (Studio and `FPSSystem/ViewmodelAnimations/` mirror), optionally `Blaster.Constants` and `ShotResolver` for a new effect.

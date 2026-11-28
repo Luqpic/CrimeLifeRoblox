@@ -15,12 +15,17 @@ local V2 = Vector2.new
 -- A source model looked up without erroring: the Pistols/Shotguns sources were deleted once their weapons
 -- shipped, and a spec whose source is gone is skipped (its built Tool and viewmodel are left as they are)
 -- rather than failing the whole build.
+-- Sources are looked up in Workspace first, then in ServerStorage.WeaponSources (where the 2026-11-28 NewGuns
+-- staging lives so it never streams to players).
 local function source(...)
-	local node = workspace
-	for _, name in { ... } do
-		node = node and node:FindFirstChild(name)
+	for _, root in { workspace, game.ServerStorage:FindFirstChild("WeaponSources") } do
+		local node = root
+		for _, name in { ... } do
+			node = node and node:FindFirstChild(name)
+		end
+		if node then return node end
 	end
-	return node
+	return nil
 end
 local SPECS = {
 	{src=source("Pistols", "GLOCK 17"), name="Glock 18", icon="rbxassetid://131817905527310", donor="Glock 17", len=1.80,
@@ -56,6 +61,33 @@ local SPECS = {
 	  recoilMin=V2(4,30),recoilMax=V2(8,40),reloadTime=3,fireMode="Semi",raysPerShot=1,rayRadius=0.5,
 	  explosionRadius=16,explosionEdgeDamage=0.3,explosionKnockback=65,explosionFlingSpeed=290}},
 	 -- 290/65 measured on open baseplate: the killed flew 800-827 studs, a survivor at 12 studs 51 studs.
+
+	-- 2026-11-28: ten low-poly Creator Store guns, staged in Workspace.NewGuns (flattened, joints and
+	-- invisible hitboxes stripped) standing upright with the muzzle along world +X. No icon art yet (the
+	-- developer asked for side-profile PNGs only), so icon is "" and the hotbar/shop show the name.
+	-- Sources: RabiMaster9 "16 Free Low Poly FPS Weapons" (110602808776017: the three pistols), ouraneox
+	-- "MAC10" (6169371009), Leadership_Day "Low Poly Weapons & Gear" (12914191488: AR, Battle Rifle, DMR,
+	-- Pump Action), ComradeMaz "M249" (4985579146), ThatNotTooDumbGuy "Low Poly Double Barrel Shotgun" (15339653213).
+	{src=source("NewGuns", "Silenced Pistol"), name="Silenced Pistol", icon="", donor="Glock 17", len=2.4, nativeFwd=Vector3.xAxis, nativeUp=Vector3.yAxis,
+	 stats={Category="Pistol",Price=475,Rarity="Rare",Description="Suppressed semi-auto pistol, 15 rounds",damage=24,rateOfFire=600,magazineSize=15,range=800,spread=1.4,recoilMin=V2(0,8),recoilMax=V2(2,11),reloadTime=1.4,fireMode="Semi"}},
+	{src=source("NewGuns", "Smart Pistol"), name="Smart Pistol", icon="", donor="Glock 17", len=2.0, nativeFwd=Vector3.xAxis, nativeUp=Vector3.yAxis, sounds="SIG M17",
+	 stats={Category="Pistol",Price=800,Rarity="Epic",Description="Burst-fire smart pistol, 18 rounds",damage=21,rateOfFire=900,magazineSize=18,range=850,spread=1.2,recoilMin=V2(-1,7),recoilMax=V2(2,11),reloadTime=1.5,fireMode="Burst"}},
+	{src=source("NewGuns", "Machine Pistol"), name="Machine Pistol", icon="", donor="Glock 17", len=2.3, nativeFwd=Vector3.xAxis, nativeUp=Vector3.yAxis, sounds="Glock 18",
+	 stats={Category="Pistol",Price=700,Rarity="Rare",Description="Compact full-auto pistol, 30 rounds",damage=16,rateOfFire=950,magazineSize=30,range=650,spread=2.8,recoilMin=V2(-1,6),recoilMax=V2(3,11),reloadTime=1.8,fireMode="Auto"}},
+	{src=source("NewGuns", "MAC-10"), name="MAC-10", icon="", donor="Glock 17", len=2.6, nativeFwd=Vector3.xAxis, nativeUp=Vector3.yAxis, sounds="MP9",
+	 stats={Category="AutoRifle",Price=450,Rarity="Common",Description="Suppressed SMG that sprays 32 rounds fast",damage=11,rateOfFire=1100,magazineSize=32,range=700,spread=3.8,recoilMin=V2(-2,4),recoilMax=V2(2,8),reloadTime=1.5,fireMode="Auto"}},
+	{src=source("NewGuns", "AR Carbine"), name="AR Carbine", icon="", donor="AK47", len=6.6, nativeFwd=Vector3.xAxis, nativeUp=Vector3.yAxis, sounds="M16A1",
+	 stats={Category="AutoRifle",Price=425,Rarity="Common",Description="Light carbine, 30 rounds, easy to control",damage=14,rateOfFire=750,magazineSize=30,range=1000,spread=1.8,recoilMin=V2(-2,6),recoilMax=V2(2,10),reloadTime=1.6,fireMode="Auto"}},
+	{src=source("NewGuns", "Battle Rifle"), name="Battle Rifle", icon="", donor="AK47", len=7.0, nativeFwd=Vector3.xAxis, nativeUp=Vector3.yAxis, sounds="HK G3",
+	 stats={Category="AutoRifle",Price=875,Rarity="Epic",Description="Heavy-hitting auto rifle, 20 rounds",damage=25,rateOfFire=500,magazineSize=20,range=1050,spread=2.0,recoilMin=V2(3,14),recoilMax=V2(6,21),reloadTime=2.2,fireMode="Auto"}},
+	{src=source("NewGuns", "DMR"), name="DMR", icon="", donor="AK47", len=7.4, nativeFwd=Vector3.xAxis, nativeUp=Vector3.yAxis, sounds="M14 EBR",
+	 stats={Category="AutoRifle",Price=950,Rarity="Epic",Description="Scoped semi-auto marksman rifle, 10 rounds",damage=40,rateOfFire=300,magazineSize=10,range=1200,spread=0.8,recoilMin=V2(2,16),recoilMax=V2(6,26),reloadTime=2.2,fireMode="Semi"}},
+	{src=source("NewGuns", "M249"), name="M249", icon="", donor="AK47", len=7.6, nativeFwd=Vector3.xAxis, nativeUp=Vector3.yAxis, sounds="HCAR",
+	 stats={Category="AutoRifle",Price=1250,Rarity="Legendary",Description="Belt-fed machine gun, 100 rounds, slow reload",damage=17,rateOfFire=800,magazineSize=100,range=1000,spread=2.8,recoilMin=V2(-2,6),recoilMax=V2(3,12),reloadTime=4.5,fireMode="Auto"}},
+	{src=source("NewGuns", "Pump Action"), name="Pump Action", icon="", donor="Mossberg 590", len=7.0, nativeFwd=Vector3.xAxis, nativeUp=Vector3.yAxis,
+	 stats={Category="Shotgun",Price=700,Rarity="Rare",Description="Classic pump shotgun, 6 shells",damage=15,rateOfFire=85,magazineSize=6,range=560,spread=8.5,recoilMin=V2(-6,25),recoilMax=V2(10,35),reloadTime=0.5,fireMode="Semi"}},
+	{src=source("NewGuns", "Double Barrel"), name="Double Barrel", icon="", donor="Mossberg 590", len=6.4, nativeFwd=Vector3.xAxis, nativeUp=Vector3.yAxis, sounds="Sawed-Off 870",
+	 stats={Category="Shotgun",Price=900,Rarity="Epic",Description="Two barrels fired back to back, then reload",damage=20,rateOfFire=300,magazineSize=2,range=450,spread=10,recoilMin=V2(-6,32),recoilMax=V2(12,44),reloadTime=0.5,fireMode="Semi"}},
 }
 -- All eight sources lie on their side: muzzle along world -X, gun-up along world -Z.
 local NATIVE_FWD, NATIVE_UP = Vector3.new(-1,0,0), Vector3.new(0,0,-1)
@@ -163,7 +195,7 @@ for _, s in SPECS do
 	-- Tool (third person / shop): everything rigid on Body.
 	local tool = donorTool:Clone()
 	tool.Name = s.name
-	tool.TextureId = s.icon -- icon art: ~/Downloads/New Guns, reduced to 1024px before upload
+	tool.TextureId = s.icon or "" -- icon art: ~/Downloads/New Guns, reduced to 1024px before upload
 	if s.sounds then tool.Sounds:Destroy() W[s.sounds].Sounds:Clone().Parent = tool end
 	for _, key in s.clear or {} do tool:SetAttribute(key, nil) end
 	for key, v in s.stats do tool:SetAttribute(key, v) end

@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, police, wanted, npc-ai, heists, hud]
-updated: 2026-11-21
+updated: 2026-11-28
 sources: ["70 Batches/2026-11-17 Known Issues Pass.md", "70 Batches/2026-11-17 Police and Wanted.md", "70 Batches/2026-11-17 Police Slow Fill.md", "CrimeLifeRoblox/docs/superpowers/specs/2026-11-17-police-and-wanted-design.md", "CrimeLifeRoblox/docs/superpowers/plans/2026-11-17-police-and-wanted.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-17-police-and-wanted/progress.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-17-police-and-wanted/task-1-report.md to task-6-report.md", "CrimeLifeRoblox/CityMerge/police/final-run.md", "CrimeLifeRoblox/CityScripts/ReplicatedStorage.Wanted.Constants.luau", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-1-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-1-review.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-2-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/progress.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -61,6 +61,9 @@ Details: [[2026-11-20 Heist Police and Bank Guards]], [[2026-11-20 Readable Gunf
 
 ## Crouch stealth (2026-11-20)
 `isSeen` uses the player's `StealthRange` instead of `SEEN_RANGE` when it is shorter (officers and guards), so a hidden wanted player 25+ studs away is unseen and the stars drain. [[2026-11-20 Crouch Stealth]]
+
+## The casino (2026-11-28)
+`ALARM_LEVELS.Casino` 4, `HEAT_CAPS.Casino` 5. `PoliceDispatcher`: `MARKERS.Casino`, `ROBBERY_ZONE_FOLDERS` + "CasinoZones", and `LOCATION_MODEL.CasinoMarkers = "Map.Robbery.CasinoMain"`, a dotted path (the casino is not a top-level model; `entranceNear` walks it). A first build without that entry made `entranceNear` call `FindFirstChild(nil)` and error, caught by `PoliceSpawnPoint_Test`. Casino cameras and missed jackpots add heat through `WantedService.addHeat`. [[2026-11-28 New Guns and Casino Heist]]
 
 ## Extend it
 - Tune by number in `Constants` only (heat amounts, drain, squad table, rings, cap). Guard damage and rate are per location Config (`HeistShared.Config`, `NewsStationShared.Config`).

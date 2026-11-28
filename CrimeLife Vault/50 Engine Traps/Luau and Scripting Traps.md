@@ -1,7 +1,7 @@
 ---
 type: trap
 tags: [trap, luau, scripting, signals]
-updated: 2026-11-21
+updated: 2026-11-28
 sources: [".superpowers/sdd/2026-11-17-police-and-wanted/task-1-report.md", ".superpowers/sdd/2026-11-17-police-and-wanted/task-2-report.md", ".superpowers/sdd/2026-11-17-police-and-wanted/task-4-report.md", "docs/superpowers/plans/2026-09-23-persistence-phase-3.md (The medium)", "70 Batches/FPS System/FPS-Spraypaint-Phase-2.md", "70 Batches/FPS System/FPS-Persistence-Phase-3.md", "70 Batches/FPS System/Notification-Queue-While-Panel-Open.md", "70 Batches/Robbery System/Puzzle-Prompt-Guard-Cash-Logo-And-GUI-Fades.md", "70 Batches/FPS System/FPS-Knife-Bleed-Melee.md", "70 Batches/FPS System/FPS-New-Guns-Missing-MuzzleAttachment-Fix.md", "70 Batches/FPS System/FPS-Enemy-Search-State-Spin-Fix.md", "70 Batches/Robbery System/Performance-Optimization-And-Unification.md", "OBT Vault/50 Engine Traps/Luau and Scripting Traps.md (generic traps)", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -148,3 +148,5 @@ Language and runtime behaviour that shipped bugs or misled a measurement.
 - Terrain `WriteVoxels` does not turn a solid voxel (grass) into water in place: write Air first, then the water. And a down-ray from the sky over the city hits the street-light planes (`Roads.NIghtLights`, y 14) first: use `RespectCanCollide` or an Include filter. [[2026-11-20 Bank Guards Vault Shots Patrol Paths Park and Faces]]
 
 Related: [[Engine Traps MOC]] · [[Studio MCP Gotchas]] · [[Unit Test Runner]]
+
+- **A script cannot `:Fire()` a built-in event** (2026-11-28): `ProximityPrompt.Triggered:Fire(player)` errors (only `BindableEvent`s fire). For a test or admin seam, keep the handler a named function, connect it, and expose the function. [[2026-11-28 New Guns and Casino Heist]]

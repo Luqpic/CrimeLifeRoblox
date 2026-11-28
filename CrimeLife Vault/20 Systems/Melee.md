@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, melee, combat]
-updated: 2026-11-20
+updated: 2026-11-28
 sources: ["CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Knife-Bleed-Melee.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Baton-Stun-Becomes-A-Stagger.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Melee-Shop-View-And-Bleed-Effect.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Melee-Hit-And-LevelUp-VFX.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Crowbar-*.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Weaponary-Melee-Display-Fixes-And-Baton.md", "CrimeLifeRoblox/FPSSystem/Blaster/ShotResolver.luau", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-3-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-3-review.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/progress.md"]
 ---
 
@@ -40,6 +40,9 @@ Crowbar, Baton and Knife swing on the shared blaster ([[Weapons and Blaster]]) a
 - **Code:** numbers in `ReplicatedStorage.Combat.MeleeRules`; client `ReplicatedStorage.Blaster.Scripts.MeleeController`.
 
 [[2026-11-20 Melee Combos and Block]]
+
+## Fire Axe, Baseball Bat, Machete (2026-11-28)
+Built by `FPSSystem/Blaster/BuildMeleeFromCrowbar.luau` on the Crowbar skeleton. The hand, measured in Play: the equipped Tool's right hand at Body (0, 0.13, 0.98), the viewmodel's at (-0.29, -0.04, 0); the Tool's `Handle` part (z -2.03) is not where the hand is. The mesh's handle end sits just behind each hand and the blade runs toward Body -Z. Axe 60 damage, 60 swings a minute; Bat 40, knockback 140; Machete 35, 110 a minute, a 3 s bleed. [[2026-11-28 New Guns and Casino Heist]]
 
 ## Extend it
 New melee: clone the Baton / Crowbar Tool and viewmodel, keep `Body` as the invisible rig hub, weld a cloned MeshPart blade (not a `SpecialMesh` scale), add a `profiles` entry, set `Category = Melee` and a `Price`. Stun, bleed, backstab are attributes.

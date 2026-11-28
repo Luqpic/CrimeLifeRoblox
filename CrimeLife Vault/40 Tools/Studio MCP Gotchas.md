@@ -1,7 +1,7 @@
 ---
 type: tool
 tags: [tools, mcp, testing, gotchas]
-updated: 2026-11-20
+updated: 2026-11-28
 sources: ["docs/superpowers/plans/2026-09-23-persistence-phase-3.md (The medium)", "70 Batches/FPS System/FPS-Skins-Card-Detached-And-Palette-Expansion.md", "70 Batches/FPS System/Notification-Card-Fix-And-Weapon-HUD-Move.md", "70 Batches/FPS System/FPS-Hotbar-Icon-Clash-And-Drag-Drop-Feel.md", "70 Batches/FPS System/FPS-Quest-Givers-Law-Enforcement-Outfits.md", "70 Batches/FPS System/FPS-Skins-Card-Sticky-Fix-Responsive-Scale-Budget.md", ".superpowers/sdd/uploaded-asset-ids.md", "OBT Vault/40 Tools/Studio MCP Gotchas.md (generic parts)"]
 ---
 
@@ -68,3 +68,6 @@ Quirks of the `Roblox_Studio` MCP harness itself: `execute_luau`, `user_mouse_in
 - Enemies walk: a target placed and shot a beat later has moved. Place with position only, not the shooter's full `CFrame` (which put a target at Y = -0.65 under the floor) ([[FPS-Shotgun-Kill-Knockback]]).
 
 Related: [[Tools MOC]] · [[Screen Captures]] · [[Studio Host and Instance Id]]
+
+- **`screen_capture` needs one camera at a time and a fresh frame** (2026-11-28). Parallel captures hang (the second and third waited past 120 s) or return another call's camera. The first capture after a big camera move can return the previous frame (a "black backdrop" shot came back grey): set `workspace.CurrentCamera.CFrame` in `execute_luau`, `task.wait(1.5)`, then capture with the same position. Mid-session every capture hung, in Edit and Play, while the developer was away (likely the display slept): plan read-back checks that do not need the viewport. [[2026-11-28 New Guns and Casino Heist]]
+- **Transparent product shots by difference matte** (2026-11-28): shoot the object twice in Edit against an unlit white and an unlit black `SurfaceGui` (`LightInfluence` 0) backdrop at the same framing (two copies of the rig 400 studs apart; a directional sun lights both alike), post effects and Atmosphere off, HUD hidden (`StarterGui.ShowDevelopmentGui`), FOV 12; alpha = 1 - (W - B) / (backdropW - backdropB). The "white" backdrop renders about 205 to 223 grey; read it from the corners. Restore every Lighting change after.

@@ -1,7 +1,7 @@
 ---
 type: reference
 tags: [start, in-progress]
-updated: 2026-11-21
+updated: 2026-11-28
 sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs Combat Stealth Gacha]]"]
 ---
 
@@ -9,7 +9,33 @@ sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs 
 
 **Read this first after a context compaction.** It holds the request in progress, every answer the developer gave, what is done and what is next. Update it after each step. When a part is finished, it moves to a batch note in `70 Batches/` and the line here says so.
 
-## NEWEST request (2026-11-21, after the serious faces batch): ALL TEN PARTS DONE, see [[2026-11-21 Vault Police Realistic Heat Quest HUD Patrols Sneak Camera Cleanup Underground]]
+## NEWEST request (2026-11-28): new guns + the casino heist. BOTH PARTS DONE, see [[2026-11-28 New Guns and Casino Heist]]
+Verbatim: [[2026-11-28 New Guns and Casino Heist]]. Window: the developer picked **the LOCAL file `Crimelife city.rbxl`** (Studio id `05dda6b3-...`, PlaceId 0, it carries the 11-21 work); Claude saves the file after each part, never publishes. The copy `Crimelife city copy.rbxl` (id `c56585cd-...`) is the read-only source of `UnderGroundCasino`.
+
+### Parts
+1. **10 new low-poly guns** from the Creator Store through the gun pipeline ([[Add a Gun]]), filling the existing tabs (SMGs/LMGs under AutoRifle), **plus a few melee**; gacha Rarity attributes; side-profile **transparent PNGs only** (muzzle right, 2048 px) for the developer's loadout photo; no in-game icon upload.
+2. **Casino heist** on `Workspace.Map.Robbery.CasinoMain` with the underground from the copy.
+
+### Answers (pickers, 2026-11-28)
+- **Studio:** local file, Claude saves it (the cloud place was not opened).
+- **Guns:** 10; "Fill existing tabs" + "Melee too"; shots "PNG only".
+- **Door:** "Hack 3 computers": each hack lights a lamp on the door panel; all 3 lit, the button opens the door.
+- **Hack:** "Puzzle, then defend": a short puzzle starts a 30 s upload that pauses with no robber within 12 studs (like the broadcast desk).
+- **Way down:** "Elevator behind door": a lift to an underground sealed far below the city (like the Bank vault, no sky).
+- **Reward:** "About 2x Bank": duffel cap 25,000, a heavy Jewel carry ~15,000, slot jackpots; ~50k a full run.
+- **Machines:** "Both kinds": most marked machines Crack Open (hold, cash to bag); 2 to 3 golden machines Rig Jackpot (reel-stop minigame; a miss sounds the alarm).
+- **Hazards below:** laser grids, collapsing tiles, moving platforms (no fuse box). The pit kills.
+- **Guards:** "Heavy": ~10 upstairs (Security batons on the obby, armed on balconies), hostile once the robbery starts or to wanted players; 4 below plus police waves after the door opens.
+- **PvP access:** "Anyone, door stays open".
+- **Upstairs obby:** computers on obby tops (a fall upstairs costs time only); chip stacks on routes; security cameras (crouch hides; spotted = guards alerted, +heat; hack a camera to blind it 30 s). No lockdown shutters.
+- **Pit loot:** "Drops at the pit edge": the bag on the last solid ground for 2 minutes, for anyone; a Jewel carry goes back to its plinth.
+- **Heat/time:** "Bank-like, longer": alarm 4 stars, police kills to 5; session 12 min, cooldown 40 min.
+
+### Progress
+- **Part 1 DONE (saved to the local file 15:15).** 10 guns + 3 melee built: Silenced Pistol, Smart Pistol (Burst), Machine Pistol, MAC-10, AR Carbine, Battle Rifle, DMR, M249, Pump Action, Double Barrel; Fire Axe, Baseball Bat, Machete. Guns through `BuildNewPistolsShotguns.luau` (rows added, donors Glock 17 / AK47 / Mossberg 590), melee through the new `BuildMeleeFromCrowbar.luau` (hand measured in Play: Tool (0, 0.13, 0.98), viewmodel (-0.29, -0.04, 0)). Staged sources in `ServerStorage.WeaponSources.NewGuns`. Profiles added to `WeaponViewmodelMotion` in Studio (the disk mirror is far behind Studio; refresh at batch end). Stray parts removed (MAC-10 Mesh6 line, Pump Action sight wire, machete floating wedges; machete re-staged 15 degrees straight and rolled 90). City 407 / 407. Catalog has all 13; 0 client and server errors equipping each. PNGs: `Documents/Roblox/Loadout Shots 2026-11-28/` (13 transparent 2048-wide, difference matte from white and black backdrops, previews in `previews/`). Sources: RabiMaster9 110602808776017, ouraneox MAC10 6169371009, Leadership_Day 12914191488, ComradeMaz M249 4985579146, ThatNotTooDumbGuy 15339653213, gorebuster bat+machete 506014597.
+- **Part 2 DONE (saved to the local file).** The casino heist end to end in Play; city 407 / 407, heist 781 / 0. Waiting on the developer: a look and a play (captures stopped working mid-session), icons, two-player run, local file vs cloud place ([[Open Items]], casino block).
+
+## Earlier request (2026-11-21, after the serious faces batch): ALL TEN PARTS DONE, see [[2026-11-21 Vault Police Realistic Heat Quest HUD Patrols Sneak Camera Cleanup Underground]]
 Nothing in progress. Only the gacha Robux products of an earlier request still wait (the developer must approve `open_cloud_invoke`).
 Verbatim: [[2026-11-21 Vault Police Realistic Heat Quest HUD Wall Patrols Sneak Camera Cleanup Underworld]]. Parts:
 1. **More police in the Bank vault** (the gold room, Image 3).

@@ -1,7 +1,7 @@
 ---
 type: trap
 tags: [trap, physics, character, humanoid, raycast]
-updated: 2026-11-21
+updated: 2026-11-28
 sources: ["70 Batches/FPS System/FPS-Carried-Weapons-Absorbed-Hits.md", "70 Batches/FPS System/FPS-Clustered-Enemies-Stop-Attacking.md", "70 Batches/FPS System/Enemies-Climbing-Each-Other-And-Nameplate-Gap.md", "70 Batches/FPS System/FPS-Shotgun-Kill-Knockback.md", "70 Batches/FPS System/FPS-RPG-Gamepass-Launcher.md", "70 Batches/FPS System/FPS-Viewmodel-KeyframeSequence-Export.md", "70 Batches/FPS System/FPS-Knife-Bleed-Melee.md", "70 Batches/FPS System/FPS-Baton-Stun-Becomes-A-Stagger.md", "OBT Vault/50 Engine Traps/Physics and Character Traps.md (generic traps)", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-1-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-2-report.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -118,3 +118,6 @@ Humanoids, raycasts, collision groups, rigs and knockback. Systems: [[Weapons an
 - A Decal on a MeshPart follows the mesh's UVs: a classic face on the dynamic head showed as a fragment in a corner, and the head's eyes and mouth are geometry. Hide the head and weld a classic head (Part + Head SpecialMesh) for a classic face. [[2026-11-20 Bank Guards Vault Shots Patrol Paths Park and Faces]]
 
 Related: [[Engine Traps MOC]] · [[Camera and Input Traps]] · [[Streaming and Replication Traps]]
+
+- **Invisible solid walls block casts and shots** (2026-11-28): the casino balconies carried a `Transparency` 1, `CanCollide` true wall (150 x 23 x 3) on their inner edges. It stopped players reaching the balcony, a camera's line-of-sight ray (`RespectCanCollide`) and the guards' shots (only invisible non-solid ghost parts are passed by `castRays`). Search a building for `Transparency >= 0.99` and `CanCollide` before building line-of-sight features in it. [[2026-11-28 New Guns and Casino Heist]]
+- **A sliding platform over a railed catwalk jams** (2026-11-28): a servo `PrismaticConstraint` platform moving sideways across a catwalk gap stopped 1.2 studs out against the railing pipes; turning the attachments' axis to world Y (bobbing in the gap) cleared them.

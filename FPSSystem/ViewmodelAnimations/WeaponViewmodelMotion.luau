@@ -47,6 +47,14 @@ local profiles = {
 	["Mossberg 590"]={"pump",1.50,.48}, ["PB"]={"pistol",.58,.32},
 	["S&W 29"]={"revolver",1.65,.46}, ["Scar L"]={"rifle",.98,.42},
 	["Sig MPX"]={"rifle",.60,.34}, ["Spas 12"]={"pump",1.55,.50},
+	-- 2026-11-28 low-poly Creator Store guns and melee (Studio holds the 2026-09-24 Glock/Mossberg/RPG rows too;
+	-- this mirror lags Studio for those, see the vault Open Items)
+	["Silenced Pistol"]={"pistol",.85,.31}, ["Smart Pistol"]={"pistol",.95,.33},
+	["Machine Pistol"]={"pistol",.70,.30}, ["MAC-10"]={"pistol",.68,.30},
+	["AR Carbine"]={"rifle",.90,.40}, ["Battle Rifle"]={"rock",1.18,.46},
+	["DMR"]={"rifle",1.30,.48}, ["M249"]={"rifle",1.60,.58},
+	["Pump Action"]={"pump",1.50,.48}, ["Double Barrel"]={"shell",1.40,.45},
+	["Fire Axe"]={"melee",1.00,.42}, ["Baseball Bat"]={"melee",1.00,.42}, ["Machete"]={"melee",1.00,.42},
 }
 
 -- Approved showcase pass: deliberately different silhouettes and action phrasing.
