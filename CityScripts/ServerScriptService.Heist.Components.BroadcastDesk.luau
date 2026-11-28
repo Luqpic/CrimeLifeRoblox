@@ -11,6 +11,10 @@
 -- Final review I1 (2026-11-18): carriers can't rob. isBlocked (the carry check) refuses Go Live with reason
 -- "carrying_supplies", and a carrier in range at completion is not paid (still counts as holding the desk).
 -- Leftovers (2026-11-18): a refused press through the prompt goes to onRefused, so the presser is told why.
+-- Casino (2026-11-28): deps.texts (opt-in) = {action, object, live (a "%d:%02d" format), armed, done, off} for a
+-- desk that is not a broadcast (the casino computers' upload); each missing key keeps the broadcast wording.
+-- Casino polish (2026-11-29): texts.waiting (opt-in) is what a locked desk reads while a robbery runs (from
+-- OnSessionStart until Arm), so the label names the next step instead of "off"; Seal and the idle desk keep texts.off.
 local BroadcastDesk = {}
 BroadcastDesk.__index = BroadcastDesk
 
@@ -59,8 +63,9 @@ function BroadcastDesk.new(model: Model, deps)
 
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.Name = "GoLivePrompt"
-	prompt.ActionText = "Go Live"
-	prompt.ObjectText = "Broadcast Desk"
+	local texts = deps.texts or {}
+	prompt.ActionText = texts.action or "Go Live"
+	prompt.ObjectText = texts.object or "Broadcast Desk"
 	prompt.HoldDuration = HOLD_DURATION
 	prompt.MaxActivationDistance = deps.config.BroadcastRange
 	prompt.RequiresLineOfSight = false
@@ -81,6 +86,7 @@ function BroadcastDesk.new(model: Model, deps)
 		onComplete = deps.onComplete,
 		isBlocked = deps.isBlocked or function() return false end,
 		onRefused = deps.onRefused or function() end,
+		texts = texts,
 		state = "locked",
 		airSeconds = 0,
 		_lastUpdate = 0,
@@ -97,13 +103,13 @@ end
 function BroadcastDesk:_render()
 	if self.state == "live" then
 		local left = math.max(0, math.ceil(self.config.BroadcastSeconds - self.airSeconds - 1e-6))
-		self.label.Text = string.format("LIVE %d:%02d", left // 60, left % 60)
+		self.label.Text = string.format(self.texts.live or "LIVE %d:%02d", left // 60, left % 60)
 	elseif self.state == "armed" then
-		self.label.Text = "GO LIVE"
+		self.label.Text = self.texts.armed or "GO LIVE"
 	elseif self.state == "done" then
-		self.label.Text = "AIRED"
+		self.label.Text = self.texts.done or "AIRED"
 	else
-		self.label.Text = "OFF AIR"
+		self.label.Text = self.texts.off or "OFF AIR"
 	end
 end
 
@@ -197,6 +203,7 @@ function BroadcastDesk:OnSessionStart()
 	table.clear(self._holdBegan)
 	self:_setOpen(false)
 	self:_render()
+	if self.texts.waiting then self.label.Text = self.texts.waiting end
 end
 
 -- Session end: whatever was on air stops, unpaid. The next OnSessionStart re-locks it.
@@ -204,7 +211,7 @@ function BroadcastDesk:Seal()
 	if self.state ~= "locked" then self.state = "done" end
 	table.clear(self._holdBegan)
 	self:_setOpen(false)
-	self.label.Text = "OFF AIR"
+	self.label.Text = self.texts.off or "OFF AIR"
 end
 
 function BroadcastDesk:Forget(player)

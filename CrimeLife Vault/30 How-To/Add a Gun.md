@@ -1,7 +1,7 @@
 ---
 type: howto
 tags: [howto, weapons, viewmodel]
-updated: 2026-11-28
+updated: 2026-11-29
 sources: ["CrimeLifeRoblox/FPSSystem/Blaster/BuildNewPistolsShotguns.luau", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Eight-New-Pistols-And-Shotguns.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-New-Guns-Missing-MuzzleAttachment-Fix.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Loadout-Expansion-10-New-Guns.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-RPG-Gamepass-Launcher.md", "CrimeLifeRoblox/FPSSystem/ViewmodelAnimations/WeaponViewmodelMotion.luau", "CLAUDE.md"]
 ---
 
@@ -20,7 +20,7 @@ Skills: `roblox-game-systems`, `roblox-characters-animation` (see [[Roblox Skill
 6. **Check `MuzzleAttachment`** sits just inside the barrel tip on both the Tool and the viewmodel. Without it the controller stops before wiring equip, fire and reload, and the gun is held as a plain object. The shared convention is the same proportion of the body on 12 of 15 guns; do not copy one reference gun's position.
 7. **Icon:** set the Tool's `TextureId` (hotbar and shop card) and keep the id in the `SPECS` row so a rebuild keeps it. See [[Icon Pipeline]]. `icon` may be `""` (no art yet; the name shows).
 
-Creator Store sources (2026-11-28): flatten the model (every BasePart a direct child), strip joints, scripts and invisible hitboxes, stand it upright with the muzzle along +X and give the row `nativeFwd = Vector3.xAxis, nativeUp = Vector3.yAxis`; keep the sources in `ServerStorage.WeaponSources` (out of the world). Shoot the gun from the side before building: stray hair-thin parts show there. Donors must be original rigs (Glock 17, AK47, Mossberg 590): a built gun's viewmodel `Mesh1` is not its Body.
+Creator Store sources (2026-11-28): flatten the model (every BasePart a direct child), strip joints, scripts and invisible hitboxes, stand it upright with the muzzle along +X and give the row `nativeFwd = Vector3.xAxis, nativeUp = Vector3.yAxis`; keep the sources in `ServerStorage.WeaponSources` (out of the world). Shoot the gun from the side before building: stray hair-thin parts show there, and so does a model staged upside down (magazine and grip pointing up: the drypineapple6 pack came in every orientation, 2026-11-29). Turn the source 180 degrees about X and rebuild; a bounding box cannot tell up from down. Donors must be original rigs (Glock 17, AK47, Mossberg 590): a built gun's viewmodel `Mesh1` is not its Body.
 8. **Shop preview:** if the 3D preview shows upside down, set `ShopViewRotation` (the AK47 body frame needs `180, 0, 0`). A bounding box cannot tell up from down.
 9. **Sounds** live in the Tool's `Sounds` folder; see [[Add a Sound]].
 10. Nothing to change in the shop, catalog, upgrades or skins: the catalog picks up any Tool with `Category`, and `SkinApplier` recolours any visible part under `Blaster`.

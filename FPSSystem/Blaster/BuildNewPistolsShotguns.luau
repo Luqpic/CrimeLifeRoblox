@@ -88,6 +88,32 @@ local SPECS = {
 	 stats={Category="Shotgun",Price=700,Rarity="Rare",Description="Classic pump shotgun, 6 shells",damage=15,rateOfFire=85,magazineSize=6,range=560,spread=8.5,recoilMin=V2(-6,25),recoilMax=V2(10,35),reloadTime=0.5,fireMode="Semi"}},
 	{src=source("NewGuns", "Double Barrel"), name="Double Barrel", icon="", donor="Mossberg 590", len=6.4, nativeFwd=Vector3.xAxis, nativeUp=Vector3.yAxis, sounds="Sawed-Off 870",
 	 stats={Category="Shotgun",Price=900,Rarity="Epic",Description="Two barrels fired back to back, then reload",damage=20,rateOfFire=300,magazineSize=2,range=450,spread=10,recoilMin=V2(-6,32),recoilMax=V2(12,44),reloadTime=0.5,fireMode="Semi"}},
+
+	-- 2026-11-29: ten more (same staging). Sources: RabiMaster9 110602808776017 (Compact, Competition, Heavy pistols),
+	-- drypineapple6 "FPS Low Poly Gun Pack" 70800512632649 (Magnum and Snub revolvers, Classic Rifle, Tactical Carbine;
+	-- every one came in its own orientation: the revolvers were turned upright when staged, the Classic Rifle and
+	-- Tactical Carbine 180 degrees about X after their side shots showed them upside down), GunsInBlender "Low Poly MP5"
+	-- 4964689566, ViruXex "Low poly Koch MP5-SD" 1701971236, SUPERMEOWguys "Low Poly Shotgun" 102599014388952.
+	{src=source("NewGuns", "Compact Pistol"), name="Compact Pistol", icon="", donor="Glock 17", len=1.7, nativeFwd=Vector3.xAxis, nativeUp=Vector3.yAxis,
+	 stats={Category="Pistol",Price=350,Rarity="Common",Description="Small, quick semi-auto pistol, 10 rounds",damage=21,rateOfFire=650,magazineSize=10,range=750,spread=1.8,recoilMin=V2(0,8),recoilMax=V2(3,12),reloadTime=1.3,fireMode="Semi"}},
+	{src=source("NewGuns", "Competition Pistol"), name="Competition Pistol", icon="", donor="Glock 17", len=2.2, nativeFwd=Vector3.xAxis, nativeUp=Vector3.yAxis, sounds="SIG M17",
+	 stats={Category="Pistol",Price=800,Rarity="Epic",Description="Long-slide match pistol, the most accurate sidearm",damage=30,rateOfFire=520,magazineSize=12,range=1000,spread=0.9,recoilMin=V2(0,9),recoilMax=V2(2,12),reloadTime=1.4,fireMode="Semi"}},
+	{src=source("NewGuns", "Heavy Pistol"), name="Heavy Pistol", icon="", donor="Glock 17", len=2.1, nativeFwd=Vector3.xAxis, nativeUp=Vector3.yAxis, sounds="Deagle",
+	 stats={Category="Pistol",Price=575,Rarity="Rare",Description="Large-calibre semi-auto, 9 rounds that hit hard",damage=33,rateOfFire=480,magazineSize=9,range=950,spread=1.9,recoilMin=V2(0,14),recoilMax=V2(4,19),reloadTime=1.4,fireMode="Semi"}},
+	{src=source("NewGuns", "Magnum Revolver"), name="Magnum Revolver", icon="", donor="Glock 17", len=2.5, nativeFwd=Vector3.xAxis, nativeUp=Vector3.yAxis, sounds="Mateba 2006M",
+	 stats={Category="Pistol",Price=875,Rarity="Epic",Description="Long-barrel magnum, 6 heavy rounds",damage=52,rateOfFire=150,magazineSize=6,range=1050,spread=1.6,recoilMin=V2(0,20),recoilMax=V2(5,28),reloadTime=2.4,fireMode="Semi"}},
+	{src=source("NewGuns", "Snub Revolver"), name="Snub Revolver", icon="", donor="Glock 17", len=1.6, nativeFwd=Vector3.xAxis, nativeUp=Vector3.yAxis, sounds="S&W 29",
+	 stats={Category="Pistol",Price=525,Rarity="Rare",Description="Snub-nose revolver, 5 rounds up close",damage=40,rateOfFire=200,magazineSize=5,range=650,spread=2.4,recoilMin=V2(0,16),recoilMax=V2(4,22),reloadTime=2.0,fireMode="Semi"}},
+	{src=source("NewGuns", "MP5"), name="MP5", icon="", donor="AK47", len=5.4, nativeFwd=Vector3.xAxis, nativeUp=Vector3.yAxis, sounds="MP9",
+	 stats={Category="AutoRifle",Price=400,Rarity="Common",Description="Steady SMG, 30 rounds",damage=12,rateOfFire=850,magazineSize=30,range=850,spread=2.8,recoilMin=V2(-2,4),recoilMax=V2(2,8),reloadTime=1.5,fireMode="Auto"}},
+	{src=source("NewGuns", "MP5-SD"), name="MP5-SD", icon="", donor="AK47", len=5.8, nativeFwd=Vector3.xAxis, nativeUp=Vector3.yAxis, sounds="Sig MPX",
+	 stats={Category="AutoRifle",Price=525,Rarity="Rare",Description="Integrally suppressed SMG, 30 rounds",damage=11,rateOfFire=800,magazineSize=30,range=800,spread=2.2,recoilMin=V2(-2,3),recoilMax=V2(2,6),reloadTime=1.6,fireMode="Auto"}},
+	{src=source("NewGuns", "Classic Rifle"), name="Classic Rifle", icon="", donor="AK47", len=6.9, nativeFwd=Vector3.xAxis, nativeUp=Vector3.yAxis, sounds="AKM",
+	 stats={Category="AutoRifle",Price=600,Rarity="Rare",Description="Wood-stock auto rifle, 30 rounds",damage=18,rateOfFire=600,magazineSize=30,range=1000,spread=2.1,recoilMin=V2(-2,7),recoilMax=V2(3,12),reloadTime=1.7,fireMode="Auto"}},
+	{src=source("NewGuns", "Tactical Carbine"), name="Tactical Carbine", icon="", donor="AK47", len=6.4, nativeFwd=Vector3.xAxis, nativeUp=Vector3.yAxis, sounds="Scar L",
+	 stats={Category="AutoRifle",Price=825,Rarity="Epic",Description="Optic carbine, 30 rounds, tight spread",damage=17,rateOfFire=720,magazineSize=30,range=1050,spread=1.3,recoilMin=V2(-2,5),recoilMax=V2(2,9),reloadTime=1.6,fireMode="Auto"}},
+	{src=source("NewGuns", "Trench Shotgun"), name="Trench Shotgun", icon="", donor="Mossberg 590", len=6.8, nativeFwd=Vector3.xAxis, nativeUp=Vector3.yAxis,
+	 stats={Category="Shotgun",Price=675,Rarity="Rare",Description="Short pump shotgun, 5 shells",damage=16,rateOfFire=80,magazineSize=5,range=520,spread=9,recoilMin=V2(-6,26),recoilMax=V2(10,36),reloadTime=0.5,fireMode="Semi"}},
 }
 -- All eight sources lie on their side: muzzle along world -X, gun-up along world -Z.
 local NATIVE_FWD, NATIVE_UP = Vector3.new(-1,0,0), Vector3.new(0,0,-1)

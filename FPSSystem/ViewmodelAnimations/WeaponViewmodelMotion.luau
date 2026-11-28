@@ -47,14 +47,25 @@ local profiles = {
 	["Mossberg 590"]={"pump",1.50,.48}, ["PB"]={"pistol",.58,.32},
 	["S&W 29"]={"revolver",1.65,.46}, ["Scar L"]={"rifle",.98,.42},
 	["Sig MPX"]={"rifle",.60,.34}, ["Spas 12"]={"pump",1.55,.50},
-	-- 2026-11-28 low-poly Creator Store guns and melee (Studio holds the 2026-09-24 Glock/Mossberg/RPG rows too;
-	-- this mirror lags Studio for those, see the vault Open Items)
+	-- Glock-rigged pistols and Mossberg-rigged shotguns (mesh swapped onto the donor skeleton).
+	["Glock 18"]={"pistol",.72,.30}, ["SIG M17"]={"pistol",.80,.31},
+	["M45A1"]={"pistol",1.15,.34}, ["USP Compact"]={"pistol",.95,.32},
+	["Remington 870"]={"pump",1.50,.48}, ["Sawed-Off 870"]={"pump",1.70,.42},
+	["MP-153"]={"shell",1.25,.45}, ["SPAS-13"]={"pump",1.45,.50},
+	-- AK47-rigged launcher: the heaviest kick of any rifle-rigged weapon, and the slowest to bring up.
+	["RPG"]={"launcher",1.80,.60},
+	-- 2026-11-28 low-poly Creator Store guns and melee
 	["Silenced Pistol"]={"pistol",.85,.31}, ["Smart Pistol"]={"pistol",.95,.33},
 	["Machine Pistol"]={"pistol",.70,.30}, ["MAC-10"]={"pistol",.68,.30},
 	["AR Carbine"]={"rifle",.90,.40}, ["Battle Rifle"]={"rock",1.18,.46},
 	["DMR"]={"rifle",1.30,.48}, ["M249"]={"rifle",1.60,.58},
 	["Pump Action"]={"pump",1.50,.48}, ["Double Barrel"]={"shell",1.40,.45},
 	["Fire Axe"]={"melee",1.00,.42}, ["Baseball Bat"]={"melee",1.00,.42}, ["Machete"]={"melee",1.00,.42},
+	-- 2026-11-29 ten more low-poly guns
+	["Compact Pistol"]={"pistol",.70,.30}, ["Competition Pistol"]={"pistol",.90,.32},
+	["Heavy Pistol"]={"pistol",1.20,.36}, ["Magnum Revolver"]={"revolver",1.55,.42},
+	["Snub Revolver"]={"revolver",1.30,.38}, ["MP5"]={"rifle",.55,.32}, ["MP5-SD"]={"rifle",.52,.32},
+	["Classic Rifle"]={"rock",1.05,.44}, ["Tactical Carbine"]={"rifle",.92,.40}, ["Trench Shotgun"]={"pump",1.50,.48},
 }
 
 -- Approved showcase pass: deliberately different silhouettes and action phrasing.
@@ -142,6 +153,7 @@ local drawPoses = {
 	pistol=pose(.12,-.55,.22,-24,8,18),
 	revolver=pose(.18,-.62,.28,-28,12,24),
 	rifle=pose(.18,-.58,.38,-16,20,26),
+	launcher=pose(.18,-.58,.38,-16,20,26),
 	rock=pose(.20,-.60,.40,-18,18,30),
 	bullpup=pose(.12,-.44,.24,-12,24,18),
 	top=pose(.10,-.42,.24,-10,14,16),
@@ -160,6 +172,46 @@ local swingWindups={
 	Shoot2=pose(.14,.04,.10,12,26,-20),
 	Shoot3=pose(-.12,.06,.14,16,-22,16),
 }
+
+-- A launcher's reload: the support hand reaches down out of view, comes back up holding the round,
+-- carries it to the front of the tube and pushes it home, then returns to its grip. The round rides its
+-- own Body->Round joint (built by BuildNewPistolsShotguns), and between picking it up and letting go the
+-- hand's track is the round's track shifted by one constant, so the round never slides in the hand.
+--
+-- Built per rig rather than authored as numbers: the hand's rest is only known once the joints above have
+-- been solved (rest pose, drift correction). Every key below is a translation in pivot space (-Z forward,
+-- +Y up), relative to the round seated in the tube.
+local LAUNCHER_POUCH = Vector3.new(-.55, -3.4, 2.4) -- low and back, well below the view: the round is picked up off-screen
+local LAUNCHER_APPROACH = Vector3.new(-.35, -.55, -2.3) -- rising in, under the muzzle
+local LAUNCHER_READY = Vector3.new(0, .03, -2.55) -- lined up with the bore, tail just clear of the mouth
+local LAUNCHER_MARKERS = {{.05,"MagOut"},{.72,"MagIn"}}
+
+local function launcherReload(model, pivot, joints, frameInBody)
+	local round, arm = joints.Round, joints.LeftArm
+	local body = model:FindFirstChild("Body", true)
+	local frame = arm and frameInBody("LeftArm")
+	if not (round and arm and body and frame) then
+		return nil
+	end
+	-- The hand is whichever end of the arm lies nearer the weapon (same rule as the drift correction).
+	local half = arm.joint.Part1.Size.Z / 2
+	local a = (frame * CFrame.new(0, 0, -half)).Position
+	local b = (frame * CFrame.new(0, 0, half)).Position
+	local hand = pivot:ToObjectSpace(body.CFrame) * (if a.Magnitude < b.Magnitude then a else b)
+	local grip = pivot:PointToObjectSpace(round.joint.Part1.Position)
+	local held = grip - hand -- hand track = round track + held, while the round is in the hand
+	local function at(v) return CFrame.new(v) end
+	-- Pulled back and down with the mouth angled in toward the camera (tuned by frozen-pose screenshots:
+	-- the rifle-style tilt hid the whole carry behind the tube, a larger one filled the screen with it).
+	local holding = pose(-.10, -.35, .55, 4, 16, 10)
+	return {
+		Body = {{0,I},{.18,holding},{.80,holding},{.92,pose(-.02,.04,-.06,2,3,-3)},{1,I}},
+		Round = {{0,at(LAUNCHER_POUCH)},{.24,at(LAUNCHER_POUCH)},{.46,at(LAUNCHER_APPROACH)},
+			{.58,at(LAUNCHER_READY)},{.74,I},{1,I}},
+		LeftArm = {{0,I},{.24,at(LAUNCHER_POUCH + held)},{.46,at(LAUNCHER_APPROACH + held)},
+			{.58,at(LAUNCHER_READY + held)},{.74,at(held)},{.90,I},{1,I}},
+	}, LAUNCHER_MARKERS
+end
 
 function Motion.new(model,tool,emit)
 	local name=tool:GetAttribute("viewModel") or model.Name
@@ -244,6 +296,10 @@ function Motion.new(model,tool,emit)
 
 	local tracks,markers=reloadTracks(profile[1])
 	if authored then tracks,markers=authored.reload,authored.markers end
+	if profile[1]=="launcher" then
+		local launcherTracks,launcherMarkers=launcherReload(model,pivot,joints,frameInBody)
+		if launcherTracks then tracks,markers=launcherTracks,launcherMarkers end
+	end
 	local muzzle=model:FindFirstChild("MuzzleAttachment",true)
 	local sight=if muzzle then pivot:PointToObjectSpace(muzzle.WorldPosition) else Vector3.new(0,0,-2)
 	-- Root-space optic centres, calibrated against the screen centre in ADS.
@@ -367,12 +423,15 @@ function Motion:step(dt,speed,sprinting)
 		local k=self.authored and self.authored.kick
 		p.Body=p.Body*(if k then pose(0,k[1]*kick,k[2]*kick,k[3]*kick,k[4]*kick,k[5]*kick)
 			else pose(0,.015*kick,.14*kick,4.5*kick,-.65*kick,-.8*kick))
-		-- Pump weapons have no isolated fore-end mesh; the support hand performs the cycle.
+		-- The support hand performs the cycle. A viewmodel whose fore-end is its own mesh carries it on a
+		-- Body->Pump joint, which slides with the hand; older rigs have the fore-end fused into the body.
 		if self.kind=="pump" and not r then
 			local age=self.clock-self.lastShot
 			if age>=.09 and age<.49 then
-				p.LeftArm=sample({{.09,I},{.23,pose(0,-.035,if self.authored then .55 else .30,3,0,0)},
-					{.31,pose(0,-.035,if self.authored then .55 else .30,3,0,0)},{.43,I},{.49,I}},age)
+				local travel=if self.authored then .55 else .30
+				p.LeftArm=sample({{.09,I},{.23,pose(0,-.035,travel,3,0,0)},
+					{.31,pose(0,-.035,travel,3,0,0)},{.43,I},{.49,I}},age)
+				p.Pump=CFrame.new(p.LeftArm.Position)
 			end
 		end
 	end

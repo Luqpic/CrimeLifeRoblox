@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, weapons, combat, blaster]
-updated: 2026-11-28
+updated: 2026-11-29
 sources: ["70 Batches/2026-11-17 Known Issues Pass.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Loadout-*.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Shotgun-Kill-Knockback.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Carried-Weapons-Absorbed-Hits.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-RPG-*.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Eight-New-Pistols-And-Shotguns.md", "CrimeLifeRoblox/FPSSystem/Blaster/ShotResolver.luau", "CrimeLifeRoblox/FPSSystem/Blaster/BuildNewPistolsShotguns.luau", "CLAUDE.md (Systems)", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-3-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-3-review.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/progress.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -36,6 +36,9 @@ Every gun, melee weapon and the RPG runs on one shared, data-driven blaster: sta
 
 ## Low-poly guns (2026-11-28)
 Ten more guns from the Creator Store through `BuildNewPistolsShotguns.luau` (rows with `nativeFwd`/`nativeUp`, no icon): Silenced Pistol, Smart Pistol (Burst), Machine Pistol, MAC-10, AR Carbine, Battle Rifle, DMR, M249, Pump Action, Double Barrel. Staged sources in `ServerStorage.WeaponSources.NewGuns`. Side-profile PNGs in `Documents/Roblox/Loadout Shots 2026-11-28/`. [[2026-11-28 New Guns and Casino Heist]]
+
+## Ten more low-poly guns (2026-11-29)
+Same pipeline: Compact Pistol, Competition Pistol, Heavy Pistol, Magnum Revolver, Snub Revolver (Pistol tab), MP5, MP5-SD, Classic Rifle, Tactical Carbine (AutoRifle tab), Trench Shotgun. Classic Rifle and Tactical Carbine were staged upside down and rebuilt after the side shots showed it. PNGs in `Documents/Roblox/Loadout Shots 2026-11-29/`. [[2026-11-29 Casino Polish and Ten More Guns]]
 
 ## Third person over the shoulder (2026-11-20)
 Built on the developer's brief "Add a third person POV for the FPS system (can toggle); reuse OBT's weaponry system". Decision: OBT's shoulder camera ported into CrimeLife's blaster, not OBT's gun engine ([[Admin, Animation and Camera Decisions]]).

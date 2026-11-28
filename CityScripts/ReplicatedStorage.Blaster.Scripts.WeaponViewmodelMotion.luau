@@ -54,6 +54,18 @@ local profiles = {
 	["MP-153"]={"shell",1.25,.45}, ["SPAS-13"]={"pump",1.45,.50},
 	-- AK47-rigged launcher: the heaviest kick of any rifle-rigged weapon, and the slowest to bring up.
 	["RPG"]={"launcher",1.80,.60},
+	-- 2026-11-28 low-poly Creator Store guns and melee
+	["Silenced Pistol"]={"pistol",.85,.31}, ["Smart Pistol"]={"pistol",.95,.33},
+	["Machine Pistol"]={"pistol",.70,.30}, ["MAC-10"]={"pistol",.68,.30},
+	["AR Carbine"]={"rifle",.90,.40}, ["Battle Rifle"]={"rock",1.18,.46},
+	["DMR"]={"rifle",1.30,.48}, ["M249"]={"rifle",1.60,.58},
+	["Pump Action"]={"pump",1.50,.48}, ["Double Barrel"]={"shell",1.40,.45},
+	["Fire Axe"]={"melee",1.00,.42}, ["Baseball Bat"]={"melee",1.00,.42}, ["Machete"]={"melee",1.00,.42},
+	-- 2026-11-29 ten more low-poly guns
+	["Compact Pistol"]={"pistol",.70,.30}, ["Competition Pistol"]={"pistol",.90,.32},
+	["Heavy Pistol"]={"pistol",1.20,.36}, ["Magnum Revolver"]={"revolver",1.55,.42},
+	["Snub Revolver"]={"revolver",1.30,.38}, ["MP5"]={"rifle",.55,.32}, ["MP5-SD"]={"rifle",.52,.32},
+	["Classic Rifle"]={"rock",1.05,.44}, ["Tactical Carbine"]={"rifle",.92,.40}, ["Trench Shotgun"]={"pump",1.50,.48},
 }
 
 -- Approved showcase pass: deliberately different silhouettes and action phrasing.

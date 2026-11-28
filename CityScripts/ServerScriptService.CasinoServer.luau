@@ -1,0 +1,492 @@
+--!strict
+-- The casino heist (2026-11-28; developer request and picker answers in the CrimeLife Vault: 90 Reference/Original
+-- Prompts/Tycoon/2026-11-28 New Guns and Casino Heist, 80 Decisions/Robbery Decisions). A fifth location on the shared
+-- Heist.Services.LocationServer (like NewsStation): an armed player inside the casino starts the alarm (4 stars, up
+-- to 5); everyone inside joins. Upstairs: registers and ATMs as at every store, slot machines (8 Crack Open, 3 golden
+-- Rig Jackpot), chip stacks on the obby routes, sweeping security cameras, ten security guards. The vault door at
+-- the far end of the slot floor opens from its button once all three computers are hacked (a word hack, then a 30 s
+-- upload held within 12 studs); behind it the lift goes down to the underground: a catwalk obby over a pit (lasers,
+-- collapsing tiles, a moving platform, four more guards, police from the door's opening) to the vault with the gold
+-- piles and the Jewel (a 15,000 heavy carry). A fall into the pit kills; the bag drops at the last ground stood on.
+-- Polish (2026-11-29): an objective toast when the alarm starts, the computers read HACK while a robbery runs, the
+-- button post counts the hacks (0/3 .. PRESS .. OPEN), the alarm sounds in all three zones with wall beacons
+-- flashing and the underground's lights turning red, and the door, lift and computers have sounds.
+local CollectionService = game:GetService("CollectionService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerScriptService = game:GetService("ServerScriptService")
+local TweenService = game:GetService("TweenService")
+
+local Config = require(ReplicatedStorage.CasinoShared.Config)
+local HeistConfig = require(ReplicatedStorage.HeistShared.Config)
+local RobbableObject = require(ReplicatedStorage.SharedSystems.RobbableObject)
+local SupplyObject = require(ReplicatedStorage.SharedSystems.SupplyObject)
+local carryState = require(ReplicatedStorage.SharedSystems.CarryState)
+
+local Heist = ServerScriptService.Heist
+local ComponentRegistry = require(Heist.ComponentRegistry)
+local LocationServer = require(Heist.Services.LocationServer)
+local GuardPost = require(Heist.Components.GuardPost)
+local LaserHazard = require(Heist.Components.LaserHazard)
+local MasterComputer = require(Heist.Components.MasterComputer)
+local BroadcastDesk = require(Heist.Components.BroadcastDesk)
+local CasinoCamera = require(Heist.Components.CasinoCamera)
+local CasinoJackpot = require(Heist.Components.CasinoJackpot)
+local CollapsingTile = require(Heist.Components.CollapsingTile)
+local MovingPlatform = require(Heist.Components.MovingPlatform)
+local CarryGetaway = require(Heist.Services.CarryGetaway)
+local HeistPolice = require(Heist.Services.HeistPolice)
+local WantedService = require(ServerScriptService.Wanted.WantedService)
+local Stealth = require(ServerScriptService.Movement.Scripts.Stealth)
+
+local T = Config.Tags
+local shared = ReplicatedStorage.CasinoShared
+local prompts = shared.PromptTemplates
+local remotes = shared.Remotes
+local casino = workspace.Map.Robbery.CasinoMain
+local underground = workspace.Map.Robbery.CasinoUnderground
+local door = casino.CasinoVaultDoor
+local markers = workspace:WaitForChild("CasinoMarkers")
+
+-- Boot invariants: a misplaced or missing piece must name the casino.
+local function expect(tag: string, count: number)
+	local n = #CollectionService:GetTagged(tag)
+	assert(n == count, string.format("[CasinoServer] expected %d %s, found %d", count, tag, n))
+end
+expect(T.CasinoZone, 3)
+expect(T.CasinoRegister, 2)
+expect(T.CasinoATM, 2)
+expect(T.CasinoSlot, 8)
+expect(T.CasinoJackpot, 3)
+expect(T.CasinoComputer, Config.ComputerCount)
+expect(T.CasinoCamera, 4)
+expect(T.CasinoGuardPost, Config.UpstairsGuards + Config.UnderGuards)
+expect(T.CasinoVaultCash, 3)
+expect(T.CasinoLaser, 4)
+expect(T.CasinoTile, 3)
+expect(T.CasinoPlatform, 1)
+assert(#CollectionService:GetTagged(T.CasinoChips) >= 8, "[CasinoServer] expected at least 8 CasinoChips")
+
+-- The underground's box: the pit, last-ground tracking and the lift.
+local ugCF, ugSize = underground:GetBoundingBox()
+local function inUnderground(pos: Vector3): boolean
+	local l = ugCF:PointToObjectSpace(pos)
+	return math.abs(l.X) <= ugSize.X / 2 + 2 and math.abs(l.Z) <= ugSize.Z / 2 + 2 and pos.Y < ugCF.Position.Y + ugSize.Y / 2 + 4
+end
+
+-- Laser contact: the same debounced damage as NewsStation's oil.
+local recentLaserHit = {}
+local function applyLaserDamage(player, source)
+	local nowClock = os.clock()
+	local perPlayer = recentLaserHit[player]
+	if not perPlayer then perPlayer = {} recentLaserHit[player] = perPlayer end
+	local last = perPlayer[source]
+	if last and nowClock - last < Config.LaserDamageCooldown then return end
+	perPlayer[source] = nowClock
+	local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+	if humanoid and humanoid.Health > 0 then
+		humanoid:TakeDamage(humanoid.MaxHealth * Config.LaserDamageFraction)
+	end
+end
+
+local lastGround = {} -- [player] = Vector3: the last ground stood on in the underground, above the pit
+local guardPosts, lasers, cameras, jackpots, computers, desks, platforms = {}, {}, {}, {}, {}, {}, {}
+local heistPolice, jewel, jewelGetaway, location
+local hackedFlags = {} -- [computer index] = true once its upload finished this robbery
+local hackedCount = 0
+local doorOpen = false
+
+local function participantsToast(text: string)
+	for _, player in ipairs(location.bank:GetParticipants()) do location.net:Toast(player, text) end
+end
+
+-- The alarm: LocationServer hosts its sound in one interior zone only; the casino has three (two wings and the
+-- underground), so all three host it. The wall beacons flash with it; the underground's surface lights fade red.
+local beacons = {}
+for _, d in ipairs(casino.CasinoAlarmLights:GetDescendants()) do
+	if d:IsA("BasePart") or d:IsA("Light") then table.insert(beacons, d) end
+end
+local undergroundLights = {}
+for _, d in ipairs(underground:GetDescendants()) do
+	if d:IsA("SurfaceLight") then table.insert(undergroundLights, d) end
+end
+
+location = LocationServer.new({
+	name = "Casino",
+	config = Config,
+	model = casino,
+	interiorRole = "Casino",
+	zoneTag = T.CasinoZone,
+	markerFolder = "CasinoMarkers",
+	exitCFrame = function()
+		local spawn = CollectionService:GetTagged(T.CasinoExitSpawn)[1]
+		return spawn and spawn.CFrame or CFrame.new()
+	end,
+	alarmExtras = {
+		soundHosts = CollectionService:GetTagged(T.CasinoZone),
+		lights = beacons,
+		templights = undergroundLights,
+	},
+	-- after the alarm banner, so the roster (everyone inside) has joined
+	onActive = function()
+		task.delay(1.5, participantsToast, "Hack the three security computers on the obby tops, then open the vault door.")
+	end,
+	onSealed = function() end,
+	heartbeatExtras = function()
+		for _, post in ipairs(guardPosts) do post:Update() end
+		for _, laser in ipairs(lasers) do laser:Update() end
+		for _, desk in ipairs(desks) do desk:Update() end
+		for _, cam in ipairs(cameras) do cam:Update() end
+		for _, platform in ipairs(platforms) do platform:Update() end
+		heistPolice:Update()
+		jewelGetaway:Step()
+		-- the pit and the last ground stood on
+		for _, player in ipairs(Players:GetPlayers()) do
+			local character = player.Character
+			local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+			local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+			if humanoid and root and humanoid.Health > 0 and inUnderground(root.Position) then
+				if root.Position.Y < Config.PitY then
+					WantedService.markHurt(player)
+					humanoid.Health = 0
+				elseif humanoid.FloorMaterial ~= Enum.Material.Air and root.Position.Y > Config.PitY + 8 then
+					lastGround[player] = root.Position
+				end
+			end
+		end
+		-- the Jewel never stays in the pit: back to its plinth
+		local jewelModel = jewel.model
+		if jewelModel.Parent and jewelModel:GetPivot().Position.Y < Config.PitY then
+			jewel:DropAt(underground:GetAttribute("JewelPlinth") or jewelModel:GetAttribute("PlinthCFrame"))
+		end
+	end,
+	onPlayerRemoving = function(player)
+		recentLaserHit[player] = nil
+		lastGround[player] = nil
+		for _, c in ipairs(computers) do c:Forget(player) end
+		for _, d in ipairs(desks) do d:Forget(player) end
+		for _, cam in ipairs(cameras) do cam:Forget(player) end
+		for _, j in ipairs(jackpots) do j:Forget(player) end
+		jewelGetaway:Forget(player)
+	end,
+	onDied = function(player)
+		for _, d in ipairs(desks) do d:Forget(player) end
+		for _, j in ipairs(jackpots) do j:Forget(player) end
+	end,
+	-- Picker "Drops at the pit edge": a death in the pit drops the bag on the last ground stood on.
+	dropPosition = function(player, root)
+		if root.Position.Y < Config.PitY + 4 and lastGround[player] then return lastGround[player] end
+		return nil
+	end,
+})
+local bank = location.bank
+local net = location.net
+local notifyRefused = location.notifyRefused
+pcall(function() require(ServerScriptService.Admin.Hooks).heists.Casino = bank end)
+local function carrying(player) return carryState:IsCarrying(player) end
+
+-- Guards and lasers through the registry, as at every location.
+local registry = ComponentRegistry.new({
+	config = Config,
+	componentDeps = { onContact = applyLaserDamage },
+	classes = { [T.CasinoGuardPost] = GuardPost, [T.CasinoLaser] = LaserHazard },
+})
+local byTag = registry:BindAll(bank)
+guardPosts = byTag[T.CasinoGuardPost] or {}
+lasers = byTag[T.CasinoLaser] or {}
+
+-- Robbables into the bag.
+local function robbable(tag: string, template: ProximityPrompt, amount: number, soundName: string?)
+	for _, model in ipairs(CollectionService:GetTagged(tag)) do
+		local obj = RobbableObject.new(model, {
+			bank = bank,
+			promptTemplate = template,
+			amount = amount,
+			onRefused = notifyRefused,
+			playRobSound = function(part)
+				local sound = soundName and part:FindFirstChild(soundName)
+				if sound and sound:IsA("Sound") then sound:Play() end
+			end,
+			isBlocked = carrying,
+		})
+		bank:RegisterComponent(obj)
+	end
+end
+robbable(T.CasinoRegister, ReplicatedStorage.RestaurantShared.PromptTemplates.RobRegisterPrompt, Config.RegisterRobAmount, "RegisterRobSound")
+robbable(T.CasinoATM, ReplicatedStorage.HeistShared.PromptTemplates.RobATMPrompt, Config.ATMRobAmount, "ATMRobSound")
+robbable(T.CasinoSlot, prompts.CrackSlotPrompt, Config.SlotCrackAmount, "SlotRobSound")
+robbable(T.CasinoChips, prompts.GrabChipsPrompt, Config.ChipAmount, "ChipSound")
+robbable(T.CasinoVaultCash, prompts.GrabGoldPrompt, Config.VaultCashAmount, "GoldGrabSound")
+
+-- Golden slots: Rig Jackpot.
+local jackpotRemotes = { Open = remotes.JackpotOpen, Stop = remotes.JackpotStop, Result = remotes.JackpotResult, Exit = remotes.JackpotExit }
+for _, model in ipairs(CollectionService:GetTagged(T.CasinoJackpot)) do
+	local j = CasinoJackpot.new(model, {
+		bank = bank,
+		config = Config,
+		remotes = jackpotRemotes,
+		isBlocked = carrying,
+		onRefused = notifyRefused,
+		onMiss = function(player)
+			WantedService.addHeat(player, Config.JackpotMissHeat, "casino_jackpot_alarm")
+			for _, post in ipairs(guardPosts) do post:Alert() end
+			net:Toast(player, "The machine's alarm went off.")
+		end,
+	})
+	bank:RegisterComponent(j)
+	table.insert(jackpots, j)
+end
+remotes.JackpotStop.OnServerEvent:Connect(function(player)
+	for _, j in ipairs(jackpots) do if j:IsBusyWith(player) then j:Stop(player) return end end
+end)
+remotes.JackpotExit.OnServerEvent:Connect(function(player)
+	for _, j in ipairs(jackpots) do j:Exit(player) end
+end)
+
+-- The door: three lamps, the button, the leaves, the lift.
+local lamps = { door.Lamp1, door.Lamp2, door.Lamp3 }
+local RED, GREEN = Color3.fromRGB(255, 40, 60), Color3.fromRGB(60, 255, 120)
+local leaves = { door.LeafA, door.LeafB }
+local leafHome = { leaves[1].CFrame, leaves[2].CFrame }
+local buttonPrompt = casino.OpenBTN:FindFirstChildWhichIsA("ProximityPrompt", true)
+assert(buttonPrompt, "[CasinoServer] the vault door button has no ProximityPrompt")
+buttonPrompt.ActionText = "Open Vault Door"
+buttonPrompt.ObjectText = "Door Button"
+buttonPrompt.HoldDuration = 1
+buttonPrompt.RequiresLineOfSight = false
+buttonPrompt.Enabled = false
+local buttonLabel = casino.OpenBTN:FindFirstChildWhichIsA("TextLabel", true) :: TextLabel?
+local AMBER = Color3.fromRGB(255, 190, 40)
+local liftPrompt = Instance.new("ProximityPrompt")
+liftPrompt.Name = "LiftDownPrompt" liftPrompt.ActionText = "Ride Down" liftPrompt.ObjectText = "Vault Lift"
+liftPrompt.HoldDuration = 0.5 liftPrompt.MaxActivationDistance = 9 liftPrompt.RequiresLineOfSight = false
+liftPrompt.Style = Enum.ProximityPromptStyle.Custom liftPrompt.Enabled = false
+liftPrompt.Parent = door.LiftPromptPart
+local ugLift = underground.CasinoLiftDown
+local upPrompt = Instance.new("ProximityPrompt")
+upPrompt.Name = "LiftUpPrompt" upPrompt.ActionText = "Ride Up" upPrompt.ObjectText = "Casino Lift"
+upPrompt.HoldDuration = 0.5 upPrompt.MaxActivationDistance = 9 upPrompt.RequiresLineOfSight = false
+upPrompt.Style = Enum.ProximityPromptStyle.Custom upPrompt.Enabled = true
+upPrompt.Parent = ugLift.LiftPromptPart
+
+local function setLamp(i: number, on: boolean)
+	local lamp = lamps[i]
+	lamp.Color = on and GREEN or RED
+	local light = lamp:FindFirstChildOfClass("PointLight")
+	if light then light.Color = lamp.Color end
+end
+-- The button post's little display: hacks so far, then PRESS, then OPEN.
+local function showButton()
+	if not buttonLabel then return end
+	if doorOpen then
+		buttonLabel.Text, buttonLabel.TextColor3 = "OPEN", GREEN
+	elseif hackedCount >= Config.ComputerCount then
+		buttonLabel.Text, buttonLabel.TextColor3 = "PRESS", GREEN
+	else
+		buttonLabel.Text = string.format("%d/%d", hackedCount, Config.ComputerCount)
+		buttonLabel.TextColor3 = hackedCount > 0 and AMBER or RED
+	end
+end
+local function setDoor(open: boolean)
+	doorOpen = open
+	for i, leaf in ipairs(leaves) do
+		local goal = open and (leafHome[i] - Vector3.new(0, 5.6, 0)) or leafHome[i]
+		TweenService:Create(leaf, TweenInfo.new(Config.DoorOpenSeconds, Enum.EasingStyle.Quad), { CFrame = goal }):Play()
+		leaf.CanCollide = not open
+	end
+	liftPrompt.Enabled = open
+	showButton()
+end
+local function resetDoor()
+	table.clear(hackedFlags)
+	hackedCount = 0
+	for i = 1, #lamps do setLamp(i, false) end
+	buttonPrompt.Enabled = false
+	setDoor(false)
+end
+
+local function ride(player, target: CFrame, ding: Sound)
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not root then return end
+	remotes.LiftFade:FireClient(player, 0.35)
+	task.delay(0.35, function()
+		pcall(function() player:RequestStreamAroundAsync(target.Position, 2) end)
+		if player.Character == character then
+			character:PivotTo(target + Vector3.new(0, 3, 0))
+			ding:Play()
+		end
+	end)
+end
+local function rideDown(player)
+	if not doorOpen or bank:GetState() ~= "Active" then return end
+	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not root or (root.Position - door.LiftPromptPart.Position).Magnitude > 12 then return end
+	ride(player, ugLift.Arrival.CFrame, ugLift.LiftPromptPart.LiftDing)
+end
+liftPrompt.Triggered:Connect(rideDown)
+local function rideUp(player)
+	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not root or (root.Position - ugLift.LiftPromptPart.Position).Magnitude > 12 then return end
+	local c, inward = door:GetAttribute("Center"), door:GetAttribute("Inward")
+	ride(player, CFrame.lookAt(Vector3.new(c.X, 3.3, c.Z) + inward * 6, Vector3.new(c.X, 3.3, c.Z) + inward * 12), door.LiftPromptPart.LiftDing)
+end
+upPrompt.Triggered:Connect(rideUp)
+local function pressButton(player)
+	if bank:GetState() ~= "Active" or doorOpen then return end
+	if hackedCount < Config.ComputerCount then return end
+	if not bank:IsParticipant(player) then notifyRefused(player, "not_participant") return end
+	setDoor(true)
+	door.LiftBack.DoorBuzzer:Play()
+	door.LiftBack.DoorOpen:Play()
+	heistPolice:OnVaultOpened()
+	participantsToast("The vault door is open. Take the lift down.")
+end
+buttonPrompt.Triggered:Connect(pressButton)
+
+-- Computers: word hack (MasterComputer), then the defended upload (BroadcastDesk's mechanics).
+local uploadConfig = { BroadcastSeconds = Config.UploadSeconds, BroadcastRange = Config.UploadRange }
+local computerModels = CollectionService:GetTagged(T.CasinoComputer)
+table.sort(computerModels, function(a, b) return (a:GetAttribute("ComputerIndex") or 0) < (b:GetAttribute("ComputerIndex") or 0) end)
+for i, model in ipairs(computerModels) do
+	local desk = BroadcastDesk.new(model, {
+		bank = bank,
+		config = uploadConfig,
+		texts = { action = "Start Upload", object = "Security Computer", live = "UPLOAD %d:%02d", armed = "START UPLOAD", done = "HACKED", off = "LOCKED", waiting = "HACK" },
+		isBlocked = carrying,
+		onRefused = function(player, reason)
+			if reason == "not_participant" or reason == "carrying_supplies" then notifyRefused(player, reason) end
+		end,
+		onLive = function(player) net:Toast(player, "Upload started. Hold the computer.") end,
+		onComplete = function()
+			if hackedFlags[i] then return end
+			hackedFlags[i] = true
+			hackedCount += 1
+			setLamp(i, true)
+			showButton()
+			local chime = model:FindFirstChild("HackedSound", true)
+			if chime and chime:IsA("Sound") then chime:Play() end
+			if hackedCount >= Config.ComputerCount then
+				buttonPrompt.Enabled = true
+				participantsToast("All three computers hacked. Press the button at the vault door.")
+			else
+				participantsToast(string.format("Computer hacked (%d / %d).", hackedCount, Config.ComputerCount))
+			end
+		end,
+	})
+	bank:RegisterComponent(desk)
+	table.insert(desks, desk)
+	local mc
+	mc = MasterComputer.new(model, {
+		bank = bank,
+		net = net,
+		objectText = "Security Computer",
+		revealCode = false,
+		onAttemptStart = function(player)
+			for _, other in ipairs(computers) do if other ~= mc then other:_onExitRequested(player) end end
+		end,
+		onBreached = function()
+			desk:Arm()
+			mc.prompt.Enabled = false
+		end,
+	})
+	bank:RegisterComponent(mc)
+	table.insert(computers, mc)
+end
+
+-- Cameras.
+for _, model in ipairs(CollectionService:GetTagged(T.CasinoCamera)) do
+	local cam = CasinoCamera.new(model, {
+		config = Config,
+		bank = bank,
+		watched = function(player) return bank:IsParticipant(player) or WantedService.getHeat(player) > 0 end,
+		noticeRange = function(player, normal) return Stealth.noticeRange(player.Character, normal) end,
+		onSpotted = function(player)
+			WantedService.addHeat(player, Config.CameraHeat, "casino_camera")
+			for _, post in ipairs(guardPosts) do post:Alert() end
+			net:Toast(player, "A security camera spotted you.")
+		end,
+		onHacked = function(player) net:Toast(player, string.format("Camera blinded for %d seconds.", Config.CameraBlindSeconds)) end,
+	})
+	bank:RegisterComponent(cam)
+	table.insert(cameras, cam)
+end
+
+-- The Jewel: the gold bar's way (a visible SupplyObject on its plinth, a slow bank-only carry, CarryGetaway).
+local jewelModel = underground.Jewel
+underground:SetAttribute("JewelPlinth", jewelModel:GetAttribute("PlinthCFrame") or jewelModel:GetPivot())
+jewel = SupplyObject.new(jewelModel, {
+	bank = bank,
+	promptTemplate = prompts.PickUpJewelPrompt,
+	repickupPromptTemplate = prompts.RepickupJewelPrompt,
+	cashOutAmount = Config.JewelValue,
+	bankOnly = true,
+	speedCap = Config.JewelSpeedCap,
+	getawayLocation = "Casino",
+	checkReach = true,
+	onRefused = notifyRefused,
+	isBlocked = carrying,
+	onPickup = function(player, obj)
+		return carryState:PickUp(player, shared.ModelTemplates.JewelTool, obj)
+	end,
+})
+bank:RegisterComponent(jewel)
+jewelGetaway = CarryGetaway.new({
+	escapeDistance = Config.EscapeDistance,
+	anchor = markers:WaitForChild("StatusBillboardAnchor"),
+	isInsideBuilding = function(player) return location.zoneService:IsInside("Casino", player) end,
+	matches = function(carried) return carried == jewel end,
+	value = Config.JewelValue,
+	carryState = carryState,
+	currency = location.currency,
+	net = net,
+	getPlayers = function() return Players:GetPlayers() end,
+	addActiveRobbery = WantedService.addActiveRobbery,
+})
+
+-- Hazards that run always (the underground is only reachable during a robbery).
+for _, part in ipairs(CollectionService:GetTagged(T.CasinoTile)) do CollapsingTile.new(part, { config = Config }) end
+for _, part in ipairs(CollectionService:GetTagged(T.CasinoPlatform)) do table.insert(platforms, MovingPlatform.new(part, { config = Config })) end
+
+-- Police: into the casino from the start, into the underground from the door's opening.
+heistPolice = HeistPolice.new({
+	bank = bank,
+	plan = Config.HeistPolice,
+	markers = HeistPolice.markersIn(markers),
+	vaultPlan = Config.HeistPoliceVault,
+	vaultMarkers = HeistPolice.markersIn(markers, "CasinoPoliceUnder"),
+	isInside = function(player) return location.zoneService:IsInside("Casino", player) end,
+})
+bank:RegisterComponent(heistPolice)
+
+-- The door resets with every robbery and every reopening.
+bank:RegisterComponent({
+	OnSessionStart = function() resetDoor() end,
+	Seal = function() buttonPrompt.Enabled = false liftPrompt.Enabled = false end,
+	Rearm = function() resetDoor() end,
+})
+resetDoor()
+
+do
+	local manifest = registry:Manifest()
+	local parts = {}
+	for tag, count in pairs(manifest) do table.insert(parts, string.format("%s=%d", tag, count)) end
+	table.sort(parts)
+	print(string.format("[CasinoServer] Casino booted: %s jackpots=%d computers=%d cameras=%d, zones=%d",
+		table.concat(parts, " "), #jackpots, #computers, #cameras, #location.zones))
+end
+
+-- Admin and test seam (the admin panel's Hooks, as heists.Casino): the casino's live parts.
+pcall(function()
+	require(ServerScriptService.Admin.Hooks).casino = {
+		bank = bank, location = location, computers = computers, desks = desks, jackpots = jackpots, cameras = cameras,
+		jewel = jewel, guardPosts = guardPosts, heistPolice = heistPolice, lastGround = lastGround,
+		isDoorOpen = function() return doorOpen end,
+		hackedCount = function() return hackedCount end,
+		pressButton = pressButton,
+		rideDown = rideDown,
+		rideUp = rideUp,
+	}
+end)
+
+location:Start()

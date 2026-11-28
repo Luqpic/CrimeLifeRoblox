@@ -40,6 +40,7 @@ return function()
 			onComplete = function(players) table.insert(completes, players) end,
 			isBlocked = opts.isBlocked,
 			onRefused = opts.onRefused,
+			texts = opts.texts,
 		})
 		bank:RegisterComponent(desk)
 		bank:TryStart("p1")
@@ -255,6 +256,23 @@ return function()
 		expect.equal(#completes, 1, "completed once")
 		expect.equal(completes[1] and #completes[1], 1, "one payee")
 		expect.equal(completes[1] and completes[1][1], "p1", "the one not carrying")
+		cleanup()
+	end)
+
+	-- Casino polish (2026-11-29): texts.waiting.
+	suite:test("texts.waiting: a locked desk in a running robbery names the next step; Arm and Seal as before", function(expect)
+		local desk, _, _, _, _, _, label, cleanup = setup({ texts = { waiting = "HACK", off = "LOCKED", armed = "START UPLOAD" } })
+		expect.equal(label.Text, "HACK", "waiting once the session started")
+		desk:Arm()
+		expect.equal(label.Text, "START UPLOAD", "armed")
+		desk:Seal()
+		expect.equal(label.Text, "LOCKED", "sealed: off")
+		cleanup()
+	end)
+
+	suite:test("without texts.waiting a locked desk in a running robbery keeps the off wording", function(expect)
+		local _, _, _, _, _, _, label, cleanup = setup()
+		expect.equal(label.Text, "OFF AIR", "broadcast wording unchanged")
 		cleanup()
 	end)
 

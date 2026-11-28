@@ -1,7 +1,7 @@
 ---
 type: reference
 tags: [start, in-progress]
-updated: 2026-11-28
+updated: 2026-11-29
 sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs Combat Stealth Gacha]]"]
 ---
 
@@ -9,7 +9,14 @@ sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs 
 
 **Read this first after a context compaction.** It holds the request in progress, every answer the developer gave, what is done and what is next. Update it after each step. When a part is finished, it moves to a batch note in `70 Batches/` and the line here says so.
 
-## NEWEST request (2026-11-28): new guns + the casino heist. BOTH PARTS DONE, see [[2026-11-28 New Guns and Casino Heist]]
+## NEWEST request (2026-11-29): polish the casino robbery + 10 more guns. BOTH PARTS DONE, see [[2026-11-29 Casino Polish and Ten More Guns]]
+Verbatim: [[2026-11-29 Casino Polish and Ten More Guns]]. No questions (developer asleep): Claude decides, records rulings. Same window and save rule as 2026-11-28 (local file, Claude saves, never publishes). Guns: same pipeline (BuildNewPistolsShotguns rows, gacha bands, PNG side shots, no icons).
+
+### Progress
+- Guns: 10 built, 2 rebuilt upright, 10 PNGs in `Documents/Roblox/Loadout Shots 2026-11-29/`. Done.
+- Casino polish: guards on the floor, toast, HACK billboards, button display, alarm hosts, beacons, red underground, sounds. Done; Play-verified; suites 407 / 407 and 783 / 0; saved to the file.
+
+## Earlier request (2026-11-28): new guns + the casino heist. BOTH PARTS DONE, see [[2026-11-28 New Guns and Casino Heist]]
 Verbatim: [[2026-11-28 New Guns and Casino Heist]]. Window: the developer picked **the LOCAL file `Crimelife city.rbxl`** (Studio id `05dda6b3-...`, PlaceId 0, it carries the 11-21 work); Claude saves the file after each part, never publishes. The copy `Crimelife city copy.rbxl` (id `c56585cd-...`) is the read-only source of `UnderGroundCasino`.
 
 ### Parts

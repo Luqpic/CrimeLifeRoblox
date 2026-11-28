@@ -1,7 +1,7 @@
 ---
 type: open
 tags: [open-items, bugs, watch-list]
-updated: 2026-11-21
+updated: 2026-11-29
 sources: [".superpowers/sdd/2026-11-17-known-issues-pass/progress.md", ".superpowers/sdd/2026-11-17-police-and-wanted/progress.md", "CrimeLifeRoblox/CityMerge/police/final-run.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/*.md (Status lines and Notes)", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/*.md (Status lines and Notes)", "CrimeLifeRoblox/docs/superpowers/specs/2026-09-23-persistence-phase-3-design.md", "CrimeLifeRoblox/docs/superpowers/specs/2026-09-23-renown-phase-2-design.md", ".superpowers/sdd/2026-11-18-open-items-pass/open-items-closure.md", ".superpowers/sdd/2026-11-18-open-items-pass/progress.md", ".superpowers/sdd/2026-11-18-open-items-pass/task-1-report.md to task-6-report.md", ".superpowers/sdd/2026-11-20-admin-anim-thirdperson/progress.md", ".superpowers/sdd/2026-11-20-admin-anim-thirdperson/task-1-report.md to task-3-4-report.md", ".superpowers/sdd/2026-11-20-admin-anim-thirdperson/task-1-review.md, task-2-review.md, task-3-4-review.md, task-3-security-review.md", "CityMerge/after-import.md (2026-11-20 blocks)"]
 ---
 
@@ -183,14 +183,14 @@ All from [[2026-11-21 Vault Police Realistic Heat Quest HUD Patrols Sneak Camera
 - **NewsStation broadcast** still raises its robbers to 3 stars at once (`BroadcastHeatFloor` 3, the store cap); say if it should only allow it. -> [[Police and Wanted]]
 
 ### New guns and casino heist (2026-11-28)
-- **Icons for the 13 new weapons** (hotbar and shop show their names): make them from `Documents/Roblox/Loadout Shots 2026-11-28/` and set each Tool's `TextureId` plus the `icon` in its `SPECS` row ([[Icon Pipeline]]).
-- **Look at the casino** (screen captures stopped mid-session): the vault door's lamps and lift car, the obby pads and tower, the cameras, the cashier counter, the gold slots, the underground lift, the lasers, tiles and platform. Then play it: the word hack typed, prompts held, the reel GUI on phone and PC, the gaps and tiles jumped.
+- **Icons for the 23 new weapons** (13 from 2026-11-28, 10 from 2026-11-29) (hotbar and shop show their names): make them from `Documents/Roblox/Loadout Shots 2026-11-28/` and `2026-11-29/` and set each Tool's `TextureId` plus the `icon` in its `SPECS` row ([[Icon Pipeline]]).
+- **Play the casino by hand** (looked at on camera and Play-tested through the seam 2026-11-29, [[2026-11-29 Casino Polish and Ten More Guns]]): the word hack typed, prompts held, the reel GUI on phone and PC, the gaps and tiles jumped (the obby only by geometry), how the objective toast, the HACK billboards, the 0/3 display, the beacons and the new sounds feel.
 - **Two-player run of the casino**: PvP at the door and below, a rival following through the open door, a dropped bag taken by a rival.
 - **Local file vs cloud place**: the batch is in `Roblox Games/Crimelife city.rbxl` only; the cloud place "Crimelife Tycoon" (the working copy since 2026-11-20) does not have it. Decide which copy goes forward.
 - **The Machete's model is crude** (a black blade box with a wood handle); swap the source in `ServerStorage.WeaponSources.NewGuns.Machete` and rerun `BuildMeleeFromCrowbar.luau` if wanted.
 - **Jewel carry speed** read 5.5 WalkSpeed while carrying (the carry cap is 12; the gold bar has the same path); check the feel.
-- **`WeaponViewmodelMotion` mirror lags Studio** (since 2026-09-24: the Glock/Mossberg/RPG rows and the launcher reload are only in Studio); refresh `FPSSystem/ViewmodelAnimations/WeaponViewmodelMotion.luau` from Studio.
 - **Two `rbxassetid://1` "asset not found" warnings** on the client in Play: nothing in the place holds that id as a property; not from this batch (unchecked before it).
+- **Client sounds not authorized on the local file** (seen 2026-11-29): `SoundService.Main.Character` holds 18 copies each of 109353553631662, 130534131095313 and 129018550886739, made at run time on the client; "User is not authorized" on `Crimelife city.rbxl` (PlaceId 0). Six more ids failed the same way after the test suites ran (94326126511116, 117185816509314, 117454231326703, 71482608669492, 106116361617365, 80026580557237); their holder was not checked. Not from this batch; check in the cloud place before sharing the assets.
 
 ### Product calls waiting
 - **Tycoon compound look (2026-11-18):** the approved Flow top view (`docs/compound-views/flow-top-result.jpg`) has a fourth guard tower at the SE corner and pyramid tower roofs; the plan has three corner towers. Confirm whether the plan should add the SE tower. [[2026-11-17 Compound Floor Plan]]

@@ -1,7 +1,7 @@
 ---
 type: trap
 tags: [trap, physics, character, humanoid, raycast]
-updated: 2026-11-28
+updated: 2026-11-29
 sources: ["70 Batches/FPS System/FPS-Carried-Weapons-Absorbed-Hits.md", "70 Batches/FPS System/FPS-Clustered-Enemies-Stop-Attacking.md", "70 Batches/FPS System/Enemies-Climbing-Each-Other-And-Nameplate-Gap.md", "70 Batches/FPS System/FPS-Shotgun-Kill-Knockback.md", "70 Batches/FPS System/FPS-RPG-Gamepass-Launcher.md", "70 Batches/FPS System/FPS-Viewmodel-KeyframeSequence-Export.md", "70 Batches/FPS System/FPS-Knife-Bleed-Melee.md", "70 Batches/FPS System/FPS-Baton-Stun-Becomes-A-Stagger.md", "OBT Vault/50 Engine Traps/Physics and Character Traps.md (generic traps)", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-1-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-2-report.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -120,4 +120,5 @@ Humanoids, raycasts, collision groups, rigs and knockback. Systems: [[Weapons an
 Related: [[Engine Traps MOC]] · [[Camera and Input Traps]] · [[Streaming and Replication Traps]]
 
 - **Invisible solid walls block casts and shots** (2026-11-28): the casino balconies carried a `Transparency` 1, `CanCollide` true wall (150 x 23 x 3) on their inner edges. It stopped players reaching the balcony, a camera's line-of-sight ray (`RespectCanCollide`) and the guards' shots (only invisible non-solid ghost parts are passed by `castRays`). Search a building for `Transparency >= 0.99` and `CanCollide` before building line-of-sight features in it. [[2026-11-28 New Guns and Casino Heist]]
+- **A floor raycast lands on invisible, non-solid parts** (2026-11-29): snapping markers to "the floor below" with a plain `Raycast` put six casino guard posts on `CasinoMain.Model.Part` (157 x 1 x 68, `Transparency` 1, `CanCollide` false, `CanQuery` true, top y 9.0), 5.6 studs above the carpet; the guards floated. When placing on a floor, skip hits that are not `CanCollide` or are fully transparent (re-cast with the hit excluded), or set `CanQuery` false on such decor. [[2026-11-29 Casino Polish and Ten More Guns]]
 - **A sliding platform over a railed catwalk jams** (2026-11-28): a servo `PrismaticConstraint` platform moving sideways across a catwalk gap stopped 1.2 studs out against the railing pipes; turning the attachments' axis to world Y (bobbing in the gap) cleared them.

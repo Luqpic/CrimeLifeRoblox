@@ -1,7 +1,7 @@
 ---
 type: moc
 tags: [batch, moc]
-updated: 2026-11-21
+updated: 2026-11-29
 sources: ["git log of Luqpic/CrimeLifeRoblox"]
 ---
 
@@ -13,6 +13,7 @@ Before 2026-11-14 every change was a change log (`FPSSystem/*.md`, `RobberySyste
 
 | Date | Place | Batch | What |
 |---|---|---|---|
+| 2026-11-29 | City (local file `Crimelife city.rbxl`) | [[2026-11-29 Casino Polish and Ten More Guns]] | 10 more low-poly guns (5 pistols and revolvers, MP5, MP5-SD, Classic Rifle, Tactical Carbine, Trench Shotgun; two rifles rebuilt after their side shots showed them upside down) with 10 transparent side-profile PNGs; casino polish: floor and door guards no longer float, an objective toast, computers read HACK, the button post counts 0/3 to OPEN, the alarm in all three zones with 7 flashing wall beacons and a red underground, door, lift and hack sounds; `tools/rbxl_sources.py` for mirrors; city 407 / 407, heist 783 / 0; saved to the file, not published |
 | 2026-11-28 | City (local file `Crimelife city.rbxl`) | [[2026-11-28 New Guns and Casino Heist]] | 10 low-poly Creator Store guns and 3 melee (gacha bands, no icons) with 13 transparent side-profile PNGs; the casino heist: 3 hacked computers (word hack + 30 s held upload) open the vault door, a lift to the sealed underground (catwalk obby over a deadly pit: lasers, collapsing tiles, a bobbing platform), the Jewel (15,000 carry) and gold, registers/ATMs, 8 slots + 3 jackpot reels, chip stacks, 4 security cameras, 14 security guards, police waves; bag 25,000, 12 / 40 min, 4 stars; city 407 / 407, heist 781 / 0; saved to the file, not published |
 | 2026-11-21 | City (cloud place "Crimelife Tycoon") | [[2026-11-21 Vault Police Realistic Heat Quest HUD Patrols Sneak Camera Cleanup Underground]] | Realistic stars (stores 2, max 3; Bank 4, max 5; street max 3; a police kill 1 star then +0.25; hits nothing); police in the Bank gold room from the vault opening; armed police no longer vault through walls onto planters; patrols walk 3 to 6 studs from the buildings all over the city; sneak takedowns on guards and searching cops (stars only if seen); quest tracker under the stars; sneak eye bar; camera glides (aim, V, equip, unequip; 0.2 s); 106 units south of the city archived; the Bank underground sealed. City 407 / 407, heist 771 / 0; versions 108 and 110, not published |
 | 2026-11-21 | City (cloud place "Crimelife Tycoon") | [[2026-11-21 Serious Faces Killable Civilians Priority Gang Areas]] | NPC faces by mood (fighters serious, angry with a target, scared when hurt; civilians calm, scared while robbed); store and bank NPCs dressed again (cloned from their Edit rigs, not the plain template); civilians killable (ragdoll, heat only, body gone at the robbery's end, back at the next opening), the SlowFoods Manager too; police take players first and switch to a wanted player mid-fight, criminals take police first; gangs held to their 70-stud circle; patrols 200 studs from gang pads. City 402 / 402, heist 770 / 0; version 101, not published |
