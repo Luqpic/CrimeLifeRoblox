@@ -1,7 +1,7 @@
 ---
 type: reference
 tags: [start, in-progress]
-updated: 2026-11-29
+updated: 2026-11-30
 sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs Combat Stealth Gacha]]"]
 ---
 
@@ -9,7 +9,29 @@ sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs 
 
 **Read this first after a context compaction.** It holds the request in progress, every answer the developer gave, what is done and what is next. Update it after each step. When a part is finished, it moves to a batch note in `70 Batches/` and the line here says so.
 
-## NEWEST request (2026-11-29): polish the casino robbery + 10 more guns. BOTH PARTS DONE, see [[2026-11-29 Casino Polish and Ten More Guns]]
+## NEWEST request (2026-11-30): casino redo (reuse the world), gacha UI, all new weapons replaced, smooth guards. ALL FOUR PARTS DONE, see [[2026-11-30 Casino Redo Gacha UI Weapons Redo Guards]]
+Verbatim and picker answers: [[2026-11-30 Casino Redo Gacha UI Weapons Redo Guards]]. Local file `Crimelife city.rbxl` (Studio id `05dda6b3-...`), Claude saves, never publishes. **New standing rule: reuse the world, add nothing unasked** ([[Building Rules]]).
+
+### Parts and order
+1. **Casino redo:** remove CasinoLoot (2 ATMs, 2 registers, counter, 9 chip stacks), CasinoObby (23 pads), CasinoAlarmLights (7 beacons), every Highlight / glow marker; computers back to their original floor spots (originals in `ServerStorage.CityQuarantine.Duplicates.CasinoMain`); wire the existing 5 ATMs; billboard labels world-sized (60 studs, not through walls); badge icon 🎰. Lift, cameras, door lamps, underground hazards remade from Creator Store models or Blender (reference images).
+2. **Guards:** smooth walking with walk/run clips; short beats when idle (Bank style).
+3. **Weapons:** all 26 of 2026-11-28/29 replaced by stylised low-poly Creator Store models (like RabiMaster9's), same names/tabs/prices/rarities, new PNGs.
+4. **Gacha UI:** Claude Design mock-up first; upgraded case strip (blur, rarity burst, flip and zoom, ten-roll one by one, skip), no overlapping frames; blur behind every menu in the game.
+
+### Progress
+- Rule noted in [[Building Rules]] and memory. Backup before the redo: `Roblox Games/Crimelife city BACKUP pre-casino-redo 2026-11-30.rbxl`.
+- **Part 1 casino DONE and saved (Play-verified):**
+  - Removed: CasinoLoot (2 ATMs, 2 registers, counter, 9 chips), CasinoObby (23 pads), CasinoAlarmLights (7 beacons), 21 glow objects, 3 computer desks; 51 slot parts recoloured to the original; the computers back on their original spots (verified 0 parts off); the balcony ghost walls back to the original collision.
+  - Wired: the casino's own 6 ATMs (`CasinoATM`, Bank ATM's highlight/emitter/sound copied, highlight off in Edit); standard highlights back on slots, computers, gold piles, Jewel (the shared components require one).
+  - Labels world-sized (4 x 1 studs, 60 studs, not through walls); badge 🎰.
+  - Creator Store: cameras 15289577049 (head model turns about `Spin`; prompt on the wall plate `HackBox`, `HackReach` 14), elevator doors 12332039513 (upstairs in the 3.5-stud recess on the back wall; underground on the left wall's clear stretch, the diamonds untouched), alarm lights 108259453712638 x3 above the door (geometry only: the model carried a hidden Script, LocalScript, RemoteFunction and ScreenGui), laser emitters 73295810497789 x4 (plates on the corridor walls). Tiles/platform restyled to the catwalk's Bright violet Fabric, 0.25 thick, tops flush. All checked with GetPartsInPart: no overlaps. Sources kept in `ServerStorage.CasinoSources`.
+  - Code: CasinoServer (no registers/chips/beacons; ATMCount 6; templights = the casino's own lights; lamps as models; sounds on LiftPromptPart), Config, CasinoCamera (head model, recursive HackBox, HackReach), CasinoClient (PivotTo the head). Cube3D "stylised" store models are ProceduralModels that fail to generate (sandboxed) -> use static models.
+  - `StarterGui.ShowDevelopmentGui` is false for captures: **set it back to true before the final save.**
+- **Part 2 guards DONE and saved (Play-verified).** Beats already existed (GuardPost `_patrol`, 8 studs at 6). Causes found: the walk clip played at rate 1 at 6 studs/s (Animate2 plays it at speed / 14.5) so feet slid; `_face` snapped the guard with PivotTo 10 Hz against AutoRotate. Fixes: `EnemyAI._updateLocomotionAnimation` scales walk (speed / 14.5, 0.35..1.6) and run (1.3) like Animate2 (enemies too); GuardPost turns through a Facing AlignOrientation (Responsiveness 30, AutoRotate off; released with no target, while moving, on death). Measured: walk 6.1 studs/s at clip 0.40; gun guard tracking a robber teleporting 36 deg every 0.6 s: 3 of 355 frames over 15 deg.
+- **Part 3 weapons DONE and saved.** Note: the 2026-11-28/29 batches added 20 guns + 3 melee (23, not 26 as the picker said). No free Creator Store set in the Silenced Pistol's chunky painted style covers rifles/shotguns (RabiMaster9 has pistols + knife only); cube3D "stylised" models are ProceduralModels that fail here. Used one consistent flat low-poly set: "Low Polygon Gun Pack" 131804714236369 (TastyTony) for 18 guns (PBX-45, Gyrojet, Geist 17 Tactical, PP7, AceShot .45, 50AE, XRK M-10, M4A1, FAL, SL7, U-100 MK II, MP-5, UMP-45 LW, Kalash-200, SCAR L, M1014, DBShotgun, 1887; muzzles -X, turned when staged), revolvers 12859517858 (Magnum, Metal -> SmoothPlastic + steel grey) and 8522513057 (Snub, low-poly .44), melee 5610047334 axe (Metal/Wood -> SmoothPlastic), 133686678022625 bat, 419208985 machete (Metal -> SmoothPlastic, levelled -11 deg; spec roll removed). Rejected: MegaEquip revolvers and 9765999683 axe (hundreds of wedge parts), the photo-textured snub 17349787726 and grunge axe 77306195709797. Old sources in `WeaponSources.Replaced20261129`. Specs (descriptions adjusted) in BuildNewPistolsShotguns / BuildMeleeFromCrowbar. PNGs: `Documents/Roblox/Loadout Shots 2026-11-30/` (23, drift 0; matte now blanks a 30 px border). Play: all 23 equip with 0 errors, muzzles 0.93 to 1.00 along the look.
+- **Part 4 crate screen DONE and saved (Play-verified):** Claude Design canvas "Weapon Crate Roll" (https://claude.ai/artifact/3pZiEAUMj2NJrGTBKmxwGT, 4 boards); `CrateGui` rebuilt as four pages in one panel (select, rolling strip with skip, rarity burst + flip reveal, ten cards flipping one by one), `UI.Panels` + `MenuFovBlur`; `GachaService.publish` sets the pity counters. Every other menu already blurred. City 407 / 407, heist 783 / 0. `ShowDevelopmentGui` back on. Saved to the local file, not published.
+
+## Earlier request (2026-11-29): polish the casino robbery + 10 more guns. BOTH PARTS DONE, see [[2026-11-29 Casino Polish and Ten More Guns]]
 Verbatim: [[2026-11-29 Casino Polish and Ten More Guns]]. No questions (developer asleep): Claude decides, records rulings. Same window and save rule as 2026-11-28 (local file, Claude saves, never publishes). Guns: same pipeline (BuildNewPistolsShotguns rows, gacha bands, PNG side shots, no icons).
 
 ### Progress

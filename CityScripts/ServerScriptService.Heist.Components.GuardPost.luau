@@ -319,6 +319,8 @@ function GuardPost.new(marker: BasePart, deps)
 		_walkStartedAt = 0,
 		_patrolNextAt = -math.huge,
 		_walkSpeed = 16,
+		-- Smooth facing (2026-11-30): the guard's Facing AlignOrientation, made on first use.
+		_facingAO = nil,
 	}, GuardPost)
 	-- Edit is the truth (developer rule, 2026-11-20): the post's Edit rig is its guard's template, and the post stands
 	-- where that rig stands.
@@ -599,14 +601,55 @@ end
 -- Turn the guard (anchored: it never turns by itself) toward the target it fires at. A target straight above or
 -- below is not faced (CFrame.lookAt would be NaN), nor one it already faces within FACE_TOLERANCE (each PivotTo
 -- replicates every part of the rig; review minor).
+-- Smooth facing (2026-11-30, developer: the casino guards "were not moving smoothly"): a guard that can walk turns
+-- toward its target through a Facing AlignOrientation over a few frames, with AutoRotate off, as enemies do
+-- (EnemyAI, 2026-11-20); the old PivotTo snapped it 10 times a second against AutoRotate. An anchored guard still
+-- snaps (it has no physics to turn).
 local FACE_TOLERANCE = math.cos(math.rad(2))
+function GuardPost:_facingConstraint(): AlignOrientation?
+	local root = self._guard and self._guard.PrimaryPart
+	if not root or root.Anchored or not self._humanoid then return nil end
+	local ao = self._facingAO
+	if ao and ao.Parent == root then return ao end
+	local attachment = Instance.new("Attachment")
+	attachment.Name = "FacingAttachment"
+	attachment.Parent = root
+	ao = Instance.new("AlignOrientation")
+	ao.Name = "Facing"
+	ao.Mode = Enum.OrientationAlignmentMode.OneAttachment
+	ao.Attachment0 = attachment
+	ao.Responsiveness = 30
+	ao.MaxTorque = math.huge
+	ao.Enabled = false
+	ao.Parent = root
+	self._facingAO = ao
+	return ao
+end
+
+-- Back to turning with the walk (no target, moving, dead: an enabled Facing would hold a ragdoll upright).
+function GuardPost:_releaseFacing()
+	local ao = self._facingAO
+	if ao and ao.Enabled then
+		ao.Enabled = false
+		if self._humanoid then self._humanoid.AutoRotate = true end
+	end
+end
+
 function GuardPost:_face(candidates, target)
 	for _, candidate in ipairs(candidates) do
 		if candidate.player == target then
 			local pivot = self._guard:GetPivot()
 			local flat = Vector3.new(candidate.position.X, pivot.Position.Y, candidate.position.Z)
 			local offset = flat - pivot.Position
-			if offset.Magnitude > 0.1 and pivot.LookVector:Dot(offset.Unit) < FACE_TOLERANCE then
+			if offset.Magnitude <= 0.1 then return end
+			local ao = self:_facingConstraint()
+			if ao then
+				ao.CFrame = CFrame.lookAt(Vector3.zero, offset)
+				if not ao.Enabled then
+					ao.Enabled = true
+					self._humanoid.AutoRotate = false
+				end
+			elseif pivot.LookVector:Dot(offset.Unit) < FACE_TOLERANCE then
 				self._guard:PivotTo(CFrame.lookAt(pivot.Position, flat))
 			end
 			return
@@ -623,6 +666,7 @@ function GuardPost:_track(target, now: number?)
 		return
 	end
 	if self._target then self.tokens:release(self._target, self) end
+	if not target then self:_releaseFacing() end
 	self._burstLeft = nil
 	self._windupUntil = nil
 	self:_endTell()
@@ -792,8 +836,11 @@ function GuardPost:Update()
 	end
 	if not target then return end
 
-	-- A gun guard fires standing, not while it runs for cover.
-	if self._loco and self._loco.currentLocomotionSet ~= nil and self._loco.currentLocomotionSet ~= "idle" then return end
+	-- A gun guard fires standing, not while it runs for cover (and turns with its walk meanwhile).
+	if self._loco and self._loco.currentLocomotionSet ~= nil and self._loco.currentLocomotionSet ~= "idle" then
+		self:_releaseFacing()
+		return
+	end
 	self:_face(candidates, target)
 	if not self:_ready(target, now) then return end
 	if now < self._shotAfter or not GuardPost.shouldFire(now, self._lastFired, self.config.GuardFireInterval) then return end

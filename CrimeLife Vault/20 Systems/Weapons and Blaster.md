@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, weapons, combat, blaster]
-updated: 2026-11-29
+updated: 2026-11-30
 sources: ["70 Batches/2026-11-17 Known Issues Pass.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Loadout-*.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Shotgun-Kill-Knockback.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Carried-Weapons-Absorbed-Hits.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-RPG-*.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Eight-New-Pistols-And-Shotguns.md", "CrimeLifeRoblox/FPSSystem/Blaster/ShotResolver.luau", "CrimeLifeRoblox/FPSSystem/Blaster/BuildNewPistolsShotguns.luau", "CLAUDE.md (Systems)", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-3-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-3-review.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/progress.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -36,6 +36,9 @@ Every gun, melee weapon and the RPG runs on one shared, data-driven blaster: sta
 
 ## Low-poly guns (2026-11-28)
 Ten more guns from the Creator Store through `BuildNewPistolsShotguns.luau` (rows with `nativeFwd`/`nativeUp`, no icon): Silenced Pistol, Smart Pistol (Burst), Machine Pistol, MAC-10, AR Carbine, Battle Rifle, DMR, M249, Pump Action, Double Barrel. Staged sources in `ServerStorage.WeaponSources.NewGuns`. Side-profile PNGs in `Documents/Roblox/Loadout Shots 2026-11-28/`. [[2026-11-28 New Guns and Casino Heist]]
+
+## Weapons redo (2026-11-30)
+All 23 weapons of 2026-11-28/29 (20 guns, 3 melee) rebuilt from one flat low-poly Creator Store set, same names, tabs, prices and rarities: TastyTony's "Low Polygon Gun Pack" 131804714236369 (18 guns, muzzles -X), revolvers 12859517858 and 8522513057, axe 5610047334, bat 133686678022625, machete 419208985. Old sources in `ServerStorage.WeaponSources.Replaced20261129`. PNGs in `Documents/Roblox/Loadout Shots 2026-11-30/`. Still no icons (the crate screen draws them in ViewportFrames). [[2026-11-30 Casino Redo Gacha UI Weapons Redo Guards]]
 
 ## Ten more low-poly guns (2026-11-29)
 Same pipeline: Compact Pistol, Competition Pistol, Heavy Pistol, Magnum Revolver, Snub Revolver (Pistol tab), MP5, MP5-SD, Classic Rifle, Tactical Carbine (AutoRifle tab), Trench Shotgun. Classic Rifle and Tactical Carbine were staged upside down and rebuilt after the side shots showed it. PNGs in `Documents/Roblox/Loadout Shots 2026-11-29/`. [[2026-11-29 Casino Polish and Ten More Guns]]

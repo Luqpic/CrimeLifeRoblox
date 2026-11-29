@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, enemies, npc-ai, fps]
-updated: 2026-11-21
+updated: 2026-11-30
 sources: ["70 Batches/2026-11-17 Known Issues Pass.md", "70 Batches/2026-11-17 Police and Wanted.md", "CLAUDE.md (Instance tree, Systems)", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Enemy-AI-6-Types.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Enemy-Roster-Rework-3-New-Recruits.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Miss-Tracers-And-Spawn-Cap.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/Enemy-Spread-Spawn-Rate-And-Slot-Click-Equip.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Clustered-Enemies-Stop-Attacking.md", "CrimeLifeRoblox/CrimeLife Vault/90 Reference/Original Prompts/FPSSystem/FPS-Enemy-AI-6-Types.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-1-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-1-review.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -38,6 +38,7 @@ Measured 2026-11-15 for placing the six points in Crimelife City ([[2026-11-15 F
 - A spawn point is a `Part` (4 by 1 by 4, anchored, `CanCollide` false) in `Workspace.EnemySpawns` with tag `EnemySpawnPoint` and one child, a `StringValue` named `EnemyType`. No attributes.
 - `EnemySpawner` reads `point.Position` on every spawn and ignores orientation; the rig appears at the position plus a random scatter within 22 studs, plus 3 studs up. A point is skipped while any living player is within 60 studs. Cap 5 alive per type, top-up every 2.5 s.
 - The AI patrols to random points within 70 studs of the spawn point's position at spawn time, with `PathfindingService` (agent radius 2, height 5, can jump); an unreachable target fails and is retried. So a point needs walkable ground for about 22 studs and ideally 70 around it, and must not sit where a patrol reaches a plot or a quest giver.
+- **Walk and run clip speed (2026-11-30):** `_updateLocomotionAnimation` plays the walk clip at speed / `WALK_CLIP_SPEED` 14.5 (clamped 0.35 to 1.6) and the run clip at `RUN_CLIP_RATE` 1.3, like the player's Animate, so slow walkers (guards on their beats at 6) do not slide. Guards turn through `GuardPost`'s `Facing` AlignOrientation instead of PivotTo snaps. [[2026-11-30 Casino Redo Gacha UI Weapons Redo Guards]]
 - Where the six points stand now: [[City Map and Plots]]. The positions are provisional. In the run from the city spawn all 30 enemies came up (5 per type) and 5 of 6 types moved; one Thug stuck at about (215, 5, 2485) against `Building_15`.
 
 ## Police on the AI (city, 2026-11-17)

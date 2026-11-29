@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, shop, weapons, upgrades, fps]
-updated: 2026-11-20
+updated: 2026-11-30
 sources: ["70 Batches/2026-11-17 Known Issues Pass.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Weaponary-Shop-Refactor.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Pistol-3D-Display-Fix-Persistent-Loadout-Slots.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Upgrade-Damage-CashBurst-SlotAnim-Baton-Sound-SpinFix.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Persistence-Phase-3.md", "CrimeLifeRoblox/FPSSystem/Weapons/WeaponUpgradeService.luau", "CrimeLifeRoblox/FPSSystem/Cosmetics/WeaponShopService.luau", "CrimeLifeRoblox/FPSSystem/Cosmetics/WeaponaryShopController.luau", "CLAUDE.md (Systems: Shop and upgrades)", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-3-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-3-review.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/progress.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -37,6 +37,7 @@ The Weaponary shop is the only way to get a weapon. Players browse a catalogue b
 
 ## Weapon gacha (2026-11-20)
 Unowned weapons come from crates (`ReplicatedStorage.Gacha`, `ServerScriptService.Gacha`, `StarterGui.CrateGui`); `BuyRequest` now sells only to players whose `GachaAllowed` is false (paid random items restricted) and gamepass weapons. Rarity is the `Rarity` attribute on each weapon Tool. [[2026-11-20 Weapon Gacha]]
+- **Crate screen (2026-11-30)** ([[2026-11-30 Casino Redo Gacha UI Weapons Redo Guards]]): `CrateGui.Panel` holds four pages, one visible at a time: `Select` (odds bars, CASH and KEYS, pity bars from `GachaSinceEpic` / `GachaSinceLegendary`, which `GachaService.publish` now sets), `Rolling` (32-card strip, Quint out 3.4 s, tick per card, TAP TO SKIP), `Reveal` (rarity rays and glow, zoom and flip, ROLL AGAIN), `TenReveal` (5 x 2 face-down cards flipping every 0.35 s, tap or REVEAL ALL, best pull edged, summary). Weapon art: the catalog icon, else the `Blaster` model in a ViewportFrame. Registers with `UI.Panels` as "Crates" and raises `MenuFovBlur`. Mock-up: Claude Design canvas "Weapon Crate Roll" (https://claude.ai/artifact/3pZiEAUMj2NJrGTBKmxwGT).
 
 ## Extend it
 - New weapon: give the Tool a `Category` and a `Price`; the shop picks it up with no shop code (this is how the Knife reached the shop). Reclassifying a category is a data change.

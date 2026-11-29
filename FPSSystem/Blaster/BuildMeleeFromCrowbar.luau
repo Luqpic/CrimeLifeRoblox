@@ -14,8 +14,10 @@ local SPECS = {
 		damage=60, rateOfFire=60, range=6.5, knockbackForce=110, swingDelay=0.25}},
 	{name="Baseball Bat", len=3.6, stats={Price=400, Rarity="Common", Description="Wooden bat that knocks targets back",
 		damage=40, rateOfFire=100, range=6.5, knockbackForce=140}},
-	-- roll: turn the mesh about its own long axis (the staged machete lay flat; 90 degrees stands its blade up like the axe head)
-	{name="Machete", len=3.0, roll=math.rad(90), stats={Price=600, Rarity="Rare", Description="Fast blade that leaves a short bleed",
+	-- roll (optional): turn the mesh about its own long axis. 2026-11-30: the three melee sources were replaced by
+	-- Creator Store low-poly models (Zolee1986 fire axe 77306195709797, flensosten wooden bat 133686678022625, xSnug
+	-- machete 419208985), staged handle -X, tip +X, blade up; the old sources sit in WeaponSources.Replaced20261129.
+	{name="Machete", len=3.0, stats={Price=600, Rarity="Rare", Description="Fast blade that leaves a short bleed",
 		damage=35, rateOfFire=110, range=6, knockbackForce=40, bleedDuration=3, bleedDamagePerSecond=4}},
 }
 -- staged frame (tip +X, spine +Y) -> Body frame (tip -Z, spine +Y)

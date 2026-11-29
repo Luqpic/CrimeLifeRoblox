@@ -1,7 +1,7 @@
 ---
 type: trap
 tags: [trap, ui, layout, gui]
-updated: 2026-11-20
+updated: 2026-11-30
 sources: ["CLAUDE.md (Known traps)", "70 Batches/FPS System/*.md and 70 Batches/Robbery System/*.md (cited per trap)", "OBT Vault/50 Engine Traps/UI Layout Traps.md (generic traps)"]
 ---
 
@@ -52,8 +52,9 @@ ScreenGui layout, drawing order and text. The shared UI code is described in [[H
 - **Fix:** `ClipsDescendants = false`; the ScrollingFrames inside clip themselves.
 - **Bit us:** [[FPS-Figma-UI-Bugfix-Pass]].
 
-### ClipsDescendants does not clip a rotated descendant
+### ClipsDescendants did not clip a rotated descendant (fixed by the engine)
 - Two rotated half-discs behind half-width clips drew wherever their rotation put them, so a progress ring sat half-lit at rest. [[Prompt-Circle-Liquid-And-Glow]], [[Prompt-Size-And-Ring-Starts-Empty]].
+- Since the engine change of 2026-09-24 (default; the opt-out goes in November 2026) rotated children are clipped: the crate reveal's turning rays stop at the panel's edge (2026-11-30). Code that relied on a rotated child escaping its clip now needs it as a sibling with a higher ZIndex. [[2026-11-30 Casino Redo Gacha UI Weapons Redo Guards]]
 
 ### UICorner does not affect ClipsDescendants
 - Clipping is always rectangular: a rounded clip around the liquid left square corners inside a rounded plate. [[Prompt-Liquid-Shape-And-Hover-Lift]].

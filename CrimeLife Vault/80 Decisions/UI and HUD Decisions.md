@@ -1,7 +1,7 @@
 ---
 type: decision
 tags: [decision, ui, hud]
-updated: 2026-11-21
+updated: 2026-11-30
 sources: ["CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Shop-Hover-Sound.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Figma-UI-Bugfix-Pass-3.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Figma-UI-Bugfix-Pass-4.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Figma-UI-Bugfix-Pass-5.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Banner-Title-Centring-And-UI-Fades.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Death-Screen-You-Died-And-Alignment.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Landing-Camera-Jolt.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/Notification-Card-Fix-And-Weapon-HUD-Move.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/Notification-Queue-While-Panel-Open.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Kill-Toast-Title-Buy-To-Equip-Knife-Backstab.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Kill-Toast-XP-Line-Gun-Icons-Leveling-Icons.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Shared-UI-Effects-FOV-Blur-And-Sounds.md", "CLAUDE.md (How to work in this project, rule 6; Systems, UI)"]
 ---
 
@@ -15,6 +15,7 @@ Calls about panels, the HUD, toasts and the camera. The code is in [[HUD and UI 
 - **Panel art is Figma-exported slices at 4x**; titles are baked into the banner artwork, so re-centring a title is an export change. (`CLAUDE.md`, Systems)
 
 ## Newest first
+- **2026-11-30: the crate screen is pages, not stacked frames** (developer: "ensure each frame doesn't overlap with each other. They have a blur background, this applies to all frames"; pickers "Case strip, upgraded", "Every menu in the game"). One panel, four pages, one visible at a time; it joins `UI.Panels` (one panel at a time, HUD hidden) and `MenuFovBlur` like every other menu. Weapons without an icon show their model in a ViewportFrame rather than a blank card. Mock-up first in Claude Design, built with CrimeLife's `UITheme` tokens (the account's "Design System" type was not used). [[2026-11-30 Casino Redo Gacha UI Weapons Redo Guards]]
 
 - **2026-11-21: a quest tracker under the stars, an eye bar over the crosshair, a gliding camera.** Pickers "Right side, under stars" (up to 3 quests, tick and fade), "Above crosshair, crouched" (white, amber, red), "Quick 0.2 s" (every camera change). [[2026-11-21 Vault Police Realistic Heat Quest HUD Patrols Sneak Camera Cleanup Underground]]
 - **2026-11-18: one notification style.** The heist cards render through the city's notification stack. [[2026-11-18 Open Items Pass]]

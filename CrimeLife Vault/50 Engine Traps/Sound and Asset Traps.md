@@ -1,7 +1,7 @@
 ---
 type: trap
 tags: [trap, sound, assets, animation, images]
-updated: 2026-11-20
+updated: 2026-11-30
 sources: ["CLAUDE.md (Known traps)", "70 Batches/FPS System/FPS-Fall-Animation-Dead-Asset.md", "70 Batches/FPS System/FPS-Figma-1to1-Image-Export-And-Font-Fix.md", "70 Batches/FPS System/FPS-Skins-Card-Preview-Hover-Feedback-Vip-On-Hold.md", "70 Batches/FPS System/FPS-Viewmodel-KeyframeSequence-Export.md", "70 Batches/Robbery System/Slice-Transparency-And-Anchor-Fixes.md", "70 Batches/FPS System/FPS-Weapon-Icon-Decals.md", "CrimeLifeRoblox/FPSSystem/ViewmodelAnimations/README.md", "OBT Vault/50 Engine Traps/Sound and Asset Traps.md (generic traps)", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-3-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/progress.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -71,5 +71,11 @@ Audio, images, decals and animation assets. Pipelines: [[Icon Pipeline]], [[Figm
 
 ### Free-model packs can carry malware (OBT)
 - Several Creator Store packs carried hidden malicious scripts. Review rules: [[Safety and Security Rules]].
+
+### Cube3D "stylised" store models do not generate (CrimeLife, 2026-11-30)
+- Many Creator Store results for "stylized gun" are ProceduralModels made by Cube3D: inserted, they stay empty, because their generator runs sandboxed and fails here. Pick static Models (check `ClassName` before staging). [[2026-11-30 Casino Redo Gacha UI Weapons Redo Guards]]
+
+### A free prop can hide scripts and GUIs (CrimeLife, 2026-11-30)
+- An alarm-light model (108259453712638) carried a Script, a LocalScript, a RemoteFunction and a ScreenGui under its parts. Strip every store model to geometry (BaseParts, meshes, lights, sounds you mean to keep) before it goes in the world. See [[Luau and Scripting Traps]] (free-model backdoors). [[2026-11-30 Casino Redo Gacha UI Weapons Redo Guards]]
 
 Related: [[Engine Traps MOC]] · [[Studio MCP Gotchas]] (`upload_image` takes URLs only)

@@ -1,7 +1,7 @@
 ---
 type: decision
 tags: [decision, weapons, combat, melee]
-updated: 2026-11-29
+updated: 2026-11-30
 sources: ["CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Remove-Sniper.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Loadout-Melee-Shotgun-Sniper.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Loadout-Expansion-10-New-Guns.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Shotgun-Kill-Knockback.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Knife-Bleed-Melee.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Eight-New-Pistols-And-Shotguns.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Kill-Toast-Title-Buy-To-Equip-Knife-Backstab.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-RPG-Gamepass-Launcher.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Viewmodel-KeyframeSequence-Export.md", "CLAUDE.md (How to work in this project, rule 7)"]
 ---
 
@@ -17,6 +17,7 @@ Calls about guns, melee and how hits land. The code is in [[Weapons and Blaster]
 - **Viewmodels add a mesh to the core part, never replace it** (donor-skeleton swap; the build script copies raw meshes). See [[Viewmodels and Weapon Animation]].
 
 ## Newest first
+- **2026-11-30: one flat low-poly store set for the 23 redone weapons** (picker "Replace all, stylised"). No free set in the Silenced Pistol's chunky painted style covers rifles and shotguns, and the cube3D "stylised" results do not generate here, so Claude chose TastyTony's "Low Polygon Gun Pack" for all 18 of its guns plus close matches for the two revolvers and three melee, over a mix of styles. Names, tabs, prices and rarities unchanged. [[2026-11-30 Casino Redo Gacha UI Weapons Redo Guards]]
 - **2026-11-29: ten more guns, same pipeline, no questions.** Claude's picks: five handguns (Compact Pistol 350 Common, Snub Revolver 525 Rare, Heavy Pistol 575 Rare, Competition Pistol 800 Epic, Magnum Revolver 875 Epic), two SMGs (MP5 400 Common, MP5-SD 525 Rare), two rifles (Classic Rifle 600 Rare, Tactical Carbine 825 Epic) and the Trench Shotgun (675 Rare), inside the gacha bands; no Legendary this time. PNGs only, no icons. [[2026-11-29 Casino Polish and Ten More Guns]]
 - **2026-11-28: ten low-poly guns and three melee from the Creator Store**, picker "10", "Fill existing tabs" + "Melee too", shots "PNG only" (no in-game icons; the developer makes the loadout art). Names, stats, prices and rarities are Claude's inside the existing bands; the Smart Pistol is burst, the DMR semi, the M249 the one Legendary (100 rounds, 4.5 s reload); the Machete bleeds 3 s (the Baton stays the only stun). [[2026-11-28 New Guns and Casino Heist]]
 

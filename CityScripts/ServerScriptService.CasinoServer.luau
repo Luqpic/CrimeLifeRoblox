@@ -9,8 +9,14 @@
 -- collapsing tiles, a moving platform, four more guards, police from the door's opening) to the vault with the gold
 -- piles and the Jewel (a 15,000 heavy carry). A fall into the pit kills; the bag drops at the last ground stood on.
 -- Polish (2026-11-29): an objective toast when the alarm starts, the computers read HACK while a robbery runs, the
--- button post counts the hacks (0/3 .. PRESS .. OPEN), the alarm sounds in all three zones with wall beacons
--- flashing and the underground's lights turning red, and the door, lift and computers have sounds.
+-- button post counts the hacks (0/3 .. PRESS .. OPEN), the alarm sounds in all three zones, and the door, lift and
+-- computers have sounds.
+-- Redo (2026-11-30, developer: "reuse the assets from the world ... STOP CREATING NEW OBJECTS"): everything robbable
+-- is the casino's own (its six ATMs, its slot machines, its three computers back at their original spots on the
+-- floor); the added registers, counter, chip stacks, neon obby pads, tower and wall beacons are gone. During the
+-- alarm the casino's own lights and the underground's turn red. The lift, cameras, door lamps and lasers are
+-- Creator Store models (elevator doors 12332039513, camera 15289577049, alarm light 108259453712638, laser
+-- emitter 73295810497789); the falling tiles and the platform wear the catwalk's own look.
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -54,8 +60,7 @@ local function expect(tag: string, count: number)
 	assert(n == count, string.format("[CasinoServer] expected %d %s, found %d", count, tag, n))
 end
 expect(T.CasinoZone, 3)
-expect(T.CasinoRegister, 2)
-expect(T.CasinoATM, 2)
+expect(T.CasinoATM, Config.ATMCount)
 expect(T.CasinoSlot, 8)
 expect(T.CasinoJackpot, 3)
 expect(T.CasinoComputer, Config.ComputerCount)
@@ -65,7 +70,6 @@ expect(T.CasinoVaultCash, 3)
 expect(T.CasinoLaser, 4)
 expect(T.CasinoTile, 3)
 expect(T.CasinoPlatform, 1)
-assert(#CollectionService:GetTagged(T.CasinoChips) >= 8, "[CasinoServer] expected at least 8 CasinoChips")
 
 -- The underground's box: the pit, last-ground tracking and the lift.
 local ugCF, ugSize = underground:GetBoundingBox()
@@ -101,14 +105,16 @@ local function participantsToast(text: string)
 end
 
 -- The alarm: LocationServer hosts its sound in one interior zone only; the casino has three (two wings and the
--- underground), so all three host it. The wall beacons flash with it; the underground's surface lights fade red.
-local beacons = {}
-for _, d in ipairs(casino.CasinoAlarmLights:GetDescendants()) do
-	if d:IsA("BasePart") or d:IsA("Light") then table.insert(beacons, d) end
-end
-local undergroundLights = {}
-for _, d in ipairs(underground:GetDescendants()) do
-	if d:IsA("SurfaceLight") then table.insert(undergroundLights, d) end
+-- underground), so all three host it. The casino's own lights (upstairs and the underground's) fade red with it;
+-- the door lamps and the cameras' cones keep their own colours.
+local alarmLights = {}
+for _, root in ipairs({ casino, underground }) do
+	for _, d in ipairs(root:GetDescendants()) do
+		if d:IsA("Light") and not d:FindFirstAncestor("CasinoVaultDoor") and not d:FindFirstAncestor("CasinoCameras")
+			and not d:FindFirstAncestor("CasinoHazards") then
+			table.insert(alarmLights, d)
+		end
+	end
 end
 
 location = LocationServer.new({
@@ -124,12 +130,11 @@ location = LocationServer.new({
 	end,
 	alarmExtras = {
 		soundHosts = CollectionService:GetTagged(T.CasinoZone),
-		lights = beacons,
-		templights = undergroundLights,
+		templights = alarmLights,
 	},
 	-- after the alarm banner, so the roster (everyone inside) has joined
 	onActive = function()
-		task.delay(1.5, participantsToast, "Hack the three security computers on the obby tops, then open the vault door.")
+		task.delay(1.5, participantsToast, "Hack the three security computers, then open the vault door.")
 	end,
 	onSealed = function() end,
 	heartbeatExtras = function()
@@ -212,10 +217,8 @@ local function robbable(tag: string, template: ProximityPrompt, amount: number, 
 		bank:RegisterComponent(obj)
 	end
 end
-robbable(T.CasinoRegister, ReplicatedStorage.RestaurantShared.PromptTemplates.RobRegisterPrompt, Config.RegisterRobAmount, "RegisterRobSound")
 robbable(T.CasinoATM, ReplicatedStorage.HeistShared.PromptTemplates.RobATMPrompt, Config.ATMRobAmount, "ATMRobSound")
 robbable(T.CasinoSlot, prompts.CrackSlotPrompt, Config.SlotCrackAmount, "SlotRobSound")
-robbable(T.CasinoChips, prompts.GrabChipsPrompt, Config.ChipAmount, "ChipSound")
 robbable(T.CasinoVaultCash, prompts.GrabGoldPrompt, Config.VaultCashAmount, "GoldGrabSound")
 
 -- Golden slots: Rig Jackpot.
@@ -269,11 +272,12 @@ upPrompt.HoldDuration = 0.5 upPrompt.MaxActivationDistance = 9 upPrompt.Requires
 upPrompt.Style = Enum.ProximityPromptStyle.Custom upPrompt.Enabled = true
 upPrompt.Parent = ugLift.LiftPromptPart
 
+-- Each lamp is an alarm light model: its dome and the light inside go green when that computer is hacked.
 local function setLamp(i: number, on: boolean)
-	local lamp = lamps[i]
-	lamp.Color = on and GREEN or RED
-	local light = lamp:FindFirstChildOfClass("PointLight")
-	if light then light.Color = lamp.Color end
+	local dome = lamps[i]:FindFirstChild("Dome", true) :: BasePart
+	dome.Color = on and GREEN or RED
+	local light = dome:FindFirstChildOfClass("PointLight")
+	if light then light.Color = dome.Color end
 end
 -- The button post's little display: hacks so far, then PRESS, then OPEN.
 local function showButton()
@@ -337,8 +341,8 @@ local function pressButton(player)
 	if hackedCount < Config.ComputerCount then return end
 	if not bank:IsParticipant(player) then notifyRefused(player, "not_participant") return end
 	setDoor(true)
-	door.LiftBack.DoorBuzzer:Play()
-	door.LiftBack.DoorOpen:Play()
+	door.LiftPromptPart.DoorBuzzer:Play()
+	door.LiftPromptPart.DoorOpen:Play()
 	heistPolice:OnVaultOpened()
 	participantsToast("The vault door is open. Take the lift down.")
 end

@@ -1,15 +1,26 @@
--- Weapon gacha (developer, 2026-11-20 evening): the crate page. Opened from the weapon panel (CRATES on an unowned
--- weapon fires ReplicatedStorage.Gacha.OpenCrates). Standard crates cost cash, Premium crates take keys bought with
--- Robux; the odds are on the page before any roll. A roll spins the reel of weapon cards and slows onto the prize
--- (the best one of ten); ten rolls then show all ten. The server (GachaService) draws and grants; this only shows.
--- Built in Edit (StarterGui.CrateGui): Panel (hidden until opened), CardTemplate (cloned for the reel and the grid).
--- Fitted to the screen by UIScaleController like every panel (the reel strip sizes itself, so it is not measured).
+-- Weapon crates (developer, 2026-11-20 evening; rebuilt 2026-11-30 from the Claude Design board "Weapon Crate Roll").
+-- Opened from the weapon panel (CRATES on an unowned weapon fires ReplicatedStorage.Gacha.OpenCrates). Four pages in
+-- one panel, never on screen together:
+--   Select     the two crates with their odds, the wallet and the pity bars
+--   Rolling    the strip races past the marker and eases onto the prize, one tick per card; TAP TO SKIP
+--   Reveal     one roll: rays and a glow in the prize's rarity colour, the card zooms in and flips face up
+--   TenReveal  ten rolls: face-down cards flip one at a time; tap a card to flip it early, REVEAL ALL for the rest
+-- Registered with UI.Panels (one panel at a time, the HUD hidden) and MenuFovBlur (the world blurs behind it, like
+-- every menu). The server (GachaService) draws and grants; this only shows. Built in Edit (StarterGui.CrateGui): the
+-- Panel with its four pages, and CardTemplate (cloned for the strip and the ten grid). Fitted to the screen by
+-- UIScaleController like every panel.
 local MarketplaceService = game:GetService("MarketplaceService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 
 local Config = require(ReplicatedStorage.Gacha.Config)
+local Effects = require(ReplicatedStorage.UI.Effects)
+local MenuFovBlur = require(ReplicatedStorage.Modules.MenuFovBlur)
+local Panels = require(ReplicatedStorage.UI.Panels)
+local Sounds = require(ReplicatedStorage.UI.Sounds)
+local UITheme = require(ReplicatedStorage.SharedSystems.UITheme)
 local remotes = ReplicatedStorage.Gacha.Remotes
 local catalog = ReplicatedStorage.Weapons:WaitForChild("Catalog")
 local player = Players.LocalPlayer
@@ -17,169 +28,493 @@ local player = Players.LocalPlayer
 local gui = script.Parent
 local panel = gui:WaitForChild("Panel")
 local cardTemplate = gui:WaitForChild("CardTemplate")
-local reel = panel:WaitForChild("Reel")
-local strip = reel:WaitForChild("Strip")
-local resultLabel = panel:WaitForChild("Result")
-local grid = panel:WaitForChild("Grid")
-local keysLabel = panel:WaitForChild("Keys")
-local standard = panel:WaitForChild("Standard")
-local premium = panel:WaitForChild("Premium")
+local pages = {
+	Select = panel:WaitForChild("Select"),
+	Rolling = panel:WaitForChild("Rolling"),
+	Reveal = panel:WaitForChild("Reveal"),
+	TenReveal = panel:WaitForChild("TenReveal"),
+}
+local selectPage, rollingPage, revealPage, tenPage = pages.Select, pages.Rolling, pages.Reveal, pages.TenReveal
+local standard = selectPage:WaitForChild("Standard")
+local premium = selectPage:WaitForChild("Premium")
+local message = selectPage:WaitForChild("Message") :: TextLabel
+local pityRow = selectPage:WaitForChild("Pity")
+local strip = rollingPage:WaitForChild("Reel"):WaitForChild("Strip") :: Frame
+local subtitle = rollingPage:WaitForChild("Subtitle") :: TextLabel
+local revealCard = revealPage:WaitForChild("Card") :: Frame
+local rays = revealPage:WaitForChild("Rays") :: Frame
+local grid = tenPage:WaitForChild("Grid")
+local tenCount = tenPage:WaitForChild("Count") :: TextLabel
+local tenSummary = tenPage:WaitForChild("Summary") :: TextLabel
+local revealAll = tenPage:WaitForChild("RevealAll") :: TextButton
 
-local CARD_WIDTH = 116
-local CARD_GAP = 8
-local REEL_CARDS = 44
-local PRIZE_INDEX = 38
+local ACCENT, MUTED, LINE = UITheme.Color.accent, UITheme.Color.muted, UITheme.Color.line
+local PANEL_WIDTH = panel.Size.X.Offset -- the strip moves in the panel's own (unscaled) offsets
+local STRIP_CARD = 156
+local STRIP_STEP = STRIP_CARD + 14
+local STRIP_Y = strip.Position.Y.Offset
+local STRIP_CARDS = 32
+local PRIZE_INDEX = 27
+local REVEAL_SIZE = revealCard.Size
 local SPIN = TweenInfo.new(3.4, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
+local FLIP_IN = TweenInfo.new(0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+local FLIP_OUT = TweenInfo.new(0.2, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+local PULSE = TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, 0, true)
+local FLIP_GAP = 0.35
 local RARITY_RANK = { Common = 1, Rare = 2, Epic = 3, Legendary = 4 }
 
-local rolling = false
+local isOpen = false
+local busy = false -- a roll is waiting on the server or spinning
+local generation = 0 -- bumped by a new roll, DONE and closing, so an older roll's animations stop touching the UI
+local skipRequested = false
+local lastRoll = { count = 1, crate = "Standard" }
+local raysTween: Tween? = nil
 
--- Catalog entries in the crates, by rarity (for the reel's filler cards).
-local function crateEntries(): { [string]: { Instance } }
-	local byRarity = {}
-	for _, entry in catalog:GetChildren() do
-		local rarity = Config.rarityOf(entry)
-		if rarity then
-			byRarity[rarity] = byRarity[rarity] or {}
-			table.insert(byRarity[rarity], entry)
-		end
+local function showPage(name: string)
+	for key, page in pages do
+		page.Visible = key == name
 	end
-	return byRarity
 end
 
-local function makeCard(weaponName: string, rarity: string, parent: Instance): Frame
-	local card = cardTemplate:Clone()
-	card.Name = weaponName
-	card.Visible = true
-	local entry = catalog:FindFirstChild(weaponName)
-	local icon = card:FindFirstChild("Icon") :: ImageLabel
-	icon.Image = entry and entry:GetAttribute("iconId") or ""
-	;(card:FindFirstChild("NameLabel") :: TextLabel).Text = weaponName
-	local rarityLabel = card:FindFirstChild("RarityLabel") :: TextLabel
-	rarityLabel.Text = string.upper(rarity)
-	rarityLabel.TextColor3 = Config.COLORS[rarity]
-	local stroke = card:FindFirstChildOfClass("UIStroke")
-	if stroke then
-		stroke.Color = Config.COLORS[rarity]
+local function commas(n: number): string
+	local s = tostring(math.floor(n))
+	repeat
+		local k
+		s, k = string.gsub(s, "^(-?%d+)(%d%d%d)", "%1,%2")
+	until k == 0
+	return s
+end
+
+local function hex(color: Color3): string
+	return "#" .. color:ToHex()
+end
+
+local function clear(container: Instance)
+	for _, child in container:GetChildren() do
+		if child:IsA("GuiObject") then
+			child:Destroy()
+		end
 	end
+end
+
+local function bestOf(results: { any }): any
+	local best = results[1]
+	for _, result in results do
+		if RARITY_RANK[result.rarity] > RARITY_RANK[best.rarity] then
+			best = result
+		end
+	end
+	return best
+end
+
+-------------------------------------------------------------------------------------------------- weapon art
+-- The catalog icon when the weapon has one; otherwise its Blaster model in a ViewportFrame, laid along its longest
+-- axis with the thinnest toward the camera (the weapon panel's detail view derives its pose the same way).
+local function frameModel(view: ViewportFrame, model: Model, entry: Instance, aspect: number)
+	local visible = 0
+	for _, d in model:GetDescendants() do
+		if d:IsA("BasePart") and d.Transparency < 1 then
+			visible += 1
+		end
+	end
+	if visible > 0 then
+		for _, d in model:GetDescendants() do
+			if d:IsA("BasePart") and d.Transparency >= 1 then
+				d:Destroy()
+			end
+		end
+	end
+	local box = model:GetBoundingBox()
+	model:PivotTo(CFrame.new(-box.Position) * model:GetPivot())
+	local oriented, size = model:GetBoundingBox() -- pivot-oriented: its axes are the model's own
+	local axes = {
+		{ v = oriented.RightVector, len = size.X },
+		{ v = oriented.UpVector, len = size.Y },
+		{ v = -oriented.LookVector, len = size.Z },
+	}
+	table.sort(axes, function(a, b)
+		return a.len > b.len
+	end)
+	local long, mid = axes[1].v, axes[2].v
+	local thin = long:Cross(mid).Unit
+	mid = thin:Cross(long).Unit
+	model:PivotTo(CFrame.fromMatrix(Vector3.zero, long, mid, thin):Inverse() * model:GetPivot())
+	local flipFix = entry:GetAttribute("ShopViewRotation") :: Vector3?
+	if flipFix then
+		model:PivotTo(CFrame.Angles(math.rad(flipFix.X), math.rad(flipFix.Y), math.rad(flipFix.Z)) * model:GetPivot())
+	end
+	-- Long axis now across the screen, the middle one up, the thin one toward the camera.
+	local camera = Instance.new("Camera")
+	camera.FieldOfView = 30
+	local tanHalf = math.tan(math.rad(camera.FieldOfView / 2))
+	local distance = math.max(axes[2].len / 2 / tanHalf, axes[1].len / 2 / (tanHalf * aspect)) * 1.12 + axes[3].len / 2
+	camera.CFrame = CFrame.new(Vector3.new(0, 0, distance), Vector3.zero)
+	camera.Parent = view
+	view.CurrentCamera = camera
+end
+
+local function fillArt(holder: GuiObject, weaponName: string)
+	for _, child in holder:GetChildren() do
+		if child:IsA("ImageLabel") or child:IsA("ViewportFrame") then
+			child:Destroy()
+		end
+	end
+	local entry = catalog:FindFirstChild(weaponName)
+	if not entry then
+		return
+	end
+	local icon = entry:GetAttribute("iconId")
+	if typeof(icon) == "string" and icon ~= "" then
+		local image = Instance.new("ImageLabel")
+		image.Name = "Icon"
+		image.BackgroundTransparency = 1
+		image.AnchorPoint = Vector2.new(0.5, 0.5)
+		image.Position = UDim2.fromScale(0.5, 0.5)
+		image.Size = UDim2.new(1, -12, 1, -12)
+		image.ScaleType = Enum.ScaleType.Fit
+		image.Image = icon
+		image.ZIndex = holder.ZIndex
+		image.Parent = holder
+		return
+	end
+	local blaster = entry:FindFirstChild("Blaster")
+	if not (blaster and blaster:IsA("Model")) then
+		return
+	end
+	local view = Instance.new("ViewportFrame")
+	view.Name = "View"
+	view.BackgroundTransparency = 1
+	view.Size = UDim2.fromScale(1, 1)
+	view.ZIndex = holder.ZIndex
+	view.Ambient = Color3.fromRGB(225, 225, 225) -- the stylised guns are flat dark colours; this keeps them readable
+	view.LightColor = Color3.fromRGB(255, 255, 255)
+	view.LightDirection = Vector3.new(-0.4, -0.7, -1)
+	local model = blaster:Clone()
+	model.Parent = view
+	local px = holder.AbsoluteSize
+	frameModel(view, model, entry, if px.X > 0 and px.Y > 0 then px.X / px.Y else 1.35)
+	view.Parent = holder
+end
+
+-------------------------------------------------------------------------------------------------- cards
+local function paintCard(card: Frame, result: any)
+	local color = Config.COLORS[result.rarity] or Color3.new(1, 1, 1)
+	local nameLabel = card:FindFirstChild("NameLabel") :: TextLabel
+	nameLabel.Text = result.weapon or "?"
+	local rarityLabel = card:FindFirstChild("RarityLabel") :: TextLabel
+	rarityLabel.Text = string.upper(result.rarity)
+	rarityLabel.TextColor3 = color
+	local dupeLabel = card:FindFirstChild("DupeLabel") :: TextLabel
+	dupeLabel.Text = if result.duplicate and (result.cash or 0) > 0 then `+{commas(result.cash)} cash` else ""
+	local bar = card:FindFirstChild("Bar") :: Frame
+	bar.BackgroundColor3 = color
+	local edge = card:FindFirstChildOfClass("UIStroke") :: UIStroke
+	edge.Color = color
+	fillArt(card:FindFirstChild("Art") :: Frame, result.weapon or "")
+end
+
+local function makeCard(result: any, parent: Instance): Frame
+	local card = cardTemplate:Clone()
+	card.Name = result.weapon or "?"
+	card.Visible = true
 	card.Parent = parent
+	paintCard(card, result)
 	return card
 end
 
--- A filler rarity for the reel, drawn by the Standard odds so the strip looks like the crate.
-local function fillerRarity(): string
-	local u = math.random()
-	local acc = 0
+-- Face up: squash to nothing across, swap faces (onSwap paints what the back hid), spring back. Tweens the card's own
+-- Size, so a card in the ten grid sits in a slot (the grid layout sizes the slot, not the card).
+local function flip(card: GuiObject, back: GuiObject, full: UDim2, onSwap: (() -> ())?)
+	local squash = TweenService:Create(card, FLIP_IN, { Size = UDim2.new(0, 0, full.Y.Scale, full.Y.Offset) })
+	squash:Play()
+	squash.Completed:Wait()
+	back.Visible = false
+	if onSwap then
+		onSwap()
+	end
+	Sounds.click():Play()
+	TweenService:Create(card, FLIP_OUT, { Size = full }):Play()
+end
+
+-------------------------------------------------------------------------------------------------- rolling strip
+local byRarity: { [string]: { string } }? = nil
+local function namesFor(rarity: string): { string }
+	if not byRarity then
+		local found = {}
+		for _, entry in catalog:GetChildren() do
+			local r = Config.rarityOf(entry)
+			if r then
+				found[r] = found[r] or {}
+				table.insert(found[r], entry.Name)
+			end
+		end
+		byRarity = found
+	end
+	return (byRarity :: any)[rarity] or {}
+end
+
+-- A filler rarity drawn by the crate's own odds, so the strip looks like the crate being opened.
+local function fillerRarity(crate: string): string
+	local u, acc = math.random(), 0
 	for _, rarity in Config.ORDER do
-		acc += Config.ODDS.Standard[rarity]
+		acc += Config.ODDS[crate][rarity] or 0
 		if u < acc then
 			return rarity
 		end
 	end
-	return "Common"
+	return "Rare"
 end
 
-local function spinTo(prize: { weapon: string, rarity: string })
-	for _, child in strip:GetChildren() do
-		if child:IsA("Frame") then
-			child:Destroy()
+-- False when the roll was superseded (closed, or another roll) before the strip stopped.
+local function spinTo(prize: any, crate: string, myGeneration: number): boolean
+	clear(strip)
+	local prizeCard
+	for i = 1, STRIP_CARDS do
+		local result = prize
+		if i ~= PRIZE_INDEX then
+			local rarity = fillerRarity(crate)
+			local names = namesFor(rarity)
+			result = { weapon = names[math.random(1, math.max(1, #names))] or "?", rarity = rarity }
 		end
-	end
-	local entries = crateEntries()
-	for i = 1, REEL_CARDS do
-		local card
-		if i == PRIZE_INDEX then
-			card = makeCard(prize.weapon, prize.rarity, strip)
-		else
-			local rarity = fillerRarity()
-			local list = entries[rarity] or entries.Common or {}
-			local entry = list[math.random(1, math.max(1, #list))]
-			card = makeCard(entry and entry.Name or "?", rarity, strip)
-		end
+		local card = makeCard(result, strip)
 		card.LayoutOrder = i
-	end
-	-- The prize card's centre under the marker, a random spot within the card so the stop is not identical.
-	local reelWidth = reel.Size.X.Offset -- the strip moves in the reel's own (unscaled) offsets
-	local prizeCentre = (PRIZE_INDEX - 1) * (CARD_WIDTH + CARD_GAP) + CARD_WIDTH / 2
-	local jitter = (math.random() - 0.5) * (CARD_WIDTH * 0.6)
-	strip.Position = UDim2.fromOffset(0, 0)
-	local tween = TweenService:Create(strip, SPIN, { Position = UDim2.fromOffset(reelWidth / 2 - prizeCentre - jitter, 0) })
-	tween:Play()
-	tween.Completed:Wait()
-end
-
-local function showResults(results: { any })
-	for _, child in grid:GetChildren() do
-		if child:IsA("Frame") then
-			child:Destroy()
+		if i == PRIZE_INDEX then
+			prizeCard = card
 		end
 	end
-	grid.Visible = #results > 1
-	if #results > 1 then
-		for i, result in results do
-			makeCard(result.weapon or "?", result.rarity, grid).LayoutOrder = i
+	-- The prize card's centre under the marker, a random spot within the card so the stop is never identical.
+	local jitter = (math.random() - 0.5) * STRIP_CARD * 0.6
+	local target = PANEL_WIDTH / 2 - ((PRIZE_INDEX - 1) * STRIP_STEP + STRIP_CARD / 2) - jitter
+	strip.Position = UDim2.fromOffset(0, STRIP_Y)
+	local tween = TweenService:Create(strip, SPIN, { Position = UDim2.fromOffset(target, STRIP_Y) })
+	local tick = Sounds.hover()
+	local lastIndex = -1
+	local ticker = RunService.RenderStepped:Connect(function()
+		local index = math.floor((PANEL_WIDTH / 2 - strip.Position.X.Offset) / STRIP_STEP)
+		if index ~= lastIndex then
+			lastIndex = index
+			tick:Play()
 		end
-	end
-	local best = results[1]
-	for _, result in results do
-		if RARITY_RANK[result.rarity] > RARITY_RANK[best.rarity] then
-			best = result
-		end
-	end
-	local refund = 0
-	for _, result in results do
-		refund += result.cash or 0
-	end
-	local text = if #results == 1 then `{best.weapon} ({string.upper(best.rarity)})` else `Best: {best.weapon} ({string.upper(best.rarity)})`
-	if refund > 0 then
-		text ..= `. Duplicates paid {refund} cash.`
-	end
-	resultLabel.Text = text
-	resultLabel.TextColor3 = Config.COLORS[best.rarity]
-end
-
-local function roll(count: number, crate: string)
-	if rolling then
-		return
-	end
-	rolling = true
-	grid.Visible = false
-	resultLabel.Text = ""
-	local ok, answer = pcall(function()
-		return remotes.Roll:InvokeServer(count, crate)
 	end)
-	if not ok or typeof(answer) ~= "table" then
-		resultLabel.Text = "Something went wrong. Try again."
-		resultLabel.TextColor3 = Color3.fromRGB(255, 120, 120)
-		rolling = false
-		return
-	end
-	if not answer.ok then
-		resultLabel.Text = tostring(answer.message)
-		resultLabel.TextColor3 = Color3.fromRGB(255, 120, 120)
-		rolling = false
-		return
-	end
-	local results = answer.results
-	local best = results[1]
-	for _, result in results do
-		if RARITY_RANK[result.rarity] > RARITY_RANK[best.rarity] then
-			best = result
+	tween:Play()
+	while tween.PlaybackState == Enum.PlaybackState.Playing do
+		if skipRequested or generation ~= myGeneration then
+			tween:Cancel()
+			break
 		end
+		RunService.RenderStepped:Wait()
 	end
-	spinTo(best)
-	showResults(results)
-	rolling = false
+	ticker:Disconnect()
+	if generation ~= myGeneration then
+		return false
+	end
+	strip.Position = UDim2.fromOffset(target, STRIP_Y)
+	local pop = prizeCard:FindFirstChild("Pop") :: UIScale
+	TweenService:Create(pop, TweenInfo.new(0.18, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1.08 }):Play()
+	Sounds.click():Play()
+	return true
 end
 
-local function refreshKeys()
-	keysLabel.Text = `PREMIUM KEYS: {player:GetAttribute("GachaKeys") or 0}`
+-------------------------------------------------------------------------------------------------- single reveal
+local function stopRays()
+	if raysTween then
+		raysTween:Cancel()
+		raysTween = nil
+	end
+end
+
+local function startRays(color: Color3)
+	for _, ray in rays:GetChildren() do
+		if ray:IsA("Frame") then
+			ray.BackgroundColor3 = color
+		end
+	end
+	stopRays()
+	rays.Rotation = 0
+	raysTween = TweenService:Create(rays, TweenInfo.new(14, Enum.EasingStyle.Linear, Enum.EasingDirection.InOut, -1), { Rotation = 360 })
+	raysTween:Play()
+end
+
+local function statsText(entry: Instance?): string
+	if not entry then
+		return ""
+	end
+	local parts = {}
+	for _, spec in { { "damage", "damage" }, { "rateOfFire", "rpm" }, { "magazineSize", "rounds" } } do
+		local value = entry:GetAttribute(spec[1])
+		if typeof(value) == "number" and value > 0 then
+			table.insert(parts, `<b><font color="#FFFFFF">{math.floor(value)}</font></b> {spec[2]}`)
+		end
+	end
+	return table.concat(parts, "     ")
+end
+
+local function revealSingle(result: any, myGeneration: number)
+	local color = Config.COLORS[result.rarity] or Color3.new(1, 1, 1)
+	local entry = catalog:FindFirstChild(result.weapon or "")
+	local heading = revealPage:FindFirstChild("Heading") :: TextLabel
+	heading.Text = if result.duplicate then "DUPLICATE" else "NEW WEAPON"
+	heading.TextColor3 = color
+	for _, name in { "Glow", "GlowInner" } do
+		local glow = revealPage:FindFirstChild(name) :: Frame
+		glow.BackgroundColor3 = color
+	end
+	local edge = revealCard:FindFirstChildOfClass("UIStroke") :: UIStroke
+	edge.Color = color
+	local bar = revealCard:FindFirstChild("Bar") :: Frame
+	bar.BackgroundColor3 = color
+	local rarityPill = revealCard:FindFirstChild("Rarity") :: Frame
+	rarityPill.BackgroundColor3 = color
+	local rarityText = rarityPill:FindFirstChild("Text") :: TextLabel
+	rarityText.Text = string.upper(result.rarity)
+	local category = revealCard:FindFirstChild("Category") :: TextLabel
+	category.Text = if entry then tostring(entry:GetAttribute("Category") or "") else ""
+	local nameLabel = revealCard:FindFirstChild("NameLabel") :: TextLabel
+	nameLabel.Text = string.upper(result.weapon or "?")
+	local stats = revealCard:FindFirstChild("Stats") :: TextLabel
+	stats.Text = statsText(entry)
+	local dupe = revealCard:FindFirstChild("Dupe") :: TextLabel
+	dupe.Text = if result.duplicate and (result.cash or 0) > 0 then `Already owned. +{commas(result.cash)} cash` else ""
+	fillArt(revealCard:FindFirstChild("Art") :: Frame, result.weapon or "")
+	local again = revealPage:FindFirstChild("Again") :: TextButton
+	again.Text = if lastRoll.crate == "Standard" then `ROLL AGAIN  {commas(Config.ROLL_PRICE)}` else "OPEN AGAIN  1 KEY"
+
+	local back = revealCard:FindFirstChild("Back") :: Frame
+	local zoom = revealCard:FindFirstChild("Zoom") :: UIScale
+	back.Visible = true
+	revealCard.Size = REVEAL_SIZE
+	zoom.Scale = 0.6
+	showPage("Reveal")
+	startRays(color)
+	local grow = TweenService:Create(zoom, TweenInfo.new(0.32, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 })
+	grow:Play()
+	grow.Completed:Wait()
+	if generation ~= myGeneration then
+		return
+	end
+	flip(revealCard, back, REVEAL_SIZE)
+	TweenService:Create(zoom, PULSE, { Scale = 1.06 }):Play()
+end
+
+-------------------------------------------------------------------------------------------------- ten reveal
+type Slot = { card: Frame, back: GuiButton, result: any, best: boolean, shown: boolean }
+local slots: { Slot } = {}
+
+local function refreshTen()
+	local shown = 0
+	for _, slot in slots do
+		if slot.shown then
+			shown += 1
+		end
+	end
+	tenCount.Text = `<b>{shown}</b> / {#slots} revealed`
+	revealAll.Visible = shown < #slots
+	if shown < #slots then
+		tenSummary.Text = ""
+		return
+	end
+	local counts, cash = {}, 0
+	for _, slot in slots do
+		counts[slot.result.rarity] = (counts[slot.result.rarity] or 0) + 1
+		cash += slot.result.cash or 0
+	end
+	local parts = {}
+	for i = #Config.ORDER, 1, -1 do
+		local rarity = Config.ORDER[i]
+		if counts[rarity] then
+			table.insert(parts, `<font color="{hex(Config.COLORS[rarity])}">{counts[rarity]} {string.upper(rarity)}</font>`)
+		end
+	end
+	if cash > 0 then
+		table.insert(parts, `<font color="{hex(ACCENT)}">+{commas(cash)} CASH</font>`)
+	end
+	tenSummary.Text = table.concat(parts, "    ")
+end
+
+local function flipSlot(slot: Slot)
+	if slot.shown then
+		return
+	end
+	slot.shown = true
+	refreshTen()
+	flip(slot.card, slot.back, UDim2.fromScale(1, 1), function()
+		local edge = slot.card:FindFirstChildOfClass("UIStroke") :: UIStroke
+		edge.Color = Config.COLORS[slot.result.rarity] or LINE
+		if slot.best then
+			edge.Thickness = 4
+		end
+		local bar = slot.card:FindFirstChild("Bar") :: Frame
+		bar.Visible = true
+	end)
+	if RARITY_RANK[slot.result.rarity] >= 3 then
+		TweenService:Create(slot.card:FindFirstChild("Pop") :: UIScale, PULSE, { Scale = 1.08 }):Play()
+	end
+end
+
+local function revealTen(results: { any }, best: any, myGeneration: number)
+	clear(grid)
+	table.clear(slots)
+	for i, result in results do
+		local holder = Instance.new("Frame")
+		holder.Name = "Slot" .. i
+		holder.BackgroundTransparency = 1
+		holder.LayoutOrder = i
+		holder.Parent = grid
+		local card = makeCard(result, holder)
+		card.AnchorPoint = Vector2.new(0.5, 0.5)
+		card.Position = UDim2.fromScale(0.5, 0.5)
+		card.Size = UDim2.fromScale(1, 1)
+		local edge = card:FindFirstChildOfClass("UIStroke") :: UIStroke
+		edge.Color = LINE -- the rarity colour (edge and bar) stays hidden until the card flips
+		local bar = card:FindFirstChild("Bar") :: Frame
+		bar.Visible = false
+		local back = card:FindFirstChild("Back") :: TextButton
+		back.Visible = true
+		local slot: Slot = { card = card, back = back, result = result, best = result == best, shown = false }
+		table.insert(slots, slot)
+		back.Activated:Connect(function()
+			task.spawn(flipSlot, slot)
+		end)
+	end
+	showPage("TenReveal")
+	refreshTen()
+	task.spawn(function()
+		task.wait(0.3)
+		for _, slot in slots do
+			if generation ~= myGeneration then
+				return
+			end
+			if not slot.shown then
+				flipSlot(slot)
+				task.wait(FLIP_GAP)
+			end
+		end
+	end)
+end
+
+-------------------------------------------------------------------------------------------------- select page
+local function refreshWallet()
+	local leaderstats = player:FindFirstChild("leaderstats")
+	local cash = leaderstats and leaderstats:FindFirstChild("Cash")
+	local cashValue = selectPage.Cash:FindFirstChild("Value") :: TextLabel
+	cashValue.Text = `<font color="{hex(MUTED)}">CASH</font>   {commas(if cash and cash:IsA("ValueBase") then (cash :: any).Value else 0)}`
+	local keysValue = selectPage.Keys:FindFirstChild("Value") :: TextLabel
+	keysValue.Text = `<font color="{hex(ACCENT)}">KEYS</font>   {player:GetAttribute("GachaKeys") or 0}`
+	for name, limit in { Epic = Config.PITY_EPIC, Legendary = Config.PITY_LEGENDARY } do
+		local since = math.clamp(tonumber(player:GetAttribute("GachaSince" .. name)) or 0, 0, limit)
+		local row = pityRow:FindFirstChild(name) :: Frame
+		local count = row:FindFirstChild("Count") :: TextLabel
+		count.Text = `{since} / {limit}`
+		local fill = (row:FindFirstChild("Bar") :: Frame):FindFirstChild("Fill") :: Frame
+		fill.Size = UDim2.fromScale(since / limit, 1)
+	end
 end
 
 -- Live Robux prices (managed pricing can differ by region); the list price until the product exists.
 local function refreshPrices()
+	local footer = premium:FindFirstChild("Footer")
 	for _, product in Config.KEY_PRODUCTS do
-		local button = premium:FindFirstChild(if product.keys == 1 then "Buy1" else "Buy10") :: TextButton?
+		local button = footer and footer:FindFirstChild(if product.keys == 1 then "Buy1" else "Buy10") :: TextButton?
 		if button then
 			local robux = product.robux
 			if product.productId ~= 0 then
@@ -190,38 +525,160 @@ local function refreshPrices()
 					robux = info.PriceInRobux
 				end
 			end
-			button.Text = `{product.keys} {if product.keys == 1 then "KEY" else "KEYS"}  R${robux}`
+			button.Text = `BUY {product.keys} {if product.keys == 1 then "KEY" else "KEYS"}  R${robux}`
 		end
 	end
 end
 
-local function open()
-	if player:GetAttribute("GachaAllowed") == false then
-		return -- the weapon panel still sells directly to this player
+-------------------------------------------------------------------------------------------------- flow
+local function roll(count: number, crate: string)
+	if busy or not isOpen then
+		return
 	end
-	refreshKeys()
-	task.spawn(refreshPrices)
-	panel.Visible = true
+	busy = true
+	message.Text = ""
+	generation += 1
+	local myGeneration = generation
+	local ok, answer = pcall(function()
+		return remotes.Roll:InvokeServer(count, crate)
+	end)
+	if generation ~= myGeneration then
+		busy = false
+		return
+	end
+	if not ok or typeof(answer) ~= "table" or not answer.ok then
+		message.Text = if ok and typeof(answer) == "table" and answer.message then tostring(answer.message) else "Something went wrong. Try again."
+		Sounds.denied():Play()
+		stopRays()
+		showPage("Select")
+		refreshWallet()
+		busy = false
+		return
+	end
+	lastRoll = { count = count, crate = crate }
+	local results = answer.results
+	local best = bestOf(results)
+	subtitle.Text = `{string.upper(crate)} CRATE · {if count == 10 then "TEN ROLLS" else "ONE ROLL"}`
+	skipRequested = false
+	stopRays()
+	showPage("Rolling")
+	if not spinTo(best, crate, myGeneration) then
+		busy = false
+		return
+	end
+	if not skipRequested then
+		task.wait(0.45)
+	end
+	busy = false
+	if generation ~= myGeneration then
+		return
+	end
+	refreshWallet()
+	if count == 1 then
+		revealSingle(best, myGeneration)
+	else
+		revealTen(results, best, myGeneration)
+	end
+end
+
+local function backToCrates()
+	generation += 1
+	stopRays()
+	showPage("Select")
+	refreshWallet()
 end
 
 local function close()
-	if not rolling then
-		panel.Visible = false
+	if not isOpen then
+		return
 	end
+	isOpen = false
+	generation += 1
+	stopRays()
+	panel.Visible = false
+	Panels.closed("Crates")
+	MenuFovBlur.close()
 end
 
-standard:WaitForChild("Roll1").Activated:Connect(function() roll(1, "Standard") end)
-standard:WaitForChild("Roll10").Activated:Connect(function() roll(10, "Standard") end)
-premium:WaitForChild("Open1").Activated:Connect(function() roll(1, "Premium") end)
-premium:WaitForChild("Open10").Activated:Connect(function() roll(10, "Premium") end)
-premium:WaitForChild("Buy1").Activated:Connect(function() remotes.BuyKeys:FireServer("PremiumKey1") end)
-premium:WaitForChild("Buy10").Activated:Connect(function() remotes.BuyKeys:FireServer("PremiumKey10") end)
-panel:WaitForChild("Close").Activated:Connect(close)
-ReplicatedStorage.Gacha:WaitForChild("OpenCrates").Event:Connect(open)
-player:GetAttributeChangedSignal("GachaKeys"):Connect(refreshKeys)
+local function open()
+	if player:GetAttribute("GachaAllowed") == false or isOpen then
+		return -- the weapon panel still sells directly to a restricted player
+	end
+	isOpen = true
+	-- Blur first: Panels.opened closes the weapon panel, which releases its own blur reference.
+	MenuFovBlur.open()
+	Panels.opened("Crates", close)
+	message.Text = ""
+	showPage("Select")
+	refreshWallet()
+	task.spawn(refreshPrices)
+	local pop = panel:FindFirstChild("Pop") :: UIScale
+	pop.Scale = 0.94
+	panel.Visible = true
+	TweenService:Create(pop, TweenInfo.new(0.2, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+end
 
-standard:WaitForChild("Odds").Text = Config.oddsText("Standard")
-premium:WaitForChild("Odds").Text = Config.oddsText("Premium")
-standard.Roll1.Text = `ROLL  {Config.ROLL_PRICE}`
-standard.Roll10.Text = `ROLL 10  {Config.TEN_ROLL_PRICE}`
-panel:WaitForChild("Pity").Text = `Epic or better within {Config.PITY_EPIC} rolls, Legendary within {Config.PITY_LEGENDARY}. Duplicates pay cash.`
+-------------------------------------------------------------------------------------------------- wiring
+local function bindButton(button: Instance, action: () -> ())
+	Effects.bind(button :: GuiButton)
+	;(button :: GuiButton).Activated:Connect(action)
+end
+
+for _, crateFrame in { standard, premium } do
+	local odds = Config.ODDS[crateFrame.Name]
+	local oddsFrame = crateFrame:WaitForChild("Odds")
+	for _, rarity in Config.ORDER do
+		local row = oddsFrame:WaitForChild(rarity)
+		local p = math.round((odds[rarity] or 0) * 1000) / 10 -- 0.28 * 100 is 28.000000000000004
+		local pct = row:FindFirstChild("Pct") :: TextLabel
+		pct.Text = if p == math.floor(p) then `{p}%` else string.format("%.1f%%", p)
+		local fill = (row:FindFirstChild("Bar") :: Frame):FindFirstChild("Fill") :: Frame
+		fill.Size = UDim2.fromScale(odds[rarity] or 0, 1)
+	end
+	task.spawn(fillArt, crateFrame:WaitForChild("Art"), crateFrame:GetAttribute("Showcase") or "")
+	bindButton(crateFrame:WaitForChild("One"), function() roll(1, crateFrame.Name) end)
+	bindButton(crateFrame:WaitForChild("Ten"), function() roll(10, crateFrame.Name) end)
+end
+local standardOne = standard:FindFirstChild("One") :: TextButton
+standardOne.Text = `ROLL  {commas(Config.ROLL_PRICE)}`
+local standardTen = standard:FindFirstChild("Ten") :: TextButton
+standardTen.Text = `ROLL x10  {commas(Config.TEN_ROLL_PRICE)}`
+local note = (standard:WaitForChild("Footer")):WaitForChild("Note") :: TextLabel
+note.Text = `Ten rolls save {commas(Config.ROLL_PRICE * 10 - Config.TEN_ROLL_PRICE)} cash`
+local premiumFooter = premium:WaitForChild("Footer")
+bindButton(premiumFooter:WaitForChild("Buy1"), function() remotes.BuyKeys:FireServer("PremiumKey1") end)
+bindButton(premiumFooter:WaitForChild("Buy10"), function() remotes.BuyKeys:FireServer("PremiumKey10") end)
+
+local closeButton = selectPage:WaitForChild("Close") :: GuiButton
+Effects.bindClose(closeButton)
+closeButton.Activated:Connect(close)
+bindButton(rollingPage:WaitForChild("Skip"), function() skipRequested = true end)
+bindButton(revealPage:WaitForChild("Again"), function() roll(1, lastRoll.crate) end)
+bindButton(revealPage:WaitForChild("Done"), backToCrates)
+bindButton(tenPage:WaitForChild("RevealAll"), function()
+	for _, slot in slots do
+		if not slot.shown then
+			task.spawn(flipSlot, slot)
+			task.wait(0.04)
+		end
+	end
+end)
+bindButton(tenPage:WaitForChild("Done"), backToCrates)
+
+ReplicatedStorage.Gacha:WaitForChild("OpenCrates").Event:Connect(open)
+player.AttributeChanged:Connect(function(name)
+	if isOpen and (name == "GachaKeys" or string.sub(name, 1, 10) == "GachaSince") then
+		refreshWallet()
+	end
+end)
+task.spawn(function()
+	local leaderstats = player:WaitForChild("leaderstats", 30)
+	local cash = leaderstats and leaderstats:WaitForChild("Cash", 30)
+	if cash and cash:IsA("ValueBase") then
+		(cash :: any).Changed:Connect(function()
+			if isOpen then
+				refreshWallet()
+			end
+		end)
+	end
+end)

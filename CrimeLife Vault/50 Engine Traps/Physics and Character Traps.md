@@ -1,7 +1,7 @@
 ---
 type: trap
 tags: [trap, physics, character, humanoid, raycast]
-updated: 2026-11-29
+updated: 2026-11-30
 sources: ["70 Batches/FPS System/FPS-Carried-Weapons-Absorbed-Hits.md", "70 Batches/FPS System/FPS-Clustered-Enemies-Stop-Attacking.md", "70 Batches/FPS System/Enemies-Climbing-Each-Other-And-Nameplate-Gap.md", "70 Batches/FPS System/FPS-Shotgun-Kill-Knockback.md", "70 Batches/FPS System/FPS-RPG-Gamepass-Launcher.md", "70 Batches/FPS System/FPS-Viewmodel-KeyframeSequence-Export.md", "70 Batches/FPS System/FPS-Knife-Bleed-Melee.md", "70 Batches/FPS System/FPS-Baton-Stun-Becomes-A-Stagger.md", "OBT Vault/50 Engine Traps/Physics and Character Traps.md (generic traps)", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-1-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-2-report.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -109,6 +109,12 @@ Humanoids, raycasts, collision groups, rigs and knockback. Systems: [[Weapons an
 
 ### A navmesh agent radius of 2 misses 4-stud doors (CrimeLife, 2026-11-20)
 - `CreatePath({ AgentRadius = 2 })` found no path into SlowFoods (a double door with 4-stud leaves); 1.75 and below got in. Check every agent table (EnemyAI's own and `Wanted.Constants.POLICE_AGENT`): one left at 2 kept saying "unreachable". [[2026-11-20 Enemy Movement and Store Police]]
+
+### A walk clip at rate 1 slides the feet of a slow walker (CrimeLife, 2026-11-30)
+- The run and walk clips are authored for the player's speeds. EnemyAI played walk at rate 1 for guards pacing at 6 studs/s, so their feet slid and they looked stiff. Scale the walk clip by speed / 14.5 (what Animate does, clamped 0.35 to 1.6) and keep a turn on a constraint (AlignOrientation) instead of `PivotTo` snaps against `AutoRotate`. [[2026-11-30 Casino Redo Gacha UI Weapons Redo Guards]]
+
+### `Model:GetBoundingBox` is in the pivot's frame (CrimeLife, 2026-11-30)
+- The box and its size follow `WorldPivot`'s orientation, not the world axes: after rotating a staged source, an old pivot gave a tilted, oversized box and wrong scale factors. Reset `WorldPivot` axis-aligned (`CFrame.new(model:GetPivot().Position)`) after rotating, or read the sizes through the pivot's axes on purpose (the shop's and crate screen's pose derivation relies on that). [[2026-11-30 Casino Redo Gacha UI Weapons Redo Guards]]
 
 ### Copying a marker copies its Edit rig (CrimeLife, 2026-11-20)
 - Heist police markers carry their Edit rig as a child Model. A copy of a marker brings the rig along, still standing at the original, and `EditRig.take` moves the copy onto it at boot: four new store markers all stood up at NewsStation. Move or remove the rig on a copied marker. [[2026-11-20 Enemy Movement and Store Police]]

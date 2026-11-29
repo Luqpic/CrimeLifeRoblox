@@ -28,8 +28,11 @@ local states: { [Player]: State } = {}
 local busy: { [Player]: boolean } = {}
 local random = Random.new()
 
+-- Keys and the pity counters, for the crate page's KEYS pill and pity bars (2026-11-30).
 local function publish(player: Player, state: State)
 	player:SetAttribute("GachaKeys", state.keys)
+	player:SetAttribute("GachaSinceEpic", state.sinceEpic)
+	player:SetAttribute("GachaSinceLegendary", state.sinceLegendary)
 end
 
 local function mirror(player: Player, state: State)

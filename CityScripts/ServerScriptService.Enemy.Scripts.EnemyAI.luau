@@ -39,6 +39,11 @@ local EnemyMoves = require(ServerScriptService.Enemy.Scripts.EnemyMoves)
 
 local taggedEvent = ServerScriptService.Blaster.Events.Tagged
 
+-- The player's Animate2 plays the walk clip at speed / 14.5 (WALK_SPEED_SCALE) and the run clip at 1.3
+-- (RUN_ANIM_SPEED); NPCs play the same clips the same way (_updateLocomotionAnimation).
+local WALK_CLIP_SPEED = 14.5
+local RUN_CLIP_RATE = 1.3
+
 local STATE = {
 	Patrol = "Patrol",
 	Chase = "Chase",
@@ -435,19 +440,29 @@ function EnemyAI:_updateLocomotionAnimation()
 		desiredSet = "walk"
 	end
 
-	if desiredSet == self.currentLocomotionSet then
-		return
+	if desiredSet ~= self.currentLocomotionSet then
+		local previous = self.currentLocomotionSet and tracks[self.currentLocomotionSet]
+		if previous and previous.IsPlaying then
+			previous:Stop(0.2)
+		end
+		self.currentLocomotionSet = desiredSet
+		self.locomotionRate = nil
+		local track = tracks[desiredSet]
+		if track and not track.IsPlaying then
+			track:Play(0.2)
+		end
 	end
 
-	local previous = self.currentLocomotionSet and tracks[self.currentLocomotionSet]
-	if previous and previous.IsPlaying then
-		previous:Stop(0.2)
-	end
-
-	self.currentLocomotionSet = desiredSet
+	-- Feet that match the ground (2026-11-30, developer: guards were "not moving smoothly"): the walk clip plays at
+	-- the rate the player's Animate2 gives it, speed / WALK_SPEED_SCALE (a guard's beat at 6 studs/s played it at
+	-- full rate and its feet slid), the run clip at Animate2's RUN_ANIM_SPEED.
+	local rate = if desiredSet == "walk" then math.clamp(speed / WALK_CLIP_SPEED, 0.35, 1.6)
+		elseif desiredSet == "run" then RUN_CLIP_RATE
+		else 1
 	local track = tracks[desiredSet]
-	if track and not track.IsPlaying then
-		track:Play(0.2)
+	if track and math.abs(rate - (self.locomotionRate or -1)) > 0.05 then
+		track:AdjustSpeed(rate)
+		self.locomotionRate = rate
 	end
 end
 
