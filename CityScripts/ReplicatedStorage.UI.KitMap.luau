@@ -1,0 +1,280 @@
+--!strict
+-- Which kit piece goes on which element, per GUI (see UI.Kit). Paths are relative to the ScreenGui;
+-- "*" matches one name. Every text inside a listed GUI is also styled (Fredoka One, outline, centred
+-- both ways, padded), listed element or not. KitSkinner applies this in Play; the same pass is run in
+-- Edit so Edit shows the look.
+--
+-- Pieces: Panel, Card, Well, HudCard, Tooltip, Button{Gold,Lime,Red,Navy,Grey,White},
+-- Pill{Gold,Lime,Red,Navy,White}, Square{Navy,Gold}, Slot, SlotSelected, SlotWhite, Round{Red,Lime,Navy},
+-- Close, Tab{On,Off}, BarTrack, Fill{Gold,Lime,Red,Cyan,White}, ShieldBadge, Tag, Plate,
+-- Ring{Open,Active,Sealed}, Star{On,Off}, Toggle{On,Off}, Knob, Ribbon, Divider.
+
+local RunService = game:GetService("RunService")
+local Kit = require(script.Parent.Kit)
+
+local NO_TEXT = { noText = true }
+local BEHIND = { behind = true }
+
+-- The piece follows the element's BackgroundTransparency as a STATE (shop tabs: 0 = selected).
+local function stateByTransparency(on: string, off: string)
+	local wired = setmetatable({}, { __mode = "k" }) :: any
+	return {
+		noFade = true,
+		hook = function(o: GuiObject)
+			local function sync()
+				Kit.set(o, if o.BackgroundTransparency < 0.1 then on else off)
+			end
+			sync()
+			if RunService:IsRunning() and not wired[o] then
+				wired[o] = true
+				o:GetPropertyChangedSignal("BackgroundTransparency"):Connect(sync)
+			end
+		end,
+	}
+end
+
+-- A title on a Ribbon: the old UITheme banners had their title baked into the image.
+local function ribbonTitle(text: string)
+	return {
+		hook = function(o: GuiObject)
+			local t = o:FindFirstChild("KitTitle") :: TextLabel?
+			if not t then
+				local n = Instance.new("TextLabel")
+				n.Name = "KitTitle"
+				n.BackgroundTransparency = 1
+				n.Size = UDim2.fromScale(1, 1)
+				n.Parent = o
+				t = n
+			end
+			local label = t :: TextLabel
+			label.Text = text
+			label.TextColor3 = Color3.new(1, 1, 1)
+			label.TextSize = 28
+			label.ZIndex = o.ZIndex + 2
+			Kit.text(label)
+			-- clear of the ribbon's folded ends
+			local pad = label:FindFirstChildWhichIsA("UIPadding") :: UIPadding
+			pad.PaddingLeft = UDim.new(0, 40)
+			pad.PaddingRight = UDim.new(0, 40)
+			pad.PaddingBottom = UDim.new(0, 8)
+		end,
+	}
+end
+local TINT = { tint = true }
+local TINT_STATE = { tint = true, noFade = true }
+local STATE = { noFade = true }
+
+return {
+	["Custom Inventory"] = {
+		{ "playerCardButton", "SquareNavy" },
+		{ "weaponaryButton", "SquareNavy" },
+		{ "questsButton", "SquareNavy" },
+		{ "cashShopButton", "SquareNavy" },
+		{ "gamepassButton", "SquareNavy" },
+		{ "cratesButton", "SquareNavy" },
+		{ "questsButton.Badge", "RoundRed" },
+		{ "cashDisplay", "Plate" },
+		{ "Inventory", "Panel" },
+		{ "Inventory.SearchBox", "Well" },
+	},
+	AdminHudGui = {
+		{ "AdminButton", "SquareGold" },
+		{ "FlyUp", "PillNavy" },
+		{ "FlyDown", "PillNavy" },
+	},
+	LevelingGui = {
+		{ "LevelingBar", "BarTrack" },
+		{ "LevelingBar.Fill", "FillCyan" },
+		{ "LevelUpPopup", "HudCard" },
+	},
+	StaminaGui = {
+		{ "StaminaBar", "BarTrack" },
+		{ "StaminaBar.Fill", "FillLime" },
+	},
+	WantedHud = {
+		{ "Meter", "Plate" },
+		{ "Meter.*.Empty", "StarOff", NO_TEXT },
+		{ "Meter.*.Clip.Fill", "StarOn", NO_TEXT },
+	},
+	QuestTracker = {
+		{ "Quests.*", "HudCard" },
+		{ "Quests.*.Skip", "PillNavy" },
+	},
+	NotificationGui = {
+		{ "Container.*", "HudCard" },
+	},
+	BlasterGui = {
+		{ "Blaster", "Plate" },
+	},
+	CombatHint = {
+		{ "Hint", "PillGold" },
+	},
+	MinimapGui = {
+		{ "Minimap.Hint", "PillNavy" },
+	},
+	BlasterTouchGui = {
+		{ "Buttons.*", "RoundNavy" },
+	},
+	HeistHUD = {
+		{ "DropSuppliesButton", "ButtonGold" },
+		{ "*Getaway", "HudCard" },
+		{ "*Duffel", "HudCard" },
+		{ "*.BarTrack", "BarTrack" },
+		{ "*.BarTrack.BarFill", "FillGold" },
+		{ "*.UpgradeButton", "RoundLime" },
+	},
+
+	-- Panels: Panel body, round Close, Plate for money, Card rows, Well insets, gold/lime buttons.
+	WeaponaryShopGui = {
+		{ "WeaponaryShop", "Panel" },
+		{ "WeaponaryShop.BannerPlate", "Ribbon", ribbonTitle("WEAPONARY") },
+		{ "WeaponaryShop.ShopArea.WeaponGrid.*", "Card", STATE },
+		{ "WeaponaryShop.ShopArea.WeaponGrid.*.Icon", "Well", BEHIND },
+		{ "WeaponaryShop.ShopArea.DetailPanel.ActionButton.Price", "Tag" },
+		{ "WeaponaryShop.ShopArea.DetailPanel.LevelChip", "Tag" },
+		{ "WeaponaryShop.TitleBar.CashChip", "Plate" },
+		{ "WeaponaryShop.TitleBar.CloseButton", "Close" },
+		{ "WeaponaryShop.InventoryColumn.Slots.*", "Card", STATE },
+		{ "WeaponaryShop.ShopArea.CategoryTabs.*", "TabOff", stateByTransparency("TabOn", "TabOff") },
+		{ "WeaponaryShop.ShopArea.DetailPanel.BackButton", "PillNavy" },
+		{ "WeaponaryShop.ShopArea.DetailPanel.ActionButton", "ButtonWhite", TINT },
+		{ "WeaponaryShop.ShopArea.DetailPanel.EquipButton", "ButtonGold" },
+		{ "WeaponaryShop.ShopArea.DetailPanel.CategoryChip", "Tag" },
+		{ "WeaponaryShop.ShopArea.DetailPanel.SpraypaintChip", "Tag" },
+	},
+	CrateGui = {
+		{ "Panel", "Panel" },
+		{ "Panel.Select.Cash", "Plate" },
+		{ "Panel.Select.Keys", "Plate" },
+		{ "Panel.Select.Close", "Close" },
+		{ "Panel.Select.Standard", "Card" },
+		{ "Panel.Select.Premium", "Card" },
+		{ "Panel.Select.*.Tag", "PillWhite", TINT },
+		{ "Panel.Select.*.Art", "Well" },
+		{ "Panel.Select.*.One", "ButtonLime" },
+		{ "Panel.Select.*.Ten", "ButtonGold" },
+		{ "Panel.Select.Pity", "Card" },
+		{ "Panel.Select.*.Odds.*.Bar", "BarTrack" },
+		{ "Panel.Select.*.Odds.*.Bar.Fill", "FillWhite", TINT },
+		{ "Panel.Select.Pity.*.Bar", "BarTrack" },
+		{ "Panel.Select.Pity.*.Bar.Fill", "FillWhite", TINT },
+		{ "Panel.Select.*.Footer.Buy*", "ButtonNavy" },
+		{ "Panel.Rolling.Reel", "Well" },
+		{ "Panel.Rolling.Skip", "PillNavy" },
+		{ "Panel.Reveal.Card", "Card" },
+		{ "Panel.Reveal.Again", "ButtonLime" },
+		{ "Panel.Reveal.Done", "ButtonNavy" },
+		{ "Panel.TenReveal.RevealAll", "ButtonGold" },
+		{ "Panel.TenReveal.Done", "ButtonNavy" },
+		{ "CardTemplate", "Card" },
+	},
+	CashShopGui = {
+		{ "CashShop", "Panel" },
+		{ "CashShop.BannerPlate", "Ribbon", ribbonTitle("CASH SHOP") },
+		{ "CashShop.TitleBar.Balance", "Plate" },
+		{ "CashShop.TitleBar.CloseButton", "Close" },
+		{ "CashShop.*.*.Plate", "Well" },
+		{ "CashShop.*.*.BuyButton", "ButtonLime" },
+		{ "CashShop.*.*.BestValue", "PillGold" },
+		{ "CashShop.Grid.*", "Card" },
+		{ "CashShop.TierTemplate", "Card" },
+		{ "CashShop.TierTemplate.Plate", "Well" },
+		{ "CashShop.TierTemplate.BuyButton", "ButtonLime" },
+		{ "CashShop.TierTemplate.BestValue", "PillGold" },
+	},
+	GamepassShopGui = {
+		{ "GamepassShop", "Panel" },
+		{ "GamepassShop.BannerPlate", "Ribbon", ribbonTitle("GAMEPASSES") },
+		{ "GamepassShop.TitleBar.CloseButton", "Close" },
+		{ "GamepassShop.Grid.*", "Card" },
+		{ "GamepassShop.Grid.*.BuyButton", "ButtonGold" },
+		{ "GamepassShop.PassTemplate", "Card" },
+		{ "GamepassShop.PassTemplate.BuyButton", "ButtonGold" },
+	},
+	QuestLogGui = {
+		{ "QuestLog", "Panel" },
+		{ "QuestLog.BannerPlate", "Ribbon", ribbonTitle("QUESTS") },
+		{ "QuestLog.TitleBar.CloseButton", "Close" },
+		{ "QuestLog.QuestList.*", "Card" },
+		{ "QuestLog.QuestList.*.ProgressBar", "BarTrack" },
+		{ "QuestLog.QuestList.*.Status", "PillWhite", TINT },
+	},
+	PlayerCardGui = {
+		{ "PlayerCard", "Panel" },
+		{ "PlayerCard.CloseButton", "Close" },
+		{ "PlayerCard.StatsContainer.*.Track", "BarTrack" },
+		{ "PlayerCard.CombatRecord.Divider", "Divider" },
+		{ "PlayerCard.CombatRecord.*Tile", "Card" },
+	},
+	SkinsCardGui = {
+		{ "SkinsCard", "Panel" },
+		{ "SkinsCard.ScrollWell", "Well" },
+		{ "SkinsCard.ScrollWell.*", "SlotWhite", TINT_STATE },
+	},
+	AdminPanelGui = {
+		{ "Panel", "Panel" },
+		{ "Panel.Header.RoleChip", "PillGold" },
+		{ "Panel.Header.Close", "Close" },
+		{ "Panel.Rule", "Divider" },
+		{ "Panel.Rail.*", "PillWhite", TINT_STATE },
+		{ "Templates.PlayerRow", "Card" },
+		{ "Templates.ListButton", "PillNavy" },
+	},
+	CityMapGui = {
+		{ "Panel", "Panel" },
+		{ "Panel.MapFrame", "Well" },
+		{ "Panel.Side.Close", "Close" },
+		{ "Templates.TagPin", "Tag" },
+	},
+
+	-- Modals and puzzles
+	HeistPuzzleGui = {
+		{ "WireSplice", "Panel" },
+		{ "PatternMemory", "Panel" },
+		{ "Fingerprint", "Panel" },
+		{ "*.Pill", "PillNavy" },
+		{ "*.Close", "Close" },
+		{ "WireSplice.Body", "Well" },
+		{ "WireSplice.Body.L*", "PillWhite", TINT_STATE },
+		{ "PatternMemory.Status", "Card" },
+		{ "PatternMemory.Pads.*", "SlotWhite", TINT_STATE },
+		{ "Fingerprint.Target", "Well" },
+		{ "Fingerprint.Pieces.*", "SlotWhite", TINT_STATE },
+		{ "Fingerprint.Check", "ButtonLime" },
+	},
+	DeathScreenGui = {
+		{ "DeathScreen.TextContainer.BannerPlate", "Ribbon" },
+		{ "DeathScreen.TextContainer.Countdown", "PillNavy" },
+	},
+	HeistModals = {
+		{ "SafeCodeEntry", "Panel" },
+		{ "SafeCodeEntry.Submit", "ButtonLime" },
+	},
+	DuffelUpgradeGui = {
+		{ "DialogFrame.Chrome", "Panel" },
+		{ "DialogFrame.X2Button", "ButtonGold" },
+		{ "DialogFrame.X4Button", "ButtonGold" },
+		{ "DialogFrame.ExitButton", "Close" },
+	},
+	LockpickGui = {
+		{ "Track.Chrome", "Panel" },
+		{ "Track.ProgressBar", "BarTrack" },
+		{ "Track.ProgressBar.ProgressFill", "FillGold" },
+		{ "Track.ExitButton", "Close" },
+	},
+	HackCodeGui = {
+		{ "DialogFrame.Chrome", "Panel" },
+		{ "DialogFrame.CloseButton", "ButtonRed" },
+	},
+	WordScrambleGui = {
+		{ "MainFrame.Chrome", "Panel" },
+		{ "MainFrame.PuzzleContainer.SubmitButton", "ButtonLime" },
+		{ "MainFrame.PuzzleContainer.RandomizeButton", "ButtonNavy" },
+		{ "MainFrame.ExitButton", "Close" },
+	},
+	CasinoJackpot = {
+		{ "Frame", "Panel" },
+		{ "Frame.Frame", "Well" },
+		{ "Frame.TextButton", "ButtonGold" },
+	},
+}

@@ -131,3 +131,13 @@ A `Folder` inside a ScreenGui is invisible to layout but not to drawing: the Gui
 
 ## Two faders on one tree, and the resting look (2026-11-30)
 `UI.Transitions` fades by tweening every descendant's transparency toward a stored "rest". Reading the rest while another fader holds the tree faded (the puzzles' focus mode, a hide in flight) records "rest = invisible" and the HUD comes back transparent. Read it only at rest (`alphaOf` 0 and no fade running), put a hidden tree back at rest when its close finishes, and let children added while hidden keep their own look. Measure: after a panel and a puzzle in a row, `Custom Inventory.weaponaryButton.BackgroundTransparency` must read 0. [[2026-11-30 Arrow Crates Crouch Guards Transitions Puzzles]]
+
+
+## A UICorner rounds every slice of a 9-sliced image (2026-11-30)
+An ImageButton with `ScaleType.Slice` and a `UICorner` drew a 3 x 3 grid of rounded blobs: the corner radius is applied to each of the nine patches. Set the radius to 0 on any element whose own image is 9-sliced (UI.Kit `flattenCorners`). [[2026-11-30 GUI Kit Revamp Part 1]]
+
+## In a Global ZIndex GUI a child is not drawn above its parent (2026-11-30)
+`Custom Inventory` uses `ZIndexBehavior.Global` with everything at ZIndex 1: three of six column icons drew under their button's image. In Global GUIs lift the contents one above the element (UI.Kit `liftContents`). [[2026-11-30 GUI Kit Revamp Part 1]]
+
+## A clear UIGradient hides an element's own look, not its children (2026-11-30)
+A `UIGradient` with `Transparency = NumberSequence.new(1)` hides the element's own background, text and image while its children still draw, and its `BackgroundTransparency` keeps moving under fades. UI.Kit uses it (`KitHide`) to put a kit skin under any element. Not on a `CanvasGroup`: there it hides the whole group. [[2026-11-30 GUI Kit Revamp Part 1]]

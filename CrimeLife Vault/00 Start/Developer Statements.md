@@ -45,6 +45,11 @@ The full wording of each request is in [[Original Prompts]]; every picker answer
 - **The GUI revamp (queued 2026-11-30):** "completely revamp ALL the GUIs on the game, including the overhead GUI and the HUD GUI" in the reference sheet's style; "don't use shapes, print images and put them in"; "Use claude design to desogn teh GUI, for the icons, just give me the promtp and I will use google flow for it"; "Make no design misytakes and any sudden cuts or overlaps". Pickers: original art in that style (the sheet is a paid pack), dark navy and gold, Fredoka One, uploads to the developer's account with icon placeholders. [[2026-11-30 Full GUI Revamp]]
 - [[Design and Asset Workflow]] holds the full procedure.
 
+## GUI
+- Every text is centred horizontally and vertically inside its frame: "Can you center the text vertically and horizontally on each GUI" (2026-11-30). In Studio: `TextXAlignment.Center` + `TextYAlignment.Center` on every label.
+- Every text has padding inside its frame and HUD element: "Ensure there's a padding for each text in the frame and HUD GUI" (2026-11-30). In Studio: a `UIPadding` on every label (never text touching a rim).
+- The revamp: original art in the reference sheet's style, dark navy and gold, Fredoka One, images not shapes, no design mistakes, no sudden cuts, no overlaps (2026-11-30). [[2026-11-30 Full GUI Revamp]]
+
 ## The game
 - **Why a new game:** OBT "isn't pulling a lot of players nowadays ... this game was prominent back in 2021. Now it's 2026"; CrimeLife should be "more innovative and fun"; "This game is about Criminals basically" (2026-11-14).
 - **Shape (2026-11-14 pickers):** an open-city crime game; base plus open-city heists; the player is a criminal; **police are NPCs only** (confirmed again 2026-11-30); first-person with a third-person toggle; six players a server; PvP in the city, bases safe; heists are the main income.

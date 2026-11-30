@@ -303,6 +303,14 @@ comp("HudCard", 104, 88, vignette_panel, (24, 24, 24, 24), "HUD card: quest trac
 
 
 # ------------------------------------------------------------------------------------------------ sheet layout
+# Tintable white pieces (2026-11-30): elements whose colour carries meaning (wire colours, memory pads,
+# rarity tags, active tabs) keep it: the skin is white and Kit tints it with the element's own colour.
+WHITE = ("#ffffff", "#eef0f6", "#c3c8d8", "#3a3f52")
+comp("ButtonWhite", 172, 64, lambda x, y: beveled(ch, x, y, 160, 52, WHITE, 18, lip=5, gloss=0.28), (30, 25, 30, 28), "tintable button")
+comp("PillWhite", 132, 56, lambda x, y: beveled(rr, x, y, 120, 44, WHITE, 22, lip=4, gloss=0.28), (26, 20, 26, 24), "tintable pill")
+comp("SlotWhite", 76, 76, lambda x, y: beveled(rr, x, y, 64, 62, WHITE, 14, lip=4, gloss=0.12), (20, 20, 20, 22), "tintable tile")
+
+
 def build():
     cells, x, y, rowh, W = [], 0, 0, 0, 1100
     for c in comps:

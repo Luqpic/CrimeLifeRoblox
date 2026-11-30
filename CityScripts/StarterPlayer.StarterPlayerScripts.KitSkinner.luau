@@ -1,0 +1,46 @@
+--!strict
+-- GUI revamp (2026-11-30): applies the kit (ReplicatedStorage.UI.Kit, rules in UI.KitMap) to every
+-- GUI in PlayerGui as it appears, and to every element a controller adds later (notification cards,
+-- quest rows, hotbar slots, shop cards). Edit already carries the look (the same pass is run there),
+-- so for those GUIs this pass only wires the live followers (fades, tints, mirrored text).
+-- Every text in every GUI is styled, mapped or not: the developer's rule is one look everywhere.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Kit = require(ReplicatedStorage.UI.Kit)
+local KitMap = require(ReplicatedStorage.UI.KitMap) :: { [string]: { Kit.Rule } }
+
+local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
+
+-- GUIs that are not ours to restyle
+local EXCLUDE = {
+	Freecam = true,
+	BubbleChat = true,
+}
+
+local watched: { [Instance]: boolean } = setmetatable({}, { __mode = "k" }) :: any
+
+local function watch(gui: Instance)
+	if not gui:IsA("LayerCollector") or EXCLUDE[gui.Name] or watched[gui] then
+		return
+	end
+	watched[gui] = true
+	local rules = KitMap[gui.Name]
+	Kit.apply(gui, rules)
+	gui.DescendantAdded:Connect(function(d)
+		-- deferred: the controller that added it finishes setting it up (text, colours, children) first
+		task.defer(function()
+			if d.Parent and d:IsDescendantOf(gui) then
+				Kit.applyOne(d, gui, rules)
+			end
+		end)
+	end)
+end
+
+for _, gui in playerGui:GetChildren() do
+	task.spawn(watch, gui)
+end
+playerGui.ChildAdded:Connect(function(gui)
+	task.defer(watch, gui)
+end)

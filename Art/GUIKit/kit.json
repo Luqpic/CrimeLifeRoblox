@@ -436,5 +436,41 @@
    272,
    208
   ]
+ },
+ "ButtonWhite": {
+  "file": "ButtonWhite.png",
+  "w4": 640,
+  "h4": 220,
+  "note": "tintable button",
+  "slice": [
+   120,
+   100,
+   520,
+   108
+  ]
+ },
+ "PillWhite": {
+  "file": "PillWhite.png",
+  "w4": 480,
+  "h4": 188,
+  "note": "tintable pill",
+  "slice": [
+   104,
+   80,
+   376,
+   92
+  ]
+ },
+ "SlotWhite": {
+  "file": "SlotWhite.png",
+  "w4": 256,
+  "h4": 260,
+  "note": "tintable tile",
+  "slice": [
+   80,
+   80,
+   176,
+   172
+  ]
  }
 }
