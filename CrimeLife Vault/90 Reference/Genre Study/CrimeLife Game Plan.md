@@ -7,7 +7,7 @@ sources: ["[[CrimeLife Gap List]]", "[[Genre Study 2026-11]]", "[[Developer Stat
 
 # CrimeLife Game Plan
 
-**A proposal, not a build order.** Nothing here is built until the developer approves the read-back and then answers each feature's pickers ([[Ask First Then Build]]). Each item says why (the genre evidence), how it would be built in CrimeLife (the system it extends, what is reused), and how it is measured.
+**Approved as the direction** (developer, 2026-11-30: "Approved"). Nothing here is built until the developer answers that feature's pickers ([[Ask First Then Build]]). Each item says why (the genre evidence), how it would be built in CrimeLife (the system it extends, what is reused), and how it is measured.
 
 ## Objectives (developer, 2026-11-30, all four picked)
 1. **Clear first minute:** a new player knows what to do and gets a payoff in under 60 seconds (Roblox ranks bounce under 60 s, [[Tycoon Market Research 2026-11]]).

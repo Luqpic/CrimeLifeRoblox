@@ -18,6 +18,7 @@ The developer: "I feel like we need to train you more into working my game befor
 - Objectives, all four: "Clear first minute", "A complete core loop", "Reasons to come back", "Playing with friends".
 - "Vault + comparison page"; "Read-back you approve" (no Studio changes until the developer approves).
 - The resulting study, gaps and proposed plan: [[Genre Study 2026-11]], [[CrimeLife Gap List]], [[CrimeLife Game Plan]]. **The plan is a proposal**: every item waits for its own pickers.
+- **The read-back was approved**: "Approved" (developer, 2026-11-30). The study, [[Developer Statements]], [[Design and Asset Workflow]] and the plan's direction and order stand; each feature still gets its own pickers.
 
 ## 2026-11-18: the open items pass and the heist-layers final review
 

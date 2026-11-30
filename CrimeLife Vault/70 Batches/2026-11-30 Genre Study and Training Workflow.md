@@ -59,8 +59,8 @@ None: no Studio work this batch.
 - The cloud place's contents: not opened; it should lack the 2026-11-28 to 2026-11-30 work.
 
 ## Left open
-- The developer approves or corrects the read-back ([[Open Items]]).
-- Then the first feature batch from [[CrimeLife Game Plan]], with its own pickers.
+- **Read-back approved** by the developer the same day: "Approved". The open item is closed.
+- Next: the first feature batch from [[CrimeLife Game Plan]], with its own pickers.
 
 ## Links
 [[Genre Study 2026-11]] · [[CrimeLife Gap List]] · [[CrimeLife Game Plan]] · [[Developer Statements]] · [[Design and Asset Workflow]] · [[Batch Log]]
