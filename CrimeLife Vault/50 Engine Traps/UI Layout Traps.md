@@ -122,3 +122,6 @@ Related: [[Engine Traps MOC]] · [[Billboard and World GUI Traps]] · [[Tween an
 
 - **A CanvasGroup's children did not draw in the Studio capture** (2026-11-20): the stealth vignette's four edge frames under a CanvasGroup at GroupTransparency 0.15 showed nothing; the same frames as plain Frames did. Fade plain frames' BackgroundTransparency for a full-screen overlay. [[2026-11-20 Crouch Stealth]]
 - **`UIScaleController` measures a ScreenGui's widest offset-sized descendant** (2026-11-20): a 5,456-wide reel strip shrank the crate page to the 0.4 floor. Give long strips `AutomaticSize` X with offset 0, and do not add a second UIScale (the controller skips a GUI that already has one). [[2026-11-20 Weapon Gacha]]
+
+## A UIScale on a frame does not opt a ScreenGui out of UIScaleController (2026-11-30)
+`UIScaleController` skips only a ScreenGui that has a `UIScale` as a direct child; with the scale moved onto an inner frame it added `ResponsiveScale` (0.46) to the ScreenGui and the minimap came out 76 px at the wrong place. Keep a `UIScale` of 1 on the ScreenGui (`MinimapGui.OptOut`) and put the real scale on the frame, where it scales about the frame's anchor point. [[2026-11-30 Phase 1 First Minute]]

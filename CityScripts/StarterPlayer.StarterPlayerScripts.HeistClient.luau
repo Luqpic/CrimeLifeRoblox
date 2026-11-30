@@ -122,7 +122,7 @@ local TOAST_ANCHOR = Vector2.new(0.5, 0) -- matches label()'s own AnchorPoint
 -- harmless, since a player can only ever be physically inside one
 -- location's zone at a time, so at most one of any given set is ever
 -- visible.
-local LOCATIONS = { "Bank", "SlowFoods", "Gas2Go", "NewsStation" }
+local LOCATIONS = { "Bank", "SlowFoods", "Gas2Go", "NewsStation", "Casino" }
 
 -- Duffel widget palette. All three are this file's own existing constants
 -- rather than new ones: the fill green is the project's established affirmative
@@ -422,6 +422,7 @@ local MARKER_FOLDERS = {
 	SlowFoods = "SlowFoodsMarkers",
 	Gas2Go = "Gas2GoMarkers",
 	NewsStation = "NewsStationMarkers",
+	Casino = "CasinoMarkers",
 }
 -- Three separate bakes rather than a recolour: each sprite carries its own
 -- coloured outer glow, which no runtime tint reproduces.
@@ -471,6 +472,7 @@ local CONFIG_FOLDERS = {
 	SlowFoods = "RestaurantShared",
 	Gas2Go = "Gas2GoShared",
 	NewsStation = "NewsStationShared",
+	Casino = "CasinoShared",
 }
 local escapeDistances = {}
 for _, location in ipairs(LOCATIONS) do
@@ -538,6 +540,16 @@ local getawayRemaining = {}
 local duffelFullPlayed = {}
 for _, location in ipairs(LOCATIONS) do
 	sessionStates[location] = { state = "Idle", endsAt = nil, cooldownEndsAt = nil }
+	-- A late joiner seeds from the last broadcast (HeistShared.LocationState, 2026-11-30) instead of showing Idle.
+	local latest = ReplicatedStorage:WaitForChild("HeistShared"):FindFirstChild("LocationState")
+	if latest and latest:GetAttribute(location .. "State") then
+		sessionStates[location] = {
+			location = location,
+			state = latest:GetAttribute(location .. "State"),
+			endsAt = latest:GetAttribute(location .. "EndsAt"),
+			cooldownEndsAt = latest:GetAttribute(location .. "CooldownEndsAt"),
+		}
+	end
 	duffelStates[location] = { base = 0, rate = 0, since = 0, cap = 0 }
 	zoneOccupancy[location] = false
 	timerShown[location] = false

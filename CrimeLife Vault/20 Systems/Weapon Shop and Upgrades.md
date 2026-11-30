@@ -56,6 +56,9 @@ Unowned weapons come from crates (`ReplicatedStorage.Gacha`, `ServerScriptServic
 - Respawn restore goes through the same path as a buy: the purchase sound is armed by the click, so a respawn handing back four weapons is silent.
 - Aiming head-on at an enemy at chest height can hit the gun it holds (zero damage) — matters for tests.
 
+## Free rolls (2026-11-30)
+[[2026-11-30 Phase 1 First Minute]]. `GachaService` keeps `freeRolls` (saved `gachaFreeRolls`, attribute `GachaFreeRolls`). A single Standard roll uses one before any cash; a failed roll that is not a duplicate gives it back; `GachaService.grantFreeRolls(player, 1..10)`. The first-score guide grants one (a restricted account gets the 300 cash instead). The crate page's Standard button reads ROLL FREE and the reveal's again button ROLL AGAIN FREE while any are left. Measured: free roll 500 -> 500 cash (a DMR, Epic), the next one 500 -> 200.
+
 ## History
 - 2026-11-20: `giveFree` added as the admin give-weapon hook. [[2026-11-20 Admin Animations Third Person]]
 - 2026-11-18: the APS moves to the Pistol tab (Price 650, magazine 20); the shotgun-preview open item closed as not real (all 9 upright). [[2026-11-18 Open Items Pass]]

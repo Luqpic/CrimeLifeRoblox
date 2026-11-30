@@ -1,7 +1,7 @@
 ---
 type: decision
 tags: [decision, economy, progression, persistence, quests]
-updated: 2026-11-20
+updated: 2026-11-30
 sources: ["CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Kill-Leveling-System.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Weaponary-Shop-Refactor.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Pistol-3D-Display-Fix-Persistent-Loadout-Slots.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Upgrade-Damage-CashBurst-SlotAnim-Baton-Sound-SpinFix.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Quest-Feedback-NPC-Polish.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Quest-Expansion-5-New-Levels-Admin-SetLevel.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Enemy-Roster-Rework-3-New-Recruits.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Persistence-Phase-3.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/Revert-Global-Spraypaint-Balance.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Criminal-Ranks-Overhead-Health-Icons-Toast-Icons.md", "CrimeLifeRoblox/docs/superpowers/specs/2026-09-23-persistence-phase-3-design.md", "CrimeLifeRoblox/docs/superpowers/specs/2026-09-23-renown-phase-2-design.md"]
 ---
 
@@ -10,6 +10,8 @@ sources: ["CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Kill-Leveli
 Calls about Cash, XP, levels, quests and saving. The code is in [[Economy and Cash]], [[Weapon Shop and Upgrades]], [[Leveling and Renown]], [[Quests and Dialogue]] and [[Persistence and Saves]]. Spraypaint and skin prices are in [[Cosmetics and Monetisation Decisions]].
 
 ## Newest first
+
+- **2026-11-30 (late): the first-score reward is one free Standard crate roll** (picker "One free crate roll", chosen knowing the 11-20 "NO free gun" rule: it is a gacha roll, not a fixed gun). A restricted account gets the roll's 300 cash. [[2026-11-30 Phase 1 First Minute]]
 
 - **2026-11-20 morning: no free starter gun; weapons go gacha.** The developer: "NO free gun, actually I want to revamp the weaponary. Instead of buying, we are doing gacha." A future batch. [[2026-11-20 Walking Bank Guards and Edit Rigs]]
 - **2026-11-20: levels add health and a little armor.** Picker answer "Health + armor by level". Claude's numbers: max health 100 + 4 a level (376 at 70, was +2), armor 0.4 % a level up to 25 % against NPC damage, regen 6 % a second after 6 s without a loss. No free starter gun was added: a new player owns only the Crowbar and the Glock 17 costs 400 of the 500 starting cash, so the target was measured with the Glock and a Crowbar rush. The free starter gun is left to the developer (see [[Open Items]]). [[2026-11-20 Readable Gunfights and Level Toughness]]

@@ -115,6 +115,9 @@ function LocationServer.new(cfg)
 		-- Leftovers (2026-11-18): onDied(player) at every character death, for the location's own per-player
 		-- state (server-timed holds); the bag's forfeiture below does not depend on it.
 		_onDied = cfg.onDied,
+		-- Casino (2026-11-28): dropPosition(player, rootPart) -> Vector3? picks where a dead participant's bag
+		-- falls (the pit: the last ground they stood on). Nil or an error keeps the death spot.
+		_dropPosition = cfg.dropPosition,
 		_heartbeatExtras = cfg.heartbeatExtras,
 		_startHeartbeat = cfg.startHeartbeat ~= false,
 
@@ -275,6 +278,7 @@ function LocationServer:_pushDuffel(player)
 	local amount = self.bank:GetDuffel(player)
 	self.net:SendDuffel(self.name, player, amount, 0, self.now(), self.bank:GetDuffelCap(player))
 	self.duffelBagAttachment:Sync(player, amount > 0)
+	require(ServerScriptService.Heist.Services.HeistEvents).fire("bag", self.name, player, amount)
 end
 
 -- The payout, moved verbatim out of the old claim-zone Entered handler
@@ -286,6 +290,7 @@ function LocationServer:_bankBag(player)
 	local banked = math.floor(amount)
 	self.currency:Add(player.UserId, banked)
 	self.net:Toast(player, string.format("Banked %d %s.", banked, HeistConfig.CurrencyName))
+	require(ServerScriptService.Heist.Services.HeistEvents).fire("banked", self.name, player, banked)
 	-- Fired after currency:Add so leaderstats.Cash.Value has already
 	-- replicated the new total by the time the client reacts to this.
 	self.net:NotifyRobberySuccess(player)
@@ -324,6 +329,7 @@ function LocationServer:TryTriggerRobbery(player)
 		-- SlowFoods hardcoded "You have two minutes." while Gas2Go/NewsStation
 		-- computed "%d minutes" from SessionDuration, rendering differently.
 		self.net:NotifyRobberyTriggered(self.name, player.Name)
+		require(ServerScriptService.Heist.Services.HeistEvents).fire("started", self.name, player)
 		-- Police and wanted (2026-11-17): every participant of this robbery gets the location's alarm
 		-- heat. A location without an alarm level (a spec's test location) gives nothing.
 		require(ServerScriptService.Wanted.WantedService).onAlarm(self.name, self.bank:GetParticipants())
@@ -357,7 +363,12 @@ function LocationServer:_watchCharacter(player, character)
 				local amount = self.bank:GetDuffel(player)
 				local root = character:FindFirstChild("HumanoidRootPart")
 				if self.forfeit:Die(self.bank, player, "died") and root then
-					self.duffelDrop:Drop(player, amount, root.Position)
+					local at = root.Position
+					if self._dropPosition then
+						local ok, chosen = pcall(self._dropPosition, player, root)
+						if ok and typeof(chosen) == "Vector3" then at = chosen end
+					end
+					self.duffelDrop:Drop(player, amount, at)
 				end
 			end
 		end)

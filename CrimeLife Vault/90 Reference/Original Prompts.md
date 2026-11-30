@@ -166,5 +166,6 @@ The working ledger of the getaway change: briefs, reports, fix rounds, pre-chang
 | `Tycoon/2026-11-29 Casino Polish and Ten More Guns.md` | 379 | Polish the casino robbery, 10 more guns, no questions | [[2026-11-29 Casino Polish and Ten More Guns]] |
 | `Tycoon/2026-11-30 Casino Redo Gacha UI Weapons Redo Guards.md` | 3,421 | Casino redone by reusing the world, gacha UI, weapons redone low-poly, smooth guards, Claude Design and Blender | [[2026-11-30 Casino Redo Gacha UI Weapons Redo Guards]] |
 | `Tycoon/2026-11-30 Genre Study and Training Workflow.md` | 2,886 | Study Criminal Tycoon, Jailbreak and other criminal x cop games; the new workflow; acknowledge every earlier statement; train before features | [[2026-11-30 Genre Study and Training Workflow]] |
+| `Tycoon/2026-11-30 Phase 1 First Minute.md` | 3,261 | Phase 1 of the game plan: map and minimap, guided first robbery, street ATMs; 12 picker answers and the overhead-logo / profile-picture follow-up | [[2026-11-30 Phase 1 First Minute]] |
 
 Related: [[Docs Index]], [[Batch Log]], [[Reference MOC]].

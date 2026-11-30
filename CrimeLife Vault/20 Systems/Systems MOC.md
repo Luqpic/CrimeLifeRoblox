@@ -1,7 +1,7 @@
 ---
 type: moc
 tags: [moc, system]
-updated: 2026-11-20
+updated: 2026-11-30
 sources: ["CLAUDE.md (Instance tree, Systems)", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Batch Log.md"]
 ---
 
@@ -51,7 +51,8 @@ What exists in CrimeLife and where it lives, one note per system. Each note has 
 
 ## City map
 
-- [[City Map and Plots]]: the cleaned Crimelife City map, the eight plots, streaming, the quarantine folders.
+- [[City Map and Plots]]: the cleaned Crimelife City map, the eight plots, streaming, the quarantine folders; plots handed out and spawned on, the 0-star safe zone, the street ATMs (2026-11-30).
+- [[City Map and Navigation]]: the city map and minimap (drawn from the real roads, overhead-badge pins, friends' pictures), routes with a ground trail, the guided first robbery (2026-11-30).
 
 ## Robbery heists (running in Crimelife City since 2026-11-16; the Robbery place is the frozen reference)
 

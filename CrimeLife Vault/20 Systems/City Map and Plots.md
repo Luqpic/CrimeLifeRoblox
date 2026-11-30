@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, city, plots, streaming]
-updated: 2026-11-28
+updated: 2026-11-30
 sources: ["70 Batches/2026-11-17 Known Issues Pass.md", "70 Batches/2026-11-15 FPS Systems Into City.md", "CrimeLifeRoblox/CityMerge/after-import.md", "CrimeLifeRoblox/CityMerge/placement.md", "CrimeLifeRoblox/CityCleanup/after-task5.md", "CrimeLifeRoblox/CityCleanup/after-task6.md", "CrimeLifeRoblox/CityCleanup/workspace-layout-plan.md", "70 Batches/2026-11-14 City Baseline and Cleanup.md"]
 ---
 
@@ -67,6 +67,14 @@ Not recorded: no system code exists yet. The plots feed the tycoon phase of the 
 - Saved by Claude at checkpoints on 2026-11-15 and 2026-11-16 (last after phase 3 Task 5), never published ([[Save and Publish Rules]]). The developer's file was also written Nov 17 15:04 (`stat`, mid known-issues pass): police, the slow-fill fix and Tasks 1-2 (HQ quarantine, `Custom` prompts, NewsWorker tag) are on disk; Task 3, Task 4 and the fix wave exist only in the open session.
 - `Workspace.HQ` (a 58,277-descendant Folder, a copy of `ServerStorage.HQ`, nobody knew who added it) was quarantined on 2026-11-17 to `ServerStorage.CityQuarantine.WorkspaceHQ.HQ` (attributes `OriginalPath`, `OriginalCFrame`, `Reason`); the developer said "Quarantine it". Its 3 server errors per Play are gone (client Workspace descendants read 100,256 before and 73,236 after, taken at different client times).
 - East arm of the city's road crossing: valid road only 180 to 220 studs from the spawn (`Building_15` across its end); one Thug stood stuck there at about (215, 5, 2485) on 2026-11-15; a 185 s Play on 2026-11-17 did not reproduce it, so the Thug point was not moved.
+
+## Plots, spawning and the street ATMs (2026-11-30)
+[[2026-11-30 Phase 1 First Minute]]. Code: `ServerScriptService.CityMap.PlotService`, `.StreetATMs`; config `ReplicatedStorage.CityMap.Config`.
+- **Plots are handed out on join**, nearest to SlowFoods first: Plot3, Plot1, Plot2, Plot4, Plot5, Plot6 (`Config.PLOT_ORDER`, `MapMath.pickPlot`); attribute `Plot` on the player; freed on leaving. A seventh player spawns at the city `SpawnLocation`. Plot7 and Plot8 are not handed out.
+- **Spawn and respawn on the plot:** 4 studs above the plate, a stable per-player offset of up to 12 studs, facing SlowFoods; `RequestStreamAroundAsync` first. The handler waits until the character is in the world (`CharacterAdded` fires before; a move then is undone, measured). Measured: join and respawn 10 studs from Plot3's centre, a respawn in 1.3 s.
+- **Safe zone** (developer: plots safe, "Only with 0 stars"): an invisible `ForceField` named `PlotShield` while the player stands on any plot's plate (up to 60 studs above), has 0 stars and holds no `Weapon`-tagged tool (Claude's ruling); attribute `PlotSafe`. Checked 4 times a second. Measured: 0 stars `TakeDamage(30)` 100 -> 100; 1 star 100 -> 90.
+- **`MapPos`:** every player's position once a second (for friends on the map, [[City Map and Navigation]]).
+- **Street ATMs:** the 5 `ATM` models in `Workspace.Map.Props` carry attribute `StreetATM`, the casino ATM's `ATMRobSound` and `CashBurstEmitter` (copied in Edit), and at runtime the heist `RobATMPrompt` (8 s hold) named `StreetATMPrompt`. A full hold (measured from `PromptButtonHoldBegan` to `PromptButtonHoldEnded`, which the server sees just before `Triggered`) within 16 studs pays 250 into Cash, adds 1 heat, and puts the ATM to sleep for 300 s (attribute `ReadyAt`, prompt off). Refused while carrying. Not on the map. Measured: a 2 s hold paid nothing; a full hold 500 -> 750 and 1 star.
 
 ## History
 - 2026-11-21: everything south of the border fence (the old FPS test ground) and Plot7 / Plot8 archived to `ServerStorage.OutsideMapArchive`; the Bank underground sealed (`Map.UndergroundShells`). [[2026-11-21 Vault Police Realistic Heat Quest HUD Patrols Sneak Camera Cleanup Underground]]

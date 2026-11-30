@@ -41,6 +41,10 @@ Schema.template = {
 	gachaSinceEpic = 0,
 	gachaSinceLegendary = 0,
 	gachaReceipts = {},
+	-- Phase 1 (2026-11-30): free Standard rolls (the first-score reward) and the guided first robbery's step
+	-- (0 not started, 1 to 4 the step, 5 done, -1 skipped, -2 a profile from before the guide).
+	gachaFreeRolls = 0,
+	firstScoreStep = 0,
 }
 
 -- Values that are COMPUTED from something else and must never be written.

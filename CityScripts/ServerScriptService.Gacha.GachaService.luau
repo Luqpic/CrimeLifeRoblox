@@ -23,7 +23,7 @@ local GachaService = {}
 
 local MAX_RECEIPTS = 100
 
-type State = { keys: number, sinceEpic: number, sinceLegendary: number }
+type State = { keys: number, sinceEpic: number, sinceLegendary: number, freeRolls: number }
 local states: { [Player]: State } = {}
 local busy: { [Player]: boolean } = {}
 local random = Random.new()
@@ -33,6 +33,7 @@ local function publish(player: Player, state: State)
 	player:SetAttribute("GachaKeys", state.keys)
 	player:SetAttribute("GachaSinceEpic", state.sinceEpic)
 	player:SetAttribute("GachaSinceLegendary", state.sinceLegendary)
+	player:SetAttribute("GachaFreeRolls", state.freeRolls) -- the first-score reward (2026-11-30)
 end
 
 local function mirror(player: Player, state: State)
@@ -40,6 +41,7 @@ local function mirror(player: Player, state: State)
 		profile.Data.gachaKeys = state.keys
 		profile.Data.gachaSinceEpic = state.sinceEpic
 		profile.Data.gachaSinceLegendary = state.sinceLegendary
+		profile.Data.gachaFreeRolls = state.freeRolls
 	end)
 end
 
@@ -49,6 +51,7 @@ ProfileGateway.registerHydrator(function(player, profile)
 		keys = tonumber(data.gachaKeys) or 0,
 		sinceEpic = tonumber(data.gachaSinceEpic) or 0,
 		sinceLegendary = tonumber(data.gachaSinceLegendary) or 0,
+		freeRolls = math.max(0, math.floor(tonumber(data.gachaFreeRolls) or 0)),
 	}
 	states[player] = state
 	publish(player, state)
@@ -77,7 +80,7 @@ end
 -- replaces it when the profile arrives (like every service's PlayerAdded default).
 function GachaService.ensure(player: Player)
 	if not states[player] then
-		local state = { keys = 0, sinceEpic = 0, sinceLegendary = 0 }
+		local state = { keys = 0, sinceEpic = 0, sinceLegendary = 0, freeRolls = 0 }
 		states[player] = state
 		publish(player, state)
 	end
@@ -116,7 +119,12 @@ function GachaService.roll(player: Player, count: unknown, crate: unknown): (boo
 	end
 	local rolls = count :: number
 	local price = if rolls == 10 then Config.TEN_ROLL_PRICE else Config.ROLL_PRICE
-	if crate == "Standard" then
+	-- A free roll (the first-score reward) pays for a single Standard roll before any cash does.
+	local free = crate == "Standard" and rolls == 1 and state.freeRolls > 0
+	if free then
+		state.freeRolls -= 1
+		price = 0
+	elseif crate == "Standard" then
 		if cash.Value < price then
 			return false, "Not enough cash."
 		end
@@ -152,6 +160,8 @@ function GachaService.roll(player: Player, count: unknown, crate: unknown): (boo
 			if crate == "Premium" and not entry.duplicate then
 				state.keys += 1
 				entry.cash = 0
+			elseif free and not entry.duplicate then
+				state.freeRolls += 1 -- a failed free roll gives the free roll back, not cash
 			end
 			cash.Value += entry.cash
 		end
@@ -161,6 +171,18 @@ function GachaService.roll(player: Player, count: unknown, crate: unknown): (boo
 	publish(player, state)
 	busy[player] = nil
 	return true, results
+end
+
+-- Free Standard rolls (2026-11-30: the first-score reward). False before the player's state exists.
+function GachaService.grantFreeRolls(player: Player, count: number): boolean
+	local state = states[player]
+	if not state or typeof(count) ~= "number" or count ~= count or count < 1 or count > 10 then
+		return false
+	end
+	state.freeRolls += math.floor(count)
+	mirror(player, state)
+	publish(player, state)
+	return true
 end
 
 -- A Premium key purchase (MonetizationService's ProcessReceipt). True once granted, or already granted for this

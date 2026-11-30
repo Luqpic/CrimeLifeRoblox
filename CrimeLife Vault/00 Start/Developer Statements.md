@@ -35,6 +35,7 @@ The full wording of each request is in [[Original Prompts]]; every picker answer
 - **Design first:** "rebuild what you have build, except use Claude desaign and blender for the modellings" (2026-11-30); picker: screens and prop concept boards in Claude Design before Studio or Blender.
 - **Guns are low-poly Creator Store models:** "find low poly guns from the creator store, not create your own or find realistic mesh" (2026-11-30).
 - **The look:** "cartoonish and low poly unlike OBT" (2026-11-14); the base "Modern and industrial, not scrappy" (2026-11-18).
+- **Map and minimap pins use the overhead GUI logos; friends show their profile picture:** "For the minimap, please ensure to use the logos corresponding to teh overheadGUIs. Also for friends, use their profile picture" (2026-11-30).
 - **No GUI cut:** "Ensure no GUIs is cut" (2026-11-20). Frames never overlap, and every menu blurs the world: "ensure each frame doesn't overlap with each other. They have a blur background, this applies to all frames" (2026-11-30). [[GUI Rules]]
 - [[Design and Asset Workflow]] holds the full procedure.
 

@@ -70,6 +70,9 @@ The admin panel (`AdminPanelGui`, F2) and its HUD button (`AdminHudGui`, a 76 x 
 - `multi_edit` `replace_all` has reported success while under-applying, in both places; grep for the inserted text after editing.
 - `ReplicatedStorage.UI.Theme` was dead code and was deleted on 2026-09-18 (its asset registry survives in the Figma change logs). Styling lives on instances.
 
+## The minimap and the guide card (2026-11-30)
+[[City Map and Navigation]]. The minimap (`StarterGui.MinimapGui`) sits bottom left just above the cash display at the HUD's ClusterScale (top right on touch); the bottom right belongs to the notification stack. The full map registers with `UI.Panels` as "CityMap" and uses `MenuFovBlur` like every menu. The first-score card is the first row of `QuestTracker` (220 x 128, wraps its lines).
+
 ## History
 - 2026-11-21: the quest tracker (`StarterPlayerScripts.QuestTracker`) under the star meter, and the sneak eye bar above the crosshair (`StealthVignette.EyeBar`, while crouched). [[2026-11-21 Vault Police Realistic Heat Quest HUD Patrols Sneak Camera Cleanup Underground]]
 - 2026-11-20: admin panel and HUD button, roll and VIEW and SWAP touch buttons. [[2026-11-20 Admin Animations Third Person]]

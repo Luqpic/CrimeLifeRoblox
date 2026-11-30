@@ -130,6 +130,14 @@ end
 -- by this field rather than assuming a single global session (spec
 -- addendum, 2026-09-06).
 function Net:BroadcastState(location: string, state: string, endsAt: number?, cooldownEndsAt: number?)
+	-- The latest state also stays readable (2026-11-30): a player who joins after the last broadcast reads it here,
+	-- the city map and HeistClient's badges seed from it.
+	local latest = self.folder.Parent and self.folder.Parent:FindFirstChild("LocationState")
+	if latest then
+		latest:SetAttribute(location .. "State", state)
+		latest:SetAttribute(location .. "EndsAt", endsAt)
+		latest:SetAttribute(location .. "CooldownEndsAt", cooldownEndsAt)
+	end
 	self.remotes.HeistState:FireAllClients({
 		location = location,
 		state = state,

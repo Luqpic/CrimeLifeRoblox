@@ -377,7 +377,10 @@ local function revealSingle(result: any, myGeneration: number)
 	dupe.Text = if result.duplicate and (result.cash or 0) > 0 then `Already owned. +{commas(result.cash)} cash` else ""
 	fillArt(revealCard:FindFirstChild("Art") :: Frame, result.weapon or "")
 	local again = revealPage:FindFirstChild("Again") :: TextButton
-	again.Text = if lastRoll.crate == "Standard" then `ROLL AGAIN  {commas(Config.ROLL_PRICE)}` else "OPEN AGAIN  1 KEY"
+	local freeLeft = (tonumber(player:GetAttribute("GachaFreeRolls")) or 0) > 0
+	again.Text = if lastRoll.crate ~= "Standard" then "OPEN AGAIN  1 KEY"
+		elseif freeLeft then "ROLL AGAIN  FREE"
+		else `ROLL AGAIN  {commas(Config.ROLL_PRICE)}`
 
 	local back = revealCard:FindFirstChild("Back") :: Frame
 	local zoom = revealCard:FindFirstChild("Zoom") :: UIScale
@@ -640,7 +643,12 @@ for _, crateFrame in { standard, premium } do
 	bindButton(crateFrame:WaitForChild("Ten"), function() roll(10, crateFrame.Name) end)
 end
 local standardOne = standard:FindFirstChild("One") :: TextButton
-standardOne.Text = `ROLL  {commas(Config.ROLL_PRICE)}`
+-- A free roll (the first-score reward, 2026-11-30) pays for the next single Standard roll.
+local function refreshStandardOne()
+	local free = tonumber(player:GetAttribute("GachaFreeRolls")) or 0
+	standardOne.Text = if free > 0 then (if free == 1 then "ROLL  FREE" else `ROLL  FREE x{free}`) else `ROLL  {commas(Config.ROLL_PRICE)}`
+end
+refreshStandardOne()
 local standardTen = standard:FindFirstChild("Ten") :: TextButton
 standardTen.Text = `ROLL x10  {commas(Config.TEN_ROLL_PRICE)}`
 local note = (standard:WaitForChild("Footer")):WaitForChild("Note") :: TextLabel
@@ -667,6 +675,9 @@ bindButton(tenPage:WaitForChild("Done"), backToCrates)
 
 ReplicatedStorage.Gacha:WaitForChild("OpenCrates").Event:Connect(open)
 player.AttributeChanged:Connect(function(name)
+	if name == "GachaFreeRolls" then
+		refreshStandardOne()
+	end
 	if isOpen and (name == "GachaKeys" or string.sub(name, 1, 10) == "GachaSince") then
 		refreshWallet()
 	end

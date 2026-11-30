@@ -153,3 +153,9 @@ Language and runtime behaviour that shipped bugs or misled a measurement.
 Related: [[Engine Traps MOC]] · [[Studio MCP Gotchas]] · [[Unit Test Runner]]
 
 - **A script cannot `:Fire()` a built-in event** (2026-11-28): `ProximityPrompt.Triggered:Fire(player)` errors (only `BindableEvent`s fire). For a test or admin seam, keep the handler a named function, connect it, and expose the function. [[2026-11-28 New Guns and Casino Heist]]
+
+## The server sees PromptButtonHoldEnded before Triggered (2026-11-30)
+On a held ProximityPrompt the server gets `PromptButtonHoldBegan`, then at the end `PromptButtonHoldEnded` and only then `Triggered` (measured 9.4 s / 9.4 s, in that order). A server hold check that clears the start time on `HoldEnded` therefore never pays. Record the end time instead and require end minus start to cover `HoldDuration`. [[2026-11-30 Phase 1 First Minute]]
+
+## A type pack cannot be optional (2026-11-30)
+`function f(): (number, number)?` does not compile ("Requested module experienced an error while loading" at every require). Leave the return type off or return a table. In Edit, a module that failed to load stays failed in the plugin's require cache: replace the ModuleScript with a clone to retry. [[2026-11-30 Phase 1 First Minute]]

@@ -22,6 +22,8 @@ sources: ["[[CrimeLife Gap List]]", "[[Genre Study 2026-11]]", "[[Developer Stat
 - Every build follows [[Design and Asset Workflow]]: reuse the world, then the Creator Store, then Blender from reference images; screens and prop concepts in Claude Design first; no overlaps, no glow markers.
 
 ## Phase 1: the first minute
+**Built 2026-11-30** ([[2026-11-30 Phase 1 First Minute]], [[City Map and Navigation]]): the map and minimap, the guided SlowFoods run with a free crate roll, the street ATMs (off the map, by picker). Players now spawn on their own plot.
+
 | Item | Why | How in CrimeLife | Measure |
 |---|---|---|---|
 | **1.1 City map and minimap** with each robbery's state (open, being robbed, cooling down), shops, quest givers, and a route line to the picked target | Every studied game has it (Jailbreak, EH, Criminal Tycoon) | A new panel through `UI.Panels` (blur, one panel at a time); state read from the attributes the heist locations already publish for their status badges; route drawn on the client from a server-computed path. Screens in Claude Design first | Onboarding funnel step "opened map", "set a route" |

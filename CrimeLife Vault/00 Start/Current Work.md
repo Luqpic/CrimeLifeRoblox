@@ -9,7 +9,16 @@ sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs 
 
 **Read this first after a context compaction.** It holds the request in progress, every answer the developer gave, what is done and what is next. Update it after each step. When a part is finished, it moves to a batch note in `70 Batches/` and the line here says so.
 
-## NEWEST request (2026-11-30, evening): genre study and the training workflow. DONE AND APPROVED (developer: "Approved", 2026-11-30), see [[2026-11-30 Genre Study and Training Workflow]]
+## NEWEST request (2026-11-30, late evening): Phase 1, the first minute. DONE, see [[2026-11-30 Phase 1 First Minute]] (batch note)
+Prompt: [[2026-11-30 Phase 1 First Minute]]. Scope: [[CrimeLife Game Plan]] Phase 1 (1.1 map + minimap with robbery state and a route line, 1.2 guided first robbery, 1.3 wire existing street ATMs/registers). Workflow: survey first, all questions in pickers, Claude Design boards before Studio, World > Store > Blender, Statement check.
+
+### Progress
+- Prompt saved; survey done; **all 12 answers in** [[2026-11-30 Phase 1 First Minute]] (full map + minimap drawn from the roads; robberies + state, friends, quest givers + supplier; map line + world trail; spawn on your own plot, plots given 3, 1, 2, 4, 5, 6, respawn there; plots safe only with 0 stars; guided SlowFoods run, auto steps + route, reward one free Standard crate roll; 5 street ATMs wired off the map; Claude saves the local file after each part).
+- Developer mid-batch: map/minimap pins use the overhead badges' logos (🏦 🍔 ⛽ 📰 🎰 in the state ring sprite); friends use their profile picture. Quest givers / supplier have name plates only: their pins use the name plate text (Claude's ruling).
+- Claude Design canvas DONE: https://claude.ai/artifact/CJr5CqvMLZy1QWQmybDXap (Main full map from the real road/building data, HUD minimap + guide card + ground trail, Phone 844x390, Reward). Pins: overhead badge logos; friends: profile picture; quest/supplier: name tags. Minimap doubles as the map button (no new HUD button). Next: Studio.
+- Build order: Claude Design boards -> plots, spawn, safe zone -> robbery state feed + map data + full map + minimap -> route (server path, map line, world trail) -> guided run + free roll + onboarding funnel -> street ATMs -> tests, Play, suites, save, mirrors, vault, commit.
+
+## Earlier request (2026-11-30, evening): genre study and the training workflow. DONE AND APPROVED (developer: "Approved", 2026-11-30), see [[2026-11-30 Genre Study and Training Workflow]]
 Verbatim and picker answers: [[2026-11-30 Genre Study and Training Workflow]]. **No Studio changes.** Ends with a read-back the developer approves before any feature work.
 
 ### Parts and order

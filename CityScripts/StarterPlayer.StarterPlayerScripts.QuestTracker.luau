@@ -152,8 +152,109 @@ local function refresh()
 	place()
 end
 
+-- The first-score guide (Phase 1, 2026-11-30; picker "Auto steps + route"): one card above the quests while
+-- FirstScoreStep is 1 to 4 (the step now in white, the rest after it in grey, SKIP); on finishing it says so for a
+-- few seconds and a FIRST SCORE notification points to the free crate roll. Config: ReplicatedStorage.CityMap.Config.
+local CityMapConfig = require(ReplicatedStorage:WaitForChild("CityMap"):WaitForChild("Config"))
+local NotificationController = require(ReplicatedStorage:WaitForChild("Modules"):WaitForChild("NotificationController"))
+local FS = CityMapConfig.FIRST_SCORE
+local GUIDE_HEIGHT = 128
+local guide = Instance.new("CanvasGroup")
+guide.Name = "FirstScore"
+guide.LayoutOrder = 0
+guide.BackgroundColor3 = C.panel
+guide.BackgroundTransparency = 0.1
+guide.Size = UDim2.fromOffset(WIDTH, GUIDE_HEIGHT)
+guide.Visible = false
+do
+	local round = Instance.new("UICorner")
+	round.CornerRadius = UDim.new(0, 8)
+	round.Parent = guide
+	local edge = Instance.new("UIStroke")
+	edge.Color = C.accent
+	edge.Thickness = 1.5
+	edge.Parent = guide
+end
+label(guide, "Title", F.Display, 13, C.white, UDim2.fromOffset(10, 8), 110).Text = FS.TITLE
+local count = label(guide, "Count", F.UI, 12, C.muted, UDim2.fromOffset(118, 9), 40)
+local skip = Instance.new("TextButton")
+skip.Name = "Skip"
+skip.Text = "SKIP"
+skip.FontFace = F.UI
+skip.TextSize = 12
+skip.TextColor3 = C.muted
+skip.BackgroundTransparency = 1
+skip.AnchorPoint = Vector2.new(1, 0)
+skip.Position = UDim2.new(1, -8, 0, 6)
+skip.Size = UDim2.fromOffset(46, 22)
+skip.Parent = guide
+do
+	local round = Instance.new("UICorner")
+	round.CornerRadius = UDim.new(0, 6)
+	round.Parent = skip
+	local edge = Instance.new("UIStroke")
+	edge.Color = C.line
+	edge.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	edge.Parent = skip
+end
+local current = label(guide, "Current", F.Display, 13, C.white, UDim2.fromOffset(10, 32), WIDTH - 20)
+current.TextWrapped = true
+current.TextTruncate = Enum.TextTruncate.None
+current.Size = UDim2.fromOffset(WIDTH - 20, 34)
+current.TextYAlignment = Enum.TextYAlignment.Top
+local after = label(guide, "Next", F.UI, 12, C.muted, UDim2.fromOffset(10, 68), WIDTH - 20)
+after.TextWrapped = true
+after.TextTruncate = Enum.TextTruncate.None
+after.TextYAlignment = Enum.TextYAlignment.Top
+after.Size = UDim2.fromOffset(WIDTH - 20, 30)
+local prize = label(guide, "Reward", F.UI, 12, C.accent, UDim2.fromOffset(10, 104), WIDTH - 20)
+prize.Text = "Reward: 1 free crate roll"
+guide.Parent = column
+
+skip.Activated:Connect(function()
+	(ReplicatedStorage.CityMap.Remotes:WaitForChild("SkipFirstScore") :: RemoteEvent):FireServer()
+end)
+
+local lastGuideStep = tonumber(player:GetAttribute("FirstScoreStep")) or 0
+local function refreshGuide()
+	local step = tonumber(player:GetAttribute("FirstScoreStep")) or 0
+	local was = lastGuideStep
+	lastGuideStep = step
+	if step >= 1 and step <= #FS.STEPS then
+		guide.GroupTransparency = 0
+		guide.Visible = true
+		count.Text = `{step} / {#FS.STEPS}`
+		current.Text = FS.STEPS[step]
+		local rest = {}
+		for i = step + 1, #FS.STEPS do
+			table.insert(rest, FS.STEPS[i])
+		end
+		after.Text = if #rest > 0 then "Then: " .. rest[1] else "Last step"
+		skip.Visible = true
+	elseif step == FS.DONE and was >= 1 and was <= #FS.STEPS then
+		count.Text = ""
+		current.Text = "Banked! Your free crate roll is ready."
+		after.Text = "Open the crates to use it."
+		skip.Visible = false
+		NotificationController.show("Your free crate roll is ready.", FS.TITLE)
+		task.delay(4, function()
+			if lastGuideStep == FS.DONE then
+				TweenService:Create(guide, FADE, { GroupTransparency = 1 }):Play()
+				task.delay(0.6, function()
+					guide.Visible = false
+				end)
+			end
+		end)
+	else
+		guide.Visible = false
+	end
+end
+refreshGuide()
+
 player.AttributeChanged:Connect(function(name: string)
-	if string.sub(name, 1, 6) == "Quest_" then
+	if name == "FirstScoreStep" then
+		refreshGuide()
+	elseif string.sub(name, 1, 6) == "Quest_" then
 		refresh()
 	elseif name == "WantedHeat" then
 		place()

@@ -1,13 +1,17 @@
 ---
 type: decision
 tags: [decision, tycoon, merge, crimelife-tycoon]
-updated: 2026-11-18
+updated: 2026-11-30
 sources: [".superpowers/sdd/2026-11-17-known-issues-pass/progress.md", ".superpowers/sdd/2026-11-17-police-and-wanted/progress.md", "CrimeLifeRoblox/docs/superpowers/specs/2026-11-17-police-and-wanted-design.md", ".superpowers/sdd/2026-11-16-robbery-systems-into-city/progress.md", "CrimeLifeRoblox/CityMerge/phase3/classification.md", ".superpowers/sdd/2026-11-15-fps-systems-into-city/progress.md", "The developer's request and answers in the 2026-11-14 planning session", "CrimeLife Vault/90 Reference/Tycoon Market Research 2026-11.md", "CrimeLife Vault/90 Reference/Four Places Survey 2026-11-14.md"]
 ---
 
 # CrimeLife Tycoon Decisions
 
 The product calls for **CrimeLife Tycoon**: the game made by merging FPS System, Robbery System and the tycoon building into Crimelife City. Evidence: [[Tycoon Market Research 2026-11]] and [[Four Places Survey 2026-11-14]]. The design is `docs/superpowers/specs/2026-11-14-crimelife-tycoon-design.md`, approved by the developer on 2026-11-14 ("Approve design"). Build plans are written one phase at a time in `docs/superpowers/plans/`.
+
+## 2026-11-30 (late): Phase 1, the first minute
+
+[[2026-11-30 Phase 1 First Minute]]. The developer's picker answers: "Full map + minimap (Recommended)"; "Drawn from the real roads"; the map shows "Robberies + state", "Friends", "Quest givers + supplier" (street ATMs not); "Map line + world trail"; spawn: "They will spawn in their tycoon base which is teh blue baseplate (the tycoon will be built in teh future)"; "SlowFoods (Recommended)"; "Auto steps + route"; "One free crate roll"; "Nearest to SlowFoods first"; "Only with 0 stars (Recommended)"; "Wire them, off the map"; "Local file, Claude saves". Mid-batch: "For the minimap, please ensure to use the logos corresponding to teh overheadGUIs. Also for friends, use their profile picture." Claude's rulings (minimap is the map button, bottom left on desktop, armed players not protected on plots, name-plate tags, routes to the door markers, street ATM numbers, restricted accounts get 300 cash) are in the batch note with their costs.
 
 ## 2026-11-30: the genre study and the training workflow
 
