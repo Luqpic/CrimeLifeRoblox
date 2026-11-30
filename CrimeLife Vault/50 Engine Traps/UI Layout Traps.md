@@ -148,5 +148,5 @@ A rounded Frame with `ClipsDescendants` still lets its children draw into the co
 ## A new upload can fetch before it draws (2026-12-01)
 Fresh kit images reported `ContentProvider:GetAssetFetchStatus` = Success while the Edit viewport still drew nothing; a second capture a minute later showed them. Capture twice before calling a fresh image broken. [[2026-12-01 Heist Card Prompts Notifications Crate Slot Puzzle Gadgets]]
 
-## TransitionS.pop only scales (2026-12-01)
+## Transitions.pop only scales (2026-12-01)
 `UI.Transitions.pop(frame, false)` shrinks the pop scale but leaves `Visible` true: hide the element yourself after the pop-out (HeistClient `setRow`). [[2026-12-01 Heist Card Prompts Notifications Crate Slot Puzzle Gadgets]]
