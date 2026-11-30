@@ -10,6 +10,23 @@ sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs 
 **Read this first after a context compaction.** It holds the request in progress, every answer the developer gave, what is done and what is next. Update it after each step. When a part is finished, it moves to a batch note in `70 Batches/` and the line here says so.
 
 
+## NEWEST request (2026-12-01 night, developer asleep): the big batch. IN PROGRESS
+Prompt and 8 picker answers: [[2026-12-01 Big Batch Cinematic Crates Cars Puzzles Optimisation]]. The developer is asleep: no more questions, decide and write each call down as a ruling. Never publish; save to the local file `Crimelife city.rbxl`.
+
+Plan (tick as done, note the batch note each part lands in):
+- [ ] 0. Baseline performance numbers before anything changes (Stats, instance and script counts, frame time in Play).
+- [ ] A1. Ammo readout: name and numbers aligned, a small weapon picture behind it.
+- [ ] A2. Diagonal weapon images everywhere (rotated icon set, uploaded), no squeeze in square slots.
+- [ ] A3. Minimap updates live (map pans with the player).
+- [ ] A4. All GUIs fade and slide together on open/close; page and tab changes get transitions.
+- [ ] B. Puzzles redrawn from separate layered pieces (no cropped or trimmed images); lockpick first, same timing game.
+- [ ] C. Weapon info page revamp (references from the web, a Claude Design board first).
+- [ ] D1. Admin roll controls: give rolls and keys, force next roll, reset pity, server-wide free roll.
+- [ ] D2. Cinematic roll: menu away, letterbox bars, camera to a lit 3D crate room; crate shakes and bursts, real 3D cards circle clockwise, the winner flips to camera; x10 the same.
+- [ ] D3. Crate select cards tilt and lift in 3D.
+- [ ] E. Cars: low-poly Creator Store cars (several), OBT's chassis, a 3D garage (paint, rims, underglow, upgrades), buy with cash, point-to-spawn (green or red, 150 studs, one car, cooldown); garage menu layout from web references.
+- [ ] F. Heavy optimisation (code and network, streaming, small shadows, culling, lights), measured against step 0.
+
 ## NEWEST request (2026-12-01, during the gadget batch): gun icons in, gacha as rolling cards. DONE, see [[2026-12-01 Weapon Icons and Gacha Card Ring]]
 Developer: "Here's the icons: '/Users/luqpic/Downloads/Crimelife Guns Icons/Transparent'. For the gacha, I want it like rolling cards that goes in circles, rolling clockwise, then flip the card kinda style. Use particles and VFX by first creating them and implementing them." Picks: 3D ring with the front card biggest; x10 is one spin then ten flips; rarity-scaled VFX; icons everywhere a weapon shows. Done: icons in (61), the card ring, `UI.UiParticles`, drawn card backs, white text on coloured buttons. Saved to the local file, not published.
 
