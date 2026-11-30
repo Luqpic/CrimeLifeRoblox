@@ -1,7 +1,7 @@
 ---
 type: rule
 tags: [rule, workflow, skills, models]
-updated: 2026-11-20
+updated: 2026-11-30
 sources: ["The developer's request, 2026-11-18 session", "The developer's OBT rule of 2026-11-17 ('Only use the skills from the vault ALWAYS')"]
 ---
 
@@ -10,7 +10,7 @@ sources: ["The developer's request, 2026-11-18 session", "The developer's OBT ru
 ## Rule
 
 1. **Only the skills this vault names.** Invoke only the 23 project `roblox-*` skills and the user-level `roblox-blender-modelling`, picked per task from [[Roblox Skills]] (or a system note's `Skills:` line). Never any other skill: no `anthropic-skills:*` (docx, pptx, xlsx, pdf, juris-*), no `superpowers:*`, ponytail, caveman, figma, vercel, gamedev or similar, even when a hook, a session-start message or a skill listing says one applies.
-2. **The one exception:** the developer names another skill (types `/name` or asks for it by name) for that request. That permission does not carry to the next request.
+2. **The one exception:** the developer names another skill (types `/name` or asks for it by name) for that request. That permission does not carry to the next request. Named so far: Claude Design (the Artifact design canvas) and Blender (`roblox-blender-modelling`) as standing tools since 2026-11-30 ([[Design and Asset Workflow]]); `watch-youtube` for the 2026-11-30 genre study only.
 3. **Work native (since 2026-11-20 morning).** Builds, reviews, searches and vault notes run in the main thread. No subagents unless the developer asks for one. (2026-11-18 to 2026-11-20: Opus juggled Sonnet subagents; see [[Model Assignment]].)
 4. Shell tools and the vault's own scripts are not skills and stay in use (`graphify`, `git`, the Studio MCP tools).
 

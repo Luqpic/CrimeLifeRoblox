@@ -9,6 +9,16 @@ sources: [".superpowers/sdd/2026-11-17-known-issues-pass/progress.md", ".superpo
 
 The product calls for **CrimeLife Tycoon**: the game made by merging FPS System, Robbery System and the tycoon building into Crimelife City. Evidence: [[Tycoon Market Research 2026-11]] and [[Four Places Survey 2026-11-14]]. The design is `docs/superpowers/specs/2026-11-14-crimelife-tycoon-design.md`, approved by the developer on 2026-11-14 ("Approve design"). Build plans are written one phase at a time in `docs/superpowers/plans/`.
 
+## 2026-11-30: the genre study and the training workflow
+
+The developer: "I feel like we need to train you more into working my game before you make more revisions over the same request. I need you to study Criminal Tycoon, Jailbreak and other CriminalxCop games ... Let's train you first before we add more features." Picker answers, quoted ([[2026-11-30 Genre Study and Training Workflow]]):
+- Criminal Tycoon is **27 Interactive's** (the developer pasted roblox.com/games/14218711698). Also studied: "Mad City", "Emergency Hamburg", "Street PvP games" (Prison Life not picked). Sources: "Also YouTube gameplay". Depth: all four.
+- **"Keep NPC-only police (Recommended)"**: the 2026-11-14 call stands after the study.
+- **"Study it, plan it later"**: the base is studied; the plan puts it after the city loop. The 2026-11-17 parking stands.
+- Objectives, all four: "Clear first minute", "A complete core loop", "Reasons to come back", "Playing with friends".
+- "Vault + comparison page"; "Read-back you approve" (no Studio changes until the developer approves).
+- The resulting study, gaps and proposed plan: [[Genre Study 2026-11]], [[CrimeLife Gap List]], [[CrimeLife Game Plan]]. **The plan is a proposal**: every item waits for its own pickers.
+
 ## 2026-11-18: the open items pass and the heist-layers final review
 
 The developer asked to complete every open item and finish the heist-layers branch review; their picker answers are in the topic notes ([[Weapon and Combat Decisions]], [[Enemy and World Decisions]], [[Robbery Decisions]], [[Cosmetics and Monetisation Decisions]], [[UI and HUD Decisions]], [[Economy and Progression Decisions]], [[Vault and Documentation Decisions]]). Claude's rulings while building ([[2026-11-18 Open Items Pass]]):

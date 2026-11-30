@@ -1,8 +1,8 @@
 ---
 type: howto
 tags: [start, workflow]
-updated: 2026-11-18
-sources: ["OBT Vault/00 Start/Batch Workflow.md (adapted)", "CLAUDE.md (How to work in this project)", "docs/superpowers/plans/2026-09-23-persistence-phase-3.md (The medium)"]
+updated: 2026-11-30
+sources: ["OBT Vault/00 Start/Batch Workflow.md (adapted)", "The developer, 2026-11-30: [[2026-11-30 Genre Study and Training Workflow]]", "CLAUDE.md (How to work in this project)", "docs/superpowers/plans/2026-09-23-persistence-phase-3.md (The medium)"]
 ---
 
 # Batch Workflow
@@ -11,11 +11,13 @@ One batch = one request from the developer (one or several items). Run every bat
 
 ## 1. Ask first, read first
 
-- Read the request, [[Open Items]] and the `20 Systems` notes it touches. For the original intent behind a system, read its prompt in [[Original Prompts]].
+- Read [[Developer Statements]] first: everything the developer has already said. Never ask again what it answers, never do what it rules out.
+- Read the request, [[Open Items]] and the `20 Systems` notes it touches. For the original intent behind a system, read its prompt in [[Original Prompts]]. For a new system, read how the genre does it ([[Genre Study 2026-11]]) and where it sits in [[CrimeLife Game Plan]].
+- Save the request verbatim in `90 Reference/Original Prompts/Tycoon/` and open it in [[Current Work]] before building.
 - Put every question the developer has to answer in one round of pickers, recommended option first, then build to the end. [[Ask First Then Build]]
-- Confirm the attached Studio instance is the Crimelife City place before any write (FPS System is frozen from 2026-11-15). [[Which Project This Is]]
+- Confirm the attached Studio instance is the Crimelife City place before any write (FPS System is frozen from 2026-11-15), and that it is **the up-to-date copy** (local file or cloud place, whichever holds the newest work; developer, 2026-11-30). If unsure which is newer, ask in the picker round. [[Which Project This Is]]
 - Load the 1 to 3 Roblox skills the task touches (the system note's `Skills:` line, or [[Roblox Skills]]). CrimeLife's way wins over a skill's generic advice. **No other skill, ever**, unless the developer names it ([[Vault Skills Only and Model Routing]]).
-- Pick the model per piece of work: Opus for judgement, Studio and code; Sonnet subagents for searches, per-task reviews and vault drafts ([[Model Assignment]]).
+- Work native: no subagents unless the developer asks (since 2026-11-20; [[Vault Skills Only and Model Routing]]).
 
 ## 2. Reproduce and measure
 
@@ -26,6 +28,7 @@ One batch = one request from the developer (one or several items). Run every bat
 
 ## 3. Build
 
+- **Assets by the ladder: World > Creator Store > Blender; screens and prop concepts on a Claude Design board first; no overlaps, no glow markers.** [[Design and Asset Workflow]]
 - Edit the script in Studio (the source of truth), then update its mirror in `CrimeLifeRoblox/FPSSystem/<area>/` so the repo matches. A local `.luau` edit alone does not change Studio.
 - After any `Source` edit, read `Source` back: check the length moved as expected, the new text is present (`string.find(src, needle, 1, true)`) and the old text is gone. `string.gsub` with magic characters silently replaces nothing ([[Luau and Scripting Traps]]).
 - Weapon behaviour goes in as an opt-in Tool attribute that the shared blaster code reads. [[Shared Code Extended by Attributes]]
@@ -46,6 +49,7 @@ One batch = one request from the developer (one or several items). Run every bat
 3. Close and add items in [[Open Items]].
 4. New decisions into `80 Decisions` ([[Decisions MOC]]); new traps into `50 Engine Traps` ([[Engine Traps MOC]]).
 5. Keep the change logs' best part: the reasoning and the disproved theories, in the batch note.
+6. **Statement check** in the batch note: each line of the request and of [[Developer Statements]] the batch touched, and whether the result meets it. New developer statements go into [[Developer Statements]] in the same batch.
 
 ## 6. Commit
 
@@ -55,4 +59,4 @@ One batch = one request from the developer (one or several items). Run every bat
 ## 7. Report
 
 - What changed, what was verified (with the before and after numbers), what was not, what needs the developer.
-- End with **NOT saved / NOT published**. [[Reporting Rules]]
+- End with the save state: **"NOT saved / NOT published"**, or, when the developer allowed Claude to save that batch, **"Saved to <the copy> / NOT published"**. [[Reporting Rules]]

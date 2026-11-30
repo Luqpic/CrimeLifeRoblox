@@ -1,7 +1,7 @@
 ---
 type: moc
 tags: [moc, rules]
-updated: 2026-11-18
+updated: 2026-11-30
 sources: ["CLAUDE.md (How to work in this project)", "OBT Vault/10 Rules/ (generic rules carried over)"]
 ---
 
@@ -9,11 +9,11 @@ sources: ["CLAUDE.md (How to work in this project)", "OBT Vault/10 Rules/ (gener
 
 How the developer wants work on CrimeLife done. Each note gives the rule, why it exists and how to apply it. CrimeLife's own rules come from the project section of `CLAUDE.md` ("How to work in this project"). Some general working rules were set by the same developer on their other project (OBT) and are carried over here where they fit; each such note says so.
 
-Read [[Which Project This Is]], [[Safety and Security Rules]] and [[Save and Publish Rules]] first.
+Read [[Developer Statements]] (everything the developer has already said), then [[Which Project This Is]], [[Safety and Security Rules]] and [[Save and Publish Rules]].
 
 ## Where you are
 
-- [[Which Project This Is]]: Crimelife City is the target from 2026-11-15 (FPS System is frozen, it was the target until 2026-11-14); Robbery System and OBT are never edited unless named.
+- [[Which Project This Is]]: Crimelife City is the target from 2026-11-15, in whichever copy (local file or cloud) is up to date (2026-11-30) (FPS System is frozen, it was the target until 2026-11-14); Robbery System and OBT are never edited unless named.
 
 ## Safety
 
@@ -30,10 +30,11 @@ Read [[Which Project This Is]], [[Safety and Security Rules]] and [[Save and Pub
 
 ## How things are built
 
+- [[Design and Asset Workflow]]: World > Creator Store > Blender; screens and prop concepts in Claude Design first; no overlaps, no glow markers; a Statement check before reporting (2026-11-30).
 - [[Shared Code Extended by Attributes]]: prefer the shared module; weapon behaviour is Tool attributes, never a fork.
 - [[GUI Rules]]: shared `UI.*` modules, clickable UI under PlayerGui, Figma art at 4x, titles baked into art.
 - [[Phones First and Keep Optimised]]: touch works, nothing periodic does needless work.
-- [[Building Rules]]: re-runnable build scripts, donor-skeleton swaps, copy raw meshes.
+- [[Building Rules]]: reuse the world, re-runnable build scripts, donor-skeleton swaps, copy raw meshes.
 - [[Player-Facing Text]]: no dash as punctuation, no clipped or overlapping text.
 - [[Content Maturity Rules]]: a crime shooter kept within Roblox's content rules.
 

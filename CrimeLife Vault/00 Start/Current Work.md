@@ -9,7 +9,22 @@ sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs 
 
 **Read this first after a context compaction.** It holds the request in progress, every answer the developer gave, what is done and what is next. Update it after each step. When a part is finished, it moves to a batch note in `70 Batches/` and the line here says so.
 
-## NEWEST request (2026-11-30): casino redo (reuse the world), gacha UI, all new weapons replaced, smooth guards. ALL FOUR PARTS DONE, see [[2026-11-30 Casino Redo Gacha UI Weapons Redo Guards]]
+## NEWEST request (2026-11-30, evening): genre study and the training workflow. DONE, WAITING FOR THE DEVELOPER'S APPROVAL, see [[2026-11-30 Genre Study and Training Workflow]]
+Verbatim and picker answers: [[2026-11-30 Genre Study and Training Workflow]]. **No Studio changes.** Ends with a read-back the developer approves before any feature work.
+
+### Parts and order
+1. Research: Criminal Tycoon (roblox.com/games/14218711698), Jailbreak, Mad City, Emergency Hamburg, street PvP (Da Hood, Criminality, BlockSpin). Sources: wikis, articles, trackers, YouTube via `watch-youtube` (named for this study). All four depths: core loop and roles; map, vehicles, travel; economy and progression; social and retention.
+2. Vault: one note per game, a comparison, a gap list against CrimeLife, the plan (objectives: first minute, core loop, return reasons, friends; NPC police only; the base planned after the city loop).
+3. Developer Statements note: everything the developer has said before, quoted and grouped, so they never repeat it.
+4. New workflow: World > Creator Store > Blender; Claude Design for screens and prop concept boards; working copy = whichever copy is up to date.
+5. Comparison page (private artifact). 6. Read-back for approval. 7. Batch note, Batch Log, one commit.
+
+### Progress
+- Prompt and answers saved.
+- Research DONE (raw transcripts in the session scratchpad `yt/`, not kept): Criminal Tycoon (27 Interactive, DevForum log t/3035671, videos -4vwe2SJchE, rNOohs9n51c), Jailbreak (videos eCjkfpARknM, wpmi-l7VZlM; Rolimons; 2026 seasons paused after S33), Mad City Ch2 (video ETa66_9SLgE; 147 playing), Emergency Hamburg (DevForum beginner's guide t/4812499; 85K peak 2026-03-29), Da Hood (CLqEw-kWKLk), Criminality (phYfzKwOaW0), BlockSpin (j1XWaZs3Bfk). Fandom wikis return 402; use DevForum, Rolimons, transcripts. Next: gap list against CrimeLife systems, Developer Statements, notes.
+- DONE: [[Genre Study 2026-11]] + 5 game notes, [[CrimeLife Gap List]], [[CrimeLife Game Plan]], [[Developer Statements]], [[Design and Asset Workflow]], Batch Workflow / rules / MOCs / decisions / open items / prompt index updated, comparison page https://claude.ai/artifact/36Z9Fv6r4tokKLTMD6PHAz, batch note. **Next: the developer approves or corrects the read-back; no feature work before that.**
+
+## Earlier request (2026-11-30): casino redo (reuse the world), gacha UI, all new weapons replaced, smooth guards. ALL FOUR PARTS DONE, see [[2026-11-30 Casino Redo Gacha UI Weapons Redo Guards]]
 Verbatim and picker answers: [[2026-11-30 Casino Redo Gacha UI Weapons Redo Guards]]. Local file `Crimelife city.rbxl` (Studio id `05dda6b3-...`), Claude saves, never publishes. **New standing rule: reuse the world, add nothing unasked** ([[Building Rules]]).
 
 ### Parts and order

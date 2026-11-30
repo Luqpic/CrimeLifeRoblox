@@ -1,7 +1,7 @@
 ---
 type: reference
 tags: [start]
-updated: 2026-11-20
+updated: 2026-11-30
 sources: ["CLAUDE.md (Roblox Development, Operating Context)", ".superpowers/sdd/skins-card-sticky-fix-report.md", ".superpowers/sdd/2026-09-23-renown-phase-2/task-1-report.md", "git log of Luqpic/CrimeLifeRoblox"]
 ---
 
@@ -12,7 +12,7 @@ sources: ["CLAUDE.md (Roblox Development, Operating Context)", ".superpowers/sdd
 ## Which project this is
 
 - **This vault:** CrimeLife, a Roblox crime game built from two places that share UI modules. See [[Which Project This Is]].
-  - **Crimelife City**: **the primary place from 2026-11-15, and since 2026-11-20 the cloud place "Crimelife Tycoon"** (placeId 128488619644399, universe 10777869898, owned by the SolarArc Studios group 4998611; Studio "save" makes a place version and is never a publish). The local file `Documents/Roblox/Roblox Games/Crimelife city.rbxl` is **no longer the working copy** (it was the working copy until 2026-11-20 and is kept as a snapshot). Why: group animation clips load only in a group-owned place ([[Sound and Asset Traps]], [[2026-11-20 Admin Animations Third Person]]). The cleaned city map with the FPS systems ported in as an exact copy (guns and melee, enemies, quests, shop, cosmetics, leveling, persistence), the six plots and a static tycoon preview on `Plot3`. See [[City Map and Plots]] and [[2026-11-15 FPS Systems Into City]].
+  - **Crimelife City**: **the primary place from 2026-11-15, and since 2026-11-20 the cloud place "Crimelife Tycoon"** (placeId 128488619644399, universe 10777869898, owned by the SolarArc Studios group 4998611; Studio "save" makes a place version and is never a publish). **Since 2026-11-30 the working copy is whichever copy holds the newest work** (developer: "Either the local file or cloud is fine, as long as it's up to date"); on 2026-11-30 that is the local file `Documents/Roblox/Roblox Games/Crimelife city.rbxl` (the 2026-11-28 to 2026-11-30 batches). See [[Save and Publish Rules]]. Why: group animation clips load only in a group-owned place ([[Sound and Asset Traps]], [[2026-11-20 Admin Animations Third Person]]). The cleaned city map with the FPS systems ported in as an exact copy (guns and melee, enemies, quests, shop, cosmetics, leveling, persistence), the six plots and a static tycoon preview on `Plot3`. See [[City Map and Plots]] and [[2026-11-15 FPS Systems Into City]].
   - **FPS System** (`Documents/Roblox/Roblox Games/FPS System.rbxl`): **frozen from 2026-11-15** as the reference the port was taken from; do not edit it. It was the primary place until 2026-11-14 and all `70 Batches/FPS System/` work was done in it.
   - **Robbery System** (`Documents/Roblox/Roblox Games/Robbery System.rbxl`): the sister place (robbery prompts, heists, getaway). **Frozen as the reference from 2026-11-16**: the four heists now run in Crimelife City ([[2026-11-16 Robbery Systems Into City]]). A separate project: **never edit it unless the developer names it**.
 - Live Studio access runs through the `Roblox_Studio` MCP server (`Documents/Roblox/.mcp.json`). Run `list_roblox_studios` and **confirm the attached instance is the Crimelife City place (since 2026-11-20 the window "Crimelife Tycoon", placeId 128488619644399) before any write** (before 2026-11-15 the rule named FPS System).
@@ -36,12 +36,13 @@ sources: ["CLAUDE.md (Roblox Development, Operating Context)", ".superpowers/sdd
 
 ## Read order for a fresh session
 
-1. [[Home]], then this note.
-2. [[Rules MOC]]: the standing rules, especially [[Which Project This Is]], [[Safety and Security Rules]] and [[Save and Publish Rules]].
-3. [[Open Items]]: what is open, unverified, and what only the developer can do.
-4. The newest entries in [[Batch Log]].
-5. The [[Systems MOC]] entries for whatever the new request touches, then [[Engine Traps MOC]] for that area.
-6. [[Batch Workflow]] before building.
+1. [[Home]], then this note, then [[Current Work]].
+2. [[Developer Statements]]: everything the developer has already said. Do not make them repeat it.
+3. [[Rules MOC]]: the standing rules, especially [[Which Project This Is]], [[Safety and Security Rules]] and [[Save and Publish Rules]].
+4. [[Open Items]]: what is open, unverified, and what only the developer can do.
+5. The newest entries in [[Batch Log]].
+6. The [[Systems MOC]] entries for whatever the new request touches, then [[Engine Traps MOC]] for that area.
+7. [[Batch Workflow]] and [[Design and Asset Workflow]] before building; [[CrimeLife Game Plan]] for where the game is going.
 
 ## How a batch ends (from 2026-11-14)
 

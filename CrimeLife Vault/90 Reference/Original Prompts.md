@@ -1,7 +1,7 @@
 ---
 type: reference
 tags: [reference, index, prompts]
-updated: 2026-11-17
+updated: 2026-11-30
 sources: ["CrimeLifeRoblox/CrimeLife Vault/90 Reference/Original Prompts/ (listing and first headings, 2026-11-14)", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/ (listing)", "CLAUDE.md (How to work, rule 5)"]
 ---
 
@@ -156,5 +156,15 @@ The working ledger of the getaway change: briefs, reports, fix rounds, pre-chang
 |---|---|---|---|
 | `Tycoon/2026-11-14 CrimeLife Tycoon Kickoff.md` | not recorded | The kickoff for CrimeLife Tycoon: research tycoon retention, plan the merge into Crimelife City, build new systems | prompt only |
 | `Tycoon/2026-11-17 Compound Floor Plan.md` | not recorded | A new tycoon floor plan and builder artifact on a 361 × 300 plot, inspired by a yard-compound screenshot, keeping the HQ blueprint's rooms; then a 3D view | [[2026-11-17 Compound Floor Plan]] |
+| `Tycoon/2026-11-20 Quest NPCs Combat Stealth Gacha.md` | 940 | Quest NPCs by their criminals, more interactive combat, hit registration, crouch stealth, the gacha, record everything in the vault | [[2026-11-20 Quest NPCs by Their Criminals]] |
+| `Tycoon/2026-11-20 Combat Bugs Interaction Animations Takedown Prompt.md` | 937 | Frozen thugs, laggy police, police inside small stores; robbery animations others see, enemy climb and roll, a silent takedown | [[2026-11-20 Interaction Animations and Takedown Prompt]] |
+| `Tycoon/2026-11-20 Smooth Enemies Action Lock Crouch Gun Police Patrols Ragdoll.md` | 1,261 | Smooth enemies, the player locked in place during actions, crouch with a gun, random police patrols, hit-part ragdoll | [[2026-11-20 Smooth Enemies Patrols and Dropped Duffels]] |
+| `Tycoon/2026-11-20 Bank Police Patrol Paths Vault Shots Knockback Faces Trees.md` | 1,340 | Bank guards stuck, patrols by buildings, shots blocked at the vault door, stronger knockback, NPC priorities, trees, mesh faces | [[2026-11-20 Bank Guards Vault Shots Patrol Paths Park and Faces]] |
+| `Tycoon/2026-11-20 Serious Faces Killable Civilians Grey NPCs Priority Gang Areas.md` | 1,326 | Serious faces, killable civilians, grey NPCs dressed, police take players first, gangs stay in their area | [[2026-11-21 Serious Faces Killable Civilians Priority Gang Areas]] |
+| `Tycoon/2026-11-21 Vault Police Realistic Heat Quest HUD Wall Patrols Sneak Camera Cleanup Underworld.md` | 2,031 | More vault police, realistic stars, quest HUD, wall-walking police, patrols by buildings, sneak attacks, eye bar, fluid camera, map cleanup, hide the underworld | [[2026-11-21 Vault Police Realistic Heat Quest HUD Patrols Sneak Camera Cleanup Underground]] |
+| `Tycoon/2026-11-28 New Guns and Casino Heist.md` | 1,526 | Low-poly Creator Store guns with side shots; the casino heist (guards, obby, hack to open, machines, underground, pit kills) | [[2026-11-28 New Guns and Casino Heist]] |
+| `Tycoon/2026-11-29 Casino Polish and Ten More Guns.md` | 379 | Polish the casino robbery, 10 more guns, no questions | [[2026-11-29 Casino Polish and Ten More Guns]] |
+| `Tycoon/2026-11-30 Casino Redo Gacha UI Weapons Redo Guards.md` | 3,421 | Casino redone by reusing the world, gacha UI, weapons redone low-poly, smooth guards, Claude Design and Blender | [[2026-11-30 Casino Redo Gacha UI Weapons Redo Guards]] |
+| `Tycoon/2026-11-30 Genre Study and Training Workflow.md` | 2,886 | Study Criminal Tycoon, Jailbreak and other criminal x cop games; the new workflow; acknowledge every earlier statement; train before features | [[2026-11-30 Genre Study and Training Workflow]] |
 
 Related: [[Docs Index]], [[Batch Log]], [[Reference MOC]].

@@ -1,0 +1,96 @@
+---
+type: reference
+tags: [start, developer, rules, statements]
+updated: 2026-11-30
+sources: ["90 Reference/Original Prompts/Tycoon/ (all 12 prompts, 2026-11-14 to 2026-11-30)", "80 Decisions/ (all nine decision notes)", "10 Rules/ (the quotes each rule cites)", "~/.claude/projects/-Users-luqpic-Documents-Roblox/memory/ (CrimeLife-relevant entries)"]
+---
+
+# Developer Statements
+
+**Everything the developer has already said about CrimeLife, in one place, so they never have to say it twice** (developer, 2026-11-30: "Ensure to acknowledge the statements I made previously as I do not want to repeat myself for it"). Read this before every batch, after [[Current Work]]. Quotes are verbatim, typos included. When a new statement arrives, add it here in the same batch.
+
+The full wording of each request is in [[Original Prompts]]; every picker answer is in its `80 Decisions` note. This page is the short form.
+
+## How to work with me
+- **Ask everything first, in pickers, then build to the end.** "Ask me all the questions now before proceeding for a more accurate output" (2026-11-14); "As always, ask me a question for everything" (2026-11-30). Pickers, not text lists (OBT, 2026-09-30). [[Ask First Then Build]]
+- **When I'm asleep, no questions:** "No need questions for this one, I want to sleep for now" (2026-11-29); "apply it until the end as I will sleep now" (2026-11-17). Decide, and write each call down as a ruling.
+- **Record everything in the vault:** "Ensure to record everything on the vault so taht when teh session gets compacted, just read from teh vault" (2026-11-20).
+- **Learn the game before changing it:** "I feel like we need to train you more into working my game before you make more revisions over the same request" (2026-11-30). [[Genre Study 2026-11]]
+- **Edit is the truth:** "everything happening in edit mode is the last source of truth ... if you added enemies during the gameplay, I also need to see teh enemies in edit mode ... Likewise for GUIs too" (2026-11-20). [[Verify in Edit and by Screenshot]]
+- **Only the vault's skills:** "only use the skills that's within the Crimelife vault. Don't ever use anthropic skills whatsoever unless I said so" (2026-11-18). Named since: Claude Design and Blender (2026-11-30, "use Claude desaign and blender"), `watch-youtube` for the genre study only (2026-11-30 picker). [[Vault Skills Only and Model Routing]]
+- **No subagents:** "I think we should go native since the usage was too much" (2026-11-20).
+- **Keep it optimised:** "Find creative ideas, keep it optimised and take your time" (2026-11-28); "please be mindful to keep the world and gameplay optimised" (OBT, 2026-10-09). [[Phones First and Keep Optimised]]
+
+## Places, saving, publishing
+- **Never publish.** The developer publishes. [[Save and Publish Rules]]
+- **Working copy:** "Either the local file or cloud is fine, as long as it's up to date" (2026-11-30). Work in whichever copy is newest and say which.
+- **Saving:** Claude saved only when allowed for that batch (2026-11-15, 2026-11-20, 2026-11-28 to 2026-11-30: "Local file, I save it" picker).
+- FPS System and Robbery System are frozen references; never edit them unless named.
+
+## Building and assets (the 2026-11-30 rules)
+- **Reuse the world:** "reuse teh assets from the word, don't create new assets unless it doesn't exist. Such as buttons, computers, ect." ... "You're just meant to wire and script the robbery and make use of what we have in the game, not build something in teh game unless I said so" ... "STOP CREATING NEW OBJECST" ... "RESUE THE ASSETS" (2026-11-30). Earlier: reuse gold, money and props instead of building from parts (2026-11-18).
+- **No overlaps:** "please don't overlay objects with objecys" (2026-11-30).
+- **No glow markers:** "remove those glowing objects in the obby" (2026-11-30).
+- **When the world has nothing:** "use creator store or use blender with reference images online to create them" (2026-11-30); picker: World > Creator Store > Blender.
+- **Design first:** "rebuild what you have build, except use Claude desaign and blender for the modellings" (2026-11-30); picker: screens and prop concept boards in Claude Design before Studio or Blender.
+- **Guns are low-poly Creator Store models:** "find low poly guns from the creator store, not create your own or find realistic mesh" (2026-11-30).
+- **The look:** "cartoonish and low poly unlike OBT" (2026-11-14); the base "Modern and industrial, not scrappy" (2026-11-18).
+- **No GUI cut:** "Ensure no GUIs is cut" (2026-11-20). Frames never overlap, and every menu blurs the world: "ensure each frame doesn't overlap with each other. They have a blur background, this applies to all frames" (2026-11-30). [[GUI Rules]]
+- [[Design and Asset Workflow]] holds the full procedure.
+
+## The game
+- **Why a new game:** OBT "isn't pulling a lot of players nowadays ... this game was prominent back in 2021. Now it's 2026"; CrimeLife should be "more innovative and fun"; "This game is about Criminals basically" (2026-11-14).
+- **Shape (2026-11-14 pickers):** an open-city crime game; base plus open-city heists; the player is a criminal; **police are NPCs only** (confirmed again 2026-11-30); first-person with a third-person toggle; six players a server; PvP in the city, bases safe; heists are the main income.
+- **The tycoon is parked:** "Nevermind, skip the tycoon. I want to spend more time sharpening what's outside of the tycoon right now" (2026-11-17). Study it, plan it later (2026-11-30). When it returns: OBT's BUILD menu ("we won't be using buttons since we are reusing OBT's build mechanics"), "no need to do temporary caps", keep the exterior and "modify them to the plot size but don't remove", explain everything to the new builder.
+- **The casino has no betting** (2026-11-14).
+
+## Robberies and police
+- Police: "Escalate in stars"; caught: "Die, lose the haul"; escape: "Break sight, then cool down"; banking while wanted: "No, you still have to escape" (2026-11-17).
+- "Polices initially aren't there in the robbery buildings but appear once you start robbing. Security guards only exist in bank and newsstation. Armed Police appear when you have high wanted level" (2026-11-17).
+- **Realistic heat:** "the max stars you could get from robbing small storees liek gas2go, newstation and slow foods is 2-3 stars depending on how much polices you kill, while bank should be 4-5 ... I don't find it realistic how robbing all places leaves 5 stars. be realistic in the environment" (2026-11-21).
+- Police come into small stores too: "you can have a gun fight inside of the store" (2026-11-20). Big robberies: "the police will come after a few minutes" (2026-11-20). "There sjhould be more of the police spawning here" (the Bank vault, 2026-11-21).
+- Guards must move: "stuck in teh air and isn't moving. I need them to move around" (2026-11-20); "do ensure their movements replicate smooth walking and animation" (2026-11-30).
+- A dead player's duffel drops for anyone to carry (2026-11-20).
+- The casino: "heavily guarded by security guards"; "a door with a button so to unlock teh door is by hacking a computer"; "It will be a lot of pvp fights but teh rewrding will be immense ... (more than bank)"; "I fyou feel to teh pit, you die" (2026-11-28).
+- Civilians can be killed, "ragdoll liek everyone else adn disappear once the robbery ends", back at the next opening (2026-11-21).
+
+## NPCs and enemies
+- Smooth movement, always: "I need them smoothen" (2026-11-20); "I want them to move fluidly" (2026-11-20).
+- Priorities: "police prioritise players but criminals still prioritise police" (2026-11-21, replacing the mutual priority of 2026-11-20, which "backfires").
+- Gangs stay home: "Ensure the criminals never leave their designated area (but can still attack from a distance)"; keep patrols away from gang areas (2026-11-21). Patrols walk by the colourful buildings all over the map (2026-11-21).
+- Faces: serious, angry, fearful for police and criminals; civilians neutral or happy, scared while robbed (2026-11-21).
+- Enemies can climb ledges and roll (2026-11-20).
+
+## Combat, weapons, camera
+- Kill knockback from the part that was hit, "Like OBT where it's noticeable" (2026-11-20).
+- Hits must register while moving (2026-11-20).
+- Crouch is stealth near cover, not in the open; sneak takedowns on police too; a visibility eye bar (2026-11-20, 2026-11-21).
+- Interaction animations others can see; the player is locked in place during them: "I don't want the player just sliding" (2026-11-20).
+- "Ensure all camera movements are fluid, no sudden cuts" (2026-11-21).
+- **No free gun; weapons by gacha:** "NO free gun, actually I want to revamp the weaponary. Instead of buying, we are doing gacha" (2026-11-20). The gacha must be visible and immersive: "I don't see the gatcha" (2026-11-20), "I need it to feel more interactive and immersive" (2026-11-30).
+- Gun side-profile PNGs for the developer's loadout art; no in-game icons from Claude (2026-11-28).
+
+## World
+- Clean the outside of the map; never let players see the underworld from underground (2026-11-21).
+- Trees in the second park like the first (2026-11-20).
+
+## Player text and content
+- No dash as punctuation in player text (OBT rule, 2026-10-25, carried over). [[Player-Facing Text]]
+- Keep blood non-realistic; ask before anything that could raise the maturity label. [[Content Maturity Rules]]
+
+## Corrections the developer had to make (never repeat these)
+| Date | What went wrong | The developer's words |
+|---|---|---|
+| 2026-11-30 | New ATMs, registers, chip stacks, obby pads and glow markers added to the casino instead of wiring what was there | "WHY DO YOU HAVE TO ADD NEW ATMS WHEN THERES ALREADY AN ATM, STOP CREATING NEW OBJECST OMG I AM GETTING FRUSTRATED" |
+| 2026-11-30 | Self-made or realistic gun meshes instead of low-poly Creator Store ones | "I said find low poly guns from the creator store, not create your own or find realistic mesh" |
+| 2026-11-30 | Objects laid over objects | "please don't overlay objects with objecys" |
+| 2026-11-30 | The same request revised several times | "train you more into working my game before you make more revisions over the same request" |
+| 2026-11-21 | Every robbery reached 5 stars | "I don't find it realistic" |
+| 2026-11-21 | Armed police walked through a lobby wall | "Another bug where I saw some armed polices walk through this wall" |
+| 2026-11-20 | NPCs jittered, froze, lagged while chasing | "tehy jitter and lag a lot" / "as if they have high ping" |
+| 2026-11-20 | The gacha was not visible in game | "I don't see the gatcha" |
+| 2026-11-20 | Bank guards and police stood still in the air | "stuck in teh air and isn't moving" |
+| 2026-11-20 | Mutual NPC priorities backfired | "allowing them to prioritise each other backfires" |
+| 2026-11-17 | The builder pages assumed OBT knowledge | "the builder is a new builder and doesn't know what's outbreak tycoon so you need to explain" |
+
+Related: [[Start Here]] · [[Rules MOC]] · [[Decisions MOC]] · [[Design and Asset Workflow]] · [[Batch Workflow]]

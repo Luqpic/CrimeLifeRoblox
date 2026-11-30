@@ -1,7 +1,7 @@
 ---
 type: rule
 tags: [rule, building, blender, assets, viewmodels]
-updated: 2026-11-14
+updated: 2026-11-30
 sources: ["CLAUDE.md (Systems: Weapons / blaster)", "CrimeLifeRoblox/FPSSystem/Blaster/BuildNewPistolsShotguns.luau", "70 Batches/FPS System/FPS-Knife-Bleed-Melee.md", "70 Batches/FPS System/FPS-RPG-Gamepass-Launcher.md", "70 Batches/FPS System/FPS-Viewmodel-KeyframeSequence-Export.md", "OBT Vault/10 Rules/Building Rules.md (generic parts)"]
 ---
 
@@ -9,7 +9,7 @@ sources: ["CLAUDE.md (Systems: Weapons / blaster)", "CrimeLifeRoblox/FPSSystem/B
 
 ## Rule
 
-- **Reuse the world; never add objects the developer did not ask for (2026-11-30).** A feature is wired and scripted onto what the place already has: its buttons, computers, ATMs, registers, slot machines, doors, obby, lights. Before placing anything, search the map (and `ServerStorage.CityQuarantine.Duplicates`, which holds the original copies) for an existing one. Build something new only when nothing like it exists **and** the developer asked for it; then model it in Blender (`roblox-blender-modelling`), never as a pile of Studio parts. Never set a new object into or onto an existing one (no overlaps), and add no glowing extras (Highlights, Neon markers) to show what is robbable.
+- **Reuse the world; never add objects the developer did not ask for (2026-11-30).** A feature is wired and scripted onto what the place already has: its buttons, computers, ATMs, registers, slot machines, doors, obby, lights. Before placing anything, search the map (and `ServerStorage.CityQuarantine.Duplicates`, which holds the original copies) for an existing one. Build something new only when nothing like it exists **and** the developer asked for it; then take a Creator Store model, else model it in Blender (`roblox-blender-modelling`) from reference images, never as a pile of Studio parts. The full ladder (World > Creator Store > Blender) and the Claude Design step are in [[Design and Asset Workflow]]. Never set a new object into or onto an existing one (no overlaps), and add no glowing extras (Highlights, Neon markers) to show what is robbable.
 - **Edit-time builds are re-runnable scripts.** ViewModels and new guns are built by a build script that can run again (for example `CrimeLifeRoblox/FPSSystem/Blaster/BuildNewPistolsShotguns.luau`). It **copies raw meshes rather than consuming them**, so the sources stay usable.
 - **Donor-skeleton swap: add a mesh to the core part, never replace it.** The core part is the rig hub: the arm Motor6Ds, the tool weld, `MuzzleAttachment` and the trail hang off it. Swap the mesh, keep the part ([[FPS-Knife-Bleed-Melee]]).
 - **Every gun carries a `MuzzleAttachment`** in both its world model and its viewmodel; melee carries an empty one. Without it the weapon setup stops before wiring equip, fire and reload ([[FPS-New-Guns-Missing-MuzzleAttachment-Fix]]).
