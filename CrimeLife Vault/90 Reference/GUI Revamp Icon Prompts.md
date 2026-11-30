@@ -1,7 +1,7 @@
 ---
 type: reference
 tags: [ui, revamp, icons, prompts, google-flow]
-updated: 2026-11-30
+updated: 2026-12-01
 sources: ["[[2026-11-30 Full GUI Revamp]] (developer: \"for the icons, just give me the promtp and I will use google flow for it\")", "the GUI inventory in [[Current Work]]"]
 ---
 
@@ -12,12 +12,14 @@ The developer generates the icons in Google Flow from these prompts; Claude keys
 ## The style line (paste before each subject)
 > Game GUI icon of {SUBJECT}. Chunky cartoon mobile-game style, thick dark navy outline (#0B0E1C) around every shape, flat cel shading with one soft glossy highlight on the top left, bold readable silhouette, slight 3/4 front view, colours limited to gold (#FFBE2E), warm orange (#E08A12), navy (#2E3A6E), white and {ACCENT}. Centered, filling 85% of the frame, no text, no letters, no background scene, no drop shadow. Plain solid magenta background (#FF00FF) everywhere outside the icon. Square 1024 x 1024.
 
-(Magenta lets Claude cut the background out cleanly; if Flow can export a transparent PNG, use that instead.)
+(Magenta lets Claude cut the background out cleanly; a transparent PNG, like the weapon icons came, is better still. Ready-to-paste prompts, one per icon: `Art/GUIKit/Icon Prompts.txt`.)
 
 ## Subjects
 | File name | {SUBJECT} | {ACCENT} | Used in |
 |---|---|---|---|
 | IconCrates | a closed wooden loot crate with gold metal corners and a glowing gold lock | warm wood brown | HUD column, crate screen |
+| IconCrateStandard | a sturdy wooden loot crate with iron bands and a small brass padlock, lid closed | warm wood brown | crate screen, Standard card slot |
+| IconCratePremium | an ornate navy and gold treasure crate with a glowing gem on its lock and gold light spilling from the seams | royal purple | crate screen, Premium card slot |
 | IconWeapons | a compact pistol seen from the side | gunmetal grey | HUD column, weapon panel |
 | IconPlayerCard | an ID card with a head silhouette and two text lines | light blue | HUD column |
 | IconQuests | a rolled parchment scroll with a red wax seal | parchment beige | HUD column, quest log |
