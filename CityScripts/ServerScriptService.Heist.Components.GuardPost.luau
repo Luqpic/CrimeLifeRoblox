@@ -17,6 +17,7 @@ local locomotionAnimations = require(ReplicatedStorage.Movement.Scripts.locomoti
 local templateConfig = require(ReplicatedStorage.Enemy.templateConfig)
 local EditRig = require(ServerScriptService.Heist.EditRig)
 local EnemyAI = require(ServerScriptService.Enemy.Scripts.EnemyAI) :: any
+local Tactics = require(ServerScriptService.Enemy.Scripts.Tactics)
 
 local GuardPost = {}
 GuardPost.__index = GuardPost
@@ -34,9 +35,13 @@ local PATH_AGENT = { AgentRadius = 2, AgentHeight = 5, AgentCanJump = true }
 local PATROL_RADIUS = 8
 local PATROL_WALK_SPEED = 6
 local PATROL_DWELL_MIN, PATROL_DWELL_MAX = 3, 6
--- A melee guard (Security's Baton) has no use for cover: it goes for its target while the target stays within
--- MELEE_LEASH studs of its post.
-local MELEE_LEASH = 20
+-- A melee guard (Security's Baton) has no use for cover: it goes for its target anywhere within the location's
+-- GuardSightRange of its post (its building), and having lost sight of it goes where it was last seen for MELEE_MEMORY
+-- seconds before its beat (developer, 2026-11-30: the guard "keep s backing away from me despite them havig a melee
+-- weapon"; picker "Cops keep 15 to 40 studs": baton guards chase, back to their beat after 6 s without sight; it used
+-- to walk back to the post, facing the robber, whenever the robber was more than 20 studs from it). A gun guard steps
+-- back while it fires when its target comes within Tactics.POLICE_MIN_RANGE.
+local MELEE_MEMORY = 6
 -- During a robbery (developer, 2026-11-20 night: the guards "were stuck in the air and isn't moving. I need them to
 -- move around"): with no robber in sight for ENGAGE_HOLD seconds a guard walks a beat ROBBERY_BEAT_RADIUS round its
 -- post at its own pace and gives its cover back; a gun guard ending a burst moves to another free cover point with
@@ -542,18 +547,34 @@ function GuardPost:_patrol(now: number, radius: number?, speed: number?)
 	self:_walkTo(self.marker.Position + Vector3.new(math.cos(angle) * distance, 0, math.sin(angle) * distance), false)
 end
 
--- A melee guard goes straight for its target (in sight) while the target stays within MELEE_LEASH of the post;
--- otherwise it walks back to the post.
+-- A melee guard goes straight for its target (in sight) while the target stays within its sight range of the post
+-- (its building); further out it goes back to the post.
 function GuardPost:_chase(candidates, target)
 	for _, candidate in ipairs(candidates) do
-		if candidate.player == target and flatDistance(candidate.position, self.marker.Position) <= MELEE_LEASH then
+		if candidate.player == target and flatDistance(candidate.position, self.marker.Position) <= (self.config.GuardSightRange or 120) then
 			self._walkGoal, self._walkDone, self._waypoints = nil, nil, nil
+			self._lastSeenPosition = candidate.position
 			if self._humanoid then self._humanoid:MoveTo(candidate.position) end
 			return
 		end
 	end
+	self._lastSeenPosition = nil
 	self:_walkTo(self.marker.Position, true)
 	self:_stepWalk(self.now())
+end
+
+-- A gun guard's target within Tactics.POLICE_MIN_RANGE: it steps straight back, facing it (and still firing).
+function GuardPost:_stepBack(candidates, target): boolean
+	local root = self._guard and self._guard.PrimaryPart
+	if not root or root.Anchored or not self._humanoid then return false end
+	for _, candidate in ipairs(candidates) do
+		if candidate.player == target and flatDistance(candidate.position, root.Position) < Tactics.POLICE_MIN_RANGE then
+			self._walkGoal, self._walkDone, self._waypoints = nil, nil, nil
+			self._humanoid:MoveTo(Tactics.backOffPoint(root.Position, candidate.position))
+			return true
+		end
+	end
+	return false
 end
 
 function GuardPost:_candidates()
@@ -796,7 +817,8 @@ function GuardPost:Update()
 	self:_track(target, now)
 
 	-- No robber in sight for ENGAGE_HOLD (2026-11-20 night): a beat round the post at its own pace, cover given back.
-	if not target and now - (self._lastSightAt or -math.huge) >= ENGAGE_HOLD then
+	if not target and now - (self._lastSightAt or -math.huge) >= (if self._melee then MELEE_MEMORY else ENGAGE_HOLD) then
+		self._lastSeenPosition = nil
 		self:_releaseCover()
 		self:_patrol(now, ROBBERY_BEAT_RADIUS, self._walkSpeed)
 		return
@@ -805,7 +827,11 @@ function GuardPost:Update()
 
 	-- Engaged (developer picker, 2026-11-20 morning): a gun guard runs for cover at once (back to its post where the
 	-- place has none); a melee guard goes for its target below.
+	local backingUp = false
 	if not self._melee then
+		backingUp = target ~= nil and self:_stepBack(candidates, target)
+	end
+	if not self._melee and not backingUp then
 		if self.config.Tags.HeistCoverPoint then
 			self:_moveToCover()
 		else
@@ -819,7 +845,8 @@ function GuardPost:Update()
 		-- weapon's reach (turned toward the target first: reach is measured from the muzzle), and not at a target
 		-- still staggered by its last strike. No token, no aim line. Out of reach it closes in (_chase).
 		if not target then
-			self:_walkTo(self.marker.Position, true)
+			-- lost sight: where the target was last seen, for MELEE_MEMORY (then the beat above)
+			self:_walkTo(self._lastSeenPosition or self.marker.Position, true)
 			self:_stepWalk(now)
 			return
 		end
@@ -837,7 +864,7 @@ function GuardPost:Update()
 	if not target then return end
 
 	-- A gun guard fires standing, not while it runs for cover (and turns with its walk meanwhile).
-	if self._loco and self._loco.currentLocomotionSet ~= nil and self._loco.currentLocomotionSet ~= "idle" then
+	if not backingUp and self._loco and self._loco.currentLocomotionSet ~= nil and self._loco.currentLocomotionSet ~= "idle" then
 		self:_releaseFacing()
 		return
 	end

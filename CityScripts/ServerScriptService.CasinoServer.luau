@@ -35,6 +35,9 @@ local LocationServer = require(Heist.Services.LocationServer)
 local GuardPost = require(Heist.Components.GuardPost)
 local LaserHazard = require(Heist.Components.LaserHazard)
 local MasterComputer = require(Heist.Components.MasterComputer)
+local PuzzlePrompt = require(Heist.Components.PuzzlePrompt)
+local HeistPuzzles = require(Heist.Services.HeistPuzzles)
+HeistPuzzles.startService()
 local BroadcastDesk = require(Heist.Components.BroadcastDesk)
 local CasinoCamera = require(Heist.Components.CasinoCamera)
 local CasinoJackpot = require(Heist.Components.CasinoJackpot)
@@ -348,7 +351,9 @@ local function pressButton(player)
 end
 buttonPrompt.Triggered:Connect(pressButton)
 
--- Computers: word hack (MasterComputer), then the defended upload (BroadcastDesk's mechanics).
+-- Computers: a hack, then the defended upload (BroadcastDesk's mechanics). Computer 1 the word hack (MasterComputer);
+-- since 2026-11-30 (picker "Bank and casino, fixed") computer 2 a wire splice and computer 3 a pattern memory
+-- (PuzzlePrompt + HeistPuzzles). Starting one closes the player's attempt at another.
 local uploadConfig = { BroadcastSeconds = Config.UploadSeconds, BroadcastRange = Config.UploadRange }
 local computerModels = CollectionService:GetTagged(T.CasinoComputer)
 table.sort(computerModels, function(a, b) return (a:GetAttribute("ComputerIndex") or 0) < (b:GetAttribute("ComputerIndex") or 0) end)
@@ -380,6 +385,26 @@ for i, model in ipairs(computerModels) do
 	})
 	bank:RegisterComponent(desk)
 	table.insert(desks, desk)
+	local puzzlePreset = if i == 2 then "CasinoComputer2" elseif i == 3 then "CasinoComputer3" else nil
+	if puzzlePreset then
+		local host = PuzzlePrompt.new(model, {
+			bank = bank,
+			preset = puzzlePreset,
+			objectText = "Security Computer",
+			isBlocked = carrying,
+			onRefused = function(player, reason)
+				if reason == "not_participant" or reason == "carrying_supplies" then notifyRefused(player, reason) end
+			end,
+			onAttemptStart = function(player)
+				for _, other in ipairs(computers) do other:_onExitRequested(player) end
+			end,
+			onSolved = function()
+				desk:Arm()
+			end,
+		})
+		bank:RegisterComponent(host)
+		continue
+	end
 	local mc
 	mc = MasterComputer.new(model, {
 		bank = bank,
@@ -388,6 +413,7 @@ for i, model in ipairs(computerModels) do
 		revealCode = false,
 		onAttemptStart = function(player)
 			for _, other in ipairs(computers) do if other ~= mc then other:_onExitRequested(player) end end
+			HeistPuzzles.cancel(player)
 		end,
 		onBreached = function()
 			desk:Arm()

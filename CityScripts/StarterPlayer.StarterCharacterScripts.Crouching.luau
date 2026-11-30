@@ -98,18 +98,38 @@ local function crouchKey(input)
 end
 
 -- -=/HEADROOM CHECK/=-
+-- Only solid world geometry above the head blocks standing up (2026-11-30, developer: "I cannot uncrouch when I crouch
+-- especially when I silent kill a cop"). The ray used to stop at anything queryable: the body of the cop just taken
+-- down, other characters, leaves, signs and invisible zone boxes, and the C press was then dropped. Now it respects
+-- CanCollide and looks through every model with a Humanoid (living or dead), straight up the world axis.
+local headroomParams = RaycastParams.new()
+headroomParams.FilterType = Enum.RaycastFilterType.Exclude
+headroomParams.RespectCanCollide = true
+local function bodyOf(part)
+	local model = part:FindFirstAncestorOfClass("Model")
+	while model do
+		if model:FindFirstChildOfClass("Humanoid") then return model end
+		model = model:FindFirstAncestorOfClass("Model")
+	end
+	return nil
+end
 local function IsObstructed()
 	local head = Character:FindFirstChild("Head")
-	if head then
-		local rayStart = head.Position
-		local rayDirection = head.CFrame.UpVector * 1.5
-		local raycastParams = RaycastParams.new()
-		raycastParams.FilterDescendantsInstances = {Character}
-		local raycastResult = workspace:Raycast(rayStart, rayDirection, raycastParams)
-		return raycastResult ~= nil
+	if not head then return false end
+	local skip = {Character}
+	for _ = 1, 4 do
+		headroomParams.FilterDescendantsInstances = skip
+		local hit = workspace:Raycast(head.Position, Vector3.new(0, 1.5, 0), headroomParams)
+		if not hit then return false end
+		local body = bodyOf(hit.Instance)
+		if not body then return true end
+		table.insert(skip, body)
 	end
 	return false
 end
+-- A stand-up asked for under a low ceiling is kept and done as soon as there is room (Heartbeat below); C again
+-- cancels it. The press is never lost.
+local wantStand = false
 
 -- With a tool out the crouch drives the legs only (2026-11-20, developer: crouching with a gun "the gun is pointing
 -- downwards"; picker "The gun's own hold"). Its clips pose the whole body at Action2 / Action3, over the gun hold
@@ -189,7 +209,10 @@ end
 
 -- -=/STOP FUNCTION/=- 
 local function Stop()
-	if not IsObstructed() then
+	if IsObstructed() then
+		wantStand = isCrouching
+	else
+		wantStand = false
 		if isCrouching then
 			isCrouching = false
 			RootPart:SetAttribute("IsCrouching", false)
@@ -223,6 +246,8 @@ UIS.InputBegan:Connect(function(input, isTyping)
 	if crouchKey(input) then
 		if not isCrouching then
 			Crouch()
+		elseif wantStand then
+			wantStand = false -- a second C while waiting for room: stay down
 		else
 			Stop()
 		end
@@ -251,6 +276,11 @@ RunService.Heartbeat:Connect(function()
 
 	-- Handle crouch animations based on movement
 	HandleCrouchAnimations()
+
+	-- A stand-up waiting for room
+	if wantStand and isCrouching and not IsObstructed() then
+		Stop()
+	end
 
 	-- Force crouch speed while crouching
 	if isCrouching then
@@ -339,6 +369,7 @@ plr.CharacterAdded:Connect(function(newCharacter)
 	isOnGround = true
 	freefallTimer = 0
 	isCrouching = false
+	wantStand = false
 	originalSpeed = Humanoid.WalkSpeed
 
 	-- Reset attributes for new character

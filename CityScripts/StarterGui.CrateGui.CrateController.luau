@@ -615,10 +615,7 @@ local function open()
 	showPage("Select")
 	refreshWallet()
 	task.spawn(refreshPrices)
-	local pop = panel:FindFirstChild("Pop") :: UIScale
-	pop.Scale = 0.94
-	panel.Visible = true
-	TweenService:Create(pop, TweenInfo.new(0.2, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+	panel.Visible = true -- pop and fade in: UI.Transitions (bound below)
 end
 
 -------------------------------------------------------------------------------------------------- wiring
@@ -674,6 +671,28 @@ end)
 bindButton(tenPage:WaitForChild("Done"), backToCrates)
 
 ReplicatedStorage.Gacha:WaitForChild("OpenCrates").Event:Connect(open)
+
+-- Pop and fade (2026-11-30, picker "Pop and fade"): the panel grows in and fades in on open, shrinks and fades out on
+-- close, through the shared UI.Transitions (it drives the panel's Pop UIScale).
+require(ReplicatedStorage.UI:WaitForChild("Transitions")).bindFrame(panel, { pop = panel })
+
+-- The CRATES button at the top of the HUD column (developer, 2026-11-30: "Add a new button for crates where I can
+-- access immediately"; picker "HUD column, box icon"): one tap opens this screen. Its hover and bounce come from
+-- HudButtonEffects like the other column buttons. Hidden for a player whose crates are closed (GachaAllowed false), as
+-- the weapon panel then sells directly.
+task.spawn(function()
+	local inventory = player:WaitForChild("PlayerGui"):WaitForChild("Custom Inventory", 30)
+	local button = inventory and inventory:WaitForChild("cratesButton", 30) :: GuiButton?
+	if not button then
+		return
+	end
+	button.Activated:Connect(open)
+	local function allowed()
+		button.Visible = player:GetAttribute("GachaAllowed") ~= false
+	end
+	player:GetAttributeChangedSignal("GachaAllowed"):Connect(allowed)
+	allowed()
+end)
 player.AttributeChanged:Connect(function(name)
 	if name == "GachaFreeRolls" then
 		refreshStandardOne()

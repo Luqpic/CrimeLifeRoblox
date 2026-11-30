@@ -1,11 +1,11 @@
 --!strict
 -- City map and minimap (Phase 1, 2026-11-30; [[2026-11-30 Phase 1 First Minute]], design "City Map" on Claude Design).
--- Full map on M or a tap on the minimap; the minimap always on the HUD (bottom right, top right on touch so it
--- clears the jump button). Pins: each robbery wears its own overhead badge (cloned from its StatusBillboard, the
+-- Full map on M or a tap on the minimap; the minimap always on the HUD (bottom left above the cash, top right on touch
+-- so it clears the jump button). Pins: each robbery wears its own overhead badge (cloned from its StatusBillboard, the
 -- ring sprite following Idle / Active / Cooldown like the badge), quest givers and the supplier their name tags,
 -- friends their profile picture (developer: "use the logos corresponding to teh overheadGUIs ... for friends, use
--- their profile picture"). A route (server path) draws on both maps and as a trail on the ground, clears on arrival,
--- and is set by itself while the first-score guide asks for SlowFoods.
+-- their profile picture"). A route (server path) draws on both maps and points the world arrow (GuideArrow) at its
+-- goal, clears on arrival, and is set by itself while the first-score guide asks for SlowFoods.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -30,7 +30,6 @@ local latest = ReplicatedStorage:WaitForChild("HeistShared"):WaitForChild("Locat
 
 local gui = script.Parent
 local panel = gui:WaitForChild("Panel") :: Frame
-local pop = panel:WaitForChild("Pop") :: UIScale
 local mapArt = panel:WaitForChild("MapFrame"):WaitForChild("Art") :: Frame
 local side = panel:WaitForChild("Side")
 local list = side:WaitForChild("List")
@@ -269,16 +268,14 @@ end
 type Route = { id: string, goal: Vector3, points: { Vector3 }, at: number }
 local route: Route? = nil
 local asking = false
-local trail = { parts = {} :: { Instance } }
 
+-- The world arrow (StarterPlayerScripts.GuideArrow, OBT's guide beam in lime since 2026-11-30) points at the player
+-- attribute GuidePoint: the route's goal while a route is set.
 local function clearDrawn()
 	for _, art in { mapArt, miniArt } do
 		art.Route:ClearAllChildren()
 	end
-	for _, inst in trail.parts do
-		inst:Destroy()
-	end
-	trail.parts = {}
+	player:SetAttribute("GuidePoint", nil)
 	edge.Visible = false
 end
 
@@ -310,6 +307,7 @@ local function drawRoute()
 		drawLine(mapArt.Route, points[i], points[i + 1], 4)
 		drawLine(miniArt.Route, points[i], points[i + 1], 6)
 	end
+	player:SetAttribute("GuidePoint", route.goal)
 end
 
 local function setRowStates()
@@ -360,43 +358,6 @@ routeTo = function(id: string)
 	ask(id, false)
 end
 
--- The trail on the ground: beams between the next waypoints, up to TRAIL_AHEAD studs ahead.
-local function drawTrail(fromIndex: number)
-	for _, inst in trail.parts do
-		inst:Destroy()
-	end
-	trail.parts = {}
-	if not route then
-		return
-	end
-	local points = route.points
-	local walked = 0
-	local previous: Attachment? = nil
-	for i = fromIndex, #points do
-		local attachment = Instance.new("Attachment")
-		attachment.WorldPosition = points[i] + Vector3.new(0, 0.6, 0)
-		attachment.Parent = workspace.Terrain
-		table.insert(trail.parts, attachment)
-		if previous then
-			local beam = Instance.new("Beam")
-			beam.Attachment0 = previous
-			beam.Attachment1 = attachment
-			beam.Color = ColorSequence.new(C.accent)
-			beam.Transparency = NumberSequence.new(0.25)
-			beam.Width0, beam.Width1 = 1, 1
-			beam.FaceCamera = true
-			beam.Segments = 1
-			beam.LightEmission = 0
-			beam.Parent = attachment
-			walked += (points[i] - points[i - 1]).Magnitude
-			if walked > Config.ROUTE.TRAIL_AHEAD then
-				break
-			end
-		end
-		previous = attachment
-	end
-end
-
 -------------------------------------------------------------------------------------------- open / close
 local isOpen = false
 local function close()
@@ -417,9 +378,14 @@ local function open()
 	declutter(miniArt, MINI_ART, false)
 	MenuFovBlur.open()
 	Panels.opened("CityMap", close)
-	pop.Scale = 0.94
-	panel.Visible = true
-	TweenService:Create(pop, TweenInfo.new(0.18, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+	panel.Visible = true -- pop and fade in: UI.Transitions (bound below)
+end
+-- Pop and fade (2026-11-30, picker "Pop and fade"): the map grows and fades in, shrinks and fades out; the minimap fades
+-- out while a panel is up and back after.
+do
+	local Transitions = require(ReplicatedStorage.UI:WaitForChild("Transitions"))
+	Transitions.bindFrame(panel, { pop = panel }) -- drives the panel's Pop UIScale
+	Transitions.bindFrame(mini)
 end
 local function toggle()
 	if isOpen then
@@ -496,7 +462,6 @@ local function clock(seconds: number): string
 	return string.format("%d:%02d", seconds // 60, seconds % 60)
 end
 
-local lastTrail = 0
 local lastSlow = 0
 local lastAuto = -math.huge
 RunService.RenderStepped:Connect(function()
@@ -530,11 +495,6 @@ RunService.RenderStepped:Connect(function()
 		if MapMath.flat(route.goal, position) <= Config.ROUTE.ARRIVE then
 			clearRoute()
 		else
-			local now = os.clock()
-			if now - lastTrail > 0.5 then
-				lastTrail = now
-				drawTrail(route.at)
-			end
 			local gx, gy = MapMath.toMap(MAP, route.goal.X, route.goal.Z)
 			local dx, dy = (gx - fx) * MINI_ART, (gy - fy) * MINI_ART
 			local half = MINI_SIZE / 2 - 16

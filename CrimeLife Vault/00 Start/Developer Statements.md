@@ -37,6 +37,12 @@ The full wording of each request is in [[Original Prompts]]; every picker answer
 - **The look:** "cartoonish and low poly unlike OBT" (2026-11-14); the base "Modern and industrial, not scrappy" (2026-11-18).
 - **Map and minimap pins use the overhead GUI logos; friends show their profile picture:** "For the minimap, please ensure to use the logos corresponding to teh overheadGUIs. Also for friends, use their profile picture" (2026-11-30).
 - **No GUI cut:** "Ensure no GUIs is cut" (2026-11-20). Frames never overlap, and every menu blurs the world: "ensure each frame doesn't overlap with each other. They have a blur background, this applies to all frames" (2026-11-30). [[GUI Rules]]
+- **Transitions, never cuts:** "I need teh transition between each GUI to be have like a interactive transition, not just a sudden cut here and there" (2026-11-30); picker: pop and fade, the HUD slides.
+- **The Studio viewport matters:** "Can you properly adjust teh GUI layout in the studio viewport, the admin GUI also has some problem" (2026-11-30); picker: Edit matches Play.
+- **The guide arrow is OBT's:** "Fix the guide beam arrow, just make it like OBT's arrow" (2026-11-30); picker: OBT's shape in CrimeLife lime.
+- **Crates one tap away:** "Add a new button for crates where I can access immediately" (2026-11-30).
+- **Puzzles researched, then made, in our GUI rules:** "Add new puzzle GUIs (You research, then create them), ensure it follows our design GUI rules" (2026-11-30).
+- **The GUI revamp (queued 2026-11-30):** "completely revamp ALL the GUIs on the game, including the overhead GUI and the HUD GUI" in the reference sheet's style; "don't use shapes, print images and put them in"; "Use claude design to desogn teh GUI, for the icons, just give me the promtp and I will use google flow for it"; "Make no design misytakes and any sudden cuts or overlaps". Pickers: original art in that style (the sheet is a paid pack), dark navy and gold, Fredoka One, uploads to the developer's account with icon placeholders. [[2026-11-30 Full GUI Revamp]]
 - [[Design and Asset Workflow]] holds the full procedure.
 
 ## The game
@@ -61,11 +67,13 @@ The full wording of each request is in [[Original Prompts]]; every picker answer
 - Gangs stay home: "Ensure the criminals never leave their designated area (but can still attack from a distance)"; keep patrols away from gang areas (2026-11-21). Patrols walk by the colourful buildings all over the map (2026-11-21).
 - Faces: serious, angry, fearful for police and criminals; civilians neutral or happy, scared while robbed (2026-11-21).
 - Enemies can climb ledges and roll (2026-11-20).
+- **Guns keep their distance, melee closes in:** "The security guard keep s backing away from me despite them havig a melee weapon. It should be teh cops that back away as tehy have a firearm"; "For melee criminals, tehy can go off their port for a bit if they want to attack you. Because, making them limit from not walking away from their own spot will allow players to abuse and shoot them from afar" (2026-11-30). This loosens the 2026-11-21 "never leave their designated area" for melee members only.
 
 ## Combat, weapons, camera
 - Kill knockback from the part that was hit, "Like OBT where it's noticeable" (2026-11-20).
 - Hits must register while moving (2026-11-20).
 - Crouch is stealth near cover, not in the open; sneak takedowns on police too; a visibility eye bar (2026-11-20, 2026-11-21).
+- Standing up must always work: "I cannot uncrouch when I crouch especially when I silent kill a cop" (2026-11-30).
 - Interaction animations others can see; the player is locked in place during them: "I don't want the player just sliding" (2026-11-20).
 - "Ensure all camera movements are fluid, no sudden cuts" (2026-11-21).
 - **No free gun; weapons by gacha:** "NO free gun, actually I want to revamp the weaponary. Instead of buying, we are doing gacha" (2026-11-20). The gacha must be visible and immersive: "I don't see the gatcha" (2026-11-20), "I need it to feel more interactive and immersive" (2026-11-30).

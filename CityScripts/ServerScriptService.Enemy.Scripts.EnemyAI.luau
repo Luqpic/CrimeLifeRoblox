@@ -304,6 +304,10 @@ function EnemyAI:_leashed(point: Vector3): Vector3
 	if not radius then
 		return point
 	end
+	-- (2026-11-30, picker "Chase while they see you") a melee member that saw its target lately chases further out
+	if self.leashSlackUntil and os.clock() < self.leashSlackUntil then
+		radius += Tactics.MELEE_CHASE_SLACK
+	end
 	local home = self.spawnPosition
 	local flat = Vector3.new(point.X - home.X, 0, point.Z - home.Z)
 	if flat.Magnitude <= radius then
@@ -311,6 +315,20 @@ function EnemyAI:_leashed(point: Vector3): Vector3
 	end
 	local edge = home + flat.Unit * radius
 	return Vector3.new(edge.X, point.Y, edge.Z)
+end
+
+-- Melee gang members leave their area to attack (developer, 2026-11-30; picker "Chase while they see you"): each think
+-- that sees the target stretches a melee member's leash by Tactics.MELEE_CHASE_SLACK for Tactics.MELEE_CHASE_MEMORY
+-- seconds, unless the target is further out than that; then the leash is back at once and it walks home. A gun member
+-- keeps its circle and shoots from the edge.
+function EnemyAI:_extendLeash(targetPosition: Vector3)
+	local radius = self.config.leashRadius
+	if not radius or not self:_isMelee() then
+		return
+	end
+	self.leashSlackUntil = if Tactics.mayChaseOut(self.spawnPosition, targetPosition, radius)
+		then os.clock() + Tactics.MELEE_CHASE_MEMORY
+		else nil
 end
 
 function EnemyAI:_followPath(destination: Vector3, speed: number, now: number)
@@ -1323,6 +1341,7 @@ function EnemyAI:_thinkChase(now: number)
 	self:_noteSight(now, visible)
 	if visible then
 		self.lastKnownPosition = aimPosition
+		self:_extendLeash(aimPosition)
 		if distance <= self:_engageRange() then
 			self:_setState(STATE.Attack)
 			return
@@ -1374,6 +1393,7 @@ function EnemyAI:_thinkAttack(now: number)
 
 	self:_noteSight(now, true)
 	self.lastKnownPosition = aimPosition
+	self:_extendLeash(aimPosition)
 	local distance = (aimPosition - eyePosition).Magnitude
 	local engageRange = self:_engageRange()
 
@@ -1396,6 +1416,9 @@ function EnemyAI:_thinkAttack(now: number)
 	local gun = not self:_isMelee()
 	local hurt = gun and Tactics.shouldBackOff(self.humanoid.Health, self.humanoid.MaxHealth)
 	local flank = if gun and not hurt then self:_flankPoint(aimPosition, distance, engageRange) else nil
+	-- Cops keep their distance (2026-11-30, picker "Cops keep 15 to 40 studs"): a gun officer steps back while it fires
+	-- when the target is nearer than Tactics.POLICE_MIN_RANGE and closes in beyond Tactics.POLICE_MAX_RANGE.
+	local spacing = if gun and not hurt and self:_faction() == "Police" then Tactics.policeSpacing(distance) else nil
 	if hurt then
 		self:_setTactic("BackOff")
 		if distance < engageRange * Tactics.BACK_OFF_UNTIL then
@@ -1405,6 +1428,11 @@ function EnemyAI:_thinkAttack(now: number)
 		else
 			self:_stopMoving()
 		end
+	elseif spacing == "back" then
+		self:_setTactic("KeepDistance")
+		self:_clearPath()
+		self.humanoid.WalkSpeed = self.config.walkSpeed
+		self.humanoid:MoveTo(self:_leashed(Tactics.backOffPoint(self.rootPart.Position, aimPosition)))
 	elseif self.allyInLineAt and now - self.allyInLineAt <= Constants.THINK_INTERVAL * 2 then
 		self:_setTactic(nil)
 		self:_sidestep(aimPosition)
@@ -1416,7 +1444,7 @@ function EnemyAI:_thinkAttack(now: number)
 		else
 			self:_stopMoving()
 		end
-	elseif distance > engageRange * self.config.preferredRangeFraction then
+	elseif spacing == "close" or (spacing == nil and distance > engageRange * self.config.preferredRangeFraction and not (gun and self:_faction() == "Police")) then
 		self:_setTactic(nil)
 		self:_followPath(aimPosition, self.config.chaseSpeed, now)
 	else

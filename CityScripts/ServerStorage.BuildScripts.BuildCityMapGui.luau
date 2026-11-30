@@ -193,8 +193,9 @@ return function()
 	text(side, "Hint", "M or the minimap to close. Tap a robbery, a tag or ROUTE to set a route.", F.UI, 13, C.muted,
 		{ Position = UDim2.fromOffset(0, 580), Size = UDim2.fromOffset(510, 18), TextWrapped = true })
 
-	-- Pin templates, cloned by the controller.
-	local templates = new("Folder", { Name = "Templates" }, gui)
+	-- Pin templates, cloned by the controller. A hidden Frame, not a Folder: a Folder does not hide GUI children, and the
+	-- templates showed cut off at the screen's top-left corner in Edit and Play (2026-11-30).
+	local templates = new("Frame", { Name = "Templates", Visible = false, BackgroundTransparency = 1, Size = UDim2.fromOffset(0, 0) }, gui)
 	local tag = new("TextButton", {
 		Name = "TagPin", AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(52, 20), BackgroundColor3 = C.deep,
 		Text = "LV 1", FontFace = F.UI, TextSize = 11, TextColor3 = C.gold, AutoButtonColor = false, ZIndex = 9,
@@ -230,8 +231,10 @@ return function()
 	new("UIScale", { Name = "OptOut", Scale = 1 }, mini) -- UIScaleController skips a ScreenGui that has a UIScale
 	-- Bottom left above the cash display (the notification stack owns the bottom right); the controller places and
 	-- scales it. Its UIScale sits on the frame, so UIScaleController leaves it alone and it scales about its anchor.
+	-- Authored where Play puts it at the HUD's full scale (2026-11-30, Edit matches Play): its bottom 10 px above the
+	-- cash display (x 115, top 95 from the bottom), so in Edit it no longer covers the button column.
 	local frame = new("Frame", {
-		Name = "Minimap", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 72, 1, -128), Size = UDim2.fromOffset(220, 220),
+		Name = "Minimap", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 115, 1, -105), Size = UDim2.fromOffset(220, 220),
 		BackgroundColor3 = C.inset, ClipsDescendants = true,
 	}, mini)
 	new("UIScale", {}, frame)
@@ -239,6 +242,12 @@ return function()
 	stroke(frame, C.line, 2)
 	local miniArt = art:Clone()
 	miniArt.Size = UDim2.fromOffset(1373, 1373)
+	-- centred on the first plot new players get (Config.PLOT_ORDER[1]) so Edit shows what Play shows at spawn
+	local firstPlot = workspace:FindFirstChild(Config.PLOT_ORDER[1], true)
+	if firstPlot and firstPlot:IsA("BasePart") then
+		local fx, fy = MapMath.toMap(MAP, firstPlot.Position.X, firstPlot.Position.Z)
+		miniArt.Position = UDim2.fromOffset(110 - fx * 1373, 110 - fy * 1373)
+	end
 	miniArt.Parent = frame
 	text(frame, "North", "N", F.Display, 12, C.muted, { AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -8, 0, 6), Size = UDim2.fromOffset(16, 14), TextXAlignment = Enum.TextXAlignment.Right, ZIndex = 20 })
 	local hint = text(frame, "Hint", "MAP  M", F.UI, 12, Color3.fromRGB(201, 206, 218), {

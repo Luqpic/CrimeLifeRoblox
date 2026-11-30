@@ -9,7 +9,21 @@ sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs 
 
 **Read this first after a context compaction.** It holds the request in progress, every answer the developer gave, what is done and what is next. Update it after each step. When a part is finished, it moves to a batch note in `70 Batches/` and the line here says so.
 
-## NEWEST request (2026-11-30, late evening): Phase 1, the first minute. DONE, see [[2026-11-30 Phase 1 First Minute]] (batch note)
+
+## NEWEST request (2026-11-30, night): full GUI revamp in the reference style. IN PROGRESS
+Prompt and 4 picker answers: [[2026-11-30 Full GUI Revamp]] (original art in that style, dark navy and gold, Fredoka One, images uploaded to the developer's account, icons stay placeholders until the developer sends Google Flow icons from Claude's prompts). Workflow: inventory every GUI, Claude Design board (components + each screen), render the component images as PNG, upload, rebuild each GUI from images, verify no cut / overlap / sudden cut, icon prompts list for the developer.
+
+## Earlier request (2026-11-30, night): arrow, crates button, crouch, guards and cops, transitions, Edit layout, admin, melee gangs, new puzzles. DONE, see [[2026-11-30 Arrow Crates Crouch Guards Transitions Puzzles]] (batch note)
+Prompt and all 10 picker answers: [[2026-11-30 Arrow Crates Crouch Guards Transitions Puzzles]]. Local file, Claude saves, never publishes.
+
+### Progress
+- Prompt and answers saved. Design canvas "Heist Puzzles" https://claude.ai/artifact/178Qpkjek2JjXKxyx6tkcQ (wire, memory, fingerprint, crates button + transition).
+- Built and verified in Play: crouch (solid-only headroom, stand when clear), cops 15 to 40 studs, baton guards chase in the building, melee gangs 60 past their circle, OBT arrow (GuideArrow, lime), crates button (box icon image 93508506483480; ADMIN one slot up), pop-and-fade (UI.Transitions opts.pop, HUD slide in HudButtonEffects; fixed: rest re-read only at rest, running tweens cancelled, hidden trees rest at their own look), 3 puzzles (HeistPuzzles + PuzzlePrompt + HeistPuzzleGui; Bank terminals, vault door fingerprint, casino computers 2 and 3), admin layout pass (760 x 520, Casino card, aligned edges; build file updated), map templates hidden, minimap Edit place.
+- Edit copies built and swept; suites city 421 / 421, heist 783 / 0; saved to the local file; mirrors, vault and commit done.
+
+
+
+## Earlier request (2026-11-30, late evening): Phase 1, the first minute. DONE, see [[2026-11-30 Phase 1 First Minute]] (batch note)
 Prompt: [[2026-11-30 Phase 1 First Minute]]. Scope: [[CrimeLife Game Plan]] Phase 1 (1.1 map + minimap with robbery state and a route line, 1.2 guided first robbery, 1.3 wire existing street ATMs/registers). Workflow: survey first, all questions in pickers, Claude Design boards before Studio, World > Store > Blender, Statement check.
 
 ### Progress

@@ -40,6 +40,9 @@ local DepositBoxes = require(Heist.Components.DepositBoxes)
 local DepositBoxLoot = require(ReplicatedStorage.HeistShared.DepositBoxLoot)
 local CarryGetaway = require(Heist.Services.CarryGetaway)
 local HeistPolice = require(Heist.Services.HeistPolice)
+-- New puzzles (2026-11-30): Terminal 1 wire splice, Terminal 2 pattern memory, the vault door a fingerprint match.
+local HeistPuzzles = require(Heist.Services.HeistPuzzles)
+HeistPuzzles.startService()
 local CARRY_SPEED_CAP = require(ReplicatedStorage.Movement.Constants).CARRY_SPEED_CAP
 local Net = require(Heist.Services.Net)
 -- Global singleton, shared with SlowFoodsServer/Gas2GoServer/SuppliesServer
@@ -375,6 +378,12 @@ local registry = ComponentRegistry.new({
 		-- permanently unopenable.
 		onGuardSpawned = function() bank:NotifyGuardSpawned() end,
 		onDetonate = demolishOpenGate,
+		-- Terminal: its puzzle first (HeistPuzzles), the press when solved; closed if the robbery ends or it is pressed.
+		terminalPuzzle = function(player, id: number, part: BasePart, done: () -> ())
+			HeistPuzzles.start(player, if id == 1 then "BankTerminal1" else "BankTerminal2", part, done, function()
+				return bank:GetState() == "Active" and not bank:IsTerminalPressed(id)
+			end)
+		end,
 		teleporterPart = teleporterBankA,
 		promptTemplates = c4PromptTemplates,
 		modelTemplates = c4ModelTemplates,
@@ -411,7 +420,18 @@ bank:RegisterComponent(bankClerkSpawnManager)
 -- Vault Door (spec addendum, 2026-09-12): built directly rather than through
 -- the registry -- a singular, highly specific structure (unlike Gate/
 -- Terminal's uniform per-tag sweep), same reasoning as Zone/CashRegister.
-local vaultDoor = VaultDoor.new(workspace.BankVault["Vault Door"], { bank = bank, now = now })
+local vaultDoor = VaultDoor.new(workspace.BankVault["Vault Door"], {
+	bank = bank,
+	now = now,
+	-- a fingerprint match before the roll (2026-11-30)
+	fingerprint = function(player, part: BasePart, done: () -> ())
+		HeistPuzzles.start(player, "BankVault", part, function()
+			done()
+		end, function()
+			return bank:GetState() == "Active"
+		end)
+	end,
+})
 bank:RegisterComponent(vaultDoor)
 
 -- Sequential highlight hints (spec addendum, 2026-09-13): Button1+Button2 ->

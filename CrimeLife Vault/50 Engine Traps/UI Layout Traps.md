@@ -125,3 +125,9 @@ Related: [[Engine Traps MOC]] · [[Billboard and World GUI Traps]] · [[Tween an
 
 ## A UIScale on a frame does not opt a ScreenGui out of UIScaleController (2026-11-30)
 `UIScaleController` skips only a ScreenGui that has a `UIScale` as a direct child; with the scale moved onto an inner frame it added `ResponsiveScale` (0.46) to the ScreenGui and the minimap came out 76 px at the wrong place. Keep a `UIScale` of 1 on the ScreenGui (`MinimapGui.OptOut`) and put the real scale on the frame, where it scales about the frame's anchor point. [[2026-11-30 Phase 1 First Minute]]
+
+## A Folder does not hide GUI children (2026-11-30)
+A `Folder` inside a ScreenGui is invisible to layout but not to drawing: the GuiObjects in it still render. The city map's pin `Templates` folder drew its pins cut off at the top-left corner, in Edit and in Play. Keep templates in a hidden `Frame` (`Visible = false`, size 0), or under a script. [[2026-11-30 Arrow Crates Crouch Guards Transitions Puzzles]]
+
+## Two faders on one tree, and the resting look (2026-11-30)
+`UI.Transitions` fades by tweening every descendant's transparency toward a stored "rest". Reading the rest while another fader holds the tree faded (the puzzles' focus mode, a hide in flight) records "rest = invisible" and the HUD comes back transparent. Read it only at rest (`alphaOf` 0 and no fade running), put a hidden tree back at rest when its close finishes, and let children added while hidden keep their own look. Measure: after a panel and a puzzle in a row, `Custom Inventory.weaponaryButton.BackgroundTransparency` must read 0. [[2026-11-30 Arrow Crates Crouch Guards Transitions Puzzles]]

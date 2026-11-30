@@ -2,7 +2,7 @@
 -- re-checks every value these steppers produce.
 return table.freeze({
 	TOGGLE_KEY = Enum.KeyCode.F2,
-	PANEL_SIZE = Vector2.new(760, 480),
+	PANEL_SIZE = Vector2.new(760, 520), -- 2026-11-30: 40 px taller, the PLAYERS actions fit without a scrollbar
 	FIT_MARGIN = 16, -- px kept free round the panel inside the safe area
 	CALL_SPACING = 0.3, -- s between two remote calls (the server refuses calls under 0.25 s apart)
 	CONFIRM_SECONDS = 3, -- a kick or ban needs its second click within this

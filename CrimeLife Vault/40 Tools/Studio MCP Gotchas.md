@@ -79,3 +79,9 @@ Related: [[Tools MOC]] · [[Screen Captures]] · [[Studio Host and Instance Id]]
 - `user_keyboard_input` holding E did not trigger a ProximityPrompt; from a Client `execute_luau`, `prompt:InputHoldBegin()`, wait the hold, `prompt:InputHoldEnd()` does, through the real server events.
 - Two `execute_luau` calls run one after the other: a server listener that waits inside one call has finished before the client call that should trip it. Put the listener in a temporary Script that writes an attribute.
 - In zsh never name a loop variable `path`: it is tied to `PATH` and the next command is "not found". [[2026-11-30 Phase 1 First Minute]]
+
+## Testing as the game, not as the plugin (2026-11-30)
+- A police officer spawned from `execute_luau` (`PoliceDispatcher.spawnLoose` required in the plugin context) is run by the plugin's own copy of `EnemyAI`: the game's `Finishers` cannot find its AI and refuses takedowns. Spawn through the game (the admin remote `spawnPolice`) and call game modules from a temporary Script.
+- A temporary Script cannot read or write `Source` (capability PluginOrOpenCloud): two heist specs fail that way. Run the heist suite from `execute_luau` (783 / 0) and the city suite from a temporary Script.
+- Several police share the name `Enemy` in `workspace.Police`; `FindFirstChild("Enemy")` returns a far, streamed-out one. Pick by distance.
+- After a long pause the machine may have lost the network: `HttpError: DnsResolve` in the output, and `ContentProvider:PreloadAsync` fails for images that loaded earlier. Not a code fault; restart Play once the network is back.

@@ -66,3 +66,6 @@ Render-driven animation, viewport previews, materials and meshes.
 - Cost = capped emitters x lifetime; particles draw even behind walls.
 
 Related: [[Engine Traps MOC]] · [[Screen Captures]] · [[Viewmodels and Weapon Animation]]
+
+## One tween's Completed is not the whole fade (2026-11-30)
+A fade made of one tween per element and an `onDone` on the last tween's `Completed` can run before the other tweens finish; they finish a frame later and write their goal back over anything set in `onDone`. Cancel the tree's running tweens (`Tween:Cancel()` stops where it is) before setting values directly. [[2026-11-30 Arrow Crates Crouch Guards Transitions Puzzles]]

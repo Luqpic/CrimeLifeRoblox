@@ -607,6 +607,14 @@ local function toggle()
 	end
 end
 
+-- Pop and fade (2026-11-30, picker "Pop and fade"): the panel grows in and fades in, shrinks and fades out, like every
+-- menu (UI.Transitions); the ADMIN HUD button fades out and back with the HUD.
+do
+	local Transitions = require(ReplicatedStorage.UI:WaitForChild("Transitions"))
+	Transitions.bindFrame(panel, { pop = panel })
+	Transitions.bindFrame(hud.AdminButton)
+end
+
 local closeButton = panel.Header.Close :: ImageButton
 closeButton.Image = Effects.CLOSE_IMAGE
 closeButton.Size = UDim2.fromOffset(Effects.CLOSE_SIZE, Effects.CLOSE_SIZE)
@@ -647,20 +655,38 @@ end
 Panels.onChanged(showHudButton)
 
 -- Same scale as the Custom Inventory column (HudClusterScale owns it), read after it updates.
+-- Its slot (2026-11-30): the CRATES button took the column's top slot (-459), so ADMIN sits one slot above it (-547)
+-- where the column still fits under the safe top, else beside CRATES (x 115) so it is never cut on a phone.
+local ADMIN_ABOVE, ADMIN_BESIDE = UDim2.new(0, 27, 1, -547), UDim2.new(0, 115, 1, -459)
 local function syncScale()
 	local column = playerGui:FindFirstChild("Custom Inventory")
 	local scale = column and column:FindFirstChildOfClass("UIScale")
-	hud.ClusterScale.Scale = if scale then scale.Scale else 1
+	local s = if scale then scale.Scale else 1
+	hud.ClusterScale.Scale = s
+	local height = hud.AbsoluteSize.Y
+	adminButton.Position = if height <= 0 or (547 + 76) * s <= height - 4 then ADMIN_ABOVE else ADMIN_BESIDE
 end
 Workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(function()
 	task.defer(syncScale)
 end)
+-- Follow the column's own scale whenever HudClusterScale changes it (2026-11-30: read once at start, it lost the race
+-- with HudClusterScale and the button stayed at full size, beside the column).
+local watchedScale: UIScale? = nil
+local function watchColumn(column: Instance?)
+	local scale = column and column:FindFirstChildOfClass("UIScale")
+	if scale and scale ~= watchedScale then
+		watchedScale = scale
+		scale:GetPropertyChangedSignal("Scale"):Connect(syncScale)
+	end
+	syncScale()
+end
 playerGui.ChildAdded:Connect(function(child)
 	if child.Name == "Custom Inventory" then
-		task.delay(0.1, syncScale)
+		task.delay(0.1, watchColumn, child)
 	end
 end)
-syncScale()
+hud:GetPropertyChangedSignal("AbsoluteSize"):Connect(syncScale)
+watchColumn(playerGui:FindFirstChild("Custom Inventory"))
 
 gui:GetAttributeChangedSignal("AdminRole"):Connect(function()
 	if not role() then

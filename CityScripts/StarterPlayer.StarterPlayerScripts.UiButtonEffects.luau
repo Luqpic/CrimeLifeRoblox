@@ -102,7 +102,7 @@ task.spawn(function()
 		bind(get(hud, "DropSuppliesButton", 20), "rotate")
 		-- The "+" darkens rather than moves: it sits hard against the fill bar, so growing or
 		-- tilting it would collide with the bar beside it.
-		for _, location in ipairs({ "Bank", "SlowFoods", "Gas2Go", "NewsStation" }) do
+		for _, location in ipairs({ "Bank", "SlowFoods", "Gas2Go", "NewsStation", "Casino" }) do
 			local widget = hud:FindFirstChild(location .. "Duffel")
 			bind(widget and widget:FindFirstChild("UpgradeButton"), "tint")
 		end
@@ -177,7 +177,8 @@ end)
 -- re-shows a GUI in order to play its exit animation. Watching the raw property here would see
 -- that as a spurious show/hide pair and flicker the blur on every close; its onShow/onHide report
 -- the LOGICAL state only.
-local function watchModal(root: Instance?, kind: string)
+-- `popTarget` (2026-11-30, picker "Pop and fade"): the frame that grows in and shrinks out with the fade.
+local function watchModal(root: Instance?, kind: string, popTarget: GuiObject?)
 	if not root then return end
 	local release: (() -> ())? = nil
 	local function onShow()
@@ -198,7 +199,7 @@ local function watchModal(root: Instance?, kind: string)
 		end
 	end
 
-	local opts = { onShow = onShow, onHide = onHide }
+	local opts = { onShow = onShow, onHide = onHide, pop = popTarget }
 	if kind == "screen" then
 		Transitions.bindScreen(root :: ScreenGui, opts)
 		if (root :: ScreenGui).Enabled then onShow() end
@@ -209,12 +210,28 @@ local function watchModal(root: Instance?, kind: string)
 end
 
 task.spawn(function()
-	watchModal(get(playerGui, "LockpickGui"), "screen")
-	watchModal(get(playerGui, "WordScrambleGui"), "screen")
-	watchModal(get(playerGui, "HackCodeGui"), "screen")
+	local function frameOf(screen: Instance?, name: string): GuiObject?
+		local frame = screen and screen:FindFirstChild(name)
+		return if frame and frame:IsA("GuiObject") then frame else nil
+	end
+	local lockpick = get(playerGui, "LockpickGui")
+	watchModal(lockpick, "screen", frameOf(lockpick, "Track"))
+	local scramble = get(playerGui, "WordScrambleGui")
+	watchModal(scramble, "screen", frameOf(scramble, "MainFrame"))
+	local hack = get(playerGui, "HackCodeGui")
+	watchModal(hack, "screen", frameOf(hack, "DialogFrame")) -- (it carries its own UIScale: fades only)
+	-- The new heist puzzles (2026-11-30): wire splice, pattern memory, fingerprint match.
+	local puzzles = get(playerGui, "HeistPuzzleGui", 20)
+	for _, name in { "WireSplice", "PatternMemory", "Fingerprint" } do
+		local frame = frameOf(puzzles, name)
+		if frame then
+			watchModal(frame, "frame", frame)
+		end
+	end
 	-- These two are driven by Visible on the frame, not Enabled on the ScreenGui.
 	local upgrade = get(playerGui, "DuffelUpgradeGui")
 	watchModal(upgrade and get(upgrade, "DialogFrame"), "frame")
 	local modals = get(playerGui, "HeistModals", 20)
-	watchModal(modals and get(modals, "SafeCodeEntry", 20), "frame")
+	local safe = modals and get(modals, "SafeCodeEntry", 20)
+	watchModal(safe, "frame", if safe and safe:IsA("GuiObject") then safe else nil)
 end)

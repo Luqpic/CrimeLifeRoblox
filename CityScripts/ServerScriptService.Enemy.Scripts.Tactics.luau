@@ -18,6 +18,16 @@ Tactics.FLANK_MAX_DEGREES = 90
 Tactics.FLANK_MIN_DISTANCE = 10
 Tactics.FLANK_REACHED = 6
 Tactics.ALERT_RADIUS = 60
+-- Cops keep their distance (developer, 2026-11-30: "It should be teh cops that back away as tehy have a firearm";
+-- picker "Cops keep 15 to 40 studs"): a gun officer (faction Police) nearer than POLICE_MIN_RANGE steps back while it
+-- fires, and beyond POLICE_MAX_RANGE it closes in.
+Tactics.POLICE_MIN_RANGE = 15
+Tactics.POLICE_MAX_RANGE = 40
+-- Melee gang members leave their area to attack (developer, 2026-11-30: "tehy can go off their port for a bit if they
+-- want to attack you"; picker "Chase while they see you"): up to MELEE_CHASE_SLACK studs past their leash circle while
+-- they saw their target within MELEE_CHASE_MEMORY seconds and the target is no further out than that.
+Tactics.MELEE_CHASE_SLACK = 60
+Tactics.MELEE_CHASE_MEMORY = 6
 
 function Tactics.shouldBackOff(health: number, maxHealth: number): boolean
 	return maxHealth > 0 and health > 0 and health < maxHealth * Tactics.BACK_OFF_FRACTION
@@ -61,6 +71,21 @@ function Tactics.findCover(from: Vector3, target: Vector3, blocked: (Vector3, Ve
 		end
 	end
 	return nil
+end
+
+-- A gun officer's spacing at `distance` from its target: "back" (too close), "close" (too far) or nil (hold).
+function Tactics.policeSpacing(distance: number): string?
+	if distance < Tactics.POLICE_MIN_RANGE then
+		return "back"
+	elseif distance > Tactics.POLICE_MAX_RANGE then
+		return "close"
+	end
+	return nil
+end
+
+-- Whether a melee enemy's leash may stretch for a target at `target` (flat distance from `home`, leash `radius`).
+function Tactics.mayChaseOut(home: Vector3, target: Vector3, radius: number): boolean
+	return Vector3.new(target.X - home.X, 0, target.Z - home.Z).Magnitude <= radius + Tactics.MELEE_CHASE_SLACK
 end
 
 function Tactics.inAlertRange(spotter: Vector3, ally: Vector3): boolean

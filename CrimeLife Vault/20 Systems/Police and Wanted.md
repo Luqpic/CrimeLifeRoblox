@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, police, wanted, npc-ai, heists, hud]
-updated: 2026-11-28
+updated: 2026-11-30
 sources: ["70 Batches/2026-11-17 Known Issues Pass.md", "70 Batches/2026-11-17 Police and Wanted.md", "70 Batches/2026-11-17 Police Slow Fill.md", "CrimeLifeRoblox/docs/superpowers/specs/2026-11-17-police-and-wanted-design.md", "CrimeLifeRoblox/docs/superpowers/plans/2026-11-17-police-and-wanted.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-17-police-and-wanted/progress.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-17-police-and-wanted/task-1-report.md to task-6-report.md", "CrimeLifeRoblox/CityMerge/police/final-run.md", "CrimeLifeRoblox/CityScripts/ReplicatedStorage.Wanted.Constants.luau", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-1-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-1-review.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-2-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/progress.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -89,7 +89,11 @@ Details: [[2026-11-20 Heist Police and Bank Guards]], [[2026-11-20 Readable Gunf
 ## Patrols (2026-11-20)
 `ServerScriptService.Wanted.PolicePatrols` (WantedRunner starts it; `Constants` `PATROL_*`) keeps 6 loose Police (attribute `Patrol`) on the roads: each stands up 120 to 300 studs from a random player on road or footpath ground, out of every player's sight and with a path to them (`_findSpawn` with that player and a 4-path budget), and walks legs to road points 60 to 200 studs away (a new leg on arrival or after 60 s). A dead patrol is replaced 30 s later; one 600+ studs from every player and unseen is recycled near a player at once. They engage wanted players and criminal NPCs on sight (faction fights, [[Enemies and Spawner]]); a wanted player believed (`PoliceDispatcher.believedPosition`) within 250 studs draws them in. They count against `POLICE_CAP`. [[2026-11-20 Smooth Enemies Patrols and Dropped Duffels]]
 
+## Cops keep their distance; baton guards chase (2026-11-30)
+`EnemyAI._thinkAttack`: a gun officer (faction Police, not badly hurt) steps back while it fires when its target is nearer than `Tactics.POLICE_MIN_RANGE` 15 (Tactic `KeepDistance`), closes in beyond `POLICE_MAX_RANGE` 40, holds between. `GuardPost`: a baton guard chases anywhere within `GuardSightRange` (120) of its post (it used to walk back to the post past 20 studs, facing the robber), goes to the last seen spot for 6 s, then its beat; a gun guard steps back while firing inside 15. [[2026-11-30 Arrow Crates Crouch Guards Transitions Puzzles]]
+
 ## History
+- 2026-11-30: cops keep 15 to 40 studs; baton guards chase in their building. [[2026-11-30 Arrow Crates Crouch Guards Transitions Puzzles]]
 - 2026-11-21: realistic heat: alarms stores 2 / Bank 4, a wanted spell capped at `STREET_HEAT_CAP` 3 or the biggest robbery's `HEAT_CAPS` (stores 3, Bank 5; `WantedService.capOf`), a police kill at least 1 star then +0.25, a non-lethal hit nothing; a takedown on police counts only if a witness or another officer sees it (`isSeen(player, except)`, `Witnesses.guardSees(..., except)`); patrols stand up anywhere in the city and walk legs 3 to 6 studs from a building, never removed for distance. [[2026-11-21 Vault Police Realistic Heat Quest HUD Patrols Sneak Camera Cleanup Underground]]
 - 2026-11-21: police take a player first (a criminal NPC only with no player in sight) and switch to a wanted player who comes into sight mid-fight; patrols keep 200 studs (`PATROL_GANG_GAP`) from the gang pads (tag `EnemySpawnPoint`) for leg ends and spawns, and the "GangTurf" boxes (`Workspace.PatrolKeepOut`) cost them 50 a stud (`PATROL_GANG_COST`); they still answer a wanted player near a pad. [[2026-11-21 Serious Faces Killable Civilians Priority Gang Areas]]
 - 2026-11-20 night: patrol legs end on walkways beside buildings (`besideBuilding`) and patrol paths cost 25 a stud on the "OpenLot" platforms (6 empty BaseBricks, 8 plots); police take a criminal NPC before a player. [[2026-11-20 Bank Guards Vault Shots Patrol Paths Park and Faces]]

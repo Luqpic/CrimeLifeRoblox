@@ -26,7 +26,7 @@ Config.ROBBERIES = {
 Config.STREET_ATM = { CASH = 250, COOLDOWN = 300, HEAT = 1, REACH = 16 }
 
 -- Routes: one request a second at most; arrival clears it; a waypoint every SPACING studs.
-Config.ROUTE = { MIN_INTERVAL = 1, ARRIVE = 30, SPACING = 8, TRAIL_AHEAD = 160 }
+Config.ROUTE = { MIN_INTERVAL = 1, ARRIVE = 30, SPACING = 8 }
 
 -- The guided first robbery (pickers "SlowFoods", "Auto steps + route", "One free crate roll").
 Config.FIRST_SCORE = {

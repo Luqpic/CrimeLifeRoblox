@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, admin, security, ui, city]
-updated: 2026-11-20
+updated: 2026-11-30
 sources: [".superpowers/sdd/2026-11-20-admin-anim-thirdperson/admin-design.md", ".superpowers/sdd/2026-11-20-admin-anim-thirdperson/task-3-4-report.md", ".superpowers/sdd/2026-11-20-admin-anim-thirdperson/task-3-4-review.md", ".superpowers/sdd/2026-11-20-admin-anim-thirdperson/task-3-security-review.md", "CityMerge/after-import.md (Admin blocks, 2026-11-20)", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -62,7 +62,11 @@ A staff panel on **F2** with four tabs down the left: PLAYERS, HEISTS, ME, SERVE
 - `Admin.Hooks` makes `LevelingService` require `Admin.Roles` at the top: if that module errors, leveling stops loading.
 - The git history still holds the old account id (`FPSSystem/Weapons/LevelingService.luau` in the frozen FPS mirror too). A user id is public information, not a credential; only a history rewrite would remove it.
 
+## Layout pass (2026-11-30)
+[[2026-11-30 Arrow Crates Crouch Guards Transitions Puzzles]] (picker "Audit and fix all of it"). Panel 760 x 520 (`Config.PANEL_SIZE`; pages 436 tall): the PLAYERS actions (336 px) fit with no scrollbar; every PLAYERS row ends at 384 in the card, every HEISTS and ME row at the page edge 608; the HEISTS cards are a 3-column grid (198 x 92) with THE CASINO (the server already knew it); the panel pops and fades; the ADMIN button sits at -547 (one slot above CRATES), beside CRATES on short screens. Source of truth: `CityMerge/builds/2026-11-20-admin-panel-gui.luau` (updated); the Edit instances were patched to the same numbers. Audit in Play: 0 cut text, 0 outside, no unneeded scrollbar.
+
 ## History
+- 2026-11-30: layout pass (taller panel, aligned edges, Casino card), pop and fade, ADMIN above CRATES. [[2026-11-30 Arrow Crates Crouch Guards Transitions Puzzles]]
 - 2026-11-20: built and reviewed in one night (31 actions, panel, hooks, 25 specs, then 26 after the fixes); fixes for a role lost mid-session, spectate after a respawn, a quadratic text pattern, the staff-naming attribute, the god-guard leak, kick and ban filter fallback and the announce gap. Saved as place versions 21 and 23. [[2026-11-20 Admin Animations Third Person]]
 
 See [[Batch Log]].

@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, movement, stamina, camera, fps]
-updated: 2026-11-20
+updated: 2026-11-30
 sources: ["70 Batches/2026-11-17 Known Issues Pass.md", "CLAUDE.md (Instance tree)", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Sprint-Landing-Dead-Stop.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-All-Landings-Dead-Stop.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Landing-Camera-Jolt.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Landing-Jolt-Root-Cause.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Fall-Animation-Dead-Asset.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Figma-UI-Bugfix-Pass.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-2-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-2-review.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/progress.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -58,7 +58,11 @@ The crouch reaches the server through `PlayerMovement.Crouch`; `Movement.Scripts
 - Lean is slightly reduced while crouched (side effect of the baseline divisor).
 - Deleting `Bobbing Camera` would drop max zoom to the authority default of 30.
 
+## Standing up from a crouch (2026-11-30)
+`StarterCharacterScripts.Crouching`: only solid world geometry above the head blocks standing (`RespectCanCollide`, straight up 1.5 studs, looking through every model with a Humanoid, living or dead); a C press under a real ceiling is kept (`wantStand`) and the player stands as soon as there is room; C again cancels. Before, any queryable part (a body, leaves, an invisible box) dropped the press. [[2026-11-30 Arrow Crates Crouch Guards Transitions Puzzles]]
+
 ## History
+- 2026-11-30: standing up ignores bodies and non-solid parts and waits for room. [[2026-11-30 Arrow Crates Crouch Guards Transitions Puzzles]]
 - 2026-11-20: `Stealth.solidCast` made public for EnemyAI's cover search. [[2026-11-20 Smarter Enemies]]
 - 2026-11-20: `Stealth.isCrouched(player)` (the server's crouch) gates stealth takedowns. [[2026-11-20 Combat Feel]]
 - 2026-11-20: an accepted roll stamps `RollingUntil` for NPC aim. [[2026-11-20 Readable Gunfights and Level Toughness]]

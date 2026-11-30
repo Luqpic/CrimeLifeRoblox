@@ -4,6 +4,10 @@
 -- Admin.AdminService clones both ScreenGuis into the PlayerGui of a player with a role, and only theirs.
 -- Every control carries an Action attribute (the server action it calls); the controller hides the ones a
 -- helper may not use (OwnerOnly marks a control whose action a helper has, but not at that setting).
+-- 2026-11-30 layout pass (developer: "the admin GUI also has some problem"; picker "Audit and fix all of it"): the
+-- panel is 40 px taller (760 x 520) so the PLAYERS actions fit without a scrollbar; every PLAYERS row ends at 384, every
+-- HEISTS and ME row at the page edge (608); the HEISTS cards are a 3-column grid with THE CASINO added (five heists);
+-- the ADMIN button sits one slot higher (-547), the crates button took -459.
 local ServerStorage = game:GetService("ServerStorage")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -147,7 +151,7 @@ make("UIScale", { Name = "FitScale" }, gui) -- the controller fits the panel int
 
 local panel = make("Frame", {
 	Name = "Panel", AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
-	Size = UDim2.fromOffset(760, 480), BackgroundColor3 = C.panel, Visible = false,
+	Size = UDim2.fromOffset(760, 520), BackgroundColor3 = C.panel, Visible = false,
 }, gui)
 round(panel, 16)
 outline(panel)
@@ -167,7 +171,7 @@ make("ImageButton", {
 }, header) -- image and size from UI.Effects (CLOSE_IMAGE, CLOSE_SIZE) at run time
 make("Frame", { Name = "Rule", Position = UDim2.fromOffset(0, 44), Size = UDim2.fromOffset(760, 1), BackgroundColor3 = C.line, BorderSizePixel = 0 }, panel)
 
-local rail = make("Frame", { Name = "Rail", Position = UDim2.fromOffset(0, 45), Size = UDim2.fromOffset(132, 435), BackgroundTransparency = 1 }, panel)
+local rail = make("Frame", { Name = "Rail", Position = UDim2.fromOffset(0, 45), Size = UDim2.fromOffset(132, 475), BackgroundTransparency = 1 }, panel)
 make("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }, rail)
 make("UIPadding", { PaddingTop = UDim.new(0, 8), PaddingLeft = UDim.new(0, 8), PaddingRight = UDim.new(0, 8) }, rail)
 for order, name in { "PLAYERS", "HEISTS", "ME", "SERVER" } do
@@ -183,19 +187,19 @@ for order, name in { "PLAYERS", "HEISTS", "ME", "SERVER" } do
 	round(bar, 2)
 end
 
-local pages = make("Frame", { Name = "Pages", Position = UDim2.fromOffset(140, 52), Size = UDim2.fromOffset(608, 396), BackgroundTransparency = 1 }, panel)
-label(panel, "Status", "", 140, 452, 608, 22, 15, BODY, C.muted).TextTruncate = Enum.TextTruncate.AtEnd
+local pages = make("Frame", { Name = "Pages", Position = UDim2.fromOffset(140, 52), Size = UDim2.fromOffset(608, 436), BackgroundTransparency = 1 }, panel)
+label(panel, "Status", "", 140, 492, 608, 22, 15, BODY, C.muted).TextTruncate = Enum.TextTruncate.AtEnd
 
 local function page(name)
-	return make("Frame", { Name = name, Size = UDim2.fromOffset(608, 396), BackgroundTransparency = 1, Visible = false }, pages)
+	return make("Frame", { Name = name, Size = UDim2.fromOffset(608, 436), BackgroundTransparency = 1, Visible = false }, pages)
 end
 
 -- ---------------------------------------------------------------- PLAYERS
 
 local players = page("PLAYERS")
 box(players, "Search", "Search players", "", 0, 0, 200, 32)
-scroller(players, "List", 0, 40, 200, 356, "list")
-local card = make("Frame", { Name = "Card", Position = UDim2.fromOffset(208, 0), Size = UDim2.fromOffset(400, 396), BackgroundTransparency = 1 }, players)
+scroller(players, "List", 0, 40, 200, 396, "list")
+local card = make("Frame", { Name = "Card", Position = UDim2.fromOffset(208, 0), Size = UDim2.fromOffset(400, 436), BackgroundTransparency = 1 }, players)
 label(card, "Title", "Pick a player", 0, 0, 400, 24, 20, DISPLAY, C.white)
 label(card, "Sub", "", 0, 24, 400, 16, 13, BODY, C.muted)
 local chips = make("Frame", { Name = "Chips", Position = UDim2.fromOffset(0, 44), Size = UDim2.fromOffset(400, 44), BackgroundTransparency = 1 }, card)
@@ -206,26 +210,26 @@ for i, name in { "Level", "Cash", "Spraypaint", "Stars" } do
 	label(c, "Caption", string.upper(name), 0, 4, 94, 14, 12, BOLD, C.muted, Enum.TextXAlignment.Center)
 	label(c, "Value", "", 0, 18, 94, 22, 17, BOLD, C.white, Enum.TextXAlignment.Center)
 end
-local actions = scroller(card, "Actions", 0, 96, 400, 300, "list")
+local actions = scroller(card, "Actions", 0, 96, 400, 340, "list")
 local r = row(actions, "LevelRow", 1, 32, "LEVEL", "setLevel")
-button(r, "Set", "SET", stepper(r, 100, 0, "1", 72) + 4, 0, 96, 32, "setLevel")
+button(r, "Set", "SET", stepper(r, 100, 0, "1", 72) + 4, 0, 132, 32, "setLevel") -- ends at 384, as every row
 r = row(actions, "CashRow", 2, 32, "CASH", "addCash")
 local x = stepper(r, 100, 0, "1000", 72)
-button(r, "Give", "GIVE", x + 4, 0, 58, 32, "addCash")
-button(r, "Take", "TAKE", x + 66, 0, 58, 32, "addCash")
+button(r, "Give", "GIVE", x + 4, 0, 63, 32, "addCash")
+button(r, "Take", "TAKE", x + 73, 0, 63, 32, "addCash")
 r = row(actions, "SprayRow", 3, 32, "SPRAYPAINT", "addSpraypaint")
 x = stepper(r, 100, 0, "100", 72)
-button(r, "Give", "GIVE", x + 4, 0, 58, 32, "addSpraypaint")
-button(r, "Take", "TAKE", x + 66, 0, 58, 32, "addSpraypaint")
+button(r, "Give", "GIVE", x + 4, 0, 63, 32, "addSpraypaint")
+button(r, "Take", "TAKE", x + 73, 0, 63, 32, "addSpraypaint")
 r = row(actions, "WeaponRow", 4, 32, "WEAPON", "giveWeapon")
-button(r, "Open", "GIVE WEAPON", 100, 0, 288, 32, "giveWeapon")
+button(r, "Open", "GIVE WEAPON", 100, 0, 284, 32, "giveWeapon")
 local quick = grid(actions, "Quick", 5, 70, UDim2.fromOffset(124, 32))
 for order, spec in { { "Heal", "HEAL", "heal" }, { "Respawn", "RESPAWN", "respawn" }, { "Freeze", "FREEZE", "freeze" },
 	{ "Unfreeze", "UNFREEZE", "unfreeze" }, { "Goto", "GO TO", "goto" }, { "Bring", "BRING", "bring" } } do
 	button(quick, spec[1], spec[2], 0, 0, 124, 32, spec[3]).LayoutOrder = order
 end
 r = row(actions, "ReasonRow", 6, 32, "REASON", "kick")
-box(r, "Value", "Kick or ban reason (optional)", "", 100, 0, 288, 32)
+box(r, "Value", "Kick or ban reason (optional)", "", 100, 0, 284, 32)
 local mod = grid(actions, "Moderation", 7, 70, UDim2.fromOffset(124, 32))
 for order, spec in { { "Kick", "KICK", "kick" }, { "Ban1h", "BAN 1 HOUR", "ban", "1h" }, { "Ban1d", "BAN 1 DAY", "ban", "1d" },
 	{ "Ban7d", "BAN 7 DAYS", "ban", "7d", true }, { "BanForever", "BAN FOREVER", "ban", "forever", true } } do
@@ -233,7 +237,7 @@ for order, spec in { { "Kick", "KICK", "kick" }, { "Ban1h", "BAN 1 HOUR", "ban",
 	b.LayoutOrder = order
 	b.TextColor3 = C.danger
 end
-local weapons = scroller(card, "WeaponList", 0, 96, 400, 300, UDim2.fromOffset(127, 30))
+local weapons = scroller(card, "WeaponList", 0, 96, 400, 340, UDim2.fromOffset(127, 30))
 weapons.BackgroundTransparency = 0
 weapons.BackgroundColor3 = C.panel
 weapons.Visible = false
@@ -243,54 +247,55 @@ weapons.ZIndex = 5
 
 local heists = page("HEISTS")
 local cards = make("Frame", { Name = "Cards", Size = UDim2.fromOffset(608, 190), BackgroundTransparency = 1 }, heists)
-make("UIGridLayout", { CellSize = UDim2.fromOffset(301, 92), CellPadding = UDim2.fromOffset(6, 6), SortOrder = Enum.SortOrder.LayoutOrder }, cards)
-for order, spec in { { "Bank", "THE BANK" }, { "SlowFoods", "SLOW FOODS" }, { "Gas2Go", "GAS STATION" }, { "NewsStation", "NEWS STATION" } } do
+make("UIGridLayout", { CellSize = UDim2.fromOffset(198, 92), CellPadding = UDim2.fromOffset(7, 6), SortOrder = Enum.SortOrder.LayoutOrder }, cards)
+for order, spec in { { "Bank", "THE BANK" }, { "SlowFoods", "SLOW FOODS" }, { "Gas2Go", "GAS STATION" }, { "NewsStation", "NEWS STATION" }, { "Casino", "THE CASINO" } } do
 	local c = make("Frame", { Name = spec[1], LayoutOrder = order, BackgroundColor3 = C.raised }, cards)
 	round(c, 12)
 	outline(c)
-	label(c, "Title", spec[2], 12, 6, 280, 22, 17, DISPLAY, C.white)
-	label(c, "State", "", 12, 28, 280, 20, 14, BODY, C.muted)
-	button(c, "Reset", "RESET", 12, 54, 96, 30, "resetCooldown")
-	button(c, "Go", "GO", 114, 54, 96, 30, "teleportTo")
+	label(c, "Title", spec[2], 12, 6, 174, 22, 17, DISPLAY, C.white)
+	label(c, "State", "", 12, 28, 174, 20, 14, BODY, C.muted)
+	button(c, "Reset", "RESET", 12, 54, 84, 30, "resetCooldown")
+	button(c, "Go", "GO", 102, 54, 84, 30, "teleportTo")
 end
 local places = make("Frame", { Name = "Places", Position = UDim2.fromOffset(0, 198), Size = UDim2.fromOffset(608, 32), BackgroundTransparency = 1 }, heists)
 label(places, "Caption", "GO TO", 0, 0, 96, 32, 14, BOLD, C.muted)
-button(places, "Supplier", "ILLEGAL SUPPLIER", 100, 0, 160, 32, "teleportTo")
-button(places, "Spawn", "SPAWN", 266, 0, 96, 32, "teleportTo")
-button(places, "ResetAll", "RESET ALL", 368, 0, 120, 32, "resetCooldown")
+button(places, "Supplier", "ILLEGAL SUPPLIER", 100, 0, 200, 32, "teleportTo")
+button(places, "Spawn", "SPAWN", 306, 0, 146, 32, "teleportTo")
+button(places, "ResetAll", "RESET ALL", 458, 0, 150, 32, "resetCooldown")
 local stars = make("Frame", { Name = "Stars", Position = UDim2.fromOffset(0, 236), Size = UDim2.fromOffset(608, 32), BackgroundTransparency = 1, Attributes = { Action = "setStars" } }, heists)
 label(stars, "Caption", "STARS", 0, 0, 96, 32, 14, BOLD, C.muted)
 for n = 0, 5 do
 	button(stars, "Star" .. n, tostring(n), 100 + n * 42, 0, 38, 32, "setStars", { Stars = n })
 end
-button(stars, "ClearAll", "CLEAR ALL STARS", 356, 0, 150, 32, "clearAllStars")
+button(stars, "ClearAll", "CLEAR ALL STARS", 356, 0, 252, 32, "clearAllStars")
 local police = make("Frame", { Name = "Police", Position = UDim2.fromOffset(0, 274), Size = UDim2.fromOffset(608, 32), BackgroundTransparency = 1, Attributes = { Action = "spawnPolice" } }, heists)
 label(police, "Caption", "POLICE", 0, 0, 96, 32, 14, BOLD, C.muted)
-button(police, "Spawn", "SPAWN POLICE", stepper(police, 100, 0, "2", 44) + 4, 0, 140, 32, "spawnPolice")
+button(police, "Spawn", "SPAWN POLICE", 224, 0, 384, 32, "spawnPolice")
+stepper(police, 100, 0, "2", 44)
 local enemies = make("Frame", { Name = "Enemies", Position = UDim2.fromOffset(0, 312), Size = UDim2.fromOffset(608, 32), BackgroundTransparency = 1, Attributes = { Action = "spawnEnemy" } }, heists)
 label(enemies, "Caption", "ENEMIES", 0, 0, 96, 32, 14, BOLD, C.muted)
 button(enemies, "Type", "THUG", 100, 0, 120, 32, "spawnEnemy")
-button(enemies, "Spawn", "SPAWN", stepper(enemies, 226, 0, "2", 44) + 4, 0, 96, 32, "spawnEnemy")
+button(enemies, "Spawn", "SPAWN", stepper(enemies, 226, 0, "2", 44) + 4, 0, 258, 32, "spawnEnemy")
 local clear = make("Frame", { Name = "Clear", Position = UDim2.fromOffset(0, 350), Size = UDim2.fromOffset(608, 32), BackgroundTransparency = 1, Attributes = { Action = "clearEnemies" } }, heists)
 label(clear, "Caption", "CLEAR", 0, 0, 96, 32, 14, BOLD, C.muted)
-button(clear, "Mine", "CLEAR MINE", 100, 0, 150, 32, "clearEnemies", { Scope = "mine" })
-button(clear, "All", "CLEAR ALL, POLICE TOO", 256, 0, 200, 32, "clearEnemies", { Scope = "all" })
+button(clear, "Mine", "CLEAR MINE", 100, 0, 252, 32, "clearEnemies", { Scope = "mine" })
+button(clear, "All", "CLEAR ALL, POLICE TOO", 358, 0, 250, 32, "clearEnemies", { Scope = "all" })
 
 -- ---------------------------------------------------------------- ME
 
 local me = page("ME")
 for i, spec in { { "God", "GOD", "god" }, { "Invisible", "INVISIBLE", "invisible" }, { "Fly", "FLY", "fly" }, { "Noclip", "NOCLIP", "noclip" } } do
-	button(me, spec[1], spec[2], (i - 1) * 152, 0, 144, 44, spec[3]).TextSize = 17
+	button(me, spec[1], spec[2], (i - 1) * 154, 0, 146, 44, spec[3]).TextSize = 17
 end
 local speed = make("Frame", { Name = "Speed", Position = UDim2.fromOffset(0, 56), Size = UDim2.fromOffset(608, 32), BackgroundTransparency = 1, Attributes = { Action = "walkSpeed" } }, me)
 label(speed, "Caption", "WALK SPEED", 0, 0, 96, 32, 14, BOLD, C.muted)
 x = stepper(speed, 100, 0, "40", 56)
-button(speed, "Set", "SET", x + 4, 0, 90, 32, "walkSpeed")
-button(speed, "Normal", "NORMAL", x + 100, 0, 90, 32, "walkSpeed")
+button(speed, "Set", "SET", x + 4, 0, 183, 32, "walkSpeed")
+button(speed, "Normal", "NORMAL", x + 193, 0, 183, 32, "walkSpeed")
 label(me, "FlyHint", "Fly: WASD, Space up, Ctrl down", 340, 100, 268, 32, 13, BODY, C.muted, Enum.TextXAlignment.Right).Visible = false
 label(me, "SpectateCaption", "SPECTATE", 0, 100, 96, 32, 14, BOLD, C.muted)
 button(me, "Stop", "STOP", 100, 100, 96, 32, "spectate")
-scroller(me, "SpectateList", 0, 140, 608, 256, UDim2.fromOffset(196, 32))
+scroller(me, "SpectateList", 0, 140, 608, 296, UDim2.fromOffset(196, 32))
 
 -- ---------------------------------------------------------------- SERVER
 
@@ -303,7 +308,7 @@ statsBox.BackgroundColor3 = C.raised
 round(statsBox, 10)
 make("UIPadding", { PaddingLeft = UDim.new(0, 12), PaddingRight = UDim.new(0, 12) }, statsBox)
 label(server, "LogCaption", "ACTION LOG (NEWEST FIRST)", 0, 100, 300, 20, 14, BOLD, C.muted)
-local log = scroller(server, "Log", 0, 124, 608, 272, "list")
+local log = scroller(server, "Log", 0, 124, 608, 312, "list")
 log:FindFirstChildOfClass("UIListLayout").Padding = UDim.new(0, 2)
 
 -- ---------------------------------------------------------------- templates the controller clones
@@ -340,9 +345,10 @@ local hud = make("ScreenGui", {
 	ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets, IgnoreGuiInset = false,
 }, nil)
 make("UIScale", { Name = "ClusterScale" }, hud) -- the controller copies Custom Inventory's ClusterScale
--- One more slot in the Custom Inventory column: same size, corner, stroke and 88 px step (-371 is weaponaryButton).
+-- One more slot in the Custom Inventory column: same size, corner, stroke and 88 px step (-371 is weaponaryButton,
+-- -459 the crates button since 2026-11-30); AdminPanelController moves it beside the crates button where it would not fit.
 local adminButton = make("ImageButton", {
-	Name = "AdminButton", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 27, 1, -459),
+	Name = "AdminButton", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 27, 1, -547),
 	Size = UDim2.fromOffset(76, 76), BackgroundColor3 = C.panel, AutoButtonColor = false,
 }, hud)
 round(adminButton, 18)

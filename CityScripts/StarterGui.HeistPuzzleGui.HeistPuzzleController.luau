@@ -1,0 +1,528 @@
+--!strict
+-- The new heist puzzles, client side (2026-11-30; server: Heist.Services.HeistPuzzles, which makes, keeps and judges
+-- every puzzle; this only draws and sends moves). Screens built in Edit by ServerStorage.BuildScripts.
+-- BuildHeistPuzzleGui from the Claude Design canvas "Heist Puzzles". One at a time, registered with UI.Panels (another
+-- panel closes it like its X); the blur, the HUD fade and the pop come from UiButtonEffects.watchModal and
+-- UI.Transitions like every heist puzzle.
+--   Wire splice: pick a wire, then the socket of its colour (a line follows the pointer while one is picked).
+--   Pattern memory: the pads light in order (WATCH), then press them in the same order (YOUR TURN).
+--   Fingerprint match: pick the 4 pieces cut from the target print, then CHECK. The prints are drawn from ridge rings.
+local GuiService = game:GetService("GuiService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+
+local Panels = require(ReplicatedStorage:WaitForChild("UI"):WaitForChild("Panels"))
+local Effects = require(ReplicatedStorage.UI:WaitForChild("Effects"))
+local Sounds = require(ReplicatedStorage.UI:WaitForChild("Sounds"))
+local UITheme = require(ReplicatedStorage:WaitForChild("SharedSystems"):WaitForChild("UITheme"))
+local NotificationController = require(ReplicatedStorage:WaitForChild("Modules"):WaitForChild("NotificationController"))
+local remote = ReplicatedStorage:WaitForChild("HeistShared"):WaitForChild("Remotes"):WaitForChild("HeistPuzzle") :: RemoteEvent
+
+local C = UITheme.Color
+local gui = script.Parent
+local frames = { Wire = gui:WaitForChild("WireSplice"), Memory = gui:WaitForChild("PatternMemory"), Fingerprint = gui:WaitForChild("Fingerprint") }
+local PANEL = "HeistPuzzle"
+local WIRE_COLORS = {
+	Red = Color3.fromRGB(255, 90, 90),
+	Blue = Color3.fromRGB(76, 141, 255),
+	Yellow = Color3.fromRGB(255, 210, 63),
+	Green = Color3.fromRGB(61, 220, 132),
+	Purple = Color3.fromRGB(190, 120, 255),
+}
+local SOFT = Color3.fromRGB(201, 206, 218)
+local WATCH_LEAD, LIT, GAP = 0.6, 0.45, 0.1 -- HeistPuzzles.WATCH_LEAD / WATCH_STEP
+
+type Current = { id: number, kind: string, frame: Frame, deadline: number?, mistakes: number, max: number, data: any }
+local current: Current? = nil
+local generation = 0
+
+------------------------------------------------------------------------------------------------ shared bits
+local function setMistakes(frame: Frame, used: number, max: number)
+	local box = frame:FindFirstChild("Mistakes") :: Frame
+	for i = 1, 3 do
+		local dot = box:FindFirstChild("D" .. i) :: Frame
+		dot.Visible = i <= max
+		dot.BackgroundTransparency = if i <= used then 0 else 1
+	end
+end
+
+local function pill(frame: Frame, value: string, warn: boolean?)
+	local label = (frame:FindFirstChild("Pill") :: Frame):FindFirstChild("Label") :: TextLabel
+	label.Text = value
+	label.TextColor3 = if warn then C.danger else C.white
+end
+
+local function shake(frame: GuiObject)
+	local rest = frame.Position
+	local info = TweenInfo.new(0.05, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut, 2, true)
+	local tween = TweenService:Create(frame, info, { Position = rest + UDim2.fromOffset(8, 0) })
+	tween.Completed:Once(function()
+		frame.Position = rest
+	end)
+	tween:Play()
+end
+
+-- A straight line between two points of `parent` (its own pixel space).
+local function line(parent: Instance, a: Vector2, b: Vector2, color: Color3, thickness: number, name: string?): Frame
+	local d = b - a
+	local f = Instance.new("Frame")
+	f.Name = name or "Wire"
+	f.AnchorPoint = Vector2.new(0.5, 0.5)
+	f.Position = UDim2.fromOffset((a.X + b.X) / 2, (a.Y + b.Y) / 2)
+	f.Size = UDim2.fromOffset(d.Magnitude, thickness)
+	f.Rotation = math.deg(math.atan2(d.Y, d.X))
+	f.BackgroundColor3 = color
+	f.BorderSizePixel = 0
+	f.ZIndex = 2
+	local c = Instance.new("UICorner")
+	c.CornerRadius = UDim.new(0.5, 0)
+	c.Parent = f
+	f.Parent = parent
+	return f
+end
+
+local function send(kind: string, a: any?, b: any?)
+	if current then
+		remote:FireServer(kind, current.id, a, b)
+	end
+end
+
+local conns: { RBXScriptConnection } = {}
+local function hide()
+	generation += 1
+	for _, c in conns do
+		c:Disconnect()
+	end
+	conns = {}
+	if current then
+		current.frame.Visible = false
+		current = nil
+		Panels.closed(PANEL)
+	end
+end
+
+-- The X, another panel opening: tell the server, then close.
+local function closeByPlayer()
+	if current then
+		remote:FireServer("close", current.id)
+	end
+	hide()
+end
+for _, frame in frames do
+	local close = frame:FindFirstChild("Close") :: GuiButton
+	Effects.bindClose(close)
+	close.Activated:Connect(closeByPlayer)
+end
+UserInputService.InputBegan:Connect(function(input, processed)
+	if current and not processed and input.KeyCode == Enum.KeyCode.ButtonB then
+		closeByPlayer()
+	end
+end)
+
+------------------------------------------------------------------------------------------------ wire splice
+local wireBody = frames.Wire:WaitForChild("Body") :: Frame
+local wires = wireBody:WaitForChild("Wires")
+local live = wireBody:WaitForChild("Live") :: Frame
+local picked: number? = nil
+local ROW_H = 40
+
+local function plug(i: number): TextButton
+	return wireBody:FindFirstChild("L" .. i) :: TextButton
+end
+local function socket(i: number): TextButton
+	return wireBody:FindFirstChild("R" .. i) :: TextButton
+end
+-- Ends in the body's own pixels: a plug's right edge, a socket's left edge, mid height.
+local function plugEnd(i: number): Vector2
+	local p = plug(i)
+	return Vector2.new(p.Position.X.Offset + p.Size.X.Offset, p.Position.Y.Offset + ROW_H / 2)
+end
+local function socketEnd(i: number): Vector2
+	local s = socket(i)
+	return Vector2.new(wireBody.Size.X.Offset - 14 - s.Size.X.Offset, s.Position.Y.Offset + ROW_H / 2)
+end
+local function pick(i: number?)
+	if picked then
+		(plug(picked):FindFirstChildOfClass("UIStroke") :: UIStroke).Thickness = 0
+	end
+	picked = i
+	if i then
+		(plug(i):FindFirstChildOfClass("UIStroke") :: UIStroke).Thickness = 3
+	end
+	live.Visible = i ~= nil
+end
+
+local function setupWire(data: any)
+	wires:ClearAllChildren()
+	pick(nil)
+	local n = #data.left
+	local bodyH = wireBody.Size.Y.Offset
+	local step = if n > 1 then (bodyH - 28 - ROW_H) / (n - 1) else 0
+	for i = 1, 5 do
+		local p, s = plug(i), socket(i)
+		p.Visible, s.Visible = i <= n, i <= n
+		if i <= n then
+			local y = math.round(14 + (i - 1) * step)
+			local l, r = data.left[i], data.right[i]
+			p.Position = UDim2.fromOffset(14, y)
+			p.BackgroundColor3 = WIRE_COLORS[l]
+			p.Text = string.upper(l)
+			s.Position = UDim2.new(1, -14, 0, y)
+			s.BackgroundColor3 = WIRE_COLORS[r]
+			s.BackgroundTransparency = 1
+			s.TextColor3 = SOFT
+			s.Text = string.upper(r);
+			(s:FindFirstChildOfClass("UIStroke") :: UIStroke).Color = WIRE_COLORS[r]
+			p:SetAttribute("Wired", nil)
+			s:SetAttribute("Wired", nil)
+		end
+	end
+end
+
+for i = 1, 5 do
+	plug(i).Activated:Connect(function()
+		if current and current.kind == "Wire" and not plug(i):GetAttribute("Wired") then
+			Sounds.click():Play()
+			pick(if picked == i then nil else i)
+		end
+	end)
+	socket(i).Activated:Connect(function()
+		if current and current.kind == "Wire" and picked and not socket(i):GetAttribute("Wired") then
+			send("wire", picked, i)
+			pick(nil)
+		end
+	end)
+end
+
+-- The pending wire follows the pointer while one is picked.
+RunService.RenderStepped:Connect(function()
+	if not (current and current.kind == "Wire" and picked) then
+		return
+	end
+	local scale = wireBody.AbsoluteSize.X / wireBody.Size.X.Offset
+	local mouse = UserInputService:GetMouseLocation() - GuiService:GetGuiInset()
+	local local_ = (mouse - wireBody.AbsolutePosition) / scale
+	local a = plugEnd(picked)
+	local d = local_ - a
+	live.Position = UDim2.fromOffset((a.X + local_.X) / 2, (a.Y + local_.Y) / 2)
+	live.Size = UDim2.fromOffset(d.Magnitude, 6)
+	live.Rotation = math.deg(math.atan2(d.Y, d.X))
+	live.BackgroundColor3 = plug(picked).BackgroundColor3
+end)
+
+local function wireResult(update: any)
+	local l, r = update.l, update.r
+	if typeof(l) ~= "number" or typeof(r) ~= "number" or not plug(l) or not socket(r) then
+		return
+	end
+	if update.result == "ok" then
+		local color = plug(l).BackgroundColor3
+		line(wires, plugEnd(l), socketEnd(r), color, 10)
+		plug(l):SetAttribute("Wired", true)
+		socket(r):SetAttribute("Wired", true)
+		socket(r).BackgroundTransparency = 0
+		socket(r).TextColor3 = C.deep
+		Sounds.click():Play()
+	else
+		Sounds.denied():Play()
+		local s = socket(r)
+		local stroke = s:FindFirstChildOfClass("UIStroke") :: UIStroke
+		local own = stroke.Color
+		stroke.Color = C.danger
+		task.delay(0.35, function()
+			stroke.Color = own
+		end)
+		shake(frames.Wire)
+	end
+end
+
+------------------------------------------------------------------------------------------------ pattern memory
+local memory = frames.Memory
+local statusLabel = (memory:WaitForChild("Status") :: Frame):WaitForChild("Label") :: TextLabel
+local progress = (memory:WaitForChild("Status") :: Frame):WaitForChild("Progress") :: Frame
+local pads = memory:WaitForChild("Pads") :: Frame
+local yourTurn = false
+local function pad(i: number): TextButton
+	return pads:FindFirstChild("P" .. i) :: TextButton
+end
+local function light(i: number, on: boolean, color: Color3?)
+	local p = pad(i)
+	p.BackgroundColor3 = if on then (color or C.accent) else C.raised
+	p.TextColor3 = if on then C.deep else C.muted;
+	(p:FindFirstChildOfClass("UIStroke") :: UIStroke).Color = if on then (color or C.accent) else C.line
+end
+local function setProgress(done: number, rounds: number)
+	for i = 1, 6 do
+		local seg = progress:FindFirstChild("S" .. i) :: Frame
+		seg.Visible = i <= rounds
+		seg.BackgroundColor3 = if i <= done then C.accent else C.line
+	end
+end
+local function status(text: string, color: Color3)
+	statusLabel.Text = text
+	statusLabel.TextColor3 = color
+end
+
+local function play(seq: { number }, round: number, rounds: number)
+	generation += 1
+	local mine = generation
+	yourTurn = false
+	status("WATCH", C.accent)
+	pill(memory, string.format("ROUND %d / %d", round, rounds))
+	setProgress(round - 1, rounds)
+	for i = 1, 9 do
+		light(i, false)
+	end
+	task.spawn(function()
+		task.wait(WATCH_LEAD)
+		for _, i in seq do
+			if generation ~= mine then
+				return
+			end
+			light(i, true)
+			Sounds.hover():Play()
+			task.wait(LIT)
+			light(i, false)
+			task.wait(GAP)
+		end
+		if generation == mine then
+			yourTurn = true
+			status("YOUR TURN", C.white)
+		end
+	end)
+end
+
+for i = 1, 9 do
+	pad(i).Activated:Connect(function()
+		if not (current and current.kind == "Memory" and yourTurn) then
+			return
+		end
+		Sounds.click():Play()
+		light(i, true)
+		task.delay(0.18, function()
+			light(i, false)
+		end)
+		send("pad", i)
+	end)
+end
+
+local function memoryResult(update: any)
+	local data = (current :: Current).data
+	if update.result == "wrong" then
+		Sounds.denied():Play()
+		yourTurn = false
+		status("WRONG, WATCH AGAIN", C.danger)
+		shake(memory)
+		task.delay(0.5, function()
+			if current and current.kind == "Memory" then
+				play(update.seq, update.round, data.rounds)
+			end
+		end)
+	elseif update.result == "round" then
+		play(update.seq, update.round, data.rounds)
+	end
+end
+
+------------------------------------------------------------------------------------------------ fingerprint match
+local finger = frames.Fingerprint
+local targetPrint = (finger:WaitForChild("Target") :: Frame):WaitForChild("Print") :: Frame
+local pieces = finger:WaitForChild("Pieces") :: Frame
+local pickLabel = finger:WaitForChild("PickLabel") :: TextLabel
+local checkButton = finger:WaitForChild("Check") :: TextButton
+local PRINT_W, PRINT_H = 200, 240
+local selected: { [number]: boolean } = {}
+
+-- Ridge rings around the core, each an ellipse tilted with the print, `k` px a print pixel.
+local function drawPrint(parent: Instance, print: any, k: number, color: Color3)
+	for ring = 0, (print.rings or 11) - 1 do
+		local f = Instance.new("Frame")
+		f.Name = "Ring"
+		f.AnchorPoint = Vector2.new(0.5, 0.5)
+		f.Position = UDim2.fromOffset(print.cx * PRINT_W * k, print.cy * PRINT_H * k)
+		f.Size = UDim2.fromOffset((10 + ring * print.sx) * 2 * k, (14 + ring * print.sy) * 2 * k)
+		f.Rotation = print.tilt
+		f.BackgroundTransparency = 1
+		local c = Instance.new("UICorner")
+		c.CornerRadius = UDim.new(0.5, 0)
+		c.Parent = f
+		local s = Instance.new("UIStroke")
+		s.Color = color
+		s.Thickness = 3.5 * k
+		s.Parent = f
+		f.Parent = parent
+	end
+end
+
+local function piece(i: number): TextButton
+	return pieces:FindFirstChild("Piece" .. i) :: TextButton
+end
+local function refreshPicks()
+	local n = 0
+	for i = 1, 8 do
+		local on = selected[i] == true
+		if on then
+			n += 1
+		end
+		local s = piece(i):FindFirstChildOfClass("UIStroke") :: UIStroke
+		s.Color = if on then C.accent else C.line
+	end
+	pickLabel.Text = string.format("PICK THE 4 PIECES OF THE TARGET (%d / 4)", n)
+	checkButton.BackgroundColor3 = if n == 4 then C.accent else C.line
+	checkButton.TextColor3 = if n == 4 then C.deep else C.muted
+end
+
+local function setupFingerprint(data: any)
+	targetPrint:ClearAllChildren()
+	drawPrint(targetPrint, data.target, 1, C.accent)
+	selected = {}
+	for i = 1, 8 do
+		local view = piece(i):FindFirstChild("View") :: Frame
+		view:ClearAllChildren()
+		local p = data.pieces[i]
+		if p then
+			local k = view.Size.X.Offset / 90 -- a 90 x 90 window of the print fills the view
+			local holder = Instance.new("Frame")
+			holder.Name = "Print"
+			holder.BackgroundTransparency = 1
+			holder.Position = UDim2.fromOffset(-p.x * k, -p.y * k)
+			holder.Size = UDim2.fromOffset(PRINT_W * k, PRINT_H * k)
+			drawPrint(holder, p.print, k, SOFT)
+			holder.Parent = view
+		end
+	end
+	refreshPicks()
+end
+
+for i = 1, 8 do
+	piece(i).Activated:Connect(function()
+		if not (current and current.kind == "Fingerprint") then
+			return
+		end
+		local count = 0
+		for _ in selected do
+			count += 1
+		end
+		if selected[i] then
+			selected[i] = nil
+		elseif count < 4 then
+			selected[i] = true
+		else
+			Sounds.denied():Play()
+			return
+		end
+		Sounds.click():Play()
+		refreshPicks()
+	end)
+end
+Effects.bind(checkButton)
+checkButton.Activated:Connect(function()
+	if not (current and current.kind == "Fingerprint") then
+		return
+	end
+	local picks = {}
+	for i in selected do
+		table.insert(picks, i)
+	end
+	if #picks ~= 4 then
+		Sounds.denied():Play()
+		return
+	end
+	send("check", picks)
+end)
+
+local function fingerprintResult(update: any)
+	if update.result == "wrong" then
+		Sounds.denied():Play()
+		shake(finger)
+		selected = {}
+		refreshPicks()
+	end
+end
+
+------------------------------------------------------------------------------------------------ open, update, close
+local function open(payload: any)
+	hide()
+	local frame = frames[payload.kind]
+	if not frame then
+		return
+	end
+	current = { id = payload.id, kind = payload.kind, frame = frame, deadline = payload.deadline, mistakes = 0, max = payload.mistakes or 3, data = payload.data };
+	(frame:FindFirstChild("Title") :: TextLabel).Text = payload.title or "";
+	(frame:FindFirstChild("Subtitle") :: TextLabel).Text = payload.subtitle or ""
+	setMistakes(frame, 0, (current :: Current).max)
+	if payload.kind == "Wire" then
+		setupWire(payload.data)
+	elseif payload.kind == "Memory" then
+		play(payload.data.seq, 1, payload.data.rounds)
+	else
+		setupFingerprint(payload.data)
+	end
+	Panels.opened(PANEL, closeByPlayer)
+	frame.Visible = true
+	-- the clock
+	if payload.deadline then
+		table.insert(conns, RunService.Heartbeat:Connect(function()
+			if not current or not current.deadline then
+				return
+			end
+			local left = math.max(0, current.deadline - workspace:GetServerTimeNow())
+			pill(current.frame, string.format("%d:%02d", math.floor(left / 60), math.ceil(left) % 60), left <= 5)
+		end))
+	end
+end
+
+remote.OnClientEvent:Connect(function(kind: string, payload: any)
+	if kind == "open" then
+		open(payload)
+		return
+	end
+	if not current or typeof(payload) ~= "table" or payload.id ~= current.id then
+		return
+	end
+	if kind == "update" then
+		if typeof(payload.mistakes) == "number" then
+			current.mistakes = payload.mistakes
+			setMistakes(current.frame, payload.mistakes, current.max)
+		end
+		if current.kind == "Wire" then
+			wireResult(payload)
+		elseif current.kind == "Memory" then
+			memoryResult(payload)
+		else
+			fingerprintResult(payload)
+		end
+	elseif kind == "close" then
+		local result = payload.result
+		if result == "solved" then
+			Sounds.click():Play()
+			local frame = current.frame
+			local title = frame:FindFirstChild("Title") :: TextLabel
+			title.Text = "ACCESS GRANTED"
+			if current.kind == "Memory" then
+				setProgress(current.data.rounds, current.data.rounds)
+				status("DONE", C.accent)
+			end
+			local mine = generation
+			task.delay(0.6, function()
+				if generation == mine then
+					hide()
+				end
+			end)
+		elseif result == "failed" or result == "timeout" then
+			Sounds.denied():Play()
+			shake(current.frame)
+			NotificationController.show(if result == "timeout" then "Out of time. Try again." else "Too many mistakes. Try again.", "HACK FAILED")
+			local mine = generation
+			task.delay(0.4, function()
+				if generation == mine then
+					hide()
+				end
+			end)
+		else
+			hide()
+		end
+	end
+end)

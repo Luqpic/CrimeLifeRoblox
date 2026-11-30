@@ -167,5 +167,7 @@ The working ledger of the getaway change: briefs, reports, fix rounds, pre-chang
 | `Tycoon/2026-11-30 Casino Redo Gacha UI Weapons Redo Guards.md` | 3,421 | Casino redone by reusing the world, gacha UI, weapons redone low-poly, smooth guards, Claude Design and Blender | [[2026-11-30 Casino Redo Gacha UI Weapons Redo Guards]] |
 | `Tycoon/2026-11-30 Genre Study and Training Workflow.md` | 2,886 | Study Criminal Tycoon, Jailbreak and other criminal x cop games; the new workflow; acknowledge every earlier statement; train before features | [[2026-11-30 Genre Study and Training Workflow]] |
 | `Tycoon/2026-11-30 Phase 1 First Minute.md` | 3,261 | Phase 1 of the game plan: map and minimap, guided first robbery, street ATMs; 12 picker answers and the overhead-logo / profile-picture follow-up | [[2026-11-30 Phase 1 First Minute]] |
+| `Tycoon/2026-11-30 Arrow Crates Crouch Guards Transitions Puzzles.md` | 4,300 | Bugs (OBT arrow, crates button, crouch after a takedown, guards backing off), changes (transitions, Edit layout and the admin GUI, melee gangs leaving their post), new puzzles; 10 picker answers | [[2026-11-30 Arrow Crates Crouch Guards Transitions Puzzles]] |
+| `Tycoon/2026-11-30 Full GUI Revamp.md` | 2,100 | Revamp every GUI (HUD, panels, overheads) in a reference art style, images not shapes, Claude Design, icon prompts for Google Flow; 4 picker answers (original art in that style, navy and gold, Fredoka One, uploads to the developer's account) | [[2026-11-30 Full GUI Revamp]] |
 
 Related: [[Docs Index]], [[Batch Log]], [[Reference MOC]].

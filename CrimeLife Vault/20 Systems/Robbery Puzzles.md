@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, robbery, puzzles, ui]
-updated: 2026-11-18
+updated: 2026-11-30
 sources: ["CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/NewsStation-Hacking-Randomize-Word-Button.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Puzzle-Prompt-Guard-Cash-Logo-And-GUI-Fades.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/UI-Bug-Fixes-Notification-HUD-Lockpick-Titles.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Shared-UI-Effects-FOV-Blur-And-Sounds.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Figma-Slices-Imported-To-Studio.md", "CrimeLifeRoblox/CrimeLife Vault/90 Reference/Original Prompts/RobberySystem/Performance-Optimization-And-Unification.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-2-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-2-review.md", ".superpowers/sdd/2026-11-18-open-items-pass/task-5-report.md", ".superpowers/sdd/2026-11-18-open-items-pass/task-6-report.md"]
 ---
 
@@ -43,7 +43,17 @@ The obstacles inside each robbery ([[Robbery Heists and Getaway]]): lockpicking 
 - A disabled ScreenGui never fires `MouseLeave`; effects reset buttons to rest when hidden.
 - Breach / completion screens need their own artwork: boxes and buttons are baked into the panel.
 
+## The new puzzles (2026-11-30)
+Three server-judged puzzles ([[2026-11-30 Arrow Crates Crouch Guards Transitions Puzzles]]; design: Claude Design canvas "Heist Puzzles" https://claude.ai/artifact/178Qpkjek2JjXKxyx6tkcQ).
+- **Where it lives:** `ServerScriptService.Heist.Services.HeistPuzzles` (makes and judges; `PRESETS`; pure helpers `makeWire`, `judgeWire`, `makePattern`, `makeMemory`, `judgePress`, `makeFingerprint`, `judgePicks`, `printsDiffer`; `start(player, preset, host, onSolved, stillValid)`, `isBusy`, `cancel`, `startService`), `Heist.Components.PuzzlePrompt` (a prompt that opens one, for the casino computers), remote `ReplicatedStorage.HeistShared.Remotes.HeistPuzzle`, `StarterGui.HeistPuzzleGui` (frames `WireSplice`, `PatternMemory`, `Fingerprint`, built by `ServerStorage.BuildScripts.BuildHeistPuzzleGui`) with `HeistPuzzleController`. Tests: `ServerStorage.UnitTest.Cases.HeistPuzzles_Test` (6).
+- **Wire splice:** colours (red, blue, yellow, green, purple, each also named) in two orders, never straight across; pick a wire then the socket of its colour; a line follows the pointer while one is picked. Bank Terminal 1: 4 wires, 20 s, 3 mistakes. Casino computer 2: 5 wires, 18 s.
+- **Pattern memory:** 3 x 3 pads; WATCH plays the pattern (0.45 s lit, 0.1 s gap, after 0.6 s), YOUR TURN repeats it; a wrong pad replays the round. Bank Terminal 2: rounds of 3, 4, 5, 6; casino computer 3: 4, 5, 6; 2 mistakes. The server ignores presses while the pattern plays.
+- **Fingerprint match:** the target print and two decoys drawn from 11 tilted oval ridge rings (Frames, UICorner, UIStroke); 8 pieces (90 x 90 views), 4 from the target; pick 4, CHECK. Bank vault door, 30 s, 2 mistakes. Decoys differ by 30 degrees of tilt or 2.5 px of ring spacing.
+- **Wiring:** `Terminal` deps.terminalPuzzle (HeistServer: the puzzle, then `Press`); `VaultDoor` deps.fingerprint (a short "Scan Fingerprint" press first; once a robber matches it this robbery the prompts roll the door as before; `Toggle` unchanged); `CasinoServer` computers 2 and 3 are `PuzzlePrompt`s whose solve arms the upload desk (computer 1 keeps the word hack).
+- **Rules:** one attempt per player; the server checks every move, the reach (prompt distance + 6), life, the deadline and `stillValid` (the robbery Active, the terminal not yet pressed) every 0.25 s; 20 moves a second at most; a fail closes the screen with a "HACK FAILED" toast. The screens pop and fade, blur the world and hide the HUD through `UiButtonEffects.watchModal`, register with `UI.Panels` as "HeistPuzzle", and close on X or gamepad B.
+
 ## History
+- 2026-11-30: wire splice, pattern memory and fingerprint match at the Bank terminals and vault door and casino computers 2 and 3; every puzzle pops and fades. [[2026-11-30 Arrow Crates Crouch Guards Transitions Puzzles]]
 - 2026-11-18: puzzles register with `UI.Panels` (word scramble closer fixed); the keypad releases text focus on close; `Zone` and the `PrimaryPart` spec noise fixed in the heist suite (Task 5). [[2026-11-18 Open Items Pass]]
 - 2026-11-18: `LockedDoor` re-checks reach, life and `canAttempt` on every lockpick click, drops an attempt on death and on leave (`Forget`), and takes an opt-in `maxLatencyCompensation`; `RobbableObject` and `SupplyObject` gained `enforceHold` and `checkReach`. Spec `DepositBoxesSpec`: a solve finished from 200 studs pays nothing and gives no bar. [[2026-11-18 Open Items Pass]]
 - 2026-11-17: `LockedDoor` gained `onSolved`, `objectText`, `canAttempt`, `Open(player)` and one live lockpick attempt per player across all doors (the Bank's 8 deposit boxes use them); `RobbableObject` gained `blockedReason`, `onRobbed`, `Close`, `payWith`; `MasterComputer` gained `onBreached`. [[2026-11-17 Heist Layers]]

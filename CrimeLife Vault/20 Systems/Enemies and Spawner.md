@@ -98,7 +98,11 @@ Details: [[2026-11-20 Combat Feel]].
 - Chase → Search on reaching the last seen spot without sight; Search sweeps spots 8 to 12 studs round it (`SEARCH_SWEEP_RADIUS`).
 - A flank spot must see the target (else the other side, else no flank). The wound's kneel clip is Action4. [[2026-11-20 Enemy Movement and Store Police]]
 
+## Melee gang members chase out (2026-11-30)
+`EnemyAI._extendLeash`: each think that sees the target stretches a melee member's leash (`config.leashRadius`, 70) by `Tactics.MELEE_CHASE_SLACK` 60 for `MELEE_CHASE_MEMORY` 6 s, unless the target is further out than that (`Tactics.mayChaseOut`); then it walks back to its circle's edge and searches. Gun members keep the circle. Measured: out to 88 studs from home to attack; with the target at 200, chased to 116 then back. [[2026-11-30 Arrow Crates Crouch Guards Transitions Puzzles]]
+
 ## History
+- 2026-11-30: melee gang members chase up to 60 studs past their area. [[2026-11-30 Arrow Crates Crouch Guards Transitions Puzzles]]
 - 2026-11-21: `EnemyMoves.measureLedge` needs the way over open at the top's height (a tall wall with a planter behind it read as a vault and the tween went through the wall); `Finishers.unaware`: a searching enemy and a guard without Aware can be taken down. [[2026-11-21 Vault Police Realistic Heat Quest HUD Patrols Sneak Camera Cleanup Underground]]
 - 2026-11-21: faces by mood (`NpcFaces` v2: fighters serious, angry with a target, scared when hurt or wounded; civilians calm, scared while robbed; others serious); priority: police a player first, criminals a police NPC first, `_preferBetterTarget` switches both ways mid-fight (was `_preferHostileNpc`); gang leash: `config.leashRadius` (`PATROL_RADIUS` 70, set by `EnemySpawner`) clamps every move goal and roll (`EnemyAI:_leashed`, `EnemyMoves.rollTo`), they still shoot beyond it. [[2026-11-21 Serious Faces Killable Civilians Priority Gang Areas]]
 - 2026-11-20 night: faction priority (`_findHostileNpc` first, `_preferHostileNpc` in Chase and Attack, a player's shot does not pull it off a hostile NPC); `config.pathCosts` into `_computePath`; every NPC's default animated head is hidden under a welded classic head with a random classic face (`ServerScriptService.NpcFaces`, `NpcFacesRunner`). [[2026-11-20 Bank Guards Vault Shots Patrol Paths Park and Faces]]
