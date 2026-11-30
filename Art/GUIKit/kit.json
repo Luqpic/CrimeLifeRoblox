@@ -1,0 +1,440 @@
+{
+ "Panel": {
+  "file": "Panel.png",
+  "w4": 368,
+  "h4": 372,
+  "note": "panels and modals",
+  "slice": [
+   112,
+   112,
+   256,
+   252
+  ]
+ },
+ "Card": {
+  "file": "Card.png",
+  "w4": 240,
+  "h4": 232,
+  "note": "rows and cards inside panels",
+  "slice": [
+   80,
+   80,
+   160,
+   144
+  ]
+ },
+ "Well": {
+  "file": "Well.png",
+  "w4": 192,
+  "h4": 192,
+  "note": "recessed: inputs, bar tracks, value boxes",
+  "slice": [
+   64,
+   64,
+   128,
+   128
+  ]
+ },
+ "ButtonGold": {
+  "file": "ButtonGold.png",
+  "w4": 640,
+  "h4": 220,
+  "note": "chamfered button",
+  "slice": [
+   120,
+   100,
+   520,
+   108
+  ]
+ },
+ "ButtonLime": {
+  "file": "ButtonLime.png",
+  "w4": 640,
+  "h4": 220,
+  "note": "chamfered button",
+  "slice": [
+   120,
+   100,
+   520,
+   108
+  ]
+ },
+ "ButtonRed": {
+  "file": "ButtonRed.png",
+  "w4": 640,
+  "h4": 220,
+  "note": "chamfered button",
+  "slice": [
+   120,
+   100,
+   520,
+   108
+  ]
+ },
+ "ButtonNavy": {
+  "file": "ButtonNavy.png",
+  "w4": 640,
+  "h4": 220,
+  "note": "chamfered button",
+  "slice": [
+   120,
+   100,
+   520,
+   108
+  ]
+ },
+ "ButtonGrey": {
+  "file": "ButtonGrey.png",
+  "w4": 640,
+  "h4": 220,
+  "note": "chamfered button",
+  "slice": [
+   120,
+   100,
+   520,
+   108
+  ]
+ },
+ "PillGold": {
+  "file": "PillGold.png",
+  "w4": 480,
+  "h4": 188,
+  "note": "rounded button",
+  "slice": [
+   104,
+   80,
+   376,
+   92
+  ]
+ },
+ "PillLime": {
+  "file": "PillLime.png",
+  "w4": 480,
+  "h4": 188,
+  "note": "rounded button",
+  "slice": [
+   104,
+   80,
+   376,
+   92
+  ]
+ },
+ "PillRed": {
+  "file": "PillRed.png",
+  "w4": 480,
+  "h4": 188,
+  "note": "rounded button",
+  "slice": [
+   104,
+   80,
+   376,
+   92
+  ]
+ },
+ "PillNavy": {
+  "file": "PillNavy.png",
+  "w4": 480,
+  "h4": 188,
+  "note": "rounded button",
+  "slice": [
+   104,
+   80,
+   376,
+   92
+  ]
+ },
+ "SquareNavy": {
+  "file": "SquareNavy.png",
+  "w4": 304,
+  "h4": 308,
+  "note": "HUD column, icon buttons",
+  "slice": [
+   104,
+   104,
+   200,
+   196
+  ]
+ },
+ "SquareGold": {
+  "file": "SquareGold.png",
+  "w4": 304,
+  "h4": 308,
+  "note": "selected icon button",
+  "slice": [
+   104,
+   104,
+   200,
+   196
+  ]
+ },
+ "Slot": {
+  "file": "Slot.png",
+  "w4": 256,
+  "h4": 260,
+  "note": "hotbar slot",
+  "slice": [
+   80,
+   80,
+   176,
+   172
+  ]
+ },
+ "SlotSelected": {
+  "file": "SlotSelected.png",
+  "w4": 256,
+  "h4": 260,
+  "note": "hotbar slot, selected (gold rim)",
+  "slice": [
+   80,
+   80,
+   176,
+   172
+  ]
+ },
+ "RoundRed": {
+  "file": "RoundRed.png",
+  "w4": 192,
+  "h4": 204,
+  "note": "round base for close"
+ },
+ "RoundLime": {
+  "file": "RoundLime.png",
+  "w4": 192,
+  "h4": 204,
+  "note": "round base for confirm"
+ },
+ "RoundNavy": {
+  "file": "RoundNavy.png",
+  "w4": 192,
+  "h4": 204,
+  "note": "round base for icon buttons"
+ },
+ "Close": {
+  "file": "Close.png",
+  "w4": 192,
+  "h4": 204,
+  "note": "close button (X)"
+ },
+ "TabOn": {
+  "file": "TabOn.png",
+  "w4": 512,
+  "h4": 184,
+  "note": "selected tab",
+  "slice": [
+   88,
+   80,
+   424,
+   160
+  ]
+ },
+ "TabOff": {
+  "file": "TabOff.png",
+  "w4": 512,
+  "h4": 184,
+  "note": "tab",
+  "slice": [
+   88,
+   80,
+   424,
+   160
+  ]
+ },
+ "BarTrack": {
+  "file": "BarTrack.png",
+  "w4": 768,
+  "h4": 96,
+  "note": "bar track",
+  "slice": [
+   56,
+   44,
+   712,
+   48
+  ]
+ },
+ "FillGold": {
+  "file": "FillGold.png",
+  "w4": 752,
+  "h4": 80,
+  "note": "bar fill",
+  "slice": [
+   48,
+   36,
+   704,
+   40
+  ]
+ },
+ "FillLime": {
+  "file": "FillLime.png",
+  "w4": 752,
+  "h4": 80,
+  "note": "bar fill",
+  "slice": [
+   48,
+   36,
+   704,
+   40
+  ]
+ },
+ "FillRed": {
+  "file": "FillRed.png",
+  "w4": 752,
+  "h4": 80,
+  "note": "bar fill",
+  "slice": [
+   48,
+   36,
+   704,
+   40
+  ]
+ },
+ "FillCyan": {
+  "file": "FillCyan.png",
+  "w4": 752,
+  "h4": 80,
+  "note": "bar fill",
+  "slice": [
+   48,
+   36,
+   704,
+   40
+  ]
+ },
+ "FillWhite": {
+  "file": "FillWhite.png",
+  "w4": 752,
+  "h4": 80,
+  "note": "bar fill",
+  "slice": [
+   48,
+   36,
+   704,
+   40
+  ]
+ },
+ "ShieldBadge": {
+  "file": "ShieldBadge.png",
+  "w4": 208,
+  "h4": 252,
+  "note": "level badge (number on top)"
+ },
+ "Tag": {
+  "file": "Tag.png",
+  "w4": 480,
+  "h4": 112,
+  "note": "rarity tag, tinted per rarity with ImageColor3",
+  "slice": [
+   64,
+   48,
+   416,
+   56
+  ]
+ },
+ "Plate": {
+  "file": "Plate.png",
+  "w4": 480,
+  "h4": 144,
+  "note": "overhead name plate, currency pill",
+  "slice": [
+   88,
+   68,
+   392,
+   72
+  ]
+ },
+ "RingOpen": {
+  "file": "RingOpen.png",
+  "w4": 208,
+  "h4": 220,
+  "note": "robbery badge: open"
+ },
+ "RingActive": {
+  "file": "RingActive.png",
+  "w4": 208,
+  "h4": 220,
+  "note": "robbery badge: being robbed"
+ },
+ "RingSealed": {
+  "file": "RingSealed.png",
+  "w4": 208,
+  "h4": 220,
+  "note": "robbery badge: sealed"
+ },
+ "StarOn": {
+  "file": "StarOn.png",
+  "w4": 136,
+  "h4": 129,
+  "note": "wanted star"
+ },
+ "StarOff": {
+  "file": "StarOff.png",
+  "w4": 136,
+  "h4": 129,
+  "note": "wanted star, empty"
+ },
+ "Tooltip": {
+  "file": "Tooltip.png",
+  "w4": 384,
+  "h4": 288,
+  "note": "light tooltip",
+  "slice": [
+   80,
+   80,
+   304,
+   208
+  ]
+ },
+ "ToggleOn": {
+  "file": "ToggleOn.png",
+  "w4": 352,
+  "h4": 172,
+  "note": "toggle on"
+ },
+ "ToggleOff": {
+  "file": "ToggleOff.png",
+  "w4": 352,
+  "h4": 172,
+  "note": "toggle off"
+ },
+ "Knob": {
+  "file": "Knob.png",
+  "w4": 144,
+  "h4": 156,
+  "note": "slider knob"
+ },
+ "Ribbon": {
+  "file": "Ribbon.png",
+  "w4": 1012,
+  "h4": 204,
+  "note": "title ribbon",
+  "slice": [
+   240,
+   96,
+   772,
+   100
+  ]
+ },
+ "Divider": {
+  "file": "Divider.png",
+  "w4": 828,
+  "h4": 28,
+  "note": "gold divider",
+  "slice": [
+   80,
+   8,
+   748,
+   20
+  ]
+ },
+ "HudCard": {
+  "file": "HudCard.png",
+  "w4": 368,
+  "h4": 304,
+  "note": "HUD card: quest tracker, notifications, heist widgets",
+  "slice": [
+   96,
+   96,
+   272,
+   208
+  ]
+ }
+}
