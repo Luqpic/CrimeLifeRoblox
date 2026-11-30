@@ -13,6 +13,8 @@ local RunService = game:GetService("RunService")
 local Kit = require(script.Parent.Kit)
 
 local NO_TEXT = { noText = true }
+-- a picture that replaces a clear-background label (the wanted stars): always shown
+local PICTURE = { noText = true, always = true }
 local BEHIND = { behind = true }
 
 -- The piece follows the element's BackgroundTransparency as a STATE (shop tabs: 0 = selected).
@@ -28,6 +30,54 @@ local function stateByTransparency(on: string, off: string)
 			if RunService:IsRunning() and not wired[o] then
 				wired[o] = true
 				o:GetPropertyChangedSignal("BackgroundTransparency"):Connect(sync)
+			end
+		end,
+	}
+end
+
+-- The piece follows the element's own colour as a STATE: a bright background (lime ROUTE SET) is `on`.
+local function stateByColor(on: string, off: string)
+	local wired = setmetatable({}, { __mode = "k" }) :: any
+	return {
+		noFade = true,
+		hook = function(o: GuiObject)
+			local function sync()
+				local c = o.BackgroundColor3
+				Kit.set(o, if 0.299 * c.R + 0.587 * c.G + 0.114 * c.B > 0.5 then on else off)
+			end
+			sync()
+			if RunService:IsRunning() and not wired[o] then
+				wired[o] = true
+				o:GetPropertyChangedSignal("BackgroundColor3"):Connect(sync)
+			end
+		end,
+	}
+end
+
+-- The piece follows the element's outline as a STATE. Controllers mark selected / best value / owned /
+-- claimable / filled with a bright accent outline (lime, gold) and the rest with a dark line. The outline itself
+-- stays hidden (Kit hides rims); a visible, bright outline means `on`.
+local function stateByRim(on: string, off: string)
+	local wired = setmetatable({}, { __mode = "k" }) :: any
+	return {
+		hook = function(o: GuiObject)
+			local rim = o:FindFirstChildWhichIsA("UIStroke")
+			if not rim then
+				return
+			end
+			local stroke = rim :: UIStroke
+			local function sync()
+				local c = stroke.Color
+				local bright = 0.299 * c.R + 0.587 * c.G + 0.114 * c.B > 0.5
+				Kit.set(o, if bright and stroke.Transparency < 0.5 and stroke.Thickness > 0 then on else off)
+				stroke.Enabled = false
+			end
+			sync()
+			if RunService:IsRunning() and not wired[o] then
+				wired[o] = true
+				for _, prop in { "Transparency", "Thickness", "Enabled", "Color" } do
+					stroke:GetPropertyChangedSignal(prop :: any):Connect(sync)
+				end
 			end
 		end,
 	}
@@ -93,8 +143,8 @@ return {
 	},
 	WantedHud = {
 		{ "Meter", "Plate" },
-		{ "Meter.*.Empty", "StarOff", NO_TEXT },
-		{ "Meter.*.Clip.Fill", "StarOn", NO_TEXT },
+		{ "Meter.*.Empty", "StarOff", PICTURE },
+		{ "Meter.*.Clip.Fill", "StarOn", PICTURE },
 	},
 	QuestTracker = {
 		{ "Quests.*", "HudCard" },
@@ -134,7 +184,7 @@ return {
 		{ "WeaponaryShop.ShopArea.DetailPanel.LevelChip", "Tag" },
 		{ "WeaponaryShop.TitleBar.CashChip", "Plate" },
 		{ "WeaponaryShop.TitleBar.CloseButton", "Close" },
-		{ "WeaponaryShop.InventoryColumn.Slots.*", "Card", STATE },
+		{ "WeaponaryShop.InventoryColumn.Slots.*", "Card", stateByRim("SlotSelected", "Card") },
 		{ "WeaponaryShop.ShopArea.CategoryTabs.*", "TabOff", stateByTransparency("TabOn", "TabOff") },
 		{ "WeaponaryShop.ShopArea.DetailPanel.BackButton", "PillNavy" },
 		{ "WeaponaryShop.ShopArea.DetailPanel.ActionButton", "ButtonWhite", TINT },
@@ -176,7 +226,7 @@ return {
 		{ "CashShop.*.*.Plate", "Well" },
 		{ "CashShop.*.*.BuyButton", "ButtonLime" },
 		{ "CashShop.*.*.BestValue", "PillGold" },
-		{ "CashShop.Grid.*", "Card" },
+		{ "CashShop.Grid.*", "Card", stateByRim("SlotSelected", "Card") },
 		{ "CashShop.TierTemplate", "Card" },
 		{ "CashShop.TierTemplate.Plate", "Well" },
 		{ "CashShop.TierTemplate.BuyButton", "ButtonLime" },
@@ -186,7 +236,7 @@ return {
 		{ "GamepassShop", "Panel" },
 		{ "GamepassShop.BannerPlate", "Ribbon", ribbonTitle("GAMEPASSES") },
 		{ "GamepassShop.TitleBar.CloseButton", "Close" },
-		{ "GamepassShop.Grid.*", "Card" },
+		{ "GamepassShop.Grid.*", "Card", stateByRim("SlotSelected", "Card") },
 		{ "GamepassShop.Grid.*.BuyButton", "ButtonGold" },
 		{ "GamepassShop.PassTemplate", "Card" },
 		{ "GamepassShop.PassTemplate.BuyButton", "ButtonGold" },
@@ -195,7 +245,7 @@ return {
 		{ "QuestLog", "Panel" },
 		{ "QuestLog.BannerPlate", "Ribbon", ribbonTitle("QUESTS") },
 		{ "QuestLog.TitleBar.CloseButton", "Close" },
-		{ "QuestLog.QuestList.*", "Card" },
+		{ "QuestLog.QuestList.*", "Card", stateByRim("SlotSelected", "Card") },
 		{ "QuestLog.QuestList.*.ProgressBar", "BarTrack" },
 		{ "QuestLog.QuestList.*.Status", "PillWhite", TINT },
 	},
@@ -216,15 +266,32 @@ return {
 		{ "Panel.Header.RoleChip", "PillGold" },
 		{ "Panel.Header.Close", "Close" },
 		{ "Panel.Rule", "Divider" },
-		{ "Panel.Rail.*", "PillWhite", TINT_STATE },
+		{ "Panel.Rail.*", "PillNavy", { only = "TextButton" } },
 		{ "Templates.PlayerRow", "Card" },
 		{ "Templates.ListButton", "PillNavy" },
+		-- pages are built at run time at several depths: inputs are Wells, buttons are navy pills
+		{ "Panel.Pages.*.Card.Chips.*", "Card", { only = "Frame" } },
+		{ "Panel.Pages.HEISTS.Cards.*", "Card", { only = "Frame" } },
+		{ "Panel.Pages.*.Card.WeaponList", "Well" },
+		{ "Panel.Pages.SERVER.Stats", "Well" },
+		{ "Panel.Pages.*.*", "Well", { only = "TextBox" } },
+		{ "Panel.Pages.*.*.*", "Well", { only = "TextBox" } },
+		{ "Panel.Pages.*.*.*.*", "Well", { only = "TextBox" } },
+		{ "Panel.Pages.*.*.*.*.*", "Well", { only = "TextBox" } },
+		{ "Panel.Pages.*.*", "PillNavy", { only = "TextButton" } },
+		{ "Panel.Pages.*.*.*", "PillNavy", { only = "TextButton" } },
+		{ "Panel.Pages.*.*.*.*", "PillNavy", { only = "TextButton" } },
+		{ "Panel.Pages.*.*.*.*.*", "PillNavy", { only = "TextButton" } },
 	},
 	CityMapGui = {
 		{ "Panel", "Panel" },
 		{ "Panel.MapFrame", "Well" },
 		{ "Panel.Side.Close", "Close" },
 		{ "Templates.TagPin", "Tag" },
+		{ "Panel.Side.List.*", "Card", stateByRim("SlotSelected", "Card") },
+		-- ROUTE keeps a lime colour either way; the set route is the filled one (clear background = not set)
+		{ "Panel.Side.List.*.Route", "ButtonNavy", stateByTransparency("ButtonLime", "ButtonNavy") },
+		{ "Panel.Side.People.*", "PillNavy" },
 	},
 
 	-- Modals and puzzles
@@ -276,5 +343,23 @@ return {
 		{ "Frame", "Panel" },
 		{ "Frame.Frame", "Well" },
 		{ "Frame.TextButton", "ButtonGold" },
+	},
+	QuestResponsesGui = {
+		{ "dialogResponses.*", "PillNavy" },
+		{ "dialogResponses.*.Num", "RoundLime" },
+	},
+
+	-- Overheads: BillboardGuis in the world, keyed "Billboard:<name>" (KitSkinner watches Workspace).
+	-- Every text on every world BillboardGui is styled too; SurfaceGuis (signs, screens) are left as art.
+	["Billboard:gui"] = { -- quest givers
+		{ "name", "Plate" },
+		{ "dialog", "PillGold" },
+	},
+	["Billboard:EnemyGUI"] = {
+		{ "GUI.HealthGUI", "BarTrack" },
+		{ "GUI.HealthGUI.Healthbar", "FillRed" },
+	},
+	["Billboard:UploadBillboard"] = {
+		{ "TextLabel", "Plate" },
 	},
 }

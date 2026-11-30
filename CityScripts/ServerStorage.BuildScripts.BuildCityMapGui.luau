@@ -139,7 +139,10 @@ return function()
 	stroke(panel, C.line, 1.5)
 	new("UIScale", { Name = "Pop" }, panel)
 
-	local mapFrame = new("Frame", {
+	-- A CanvasGroup, not a Frame (2026-11-30, developer: "The map corners are poking out its pointy corners over the
+	-- map"): ClipsDescendants clips to the square box, so the square map art drew past the rounded corner. A
+	-- CanvasGroup clips its children to its UICorner.
+	local mapFrame = new("CanvasGroup", {
 		Name = "MapFrame", Position = UDim2.fromOffset(20, 20), Size = UDim2.fromOffset(620, 620),
 		BackgroundColor3 = C.inset, ClipsDescendants = true,
 	}, panel)
@@ -233,7 +236,10 @@ return function()
 	-- scales it. Its UIScale sits on the frame, so UIScaleController leaves it alone and it scales about its anchor.
 	-- Authored where Play puts it at the HUD's full scale (2026-11-30, Edit matches Play): its bottom 10 px above the
 	-- cash display (x 115, top 95 from the bottom), so in Edit it no longer covers the button column.
-	local frame = new("Frame", {
+	-- A CanvasGroup, not a Frame (2026-11-30, developer: "The map corners are poking out its pointy corners over the
+	-- map"): ClipsDescendants clips to the square box, so the square map art drew past the rounded corner. A
+	-- CanvasGroup clips its children to its UICorner.
+	local frame = new("CanvasGroup", {
 		Name = "Minimap", AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 115, 1, -105), Size = UDim2.fromOffset(220, 220),
 		BackgroundColor3 = C.inset, ClipsDescendants = true,
 	}, mini)

@@ -141,3 +141,6 @@ An ImageButton with `ScaleType.Slice` and a `UICorner` drew a 3 x 3 grid of roun
 
 ## A clear UIGradient hides an element's own look, not its children (2026-11-30)
 A `UIGradient` with `Transparency = NumberSequence.new(1)` hides the element's own background, text and image while its children still draw, and its `BackgroundTransparency` keeps moving under fades. UI.Kit uses it (`KitHide`) to put a kit skin under any element. Not on a `CanvasGroup`: there it hides the whole group. [[2026-11-30 GUI Kit Revamp Part 1]]
+
+## ClipsDescendants clips to the box, not to the UICorner (2026-11-30)
+A rounded Frame with `ClipsDescendants` still lets its children draw into the corners it rounded off: the square city map and minimap art poked past their rounded frames ("The map corners are poking out its pointy corners over the map"). A `CanvasGroup` with the same `UICorner` clips to the rounded shape. It renders to a texture, so keep it small or still. [[2026-11-30 GUI Kit Revamp Part 2 Map Corners Weapon Sideshots]]

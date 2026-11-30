@@ -8,6 +8,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
 local LevelingConstants = require(ReplicatedStorage:WaitForChild("Leveling"):WaitForChild("Constants"))
+local Kit = require(ReplicatedStorage:WaitForChild("UI"):WaitForChild("Kit"))
 local MovementConstants = require(ReplicatedStorage.Movement.Constants)
 
 local player = Players.LocalPlayer
@@ -32,22 +33,36 @@ bar.Parent = gui
 local fill = bar:WaitForChild("Fill")
 local levelLabel = bar:WaitForChild("LevelLabel")
 
--- Experience icon inside the bar's left end, white like the level text: a fill-coloured icon vanished
--- into the fill as soon as the bar filled past it. Sized from the bar's height (80%) so it fits whatever
--- the template's height is, and drawn above the fill.
-local BAR_ICON_INSET = 4
-local barIcon = Instance.new("ImageLabel")
-barIcon.Name = "XpIcon"
-barIcon.BackgroundTransparency = 1
-barIcon.Image = LevelingConstants.XP_ICON_ID
-barIcon.ImageColor3 = Color3.new(1, 1, 1)
-barIcon.ScaleType = Enum.ScaleType.Fit
-barIcon.AnchorPoint = Vector2.new(0, 0.5)
-barIcon.SizeConstraint = Enum.SizeConstraint.RelativeYY
-barIcon.Size = UDim2.fromScale(0.8, 0.8)
-barIcon.Position = UDim2.new(0, BAR_ICON_INSET, 0.5, 0)
-barIcon.ZIndex = math.max(fill.ZIndex, levelLabel.ZIndex) + 1
-barIcon.Parent = bar
+-- GUI revamp (2026-11-30, Claude Design board "HUD"): the bar is the kit's (UI.Kit skins it through
+-- KitMap), thick enough to read its own XP, and the level sits in a kit shield badge on the bar's left
+-- end (it replaced the XP icon that lived there). The bar is a CanvasGroup, which clips, so the badge
+-- is a sibling centred on the bar's left edge, not a child.
+local BAR_SIZE = Vector2.new(300, 22)
+local BADGE_SIZE = Vector2.new(40, 48)
+bar.Size = UDim2.fromOffset(BAR_SIZE.X, BAR_SIZE.Y)
+
+local badge = Instance.new("ImageLabel")
+badge.Name = "LevelBadge"
+badge.BackgroundTransparency = 1
+Kit.setImage(badge, "ShieldBadge")
+badge.AnchorPoint = Vector2.new(0.5, 0.5)
+badge.Size = UDim2.fromOffset(BADGE_SIZE.X, BADGE_SIZE.Y)
+-- bar anchor is (0.5, 1): its left edge is -width/2, its middle -height/2 from its Position
+badge.Position = bar.Position + UDim2.fromOffset(-BAR_SIZE.X / 2, -BAR_SIZE.Y / 2)
+badge.ZIndex = bar.ZIndex + 2
+badge.Parent = gui
+
+local badgeLabel = Instance.new("TextLabel")
+badgeLabel.Name = "Level"
+badgeLabel.BackgroundTransparency = 1
+badgeLabel.Size = UDim2.fromScale(1, 1)
+badgeLabel.TextColor3 = Color3.new(1, 1, 1)
+badgeLabel.TextSize = 18
+badgeLabel.ZIndex = badge.ZIndex + 1
+badgeLabel.Parent = badge
+Kit.text(badgeLabel)
+-- the shield's point: the number sits in the round upper part
+;(badgeLabel:FindFirstChildWhichIsA("UIPadding") :: UIPadding).PaddingBottom = UDim.new(0, 10)
 
 -- ============================================
 -- LEVEL-UP POPUP (still transient)
@@ -295,7 +310,8 @@ local function refreshBarValues()
 	local nextLevelXp = (player:GetAttribute("NextLevelXP") :: number?) or 0
 	local level = (player:GetAttribute("Level") :: number?) or 1
 
-	levelLabel.Text = `Lv. {level}`
+	badgeLabel.Text = tostring(level)
+	levelLabel.Text = if nextLevelXp > 0 then `{xp} / {nextLevelXp} XP` else "MAX"
 	-- NextLevelXP is 0 only at the cap, where a full bar is the right "maxed" read.
 	local fraction = if nextLevelXp > 0 then math.clamp(xp / nextLevelXp, 0, 1) else 1
 

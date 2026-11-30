@@ -44,3 +44,35 @@ end
 playerGui.ChildAdded:Connect(function(gui)
 	task.defer(watch, gui)
 end)
+
+-- Overheads: world BillboardGuis (robbery badges, quest givers, enemy bars, casino uploads), rules
+-- under "Billboard:<name>". Only BillboardGuis: SurfaceGuis are signs and screens, part of the art.
+local watchedBoards: { [Instance]: boolean } = setmetatable({}, { __mode = "k" }) :: any
+
+local function watchBoard(board: Instance)
+	if not board:IsA("BillboardGui") or watchedBoards[board] then
+		return
+	end
+	watchedBoards[board] = true
+	local rules = KitMap["Billboard:" .. board.Name]
+	Kit.apply(board, rules)
+	board.DescendantAdded:Connect(function(d)
+		task.defer(function()
+			if d.Parent and d:IsDescendantOf(board) then
+				Kit.applyOne(d, board, rules)
+			end
+		end)
+	end)
+end
+
+for _, d in workspace:GetDescendants() do
+	if d:IsA("BillboardGui") then
+		task.spawn(watchBoard, d)
+	end
+end
+workspace.DescendantAdded:Connect(function(d)
+	if d:IsA("BillboardGui") then
+		-- deferred so the board's own children are in when it is skinned
+		task.defer(watchBoard, d)
+	end
+end)

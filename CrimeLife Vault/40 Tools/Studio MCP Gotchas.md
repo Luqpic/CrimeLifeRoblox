@@ -85,3 +85,6 @@ Related: [[Tools MOC]] · [[Screen Captures]] · [[Studio Host and Instance Id]]
 - A temporary Script cannot read or write `Source` (capability PluginOrOpenCloud): two heist specs fail that way. Run the heist suite from `execute_luau` (783 / 0) and the city suite from a temporary Script.
 - Several police share the name `Enemy` in `workspace.Police`; `FindFirstChild("Enemy")` returns a far, streamed-out one. Pick by distance.
 - After a long pause the machine may have lost the network: `HttpError: DnsResolve` in the output, and `ContentProvider:PreloadAsync` fails for images that loaded earlier. Not a code fault; restart Play once the network is back.
+
+## One screen capture at a time (2026-11-30)
+Several `screen_capture` calls sent together: one returns, the rest stall past 120 s and move to the background. Send captures one after another. For contact sheets set `workspace.CurrentCamera.FieldOfView` low (30) for a near-flat view and `StarterGui.ShowDevelopmentGui = false` to hide the GUIs, then restore both. [[2026-11-30 GUI Kit Revamp Part 2 Map Corners Weapon Sideshots]]

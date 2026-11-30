@@ -184,6 +184,10 @@ local function hideOwn(o: GuiObject)
 		-- A UIGradient on a CanvasGroup would hide the whole group, children included, so its own
 		-- background is held clear instead (a fade restoring it is undone in the same frame). The
 		-- group fades its skin through GroupTransparency.
+		local stale = o:FindFirstChild("KitHide")
+		if stale then
+			stale:Destroy() -- left from when this element was a Frame (the map frames became CanvasGroups)
+		end
 		o.BackgroundTransparency = 1
 		if once(o, "clear") then
 			o:GetPropertyChangedSignal("BackgroundTransparency"):Connect(function()
@@ -414,7 +418,8 @@ end
 --   once; without it such an element is treated as a popup waiting to fade in.
 -- behind: the element's own picture is CONTENT (a weapon icon on a dark tile): the skin goes behind
 --   it as a sibling and the picture stays.
-export type Opts = { noText: boolean?, tint: boolean?, noFade: boolean?, always: boolean?, behind: boolean?, hook: ((GuiObject) -> ())? }
+-- only: the rule matches elements of this class only ("TextBox", "TextButton", "Frame").
+export type Opts = { noText: boolean?, tint: boolean?, noFade: boolean?, always: boolean?, behind: boolean?, only: string?, hook: ((GuiObject) -> ())? }
 
 local function followTint(o: GuiObject, img: ImageLabel | ImageButton)
 	img.ImageColor3 = o.BackgroundColor3
@@ -455,6 +460,8 @@ function Kit.skin(o: GuiObject, name: string, opts: Opts?): boolean
 		end
 		if options.tint then
 			followTint(o, o :: any)
+		else
+			(o :: ImageLabel).ImageColor3 = Color3.new(1, 1, 1) -- an earlier tinted rule must not linger
 		end
 		if options.hook then
 			options.hook(o)
@@ -469,6 +476,8 @@ function Kit.skin(o: GuiObject, name: string, opts: Opts?): boolean
 		local back = backSkin(o, name)
 		if back and options.tint then
 			followTint(o, back)
+		elseif back then
+			back.ImageColor3 = Color3.new(1, 1, 1)
 		end
 		if options.hook then
 			options.hook(o)
@@ -515,6 +524,8 @@ function Kit.skin(o: GuiObject, name: string, opts: Opts?): boolean
 	end
 	if options.tint then
 		followTint(o, s)
+	else
+		s.ImageColor3 = Color3.new(1, 1, 1)
 	end
 	if not options.noFade and once(s, "fade") then
 		followFade(o, s)
@@ -602,7 +613,9 @@ function Kit.applyOne(o: Instance, root: Instance, rules: { Rule }?)
 	if rules then
 		local path = relPath(o, root)
 		for _, rule in rules do
-			if matches(path, rule[1]) then
+			-- rule option `only = "TextBox"` limits a glob to one class (admin pages mix inputs and buttons)
+			local only = rule[3] and rule[3].only
+			if (only == nil or o:IsA(only)) and matches(path, rule[1]) then
 				drawn = Kit.skin(o, rule[2], rule[3])
 				matched = true
 				break

@@ -48,6 +48,8 @@ The full wording of each request is in [[Original Prompts]]; every picker answer
 ## GUI
 - Every text is centred horizontally and vertically inside its frame: "Can you center the text vertically and horizontally on each GUI" (2026-11-30). In Studio: `TextXAlignment.Center` + `TextYAlignment.Center` on every label.
 - Every text has padding inside its frame and HUD element: "Ensure there's a padding for each text in the frame and HUD GUI" (2026-11-30). In Studio: a `UIPadding` on every label (never text touching a rim).
+- Map frames must not show square map corners past their rounded rim: "The map corners are poking out its pointy corners over the map" (2026-11-30).
+- Weapon icons are to be redone "in a more cartoonihs low poly way" from side shots, one universal Google Flow prompt for all weapons (2026-11-30). [[Weapon Icon Prompt]]
 - The revamp: original art in the reference sheet's style, dark navy and gold, Fredoka One, images not shapes, no design mistakes, no sudden cuts, no overlaps (2026-11-30). [[2026-11-30 Full GUI Revamp]]
 
 ## The game

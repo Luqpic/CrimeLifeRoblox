@@ -241,3 +241,9 @@ All from [[2026-11-21 Vault Police Realistic Heat Quest HUD Patrols Sneak Camera
 ## Documentation drift
 
 None open (all three items closed 2026-11-18). [[2026-11-18 Open Items Pass]]
+
+## GUI revamp (2026-11-30)
+- [ ] Developer: Google Flow icons for the HUD set ([[GUI Revamp Icon Prompts]]) and the 61 weapons ([[Weapon Icon Prompt]]); Claude keys, uploads and swaps them in.
+- [ ] Check in Play: gamepasses, player card, skins card, the three puzzles, heist modals and heist HUD, death screen, casino jackpot, notifications; phones and gamepad.
+- [ ] Quest log has no empty-state text when no quest is accepted.
+- [ ] Column icons for crates, player card, quests and the Crowbar tool icon do not load for this account (image assets).
