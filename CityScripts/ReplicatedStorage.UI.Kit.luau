@@ -100,6 +100,21 @@ Kit.PIECES = {
 	GlowSoft = { id = "rbxassetid://113944231882191", w = 127, h = 127, slice = nil },
 	Shockwave = { id = "rbxassetid://108770446744613", w = 128, h = 128, slice = nil },
 	Twinkle = { id = "rbxassetid://126936553432919", w = 60, h = 60, slice = nil },
+	-- Puzzles round 2 (2026-12-01, Art/GUIKit/Puzzles, tools/guikit/puzzles.py): separate drawn layers exported at their
+	-- full canvas (never trimmed). LockDial2, the ZoneArcs and PickHand share one 240 box, centre on centre.
+	LockDial2 = { id = "rbxassetid://84612818483072", w = 240, h = 240, slice = nil },
+	ZoneArc60 = { id = "rbxassetid://111486618728163", w = 240, h = 240, slice = nil },
+	ZoneArc45 = { id = "rbxassetid://101688195425286", w = 240, h = 240, slice = nil },
+	ZoneArc32 = { id = "rbxassetid://130837826661035", w = 240, h = 240, slice = nil },
+	ZoneArc22 = { id = "rbxassetid://140414995137615", w = 240, h = 240, slice = nil },
+	PickHand = { id = "rbxassetid://131733745161529", w = 240, h = 240, slice = nil },
+	DialHub = { id = "rbxassetid://122668022544116", w = 72, h = 72, slice = nil },
+	Shackle = { id = "rbxassetid://116076500511202", w = 194, h = 184, slice = nil },
+	PadlockBody2 = { id = "rbxassetid://116982894357774", w = 324, h = 260, slice = nil },
+	GlassTube = { id = "rbxassetid://100490190803510", w = 72, h = 264, slice = Rect.new(136, 152, 152, 904) },
+	ScreenPlain = { id = "rbxassetid://87632452766991", w = 144, h = 124, slice = Rect.new(144, 144, 432, 328) },
+	WireEnd = { id = "rbxassetid://89934259004173", w = 194, h = 76, slice = nil },
+	Socket = { id = "rbxassetid://119931972543867", w = 224, h = 76, slice = nil },
 } :: { [string]: { id: string, w: number, h: number, slice: Rect? } }
 
 local IS_PLAY = RunService:IsRunning()

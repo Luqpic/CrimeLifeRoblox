@@ -6,6 +6,7 @@ local UserInputService = game:GetService("UserInputService")
 local Constants = require(ReplicatedStorage.Blaster.Constants)
 local InputCategorizer = require(script.Parent.InputCategorizer)
 local disconnectAndClear = require(ReplicatedStorage.Utility.disconnectAndClear)
+local WeaponIcons = require(ReplicatedStorage.UI.WeaponIconsDiagonal) :: { [string]: string }
 
 local player = Players.LocalPlayer
 local playerGui = player.PlayerGui
@@ -38,14 +39,25 @@ function GuiController.new(blaster: Tool)
 	local infiniteAmmo = blaster:GetAttribute(Constants.INFINITE_AMMO_ATTRIBUTE) or false
 
 	local blasterGui = blasterGuiTemplate:Clone()
-	-- Weapons are identified by name rather than an icon, matching the backpack (Roblox's default
-	-- backpack falls back to the Tool's name once TextureId is empty). The name never changes for
-	-- the life of this GUI, so it is set once here.
-	blasterGui.Blaster.IconLabel.Visible = false
-	blasterGui.Blaster.NameLabel.Text = blaster.Name
+	-- 2026-12-01 (developer: "Fix the alignment of the words and numbers ... add a small logo of the weapon behind
+	-- the GUI"): a fixed card, the name centred on top, the count and the magazine on one baseline below, and the
+	-- weapon's icon faint behind them. The name never changes for the life of this GUI, so it is set once here.
+	local card = blasterGui.Blaster
+	card.NameLabel.Text = blaster.Name
+	local art = card:FindFirstChild("WeaponArt") :: ImageLabel?
+	if art then
+		art.Image = WeaponIcons[blaster.Name] or blaster.TextureId
+	end
 	-- An infinite-ammo weapon (melee) has no count worth showing, so the readout is hidden outright
-	-- rather than left displaying a number that never moves.
-	blasterGui.Blaster.Ammo.Visible = not infiniteAmmo
+	-- rather than left displaying a number that never moves: the name alone, centred in a shorter card.
+	card.Ammo.Visible = not infiniteAmmo
+	if infiniteAmmo then
+		card.Size = UDim2.fromOffset(card.Size.X.Offset, 64)
+		card.NameLabel.AnchorPoint = Vector2.new(0, 0.5)
+		card.NameLabel.Position = UDim2.fromScale(0, 0.5)
+		card.NameLabel.Size = UDim2.new(1, 0, 0, 30)
+		card.NameLabel.TextSize = 22
+	end
 	blasterGui.Blaster.Ammo.MagazineLabel.Text = `/{magazineSize}`
 	blasterGui.Enabled = false
 	blasterGui.Parent = playerGui

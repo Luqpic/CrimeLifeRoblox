@@ -1,0 +1,105 @@
+{
+ "LockDial2": {
+  "file": "LockDial2.png",
+  "w4": 960,
+  "h4": 960,
+  "note": "lock dial: steel rim, navy face, zone groove, ticks (shares the 216 box)",
+  "edgeAlpha": 0
+ },
+ "ZoneArc60": {
+  "file": "ZoneArc60.png",
+  "w4": 960,
+  "h4": 960,
+  "note": "sweet zone arc, 60 degrees, centred at 12 o'clock (white, tinted)",
+  "edgeAlpha": 0
+ },
+ "ZoneArc45": {
+  "file": "ZoneArc45.png",
+  "w4": 960,
+  "h4": 960,
+  "note": "sweet zone arc, 45 degrees, centred at 12 o'clock (white, tinted)",
+  "edgeAlpha": 0
+ },
+ "ZoneArc32": {
+  "file": "ZoneArc32.png",
+  "w4": 960,
+  "h4": 960,
+  "note": "sweet zone arc, 32 degrees, centred at 12 o'clock (white, tinted)",
+  "edgeAlpha": 0
+ },
+ "ZoneArc22": {
+  "file": "ZoneArc22.png",
+  "w4": 960,
+  "h4": 960,
+  "note": "sweet zone arc, 22 degrees, centred at 12 o'clock (white, tinted)",
+  "edgeAlpha": 0
+ },
+ "PickHand": {
+  "file": "PickHand.png",
+  "w4": 960,
+  "h4": 960,
+  "note": "lock pick as a dial hand: rotates about the box centre (shares the 216 box)",
+  "edgeAlpha": 0
+ },
+ "DialHub": {
+  "file": "DialHub.png",
+  "w4": 288,
+  "h4": 288,
+  "note": "gold hub with a keyhole, over the pick's base",
+  "edgeAlpha": 0
+ },
+ "Shackle": {
+  "file": "Shackle.png",
+  "w4": 776,
+  "h4": 736,
+  "note": "padlock shackle, its own piece (lifts when the lock opens)",
+  "edgeAlpha": 0
+ },
+ "PadlockBody2": {
+  "file": "PadlockBody2.png",
+  "w4": 1296,
+  "h4": 1040,
+  "note": "brass padlock body with the dial's recess",
+  "edgeAlpha": 0
+ },
+ "GlassTube": {
+  "file": "GlassTube.png",
+  "w4": 288,
+  "h4": 1056,
+  "note": "progress tube, vertical (9-slice)",
+  "edgeAlpha": 0,
+  "slice": [
+   136,
+   152,
+   152,
+   904
+  ]
+ },
+ "ScreenPlain": {
+  "file": "ScreenPlain.png",
+  "w4": 576,
+  "h4": 496,
+  "note": "terminal screen without the power light (it read as a stray dot when small)",
+  "edgeAlpha": 0,
+  "slice": [
+   144,
+   144,
+   432,
+   328
+  ]
+ },
+ "WireEnd": {
+  "file": "WireEnd.png",
+  "w4": 776,
+  "h4": 304,
+  "note": "wire with its plug, tinted per wire",
+  "edgeAlpha": 0
+ },
+ "Socket": {
+  "file": "Socket.png",
+  "w4": 896,
+  "h4": 304,
+  "note": "wire socket: port at the left, the colour name on the plate",
+  "edgeAlpha": 0
+ }
+}

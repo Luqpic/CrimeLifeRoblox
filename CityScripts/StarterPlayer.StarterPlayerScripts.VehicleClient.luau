@@ -1,0 +1,733 @@
+--!strict
+-- Cars, the player's side (2026-12-01; developer: "you see your own customised car on a garage (use a placeholder for
+-- now) ... you can buy different cars and you can spawn where you want (put your cursor anywhere in the viewport, if
+-- it's green it can spawn, if it's red, something is blocking them)"; picked "Cash only", "Near you, one car", OBT's
+-- full set).
+--   Garage: a placeholder room built here, high above the city, with the car on a turntable; the menu (GarageGui)
+--     round it: tabs CARS, PAINT, RIMS, GLOW, UPGRADES, the item strip, the car's card, SPAWN. Picking an item shows
+--     it on the car at once; the server charges and saves (Vehicles.Remotes.Garage).
+--   Spawning: a ghost of the car follows the pointer, green where it can park, red (with the reason) where not; a
+--     click parks it there (the server re-checks with the same Vehicles.Placement test).
+--   Driving: in your own car's DriveSeat, OBT's Chassis runs here on your client (you own the car's physics).
+local ContextActionService = game:GetService("ContextActionService")
+local HttpService = game:GetService("HttpService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+
+local Vehicles = ReplicatedStorage:WaitForChild("Vehicles")
+local Catalog = require(Vehicles:WaitForChild("Catalog"))
+local CarLook = require(Vehicles:WaitForChild("CarLook"))
+local Placement = require(Vehicles:WaitForChild("Placement"))
+local Chassis = require(Vehicles:WaitForChild("Chassis"))
+local UI = ReplicatedStorage:WaitForChild("UI")
+local Panels = require(UI:WaitForChild("Panels"))
+local Sounds = require(UI:WaitForChild("Sounds"))
+local Transitions = require(UI:WaitForChild("Transitions"))
+local remote = Vehicles:WaitForChild("Remotes"):WaitForChild("Garage") :: RemoteFunction
+
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+local gui = playerGui:WaitForChild("GarageGui") :: ScreenGui
+local root = gui:WaitForChild("Garage") :: Frame
+local tabs = root:WaitForChild("Tabs") :: Frame
+local info = root:WaitForChild("Info") :: Frame
+local items = (root:WaitForChild("Strip") :: Frame):WaitForChild("Items") :: ScrollingFrame
+local cashLabel = (root:WaitForChild("TopBar") :: Frame):WaitForChild("Cash"):WaitForChild("Value") :: TextLabel
+local actionButton = info:WaitForChild("Action") :: TextButton
+local messageLabel = info:WaitForChild("Message") :: TextLabel
+local spawnButton = info:WaitForChild("Spawn") :: TextButton
+local cardTemplate = gui:WaitForChild("Templates"):WaitForChild("ItemCard") :: TextButton
+local driveHud = gui:WaitForChild("DriveHud") :: Frame
+local placeHud = gui:WaitForChild("PlaceHud") :: Frame
+
+local LIME, WHITE = Color3.fromRGB(183, 240, 58), Color3.new(1, 1, 1)
+local GOLD, GREY = Color3.fromRGB(255, 190, 46), Color3.fromRGB(70, 78, 110)
+
+type CarMods = { paint: string, paints: { [string]: boolean }, rim: string, rims: { [string]: boolean }, glow: string, glows: { [string]: boolean }, up: { [string]: number } }
+type State = { owned: { [string]: boolean }, selected: string?, mods: { [string]: CarMods } }
+
+local function state(): State
+	local raw = player:GetAttribute("Garage")
+	local ok, decoded = pcall(function()
+		return HttpService:JSONDecode(raw :: string)
+	end)
+	local s = if ok and typeof(decoded) == "table" then decoded else {}
+	s.owned = s.owned or {}
+	s.mods = s.mods or {}
+	return s :: State
+end
+
+local function commas(n: number): string
+	local s = tostring(math.floor(n))
+	repeat
+		local k
+		s, k = string.gsub(s, "^(-?%d+)(%d%d%d)", "%1,%2")
+	until k == 0
+	return s
+end
+
+local function cash(): number
+	local leaderstats = player:FindFirstChild("leaderstats")
+	local c = leaderstats and leaderstats:FindFirstChild("Cash")
+	return if c and c:IsA("ValueBase") then (c :: any).Value else 0
+end
+
+------------------------------------------------------------------------------------------------- the garage room
+-- A placeholder room (the developer's words): concrete floor with lime bay lines, a back wall, a turntable, warm key
+-- light. Built on open, removed on close (nothing of it exists while you play).
+local ROOM = CFrame.new(600, 2600, 0)
+local CAM = CFrame.lookAt(Vector3.new(-16, 7.5, 19), Vector3.new(-3.5, 2.4, 0)) -- the car sits left of the info card
+local room: Folder? = nil
+local showCar: Model? = nil
+local turn = 0
+
+local function part(name: string, size: Vector3, cf: CFrame, color: Color3, material: Enum.Material?, shape: Enum.PartType?): Part
+	local p = Instance.new("Part")
+	p.Name = name
+	p.Anchored = true
+	p.CanCollide, p.CanQuery, p.CanTouch = false, false, false
+	p.Size = size
+	p.CFrame = ROOM * cf
+	p.Color = color
+	p.Material = material or Enum.Material.SmoothPlastic
+	if shape then
+		p.Shape = shape
+	end
+	p.Parent = room
+	return p
+end
+
+local function buildRoom()
+	if room then
+		return
+	end
+	local f = Instance.new("Folder")
+	f.Name = "GarageStage"
+	f.Parent = workspace
+	room = f
+	part("Floor", Vector3.new(80, 1, 80), CFrame.new(0, -0.5, 0), Color3.fromRGB(70, 74, 88), Enum.Material.Concrete)
+	part("Back", Vector3.new(80, 30, 1), CFrame.new(0, 15, -14), Color3.fromRGB(34, 40, 70), Enum.Material.SmoothPlastic)
+	part("Left", Vector3.new(1, 30, 80), CFrame.new(-30, 15, 0), Color3.fromRGB(28, 34, 62))
+	part("Right", Vector3.new(1, 30, 80), CFrame.new(30, 15, 0), Color3.fromRGB(28, 34, 62))
+	part("Front", Vector3.new(80, 30, 1), CFrame.new(0, 15, 34), Color3.fromRGB(28, 34, 62))
+	part("Ceiling", Vector3.new(80, 1, 80), CFrame.new(0, 30, 0), Color3.fromRGB(20, 24, 46))
+	for _, x in { -13, 13 } do
+		part("BayLine", Vector3.new(0.4, 0.05, 30), CFrame.new(x, 0.03, 4), LIME, Enum.Material.Neon)
+	end
+	part("Turntable", Vector3.new(0.4, 26, 26), CFrame.new(-3.5, 0.2, 0) * CFrame.Angles(0, 0, math.rad(90)), Color3.fromRGB(50, 56, 80), Enum.Material.DiamondPlate, Enum.PartType.Cylinder)
+	part("TurntableRim", Vector3.new(0.3, 26.6, 26.6), CFrame.new(-3.5, 0.15, 0) * CFrame.Angles(0, 0, math.rad(90)), Color3.fromRGB(255, 190, 46), Enum.Material.SmoothPlastic, Enum.PartType.Cylinder)
+	local key = part("Key", Vector3.new(1, 1, 1), CFrame.new(-3.5, 22, 8), Color3.new())
+	key.Transparency = 1
+	local spot = Instance.new("SpotLight")
+	spot.Face = Enum.NormalId.Bottom
+	spot.Angle = 70
+	spot.Range = 40
+	spot.Brightness = 4
+	spot.Color = Color3.fromRGB(255, 240, 215)
+	spot.Shadows = true
+	spot.Parent = key
+	local fill = part("Fill", Vector3.new(1, 1, 1), CFrame.new(-18, 8, 14), Color3.new())
+	fill.Transparency = 1
+	local light = Instance.new("PointLight")
+	light.Range = 40
+	light.Brightness = 1.4
+	light.Color = Color3.fromRGB(120, 150, 255)
+	light.Parent = fill
+end
+
+local function clearRoom()
+	if room then
+		room:Destroy()
+	end
+	room, showCar = nil, nil
+end
+
+-- The car on the turntable, in `mods` (what the menu is showing, bought or not).
+local function show(key: string, mods: any)
+	local template = Vehicles.Cars:FindFirstChild(key) :: Model?
+	if not (template and room) then
+		return
+	end
+	if showCar and showCar:GetAttribute("CarKey") ~= key then
+		showCar:Destroy()
+		showCar = nil
+	end
+	if not showCar then
+		local c = template:Clone()
+		for _, p in c:GetDescendants() do
+			if p:IsA("BasePart") then
+				p.Anchored = true
+				p.CanCollide, p.CanQuery, p.CanTouch = false, false, false
+			end
+		end
+		c.Parent = room
+		showCar = c
+	end
+	CarLook.apply(showCar :: Model, key, mods)
+end
+
+local function cameraStep(dt: number)
+	local camera = workspace.CurrentCamera
+	camera.CameraType = Enum.CameraType.Scriptable
+	camera.CFrame = ROOM * CAM
+	turn += dt * 0.35
+	if showCar then
+		showCar:PivotTo(ROOM * CFrame.new(-3.5, 0.4, 0) * CFrame.Angles(0, turn, 0) * (Vehicles.Cars:FindFirstChild(showCar:GetAttribute("CarKey") :: string) :: Model):GetPivot())
+	end
+end
+
+------------------------------------------------------------------------------------------------- the menu
+local isOpen = false
+local tab = "CARS"
+local viewKey: string? = nil -- the car on show
+local preview: { kind: string, option: string }? = nil -- an option picked on the strip
+
+local function modsFor(s: State, key: string): any
+	local m = s.mods[key]
+	local view = {
+		paint = if m then m.paint else "Factory",
+		rim = if m then m.rim else "Stock",
+		glow = if m then m.glow else "None",
+		up = if m then m.up else {},
+	}
+	if preview then
+		(view :: any)[preview.kind] = preview.option
+	end
+	return view
+end
+
+local function setStat(name: string, value: number, max: number, shown: string)
+	local row = info:WaitForChild("Stats"):FindFirstChild(name) :: Frame?
+	if not row then
+		return
+	end
+	(row:FindFirstChild("Value") :: TextLabel).Text = shown
+	local fill = (row:FindFirstChild("Track") :: Frame):FindFirstChild("Fill") :: Frame
+	TweenService:Create(fill, TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Size = UDim2.fromScale(math.clamp(value / max, 0.04, 1), 1) }):Play()
+end
+
+-- What the action button does now, its words and its colour.
+type Action = { label: string, run: (() -> ())?, enabled: boolean }
+local currentAction: Action = { label = "", enabled = false }
+
+local function call(action: string, a: any?, b: any?)
+	local ok, reply = pcall(remote.InvokeServer, remote, action, a, b)
+	if not ok or typeof(reply) ~= "table" then
+		reply = { ok = false, message = "No answer from the server." }
+	end
+	messageLabel.TextColor3 = if reply.ok then LIME else Color3.fromRGB(255, 120, 120)
+	messageLabel.Text = reply.message or ""
+	if reply.ok then
+		Sounds.click():Play()
+	else
+		Sounds.denied():Play()
+	end
+	return reply.ok
+end
+
+local refresh: () -> ()
+
+local function actionFor(s: State, key: string): Action
+	local car = Catalog.BY_KEY[key]
+	local m = s.mods[key]
+	if not s.owned[key] then
+		return { label = `BUY  {commas(car.price)}`, enabled = cash() >= car.price, run = function()
+			if call("buy", key) then
+				preview = nil
+			end
+		end }
+	end
+	if preview then
+		local kind, option = preview.kind, preview.option
+		local lists = { paint = { "paints", Catalog.PAINT_PRICE, "paint" }, rim = { "rims", Catalog.RIM_PRICE, "rim" }, glow = { "glows", Catalog.GLOW_PRICE, "glow" } }
+		local spec = lists[kind]
+		if spec then
+			local owned = m and (m :: any)[spec[1]][option]
+			local free = option == "Factory" or option == "Stock" or option == "None"
+			if (m and (m :: any)[kind] == option) then
+				return { label = "EQUIPPED", enabled = false }
+			end
+			return { label = if owned or free then "EQUIP" else `BUY  {commas(spec[2])}`, enabled = owned or free or cash() >= spec[2], run = function()
+				if call(spec[3], key, option) then
+					preview = nil
+				end
+			end }
+		end
+		if kind == "up" then
+			local level = (m and m.up[option]) or 0
+			if level >= Catalog.UPGRADE_LEVELS then
+				return { label = "MAXED", enabled = false }
+			end
+			local price = Catalog.UPGRADE_PRICE[level + 1]
+			return { label = `UPGRADE  {commas(price)}`, enabled = cash() >= price, run = function()
+				call("upgrade", key, option)
+			end }
+		end
+	end
+	if s.selected == key then
+		return { label = "SELECTED", enabled = false }
+	end
+	return { label = "SELECT", enabled = true, run = function()
+		call("select", key)
+	end }
+end
+
+local function card(name: string, price: string, color: Color3?, icon: string?, chosen: boolean, order: number, onPick: () -> ()): TextButton
+	local c = cardTemplate:Clone()
+	c.Name = name
+	c.LayoutOrder = order
+	c.Visible = true;
+	(c:FindFirstChild("NameLabel") :: TextLabel).Text = name;
+	(c:FindFirstChild("PriceLabel") :: TextLabel).Text = price
+	local swatch = c:FindFirstChild("Swatch") :: Frame
+	swatch.BackgroundColor3 = color or Color3.fromRGB(14, 18, 42)
+	local image = c:FindFirstChild("Icon") :: ImageLabel
+	image.Image = icon or ""
+	local stroke = c:FindFirstChildOfClass("UIStroke")
+	if stroke then
+		stroke.Color = if chosen then LIME else Color3.fromRGB(40, 50, 90)
+		stroke.Transparency = 0
+		stroke.Thickness = 3
+	end
+	c.Activated:Connect(function()
+		Sounds.click():Play()
+		onPick()
+	end)
+	c.Parent = items
+	return c
+end
+
+local function fillStrip(s: State)
+	for _, child in items:GetChildren() do
+		if child:IsA("GuiButton") then
+			child:Destroy()
+		end
+	end
+	local key = viewKey :: string
+	local m = s.mods[key]
+	if tab == "CARS" then
+		for _, car in Catalog.CARS do
+			local owned = s.owned[car.key]
+			local c = card(car.name, if owned then (if s.selected == car.key then "SELECTED" else "OWNED") else commas(car.price), nil, nil, car.key == key, car.order, function()
+				viewKey = car.key
+				preview = nil
+				refresh()
+			end)
+			-- the car itself in the card, three-quarter front, in its saved paint
+			local view = c:FindFirstChild("View") :: ViewportFrame?
+			local template = Vehicles.Cars:FindFirstChild(car.key) :: Model?
+			if view and template then
+				view.Visible = true
+				local model = template:Clone()
+				CarLook.apply(model, car.key, s.mods[car.key])
+				model:PivotTo(CFrame.Angles(0, math.rad(215), 0) * model:GetPivot())
+				model.Parent = view
+				local cf, size = model:GetBoundingBox()
+				local camera = Instance.new("Camera")
+				camera.FieldOfView = 30
+				local dist = math.max(size.X, size.Z) * 2.3
+				camera.CFrame = CFrame.lookAt(cf.Position + Vector3.new(0, size.Y * 0.9, dist), cf.Position)
+				camera.Parent = view
+				view.CurrentCamera = camera
+			end
+		end
+	elseif tab == "PAINT" or tab == "RIMS" or tab == "GLOW" then
+		local list, kind, field, price, colors = Catalog.PAINTS, "paint", "paints", Catalog.PAINT_PRICE, Catalog.PAINT_COLOR
+		if tab == "RIMS" then
+			list, kind, field, price, colors = Catalog.RIMS, "rim", "rims", Catalog.RIM_PRICE, {} :: any
+		elseif tab == "GLOW" then
+			list, kind, field, price, colors = Catalog.GLOWS, "glow", "glows", Catalog.GLOW_PRICE, Catalog.GLOW_COLOR
+		end
+		local current = (modsFor(s, key) :: any)[kind]
+		for i, option in list do
+			local owned = m and (m :: any)[field][option]
+			local free = option == "Factory" or option == "Stock" or option == "None"
+			local label = if m and (m :: any)[kind] == option then "EQUIPPED" elseif owned or free then "OWNED" else commas(price)
+			local title = if tab == "RIMS" and option ~= "Stock" then (Catalog.BY_KEY[option] and Catalog.BY_KEY[option].name or option) else option
+			card(title, label, colors[option], nil, option == current, i, function()
+				preview = { kind = kind, option = option }
+				refresh()
+			end)
+		end
+	elseif tab == "UPGRADES" then
+		for i, stat in Catalog.UPGRADES do
+			local level = (m and m.up[stat]) or 0
+			local label = if level >= Catalog.UPGRADE_LEVELS then "MAXED" else commas(Catalog.UPGRADE_PRICE[level + 1])
+			card(`{stat}  {level}/{Catalog.UPGRADE_LEVELS}`, label, nil, nil, preview ~= nil and preview.option == stat, i, function()
+				preview = { kind = "up", option = stat }
+				refresh()
+			end)
+		end
+	end
+end
+
+refresh = function()
+	if not isOpen then
+		return
+	end
+	local s = state()
+	viewKey = viewKey or s.selected or Catalog.CARS[1].key
+	local key = viewKey :: string
+	local car = Catalog.BY_KEY[key]
+	cashLabel.Text = commas(cash());
+	(info:FindFirstChild("CarName") :: TextLabel).Text = string.upper(car.name);
+	(info:FindFirstChild("Blurb") :: TextLabel).Text = car.blurb
+	local mods = modsFor(s, key)
+	local tune = Catalog.tune(key, mods.up)
+	setStat("SPEED", tune.TopSpeed, 125, tostring(math.floor(tune.TopSpeed)))
+	setStat("ACCEL", tune.Torque, 60, tostring(math.floor(tune.Torque)))
+	setStat("GRIP", tune.Grip, 1.9, string.format("%.1f", tune.Grip))
+	setStat("HANDLING", tune.SteerAngle, 40, tostring(math.floor(tune.SteerAngle)))
+	currentAction = actionFor(s, key)
+	actionButton.Text = currentAction.label
+	actionButton.BackgroundColor3 = if currentAction.enabled then GOLD else GREY
+	spawnButton.Visible = s.selected ~= nil and s.owned[s.selected :: string] == true
+	for _, t in tabs:GetChildren() do
+		if t:IsA("TextButton") then
+			t.BackgroundTransparency = if t.Name == tab then 0 else 1
+			-- only the CARS tab before the car is yours
+			t.Visible = t.Name == "CARS" or s.owned[key] == true
+		end
+	end
+	fillStrip(s)
+	show(key, mods)
+end
+
+local function close()
+	if not isOpen then
+		return
+	end
+	isOpen = false
+	preview = nil
+	root.Visible = false
+	RunService:UnbindFromRenderStep("GarageCamera")
+	local camera = workspace.CurrentCamera
+	camera.CameraType = Enum.CameraType.Custom
+	local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+	if humanoid then
+		camera.CameraSubject = humanoid
+	end
+	clearRoom()
+	Panels.closed("Garage")
+end
+
+local function open()
+	if isOpen then
+		return
+	end
+	isOpen = true
+	messageLabel.Text = ""
+	Panels.opened("Garage", close)
+	buildRoom()
+	RunService:BindToRenderStep("GarageCamera", Enum.RenderPriority.Camera.Value + 10, cameraStep)
+	root.Visible = true
+	refresh()
+end
+
+Transitions.bindFrame(root)
+
+-- The menu is laid out for a 1100 x 690 safe area; smaller screens scale it down whole (the root grows by the same
+-- factor so it still covers the screen), so the car's card never runs into the item strip.
+local fitScale = root:WaitForChild("FitScale") :: UIScale
+local function fit()
+	local area = gui.AbsoluteSize
+	if area.X <= 0 or area.Y <= 0 then
+		return
+	end
+	local k = math.min(1, area.Y / 690, area.X / 1100)
+	fitScale.Scale = k
+	root.Size = UDim2.fromScale(1 / k, 1 / k)
+end
+gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
+fit()
+
+for _, t in tabs:GetChildren() do
+	if t:IsA("TextButton") then
+		t.Activated:Connect(function()
+			if tab ~= t.Name then
+				Sounds.click():Play()
+				tab = t.Name
+				preview = nil
+				Transitions.swap(nil, items, 1)
+				refresh()
+			end
+		end)
+	end
+end
+actionButton.Activated:Connect(function()
+	if currentAction.enabled and currentAction.run then
+		task.spawn(function()
+			(currentAction.run :: () -> ())()
+		end)
+	else
+		Sounds.denied():Play()
+	end
+end)
+local closeButton = (root:WaitForChild("TopBar") :: Frame):WaitForChild("Close") :: GuiButton
+closeButton.Activated:Connect(close)
+player:GetAttributeChangedSignal("Garage"):Connect(function()
+	refresh()
+end)
+
+------------------------------------------------------------------------------------------------- spawning
+local placing = false
+local ghost: Model? = nil
+local highlight: Highlight? = nil
+local yawOffset = 0
+local lastCheck: { ok: boolean, at: Vector3?, yaw: number, why: string? } = { ok = false, yaw = 0 }
+local GREEN, RED = Color3.fromRGB(90, 255, 120), Color3.fromRGB(255, 70, 70)
+
+local function ownCar(): Model?
+	local cars = workspace:FindFirstChild("PlayerCars")
+	if not cars then
+		return nil
+	end
+	for _, c in cars:GetChildren() do
+		if c:GetAttribute("Owner") == player.UserId then
+			return c :: Model
+		end
+	end
+	return nil
+end
+
+local function stopPlacing()
+	placing = false
+	placeHud.Visible = false
+	RunService:UnbindFromRenderStep("CarPlacement")
+	ContextActionService:UnbindAction("CarPlaceRotate")
+	if ghost then
+		ghost:Destroy()
+	end
+	ghost, highlight = nil, nil
+end
+
+local function placementStep()
+	local s = state()
+	local key = s.selected
+	local rootPart = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not (key and ghost and rootPart) then
+		return
+	end
+	local camera = workspace.CurrentCamera
+	local mouse = UserInputService:GetMouseLocation()
+	local ray = camera:ViewportPointToRay(mouse.X, mouse.Y)
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	local skip: { Instance } = { ghost :: Model }
+	for _, p in Players:GetPlayers() do
+		if p.Character then
+			table.insert(skip, p.Character)
+		end
+	end
+	params.FilterDescendantsInstances = skip
+	local hit = workspace:Raycast(ray.Origin, ray.Direction * 600, params)
+	local look = camera.CFrame.LookVector
+	local yaw = math.atan2(look.X, look.Z) + yawOffset
+	if not hit then
+		lastCheck = { ok = false, yaw = yaw, why = "Point at the ground" }
+		(placeHud:FindFirstChild("Title") :: TextLabel).Text = "POINT AT THE GROUND";
+		(placeHud:FindFirstChild("Title") :: TextLabel).TextColor3 = RED
+		return
+	end
+	local ok, pivot, why = Placement.check(key, hit.Position, yaw, rootPart.Position, { ghost :: Model }, ownCar())
+	if pivot then
+		(ghost :: Model):PivotTo(pivot)
+	end
+	lastCheck = { ok = ok, at = hit.Position, yaw = yaw, why = why }
+	if highlight then
+		highlight.FillColor = if ok then GREEN else RED
+		highlight.OutlineColor = if ok then GREEN else RED
+	end
+	local title = placeHud:FindFirstChild("Title") :: TextLabel
+	title.Text = if ok then "CLICK TO PARK YOUR CAR" else string.upper(why or "Blocked")
+	title.TextColor3 = if ok then LIME else RED
+end
+
+local function startPlacing()
+	local s = state()
+	local key = s.selected
+	local template = key and Vehicles.Cars:FindFirstChild(key) :: Model?
+	if not (key and template) then
+		return
+	end
+	stopPlacing()
+	placing = true
+	yawOffset = 0
+	local g = template:Clone()
+	CarLook.apply(g, key, s.mods[key])
+	for _, p in g:GetDescendants() do
+		if p:IsA("BasePart") then
+			p.Anchored = true
+			p.CanCollide, p.CanQuery, p.CanTouch = false, false, false
+			p.CastShadow = false
+			if p.Transparency < 1 then
+				p.Transparency = 0.35
+			end
+		end
+	end
+	local h = Instance.new("Highlight")
+	h.FillTransparency = 0.2 -- strong enough that green or red reads over any paint
+	h.OutlineTransparency = 0
+	h.DepthMode = Enum.HighlightDepthMode.Occluded
+	h.Parent = g
+	g.Name = "CarGhost"
+	g.Parent = workspace.CurrentCamera
+	ghost, highlight = g, h
+	placeHud.Visible = true
+	RunService:BindToRenderStep("CarPlacement", Enum.RenderPriority.Last.Value, placementStep)
+	ContextActionService:BindAction("CarPlaceRotate", function(_, inputState)
+		if inputState == Enum.UserInputState.Begin then
+			yawOffset += math.rad(45)
+		end
+		return Enum.ContextActionResult.Sink
+	end, false, Enum.KeyCode.R)
+end
+
+UserInputService.InputBegan:Connect(function(input, processed)
+	if placing then
+		if input.UserInputType == Enum.UserInputType.MouseButton2 or input.KeyCode == Enum.KeyCode.Escape then
+			stopPlacing()
+			return
+		end
+		if processed then
+			return
+		end
+		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+			placementStep()
+			if lastCheck.ok and lastCheck.at then
+				local at, yaw = lastCheck.at, lastCheck.yaw
+				stopPlacing()
+				task.spawn(function()
+					local ok, reply = pcall(remote.InvokeServer, remote, "spawn", at, yaw)
+					if not (ok and typeof(reply) == "table" and reply.ok) then
+						Sounds.denied():Play()
+					else
+						Sounds.click():Play()
+					end
+				end)
+			else
+				Sounds.denied():Play()
+			end
+		end
+		return
+	end
+	if processed then
+		return
+	end
+	if input.KeyCode == Enum.KeyCode.G then
+		if isOpen then
+			close()
+		else
+			open()
+		end
+	end
+end)
+
+spawnButton.Activated:Connect(function()
+	close()
+	startPlacing()
+end)
+
+-- the HUD's GARAGE button (Custom Inventory is re-copied on respawn)
+local function wireButton(inventory: Instance)
+	local button = inventory:WaitForChild("garageButton", 30) :: GuiButton?
+	if button then
+		button.Activated:Connect(function()
+			if isOpen then
+				close()
+			else
+				open()
+			end
+		end)
+	end
+end
+playerGui.ChildAdded:Connect(function(child)
+	if child.Name == "Custom Inventory" then
+		task.spawn(wireButton, child)
+	end
+end)
+local inventory = playerGui:FindFirstChild("Custom Inventory")
+if inventory then
+	task.spawn(wireButton, inventory)
+end
+
+------------------------------------------------------------------------------------------------- driving
+local driving: { car: Model, sim: any, seat: VehicleSeat }? = nil
+local braking = false
+
+ContextActionService:BindAction("CarHandbrake", function(_, inputState)
+	if not driving then
+		return Enum.ContextActionResult.Pass
+	end
+	braking = inputState == Enum.UserInputState.Begin
+	return Enum.ContextActionResult.Pass
+end, false, Enum.KeyCode.LeftShift, Enum.KeyCode.ButtonL2)
+
+local function stopDriving()
+	local d = driving
+	driving = nil
+	driveHud.Visible = false
+	if not d then
+		return
+	end
+	-- keep holding it until the server parks it (an unanchored car with no spring forces would drop on its belly)
+	task.spawn(function()
+		local t = 0
+		local chassis = d.car:FindFirstChild("Chassis") :: BasePart?
+		while chassis and chassis.Parent and not chassis.Anchored and t < 8 and not driving do
+			local dt = RunService.Heartbeat:Wait()
+			t += dt
+			d.sim:step(dt, 0, 0, true, false)
+		end
+		d.sim:destroy()
+	end)
+end
+
+RunService.Heartbeat:Connect(function(dt)
+	local d = driving
+	if not d then
+		return
+	end
+	if not d.car.Parent or d.seat.Occupant == nil then
+		stopDriving()
+		return
+	end
+	d.sim:step(dt, d.seat.ThrottleFloat, d.seat.SteerFloat, braking, false)
+end)
+RunService.RenderStepped:Connect(function(dt)
+	local d = driving
+	if d then
+		d.sim:pose(dt);
+		(driveHud:FindFirstChild("Speed") :: TextLabel).Text = tostring(math.floor(math.abs(d.sim.speed or 0)))
+	end
+end)
+
+local function watchCharacter(character: Model)
+	local humanoid = character:WaitForChild("Humanoid") :: Humanoid
+	humanoid.Seated:Connect(function(active, seat)
+		if active and seat and seat:IsA("VehicleSeat") and seat.Name == "DriveSeat" then
+			local car = seat.Parent :: Model
+			if car:GetAttribute("Owner") ~= player.UserId then
+				return
+			end
+			if driving and driving.car == car then
+				return
+			end
+			driving = { car = car, sim = Chassis.new(car), seat = seat }
+			braking = false
+			driveHud.Visible = true
+			stopPlacing()
+		elseif not active then
+			stopDriving()
+		end
+	end)
+end
+player.CharacterAdded:Connect(watchCharacter)
+if player.Character then
+	task.spawn(watchCharacter, player.Character)
+end
+
+_ = WHITE

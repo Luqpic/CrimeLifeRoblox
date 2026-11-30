@@ -79,3 +79,6 @@ Audio, images, decals and animation assets. Pipelines: [[Icon Pipeline]], [[Figm
 - An alarm-light model (108259453712638) carried a Script, a LocalScript, a RemoteFunction and a ScreenGui under its parts. Strip every store model to geometry (BaseParts, meshes, lights, sounds you mean to keep) before it goes in the world. See [[Luau and Scripting Traps]] (free-model backdoors). [[2026-11-30 Casino Redo Gacha UI Weapons Redo Guards]]
 
 Related: [[Engine Traps MOC]] · [[Studio MCP Gotchas]] (`upload_image` takes URLs only)
+
+## A textured MeshPart ignores Color; recolouring needs owned images (2026-12-01)
+A MeshPart with a TextureID shows the texture, not its Color (Color only shows through transparent texels), so a paint job is a new texture. `AssetService:CreateEditableImageAsync` only opens images associated with the experience's creator, so a store texture cannot be recoloured at runtime: recolour offline and upload. In Edit it opened fine, which hides the problem. [[2026-12-01 Big Batch Cinematic Crates Cars Puzzles Optimisation]]

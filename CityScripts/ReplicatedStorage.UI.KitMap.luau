@@ -145,6 +145,7 @@ return {
 		{ "cashShopButton", "SquareNavy" },
 		{ "gamepassButton", "SquareNavy" },
 		{ "cratesButton", "SquareNavy" },
+		{ "garageButton", "SquareNavy" }, -- 2026-12-01: the garage (cars)
 		{ "questsButton.Badge", "RoundRed" },
 		{ "cashDisplay", "Plate" },
 		{ "Inventory", "Panel" },
@@ -220,7 +221,12 @@ return {
 		{ "WeaponaryShop.ShopArea.WeaponGrid.*", "Card", STATE },
 		{ "WeaponaryShop.ShopArea.WeaponGrid.*.Icon", "Well", BEHIND },
 		{ "WeaponaryShop.ShopArea.DetailPanel.ActionButton.Price", "Tag" },
-		{ "WeaponaryShop.ShopArea.DetailPanel.LevelChip", "Tag" },
+		-- 2026-12-01 (developer: "fix the UI of the weapon info page, it looks awful. Just revamp it"): the model on a lit
+		-- stage, dark chips (lime and blue on white had no contrast), each stat a label pill and a value plate over a full bar.
+		{ "WeaponaryShop.ShopArea.DetailPanel.HeroStage", "Well" },
+		{ "WeaponaryShop.ShopArea.DetailPanel.LevelChip", "Plate" },
+		{ "WeaponaryShop.ShopArea.DetailPanel.StatsContainer.*.Label", "PillNavy", ALWAYS },
+		{ "WeaponaryShop.ShopArea.DetailPanel.StatsContainer.*.Value", "Plate", ALWAYS },
 		{ "WeaponaryShop.TitleBar.CashChip", "Plate" },
 		{ "WeaponaryShop.TitleBar.CloseButton", "Close" },
 		{ "WeaponaryShop.InventoryColumn.Slots.*", "Card", stateByRim("SlotSelected", "Card") },
@@ -228,8 +234,8 @@ return {
 		{ "WeaponaryShop.ShopArea.DetailPanel.BackButton", "PillNavy" },
 		{ "WeaponaryShop.ShopArea.DetailPanel.ActionButton", "ButtonWhite", TINT },
 		{ "WeaponaryShop.ShopArea.DetailPanel.EquipButton", "ButtonGold" },
-		{ "WeaponaryShop.ShopArea.DetailPanel.CategoryChip", "Tag" },
-		{ "WeaponaryShop.ShopArea.DetailPanel.SpraypaintChip", "Tag" },
+		{ "WeaponaryShop.ShopArea.DetailPanel.CategoryChip", "PillNavy" },
+		{ "WeaponaryShop.ShopArea.DetailPanel.SpraypaintChip", "Plate" },
 		{ "WeaponaryShop.ShopArea.DetailPanel.StatsContainer.*.Track", "BarTrack" },
 		{ "WeaponaryShop.ShopArea.DetailPanel.StatsContainer.*.Track.Fill", "FillGold" },
 	},
@@ -267,6 +273,24 @@ return {
 		{ "Panel.Reveal.Card.Back", "CardBack", CARD_BACK },
 		{ "Panel.Reveal.Card.Bar", "FillWhite", TINT },
 		{ "Panel.Reveal.Card.Rarity", "PillWhite", TINT },
+	},
+	-- The garage (2026-12-01): the car stands in the middle on the 3D stage, the controls round it (category tabs left,
+	-- the item strip along the bottom, the car's card and SPAWN right, from common garage-screen layouts).
+	GarageGui = {
+		{ "Garage.BannerPlate", "Ribbon", ribbonTitle("GARAGE") },
+		{ "Garage.TopBar.Cash", "Plate" },
+		{ "Garage.TopBar.Close", "Close" },
+		{ "Garage.Tabs.*", "TabOff", with(stateByTransparency("TabOn", "TabOff"), ALWAYS) },
+		{ "Garage.Info", "Card" },
+		{ "Garage.Info.Stats.*.Track", "BarTrack" },
+		{ "Garage.Info.Stats.*.Track.Fill", "FillGold" },
+		{ "Garage.Info.Action", "ButtonGold", stateByColor("ButtonGold", "ButtonGrey") },
+		{ "Garage.Info.Spawn", "ButtonLime" },
+		{ "Garage.Strip", "Panel" },
+		{ "Templates.ItemCard", "Card", stateByRim("SlotSelected", "Card") },
+		{ "Templates.ItemCard.Swatch", "FillWhite", TINT }, -- the paint or glow colour; dark under a car's picture
+		{ "DriveHud", "Plate" },
+		{ "PlaceHud", "Plate" },
 	},
 	CashShopGui = {
 		{ "CashShop", "Panel" },
@@ -334,6 +358,8 @@ return {
 		{ "Panel.Pages.HEISTS.Cards.*", "Card", { only = "Frame" } },
 		{ "Panel.Pages.*.Card.WeaponList", "Well" },
 		{ "Panel.Pages.SERVER.Stats", "Well" },
+		{ "Panel.Pages.CRATES.Info", "Well" }, -- the CRATES tab (2026-12-01)
+		{ "Panel.Pages.CRATES.ForceHolder.ForceList", "Well" },
 		{ "Panel.Pages.*.*", "Well", { only = "TextBox" } },
 		{ "Panel.Pages.*.*.*", "Well", { only = "TextBox" } },
 		{ "Panel.Pages.*.*.*.*", "Well", { only = "TextBox" } },
@@ -361,17 +387,19 @@ return {
 		{ "WireSplice", "GadgetPlate" },
 		{ "PatternMemory", "GadgetPlate" },
 		{ "Fingerprint", "GadgetPlate" },
-		{ "*.Pill", "GadgetScreen" },
+		{ "*.Pill", "ScreenPlain" }, -- 2026-12-01: GadgetScreen's power light read as a stray dot on a small screen
 		{ "*.Close", "Close" },
 		-- a used mistake lights its LED red; unused ones stay dark
 		{ "*.Mistakes.D*", "LedOff", with(stateByTransparency("LedWhite", "LedOff"), TINT, ALWAYS) },
 		{ "WireSplice.Body", "Well" },
-		{ "WireSplice.Body.L*", "PillWhite", TINT_STATE },
-		-- a socket is dark until wired, then lights up in its wire's colour
-		{ "WireSplice.Body.R*", "Well", with(stateByTransparency("PillWhite", "Well"), TINT, ALWAYS) },
+		-- 2026-12-01 round 2 (developer: "not made from shapes but rather drawn", "individual elements added on top of
+		-- each other"): each wire is a drawn cable and plug tinted its colour; each socket a drawn port on a steel plate
+		-- with its colour's name (child Name) on the plate. The wires laid between them are drawn cable (Wires.*).
+		{ "WireSplice.Body.L*", "WireEnd", with(PICTURE, TINT) },
+		{ "WireSplice.Body.R*", "Socket", PICTURE },
 		{ "WireSplice.Body.Live", "CableWhite", TINT },
 		{ "WireSplice.Body.Wires.*", "CableWhite", TINT },
-		{ "PatternMemory.Status", "GadgetScreen" },
+		{ "PatternMemory.Status", "ScreenPlain" },
 		{ "PatternMemory.Status.Progress.S*", "LedOff", with(stateByColor("LedWhite", "LedOff"), TINT, ALWAYS) },
 		{ "PatternMemory.Pads.*", "KeyCapWhite", TINT_STATE },
 		{ "Fingerprint.Target", "ScanPad" },
@@ -384,7 +412,7 @@ return {
 	},
 	HeistModals = {
 		{ "SafeCodeEntry", "GadgetPlate" },
-		{ "SafeCodeEntry.Digit*", "GadgetScreen" },
+		{ "SafeCodeEntry.Digit*", "ScreenPlain" },
 		{ "SafeCodeEntry.Submit", "ButtonLime" },
 	},
 	DuffelUpgradeGui = {
@@ -395,17 +423,19 @@ return {
 	},
 	LockpickGui = {
 		{ "Track.Chrome", "GadgetPlate" },
-		{ "Track.ProgressBar", "Well" }, -- vertical: the horizontal bar piece shrinks to nothing at 26 px wide
+		-- 2026-12-01 round 2: the lock is stacked drawn layers (Shackle, Padlock = PadlockBody2, Ring: LockDial2, Zone
+		-- arcs, PickHand, Hub), set as their own images in the GUI; progress is a glass tube with the gold fill inside.
+		{ "Track.ProgressBar", "GlassTube" },
 		{ "Track.ProgressBar.ProgressFill", "FillGold" },
 		{ "Track.ExitButton", "Close" },
 	},
 	HackCodeGui = {
-		{ "DialogFrame.Chrome", "GadgetScreen" },
+		{ "DialogFrame.Chrome", "ScreenPlain" },
 		{ "DialogFrame.Digit*", "Well" },
 		{ "DialogFrame.CloseButton", "ButtonRed" },
 	},
 	WordScrambleGui = {
-		{ "MainFrame.Chrome", "GadgetScreen" },
+		{ "MainFrame.Chrome", "ScreenPlain" },
 		{ "MainFrame.PuzzleContainer.GuessBox", "Well" },
 		{ "MainFrame.PuzzleContainer.LetterRow.Letter*", "KeyCapWhite", TINT },
 		{ "MainFrame.PuzzleContainer.SubmitButton", "ButtonLime" },

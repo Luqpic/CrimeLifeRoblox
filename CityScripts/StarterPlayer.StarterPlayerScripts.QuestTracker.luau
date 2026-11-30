@@ -113,9 +113,12 @@ local function place()
 	local viewport = camera and camera.ViewportSize
 	local left = viewport ~= nil and math.min(viewport.X, viewport.Y) < SMALL_SCREEN
 	local starsShown = (tonumber(player:GetAttribute("WantedHeat")) or 0) > 0
+	-- while a panel is up UI.Panels has the column away (slide and fade with the whole HUD): leave it there
+	if Panels.hudAway() then
+		return
+	end
 	column.AnchorPoint = Vector2.new(if left then 1 else 0, 0)
 	column.Position = UDim2.new(0.5, if left then -160 else 160, 0, if starsShown then 6 + STARS_HEIGHT + GAP else 6)
-	column.Visible = not panelOpen
 end
 
 local function refresh()

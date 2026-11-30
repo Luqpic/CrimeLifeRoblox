@@ -10,22 +10,22 @@ sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs 
 **Read this first after a context compaction.** It holds the request in progress, every answer the developer gave, what is done and what is next. Update it after each step. When a part is finished, it moves to a batch note in `70 Batches/` and the line here says so.
 
 
-## NEWEST request (2026-12-01 night, developer asleep): the big batch. IN PROGRESS
+## NEWEST request (2026-12-01 night, developer asleep): the big batch. DONE, see [[2026-12-01 Big Batch Cinematic Crates Cars Puzzles Optimisation]]
 Prompt and 8 picker answers: [[2026-12-01 Big Batch Cinematic Crates Cars Puzzles Optimisation]]. The developer is asleep: no more questions, decide and write each call down as a ruling. Never publish; save to the local file `Crimelife city.rbxl`.
 
 Plan (tick as done, note the batch note each part lands in):
-- [ ] 0. Baseline performance numbers before anything changes (Stats, instance and script counts, frame time in Play).
-- [ ] A1. Ammo readout: name and numbers aligned, a small weapon picture behind it.
-- [ ] A2. Diagonal weapon images everywhere (rotated icon set, uploaded), no squeeze in square slots.
-- [ ] A3. Minimap updates live (map pans with the player).
-- [ ] A4. All GUIs fade and slide together on open/close; page and tab changes get transitions.
-- [ ] B. Puzzles redrawn from separate layered pieces (no cropped or trimmed images); lockpick first, same timing game.
-- [ ] C. Weapon info page revamp (references from the web, a Claude Design board first).
-- [ ] D1. Admin roll controls: give rolls and keys, force next roll, reset pity, server-wide free roll.
-- [ ] D2. Cinematic roll: menu away, letterbox bars, camera to a lit 3D crate room; crate shakes and bursts, real 3D cards circle clockwise, the winner flips to camera; x10 the same.
-- [ ] D3. Crate select cards tilt and lift in 3D.
-- [ ] E. Cars: low-poly Creator Store cars (several), OBT's chassis, a 3D garage (paint, rims, underglow, upgrades), buy with cash, point-to-spawn (green or red, 150 studs, one car, cooldown); garage menu layout from web references.
-- [ ] F. Heavy optimisation (code and network, streaming, small shadows, culling, lights), measured against step 0.
+- [x] 0. Baseline (Play, 2026-12-01 night, spawn plot): server workspace 145,131 instances, 107,010 parts (11,563 MeshParts, 5,760 unions), 78,135 cast shadows (36,845 of them small, size magnitude < 4), 29,784 CanTouch, 1,224 lights (2 with shadows), 6,200 decals/textures, 75 emitters, 59 humanoids, 62 billboards, 72 SurfaceGuis; streaming on, min 128 / target 512; Studio process memory 12.3 GB (OBT is open too). Client: 32,937 instances streamed in, 10,900 parts, 136 enabled lights (134 SpotLights range 20), 452 batches, 16 FPS unfocused, PlayerGui 5,524 instances. Server profile (5 s): heist `ZoneService.Update` -> `Zone.GetOccupants` -> `GetPartsInPart` leads, then `LocationServer.Tick`, Casino/Heist servers; client Lua is tiny (GuideArrow, Footsteps, Movement). Lighting: Bloom on, `MenuBlur` enabled at size 0 (a blur pass for nothing), two Sky objects.
+- [x] A1. Ammo readout: fixed 236 x 92 card, name centred on top, count and magazine on one baseline (list layout bottom-aligned, magazine padded 10 up), the weapon's diagonal icon faint behind (`WeaponArt`, transparency 0.8); melee: the name alone in a 64-tall card. Template `Blaster.Scripts.GuiController.BlasterGui` + Edit copy `StarterGui.BlasterGui`. Not yet seen in Play.
+- [x] A2. 61 diagonal icons (`Art/WeaponIconsDiagonal`, rotated 38 degrees, square 512, uploaded) in `UI.WeaponIconsDiagonal`; every Tool's `TextureId` (hotbar, inventory, shop via `iconId`), crate cards and the ammo card use them. Not yet seen in Play.
+- [x] A3. The map already panned; the route was drawn once and never trimmed. Now `CityMapController`: the route starts at you every frame (head segment), the part behind you is gone (`next` point), and leaving it by 45 studs asks for a new route (every 3 s at most). Not yet seen in Play.
+- [x] A4. `UI.Panels` owns the HUD's away state: every top-level piece of 12 HUD ScreenGuis slides past its nearest edge and fades together (out 0.24 Quad In, back 0.34 Quint Out), Interactable off while away; removed the five old hides (HudButtonEffects slide, Enabled toggles, minimap fade, tracker and stars cut, admin button). `Transitions.refresh` and `Transitions.swap(from, to, dir)` (page drift and fade); admin tabs use it. Crate and weapon pages: with D2 and C. Not yet seen in Play.
+- [x] B. Cause: the old padlock's shackle ran past its sheet cell, so slicing cut it flat. New `tools/guikit/puzzles.py` exports full canvases (edge alpha checked 0): LockDial2, ZoneArc60/45/32/22, PickHand, DialHub (one 240 box), Shackle, PadlockBody2, GlassTube, ScreenPlain, WireEnd, Socket (uploaded, in `UI.Kit`). Lockpick rebuilt as stacked layers (Track no longer clips), the pick turns about the dial centre, zone arcs centred at 12, shackle springs up on solve, glass tube progress, title and hint. Wire splice: drawn plugs (tinted), ported sockets with names, picked plug slides out. Hints shortened (no cut). Safe keypad, hack code, scramble: titles and button words restored (the old art had them baked in); small screens use ScreenPlain (no stray dot). Seen in Edit; not played.
+- [x] C. Weapon info page: hero stage with the rarity glow, diagonal swaying model, dark chips, stat plates (on the GuiTemplates copy). Web references searched (no Pinterest results); no Claude Design board this time (the Artifacts server failed to connect).
+- [x] D1. Admin CRATES tab, tested (forced Legendary).
+- [x] D2. `Gacha.CrateStage`, seen mid-spin and at a Legendary flip.
+- [x] D3. Crate cards tilt and lift (not seen in Play).
+- [x] E. Cars, garage, placement, driving: tested buy, paint, ghost, spawn, drive, park. [[Vehicles and Garage]]
+- [x] F. Shadows 78,135 to 50,755, CanTouch 29,784 to 11,865, tiny colliders 38,439 to 24,008; menu blur off between menus. FPS on a device not measured.
 
 ## NEWEST request (2026-12-01, during the gadget batch): gun icons in, gacha as rolling cards. DONE, see [[2026-12-01 Weapon Icons and Gacha Card Ring]]
 Developer: "Here's the icons: '/Users/luqpic/Downloads/Crimelife Guns Icons/Transparent'. For the gacha, I want it like rolling cards that goes in circles, rolling clockwise, then flip the card kinda style. Use particles and VFX by first creating them and implementing them." Picks: 3D ring with the front card biggest; x10 is one spin then ten flips; rarity-scaled VFX; icons everywhere a weapon shows. Done: icons in (61), the card ring, `UI.UiParticles`, drawn card backs, white text on coloured buttons. Saved to the local file, not published.

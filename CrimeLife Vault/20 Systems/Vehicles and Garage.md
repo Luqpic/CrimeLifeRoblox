@@ -1,0 +1,41 @@
+---
+type: system
+tags: [system, vehicles, garage, ui]
+updated: 2026-12-01
+sources: ["70 Batches/2026-12-01 Big Batch Cinematic Crates Cars Puzzles Optimisation.md", "OBT studio-mirror/ReplicatedStorage/Vehicles/Chassis.lua (ported)"]
+---
+
+# Vehicles and Garage
+
+**Skills:** `roblox-physics`, `roblox-input`, `roblox-ui` (load these for work here; CrimeLife's way wins: [[Roblox Skills]])
+
+## What it does
+Players buy cars with cash, customise them in a garage (paint, rims, underglow, upgrades) and park their selected car anywhere near them by pointing: a green ghost can park, a red one says why not. One car each; only its owner drives it. Built 2026-12-01 ([[2026-12-01 Big Batch Cinematic Crates Cars Puzzles Optimisation]]).
+
+## Where it lives
+- Shared: `ReplicatedStorage.Vehicles`: `Chassis` (OBT's raycast suspension, unchanged), `Catalog` (cars, prices, options, the tune), `CarLook` (paint, rims, underglow, tune onto a model), `Placement` (the spawn test), `Cars` (the six rigs), `Remotes.Garage` (RemoteFunction, made by the server).
+- Server: `ServerScriptService.Vehicles.VehicleService`.
+- Client: `StarterPlayer.StarterPlayerScripts.VehicleClient`; GUI `StarterGui.GarageGui` (Garage menu, DriveHud, PlaceHud, Templates.ItemCard); the CAR button `Custom Inventory.garageButton` (and key G).
+- Art: `Art/Cars/Paint` (36 paint textures, `roblox_ids.json`).
+
+## How it works
+- **Rigs** (`Vehicles.Cars.<Key>`): `Chassis` (invisible collider box, the root; `Root` attachment, `Force` VectorForce and `Turn` Torque, both world-relative), `FL FR RL RR` attachments (attributes Front, Side) at the suspension mounts, `<corner>_Tyre` Motor6Ds to the `<corner>_Wheel` meshes (attribute Offset = the wheel's rest orientation), four `Ballast` parts at the corners, `Body` (massless, no collision), `DriveSeat` (VehicleSeat), `Underglow` (neon strip with a PointLight). Car attributes are the Chassis tune (Stiffness, Damping, RestLength, WheelRadius, Torque, TopSpeed, SteerAngle, Grip, DriveSplit) plus FactoryTexture. Wheels sit on y = 0 at the origin.
+- **Bodies** come from the GlazzVex "Low Poly Cars Pack" (Creator Store 78100533916748), split into body and wheels with the mesh splitter. Keys: Hatch, Wagon, Cruiser, Cab, CrewVan, Mobster.
+- **Catalog** prices (cash): cars 2,500 to 40,000; paint 500, rims 750, underglow 1,000 once per car; upgrades Engine, Tyres, Handling at 1,500, 3,500, 7,000 (each level +8, +10, +8 % of the car's stat). `Catalog.tune(key, upgrades)` is the one formula.
+- **Paint** swaps the body's TextureID for a recoloured copy of the car's own texture (a MeshPart's Color does not tint its texture). **Rims** put another car's wheels (same corners) on, scaled to this car's wheel radius. **Underglow** shows the strip in a colour.
+- **Saves**: `profile.Data.cars = { owned, selected, mods }`, checked against the catalog on load. The client reads it from the player attribute `Garage` (JSON).
+- **Spawning**: `Placement.check(key, at, yaw, from, extra, ownCar)` = ground under the point, within `SPAWN_RANGE` 150 studs, slope normal.Y at least 0.85, nothing solid within 60 studs above, nothing collidable in the car's box. The server re-runs it, holds an 8 s cooldown, removes the old car and parks the new one anchored, `ModelStreamingMode` PersistentPerPlayer for its owner.
+- **Driving**: sitting in your own DriveSeat unanchors the car and gives your client its physics; `VehicleClient` steps the Chassis on Heartbeat with the seat's throttle and steer, SHIFT (pad L2) brakes, SPACE gets out. After you leave it keeps holding the car until the server anchors it (3 s still), so it never drops onto its belly.
+- **Garage**: a client-only room at 600, 2600, 0 with the car on a turntable; the camera is scripted while open. The menu fit-scales to a 1100 x 690 safe area. A strip item previews on the car before buying.
+
+## Extend it
+- A new car: split the mesh into body and four wheels, run the rig builder in [[2026-12-01 Big Batch Cinematic Crates Cars Puzzles Optimisation]] (same steps), recolour its texture for the paints, add a Catalog row.
+- A new option list: add it to Catalog, the server's `unlockAndSet`, CarLook and the garage tabs.
+
+## Watch out
+- Rims change only outside driving: the Chassis reads each wheel's Offset when it starts.
+- Only the driver poses the wheels; on other screens they stand still (open item).
+- MeshPart MeshId cannot change at runtime: rims replace the wheel part and rewire its Motor6D.
+
+## History
+- 2026-12-01: built (cars, garage, point-to-spawn, driving). [[2026-12-01 Big Batch Cinematic Crates Cars Puzzles Optimisation]]

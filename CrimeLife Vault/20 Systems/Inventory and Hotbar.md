@@ -40,6 +40,7 @@ A third-party "Custom Inventory" replaces the Roblox backpack: a 6-slot hotbar p
 - A single stray mouse-move sets the drag-started flag; use the distance threshold.
 
 ## History
+- 2026-12-01: every weapon Tool's `TextureId` is the diagonal icon (`UI.WeaponIconsDiagonal`); the GARAGE (CAR) button joined the column above CRATES. [[2026-12-01 Big Batch Cinematic Crates Cars Puzzles Optimisation]]
 - 2026-09-21: loadout slot hover outline, gated to the equip picker, plus equip sound. [[FPS-Loadout-Slot-Hover-Outline]]
 - 2026-09-21: inventory slot click sound and hover outline. [[FPS-Inventory-Slot-Click-Sound-And-Hover-Outline]]
 - 2026-09-19: clicking a hotbar slot equips. [[Enemy-Spread-Spawn-Rate-And-Slot-Click-Equip]]

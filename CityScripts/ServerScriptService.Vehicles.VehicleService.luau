@@ -1,0 +1,337 @@
+--!strict
+-- Cars (2026-12-01; developer: "I want to add cars, we can reuse the system from OBT ... you can buy different cars and
+-- you can spawn where you want"; picked "Cash only", "Near you, one car", OBT's full set). The server owns everything
+-- that costs or persists: owned cars, paints, rims, underglows and upgrade levels (profile.Data.cars), every price,
+-- and the spawn (re-checked with the same Placement test the client's ghost uses).
+-- One car per player in workspace.PlayerCars, kept streamed to its owner. It spawns parked (anchored); its owner sits
+-- in the DriveSeat (nobody else may), the car is unanchored and handed to the owner's client, which drives it with
+-- OBT's Chassis (VehicleClient). Left alone and still for a few seconds, it is anchored again: a parked car costs no
+-- physics.
+local CollectionService = game:GetService("CollectionService")
+local HttpService = game:GetService("HttpService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local ServerScriptService = game:GetService("ServerScriptService")
+
+local Vehicles = ReplicatedStorage:WaitForChild("Vehicles")
+local Catalog = require(Vehicles:WaitForChild("Catalog"))
+local CarLook = require(Vehicles:WaitForChild("CarLook"))
+local Placement = require(Vehicles:WaitForChild("Placement"))
+local ProfileGateway = require(ServerScriptService.Persistence.Scripts.ProfileGateway) :: any
+
+local remotes = Vehicles:FindFirstChild("Remotes") or Instance.new("Folder")
+remotes.Name = "Remotes"
+remotes.Parent = Vehicles
+local request = remotes:FindFirstChild("Garage") or Instance.new("RemoteFunction")
+request.Name = "Garage"
+request.Parent = remotes
+
+local carsFolder = workspace:FindFirstChild("PlayerCars") or Instance.new("Folder")
+carsFolder.Name = "PlayerCars"
+carsFolder.Parent = workspace
+
+type CarMods = { paint: string, paints: { [string]: boolean }, rim: string, rims: { [string]: boolean }, glow: string, glows: { [string]: boolean }, up: { [string]: number } }
+type State = { owned: { [string]: boolean }, selected: string?, mods: { [string]: CarMods } }
+
+local states: { [Player]: State } = {}
+local spawned: { [Player]: Model } = {}
+local lastSpawn: { [Player]: number } = {}
+local lastCall: { [Player]: number } = {}
+local PARK_AFTER = 3 -- seconds empty and still
+
+local function newMods(): CarMods
+	return { paint = "Factory", paints = { Factory = true }, rim = "Stock", rims = { Stock = true }, glow = "None", glows = { None = true }, up = {} }
+end
+
+-- The client's copy (player attribute "Garage", JSON): what the garage menu shows.
+local function publish(player: Player, state: State)
+	player:SetAttribute("Garage", HttpService:JSONEncode(state))
+end
+
+local function save(player: Player, state: State)
+	ProfileGateway.mirror(player, function(profile)
+		profile.Data.cars = { owned = state.owned, selected = state.selected, mods = state.mods }
+	end)
+	publish(player, state)
+end
+
+-- Saved data is checked against the catalog (a car or option removed later is dropped, never trusted).
+local function hydrate(data: any): State
+	local state: State = { owned = {}, selected = nil, mods = {} }
+	if typeof(data) ~= "table" then
+		return state
+	end
+	for key, yes in (typeof(data.owned) == "table" and data.owned or {}) :: any do
+		if yes == true and Catalog.BY_KEY[key] then
+			state.owned[key] = true
+		end
+	end
+	for key, m in (typeof(data.mods) == "table" and data.mods or {}) :: any do
+		if state.owned[key] and typeof(m) == "table" then
+			local mods = newMods()
+			for _, list in { { "paints", Catalog.PAINTS }, { "rims", Catalog.RIMS }, { "glows", Catalog.GLOWS } } do
+				for name, yes in (typeof(m[list[1]]) == "table" and m[list[1]] or {}) :: any do
+					if yes == true and table.find(list[2], name) then
+						(mods :: any)[list[1]][name] = true
+					end
+				end
+			end
+			mods.paint = if typeof(m.paint) == "string" and mods.paints[m.paint] then m.paint else "Factory"
+			mods.rim = if typeof(m.rim) == "string" and mods.rims[m.rim] then m.rim else "Stock"
+			mods.glow = if typeof(m.glow) == "string" and mods.glows[m.glow] then m.glow else "None"
+			for _, stat in Catalog.UPGRADES do
+				local level = typeof(m.up) == "table" and tonumber(m.up[stat]) or 0
+				mods.up[stat] = math.clamp(math.floor(level or 0), 0, Catalog.UPGRADE_LEVELS)
+			end
+			state.mods[key] = mods
+		end
+	end
+	if typeof(data.selected) == "string" and state.owned[data.selected] then
+		state.selected = data.selected
+	end
+	return state
+end
+
+ProfileGateway.registerHydrator(function(player, profile)
+	local state = hydrate(profile.Data.cars)
+	states[player] = state
+	publish(player, state)
+end)
+
+local function cashOf(player: Player): IntValue?
+	local leaderstats = player:FindFirstChild("leaderstats")
+	local cash = leaderstats and leaderstats:FindFirstChild("Cash")
+	return if cash and cash:IsA("ValueBase") then cash :: any else nil
+end
+
+local function pay(player: Player, price: number): (boolean, string?)
+	local cash = cashOf(player)
+	if not cash then
+		return false, "Still loading. Try again in a moment."
+	end
+	if cash.Value < price then
+		return false, "Not enough cash."
+	end
+	cash.Value -= price
+	return true
+end
+
+local function despawn(player: Player)
+	local car = spawned[player]
+	spawned[player] = nil
+	if car then
+		local seat = car:FindFirstChild("DriveSeat") :: VehicleSeat?
+		local occupant = seat and seat.Occupant
+		if occupant then
+			occupant.Sit = false
+		end
+		car:Destroy()
+	end
+end
+
+-- The owner only. Their client gets the car; left empty and still, it parks (anchored).
+local function watchSeat(player: Player, car: Model)
+	local seat = car:FindFirstChild("DriveSeat") :: VehicleSeat
+	local chassis = car:FindFirstChild("Chassis") :: BasePart
+	seat:GetPropertyChangedSignal("Occupant"):Connect(function()
+		local occupant = seat.Occupant
+		if not occupant then
+			return
+		end
+		local who = Players:GetPlayerFromCharacter(occupant.Parent)
+		if who ~= player then
+			task.defer(function()
+				occupant.Sit = false -- not their car
+			end)
+			return
+		end
+		chassis.Anchored = false
+		pcall(function()
+			chassis:SetNetworkOwner(player)
+		end)
+	end)
+	local stillFor = 0
+	local conn
+	conn = RunService.Heartbeat:Connect(function(dt)
+		if not car.Parent then
+			conn:Disconnect()
+			return
+		end
+		if chassis.Anchored or seat.Occupant then
+			stillFor = 0
+			return
+		end
+		if chassis.AssemblyLinearVelocity.Magnitude < 1 then
+			stillFor += dt
+			if stillFor >= PARK_AFTER then
+				chassis.Anchored = true
+				stillFor = 0
+			end
+		else
+			stillFor = 0
+		end
+	end)
+end
+
+local function spawnCar(player: Player, state: State, at: unknown, yaw: unknown): (boolean, string?)
+	local key = state.selected
+	if not key then
+		return false, "Pick a car in the garage first."
+	end
+	if typeof(at) ~= "Vector3" or typeof(yaw) ~= "number" or yaw ~= yaw or math.abs(yaw) > 100 then
+		return false, "Bad spot."
+	end
+	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not root then
+		return false, "No character."
+	end
+	local now = os.clock()
+	if now - (lastSpawn[player] or -math.huge) < Catalog.SPAWN_COOLDOWN then
+		return false, `Wait {math.ceil(Catalog.SPAWN_COOLDOWN - (now - (lastSpawn[player] or 0)))} s.`
+	end
+	local ok, pivot, why = Placement.check(key, at :: Vector3, yaw :: number, root.Position, nil, spawned[player])
+	if not ok or not pivot then
+		return false, why or "Can't spawn there."
+	end
+	local template = Vehicles.Cars:FindFirstChild(key) :: Model?
+	if not template then
+		return false, "That car is missing."
+	end
+	despawn(player)
+	lastSpawn[player] = now
+	local car = template:Clone()
+	car.Name = player.Name .. "_Car"
+	car:SetAttribute("Owner", player.UserId)
+	CarLook.apply(car, key, state.mods[key])
+	car:PivotTo(pivot)
+	local chassis = car:FindFirstChild("Chassis") :: BasePart
+	chassis.Anchored = true -- parked until its owner gets in
+	car.ModelStreamingMode = Enum.ModelStreamingMode.PersistentPerPlayer
+	car.Parent = carsFolder
+	car:AddPersistentPlayer(player)
+	CollectionService:AddTag(car, "PlayerCar")
+	spawned[player] = car
+	watchSeat(player, car)
+	return true, "Your car is here."
+end
+
+local function mods(state: State, key: string): CarMods
+	local m = state.mods[key]
+	if not m then
+		m = newMods()
+		state.mods[key] = m
+	end
+	return m
+end
+
+-- One request: buy, select, paint, rim, glow, upgrade, spawn, despawn. Returns { ok, message }.
+request.OnServerInvoke = function(player: Player, action: unknown, a: unknown, b: unknown)
+	local now = os.clock()
+	if now - (lastCall[player] or 0) < 0.15 then
+		return { ok = false, message = "Too fast." }
+	end
+	lastCall[player] = now
+	local state = states[player]
+	if not state then
+		return { ok = false, message = "Still loading. Try again in a moment." }
+	end
+	if typeof(action) ~= "string" then
+		return { ok = false, message = "Bad request." }
+	end
+	local key = if typeof(a) == "string" then a else nil
+	local car = key and Catalog.BY_KEY[key]
+	local function done(ok: boolean, message: string?)
+		if ok then
+			save(player, state)
+		end
+		return { ok = ok, message = message or "" }
+	end
+
+	if action == "spawn" then
+		return done(spawnCar(player, state, a, b))
+	elseif action == "despawn" then
+		despawn(player)
+		return done(true, "Car put away.")
+	end
+	if not (key and car) then
+		return { ok = false, message = "Unknown car." }
+	end
+	if action == "buy" then
+		if state.owned[key] then
+			return done(false, "You own it already.")
+		end
+		local paid, why = pay(player, car.price)
+		if not paid then
+			return done(false, why)
+		end
+		state.owned[key] = true
+		state.selected = key
+		mods(state, key)
+		return done(true, `{car.name} is yours.`)
+	end
+	if not state.owned[key] then
+		return done(false, "Buy this car first.")
+	end
+	local m = mods(state, key)
+	if action == "select" then
+		state.selected = key
+		return done(true, `{car.name} selected.`)
+	end
+	local option = if typeof(b) == "string" then b else nil
+	local function unlockAndSet(listName: string, field: string, list: { string }, price: number, free: string)
+		if not (option and table.find(list, option)) then
+			return done(false, "Unknown option.")
+		end
+		local owned = (m :: any)[listName]
+		if not owned[option] and option ~= free then
+			local paid, why = pay(player, price)
+			if not paid then
+				return done(false, why)
+			end
+			owned[option] = true
+		end
+		(m :: any)[field] = option
+		return done(true, "")
+	end
+	if action == "paint" then
+		return unlockAndSet("paints", "paint", Catalog.PAINTS, Catalog.PAINT_PRICE, "Factory")
+	elseif action == "rim" then
+		return unlockAndSet("rims", "rim", Catalog.RIMS, Catalog.RIM_PRICE, "Stock")
+	elseif action == "glow" then
+		return unlockAndSet("glows", "glow", Catalog.GLOWS, Catalog.GLOW_PRICE, "None")
+	elseif action == "upgrade" then
+		if not (option and table.find(Catalog.UPGRADES, option)) then
+			return done(false, "Unknown upgrade.")
+		end
+		local level = m.up[option] or 0
+		if level >= Catalog.UPGRADE_LEVELS then
+			return done(false, "Fully upgraded.")
+		end
+		local paid, why = pay(player, Catalog.UPGRADE_PRICE[level + 1])
+		if not paid then
+			return done(false, why)
+		end
+		m.up[option] = level + 1
+		return done(true, `{option} level {level + 1}.`)
+	end
+	return { ok = false, message = "Unknown action." }
+end
+
+-- A player whose data failed to load still gets an empty garage (like every service's default).
+Players.PlayerAdded:Connect(function(player)
+	task.delay(10, function()
+		if player.Parent and not states[player] then
+			local state = hydrate(nil)
+			states[player] = state
+			publish(player, state)
+		end
+	end)
+end)
+
+Players.PlayerRemoving:Connect(function(player)
+	despawn(player)
+	states[player] = nil
+	lastSpawn[player] = nil
+	lastCall[player] = nil
+end)

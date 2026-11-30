@@ -60,6 +60,12 @@ Unowned weapons come from crates (`ReplicatedStorage.Gacha`, `ServerScriptServic
 ## Free rolls (2026-11-30)
 [[2026-11-30 Phase 1 First Minute]]. `GachaService` keeps `freeRolls` (saved `gachaFreeRolls`, attribute `GachaFreeRolls`). A single Standard roll uses one before any cash; a failed roll that is not a duplicate gives it back; `GachaService.grantFreeRolls(player, 1..10)`. The first-score guide grants one (a restricted account gets the 300 cash instead). The crate page's Standard button reads ROLL FREE and the reveal's again button ROLL AGAIN FREE while any are left. Measured: free roll 500 -> 500 cash (a DMR, Epic), the next one 500 -> 200.
 
+## Cinematic crate stage, admin rolls, 3D cards, info page (2026-12-01)
+- `ReplicatedStorage.Gacha.CrateStage.play(results, crate, cancelled)`: client-only room at 0, 2600, 0; letterbox bars and SKIP (`CrateCinema` ScreenGui); the crate (`Gacha.StageCrate`, the warehouse box with a Lid) shakes, blows its lid, 12 slab cards (CardBack SurfaceGui on Front, the weapon face on Back for winners) ring and spin clockwise, losers sink, winners come forward and flip with `UiParticles.rarityBurst` (screen points from the world, minus the top inset). `CrateController.roll` hides the panel and blur for it, then opens the reveal page face up (`revealSingle`/`revealTen` with `flipped`). `CrateStage.leave()` on close and back.
+- Crate select cards tilt and lift toward the pointer (`tiltCard`, a TiltScale UIScale and a glare). Crate pages swap with `Transitions.swap`.
+- Admin roll controls: see [[Admin Panel]].
+- The weapon info page's runtime layout lives in `ReplicatedStorage.GuiTemplates.WeaponaryShop` (the StarterGui copy is an Edit preview): HeroStage (rarity glow) behind the viewport, the model diagonal with a sway (no spin), chips side by side, stat rows as a PillNavy label and a Plate value over the bar. [[2026-12-01 Big Batch Cinematic Crates Cars Puzzles Optimisation]]
+
 ## History
 - 2026-11-20: `giveFree` added as the admin give-weapon hook. [[2026-11-20 Admin Animations Third Person]]
 - 2026-11-18: the APS moves to the Pistol tab (Price 650, magazine 20); the shotgun-preview open item closed as not real (all 9 upright). [[2026-11-18 Open Items Pass]]

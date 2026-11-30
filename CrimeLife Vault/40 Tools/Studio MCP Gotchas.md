@@ -91,3 +91,9 @@ Several `screen_capture` calls sent together: one returns, the rest stall past 1
 
 ## Mirror a script through the Studio log (2026-12-01)
 `execute_luau` output is cut on long sources, so mirror a changed script by printing its `Source` as hex in chunks of at most 800 characters (`print("TAG|name|n|" .. hex)`), then read `~/Library/Logs/Roblox/*.log` and decode. A log line is cut at 1022 characters: 900-character chunks lost one digit once the chunk number had two digits. Check length and the `h = (h*31 + byte) % 2147483647` checksum against Studio before writing. [[2026-12-01 Weapon Icons and Gacha Card Ring]]
+
+## Push big scripts over local HTTP (2026-12-01)
+Write the script in the mirror (`CityScripts/<Path>.luau`), serve the folder (`python3 -m http.server 8774 --bind 127.0.0.1`), then in an Edit `execute_luau` turn `HttpService.HttpEnabled` on, `GetAsync` the file, set `Source`, turn it back off, and compare length and checksum. Pulling sources out works the same way in reverse (`PostAsync` the hex to a small local receiver), faster than the log dump. [[2026-12-01 Big Batch Cinematic Crates Cars Puzzles Optimisation]]
+
+## The viewport collapses while the display sleeps (2026-12-01)
+With the developer away the Mac's display slept: `CurrentCamera.ViewportSize` read 1, 1, RenderStepped stopped, and `screen_capture` and `user_mouse_input` hung past 120 s (stop them with TaskStop). `caffeinate -u -t 3` woke it and `caffeinate -d -u -t 7200` in the background kept it awake. Check `ViewportSize` before blaming code. [[2026-12-01 Big Batch Cinematic Crates Cars Puzzles Optimisation]]

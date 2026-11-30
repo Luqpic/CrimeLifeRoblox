@@ -128,7 +128,12 @@ local wireBody = frames.Wire:WaitForChild("Body") :: Frame
 local wires = wireBody:WaitForChild("Wires")
 local live = wireBody:WaitForChild("Live") :: Frame
 local picked: number? = nil
-local ROW_H = 40
+-- 2026-12-01 round 2: plugs are drawn cable-and-plug pictures (Kit WireEnd, 120 x 47) and sockets drawn ports on a
+-- plate (Kit Socket, 139 x 47, the colour's name in their Name label); a picked plug slides out toward the sockets.
+local ROW_H = 47
+local PLUG_X, PICK_SHIFT, SOCKET_X = 8, 16, 8
+local PORT_IN = 20 -- from a socket's left edge to its port
+local QUICK = TweenInfo.new(0.14, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
 
 local function plug(i: number): TextButton
 	return wireBody:FindFirstChild("L" .. i) :: TextButton
@@ -136,22 +141,25 @@ end
 local function socket(i: number): TextButton
 	return wireBody:FindFirstChild("R" .. i) :: TextButton
 end
--- Ends in the body's own pixels: a plug's right edge, a socket's left edge, mid height.
-local function plugEnd(i: number): Vector2
+-- Ends in the body's own pixels: a plug's pins (where it rests, or where it is now while picked), a socket's port.
+local function plugEnd(i: number, now: boolean?): Vector2
 	local p = plug(i)
-	return Vector2.new(p.Position.X.Offset + p.Size.X.Offset, p.Position.Y.Offset + ROW_H / 2)
+	local x = if now then p.Position.X.Offset else PLUG_X
+	return Vector2.new(x + p.Size.X.Offset - 6, p.Position.Y.Offset + ROW_H / 2)
 end
 local function socketEnd(i: number): Vector2
 	local s = socket(i)
-	return Vector2.new(wireBody.Size.X.Offset - 14 - s.Size.X.Offset, s.Position.Y.Offset + ROW_H / 2)
+	return Vector2.new(wireBody.Size.X.Offset - SOCKET_X - s.Size.X.Offset + PORT_IN, s.Position.Y.Offset + ROW_H / 2)
 end
 local function pick(i: number?)
 	if picked then
-		(plug(picked):FindFirstChildOfClass("UIStroke") :: UIStroke).Thickness = 0
+		local p = plug(picked)
+		TweenService:Create(p, QUICK, { Position = UDim2.fromOffset(PLUG_X, p.Position.Y.Offset) }):Play()
 	end
 	picked = i
 	if i then
-		(plug(i):FindFirstChildOfClass("UIStroke") :: UIStroke).Thickness = 3
+		local p = plug(i)
+		TweenService:Create(p, QUICK, { Position = UDim2.fromOffset(PLUG_X + PICK_SHIFT, p.Position.Y.Offset) }):Play()
 	end
 	live.Visible = i ~= nil
 end
@@ -168,15 +176,16 @@ local function setupWire(data: any)
 		if i <= n then
 			local y = math.round(14 + (i - 1) * step)
 			local l, r = data.left[i], data.right[i]
-			p.Position = UDim2.fromOffset(14, y)
-			p.BackgroundColor3 = WIRE_COLORS[l]
+			p.Position = UDim2.fromOffset(PLUG_X, y)
+			p.BackgroundColor3 = WIRE_COLORS[l] -- the plug's tint
 			p.Text = string.upper(l)
-			s.Position = UDim2.new(1, -14, 0, y)
-			s.BackgroundColor3 = WIRE_COLORS[r]
-			s.BackgroundTransparency = 1
-			s.TextColor3 = SOFT
-			s.Text = string.upper(r);
-			(s:FindFirstChildOfClass("UIStroke") :: UIStroke).Color = WIRE_COLORS[r]
+			s.Position = UDim2.new(1, -SOCKET_X, 0, y)
+			s.Text = string.upper(r)
+			local name = s:FindFirstChild("Name") :: TextLabel?
+			if name then
+				name.Text = string.upper(r)
+				name.TextColor3 = WIRE_COLORS[r]
+			end
 			p:SetAttribute("Wired", nil)
 			s:SetAttribute("Wired", nil)
 		end
@@ -206,7 +215,7 @@ RunService.RenderStepped:Connect(function()
 	local scale = wireBody.AbsoluteSize.X / wireBody.Size.X.Offset
 	local mouse = UserInputService:GetMouseLocation() - GuiService:GetGuiInset()
 	local local_ = (mouse - wireBody.AbsolutePosition) / scale
-	local a = plugEnd(picked)
+	local a = plugEnd(picked, true)
 	local d = local_ - a
 	live.Position = UDim2.fromOffset((a.X + local_.X) / 2, (a.Y + local_.Y) / 2)
 	live.Size = UDim2.fromOffset(d.Magnitude, 6)
@@ -225,18 +234,10 @@ local function wireResult(update: any)
 		PuzzleFx.burst(socket(r), 0.5)
 		plug(l):SetAttribute("Wired", true)
 		socket(r):SetAttribute("Wired", true)
-		socket(r).BackgroundTransparency = 0
-		socket(r).TextColor3 = C.deep
 		Sounds.click():Play()
 	else
 		Sounds.denied():Play()
-		local s = socket(r)
-		local stroke = s:FindFirstChildOfClass("UIStroke") :: UIStroke
-		local own = stroke.Color
-		stroke.Color = C.danger
-		task.delay(0.35, function()
-			stroke.Color = own
-		end)
+		PuzzleFx.fail(socket(r), true) -- the wrong socket flashes red and jolts
 		shake(frames.Wire)
 	end
 end

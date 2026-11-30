@@ -23,7 +23,9 @@ local GachaService = {}
 
 local MAX_RECEIPTS = 100
 
-type State = { keys: number, sinceEpic: number, sinceLegendary: number, freeRolls: number }
+-- forced: an admin's "force the next roll" (2026-12-01): the next roll's first result is this rarity or this weapon.
+-- Kept in memory only (a rejoin drops it).
+type State = { keys: number, sinceEpic: number, sinceLegendary: number, freeRolls: number, forced: { rarity: string?, weapon: string? }? }
 local states: { [Player]: State } = {}
 local busy: { [Player]: boolean } = {}
 local random = Random.new()
@@ -145,9 +147,24 @@ function GachaService.roll(player: Player, count: unknown, crate: unknown): (boo
 
 	local byRarity = pool()
 	local results = {}
-	for _, rarity in rarities do
-		local names = byRarity[rarity] or byRarity.Common or {}
-		local weapon = names[random:NextInteger(1, math.max(1, #names))]
+	local forced = state.forced
+	state.forced = nil
+	if forced then
+		player:SetAttribute("GachaForced", nil)
+	end
+	for index, rarity in rarities do
+		local weapon: string?
+		if index == 1 and forced and forced.weapon then
+			weapon = forced.weapon
+			local tool = ServerStorage.Weapons:FindFirstChild(forced.weapon)
+			rarity = (tool and Config.rarityOf(tool)) or rarity
+		else
+			if index == 1 and forced and forced.rarity then
+				rarity = forced.rarity
+			end
+			local names = byRarity[rarity] or byRarity.Common or {}
+			weapon = names[random:NextInteger(1, math.max(1, #names))]
+		end
 		local entry = { weapon = weapon, rarity = rarity, duplicate = false, cash = 0 }
 		local ok, message = false, "no weapon"
 		if weapon then
@@ -206,6 +223,43 @@ function GachaService.grantKeys(player: Player, keys: number, purchaseId: string
 	while #handled > MAX_RECEIPTS do
 		table.remove(handled, 1)
 	end
+	mirror(player, state)
+	publish(player, state)
+	return true
+end
+
+-- Admin controls (2026-12-01, developer: "Add rolls for admins to control"; picked give rolls and keys, force the next
+-- roll, reset pity, server-wide free roll). Called only by Admin.Actions (role, validation, cooldown and log there).
+-- `field` "freeRolls" or "keys"; never below 0. Returns the new value, or nil before the player's state exists.
+function GachaService.adminAdjust(player: Player, field: string, delta: number): number?
+	local state = states[player]
+	if not state or (field ~= "freeRolls" and field ~= "keys") then
+		return nil
+	end
+	local s = state :: any
+	s[field] = math.max(0, s[field] + math.floor(delta))
+	mirror(player, state)
+	publish(player, state)
+	return s[field]
+end
+
+-- The next roll's first result: a rarity (one of Config.ORDER) or a weapon name; nil clears it.
+function GachaService.forceNext(player: Player, forced: { rarity: string?, weapon: string? }?): boolean
+	local state = states[player]
+	if not state then
+		return false
+	end
+	state.forced = forced
+	player:SetAttribute("GachaForced", if forced then (forced.weapon or forced.rarity) else nil)
+	return true
+end
+
+function GachaService.resetPity(player: Player): boolean
+	local state = states[player]
+	if not state then
+		return false
+	end
+	state.sinceEpic, state.sinceLegendary = 0, 0
 	mirror(player, state)
 	publish(player, state)
 	return true

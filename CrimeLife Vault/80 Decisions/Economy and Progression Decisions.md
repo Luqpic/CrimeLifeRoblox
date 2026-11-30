@@ -10,6 +10,7 @@ sources: ["CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Kill-Leveli
 Calls about Cash, XP, levels, quests and saving. The code is in [[Economy and Cash]], [[Weapon Shop and Upgrades]], [[Leveling and Renown]], [[Quests and Dialogue]] and [[Persistence and Saves]]. Spraypaint and skin prices are in [[Cosmetics and Monetisation Decisions]].
 
 ## Newest first
+- 2026-12-01 (picker "Cash only"): cars cost cash only, no starter car (Getaway Hatch 2,500 to Mobster Classic 40,000); paints 500, rims 750, underglow 1,000 once per car; upgrades 1,500 / 3,500 / 7,000 per level. Admins can give rolls and keys, force a roll, reset pity, and give everyone a free roll. [[2026-12-01 Big Batch Cinematic Crates Cars Puzzles Optimisation]]
 
 - **2026-11-30 (late): the first-score reward is one free Standard crate roll** (picker "One free crate roll", chosen knowing the 11-20 "NO free gun" rule: it is a gacha roll, not a fixed gun). A restricted account gets the roll's 300 cash. [[2026-11-30 Phase 1 First Minute]]
 

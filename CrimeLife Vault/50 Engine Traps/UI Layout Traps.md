@@ -153,3 +153,12 @@ Fresh kit images reported `ContentProvider:GetAssetFetchStatus` = Success while 
 
 ## A card flipped by squashing its Size (2026-12-01)
 A picture with `ScaleType.Fit` keeps its aspect while the card's width tweens to 0, so it shrinks whole and the card's other children show round it mid-flip: give a flipping face `ScaleType.Stretch` (KitMap `CARD_BACK` hook). And a drawn back over a skinned card lets the card's own 9-slice skin peek round the back's rounded corners: hide the face's `KitSkin` while the back shows (CrateController `faceDown`). [[2026-12-01 Weapon Icons and Gacha Card Ring]]
+
+## A transparent kit button loses its skin (2026-12-01)
+A TextButton built with BackgroundTransparency 1 reads as a popup to `UI.Kit` (clear background and clear rim), so its skin is hidden: the garage BUY, SPAWN, close and unselected tabs were blank. Give a kit button BackgroundTransparency 0, or its rule ALWAYS. [[2026-12-01 Big Batch Cinematic Crates Cars Puzzles Optimisation]]
+
+## A Templates folder inside a ScreenGui still draws (2026-12-01)
+A template frame parented under a Folder in a ScreenGui renders like any other child: set the template `Visible = false` and make clones visible. [[2026-12-01 Big Batch Cinematic Crates Cars Puzzles Optimisation]]
+
+## The shop's runtime GUI is a template, not the StarterGui copy (2026-12-01)
+`WeaponaryShopGui` in StarterGui is an Edit preview; the game builds the panel from `ReplicatedStorage.GuiTemplates.WeaponaryShop` (`ServerStorage.EditPreviews` holds the preview set). Layout edits go to the template, then the preview. [[2026-12-01 Big Batch Cinematic Crates Cars Puzzles Optimisation]]

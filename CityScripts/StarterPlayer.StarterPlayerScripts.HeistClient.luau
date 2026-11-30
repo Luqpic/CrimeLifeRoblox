@@ -708,6 +708,33 @@ submitButton.Image = UITheme.Assets.BtnSafeCodeSubmit
 submitButton.AutoButtonColor = false
 submitButton.ZIndex = 2
 submitButton.Parent = safeFrame
+-- 2026-12-01 round 2: the old slice baked the title and the button's word in; the kit pictures carry neither, so the
+-- keypad showed four boxes and a blank bar. Both are live labels now.
+do
+	local o = UITheme.BodyOffset.SafeCode
+	local title = Instance.new("TextLabel")
+	title.Name = "Title"
+	title.BackgroundTransparency = 1
+	title.Position = UDim2.fromOffset(o.X + 24, o.Y + 22)
+	title.Size = UDim2.fromOffset(UITheme.Size.BtnSafeCodeSubmit.X, 34)
+	title.Text = "ENTER THE CODE"
+	title.TextColor3 = UITheme.Color.accent
+	title.FontFace = UITheme.Font.Display
+	title.TextSize = 24
+	title.ZIndex = 2
+	title.Parent = safeFrame
+	local word = Instance.new("TextLabel")
+	word.Name = "Label"
+	word.BackgroundTransparency = 1
+	word.Size = UDim2.fromScale(1, 1)
+	word.Text = "OPEN SAFE"
+	word.TextColor3 = Color3.new(1, 1, 1)
+	word.FontFace = UITheme.Font.Display
+	word.TextSize = 22
+	word.ZIndex = 4
+	word.Active = false
+	word.Parent = submitButton
+end
 
 local currentSafeId: number? = nil
 
@@ -901,7 +928,9 @@ local ZONE_HIT_COLOR = Color3.fromRGB(180, 255, 120)
 -- The zone sprite is a full 200x200 ring-sized image with the arc drawn at
 -- Figma's 0 rad, which is 3 o'clock. Roblox angle 0 points UP, so every zone
 -- angle is offset by a quarter turn to line the two conventions up.
-local ZONE_SPRITE_BASE_DEG = -90
+-- 2026-12-01: the drawn zone arcs (Kit ZoneArc60..22, one 240 box with the dial) are centred at 12 o'clock, which is
+-- Roblox's angle 0 already: no offset.
+local ZONE_SPRITE_BASE_DEG = 0
 -- The success zone narrows as progress climbs; an arc cannot be scaled without
 -- distorting, so one pre-rendered arc PER SERVER LEVEL is swapped instead.
 --
@@ -913,10 +942,10 @@ local ZONE_SPRITE_BASE_DEG = -90
 -- visible arc and still score a hit, which is why a "wrong" click played the
 -- success cue instead of the error one.
 local ZONE_LEVELS = {
-	{ width = math.rad(60), asset = UITheme.Assets.ZoneL1 },
-	{ width = math.rad(45), asset = UITheme.Assets.ZoneL2 },
-	{ width = math.rad(32), asset = UITheme.Assets.ZoneL3 },
-	{ width = math.rad(22), asset = UITheme.Assets.ZoneL4 },
+	{ width = math.rad(60), asset = "rbxassetid://111486618728163" }, -- Kit ZoneArc60
+	{ width = math.rad(45), asset = "rbxassetid://101688195425286" }, -- Kit ZoneArc45
+	{ width = math.rad(32), asset = "rbxassetid://130837826661035" }, -- Kit ZoneArc32
+	{ width = math.rad(22), asset = "rbxassetid://140414995137615" }, -- Kit ZoneArc22
 }
 
 -- Nearest match rather than a threshold ladder: the server owns the widths, so
@@ -1063,9 +1092,25 @@ remotes:WaitForChild("LockpickUpdate").OnClientEvent:Connect(function(payload)
 	end
 end)
 
+-- The lock opens (2026-12-01): the shackle springs up out of the body, sparks fly, then the device closes.
+local lockpickShackle = lockpickTrack:FindFirstChild("Shackle") :: GuiObject?
+local shackleRest = if lockpickShackle then lockpickShackle.Position else nil
 remotes:WaitForChild("LockpickSolved").OnClientEvent:Connect(function()
-	PuzzleFx.burst(lockpickRing, 1) -- the lock opens
-	closeLockpickGui()
+	PuzzleFx.burst(lockpickRing, 1)
+	lockpickState = nil -- the pick stops where it is
+	if lockpickShackle and shackleRest then
+		TweenService:Create(lockpickShackle, TweenInfo.new(0.28, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+			Position = shackleRest - UDim2.fromOffset(0, 30),
+		}):Play()
+	end
+	task.delay(0.55, function()
+		if lockpickGui.Enabled and not lockpickState then
+			closeLockpickGui()
+		end
+		if lockpickShackle and shackleRest then
+			lockpickShackle.Position = shackleRest
+		end
+	end)
 end)
 
 -- Stop-input: click/touch only (spec correction, 2026-09-2X) -- no keyboard
@@ -1113,7 +1158,8 @@ RunService.RenderStepped:Connect(function()
 	if not lockpickState then return end
 	local elapsed = workspace:GetServerTimeNow() - lockpickState.startTime
 	local angle = (elapsed * lockpickState.angularSpeed) % (2 * math.pi)
-	lockpickNeedle.Position = UDim2.new(0.5, LOCKPICK_RING_RADIUS * math.sin(angle), 0.5, -LOCKPICK_RING_RADIUS * math.cos(angle))
+	-- 2026-12-01: the pick is a hand drawn in the dial's own box (Kit PickHand), so it turns about the dial's centre:
+	-- only its Rotation moves (a GUI rotates about its own centre, which is the dial's).
 	lockpickNeedle.Rotation = math.deg(angle)
 end)
 

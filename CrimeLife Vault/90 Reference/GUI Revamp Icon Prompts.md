@@ -18,6 +18,7 @@ The developer generates the icons in Google Flow from these prompts; Claude keys
 | File name | {SUBJECT} | {ACCENT} | Used in |
 |---|---|---|---|
 | IconCrates | a closed wooden loot crate with gold metal corners and a glowing gold lock | warm wood brown | HUD column, crate screen |
+| IconGarage | a compact cartoon getaway car seen from the front three-quarter, headlights on | lime green (#B7F03A) | HUD column CAR button, garage |
 | IconCrateStandard | a sturdy wooden loot crate with iron bands and a small brass padlock, lid closed | warm wood brown | crate screen, Standard card slot |
 | IconCratePremium | an ornate navy and gold treasure crate with a glowing gem on its lock and gold light spilling from the seams | royal purple | crate screen, Premium card slot |
 | IconWeapons | a compact pistol seen from the side | gunmetal grey | HUD column, weapon panel |

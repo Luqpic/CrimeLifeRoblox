@@ -121,7 +121,7 @@ end
 local panelOpen = false
 local function render()
 	local heat = math.clamp(tonumber(player:GetAttribute("WantedHeat")) or 0, 0, MAX)
-	local shown = heat > 0 and not panelOpen
+	local shown = heat > 0 -- a panel's open hides it with the whole HUD (UI.Panels, 2026-12-01)
 	plate.Visible = shown
 	for i = 1, MAX do
 		clips[i].Size = UDim2.new(0, clipWidth(heat - (i - 1)), 1, 0)

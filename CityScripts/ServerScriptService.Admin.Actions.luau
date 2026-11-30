@@ -428,6 +428,79 @@ Actions.list = {
 			return ok, `{a.weapon}: {message}`
 		end,
 	},
+	-- Crates (2026-12-01, developer: "Add rolls for admins to control"). GachaService owns the state.
+	giveRolls = {
+		role = "owner",
+		target = true,
+		validate = amount(Config.ROLLS_LIMIT, "Free rolls"),
+		run = function(ctx, _admin, a)
+			local now = ctx.gacha.adminAdjust(a.target, "freeRolls", a.amount)
+			if not now then
+				return false, "Their crate data is still loading."
+			end
+			return true, `{targetName(a.target)}: {now} free rolls.`
+		end,
+	},
+	giveKeys = {
+		role = "owner",
+		target = true,
+		validate = amount(Config.KEYS_LIMIT, "Keys"),
+		run = function(ctx, _admin, a)
+			local now = ctx.gacha.adminAdjust(a.target, "keys", a.amount)
+			if not now then
+				return false, "Their crate data is still loading."
+			end
+			return true, `{targetName(a.target)}: {now} keys.`
+		end,
+	},
+	forceNextRoll = {
+		role = "owner",
+		target = true,
+		validate = function(args)
+			if args.clear == true then
+				return { clear = true }
+			end
+			if type(args.rarity) == "string" and table.find({ "Common", "Rare", "Epic", "Legendary" }, args.rarity) then
+				return { rarity = args.rarity }
+			end
+			local template = type(args.weapon) == "string" and ServerStorage.Weapons:FindFirstChild(args.weapon)
+			if template and template:IsA("Tool") then
+				return { weapon = args.weapon }
+			end
+			return nil, "A rarity, a weapon or clear."
+		end,
+		run = function(ctx, _admin, a)
+			local forced = if a.clear then nil else { rarity = a.rarity, weapon = a.weapon }
+			if not ctx.gacha.forceNext(a.target, forced) then
+				return false, "Their crate data is still loading."
+			end
+			return true, if a.clear then `{targetName(a.target)}: next roll back to the odds.`
+				else `{targetName(a.target)}: next roll is {a.weapon or a.rarity}.`
+		end,
+	},
+	resetPity = {
+		role = "owner",
+		target = true,
+		run = function(ctx, _admin, a)
+			if not ctx.gacha.resetPity(a.target) then
+				return false, "Their crate data is still loading."
+			end
+			return true, `{targetName(a.target)}: pity back to 0.`
+		end,
+	},
+	freeRollAll = {
+		role = "owner",
+		run = function(ctx)
+			local given = 0
+			for _, p in ctx.players() do
+				if ctx.gacha.adminAdjust(p, "freeRolls", 1) then
+					given += 1
+				end
+			end
+			ctx.broadcast("Everyone got a free crate roll!")
+			return true, `A free roll for {given} players.`
+		end,
+	},
 	heal = {
 		role = "owner",
 		target = true,
@@ -976,6 +1049,7 @@ function Actions.liveContext(announceRemote: RemoteEvent)
 			return Players:GetPlayers()
 		end,
 		hooks = require(script.Parent.Hooks),
+		gacha = require(ServerScriptService.Gacha.GachaService),
 		currency = require(ServerScriptService.PlayerData.CurrencyService),
 		spraypaint = require(ServerScriptService.Spraypaint.Scripts.SpraypaintService),
 		wanted = require(ServerScriptService.Wanted.WantedService),

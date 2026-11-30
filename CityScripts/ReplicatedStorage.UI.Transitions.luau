@@ -164,6 +164,14 @@ local function baseFor(root: Instance)
 	return base
 end
 
+-- Re-read a tree's resting look (elements added since, a controller's own changes) before driving it with fade().
+-- Only while it is at rest: a tree held faded keeps its last reading (see atRest).
+function Transitions.refresh(root: Instance)
+	if atRest(root) then
+		cache[root] = (makeTracker(root))
+	end
+end
+
 -- alpha 0 = fully at rest, 1 = fully invisible.
 function Transitions.fade(root: Instance, alpha: number, duration: number?, onDone: (() -> ())?)
 	local base = baseFor(root)
@@ -205,6 +213,61 @@ function Transitions.set(root: Instance, alpha: number)
 			for prop, restValue in pairs(entry) do
 				(inst :: any)[prop] = restValue + (1 - restValue) * alpha
 			end
+		end
+	end
+end
+
+-- Page change inside a panel (2026-12-01, developer: "There's no transitions between changing frames such as changing
+-- the page and whatnot, add interactive transitions between them"): the old page drifts PAGE_SHIFT px toward the way
+-- you are going and fades out while the new one drifts in from the other side and fades in, over PAGE_TIME.
+-- `direction` 1 = forward (pages move left), -1 = back (move right), 0 = straight cross-fade with a small pop.
+-- Pages keep their own resting Position (read the first time a page is swapped, never mid-move).
+local PAGE_TIME = 0.26
+local PAGE_SHIFT = 36
+local pageRest = (setmetatable({}, { __mode = "k" }) :: any) :: { [GuiObject]: UDim2 }
+local pageGeneration = (setmetatable({}, { __mode = "k" }) :: any) :: { [GuiObject]: number }
+
+function Transitions.swap(from: GuiObject?, to: GuiObject?, direction: number?)
+	local dir = direction or 1
+	local info = TweenInfo.new(PAGE_TIME, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
+	local function restOf(page: GuiObject): UDim2
+		local rest = pageRest[page]
+		if not rest then
+			rest = page.Position
+			pageRest[page] = rest
+		end
+		return rest
+	end
+	if from and from ~= to and from.Visible then
+		local rest = restOf(from)
+		local generation = (pageGeneration[from] or 0) + 1
+		pageGeneration[from] = generation
+		Transitions.refresh(from)
+		TweenService:Create(from, TweenInfo.new(PAGE_TIME * 0.6, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+			Position = rest + UDim2.fromOffset(-dir * PAGE_SHIFT, 0),
+		}):Play()
+		Transitions.fade(from, 1, PAGE_TIME * 0.6, function()
+			if pageGeneration[from] ~= generation then
+				return
+			end
+			from.Visible = false
+			from.Position = rest
+			Transitions.set(from, 0)
+		end)
+	end
+	if to then
+		local rest = restOf(to)
+		pageGeneration[to] = (pageGeneration[to] or 0) + 1
+		if not to.Visible then
+			Transitions.refresh(to)
+			Transitions.set(to, 1)
+			to.Position = rest + UDim2.fromOffset(dir * PAGE_SHIFT, 0)
+			to.Visible = true
+		end
+		TweenService:Create(to, info, { Position = rest }):Play()
+		Transitions.fade(to, 0, PAGE_TIME)
+		if dir == 0 then
+			Transitions.pop(to, true, PAGE_TIME)
 		end
 	end
 end

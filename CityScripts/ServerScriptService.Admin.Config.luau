@@ -16,6 +16,8 @@ return table.freeze({
 	-- Ranges
 	CASH_LIMIT = 1e9, -- addCash amount, either sign (a gift is further bound by CurrencyService's MaxCashCredit)
 	SPRAYPAINT_LIMIT = 1e6,
+	ROLLS_LIMIT = 100, -- giveRolls: free Standard rolls, either sign (2026-12-01)
+	KEYS_LIMIT = 500, -- giveKeys: Premium keys, either sign
 	STARS_MAX = 5,
 	SPAWN_COUNT_MAX = 6,
 	POLICE_ARMED_FROM = 3, -- the 3rd officer of a spawn on is Armed Police, as the squads arm from 3 stars
@@ -35,13 +37,14 @@ return table.freeze({
 	-- A god admin falling within this many studs of Workspace.FallenPartsDestroyHeight is put back on the spawn.
 	VOID_MARGIN = 60,
 
-	HEISTS = table.freeze({ "Bank", "SlowFoods", "Gas2Go", "NewsStation" }),
+	HEISTS = table.freeze({ "Bank", "SlowFoods", "Gas2Go", "NewsStation", "Casino" }),
 	-- teleportTo: Workspace path of each place; "Spawn" is the enabled SpawnLocation.
 	PLACES = table.freeze({
 		Bank = table.freeze({ "HeistMarkers", "ExitSpawn" }),
 		SlowFoods = table.freeze({ "SlowFoodsMarkers", "SlowFoodsExitSpawn" }),
 		Gas2Go = table.freeze({ "Gas2GoMarkers", "Gas2GoExitSpawn" }),
 		NewsStation = table.freeze({ "NewsStationMarkers", "NewsStationExitSpawn" }),
+		Casino = table.freeze({ "CasinoMarkers", "CasinoExitSpawn" }),
 		["Illegal Supplier"] = table.freeze({ "Illegal Supplier", "Interaction" }),
 		Spawn = true,
 	}),

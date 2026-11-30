@@ -23,6 +23,7 @@ local inventoryGui = playerGui:WaitForChild("Custom Inventory")
 
 local BUTTONS = {
 	"cratesButton", -- 2026-11-30: the crate screen in one tap (CrateController opens it)
+	"garageButton", -- 2026-12-01: the garage (VehicleClient opens it)
 	"weaponaryButton",
 	"playerCardButton",
 	"questsButton",
@@ -35,27 +36,8 @@ local BOUNCE_UP = -0.02
 local BOUNCE_DOWN = 0.02
 local TWEEN_INFO = TweenInfo.new(0.15, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut)
 
--- The HUD slides out while a panel is up (2026-11-30, developer: "I need teh transition between each GUI to be have
--- like a interactive transition, not just a sudden cut"; picker "Pop and fade": "HUD buttons slide out to the screen
--- edge and back"): the column buttons and the cash readout to the left, the hotbar down, over the same 0.22 s the
--- ScreenGui fades out in UI.Transitions, and back when the last panel closes. This script already owns the buttons'
--- motion (hover, click bounce), so the slide lives here too; a bounce still running when the HUD leaves stops.
-local SLIDE_INFO = TweenInfo.new(0.22, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
-local SLIDE_GAP = 8
-local hidden = false
-local sliders: { { gui: GuiObject, rest: UDim2, away: UDim2 } } = {}
-
-local function addSlider(gui: GuiObject, rest: UDim2, away: UDim2)
-	table.insert(sliders, { gui = gui, rest = rest, away = away })
-	if hidden then
-		gui.Position = away
-	end
-end
-
--- Off the left edge: the element's left offset plus its width plus a gap.
-local function leftAway(gui: GuiObject, rest: UDim2): UDim2
-	return rest + UDim2.fromOffset(-(rest.X.Offset + gui.Size.X.Offset + SLIDE_GAP), 0)
-end
+-- The HUD's slide out while a panel is up is UI.Panels' since 2026-12-01 (the whole HUD in one motion); a bounce still
+-- running when the HUD leaves stops, so the slide owns the position.
 
 local function bind(button: GuiButton)
 	-- Captured once, at bind time, so a click landing mid-hover-tween cannot bake the enlarged size
@@ -104,7 +86,7 @@ local function bind(button: GuiButton)
 		steps[1]:Play()
 		for i = 1, #steps - 1 do
 			steps[i].Completed:Connect(function()
-				if hidden then
+				if Panels.hudAway() then
 					isClicking = false -- the HUD is sliding out: the slide owns the position now
 					return
 				end
@@ -118,8 +100,6 @@ local function bind(button: GuiButton)
 
 	-- Hover + click audio, the same pair every other button in the game uses.
 	Sounds.bind(button)
-
-	addSlider(button, basePosition, leftAway(button, basePosition))
 end
 
 for _, name in BUTTONS do
@@ -129,23 +109,3 @@ for _, name in BUTTONS do
 	end
 end
 
-local cash = inventoryGui:FindFirstChild("cashDisplay")
-if cash and cash:IsA("GuiObject") then
-	addSlider(cash, cash.Position, leftAway(cash, cash.Position))
-end
-local hotBar = inventoryGui:FindFirstChild("hotBar")
-if hotBar and hotBar:IsA("GuiObject") then
-	local rest = hotBar.Position
-	addSlider(hotBar, rest, rest + UDim2.fromOffset(0, -rest.Y.Offset + hotBar.Size.Y.Offset + SLIDE_GAP))
-end
-
-Panels.onChanged(function(name: string?)
-	local hide = name ~= nil
-	if hide == hidden then
-		return
-	end
-	hidden = hide
-	for _, slider in sliders do
-		TweenService:Create(slider.gui, SLIDE_INFO, { Position = if hide then slider.away else slider.rest }):Play()
-	end
-end)

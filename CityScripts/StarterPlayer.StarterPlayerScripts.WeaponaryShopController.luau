@@ -23,6 +23,7 @@ local MonetizationConstants = require(ReplicatedStorage.Monetization.Constants)
 -- Weapon gacha (2026-11-20): unowned weapons come from the crates (CrateGui) unless the crates are closed to this
 -- player (GachaAllowed false: paid random items restricted), who still buys as before.
 local GachaConfig = require(ReplicatedStorage:WaitForChild("Gacha"):WaitForChild("Config"))
+local PageTransitions = require(ReplicatedStorage:WaitForChild("UI"):WaitForChild("Transitions"))
 local openCrates = ReplicatedStorage.Gacha:WaitForChild("OpenCrates")
 local function gachaOn(): boolean
 	return player:GetAttribute("GachaAllowed") ~= false
@@ -231,7 +232,8 @@ local LEVEL_BLUE = Color3.fromRGB(61, 165, 255)
 local LEVEL_ICON_ID = "rbxassetid://118647925274215" -- ~/Downloads/Bullet.png, re-exported white so it tints
 local levelChip = spraypaintChip:Clone()
 levelChip.Name = "LevelChip"
-levelChip.Position = spraypaintChip.Position + UDim2.fromOffset(0, spraypaintChip.Size.Y.Offset + 10)
+-- beside the Spraypaint chip under the hero stage (2026-12-01 revamp), not under it
+levelChip.Position = spraypaintChip.Position + UDim2.fromOffset(spraypaintChip.Size.X.Offset + 10, 0)
 local levelStroke = levelChip:FindFirstChildOfClass("UIStroke")
 if levelStroke then
 	levelStroke.Color = LEVEL_BLUE
@@ -741,9 +743,13 @@ function showDetail(weaponName: string)
 	end
 
 	currentDetailWeapon = weaponName
-	weaponGrid.Visible = false
-	categoryTabs.Visible = false
-	detailPanel.Visible = true
+	-- 2026-12-01 (developer: transitions between pages): the grid drifts out left as the detail drifts in
+	PageTransitions.swap(weaponGrid, detailPanel, 1)
+	PageTransitions.swap(categoryTabs, nil, 1)
+	local heroGlow = detailPanel:FindFirstChild("HeroStage") and detailPanel.HeroStage:FindFirstChild("Glow") :: ImageLabel?
+	if heroGlow then
+		heroGlow.ImageColor3 = GachaConfig.COLORS[GachaConfig.rarityOf(entry) or "Common"] or Color3.fromRGB(61, 165, 255)
+	end
 
 	stopSpin()
 
@@ -827,31 +833,51 @@ function showDetail(weaponName: string)
 			)
 		end
 
-		local _, correctedSize = displayModel:GetBoundingBox()
+		_ = rotationSpeed
+		-- 2026-12-01 (developer: "I don't like the weapons being compressed or stretched out, I suggest make all the
+		-- weapon images diagonal"): no full spin (edge-on, a gun read as a thin upright sliver). The weapon lies diagonal,
+		-- side-on, muzzle up to the right, and sways a little either way; the camera fits what is really on screen.
+		displayModel:PivotTo(CFrame.Angles(0, 0, math.rad(38)) * displayModel:GetPivot())
 		local camera = detailViewport:FindFirstChildOfClass("Camera")
 		if not camera then
 			camera = Instance.new("Camera")
 			camera.Parent = detailViewport
 		end
+		camera.FieldOfView = 30
 		detailViewport.CurrentCamera = camera
-
-		-- Framing distance: spinning around the world Y axis sweeps the model's X/Z footprint
-		-- through every angle, so the worst-case visible width across a full spin is the diagonal
-		-- of THOSE two dimensions, not the 3D bounding box's overall magnitude -- the vertical (Y)
-		-- extent never changes during a Y-axis spin and is checked separately.
-		local horizontalDiagonal = math.sqrt(correctedSize.X ^ 2 + correctedSize.Z ^ 2)
-		local distance = math.max(horizontalDiagonal, correctedSize.Y) * 0.9
-		camera.CFrame = CFrame.new(Vector3.new(0, 0, distance), Vector3.zero)
+		-- screen extent: every part's corners projected on X (across) and Y (up); the camera looks down -Z
+		local minX, maxX, minY, maxY, maxZ = math.huge, -math.huge, math.huge, -math.huge, -math.huge
+		for _, part in displayModel:GetDescendants() do
+			if part:IsA("BasePart") then
+				local half = part.Size / 2
+				for _, sx in { -1, 1 } do
+					for _, sy in { -1, 1 } do
+						for _, sz in { -1, 1 } do
+							local p = part.CFrame:PointToWorldSpace(Vector3.new(half.X * sx, half.Y * sy, half.Z * sz))
+							minX, maxX = math.min(minX, p.X), math.max(maxX, p.X)
+							minY, maxY = math.min(minY, p.Y), math.max(maxY, p.Y)
+							maxZ = math.max(maxZ, p.Z)
+						end
+					end
+				end
+			end
+		end
+		local centre = Vector3.new((minX + maxX) / 2, (minY + maxY) / 2, 0)
+		local aspect = detailViewport.AbsoluteSize.X / math.max(1, detailViewport.AbsoluteSize.Y)
+		local tanHalf = math.tan(math.rad(camera.FieldOfView / 2))
+		local fitW, fitH = (maxX - minX) * 1.18, (maxY - minY) * 1.18 -- a margin, and room for the sway
+		local distance = math.max(fitH / 2 / tanHalf, fitW / 2 / (tanHalf * (if aspect > 0 then aspect else 1))) + maxZ
+		camera.CFrame = CFrame.new(centre + Vector3.new(0, 0, distance), centre)
 
 		if currentSpinConnection then
 			currentSpinConnection:Disconnect()
 		end
-		-- Rotated about the ORIGIN, not the model's own pivot. The bounding box was just centred on
-		-- the origin, but a weapon's authored pivot is not its centre -- spinning about the pivot
-		-- makes the model orbit instead of turning in place (measured: the M16A1's centre swings
-		-- 0.62 studs per revolution that way, versus 0.00 about the origin).
-		currentSpinConnection = RunService.RenderStepped:Connect(function(dt)
-			displayModel:PivotTo(CFrame.Angles(0, rotationSpeed * dt, 0) * displayModel:GetPivot())
+		-- the sway turns about the model's centre on screen (the origin after the centring above)
+		local basePivot = displayModel:GetPivot()
+		local t0 = os.clock()
+		currentSpinConnection = RunService.RenderStepped:Connect(function()
+			local t = os.clock() - t0
+			displayModel:PivotTo(CFrame.Angles(math.sin(t * 0.7) * 0.06, math.sin(t * 0.9) * 0.28, 0) * basePivot)
 		end)
 	end
 
@@ -1010,9 +1036,8 @@ backButton.MouseButton1Click:Connect(function()
 	reservedWidth = 0
 	refreshShopScale(SkinsCardController.CLOSE_TWEEN)
 	slideShop(false)
-	detailPanel.Visible = false
-	categoryTabs.Visible = true
-	weaponGrid.Visible = true
+	PageTransitions.swap(detailPanel, weaponGrid, -1)
+	PageTransitions.swap(nil, categoryTabs, -1)
 	currentDetailWeapon = nil
 	if pendingEquipWeapon then
 		pendingEquipWeapon = nil

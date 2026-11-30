@@ -1,0 +1,250 @@
+-- One full-screen panel at a time, and the HUD out of the way while one is up.
+--
+-- The five panels (Weaponary, PlayerCard, QuestLog, CashShop, GamepassShop) each own their own
+-- ScreenGui and their own open/close pair, and none of them knew about the others -- so all five
+-- could be on screen at once, stacked. They cannot simply be hidden from outside either: PlayerCard
+-- CREATES its card on open and DESTROYS it on close, while the shops toggle a frame, so there is no
+-- single property to force. Each panel therefore hands this module its own close function and this
+-- module calls it -- the panel still closes itself, through its own code path, with its own state
+-- left consistent.
+--
+-- Lives in ReplicatedStorage.UI rather than ReplicatedStorage.Modules because that folder carries a
+-- restricted Capabilities property and a script cannot be parented into it.
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+
+local Transitions = require(script.Parent:WaitForChild("Transitions"))
+
+local player = Players.LocalPlayer
+
+-- The HUD is away for as long as any panel is open, so a panel is never read against a live HUD behind it.
+-- 2026-12-01 (developer: "The map is the only to slide when I open a new frame, I want all the GUIs to be synchronised
+-- when fade out and fade in"): every HUD piece leaves and comes back TOGETHER, in one motion owned here. Five scripts
+-- used to hide their own piece (column slide, ScreenGui fade, minimap fade, tracker and stars cut at once). Each piece
+-- (a top-level GuiObject of these ScreenGuis) slides past its nearest screen edge while it fades, then returns the
+-- same way; one in the middle (the reticle) only fades. Pieces keep their Visible (their controllers own it) and take
+-- no input while away (Interactable).
+local HUD: { [string]: { except: { [string]: boolean }? } } = {
+	["Custom Inventory"] = { except = { Inventory = true } }, -- button column, cash readout, hotbar (not the backpack panel)
+	LevelingGui = { except = { LevelUpPopup = true } },
+	StaminaGui = {},
+	WantedHud = {},
+	QuestTracker = {},
+	MinimapGui = {},
+	AdminHudGui = {},
+	BlasterGui = {},
+	ReticleGui = {},
+	BlasterTouchGui = {},
+	HeistHUD = { except = { Toast = true } },
+	StealthVignette = { except = { Vignette = true } },
+}
+local HUD_OUT = TweenInfo.new(0.24, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+local HUD_IN = TweenInfo.new(0.34, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
+local HUD_GAP = 16
+
+local Panels = {}
+
+local closers: { [string]: () -> () } = {}
+local listeners: { (string?) -> () } = {}
+local openName: string? = nil
+
+-- Anything that has to stand down while a panel is up subscribes here. Currently the view-card
+-- proximity prompts: leaving them live behind an open card meant the prompt sat on screen, and
+-- pressing E re-opened the card you were already reading.
+function Panels.onChanged(callback: (string?) -> ())
+	table.insert(listeners, callback)
+	callback(openName) -- fire immediately so a late subscriber starts in the right state
+end
+
+local function notify()
+	for _, callback in listeners do
+		local ok, err = pcall(callback, openName)
+		if not ok then
+			warn(`Panels: listener failed: {err}`)
+		end
+	end
+end
+-- Where each piece rests and where it goes while away. Kept until its return finishes, so a panel opening mid-return
+-- sends it from where it is to the same `away`, never re-reading a half-way spot as its rest.
+type Piece = { rest: UDim2, away: UDim2 }
+local pieces: { [GuiObject]: Piece } = setmetatable({}, { __mode = "k" }) :: any
+local hudAway = false -- from the start of a hide until the end of the return
+local hudGeneration = 0
+
+local function piecesOf(gui: Instance): { GuiObject }
+	local list = {}
+	local spec = HUD[gui.Name]
+	if spec and gui:IsA("LayerCollector") then
+		for _, child in gui:GetChildren() do
+			if child:IsA("GuiObject") and not (spec.except and spec.except[child.Name]) then
+				table.insert(list, child)
+			end
+		end
+	end
+	return list
+end
+
+local function hudPieces(): { GuiObject }
+	local list = {}
+	local playerGui = player:FindFirstChildOfClass("PlayerGui")
+	if playerGui then
+		for name in HUD do
+			local gui = playerGui:FindFirstChild(name)
+			if gui then
+				for _, piece in piecesOf(gui) do
+					table.insert(list, piece)
+				end
+			end
+		end
+	end
+	return list
+end
+
+-- UIScales on the way up scale Position offsets: a slide of N screen pixels is N / scale in offset.
+local function scaleOf(o: GuiObject): number
+	local k = 1
+	local node: Instance? = o
+	while node and not node:IsA("LayerCollector") do
+		local s = node:FindFirstChildOfClass("UIScale")
+		if s then
+			k *= s.Scale
+		end
+		node = node.Parent
+	end
+	local gui = o:FindFirstAncestorWhichIsA("LayerCollector")
+	local s = gui and gui:FindFirstChildOfClass("UIScale")
+	if s then
+		k *= s.Scale
+	end
+	return math.max(k, 0.05)
+end
+
+-- Past the nearest screen edge by the piece's own size and a gap. A piece in the middle third only fades.
+local function awayOffset(o: GuiObject): UDim2
+	local camera = workspace.CurrentCamera
+	local vp = if camera then camera.ViewportSize else Vector2.new(1280, 720)
+	local p, s = o.AbsolutePosition, o.AbsoluteSize
+	local c = p + s / 2
+	local options = {
+		{ near = c.X, move = Vector2.new(-(p.X + s.X + HUD_GAP), 0) },
+		{ near = vp.X - c.X, move = Vector2.new(vp.X - p.X + HUD_GAP, 0) },
+		{ near = c.Y, move = Vector2.new(0, -(p.Y + s.Y + HUD_GAP)) },
+		{ near = vp.Y - c.Y, move = Vector2.new(0, vp.Y - p.Y + HUD_GAP) },
+	}
+	local best = options[1]
+	for _, option in options do
+		if option.near < best.near then
+			best = option
+		end
+	end
+	if best.near > math.min(vp.X, vp.Y) / 3 then
+		return UDim2.new()
+	end
+	local k = scaleOf(o)
+	return UDim2.fromOffset(best.move.X / k, best.move.Y / k)
+end
+
+local function sendAway(o: GuiObject, instant: boolean)
+	local piece = pieces[o]
+	if not piece then
+		piece = { rest = o.Position, away = o.Position + awayOffset(o) }
+		pieces[o] = piece
+	end
+	Transitions.refresh(o)
+	o.Interactable = false
+	if instant then
+		o.Position = piece.away
+		Transitions.set(o, 1)
+	else
+		TweenService:Create(o, HUD_OUT, { Position = piece.away }):Play()
+		Transitions.fade(o, 1, HUD_OUT.Time)
+	end
+end
+
+local function setHudHidden(hidden: boolean)
+	hudGeneration += 1
+	local generation = hudGeneration
+	if hidden then
+		hudAway = true
+		for _, o in hudPieces() do
+			sendAway(o, false)
+		end
+		return
+	end
+	for _, o in hudPieces() do
+		local piece = pieces[o]
+		if piece then
+			TweenService:Create(o, HUD_IN, { Position = piece.rest }):Play()
+			Transitions.fade(o, 0, HUD_IN.Time)
+			o.Interactable = true
+		end
+	end
+	task.delay(HUD_IN.Time, function()
+		if generation == hudGeneration then
+			table.clear(pieces)
+			hudAway = false
+		end
+	end)
+end
+
+-- A HUD GUI made while the HUD is away (a weapon equipped with a panel open) joins it away.
+task.spawn(function()
+	local playerGui = player:WaitForChild("PlayerGui")
+	playerGui.ChildAdded:Connect(function(gui)
+		if HUD[gui.Name] then
+			task.defer(function()
+				if hudAway and openName then
+					for _, o in piecesOf(gui) do
+						sendAway(o, true)
+					end
+				end
+			end)
+		end
+	end)
+end)
+
+-- True while the HUD is away or on its way back: a controller that places its own piece (the minimap follows the cash
+-- display) leaves its Position alone then, or it would fight the slide.
+function Panels.hudAway(): boolean
+	return hudAway
+end
+
+-- Called by a panel as it opens. Closes whichever other panel is up and hides the HUD.
+function Panels.opened(name: string, close: () -> ())
+	closers[name] = close
+
+	local previous = openName
+	if previous and previous ~= name then
+		-- Cleared BEFORE calling, so the close function's own Panels.closed() call sees no open panel
+		-- and cannot recurse back into here or restore the HUD we are about to keep hidden.
+		openName = nil
+		local closePrevious = closers[previous]
+		if closePrevious then
+			local ok, err = pcall(closePrevious)
+			if not ok then
+				warn(`Panels: closing {previous} failed: {err}`)
+			end
+		end
+	end
+
+	openName = name
+	setHudHidden(true)
+	notify()
+end
+
+-- Called by a panel as it closes. Only the panel currently holding the slot restores the HUD, so a
+-- close triggered by another panel opening cannot un-hide it.
+function Panels.closed(name: string)
+	if openName ~= name then
+		return
+	end
+	openName = nil
+	setHudHidden(false)
+	notify()
+end
+
+function Panels.current(): string?
+	return openName
+end
+
+return Panels

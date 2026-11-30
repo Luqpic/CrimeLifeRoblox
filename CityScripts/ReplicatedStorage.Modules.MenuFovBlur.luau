@@ -21,7 +21,10 @@ local TWEEN_INFO = TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirectio
 local blur = Instance.new("BlurEffect")
 blur.Name = "MenuBlur"
 blur.Size = 0
+-- off while no menu is up (2026-12-01 optimisation: an enabled blur at size 0 still cost a full-screen pass)
+blur.Enabled = false
 blur.Parent = Lighting
+local closing: Tween? = nil
 
 local openCount = 0
 
@@ -33,6 +36,11 @@ function MenuFovBlur.open()
 		return
 	end
 	CameraAuthority.FieldOfView:Set("Menu", MENU_FOV)
+	if closing then
+		closing:Cancel()
+		closing = nil
+	end
+	blur.Enabled = true
 	TweenService:Create(blur, TWEEN_INFO, { Size = BLUR_SIZE }):Play()
 end
 
@@ -42,7 +50,14 @@ function MenuFovBlur.close()
 		return
 	end
 	CameraAuthority.FieldOfView:Clear("Menu")
-	TweenService:Create(blur, TWEEN_INFO, { Size = 0 }):Play()
+	local t = TweenService:Create(blur, TWEEN_INFO, { Size = 0 })
+	closing = t
+	t.Completed:Once(function(state)
+		if state == Enum.PlaybackState.Completed and openCount == 0 then
+			blur.Enabled = false
+		end
+	end)
+	t:Play()
 end
 
 -- From the Robbery place (phase 3 G7, used by UiButtonEffects): open() now, and a release function

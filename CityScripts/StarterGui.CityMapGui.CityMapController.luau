@@ -265,9 +265,14 @@ for _, other in Players:GetPlayers() do
 end
 
 -------------------------------------------------------------------------------------------- route
-type Route = { id: string, goal: Vector3, points: { Vector3 }, at: number }
+-- `next`: the point you are heading for. The route is live (2026-12-01, developer: "Map is not updated real time"):
+-- the line starts at you every frame, the part behind you is gone, and straying off it asks for a new route.
+type Route = { id: string, goal: Vector3, points: { Vector3 }, at: number, next: number }
 local route: Route? = nil
 local asking = false
+local head: { [string]: Frame } = {} -- the live segment from you to `next`, one per map
+local OFF_ROUTE = 45 -- studs from the route before it is asked again
+local lastReroute = -math.huge
 
 -- The world arrow (StarterPlayerScripts.GuideArrow, OBT's guide beam in lime since 2026-11-30) points at the player
 -- attribute GuidePoint: the route's goal while a route is set.
@@ -279,34 +284,41 @@ local function clearDrawn()
 	edge.Visible = false
 end
 
-local function drawLine(parent: Instance, a: Vector3, b: Vector3, thickness: number)
+local function placeLine(line: Frame, a: Vector3, b: Vector3, thickness: number)
 	local ax, ay = MapMath.toMap(MAP, a.X, a.Z)
 	local bx, by = MapMath.toMap(MAP, b.X, b.Z)
 	local length = math.sqrt((bx - ax) ^ 2 + (by - ay) ^ 2)
-	if length <= 0 then
-		return
-	end
-	local line = Instance.new("Frame")
-	line.AnchorPoint = Vector2.new(0.5, 0.5)
+	line.Visible = length > 0
 	line.Position = UDim2.fromScale((ax + bx) / 2, (ay + by) / 2)
 	line.Size = UDim2.new(length, thickness, 0, thickness) -- the art is square, so x fractions measure both ways
 	line.Rotation = math.deg(math.atan2(by - ay, bx - ax))
+end
+
+local function drawLine(parent: Instance, a: Vector3, b: Vector3, thickness: number): Frame
+	local line = Instance.new("Frame")
+	line.AnchorPoint = Vector2.new(0.5, 0.5)
 	line.BackgroundColor3 = C.accent
 	line.BorderSizePixel = 0
 	line.ZIndex = 7
+	placeLine(line, a, b, thickness)
 	line.Parent = parent
+	return line
 end
 
+-- The route from `next` on; the head (you to `next`) is placed every frame.
 local function drawRoute()
 	clearDrawn()
 	if not route then
 		return
 	end
 	local points = route.points
-	for i = 1, #points - 1 do
+	for i = route.next, #points - 1 do
 		drawLine(mapArt.Route, points[i], points[i + 1], 4)
 		drawLine(miniArt.Route, points[i], points[i + 1], 6)
 	end
+	local target = points[route.next]
+	head.map = drawLine(mapArt.Route, target, target, 4)
+	head.mini = drawLine(miniArt.Route, target, target, 6)
 	player:SetAttribute("GuidePoint", route.goal)
 end
 
@@ -330,11 +342,12 @@ local function clearRoute()
 	setRowStates()
 end
 
-local function ask(id: string, quiet: boolean)
+-- `reroute`: the same target asked again because you left the route (never clears it).
+local function ask(id: string, quiet: boolean, reroute: boolean?)
 	if asking then
 		return
 	end
-	if route and route.id == id then
+	if route and route.id == id and not reroute then
 		clearRoute() -- a second tap on the same target clears it
 		return
 	end
@@ -344,7 +357,7 @@ local function ask(id: string, quiet: boolean)
 	end)
 	asking = false
 	if ok and typeof(answer) == "table" and typeof(answer.points) == "table" and #answer.points >= 2 then
-		route = { id = id, goal = answer.goal, points = answer.points, at = 1 }
+		route = { id = id, goal = answer.goal, points = answer.points, at = 1, next = 1 }
 		drawRoute()
 		setRowStates()
 		if not quiet then
@@ -380,12 +393,11 @@ local function open()
 	Panels.opened("CityMap", close)
 	panel.Visible = true -- pop and fade in: UI.Transitions (bound below)
 end
--- Pop and fade (2026-11-30, picker "Pop and fade"): the map grows and fades in, shrinks and fades out; the minimap fades
--- out while a panel is up and back after.
+-- Pop and fade (2026-11-30, picker "Pop and fade"): the map grows and fades in, shrinks and fades out. The minimap
+-- leaves with the whole HUD while a panel is up (UI.Panels, 2026-12-01).
 do
 	local Transitions = require(ReplicatedStorage.UI:WaitForChild("Transitions"))
 	Transitions.bindFrame(panel, { pop = panel }) -- drives the panel's Pop UIScale
-	Transitions.bindFrame(mini)
 end
 local function toggle()
 	if isOpen then
@@ -418,6 +430,9 @@ task.spawn(function()
 	clusterScale = inventory and inventory:FindFirstChild("ClusterScale") :: UIScale?
 end)
 local function placeMinimap()
+	if Panels.hudAway() then
+		return -- UI.Panels has it away with the HUD (it follows the cash display, which is sliding too)
+	end
 	local touch = UserInputService.PreferredInput == Enum.PreferredInput.Touch
 	if touch then
 		miniScale.Scale = 0.6
@@ -433,7 +448,6 @@ local function placeMinimap()
 			mini.Position = UDim2.new(0, 72, 1, -128)
 		end
 	end
-	mini.Visible = not panelOpen
 end
 Panels.onChanged(function(name: string?)
 	panelOpen = name ~= nil
@@ -492,6 +506,33 @@ RunService.RenderStepped:Connect(function()
 			end
 		end
 		route.at = nearest
+		-- past the nearest point (along the route) means heading for the one after it
+		local nextIndex = nearest
+		if nearest < #points then
+			local along = points[nearest + 1] - points[nearest]
+			if (position - points[nearest]):Dot(along) > 0 then
+				nextIndex = nearest + 1
+			end
+		end
+		if nextIndex ~= route.next then
+			route.next = nextIndex
+			drawRoute()
+		end
+		if head.map and head.mini then
+			placeLine(head.map, position, points[route.next], 4)
+			placeLine(head.mini, position, points[route.next], 6)
+		end
+		-- off the route: flat distance to the segment you are on (points can be far apart on a long straight)
+		local a = points[math.max(1, route.next - 1)]
+		local b = points[route.next]
+		local ab = Vector3.new(b.X - a.X, 0, b.Z - a.Z)
+		local ap = Vector3.new(position.X - a.X, 0, position.Z - a.Z)
+		local t = if ab.Magnitude > 0 then math.clamp(ap:Dot(ab) / ab:Dot(ab), 0, 1) else 0
+		local off = (ap - ab * t).Magnitude
+		if off > OFF_ROUTE and not asking and os.clock() - lastReroute > 3 then
+			lastReroute = os.clock()
+			task.spawn(ask, route.id, true, true)
+		end
 		if MapMath.flat(route.goal, position) <= Config.ROUTE.ARRIVE then
 			clearRoute()
 		else

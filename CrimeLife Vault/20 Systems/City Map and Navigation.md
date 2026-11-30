@@ -42,6 +42,9 @@ The city map (M or a tap on the minimap), the always-on minimap, routes to a pic
 ## The world arrow (2026-11-30)
 The Phase 1 ground strip is replaced by OBT's guide beam in lime (`StarterPlayerScripts.GuideArrow`): a glowing line from the upper torso straight to the player attribute `GuidePoint` (the route's goal, set and cleared by `CityMapController`), flowing chevrons, fading ends, a pulsing ring and halo on the ground at the target; hidden within 6 studs and while a panel is open. The map panel pops and fades; the minimap fades out while a panel is up; the pin `Templates` are a hidden Frame; the minimap is authored at its Play place, centred on Plot3. [[2026-11-30 Arrow Crates Crouch Guards Transitions Puzzles]]
 
+## Live route (2026-12-01)
+The route is drawn from the point you are heading for (`route.next`), plus a head segment from you to it placed every frame; passing a point drops it; 45 studs off the segment you are on asks for a new route (at most every 3 s, `ask(id, true, true)` never clears it). The minimap leaves with the HUD (UI.Panels) and `placeMinimap` waits while `Panels.hudAway()`. [[2026-12-01 Big Batch Cinematic Crates Cars Puzzles Optimisation]]
+
 ## History
 - 2026-11-30: OBT's arrow in lime replaces the ground trail; pop and fade; templates hidden; Edit place. [[2026-11-30 Arrow Crates Crouch Guards Transitions Puzzles]]
 - 2026-11-30: built. [[2026-11-30 Phase 1 First Minute]]

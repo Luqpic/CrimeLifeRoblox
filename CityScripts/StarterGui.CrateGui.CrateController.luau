@@ -14,6 +14,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
+local GuiService = game:GetService("GuiService")
 
 local Config = require(ReplicatedStorage.Gacha.Config)
 local Effects = require(ReplicatedStorage.UI.Effects)
@@ -23,7 +24,9 @@ local Sounds = require(ReplicatedStorage.UI.Sounds)
 local UITheme = require(ReplicatedStorage.SharedSystems.UITheme)
 local Kit = require(ReplicatedStorage.UI.Kit)
 local UiParticles = require(ReplicatedStorage.UI.UiParticles)
-local WeaponIcons = require(ReplicatedStorage.UI.WeaponIcons) :: { [string]: string }
+local CrateStage = require(ReplicatedStorage.Gacha:WaitForChild("CrateStage"))
+-- diagonal (2026-12-01, developer: "make all the weapon images diagonal")
+local WeaponIcons = require(ReplicatedStorage.UI.WeaponIconsDiagonal) :: { [string]: string }
 local remotes = ReplicatedStorage.Gacha.Remotes
 local catalog = ReplicatedStorage.Weapons:WaitForChild("Catalog")
 local player = Players.LocalPlayer
@@ -65,7 +68,27 @@ local skipRequested = false
 local lastRoll = { count = 1, crate = "Standard" }
 local raysTween: Tween? = nil
 
+-- 2026-12-01 (developer: "There's no transitions between changing frames such as changing the page ... add
+-- interactive transitions"): the page shown drifts out as the next drifts in (UI.Transitions.swap); a closed panel
+-- just switches.
+local PageTransitions = require(ReplicatedStorage.UI:WaitForChild("Transitions"))
+local PAGE_ORDER = { Select = 1, Rolling = 2, Reveal = 3, TenReveal = 3 }
 local function showPage(name: string)
+	local from: GuiObject? = nil
+	for key, page in pages do
+		if key ~= name and page.Visible then
+			from = page
+		end
+	end
+	if panel.Visible and from and from.Name ~= name then
+		for key, page in pages do
+			if key ~= name and page ~= from then
+				page.Visible = false
+			end
+		end
+		PageTransitions.swap(from, pages[name], if (PAGE_ORDER[name] or 1) >= (PAGE_ORDER[from.Name] or 1) then 1 else -1)
+		return
+	end
 	for key, page in pages do
 		page.Visible = key == name
 	end
@@ -256,121 +279,6 @@ local function flip(card: GuiObject, back: GuiObject, full: UDim2, onSwap: (() -
 	TweenService:Create(card, FLIP_OUT, { Size = full }):Play()
 end
 
--------------------------------------------------------------------------------------------------- card ring
--- 2026-12-01 (developer: "rolling cards that goes in circles, rolling clockwise, then flip the card", picked "3D ring,
--- front card biggest"): drawn face-down cards (kit CardBack) orbit clockwise in a tilted ring, front cards bigger and
--- brighter, one tick per card passing the front, gold sparkles shed by the front card; eased onto the prize, the rest
--- fade and the prize rises to where the reveal card appears, which then flips it (revealSingle). Replaces the strip.
--- The ring is centred on the reveal card's own centre line (between the title and SKIP: measured clear of both).
-local RING_CARDS = 12
-local RING_RX, RING_RY = 300, 70
-local RING_Y = revealCard.Position.Y.Offset
-local RING_CARD = Vector2.new(120, 153)
-local RING_TIME = 3.6
-local RING_TURNS = 3
-local GOLD = Color3.fromRGB(255, 210, 80)
-
-local function ringHolder(): Frame
-	local f = rollingPage:FindFirstChild("Ring") :: Frame?
-	if not f then
-		local n = Instance.new("Frame")
-		n.Name = "Ring"
-		n.BackgroundTransparency = 1
-		n.Size = UDim2.fromScale(1, 1)
-		n.Parent = rollingPage
-		f = n
-	end
-	return f :: Frame
-end
-
--- False when the roll was superseded (closed, or another roll) before the ring stopped.
-local function spinRing(myGeneration: number): boolean
-	local holder = ringHolder()
-	holder:ClearAllChildren()
-	local cards: { ImageLabel } = {}
-	for i = 1, RING_CARDS do
-		local c = Instance.new("ImageLabel")
-		c.Name = "Card" .. i
-		c.BackgroundTransparency = 1
-		Kit.setImage(c, "CardBack")
-		c.AnchorPoint = Vector2.new(0.5, 0.5)
-		c.Parent = holder
-		cards[i] = c
-	end
-	local step = math.pi * 2 / RING_CARDS
-	-- card i sits at angle base + (i - 1) * step; angle 0 is the front (bottom of the ellipse, nearest, biggest).
-	-- Clockwise on screen means the front runs right to left, so the base angle falls over time.
-	local function place(base: number): number
-		local frontIndex, frontDepth = 1, -2
-		for i, card in cards do
-			local a = base + (i - 1) * step
-			local depth = math.cos(a)
-			local t = (depth + 1) / 2
-			local s = 0.5 + 0.65 * t
-			card.Position = UDim2.new(0.5, math.sin(a) * RING_RX, 0, RING_Y + depth * RING_RY)
-			card.Size = UDim2.fromOffset(RING_CARD.X * s, RING_CARD.Y * s)
-			card.ZIndex = 10 + math.floor(t * 20)
-			local shade = 0.4 + 0.6 * t
-			card.ImageColor3 = Color3.new(shade, shade, shade)
-			if depth > frontDepth then
-				frontDepth, frontIndex = depth, i
-			end
-		end
-		return frontIndex
-	end
-	local prizeIndex = math.random(1, RING_CARDS)
-	local start = math.random() * math.pi * 2
-	local target = -(prizeIndex - 1) * step
-	local final = start - (RING_TURNS * math.pi * 2 + (start - target) % (math.pi * 2))
-	local value = Instance.new("NumberValue")
-	value.Value = start
-	place(start)
-	local tween = TweenService:Create(value, TweenInfo.new(RING_TIME, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), { Value = final })
-	local tick = Sounds.hover()
-	local lastFront, last = -1, start
-	tween:Play()
-	while tween.PlaybackState == Enum.PlaybackState.Playing do
-		if skipRequested or generation ~= myGeneration then
-			tween:Cancel()
-			break
-		end
-		local base = value.Value
-		local front = place(base)
-		if front ~= lastFront then
-			lastFront = front
-			tick:Play()
-		end
-		local speed = math.abs(base - last)
-		last = base
-		UiParticles.trail(UiParticles.centreOf(cards[front]), GOLD, math.clamp(speed * 8, 0.05, 0.9))
-		RunService.RenderStepped:Wait()
-	end
-	value:Destroy()
-	if generation ~= myGeneration then
-		holder:ClearAllChildren()
-		return false
-	end
-	place(final)
-	local prizeCard = cards[prizeIndex]
-	for i, card in cards do
-		if i ~= prizeIndex then
-			TweenService:Create(card, TweenInfo.new(0.25), { ImageTransparency = 1 }):Play()
-		end
-	end
-	prizeCard.ZIndex = 40
-	UiParticles.flash(UiParticles.centreOf(prizeCard), "GlowSoft", GOLD, 60, 280, 0.45)
-	Sounds.click():Play()
-	-- rise to exactly where the reveal card appears (same page frame, its opening zoom 0.6), so the flip reads as this card
-	local rise = TweenService:Create(prizeCard, TweenInfo.new(0.32, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
-		Position = revealCard.Position,
-		Size = UDim2.fromOffset(REVEAL_SIZE.X.Offset * 0.6, REVEAL_SIZE.Y.Offset * 0.6),
-		ImageColor3 = Color3.new(1, 1, 1),
-	})
-	rise:Play()
-	rise.Completed:Wait()
-	return generation == myGeneration
-end
-
 -------------------------------------------------------------------------------------------------- single reveal
 local function stopRays()
 	if raysTween then
@@ -405,7 +313,8 @@ local function statsText(entry: Instance?): string
 	return table.concat(parts, "     ")
 end
 
-local function revealSingle(result: any, myGeneration: number)
+-- `flipped`: the stage already turned the card over (2026-12-01): the page opens face up, no second flip.
+local function revealSingle(result: any, myGeneration: number, flipped: boolean?)
 	local color = Config.COLORS[result.rarity] or Color3.new(1, 1, 1)
 	local entry = catalog:FindFirstChild(result.weapon or "")
 	local heading = revealPage:FindFirstChild("Heading") :: TextLabel
@@ -440,11 +349,15 @@ local function revealSingle(result: any, myGeneration: number)
 
 	local back = revealCard:FindFirstChild("Back") :: Frame
 	local zoom = revealCard:FindFirstChild("Zoom") :: UIScale
-	faceDown(revealCard, back, true)
+	faceDown(revealCard, back, not flipped)
 	revealCard.Size = REVEAL_SIZE
 	zoom.Scale = 0.6
 	showPage("Reveal")
 	startRays(color)
+	if flipped then
+		TweenService:Create(zoom, TweenInfo.new(0.32, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+		return
+	end
 	local grow = TweenService:Create(zoom, TweenInfo.new(0.32, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 })
 	grow:Play()
 	grow.Completed:Wait()
@@ -518,7 +431,7 @@ local function flipSlot(slot: Slot)
 	end
 end
 
-local function revealTen(results: { any }, best: any, myGeneration: number)
+local function revealTen(results: { any }, best: any, myGeneration: number, flipped: boolean?)
 	clear(grid)
 	table.clear(slots)
 	for i, result in results do
@@ -545,6 +458,21 @@ local function revealTen(results: { any }, best: any, myGeneration: number)
 	end
 	showPage("TenReveal")
 	refreshTen()
+	if flipped then
+		-- the stage turned all ten over: the grid opens face up (flipSlot's own work, without the turn)
+		for _, slot in slots do
+			slot.shown = true
+			faceDown(slot.card, slot.back, false)
+			local edge = slot.card:FindFirstChildOfClass("UIStroke") :: UIStroke
+			edge.Color = Config.COLORS[slot.result.rarity] or LINE
+			if slot.best then
+				edge.Thickness = 4
+			end
+			(slot.card:FindFirstChild("Bar") :: Frame).Visible = true
+		end
+		refreshTen()
+		return
+	end
 	task.spawn(function()
 		task.wait(0.3)
 		for _, slot in slots do
@@ -628,29 +556,32 @@ local function roll(count: number, crate: string)
 	subtitle.Text = `{string.upper(crate)} CRATE · {if count == 10 then "TEN ROLLS" else "ONE ROLL"}`
 	skipRequested = false
 	stopRays()
-	showPage("Rolling")
-	if not spinRing(myGeneration) then
-		busy = false
-		return
-	end
-	if not skipRequested then
-		task.wait(0.12) -- the prize card has already risen into place
-	end
+	-- 2026-12-01 (developer: "it doesn't feel climatic ... I want that [OBT's cinematic roll] too"): the roll plays on the
+	-- 3D crate stage (Gacha.CrateStage). The panel and the menu blur step aside for it, then come back over the stage
+	-- with the winners already face up.
+	panel.Visible = false
+	MenuFovBlur.close()
+	local played = CrateStage.play(results, crate, function()
+		return generation ~= myGeneration or not isOpen
+	end)
 	busy = false
-	if generation ~= myGeneration then
+	if not played or generation ~= myGeneration or not isOpen then
 		return
 	end
+	MenuFovBlur.open()
 	refreshWallet()
+	panel.Visible = true
 	if count == 1 then
-		revealSingle(best, myGeneration)
+		revealSingle(best, myGeneration, true)
 	else
-		revealTen(results, best, myGeneration)
+		revealTen(results, best, myGeneration, true)
 	end
 end
 
 local function backToCrates()
 	generation += 1
 	stopRays()
+	CrateStage.leave() -- back to the city behind the panel
 	showPage("Select")
 	refreshWallet()
 end
@@ -662,6 +593,7 @@ local function close()
 	isOpen = false
 	generation += 1
 	stopRays()
+	CrateStage.leave()
 	panel.Visible = false
 	Panels.closed("Crates")
 	MenuFovBlur.close()
@@ -688,7 +620,52 @@ local function bindButton(button: Instance, action: () -> ())
 	;(button :: GuiButton).Activated:Connect(action)
 end
 
+-- The crate cards lean in 3D (2026-12-01, developer: "I want the cards to be 3d", picked the crate select cards): the
+-- card under the pointer lifts, leans a few degrees toward it and catches a soft glare that follows the pointer.
+local TILT_INFO = TweenInfo.new(0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+local function tiltCard(card: GuiObject)
+	local scale = card:FindFirstChild("TiltScale") :: UIScale?
+	if not scale then
+		local s = Instance.new("UIScale")
+		s.Name = "TiltScale"
+		s.Parent = card
+		scale = s
+	end
+	local glare = Instance.new("ImageLabel")
+	glare.Name = "TiltGlare"
+	glare.BackgroundTransparency = 1
+	glare.Image = Kit.PIECES.GlowSoft.id
+	glare.ImageTransparency = 1
+	glare.AnchorPoint = Vector2.new(0.5, 0.5)
+	glare.Size = UDim2.fromScale(0.7, 0.7)
+	glare.Position = UDim2.fromScale(0.5, 0.35)
+	glare.ZIndex = card.ZIndex + 1
+	glare.Active = false
+	glare:SetAttribute("UITransitionIgnore", true)
+	glare.Parent = card
+	card.MouseEnter:Connect(function()
+		TweenService:Create(scale :: UIScale, TILT_INFO, { Scale = 1.03 }):Play()
+		TweenService:Create(glare, TILT_INFO, { ImageTransparency = 0.82 }):Play()
+	end)
+	card.MouseMoved:Connect(function(x, y)
+		local size = card.AbsoluteSize
+		if size.X <= 0 then
+			return
+		end
+		local rx = math.clamp((x - card.AbsolutePosition.X) / size.X, 0.15, 0.85)
+		local ry = math.clamp((y - card.AbsolutePosition.Y - GuiService:GetGuiInset().Y) / size.Y, 0.15, 0.85)
+		TweenService:Create(card, TILT_INFO, { Rotation = (rx - 0.5) * 3 }):Play()
+		glare.Position = UDim2.fromScale(rx, ry)
+	end)
+	card.MouseLeave:Connect(function()
+		TweenService:Create(scale :: UIScale, TILT_INFO, { Scale = 1 }):Play()
+		TweenService:Create(card, TILT_INFO, { Rotation = 0 }):Play()
+		TweenService:Create(glare, TILT_INFO, { ImageTransparency = 1 }):Play()
+	end)
+end
+
 for _, crateFrame in { standard, premium } do
+	tiltCard(crateFrame)
 	local odds = Config.ODDS[crateFrame.Name]
 	local oddsFrame = crateFrame:WaitForChild("Odds")
 	for _, rarity in Config.ORDER do

@@ -247,3 +247,12 @@ None open (all three items closed 2026-11-18). [[2026-11-18 Open Items Pass]]
 - [ ] Quest log has no empty-state text when no quest is accepted.
 - [ ] Column icons for crates, player card and quests do not load for this account (image assets); the Crowbar tool icon is now the developer's Flow icon (2026-12-01).
 - [ ] Watch a real Legendary roll at full size (coin rain, shake); crate ring on a phone and a pad ([[2026-12-01 Weapon Icons and Gacha Card Ring]]).
+
+## Big batch (2026-12-01)
+- [ ] Measure FPS on a phone and a mid PC after the optimisation (Studio unfocused caps near 16 FPS). [[2026-12-01 Big Batch Cinematic Crates Cars Puzzles Optimisation]]
+- [ ] Other players' car wheels do not spin or steer on your screen (only the driver poses them). [[Vehicles and Garage]]
+- [ ] In Play: garage RIMS, GLOW, UPGRADES tabs; the live route trimming and rerouting; weapon page stat plates; crate card tilt.
+- [ ] Phones and gamepad: garage, placement (a tap places at once), driving.
+- [ ] A real robbery through the redrawn lockpick and wire splice.
+- [ ] Developer: the garage room is a placeholder; a garage icon for the CAR button (Flow).
+
