@@ -51,4 +51,6 @@ A third-party "Custom Inventory" replaces the Roblox backpack: a 6-slot hotbar p
 - 2026-09-11: inventory locked while dead. [[FPS-Spawner-Rework-Enemy-Nerf-Death-Inventory]]
 - 2026-09-11: Custom Inventory integrated, replacing the native backpack. [[FPS-Weapon-Pickups-And-Inventory-Integration]]
 
+- 2026-12-01: every weapon Tool's `TextureId` is the developer's Flow icon (`UI.WeaponIcons` holds the same ids by weapon name). [[2026-12-01 Weapon Icons and Gacha Card Ring]]
+
 See [[Batch Log]].

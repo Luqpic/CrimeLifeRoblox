@@ -21,6 +21,9 @@ local MenuFovBlur = require(ReplicatedStorage.Modules.MenuFovBlur)
 local Panels = require(ReplicatedStorage.UI.Panels)
 local Sounds = require(ReplicatedStorage.UI.Sounds)
 local UITheme = require(ReplicatedStorage.SharedSystems.UITheme)
+local Kit = require(ReplicatedStorage.UI.Kit)
+local UiParticles = require(ReplicatedStorage.UI.UiParticles)
+local WeaponIcons = require(ReplicatedStorage.UI.WeaponIcons) :: { [string]: string }
 local remotes = ReplicatedStorage.Gacha.Remotes
 local catalog = ReplicatedStorage.Weapons:WaitForChild("Catalog")
 local player = Players.LocalPlayer
@@ -39,7 +42,6 @@ local standard = selectPage:WaitForChild("Standard")
 local premium = selectPage:WaitForChild("Premium")
 local message = selectPage:WaitForChild("Message") :: TextLabel
 local pityRow = selectPage:WaitForChild("Pity")
-local strip = rollingPage:WaitForChild("Reel"):WaitForChild("Strip") :: Frame
 local subtitle = rollingPage:WaitForChild("Subtitle") :: TextLabel
 local revealCard = revealPage:WaitForChild("Card") :: Frame
 local rays = revealPage:WaitForChild("Rays") :: Frame
@@ -49,14 +51,7 @@ local tenSummary = tenPage:WaitForChild("Summary") :: TextLabel
 local revealAll = tenPage:WaitForChild("RevealAll") :: TextButton
 
 local ACCENT, MUTED, LINE = UITheme.Color.accent, UITheme.Color.muted, UITheme.Color.line
-local PANEL_WIDTH = panel.Size.X.Offset -- the strip moves in the panel's own (unscaled) offsets
-local STRIP_CARD = 156
-local STRIP_STEP = STRIP_CARD + 14
-local STRIP_Y = strip.Position.Y.Offset
-local STRIP_CARDS = 32
-local PRIZE_INDEX = 27
 local REVEAL_SIZE = revealCard.Size
-local SPIN = TweenInfo.new(3.4, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
 local FLIP_IN = TweenInfo.new(0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
 local FLIP_OUT = TweenInfo.new(0.2, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
 local PULSE = TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, 0, true)
@@ -155,9 +150,25 @@ end
 
 local function fillArt(holder: GuiObject, weaponName: string)
 	for _, child in holder:GetChildren() do
-		if child:IsA("ImageLabel") or child:IsA("ViewportFrame") then
+		-- never the holder's own kit skin (KitSkin, KitBack_*): only the art put here before
+		if (child:IsA("ImageLabel") or child:IsA("ViewportFrame")) and child.Name:sub(1, 3) ~= "Kit" then
 			child:Destroy()
 		end
+	end
+	-- 2026-12-01 (developer: icons "Everywhere a weapon shows"): the developer's weapon icon first
+	local iconId = WeaponIcons[weaponName]
+	if iconId then
+		local image = Instance.new("ImageLabel")
+		image.Name = "Icon"
+		image.BackgroundTransparency = 1
+		image.AnchorPoint = Vector2.new(0.5, 0.5)
+		image.Position = UDim2.fromScale(0.5, 0.5)
+		image.Size = UDim2.fromScale(0.88, 0.88)
+		image.ScaleType = Enum.ScaleType.Fit
+		image.Image = iconId
+		image.ZIndex = holder.ZIndex + 1
+		image.Parent = holder
+		return
 	end
 	local entry = catalog:FindFirstChild(weaponName)
 	if not entry then
@@ -222,13 +233,22 @@ local function makeCard(result: any, parent: Instance): Frame
 	return card
 end
 
+-- Face down shows only the drawn back: the face's own card skin would peek round the back's rounded corners.
+local function faceDown(card: GuiObject, back: GuiObject, down: boolean)
+	back.Visible = down
+	local skin = card:FindFirstChild("KitSkin")
+	if skin and skin:IsA("GuiObject") then
+		skin.Visible = not down
+	end
+end
+
 -- Face up: squash to nothing across, swap faces (onSwap paints what the back hid), spring back. Tweens the card's own
 -- Size, so a card in the ten grid sits in a slot (the grid layout sizes the slot, not the card).
 local function flip(card: GuiObject, back: GuiObject, full: UDim2, onSwap: (() -> ())?)
 	local squash = TweenService:Create(card, FLIP_IN, { Size = UDim2.new(0, 0, full.Y.Scale, full.Y.Offset) })
 	squash:Play()
 	squash.Completed:Wait()
-	back.Visible = false
+	faceDown(card, back, false)
 	if onSwap then
 		onSwap()
 	end
@@ -236,83 +256,119 @@ local function flip(card: GuiObject, back: GuiObject, full: UDim2, onSwap: (() -
 	TweenService:Create(card, FLIP_OUT, { Size = full }):Play()
 end
 
--------------------------------------------------------------------------------------------------- rolling strip
-local byRarity: { [string]: { string } }? = nil
-local function namesFor(rarity: string): { string }
-	if not byRarity then
-		local found = {}
-		for _, entry in catalog:GetChildren() do
-			local r = Config.rarityOf(entry)
-			if r then
-				found[r] = found[r] or {}
-				table.insert(found[r], entry.Name)
+-------------------------------------------------------------------------------------------------- card ring
+-- 2026-12-01 (developer: "rolling cards that goes in circles, rolling clockwise, then flip the card", picked "3D ring,
+-- front card biggest"): drawn face-down cards (kit CardBack) orbit clockwise in a tilted ring, front cards bigger and
+-- brighter, one tick per card passing the front, gold sparkles shed by the front card; eased onto the prize, the rest
+-- fade and the prize rises to where the reveal card appears, which then flips it (revealSingle). Replaces the strip.
+-- The ring is centred on the reveal card's own centre line (between the title and SKIP: measured clear of both).
+local RING_CARDS = 12
+local RING_RX, RING_RY = 300, 70
+local RING_Y = revealCard.Position.Y.Offset
+local RING_CARD = Vector2.new(120, 153)
+local RING_TIME = 3.6
+local RING_TURNS = 3
+local GOLD = Color3.fromRGB(255, 210, 80)
+
+local function ringHolder(): Frame
+	local f = rollingPage:FindFirstChild("Ring") :: Frame?
+	if not f then
+		local n = Instance.new("Frame")
+		n.Name = "Ring"
+		n.BackgroundTransparency = 1
+		n.Size = UDim2.fromScale(1, 1)
+		n.Parent = rollingPage
+		f = n
+	end
+	return f :: Frame
+end
+
+-- False when the roll was superseded (closed, or another roll) before the ring stopped.
+local function spinRing(myGeneration: number): boolean
+	local holder = ringHolder()
+	holder:ClearAllChildren()
+	local cards: { ImageLabel } = {}
+	for i = 1, RING_CARDS do
+		local c = Instance.new("ImageLabel")
+		c.Name = "Card" .. i
+		c.BackgroundTransparency = 1
+		Kit.setImage(c, "CardBack")
+		c.AnchorPoint = Vector2.new(0.5, 0.5)
+		c.Parent = holder
+		cards[i] = c
+	end
+	local step = math.pi * 2 / RING_CARDS
+	-- card i sits at angle base + (i - 1) * step; angle 0 is the front (bottom of the ellipse, nearest, biggest).
+	-- Clockwise on screen means the front runs right to left, so the base angle falls over time.
+	local function place(base: number): number
+		local frontIndex, frontDepth = 1, -2
+		for i, card in cards do
+			local a = base + (i - 1) * step
+			local depth = math.cos(a)
+			local t = (depth + 1) / 2
+			local s = 0.5 + 0.65 * t
+			card.Position = UDim2.new(0.5, math.sin(a) * RING_RX, 0, RING_Y + depth * RING_RY)
+			card.Size = UDim2.fromOffset(RING_CARD.X * s, RING_CARD.Y * s)
+			card.ZIndex = 10 + math.floor(t * 20)
+			local shade = 0.4 + 0.6 * t
+			card.ImageColor3 = Color3.new(shade, shade, shade)
+			if depth > frontDepth then
+				frontDepth, frontIndex = depth, i
 			end
 		end
-		byRarity = found
+		return frontIndex
 	end
-	return (byRarity :: any)[rarity] or {}
-end
-
--- A filler rarity drawn by the crate's own odds, so the strip looks like the crate being opened.
-local function fillerRarity(crate: string): string
-	local u, acc = math.random(), 0
-	for _, rarity in Config.ORDER do
-		acc += Config.ODDS[crate][rarity] or 0
-		if u < acc then
-			return rarity
-		end
-	end
-	return "Rare"
-end
-
--- False when the roll was superseded (closed, or another roll) before the strip stopped.
-local function spinTo(prize: any, crate: string, myGeneration: number): boolean
-	clear(strip)
-	local prizeCard
-	for i = 1, STRIP_CARDS do
-		local result = prize
-		if i ~= PRIZE_INDEX then
-			local rarity = fillerRarity(crate)
-			local names = namesFor(rarity)
-			result = { weapon = names[math.random(1, math.max(1, #names))] or "?", rarity = rarity }
-		end
-		local card = makeCard(result, strip)
-		card.LayoutOrder = i
-		if i == PRIZE_INDEX then
-			prizeCard = card
-		end
-	end
-	-- The prize card's centre under the marker, a random spot within the card so the stop is never identical.
-	local jitter = (math.random() - 0.5) * STRIP_CARD * 0.6
-	local target = PANEL_WIDTH / 2 - ((PRIZE_INDEX - 1) * STRIP_STEP + STRIP_CARD / 2) - jitter
-	strip.Position = UDim2.fromOffset(0, STRIP_Y)
-	local tween = TweenService:Create(strip, SPIN, { Position = UDim2.fromOffset(target, STRIP_Y) })
+	local prizeIndex = math.random(1, RING_CARDS)
+	local start = math.random() * math.pi * 2
+	local target = -(prizeIndex - 1) * step
+	local final = start - (RING_TURNS * math.pi * 2 + (start - target) % (math.pi * 2))
+	local value = Instance.new("NumberValue")
+	value.Value = start
+	place(start)
+	local tween = TweenService:Create(value, TweenInfo.new(RING_TIME, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), { Value = final })
 	local tick = Sounds.hover()
-	local lastIndex = -1
-	local ticker = RunService.RenderStepped:Connect(function()
-		local index = math.floor((PANEL_WIDTH / 2 - strip.Position.X.Offset) / STRIP_STEP)
-		if index ~= lastIndex then
-			lastIndex = index
-			tick:Play()
-		end
-	end)
+	local lastFront, last = -1, start
 	tween:Play()
 	while tween.PlaybackState == Enum.PlaybackState.Playing do
 		if skipRequested or generation ~= myGeneration then
 			tween:Cancel()
 			break
 		end
+		local base = value.Value
+		local front = place(base)
+		if front ~= lastFront then
+			lastFront = front
+			tick:Play()
+		end
+		local speed = math.abs(base - last)
+		last = base
+		UiParticles.trail(UiParticles.centreOf(cards[front]), GOLD, math.clamp(speed * 8, 0.05, 0.9))
 		RunService.RenderStepped:Wait()
 	end
-	ticker:Disconnect()
+	value:Destroy()
 	if generation ~= myGeneration then
+		holder:ClearAllChildren()
 		return false
 	end
-	strip.Position = UDim2.fromOffset(target, STRIP_Y)
-	local pop = prizeCard:FindFirstChild("Pop") :: UIScale
-	TweenService:Create(pop, TweenInfo.new(0.18, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1.08 }):Play()
+	place(final)
+	local prizeCard = cards[prizeIndex]
+	for i, card in cards do
+		if i ~= prizeIndex then
+			TweenService:Create(card, TweenInfo.new(0.25), { ImageTransparency = 1 }):Play()
+		end
+	end
+	prizeCard.ZIndex = 40
+	UiParticles.flash(UiParticles.centreOf(prizeCard), "GlowSoft", GOLD, 60, 280, 0.45)
 	Sounds.click():Play()
-	return true
+	-- rise to exactly where the reveal card appears (same page frame, its opening zoom 0.6), so the flip reads as this card
+	local rise = TweenService:Create(prizeCard, TweenInfo.new(0.32, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+		Position = revealCard.Position,
+		Size = UDim2.fromOffset(REVEAL_SIZE.X.Offset * 0.6, REVEAL_SIZE.Y.Offset * 0.6),
+		ImageColor3 = Color3.new(1, 1, 1),
+	})
+	rise:Play()
+	rise.Completed:Wait()
+	return generation == myGeneration
 end
 
 -------------------------------------------------------------------------------------------------- single reveal
@@ -384,7 +440,7 @@ local function revealSingle(result: any, myGeneration: number)
 
 	local back = revealCard:FindFirstChild("Back") :: Frame
 	local zoom = revealCard:FindFirstChild("Zoom") :: UIScale
-	back.Visible = true
+	faceDown(revealCard, back, true)
 	revealCard.Size = REVEAL_SIZE
 	zoom.Scale = 0.6
 	showPage("Reveal")
@@ -395,7 +451,10 @@ local function revealSingle(result: any, myGeneration: number)
 	if generation ~= myGeneration then
 		return
 	end
-	flip(revealCard, back, REVEAL_SIZE)
+	flip(revealCard, back, REVEAL_SIZE, function()
+		-- the flip's moment: the rarity's burst (developer picked "Rarity-scaled")
+		UiParticles.rarityBurst(UiParticles.centreOf(revealCard), RARITY_RANK[result.rarity] or 1, color, 1, panel)
+	end)
 	TweenService:Create(zoom, PULSE, { Scale = 1.06 }):Play()
 end
 
@@ -448,6 +507,11 @@ local function flipSlot(slot: Slot)
 		end
 		local bar = slot.card:FindFirstChild("Bar") :: Frame
 		bar.Visible = true
+		local rank = RARITY_RANK[slot.result.rarity] or 1
+		UiParticles.rarityBurst(UiParticles.centreOf(slot.card), rank, Config.COLORS[slot.result.rarity] or Color3.new(1, 1, 1), 0.55, if rank >= 4 then panel else nil)
+		if rank >= 4 then
+			UiParticles.rain("Coin", Color3.new(1, 1, 1), 1.4, 22)
+		end
 	end)
 	if RARITY_RANK[slot.result.rarity] >= 3 then
 		TweenService:Create(slot.card:FindFirstChild("Pop") :: UIScale, PULSE, { Scale = 1.08 }):Play()
@@ -472,7 +536,7 @@ local function revealTen(results: { any }, best: any, myGeneration: number)
 		local bar = card:FindFirstChild("Bar") :: Frame
 		bar.Visible = false
 		local back = card:FindFirstChild("Back") :: TextButton
-		back.Visible = true
+		faceDown(card, back, true)
 		local slot: Slot = { card = card, back = back, result = result, best = result == best, shown = false }
 		table.insert(slots, slot)
 		back.Activated:Connect(function()
@@ -565,12 +629,12 @@ local function roll(count: number, crate: string)
 	skipRequested = false
 	stopRays()
 	showPage("Rolling")
-	if not spinTo(best, crate, myGeneration) then
+	if not spinRing(myGeneration) then
 		busy = false
 		return
 	end
 	if not skipRequested then
-		task.wait(0.45)
+		task.wait(0.12) -- the prize card has already risen into place
 	end
 	busy = false
 	if generation ~= myGeneration then

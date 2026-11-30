@@ -1,0 +1,50 @@
+{
+ "CardBack": {
+  "file": "CardBack.png",
+  "w4": 624,
+  "h4": 796,
+  "note": "face-down gacha card"
+ },
+ "Twinkle": {
+  "file": "Twinkle.png",
+  "w4": 240,
+  "h4": 240,
+  "note": "sparkle particle (tint)"
+ },
+ "GlowSoft": {
+  "file": "GlowSoft.png",
+  "w4": 510,
+  "h4": 510,
+  "note": "soft light (tint)"
+ },
+ "Confetti1": {
+  "file": "Confetti1.png",
+  "w4": 96,
+  "h4": 48,
+  "note": "confetti (tint)"
+ },
+ "Confetti2": {
+  "file": "Confetti2.png",
+  "w4": 128,
+  "h4": 112,
+  "note": "confetti (tint)"
+ },
+ "Confetti3": {
+  "file": "Confetti3.png",
+  "w4": 104,
+  "h4": 96,
+  "note": "confetti (tint)"
+ },
+ "Shockwave": {
+  "file": "Shockwave.png",
+  "w4": 512,
+  "h4": 512,
+  "note": "expanding ring (tint)"
+ },
+ "Coin": {
+  "file": "Coin.png",
+  "w4": 176,
+  "h4": 176,
+  "note": "gold coin (legendary rain)"
+ }
+}

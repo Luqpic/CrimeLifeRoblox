@@ -1,7 +1,7 @@
 ---
 type: moc
 tags: [batch, moc]
-updated: 2026-11-30
+updated: 2026-12-01
 sources: ["git log of Luqpic/CrimeLifeRoblox"]
 ---
 
@@ -13,6 +13,7 @@ Before 2026-11-14 every change was a change log (`FPSSystem/*.md`, `RobberySyste
 
 | Date | Place | Batch | What |
 |---|---|---|---|
+| 2026-12-01 | City (local file `Crimelife city.rbxl`) | [[2026-12-01 Weapon Icons and Gacha Card Ring]] | The developer's 61 Flow weapon icons in (`UI.WeaponIcons`, every Tool's `TextureId`: hotbar, shop, crate cards); gacha roll rebuilt as a clockwise 3D ring of drawn face-down cards, the winner rises and flips; `UI.UiParticles` (drawn glow, shockwaves, twinkles, confetti, coins) with rarity-scaled bursts, shake and coin rain; card backs drawn, cards sized to them; white text on every gold, lime and red button; saved to the file, not published |
 | 2026-12-01 | City (local file `Crimelife city.rbxl`) | [[2026-12-01 Heist Card Prompts Notifications Crate Slot Puzzle Gadgets]] | Heist HUD as one kit card; E prompt, notifications and crate cards (icon slot) on the kit; 13 drawn heist gadget pieces make the lockpick, wire splice, memory, fingerprint, safe, hack and scramble look like devices; `UI.PuzzleFx` hover, press, sparks, mistake flash; sweep leaves no old UI chrome; saved to the file, not published |
 | 2026-11-30 | City (local file `Crimelife city.rbxl`) | [[2026-11-30 GUI Kit Revamp Part 2 Map Corners Weapon Sideshots]] | GUI revamp finished: overheads (quest givers, enemy bars, robbery rings, uploads), level bar with a shield badge, kit stars, admin pages, city map list states; map and minimap corners clipped round (CanvasGroup); 61 weapon side shots (transparent PNGs) and one Google Flow prompt for cartoon low poly weapon icons; saved to the file, not published |
 | 2026-11-30 | City (local file `Crimelife city.rbxl`) | [[2026-11-30 GUI Kit Revamp Part 1]] | GUI revamp part 1: Claude Design canvas (6 boards), 46 kit images drawn fresh in the reference style and uploaded, `UI.Kit` + `UI.KitMap` + `KitSkinner` skin 31 GUIs without touching their controllers; every text Fredoka One, outlined, centred both ways and padded; HUD, weapons and crates verified in Play; overheads and the HUD re-layout still to do; saved to the file, not published |

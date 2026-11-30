@@ -91,6 +91,15 @@ Kit.PIECES = {
 	PrintWhorl = { id = "rbxassetid://134083550765949", w = 98, h = 109, slice = nil },
 	ScanPad = { id = "rbxassetid://127519565105158", w = 200, h = 253, slice = nil },
 	Spark = { id = "rbxassetid://81637203458372", w = 124, h = 124, slice = nil },
+	-- Gacha VFX (2026-12-01, Art/GUIKit/FX, tools/guikit/fx.py): card back and drawn particles (white = tinted)
+	CardBack = { id = "rbxassetid://121733326809493", w = 156, h = 199, slice = nil },
+	Coin = { id = "rbxassetid://134651078202994", w = 44, h = 44, slice = nil },
+	Confetti1 = { id = "rbxassetid://73168118216973", w = 24, h = 12, slice = nil },
+	Confetti2 = { id = "rbxassetid://125277839775099", w = 32, h = 28, slice = nil },
+	Confetti3 = { id = "rbxassetid://86113422604970", w = 26, h = 24, slice = nil },
+	GlowSoft = { id = "rbxassetid://113944231882191", w = 127, h = 127, slice = nil },
+	Shockwave = { id = "rbxassetid://108770446744613", w = 128, h = 128, slice = nil },
+	Twinkle = { id = "rbxassetid://126936553432919", w = 60, h = 60, slice = nil },
 } :: { [string]: { id: string, w: number, h: number, slice: Rect? } }
 
 local IS_PLAY = RunService:IsRunning()
@@ -115,6 +124,13 @@ end
 
 local function dark(c: Color3): boolean
 	return 0.299 * c.R + 0.587 * c.G + 0.114 * c.B < 0.35
+end
+
+-- A coloured piece (gold, lime, red): text on it is white, like the reference sheet. The old accent text read as
+-- lime on gold (crate REVEAL ALL and x10, the ADMIN button), 2026-12-01.
+local function onColour(piece: any): boolean
+	local p = tostring(piece or "")
+	return p:find("Gold") ~= nil or p:find("Lime") ~= nil or p:find("Red") ~= nil
 end
 
 -- An element smaller than the piece's 1x size gets proportionally thinner rims instead of corners
@@ -325,6 +341,10 @@ function Kit.text(label: TextLabel | TextButton | TextBox)
 	label.TextXAlignment = Enum.TextXAlignment.Center
 	label.TextYAlignment = Enum.TextYAlignment.Center
 	label.TextStrokeTransparency = 1
+	local holder = label.Parent
+	if label.Name ~= "KitText" and holder and onColour(holder:GetAttribute("KitPiece")) and not dark(label.TextColor3) then
+		label.TextColor3 = Color3.new(1, 1, 1)
+	end
 	styleStroke(label)
 	if dark(label.TextColor3) then
 		-- dark text under a dark outline is a blur: dark labels keep a clean edge
@@ -356,8 +376,8 @@ local function mirrorText(o: TextLabel | TextButton)
 	local function sync()
 		label.Text = o.Text
 		label.RichText = o.RichText
-		-- kit buttons carry white text with the dark outline, like the reference sheet
-		label.TextColor3 = if dark(o.TextColor3) then Color3.new(1, 1, 1) else o.TextColor3
+		-- kit buttons carry white text with the dark outline, like the reference sheet (on a coloured piece, all text)
+		label.TextColor3 = if dark(o.TextColor3) or onColour(o:GetAttribute("KitPiece")) then Color3.new(1, 1, 1) else o.TextColor3
 		label.TextSize = o.TextSize
 		label.TextScaled = o.TextScaled
 		label.TextWrapped = o.TextWrapped
@@ -375,6 +395,7 @@ local function mirrorText(o: TextLabel | TextButton)
 		for _, prop in { "Text", "RichText", "TextColor3", "TextSize", "TextScaled", "TextWrapped", "TextTransparency" } do
 			o:GetPropertyChangedSignal(prop :: any):Connect(sync)
 		end
+		o:GetAttributeChangedSignal("KitPiece"):Connect(sync) -- a state swap (Kit.set) changes the piece under it
 	end
 end
 

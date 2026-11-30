@@ -51,6 +51,7 @@ The full wording of each request is in [[Original Prompts]]; every picker answer
 - No trace of the old UI anywhere: "ensure no more traces of the old UI" (2026-12-01). Puzzles are drawn, interactive devices, not shapes: "rework them make them look more interactive and not made from shapes but rather drawn" (2026-12-01).
 - Map frames must not show square map corners past their rounded rim: "The map corners are poking out its pointy corners over the map" (2026-11-30).
 - Weapon icons are to be redone "in a more cartoonihs low poly way" from side shots, one universal Google Flow prompt for all weapons (2026-11-30). [[Weapon Icon Prompt]]
+- The gacha rolls as cards going round in a circle, clockwise, then the card flips; particles and VFX made first, then put in: "I want it like rolling cards that goes in circles, rolling clockwise, then flip the card kinda style. Use particles and VFX by first creating them and implementing them" (2026-12-01). Weapon icons show everywhere a weapon shows (picker, 2026-12-01). [[2026-12-01 Weapon Icons and Gacha Card Ring]]
 - The revamp: original art in the reference sheet's style, dark navy and gold, Fredoka One, images not shapes, no design mistakes, no sudden cuts, no overlaps (2026-11-30). [[2026-11-30 Full GUI Revamp]]
 
 ## The game

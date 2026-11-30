@@ -1,7 +1,7 @@
 ---
 type: open
 tags: [open-items, bugs, watch-list]
-updated: 2026-11-30
+updated: 2026-12-01
 sources: [".superpowers/sdd/2026-11-17-known-issues-pass/progress.md", ".superpowers/sdd/2026-11-17-police-and-wanted/progress.md", "CrimeLifeRoblox/CityMerge/police/final-run.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/*.md (Status lines and Notes)", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/*.md (Status lines and Notes)", "CrimeLifeRoblox/docs/superpowers/specs/2026-09-23-persistence-phase-3-design.md", "CrimeLifeRoblox/docs/superpowers/specs/2026-09-23-renown-phase-2-design.md", ".superpowers/sdd/2026-11-18-open-items-pass/open-items-closure.md", ".superpowers/sdd/2026-11-18-open-items-pass/progress.md", ".superpowers/sdd/2026-11-18-open-items-pass/task-1-report.md to task-6-report.md", ".superpowers/sdd/2026-11-20-admin-anim-thirdperson/progress.md", ".superpowers/sdd/2026-11-20-admin-anim-thirdperson/task-1-report.md to task-3-4-report.md", ".superpowers/sdd/2026-11-20-admin-anim-thirdperson/task-1-review.md, task-2-review.md, task-3-4-review.md, task-3-security-review.md", "CityMerge/after-import.md (2026-11-20 blocks)"]
 ---
 
@@ -186,9 +186,8 @@ All from [[2026-11-21 Vault Police Realistic Heat Quest HUD Patrols Sneak Camera
 - **NewsStation broadcast** still raises its robbers to 3 stars at once (`BroadcastHeatFloor` 3, the store cap); say if it should only allow it. -> [[Police and Wanted]]
 
 ### New guns and casino heist (2026-11-28)
-- **Icons for the 23 new weapons** (redone 2026-11-30 from one low-poly store set; hotbar and shop show their names, the crate screen draws their models in ViewportFrames): make them from `Documents/Roblox/Loadout Shots 2026-11-30/` and set each Tool's `TextureId` plus the `icon` in its `SPECS` row ([[Icon Pipeline]]). Uploading is the developer's call. [[2026-11-30 Casino Redo Gacha UI Weapons Redo Guards]]
 - **Play the casino by hand** (redone 2026-11-30, Play-tested through the seam only, [[2026-11-30 Casino Redo Gacha UI Weapons Redo Guards]]): the word hack typed, prompts held on the 6 ATMs and the slots, the camera wall plates, the lift doors, the lasers and tiles below, the objective toast, the HACK billboards at world size and the 0/3 display.
-- **Crate screen on a phone and a gamepad** (rebuilt 2026-11-30, [[2026-11-30 Casino Redo Gacha UI Weapons Redo Guards]]): at 844 x 390 it scales to 0.57 (14 px labels at about 8 px); no `SelectedObject` on open and no B to close; about 12 of the 32 strip cards are ViewportFrames (computed: 23 of 59 crate weapons have no icon). Look in the device simulator and on a pad.
+- **Crate screen on a phone and a gamepad** (rebuilt 2026-11-30, [[2026-11-30 Casino Redo Gacha UI Weapons Redo Guards]]): at 844 x 390 it scales to 0.57 (14 px labels at about 8 px); no `SelectedObject` on open and no B to close. Since 2026-12-01 the roll is a card ring (12 drawn cards, no view ports) and every weapon has an icon. Look in the device simulator and on a pad.
 - **Guards by eye** (2026-11-30): the walk clip scaled to speed and the AlignOrientation turn, measured but not watched by a person.
 - **Two-player run of the casino**: PvP at the door and below, a rival following through the open door, a dropped bag taken by a rival.
 - **Local file vs cloud place**: the batch is in `Roblox Games/Crimelife city.rbxl` only; the cloud place "Crimelife Tycoon" (the working copy since 2026-11-20) does not have it. Decide which copy goes forward.
@@ -243,7 +242,8 @@ All from [[2026-11-21 Vault Police Realistic Heat Quest HUD Patrols Sneak Camera
 None open (all three items closed 2026-11-18). [[2026-11-18 Open Items Pass]]
 
 ## GUI revamp (2026-11-30)
-- [ ] Developer: Google Flow icons for the HUD set ([[GUI Revamp Icon Prompts]]) and the 61 weapons ([[Weapon Icon Prompt]]); Claude keys, uploads and swaps them in.
+- [ ] Developer: Google Flow icons for the HUD set ([[GUI Revamp Icon Prompts]]) and the two crates. The 61 weapon icons are in (2026-12-01, [[2026-12-01 Weapon Icons and Gacha Card Ring]]).
 - [ ] Check in Play: gamepasses, player card, skins card, the three puzzles, heist modals and heist HUD, death screen, casino jackpot, notifications; phones and gamepad.
 - [ ] Quest log has no empty-state text when no quest is accepted.
-- [ ] Column icons for crates, player card, quests and the Crowbar tool icon do not load for this account (image assets).
+- [ ] Column icons for crates, player card and quests do not load for this account (image assets); the Crowbar tool icon is now the developer's Flow icon (2026-12-01).
+- [ ] Watch a real Legendary roll at full size (coin rain, shake); crate ring on a phone and a pad ([[2026-12-01 Weapon Icons and Gacha Card Ring]]).

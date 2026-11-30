@@ -150,3 +150,6 @@ Fresh kit images reported `ContentProvider:GetAssetFetchStatus` = Success while 
 
 ## Transitions.pop only scales (2026-12-01)
 `UI.Transitions.pop(frame, false)` shrinks the pop scale but leaves `Visible` true: hide the element yourself after the pop-out (HeistClient `setRow`). [[2026-12-01 Heist Card Prompts Notifications Crate Slot Puzzle Gadgets]]
+
+## A card flipped by squashing its Size (2026-12-01)
+A picture with `ScaleType.Fit` keeps its aspect while the card's width tweens to 0, so it shrinks whole and the card's other children show round it mid-flip: give a flipping face `ScaleType.Stretch` (KitMap `CARD_BACK` hook). And a drawn back over a skinned card lets the card's own 9-slice skin peek round the back's rounded corners: hide the face's `KitSkin` while the back shows (CrateController `faceDown`). [[2026-12-01 Weapon Icons and Gacha Card Ring]]

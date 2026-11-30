@@ -88,3 +88,6 @@ Related: [[Tools MOC]] · [[Screen Captures]] · [[Studio Host and Instance Id]]
 
 ## One screen capture at a time (2026-11-30)
 Several `screen_capture` calls sent together: one returns, the rest stall past 120 s and move to the background. Send captures one after another. For contact sheets set `workspace.CurrentCamera.FieldOfView` low (30) for a near-flat view and `StarterGui.ShowDevelopmentGui = false` to hide the GUIs, then restore both. [[2026-11-30 GUI Kit Revamp Part 2 Map Corners Weapon Sideshots]]
+
+## Mirror a script through the Studio log (2026-12-01)
+`execute_luau` output is cut on long sources, so mirror a changed script by printing its `Source` as hex in chunks of at most 800 characters (`print("TAG|name|n|" .. hex)`), then read `~/Library/Logs/Roblox/*.log` and decode. A log line is cut at 1022 characters: 900-character chunks lost one digit once the chunk number had two digits. Check length and the `h = (h*31 + byte) % 2147483647` checksum against Studio before writing. [[2026-12-01 Weapon Icons and Gacha Card Ring]]

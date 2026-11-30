@@ -126,6 +126,17 @@ local function with(...: { [string]: any }): { [string]: any }
 	return out
 end
 
+-- Crate card backs flip by squashing across (CrateController.flip): the picture squashes with the card. Fit would
+-- shrink it whole and show the face's art well around it mid-flip (seen on a x10 roll).
+local CARD_BACK = with(PICTURE, {
+	hook = function(o: GuiObject)
+		local skin = o:FindFirstChild("KitSkin")
+		if skin and skin:IsA("ImageLabel") then
+			skin.ScaleType = Enum.ScaleType.Stretch
+		end
+	end,
+})
+
 return {
 	["Custom Inventory"] = {
 		{ "playerCardButton", "SquareNavy" },
@@ -239,7 +250,6 @@ return {
 		{ "Panel.Select.Pity.*.Bar", "BarTrack" },
 		{ "Panel.Select.Pity.*.Bar.Fill", "FillWhite", TINT },
 		{ "Panel.Select.*.Footer.Buy*", "ButtonNavy" },
-		{ "Panel.Rolling.Reel", "Well" },
 		{ "Panel.Rolling.Skip", "PillNavy" },
 		{ "Panel.Reveal.Card", "Card" },
 		{ "Panel.Reveal.Again", "ButtonLime" },
@@ -247,19 +257,16 @@ return {
 		{ "Panel.TenReveal.RevealAll", "ButtonGold" },
 		{ "Panel.TenReveal.Done", "ButtonNavy" },
 		{ "CardTemplate", "Card" },
-		-- reveal (2026-12-01 sweep): art wells, card backs, rarity bars and tags tinted by rarity, the reel's centre
-		-- markers as knobs. The glow and the rays stay as they are: soft gradient LIGHT, not UI chrome (as kit pieces
-		-- they read as solid outlined beams and a star, measured on a roll).
+		-- reveal (2026-12-01 sweep): art wells, rarity bars and tags tinted by rarity. The glow and the rays stay as
+		-- they are: soft gradient LIGHT, not UI chrome (as kit pieces they read as solid outlined beams and a star).
+		-- Card backs are the drawn CardBack, the same card the ring spins, so a flip reads as that card turning over.
 		{ "CardTemplate.Art", "Well" },
-		{ "CardTemplate.Back", "Card" },
+		{ "CardTemplate.Back", "CardBack", CARD_BACK },
 		{ "CardTemplate.Bar", "FillWhite", TINT },
 		{ "Panel.Reveal.Card.Art", "Well" },
-		{ "Panel.Reveal.Card.Back", "Card" },
+		{ "Panel.Reveal.Card.Back", "CardBack", CARD_BACK },
 		{ "Panel.Reveal.Card.Bar", "FillWhite", TINT },
 		{ "Panel.Reveal.Card.Rarity", "PillWhite", TINT },
-		{ "Panel.Rolling.MarkerTop", "Knob" },
-		{ "Panel.Rolling.MarkerBottom", "Knob" },
-		{ "Panel.Rolling.Marker", "FillGold" },
 	},
 	CashShopGui = {
 		{ "CashShop", "Panel" },

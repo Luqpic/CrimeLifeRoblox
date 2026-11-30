@@ -1,7 +1,7 @@
 ---
 type: reference
 tags: [start, in-progress]
-updated: 2026-11-30
+updated: 2026-12-01
 sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs Combat Stealth Gacha]]"]
 ---
 
@@ -10,8 +10,8 @@ sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs 
 **Read this first after a context compaction.** It holds the request in progress, every answer the developer gave, what is done and what is next. Update it after each step. When a part is finished, it moves to a batch note in `70 Batches/` and the line here says so.
 
 
-## NEWEST request (2026-12-01, during the gadget batch): gun icons in, gacha as rolling cards. IN PROGRESS
-Developer: "Here's the icons: '/Users/luqpic/Downloads/Crimelife Guns Icons/Transparent'. For the gacha, I want it like rolling cards that goes in circles, rolling clockwise, then flip the card kinda style. Use particles and VFX by first creating them and implementing them." Next: upload the weapon icons and wire them into weapon cards / hotbar / reveal; rebuild the crate roll as a clockwise card carousel with a flip reveal and new particle VFX.
+## NEWEST request (2026-12-01, during the gadget batch): gun icons in, gacha as rolling cards. DONE, see [[2026-12-01 Weapon Icons and Gacha Card Ring]]
+Developer: "Here's the icons: '/Users/luqpic/Downloads/Crimelife Guns Icons/Transparent'. For the gacha, I want it like rolling cards that goes in circles, rolling clockwise, then flip the card kinda style. Use particles and VFX by first creating them and implementing them." Picks: 3D ring with the front card biggest; x10 is one spin then ten flips; rarity-scaled VFX; icons everywhere a weapon shows. Done: icons in (61), the card ring, `UI.UiParticles`, drawn card backs, white text on coloured buttons. Saved to the local file, not published.
 
 ## Earlier request (2026-12-01): broken GUIs, notifications, crate slot, puzzle gadgets. DONE, see [[2026-12-01 Heist Card Prompts Notifications Crate Slot Puzzle Gadgets]]
 
