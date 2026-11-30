@@ -17,6 +17,8 @@ local UserInputService = game:GetService("UserInputService")
 local Panels = require(ReplicatedStorage:WaitForChild("UI"):WaitForChild("Panels"))
 local Effects = require(ReplicatedStorage.UI:WaitForChild("Effects"))
 local Sounds = require(ReplicatedStorage.UI:WaitForChild("Sounds"))
+local Kit = require(ReplicatedStorage.UI:WaitForChild("Kit"))
+local PuzzleFx = require(ReplicatedStorage.UI:WaitForChild("PuzzleFx"))
 local UITheme = require(ReplicatedStorage:WaitForChild("SharedSystems"):WaitForChild("UITheme"))
 local NotificationController = require(ReplicatedStorage:WaitForChild("Modules"):WaitForChild("NotificationController"))
 local remote = ReplicatedStorage:WaitForChild("HeistShared"):WaitForChild("Remotes"):WaitForChild("HeistPuzzle") :: RemoteEvent
@@ -50,19 +52,18 @@ local function setMistakes(frame: Frame, used: number, max: number)
 end
 
 local function pill(frame: Frame, value: string, warn: boolean?)
-	local label = (frame:FindFirstChild("Pill") :: Frame):FindFirstChild("Label") :: TextLabel
+	local pillFrame = frame:FindFirstChild("Pill") :: Frame
+	local label = pillFrame:FindFirstChild("Label") :: TextLabel
+	if warn and label.Text ~= value then
+		PuzzleFx.pulse(pillFrame) -- the last seconds tick visibly
+	end
 	label.Text = value
 	label.TextColor3 = if warn then C.danger else C.white
 end
 
+-- A mistake: red flash on the device and a shake (UI.PuzzleFx; the callers play the sound).
 local function shake(frame: GuiObject)
-	local rest = frame.Position
-	local info = TweenInfo.new(0.05, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut, 2, true)
-	local tween = TweenService:Create(frame, info, { Position = rest + UDim2.fromOffset(8, 0) })
-	tween.Completed:Once(function()
-		frame.Position = rest
-	end)
-	tween:Play()
+	PuzzleFx.fail(frame, true)
 end
 
 -- A straight line between two points of `parent` (its own pixel space).
@@ -221,6 +222,7 @@ local function wireResult(update: any)
 	if update.result == "ok" then
 		local color = plug(l).BackgroundColor3
 		line(wires, plugEnd(l), socketEnd(r), color, 10)
+		PuzzleFx.burst(socket(r), 0.5)
 		plug(l):SetAttribute("Wired", true)
 		socket(r):SetAttribute("Wired", true)
 		socket(r).BackgroundTransparency = 0
@@ -335,25 +337,22 @@ local checkButton = finger:WaitForChild("Check") :: TextButton
 local PRINT_W, PRINT_H = 200, 240
 local selected: { [number]: boolean } = {}
 
--- Ridge rings around the core, each an ellipse tilted with the print, `k` px a print pixel.
+-- One drawn fingerprint (kit PrintWhorl, GUI revamp 2026-12-01) instead of stroked ellipse rings: sized to the
+-- print's outermost ring, so its ring spacing (sx, sy) still reads as size and shape, and tilted with it -- the
+-- two things HeistPuzzles.printsDiffer judges. `k` px a print pixel.
 local function drawPrint(parent: Instance, print: any, k: number, color: Color3)
-	for ring = 0, (print.rings or 11) - 1 do
-		local f = Instance.new("Frame")
-		f.Name = "Ring"
-		f.AnchorPoint = Vector2.new(0.5, 0.5)
-		f.Position = UDim2.fromOffset(print.cx * PRINT_W * k, print.cy * PRINT_H * k)
-		f.Size = UDim2.fromOffset((10 + ring * print.sx) * 2 * k, (14 + ring * print.sy) * 2 * k)
-		f.Rotation = print.tilt
-		f.BackgroundTransparency = 1
-		local c = Instance.new("UICorner")
-		c.CornerRadius = UDim.new(0.5, 0)
-		c.Parent = f
-		local s = Instance.new("UIStroke")
-		s.Color = color
-		s.Thickness = 3.5 * k
-		s.Parent = f
-		f.Parent = parent
-	end
+	local rings = print.rings or 11
+	local img = Instance.new("ImageLabel")
+	img.Name = "Print"
+	img.BackgroundTransparency = 1
+	Kit.setImage(img, "PrintWhorl")
+	img.ScaleType = Enum.ScaleType.Stretch
+	img.ImageColor3 = color
+	img.AnchorPoint = Vector2.new(0.5, 0.5)
+	img.Position = UDim2.fromOffset(print.cx * PRINT_W * k, print.cy * PRINT_H * k)
+	img.Size = UDim2.fromOffset((10 + (rings - 1) * print.sx) * 2 * k, (14 + (rings - 1) * print.sy) * 2 * k)
+	img.Rotation = print.tilt
+	img.Parent = parent
 end
 
 local function piece(i: number): TextButton
@@ -499,6 +498,7 @@ remote.OnClientEvent:Connect(function(kind: string, payload: any)
 		if result == "solved" then
 			Sounds.click():Play()
 			local frame = current.frame
+			PuzzleFx.burst(frame, 1)
 			local title = frame:FindFirstChild("Title") :: TextLabel
 			title.Text = "ACCESS GRANTED"
 			if current.kind == "Memory" then

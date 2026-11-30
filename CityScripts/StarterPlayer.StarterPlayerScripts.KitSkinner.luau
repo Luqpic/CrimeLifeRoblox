@@ -10,6 +10,17 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Kit = require(ReplicatedStorage.UI.Kit)
 local KitMap = require(ReplicatedStorage.UI.KitMap) :: { [string]: { Kit.Rule } }
+local PuzzleFx = require(ReplicatedStorage.UI.PuzzleFx)
+
+-- Puzzle GUIs: every button gets PuzzleFx's hover lift and press squash (developer picked "Full juice").
+local PUZZLES = {
+	HeistPuzzleGui = true,
+	LockpickGui = true,
+	HeistModals = true,
+	HackCodeGui = true,
+	WordScrambleGui = true,
+	CasinoJackpot = true,
+}
 
 local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
 
@@ -22,17 +33,29 @@ local EXCLUDE = {
 local watched: { [Instance]: boolean } = setmetatable({}, { __mode = "k" }) :: any
 
 local function watch(gui: Instance)
-	if not gui:IsA("LayerCollector") or EXCLUDE[gui.Name] or watched[gui] then
+	-- a Folder of ScreenGuis (TImeScripts) is skinned as one tree, its rules keyed by the folder's name
+	if not (gui:IsA("LayerCollector") or gui:IsA("Folder")) or EXCLUDE[gui.Name] or watched[gui] then
 		return
 	end
 	watched[gui] = true
 	local rules = KitMap[gui.Name]
 	Kit.apply(gui, rules)
+	local puzzle = PUZZLES[gui.Name] == true
+	if puzzle then
+		for _, d in gui:GetDescendants() do
+			if d:IsA("GuiButton") then
+				PuzzleFx.bindButton(d)
+			end
+		end
+	end
 	gui.DescendantAdded:Connect(function(d)
 		-- deferred: the controller that added it finishes setting it up (text, colours, children) first
 		task.defer(function()
 			if d.Parent and d:IsDescendantOf(gui) then
 				Kit.applyOne(d, gui, rules)
+				if puzzle and d:IsA("GuiButton") then
+					PuzzleFx.bindButton(d)
+				end
 			end
 		end)
 	end)

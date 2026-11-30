@@ -144,3 +144,9 @@ A `UIGradient` with `Transparency = NumberSequence.new(1)` hides the element's o
 
 ## ClipsDescendants clips to the box, not to the UICorner (2026-11-30)
 A rounded Frame with `ClipsDescendants` still lets its children draw into the corners it rounded off: the square city map and minimap art poked past their rounded frames ("The map corners are poking out its pointy corners over the map"). A `CanvasGroup` with the same `UICorner` clips to the rounded shape. It renders to a texture, so keep it small or still. [[2026-11-30 GUI Kit Revamp Part 2 Map Corners Weapon Sideshots]]
+
+## A new upload can fetch before it draws (2026-12-01)
+Fresh kit images reported `ContentProvider:GetAssetFetchStatus` = Success while the Edit viewport still drew nothing; a second capture a minute later showed them. Capture twice before calling a fresh image broken. [[2026-12-01 Heist Card Prompts Notifications Crate Slot Puzzle Gadgets]]
+
+## TransitionS.pop only scales (2026-12-01)
+`UI.Transitions.pop(frame, false)` shrinks the pop scale but leaves `Visible` true: hide the element yourself after the pop-out (HeistClient `setRow`). [[2026-12-01 Heist Card Prompts Notifications Crate Slot Puzzle Gadgets]]

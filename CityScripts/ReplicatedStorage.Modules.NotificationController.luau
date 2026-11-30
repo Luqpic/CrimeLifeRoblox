@@ -215,13 +215,17 @@ local function wrapExtra(label: TextLabel): number
 	params.Text = label.Text
 	params.Font = label.FontFace
 	params.Size = label.TextSize
-	params.Width = label.Size.X.Offset
+	-- The kit's text padding (GUI revamp 2026-12-01) narrows the box the text wraps in: measure inside it.
+	local pad = label:FindFirstChildWhichIsA("UIPadding")
+	local padX = if pad then pad.PaddingLeft.Offset + pad.PaddingRight.Offset else 0
+	local padY = if pad then pad.PaddingTop.Offset + pad.PaddingBottom.Offset else 0
+	params.Width = label.Size.X.Offset - padX
 	params.RichText = label.RichText
 	local ok, bounds = pcall(TextService.GetTextBoundsAsync, TextService, params)
 	if not ok then
 		return 0
 	end
-	return math.max(0, math.ceil(bounds.Y) - label.Size.Y.Offset)
+	return math.max(0, math.ceil(bounds.Y) - (label.Size.Y.Offset - padY))
 end
 
 local function displayNow(message: string | Line, title: string?, detail: Detail?)

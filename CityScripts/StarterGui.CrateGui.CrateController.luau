@@ -635,7 +635,13 @@ for _, crateFrame in { standard, premium } do
 		local fill = (row:FindFirstChild("Bar") :: Frame):FindFirstChild("Fill") :: Frame
 		fill.Size = UDim2.fromScale(odds[rarity] or 0, 1)
 	end
-	task.spawn(fillArt, crateFrame:WaitForChild("Art"), crateFrame:GetAttribute("Showcase") or "")
+	-- GUI revamp 2026-12-01 (developer: "showing the icon of crate instead"): the select card's square slot holds
+	-- the crate's icon (Art.CrateIcon, image from the CrateIconImage attribute once the Google Flow icon is
+	-- uploaded), not a weapon showcase. The roll reveal still shows the weapon won.
+	local crateIcon = crateFrame:WaitForChild("Art"):FindFirstChild("CrateIcon") :: ImageLabel?
+	if crateIcon then
+		crateIcon.Image = crateFrame:GetAttribute("CrateIconImage") or ""
+	end
 	bindButton(crateFrame:WaitForChild("One"), function() roll(1, crateFrame.Name) end)
 	bindButton(crateFrame:WaitForChild("Ten"), function() roll(10, crateFrame.Name) end)
 end

@@ -77,6 +77,20 @@ Kit.PIECES = {
 	PillWhite = { id = "rbxassetid://86901294674771", w = 120, h = 47, slice = Rect.new(104, 80, 376, 92) },
 	SlotWhite = { id = "rbxassetid://117554670325099", w = 64, h = 65, slice = Rect.new(80, 80, 176, 172) },
 	Well = { id = "rbxassetid://85717141188556", w = 48, h = 48, slice = Rect.new(64, 64, 128, 128) },
+	-- Heist gadgets (2026-12-01, Art/GUIKit/Gadgets, tools/guikit/gadgets.py): the puzzles as drawn devices
+	CableWhite = { id = "rbxassetid://119946209625677", w = 120, h = 18, slice = Rect.new(48, 32, 432, 40) },
+	GadgetPlate = { id = "rbxassetid://130816190095391", w = 120, h = 121, slice = Rect.new(120, 120, 360, 348) },
+	GadgetScreen = { id = "rbxassetid://108335438477444", w = 120, h = 103, slice = Rect.new(96, 96, 384, 292) },
+	KeyCapWhite = { id = "rbxassetid://108078102169822", w = 76, h = 79, slice = Rect.new(88, 80, 216, 196) },
+	LedOff = { id = "rbxassetid://120632320934287", w = 24, h = 24, slice = nil },
+	LedWhite = { id = "rbxassetid://84213678867469", w = 24, h = 24, slice = nil },
+	LockDial = { id = "rbxassetid://125173333391873", w = 196, h = 199, slice = nil },
+	LockPick = { id = "rbxassetid://72728331120683", w = 16, h = 49, slice = nil },
+	PadlockBody = { id = "rbxassetid://84246357779126", w = 220, h = 255, slice = nil },
+	PlugWhite = { id = "rbxassetid://116246346473064", w = 44, h = 47, slice = nil },
+	PrintWhorl = { id = "rbxassetid://134083550765949", w = 98, h = 109, slice = nil },
+	ScanPad = { id = "rbxassetid://127519565105158", w = 200, h = 253, slice = nil },
+	Spark = { id = "rbxassetid://81637203458372", w = 124, h = 124, slice = nil },
 } :: { [string]: { id: string, w: number, h: number, slice: Rect? } }
 
 local IS_PLAY = RunService:IsRunning()

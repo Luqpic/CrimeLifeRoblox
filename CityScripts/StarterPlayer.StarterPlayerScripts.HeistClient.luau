@@ -17,6 +17,9 @@ local CashClaimVFX = require(ReplicatedStorage:WaitForChild("SharedSystems"):Wai
 -- Roblox's font catalogue and Font.fromName falls back SILENTLY. Only the
 -- dynamic values below are still drawn natively.
 local UITheme = require(ReplicatedStorage:WaitForChild("SharedSystems"):WaitForChild("UITheme"))
+local Kit = require(ReplicatedStorage:WaitForChild("UI"):WaitForChild("Kit"))
+local Transitions = require(ReplicatedStorage:WaitForChild("UI"):WaitForChild("Transitions"))
+local PuzzleFx = require(ReplicatedStorage:WaitForChild("UI"):WaitForChild("PuzzleFx"))
 -- The duffel passes are entries in the city's gamepass config (2026-11-18): the upgrade dialog asks the
 -- server to prompt by pass KEY, exactly as the city's shops do, and the server prompts only a
 -- configured id. No id and no ownership state is read client-side.
@@ -56,7 +59,7 @@ local modalGui = Instance.new("ScreenGui")
 modalGui.Name = "HeistModals"
 modalGui.ResetOnSpawn = false
 modalGui.IgnoreGuiInset = true
-modalGui.DisplayOrder = 5 -- above the ambient HUD
+modalGui.DisplayOrder = 20 -- above the ambient HUD and the minimap (5), like every puzzle (2026-12-01)
 modalGui.Parent = player.PlayerGui
 
 -- Chrome slice + one dynamic text child. Returns BOTH: the root is what
@@ -109,10 +112,96 @@ local GETAWAY_POSITION = UDim2.new(0.5, 0, 0, GETAWAY_TOP)
 -- number by definition -- as two literals, a track resize that left the
 -- quantiser behind would silently restore the ~60-tweens-a-second it was added
 -- to prevent, with nothing to notice.
-local GETAWAY_BAR_WIDTH = 190
-local TOAST_POSITION = UDim2.new(0.5, 0, 0, GETAWAY_TOP + 76 + HUD_GUTTER) -- below the 76px getaway
+local GETAWAY_BAR_WIDTH = 276 -- the combined card's inner width (2026-12-01)
+-- GUI revamp (2026-12-01, developer picked "One combined card"): the timer, bag and getaway are ROWS of one kit card
+-- at top centre instead of three baked panels. A row shows or hides, the card's list layout closes the gap, and the
+-- card pops in while any row shows (setRow below). Card top 92: clear of the city stamina bar (y 78..88).
+local CARD_TOP, CARD_WIDTH, CARD_PAD, ROW_GAP = 92, 300, 12, 6
+local TIMER_ROW_H, DUFFEL_ROW_H, GETAWAY_ROW_H = 40, 58, 54
+local CARD_MAX_H = CARD_PAD * 2 + TIMER_ROW_H + DUFFEL_ROW_H + GETAWAY_ROW_H + ROW_GAP * 2
+local TOAST_POSITION = UDim2.new(0.5, 0, 0, CARD_TOP + CARD_MAX_H + HUD_GUTTER) -- below the card at its tallest
 local TOAST_SIZE = UDim2.new(0, 420, 0, 48)
 local TOAST_ANCHOR = Vector2.new(0.5, 0) -- matches label()'s own AnchorPoint
+
+local heistCard = Instance.new("ImageLabel")
+heistCard.Name = "HeistCard"
+heistCard.AnchorPoint = Vector2.new(0.5, 0)
+heistCard.Position = UDim2.new(0.5, 0, 0, CARD_TOP)
+heistCard.Size = UDim2.fromOffset(CARD_WIDTH, 0)
+heistCard.AutomaticSize = Enum.AutomaticSize.Y
+heistCard.BackgroundTransparency = 1
+Kit.setImage(heistCard, "HudCard")
+heistCard.Visible = false
+heistCard.Parent = gui
+do
+	local list = Instance.new("UIListLayout")
+	list.SortOrder = Enum.SortOrder.LayoutOrder
+	list.Padding = UDim.new(0, ROW_GAP)
+	list.Parent = heistCard
+	local pad = Instance.new("UIPadding")
+	for _, side in { "PaddingTop", "PaddingBottom", "PaddingLeft", "PaddingRight" } do
+		(pad :: any)[side] = UDim.new(0, CARD_PAD)
+	end
+	pad.Parent = heistCard
+end
+
+local function cardRow(name: string, order: number, height: number): Frame
+	local row = Instance.new("Frame")
+	row.Name = name
+	row.LayoutOrder = order
+	row.Size = UDim2.new(1, 0, 0, height)
+	row.BackgroundTransparency = 1
+	row.Visible = false
+	row.Parent = heistCard
+	return row
+end
+
+-- Kit bar: track and fill are skinned by UI.Kit through KitMap (BarTrack / FillWhite tinted by the fill colour).
+local BAR_H = 18
+local function kitBar(parent: Instance, y: number, rightInset: number): (Frame, Frame)
+	local track = Instance.new("Frame")
+	track.Name = "BarTrack"
+	track.Position = UDim2.fromOffset(0, y)
+	track.Size = UDim2.new(1, -rightInset, 0, BAR_H)
+	track.BackgroundColor3 = UITheme.Color.line
+	track.BorderSizePixel = 0
+	track.ClipsDescendants = true
+	track.Parent = parent
+	local fill = Instance.new("Frame")
+	fill.Name = "BarFill"
+	fill.Size = UDim2.new(0, 0, 1, 0)
+	fill.BackgroundColor3 = UITheme.Color.accent
+	fill.BorderSizePixel = 0
+	fill.Parent = track
+	return track, fill
+end
+
+local cardShown = false
+local function setRow(row: GuiObject, shown: boolean)
+	row.Visible = shown
+	local any = false
+	for _, child in heistCard:GetChildren() do
+		if child:IsA("GuiObject") and child.Visible then
+			any = true
+			break
+		end
+	end
+	if any ~= cardShown then
+		cardShown = any
+		if any then
+			heistCard.Visible = true
+			Transitions.pop(heistCard, true)
+		else
+			-- pop only scales: hide once the pop-out has played, unless a row came back meanwhile
+			Transitions.pop(heistCard, false, 0.15)
+			task.delay(0.15, function()
+				if not cardShown then
+					heistCard.Visible = false
+				end
+			end)
+		end
+	end
+end
 
 -- Every robbery location gets its own independent timer/duffel GUI element
 -- and slide state (spec addendum, 2026-09-06, extended 2026-09-14 for
@@ -150,15 +239,8 @@ local function duffelWidget(name: string)
 	-- the slice. Only the fill width, the amount and the FULL state swap are
 	-- live -- and the FULL state is a whole second slice, not a recolour,
 	-- because its header text is baked gold too.
-	local root = Instance.new("ImageLabel")
-	root.Name = name
-	root.AnchorPoint = Vector2.new(0.5, 0)
-	root.Position = DUFFEL_POSITION
-	root.Size = UDim2.fromOffset(UITheme.Size.DuffelPanel.X, UITheme.Size.DuffelPanel.Y)
-	root.BackgroundTransparency = 1
-	root.Image = UITheme.Assets.DuffelPanel
-	root.Visible = false
-	root.Parent = gui
+	-- 2026-12-01: a row of the combined heist card (bag value over its bar, "+" on the right of the bar).
+	local root = cardRow(name, 2, DUFFEL_ROW_H)
 
 	-- Header is baked; kept as an invisible stub so nothing downstream that
 	-- pokes widget.header has to be special-cased.
@@ -169,59 +251,36 @@ local function duffelWidget(name: string)
 	header.Text = ""
 	header.Parent = root
 
-	-- Track geometry matches the baked slice exactly: body (16,66) 268x12, r6.
-	local track = Instance.new("Frame")
-	track.Name = "BarTrack"
-	track.Position = UDim2.fromOffset(16, 66)
-	track.Size = UDim2.fromOffset(268, 12)
-	track.BackgroundTransparency = 1
-	track.BorderSizePixel = 0
-	track.ClipsDescendants = true
-	track.ZIndex = 2
-	track.Parent = root
-	local trackCorner = Instance.new("UICorner")
-	trackCorner.CornerRadius = UDim.new(0, 6)
-	trackCorner.Parent = track
+	local _, fill = kitBar(root, DUFFEL_ROW_H - BAR_H - 4, 36)
 
-	local fill = Instance.new("Frame")
-	fill.Name = "BarFill"
-	fill.Position = UDim2.fromOffset(0, 0)
-	fill.Size = UDim2.new(0, 0, 1, 0)
-	fill.BackgroundColor3 = UITheme.Color.accent
-	fill.BorderSizePixel = 0
-	fill.ZIndex = 3
-	fill.Parent = track
-	local fillCorner = Instance.new("UICorner")
-	fillCorner.CornerRadius = UDim.new(0, 6)
-	fillCorner.Parent = fill
-
-	-- Highest ZIndex in the widget, per spec: reads over both track and fill.
-	-- Sits ABOVE the bar in the redesign, not overlaid on it.
 	local amount = Instance.new("TextLabel")
 	amount.Name = "AmountText"
-	amount.Position = UDim2.fromOffset(16, 32)
-	amount.Size = UDim2.fromOffset(230, 28)
+	amount.Size = UDim2.new(1, 0, 0, 30)
 	amount.BackgroundTransparency = 1
 	amount.FontFace = UITheme.Font.Display
 	amount.TextSize = 22
-	amount.TextXAlignment = Enum.TextXAlignment.Left
 	amount.TextColor3 = UITheme.Color.accent
 	amount.Text = ""
-	amount.ZIndex = 4
 	amount.Parent = root
 
-	-- Its own slice, not baked into the panel: the hover feedback is a DARKENING
-	-- tint, and ImageColor3 on the panel would tint the entire widget rather than
-	-- just this pill.
+	-- Kit round lime button (KitMap skins it); "+" drawn as text so it centres with the kit's padding.
 	local plus = Instance.new("ImageButton")
 	plus.Name = "UpgradeButton"
-	plus.Position = UDim2.fromOffset(254, 18)
-	plus.Size = UDim2.fromOffset(UITheme.Size.BtnDuffelPlus.X, UITheme.Size.BtnDuffelPlus.Y)
+	plus.AnchorPoint = Vector2.new(1, 0.5)
+	plus.Position = UDim2.new(1, 0, 0, DUFFEL_ROW_H - BAR_H / 2 - 4)
+	plus.Size = UDim2.fromOffset(30, 32)
 	plus.BackgroundTransparency = 1
-	plus.Image = UITheme.Assets.BtnDuffelPlus
+	plus.Image = ""
 	plus.AutoButtonColor = false
-	plus.ZIndex = 5
 	plus.Parent = root
+	local plusLabel = Instance.new("TextLabel")
+	plusLabel.Name = "Plus"
+	plusLabel.Size = UDim2.fromScale(1, 1)
+	plusLabel.BackgroundTransparency = 1
+	plusLabel.Text = "+"
+	plusLabel.TextSize = 20
+	plusLabel.TextColor3 = Color3.new(1, 1, 1)
+	plusLabel.Parent = plus
 
 	return { root = root, header = header, fill = fill, amount = amount, plus = plus }
 end
@@ -260,21 +319,18 @@ local timerWidgets = {}
 local duffelWidgets = {}
 local getawayWidgets = {}
 for _, location in ipairs(LOCATIONS) do
-	local timerRoot = imagePanel(location .. "Timer", "TimerNormal", TIMER_POSITION)
+	local timerRoot = cardRow(location .. "Timer", 1, TIMER_ROW_H)
 
-	-- The hourglass is gone: the redesign replaces it with a baked accent edge,
-	-- and the "TIME REMAINING" caption is baked too. Only the clock is live.
+	-- "TIME LEFT 0:49", caption small, clock big (rich text); red under a minute.
 	local timerText = Instance.new("TextLabel")
 	timerText.Name = "Time"
 	timerText.BackgroundTransparency = 1
-	timerText.Position = UDim2.fromOffset(34, 12)
-	timerText.Size = UDim2.fromOffset(190, 32)
+	timerText.Size = UDim2.fromScale(1, 1)
 	timerText.FontFace = UITheme.Font.Display
 	timerText.TextSize = 28
-	timerText.TextXAlignment = Enum.TextXAlignment.Left
+	timerText.RichText = true
 	timerText.TextColor3 = UITheme.Color.accent
 	timerText.Text = ""
-	timerText.ZIndex = 2
 	timerText.Parent = timerRoot
 
 	-- Getaway widget (spec: Getaway-Distance-Claim-And-GUI, 2026-09-19). Built
@@ -282,56 +338,22 @@ for _, location in ipairs(LOCATIONS) do
 	-- own duffelWidget-style function, because it has only TWO live children:
 	-- the accent edge, the "STUDS" suffix and the "GET AWAY" caption are all
 	-- baked into the 240x76 slice.
-	local getawayRoot = imagePanel(location .. "Getaway", "GetawayNormal", GETAWAY_POSITION)
+	local getawayRoot = cardRow(location .. "Getaway", 3, GETAWAY_ROW_H)
 
-	-- Right-aligned, unlike the timer's left-aligned clock: the number grows
-	-- leftward into the panel so its last digit stays pinned a constant 6px
-	-- clear of the baked "STUDS" suffix at x184, instead of colliding with it
-	-- as the count goes from 3 digits to 2 to 1.
+	-- "GET AWAY 150 STUDS" over the distance bar (rich text, caption small).
 	local getawayStuds = Instance.new("TextLabel")
 	getawayStuds.Name = "Studs"
 	getawayStuds.BackgroundTransparency = 1
-	getawayStuds.Position = UDim2.fromOffset(34, 12)
-	getawayStuds.Size = UDim2.fromOffset(144, 32)
+	getawayStuds.Size = UDim2.new(1, 0, 0, 30)
 	getawayStuds.FontFace = UITheme.Font.Display
-	getawayStuds.TextSize = 28
-	getawayStuds.TextXAlignment = Enum.TextXAlignment.Right
+	getawayStuds.TextSize = 22
+	getawayStuds.RichText = true
 	getawayStuds.TextColor3 = UITheme.Color.accent
 	getawayStuds.Text = ""
-	getawayStuds.ZIndex = 2
 	getawayStuds.Parent = getawayRoot
 
-	-- Track band matches the baked slice exactly: (34,64) 190x6, r3. The track
-	-- is the CLIPPING PARENT so the fill inside it can be sized in Scale --
-	-- that is precisely what lets setFillRatio drive this widget unchanged,
-	-- since it writes UDim2.new(ratio, 0, 1, 0) into widget.fill.
-	local getawayTrack = Instance.new("Frame")
-	getawayTrack.Name = "BarTrack"
-	getawayTrack.Position = UDim2.fromOffset(34, 64)
-	getawayTrack.Size = UDim2.fromOffset(GETAWAY_BAR_WIDTH, 6)
-	getawayTrack.BackgroundTransparency = 1
-	getawayTrack.BorderSizePixel = 0
-	getawayTrack.ClipsDescendants = true
-	getawayTrack.ZIndex = 2
-	getawayTrack.Parent = getawayRoot
-	local getawayTrackCorner = Instance.new("UICorner")
-	getawayTrackCorner.CornerRadius = UDim.new(0, 3)
-	getawayTrackCorner.Parent = getawayTrack
-
-	-- Top-left anchored (no AnchorPoint) with a full-height Scale size, same as
-	-- the duffel's own fill: AnchorPoint and Position must agree, and (0, 0.5)
-	-- here would put the bar's centre on the track's top edge.
-	local getawayFill = Instance.new("Frame")
-	getawayFill.Name = "BarFill"
-	getawayFill.Position = UDim2.fromOffset(0, 0)
-	getawayFill.Size = UDim2.new(0, 0, 1, 0)
-	getawayFill.BackgroundColor3 = UITheme.Color.accent
-	getawayFill.BorderSizePixel = 0
-	getawayFill.ZIndex = 3
-	getawayFill.Parent = getawayTrack
-	local getawayFillCorner = Instance.new("UICorner")
-	getawayFillCorner.CornerRadius = UDim.new(0, 3)
-	getawayFillCorner.Parent = getawayFill
+	-- The track is the clipping parent so setFillRatio drives the fill in Scale, unchanged.
+	local _, getawayFill = kitBar(getawayRoot, GETAWAY_ROW_H - BAR_H - 2, 0)
 
 	timerWidgets[location] = { root = timerRoot, time = timerText }
 	duffelWidgets[location] = duffelWidget(location .. "Duffel")
@@ -871,8 +893,9 @@ local lockpickProgressFill = lockpickTrack:WaitForChild("ProgressBar"):WaitForCh
 -- the Ring frame's own size are load-bearing together -- change one without
 -- the other and the needle orbits off the ring.
 local LOCKPICK_RING_RADIUS = 100
-local RING_IDLE_COLOR = UITheme.Color.line
-local RING_MISS_COLOR = UITheme.Color.danger
+-- The ring is the drawn kit dial now (GUI revamp 2026-12-01): idle shows it as drawn, a miss flushes it red.
+local RING_IDLE_COLOR = Color3.new(1, 1, 1)
+local RING_MISS_COLOR = Color3.fromRGB(255, 130, 130)
 local ZONE_IDLE_COLOR = UITheme.Color.accent
 local ZONE_HIT_COLOR = Color3.fromRGB(180, 255, 120)
 -- The zone sprite is a full 200x200 ring-sized image with the arc drawn at
@@ -1029,6 +1052,7 @@ remotes:WaitForChild("LockpickUpdate").OnClientEvent:Connect(function(payload)
 	applyZoneTransform(payload.zoneAngle, payload.zoneWidth)
 	if payload.outcome == "hit" then
 		flashZoneGreen()
+		PuzzleFx.burst(lockpickRing, 0.5) -- a pin sets: sparks off the dial
 	elseif payload.outcome == "miss" then
 		flashRingRed()
 		-- Shake and the needle's own reset-to-start (a natural consequence of
@@ -1040,6 +1064,7 @@ remotes:WaitForChild("LockpickUpdate").OnClientEvent:Connect(function(payload)
 end)
 
 remotes:WaitForChild("LockpickSolved").OnClientEvent:Connect(function()
+	PuzzleFx.burst(lockpickRing, 1) -- the lock opens
 	closeLockpickGui()
 end)
 
@@ -1146,16 +1171,11 @@ RunService.RenderStepped:Connect(function()
 		-- format and nothing else.
 		if session.state == "Active" and session.endsAt then
 			local remaining = session.endsAt - now
-			timer.time.Text = formatClock(remaining)
-			-- Under a minute swaps the WHOLE slice, not just the text colour: the
-			-- accent edge and the "TIME REMAINING" caption are baked into the
-			-- image, so they can only go red by swapping to the urgent bake.
-			-- Guarded on an actual change -- this runs every frame, and
-			-- reassigning ImageLabel.Image re-triggers a texture fetch.
+			timer.time.Text = `<font size="15">TIME LEFT</font>   {formatClock(remaining)}`
+			-- Under a minute the clock goes red (a kit row: colour only, no baked slice to swap).
 			local urgent = remaining < 60
-			local wantImage = urgent and UITheme.Assets.TimerUrgent or UITheme.Assets.TimerNormal
-			if timerLabel.Image ~= wantImage then
-				timerLabel.Image = wantImage
+			if timer._urgent ~= urgent then
+				timer._urgent = urgent
 				timer.time.TextColor3 = urgent and UITheme.Color.danger or UITheme.Color.accent
 			end
 		end
@@ -1169,10 +1189,10 @@ RunService.RenderStepped:Connect(function()
 		local wantDuffel = amount > 0 or duffel.rate > 0
 		if wantDuffel and not duffelShown[location] then
 			duffelShown[location] = true
-			UITransitions.SlideIn(widget.root, DUFFEL_POSITION, "Left")
+			setRow(widget.root, true)
 		elseif not wantDuffel and duffelShown[location] then
 			duffelShown[location] = false
-			UITransitions.SlideOut(widget.root, DUFFEL_POSITION, "Left")
+			setRow(widget.root, false)
 		end
 		if wantDuffel then
 			-- Guard the divide: cap is 0 until the first SendDuffel arrives.
@@ -1187,9 +1207,8 @@ RunService.RenderStepped:Connect(function()
 			-- The >= comparison and the fire-once cue guard are byte-for-byte the
 			-- original behaviour.
 			local full = amount >= duffel.cap
-			local wantImage = full and UITheme.Assets.DuffelFull or UITheme.Assets.DuffelPanel
-			if widget.root.Image ~= wantImage then
-				widget.root.Image = wantImage
+			if widget._full ~= full then
+				widget._full = full
 				widget.fill.BackgroundColor3 = full and UITheme.Color.gold or UITheme.Color.accent
 				widget.amount.TextColor3 = full and UITheme.Color.gold or UITheme.Color.accent
 			end
@@ -1299,10 +1318,10 @@ RunService.RenderStepped:Connect(function()
 		local wantTimer = (location == timerLocation)
 		if wantTimer and not timerShown[location] then
 			timerShown[location] = true
-			UITransitions.SlideIn(timerWidgets[location].root, TIMER_POSITION, "Top")
+			setRow(timerWidgets[location].root, true)
 		elseif not wantTimer and timerShown[location] then
 			timerShown[location] = false
-			UITransitions.SlideOut(timerWidgets[location].root, TIMER_POSITION, "Top")
+			setRow(timerWidgets[location].root, false)
 		end
 	end
 
@@ -1335,10 +1354,10 @@ RunService.RenderStepped:Connect(function()
 			end
 			widget._lastRatio = 0
 			widget.fill.Size = UDim2.new(0, 0, 1, 0)
-			UITransitions.SlideIn(widget.root, GETAWAY_POSITION, "Left")
+			setRow(widget.root, true)
 		elseif not wantGetaway and getawayShown[location] then
 			getawayShown[location] = false
-			UITransitions.SlideOut(widget.root, GETAWAY_POSITION, "Left")
+			setRow(widget.root, false)
 		end
 		if wantGetaway then
 			local escapeDistance = escapeDistances[location]
@@ -1347,7 +1366,7 @@ RunService.RenderStepped:Connect(function()
 			-- on screen under a full bar for the last stud of the run while no payout
 			-- has happened, and the player reads that as broken. Ceiling holds it at 1
 			-- until the bank actually fires. commas() still does the grouping.
-			widget.studs.Text = commas(math.ceil(urgentRemaining))
+			widget.studs.Text = `<font size="15">GET AWAY</font>   {commas(math.ceil(urgentRemaining))} <font size="15">STUDS</font>`
 			-- Progress COVERED, not progress left, so the bar fills as they run.
 			-- Guard the divide: escapeDistance is only ever nil here if that
 			-- location's config failed to resolve, which already warned above.
@@ -1370,9 +1389,8 @@ RunService.RenderStepped:Connect(function()
 			-- actual change -- this runs every frame, and reassigning
 			-- ImageLabel.Image re-triggers a texture fetch.
 			local near = escapeDistance ~= nil and urgentRemaining <= escapeDistance * 0.25
-			local wantImage = near and UITheme.Assets.GetawayNear or UITheme.Assets.GetawayNormal
-			if widget.root.Image ~= wantImage then
-				widget.root.Image = wantImage
+			if widget._near ~= near then
+				widget._near = near
 				widget.studs.TextColor3 = near and UITheme.Color.gold or UITheme.Color.accent
 				widget.fill.BackgroundColor3 = near and UITheme.Color.gold or UITheme.Color.accent
 			end

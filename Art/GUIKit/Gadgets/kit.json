@@ -1,0 +1,104 @@
+{
+ "GadgetPlate": {
+  "file": "GadgetPlate.png",
+  "w4": 480,
+  "h4": 484,
+  "note": "metal faceplate, screws in the corners",
+  "slice": [
+   120,
+   120,
+   360,
+   348
+  ]
+ },
+ "GadgetScreen": {
+  "file": "GadgetScreen.png",
+  "w4": 480,
+  "h4": 412,
+  "note": "terminal screen with bezel and power light",
+  "slice": [
+   96,
+   96,
+   384,
+   292
+  ]
+ },
+ "PadlockBody": {
+  "file": "PadlockBody.png",
+  "w4": 880,
+  "h4": 1020,
+  "note": "brass padlock (lockpick)"
+ },
+ "LockDial": {
+  "file": "LockDial.png",
+  "w4": 784,
+  "h4": 796,
+  "note": "lock dial face (lockpick ring)"
+ },
+ "LockPick": {
+  "file": "LockPick.png",
+  "w4": 64,
+  "h4": 196,
+  "note": "lock pick (lockpick needle)"
+ },
+ "PlugWhite": {
+  "file": "PlugWhite.png",
+  "w4": 176,
+  "h4": 188,
+  "note": "wire plug, tinted per wire"
+ },
+ "CableWhite": {
+  "file": "CableWhite.png",
+  "w4": 480,
+  "h4": 72,
+  "note": "cable, tinted per wire",
+  "slice": [
+   48,
+   32,
+   432,
+   40
+  ]
+ },
+ "KeyCapWhite": {
+  "file": "KeyCapWhite.png",
+  "w4": 304,
+  "h4": 316,
+  "note": "key cap, tinted",
+  "slice": [
+   88,
+   80,
+   216,
+   196
+  ]
+ },
+ "ScanPad": {
+  "file": "ScanPad.png",
+  "w4": 800,
+  "h4": 1012,
+  "note": "fingerprint scanner glass"
+ },
+ "PrintWhorl": {
+  "file": "PrintWhorl.png",
+  "w4": 394,
+  "h4": 436,
+  "note": "fingerprint ridges, tinted"
+ },
+ "LedWhite": {
+  "file": "LedWhite.png",
+  "w4": 96,
+  "h4": 96,
+  "note": "status light, lit (tint)"
+ },
+ "LedOff": {
+  "file": "LedOff.png",
+  "w4": 96,
+  "h4": 96,
+  "note": "status light, off"
+ },
+ "Spark": {
+  "file": "Spark.png",
+  "w4": 496,
+  "h4": 496,
+  "note": "success burst"
+ }
+}

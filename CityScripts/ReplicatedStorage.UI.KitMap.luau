@@ -113,6 +113,18 @@ end
 local TINT = { tint = true }
 local TINT_STATE = { tint = true, noFade = true }
 local STATE = { noFade = true }
+local ALWAYS = { always = true }
+
+-- opts merged left to right (a state hook plus tint plus always, for the puzzle lights and sockets)
+local function with(...: { [string]: any }): { [string]: any }
+	local out = {}
+	for _, t in { ... } do
+		for k, v in t do
+			out[k] = v
+		end
+	end
+	return out
+end
 
 return {
 	["Custom Inventory"] = {
@@ -152,6 +164,22 @@ return {
 	},
 	NotificationGui = {
 		{ "Container.*", "HudCard" },
+		-- the gold "!" badge (GuiTemplates.Notification.AccentEdge, 2026-12-01); its mark fades with it, because the
+		-- controller fades only the badge, the title and the message
+		{ "Container.*.AccentEdge", "SquareGold", {
+			hook = function(o: GuiObject)
+				local mark = o:FindFirstChild("Mark") :: TextLabel?
+				if not mark or not RunService:IsRunning() then
+					return
+				end
+				local m = mark :: TextLabel
+				local function sync()
+					m.TextTransparency = o.BackgroundTransparency
+				end
+				o:GetPropertyChangedSignal("BackgroundTransparency"):Connect(sync)
+				sync()
+			end,
+		} },
 	},
 	BlasterGui = {
 		{ "Blaster", "Plate" },
@@ -166,12 +194,12 @@ return {
 		{ "Buttons.*", "RoundNavy" },
 	},
 	HeistHUD = {
+		-- 2026-12-01: timer, bag and getaway are rows of one card (HeistCard, its image set by HeistClient)
 		{ "DropSuppliesButton", "ButtonGold" },
-		{ "*Getaway", "HudCard" },
-		{ "*Duffel", "HudCard" },
-		{ "*.BarTrack", "BarTrack" },
-		{ "*.BarTrack.BarFill", "FillGold" },
-		{ "*.UpgradeButton", "RoundLime" },
+		{ "Toast", "HudCard" },
+		{ "HeistCard.*.BarTrack", "BarTrack" },
+		{ "HeistCard.*.BarTrack.BarFill", "FillWhite", TINT },
+		{ "HeistCard.*.UpgradeButton", "RoundLime" },
 	},
 
 	-- Panels: Panel body, round Close, Plate for money, Card rows, Well insets, gold/lime buttons.
@@ -191,6 +219,8 @@ return {
 		{ "WeaponaryShop.ShopArea.DetailPanel.EquipButton", "ButtonGold" },
 		{ "WeaponaryShop.ShopArea.DetailPanel.CategoryChip", "Tag" },
 		{ "WeaponaryShop.ShopArea.DetailPanel.SpraypaintChip", "Tag" },
+		{ "WeaponaryShop.ShopArea.DetailPanel.StatsContainer.*.Track", "BarTrack" },
+		{ "WeaponaryShop.ShopArea.DetailPanel.StatsContainer.*.Track.Fill", "FillGold" },
 	},
 	CrateGui = {
 		{ "Panel", "Panel" },
@@ -217,6 +247,19 @@ return {
 		{ "Panel.TenReveal.RevealAll", "ButtonGold" },
 		{ "Panel.TenReveal.Done", "ButtonNavy" },
 		{ "CardTemplate", "Card" },
+		-- reveal (2026-12-01 sweep): art wells, card backs, rarity bars and tags tinted by rarity, the reel's centre
+		-- markers as knobs. The glow and the rays stay as they are: soft gradient LIGHT, not UI chrome (as kit pieces
+		-- they read as solid outlined beams and a star, measured on a roll).
+		{ "CardTemplate.Art", "Well" },
+		{ "CardTemplate.Back", "Card" },
+		{ "CardTemplate.Bar", "FillWhite", TINT },
+		{ "Panel.Reveal.Card.Art", "Well" },
+		{ "Panel.Reveal.Card.Back", "Card" },
+		{ "Panel.Reveal.Card.Bar", "FillWhite", TINT },
+		{ "Panel.Reveal.Card.Rarity", "PillWhite", TINT },
+		{ "Panel.Rolling.MarkerTop", "Knob" },
+		{ "Panel.Rolling.MarkerBottom", "Knob" },
+		{ "Panel.Rolling.Marker", "FillGold" },
 	},
 	CashShopGui = {
 		{ "CashShop", "Panel" },
@@ -260,6 +303,16 @@ return {
 		{ "SkinsCard", "Panel" },
 		{ "SkinsCard.ScrollWell", "Well" },
 		{ "SkinsCard.ScrollWell.*", "SlotWhite", TINT_STATE },
+		-- the lock drawn from two frames becomes the kit's drawn padlock
+		{ "SkinsCard.ScrollWell.*.Lock", "PadlockBody", with(ALWAYS, {
+			hook = function(o: GuiObject)
+				for _, c in o:GetChildren() do
+					if c:IsA("GuiObject") and c.Name ~= "KitSkin" then
+						c.Visible = false
+					end
+				end
+			end,
+		}) },
 	},
 	AdminPanelGui = {
 		{ "Panel", "Panel" },
@@ -295,26 +348,36 @@ return {
 	},
 
 	-- Modals and puzzles
+	-- Heist gadgets (2026-12-01, developer: puzzles "not made from shapes but rather drawn", picked "Heist gadgets"):
+	-- devices on a screwed metal faceplate, LCD timers, LED lights, cables, key caps, a scanner glass.
 	HeistPuzzleGui = {
-		{ "WireSplice", "Panel" },
-		{ "PatternMemory", "Panel" },
-		{ "Fingerprint", "Panel" },
-		{ "*.Pill", "PillNavy" },
+		{ "WireSplice", "GadgetPlate" },
+		{ "PatternMemory", "GadgetPlate" },
+		{ "Fingerprint", "GadgetPlate" },
+		{ "*.Pill", "GadgetScreen" },
 		{ "*.Close", "Close" },
+		-- a used mistake lights its LED red; unused ones stay dark
+		{ "*.Mistakes.D*", "LedOff", with(stateByTransparency("LedWhite", "LedOff"), TINT, ALWAYS) },
 		{ "WireSplice.Body", "Well" },
 		{ "WireSplice.Body.L*", "PillWhite", TINT_STATE },
-		{ "PatternMemory.Status", "Card" },
-		{ "PatternMemory.Pads.*", "SlotWhite", TINT_STATE },
-		{ "Fingerprint.Target", "Well" },
-		{ "Fingerprint.Pieces.*", "SlotWhite", TINT_STATE },
-		{ "Fingerprint.Check", "ButtonLime" },
+		-- a socket is dark until wired, then lights up in its wire's colour
+		{ "WireSplice.Body.R*", "Well", with(stateByTransparency("PillWhite", "Well"), TINT, ALWAYS) },
+		{ "WireSplice.Body.Live", "CableWhite", TINT },
+		{ "WireSplice.Body.Wires.*", "CableWhite", TINT },
+		{ "PatternMemory.Status", "GadgetScreen" },
+		{ "PatternMemory.Status.Progress.S*", "LedOff", with(stateByColor("LedWhite", "LedOff"), TINT, ALWAYS) },
+		{ "PatternMemory.Pads.*", "KeyCapWhite", TINT_STATE },
+		{ "Fingerprint.Target", "ScanPad" },
+		{ "Fingerprint.Pieces.*", "Slot", stateByRim("SlotSelected", "Slot") },
+		{ "Fingerprint.Check", "ButtonLime", stateByColor("ButtonLime", "ButtonGrey") },
 	},
 	DeathScreenGui = {
 		{ "DeathScreen.TextContainer.BannerPlate", "Ribbon" },
 		{ "DeathScreen.TextContainer.Countdown", "PillNavy" },
 	},
 	HeistModals = {
-		{ "SafeCodeEntry", "Panel" },
+		{ "SafeCodeEntry", "GadgetPlate" },
+		{ "SafeCodeEntry.Digit*", "GadgetScreen" },
 		{ "SafeCodeEntry.Submit", "ButtonLime" },
 	},
 	DuffelUpgradeGui = {
@@ -324,17 +387,20 @@ return {
 		{ "DialogFrame.ExitButton", "Close" },
 	},
 	LockpickGui = {
-		{ "Track.Chrome", "Panel" },
-		{ "Track.ProgressBar", "BarTrack" },
+		{ "Track.Chrome", "GadgetPlate" },
+		{ "Track.ProgressBar", "Well" }, -- vertical: the horizontal bar piece shrinks to nothing at 26 px wide
 		{ "Track.ProgressBar.ProgressFill", "FillGold" },
 		{ "Track.ExitButton", "Close" },
 	},
 	HackCodeGui = {
-		{ "DialogFrame.Chrome", "Panel" },
+		{ "DialogFrame.Chrome", "GadgetScreen" },
+		{ "DialogFrame.Digit*", "Well" },
 		{ "DialogFrame.CloseButton", "ButtonRed" },
 	},
 	WordScrambleGui = {
-		{ "MainFrame.Chrome", "Panel" },
+		{ "MainFrame.Chrome", "GadgetScreen" },
+		{ "MainFrame.PuzzleContainer.GuessBox", "Well" },
+		{ "MainFrame.PuzzleContainer.LetterRow.Letter*", "KeyCapWhite", TINT },
 		{ "MainFrame.PuzzleContainer.SubmitButton", "ButtonLime" },
 		{ "MainFrame.PuzzleContainer.RandomizeButton", "ButtonNavy" },
 		{ "MainFrame.ExitButton", "Close" },
@@ -343,6 +409,19 @@ return {
 		{ "Frame", "Panel" },
 		{ "Frame.Frame", "Well" },
 		{ "Frame.TextButton", "ButtonGold" },
+	},
+	StealthVignette = {
+		{ "EyeBar.Track", "BarTrack" },
+		{ "EyeBar.Track.Fill", "FillRed" },
+		{ "EyeBar.Eye", "RoundNavy", ALWAYS },
+		{ "EyeBar.Eye.Pupil", "LedWhite", with(TINT, ALWAYS) },
+	},
+	TImeScripts = {
+		{ "TimeSelection.BackGround", "Panel" },
+		{ "TimeSelection.BackGround.Reset", "ButtonRed" },
+		{ "TimeSelection.BackGround.*", "PillNavy", { only = "TextButton" } },
+		{ "SunRays.ON", "PillLime" },
+		{ "SunRays.OFF", "PillRed" },
 	},
 	QuestResponsesGui = {
 		{ "dialogResponses.*", "PillNavy" },

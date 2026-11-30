@@ -10,6 +10,11 @@ sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs 
 **Read this first after a context compaction.** It holds the request in progress, every answer the developer gave, what is done and what is next. Update it after each step. When a part is finished, it moves to a batch note in `70 Batches/` and the line here says so.
 
 
+## NEWEST request (2026-12-01, during the gadget batch): gun icons in, gacha as rolling cards. IN PROGRESS
+Developer: "Here's the icons: '/Users/luqpic/Downloads/Crimelife Guns Icons/Transparent'. For the gacha, I want it like rolling cards that goes in circles, rolling clockwise, then flip the card kinda style. Use particles and VFX by first creating them and implementing them." Next: upload the weapon icons and wire them into weapon cards / hotbar / reveal; rebuild the crate roll as a clockwise card carousel with a flip reveal and new particle VFX.
+
+## Earlier request (2026-12-01): broken GUIs, notifications, crate slot, puzzle gadgets. DONE, see [[2026-12-01 Heist Card Prompts Notifications Crate Slot Puzzle Gadgets]]
+
 ## NEWEST request (2026-11-30, night): full GUI revamp in the reference style. DONE (parts 1 and 2), icons wait for Google Flow
 Prompt and 4 picker answers: [[2026-11-30 Full GUI Revamp]] (original art in that style, dark navy and gold, Fredoka One, images uploaded to the developer's account, icons stay placeholders until the developer sends Google Flow icons from Claude's prompts). Workflow: inventory every GUI, Claude Design board (components + each screen), render the component images as PNG, upload, rebuild each GUI from images, verify no cut / overlap / sudden cut, icon prompts list for the developer.
 
