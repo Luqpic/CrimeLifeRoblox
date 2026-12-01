@@ -232,6 +232,10 @@ return {
 		{ "WeaponaryShop.TitleBar.CashChip", "Plate" },
 		{ "WeaponaryShop.TitleBar.CloseButton", "Close" },
 		{ "WeaponaryShop.InventoryColumn.Slots.*", "Card", stateByRim("SlotSelected", "Card") },
+		-- 2026-12-01 (developer: "Utilise inner frames inside of GUIs"): the loadout and the weapon grid each sit in an
+		-- inner frame drawn KitBackOutset px outside them (UI.Kit backSkin); it hides with the grid on the info page
+		{ "WeaponaryShop.InventoryColumn.Slots", "Well" },
+		{ "WeaponaryShop.ShopArea.WeaponGrid", "Well" },
 		{ "WeaponaryShop.ShopArea.CategoryTabs.*", "TabOff", stateByTransparency("TabOn", "TabOff") },
 		{ "WeaponaryShop.ShopArea.DetailPanel.BackButton", "PillNavy" },
 		{ "WeaponaryShop.ShopArea.DetailPanel.ActionButton", "ButtonWhite", TINT },
@@ -256,6 +260,9 @@ return {
 		{ "Panel.Select.Pity.*.Bar", "BarTrack" },
 		{ "Panel.Select.Pity.*.Bar.Fill", "FillWhite", TINT },
 		{ "Panel.Select.*.Footer.Buy*", "ButtonNavy" },
+		-- 2026-12-01 (developer: "the label of 'Ten rolls saves 300 cash', put on a blue badge with it so it stands out"):
+		-- a bright blue pill (the white pill tinted by the label's own BackgroundColor3)
+		{ "Panel.Select.Standard.Footer.Note", "PillWhite", with(TINT, ALWAYS) },
 		{ "Panel.Rolling.Skip", "PillNavy" },
 		{ "Panel.Reveal.Card", "Card" },
 		{ "Panel.Reveal.Again", "ButtonLime" },
@@ -316,6 +323,7 @@ return {
 		{ "Store.BannerPlate", "Ribbon", ribbonTitle("STORE") },
 		{ "Store.TitleBar.Balance", "Plate" },
 		{ "Store.TitleBar.CloseButton", "Close" },
+		{ "Store.Inner", "Well", ALWAYS }, -- 2026-12-01: the inner frame both pages sit in
 		{ "Store.Tabs.*", "TabOff", with(stateByTransparency("TabOn", "TabOff"), ALWAYS) },
 		{ "Store.CashPage.*", "Card", stateByRim("SlotSelected", "Card") },
 		{ "Store.CashPage.*.Plate", "Well" },
@@ -343,6 +351,7 @@ return {
 		{ "QuestLog", "Panel" },
 		{ "QuestLog.BannerPlate", "Ribbon", ribbonTitle("QUESTS") },
 		{ "QuestLog.TitleBar.CloseButton", "Close" },
+		{ "QuestLog.QuestList", "Well" }, -- 2026-12-01: the list's inner frame (KitBackOutset)
 		{ "QuestLog.QuestList.*", "Card", stateByRim("SlotSelected", "Card") },
 		{ "QuestLog.QuestList.*.ProgressBar", "BarTrack" },
 		{ "QuestLog.QuestList.*.Status", "PillWhite", TINT },
@@ -357,6 +366,7 @@ return {
 		-- (2026-12-01: the avatar sits in its own gold hexagon frame, PlayerCard.AvatarFrame, not a Well)
 		{ "PlayerCard.LevelBadge", "ShieldBadge" },
 		{ "PlayerCard.RankLabel", "PillNavy", ALWAYS },
+		{ "PlayerCard.StatsContainer", "Card" }, -- 2026-12-01: the stat rows' inner frame (KitBackOutset)
 		{ "PlayerCard.StatsContainer.CashRow.Track", "Well" },
 		{ "PlayerCard.StatsContainer.*.Track.Fill", "FillWhite", TINT },
 		{ "PlayerCard.StatsContainer.*.Track", "BarTrack" },
@@ -411,6 +421,10 @@ return {
 		-- ROUTE keeps a lime colour either way; the set route is the filled one (clear background = not set)
 		{ "Panel.Side.List.*.Route", "ButtonNavy", stateByTransparency("ButtonLime", "ButtonNavy") },
 		{ "Panel.Side.People.*", "PillNavy" },
+		-- 2026-12-01 (developer: "Why is there open space here, Fill in the space", "Utilise inner frames"): the robbery
+		-- rows and the people pills each sit in an inner frame that fills the column down to the legend
+		{ "Panel.Side.RobberiesWell", "Well", ALWAYS },
+		{ "Panel.Side.PeopleWell", "Well", ALWAYS },
 	},
 
 	-- Modals and puzzles
@@ -450,10 +464,13 @@ return {
 		{ "SafeCodeEntry.Submit", "ButtonLime" },
 		{ "SafeCodeEntry.CloseButton", "Close", ALWAYS }, -- 2026-12-01: the keypad had no close
 	},
+	-- 2026-12-01: redrawn in the kit (its words were baked into the old art): an X2 and an X4 card in an inner frame;
+	-- HeistClient turns a tier's button grey (COMING SOON, OWNED) or gold (R$ price)
 	DuffelUpgradeGui = {
 		{ "DialogFrame.Chrome", "Panel" },
-		{ "DialogFrame.X2Button", "ButtonGold" },
-		{ "DialogFrame.X4Button", "ButtonGold" },
+		{ "DialogFrame.Inner", "Well", ALWAYS },
+		{ "DialogFrame.Inner.*Card", "Card", ALWAYS },
+		{ "DialogFrame.Inner.*Card.*Button", "ButtonGold", ALWAYS },
 		{ "DialogFrame.ExitButton", "Close" },
 	},
 	LockpickGui = {

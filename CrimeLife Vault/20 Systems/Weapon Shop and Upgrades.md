@@ -94,4 +94,7 @@ The detail stage drags to turn and tilt the weapon (`UI.DragSpin`, `HeroStage.Dr
 - 2026-09-12: upgrade button red and taller. [[FPS-Upgrade-Button-Sounds-Recoil-Respawn-Hotbar-PFP-Landing]]
 - 2026-09-11: first damage upgrade (on world pickups' stat billboards). [[FPS-Weapon-Stat-Billboard-And-Cash-Upgrade-System]] [[FPS-Weapon-Pickups-And-Inventory-Integration]]
 
+## Info page layout, frames, crate radar (2026-12-01 late night)
+Description under the name (y 42); HeroStage and StatsContainer y 70, 312 tall; `UI.StatHex` laid out for 380 x 312 (S 1, CY 149, tags 62 x 22 at 15 px). The loadout and the grid sit in inner frames (`KitBackOutset` 8 and 10), the grid's frame under the tabs. The upgrade pill carries the cash icon. Crates: odds as `UI.RarityRadar` (diamond, hexagon badges C R E L, % tags; old Odds bars hidden), the ten-roll note on a blue tinted pill, ROLL prices with the cash icon, the stage crate in WoodPlanks and Metal, 3D cards edgeless (slab Transparency 1), the roll's bars (`UI.CinematicBars`) kept through the reveal. STORE: one `Inner` frame under the tabs, tiles 222 x 188, buttons 14 px above the tile bottom, GUI Sibling. [[2026-12-01 Inner Frames Cash Icons Rarity Radar NPC Bars Gun Swap]]
+
 See [[Batch Log]].

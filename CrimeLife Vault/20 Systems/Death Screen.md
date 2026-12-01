@@ -53,4 +53,7 @@ On the local player's death: every other GUI hides, a red "YOU DIED" banner, a r
 - 2026-09-11: camera no longer stuck in first person after dying while equipped. [[FPS-Rifle-Enemy-Balance-Death-Camera-Cleanup]]
 - 2026-09-11: first death screen (blur, phrase, black-screen respawn). [[FPS-Death-Screen-Leveling-Tween-LevelUp-VFX]]
 
+## DeathScreenUp (2026-12-01 late night)
+`setOtherGuisHidden` sets PlayerGui attribute `DeathScreenUp` from the hiding to the restore: the restore puts back what was on at the death, so code closing something because of a death waits for it (NPC talks do). [[2026-12-01 Inner Frames Cash Icons Rarity Radar NPC Bars Gun Swap]]
+
 See [[Batch Log]].

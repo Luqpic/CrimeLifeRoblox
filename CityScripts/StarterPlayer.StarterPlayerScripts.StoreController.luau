@@ -19,6 +19,7 @@ local Panels = require(UI:WaitForChild("Panels"))
 local Kit = require(UI:WaitForChild("Kit"))
 local Transitions = require(UI:WaitForChild("Transitions"))
 local StoreBuild = require(UI:WaitForChild("StoreBuild"))
+local CashIcon = require(UI:WaitForChild("CashIcon"))
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
@@ -68,6 +69,7 @@ local function buildCash()
 		tile.Visible = true
 		tile.Parent = pages.cash
 		tile.Amount.Text = withThousands(tier.amount)
+		CashIcon.attach(tile.Amount) -- 2026-12-01: the cash icon on every cash amount
 		tile.BestValue.Visible = tier.bestValue
 		local stroke = tile:FindFirstChildOfClass("UIStroke")
 		if stroke then

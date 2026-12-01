@@ -56,4 +56,7 @@ A HUD button opens a card with the player's display name, Roblox profile photo, 
 - 2026-09-12: blank profile photo fixed (wrong enum name). [[FPS-Upgrade-Button-Sounds-Recoil-Respawn-Hotbar-PFP-Landing]]
 - 2026-09-11: card, button and `/view` created. [[FPS-Player-Card-System]]
 
+## Stats inner frame (2026-12-01 late night)
+The XP, health and cash rows sit on a Card (`StatsContainer`, `KitBackOutset` 12). [[2026-12-01 Inner Frames Cash Icons Rarity Radar NPC Bars Gun Swap]]
+
 See [[Batch Log]].

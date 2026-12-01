@@ -111,6 +111,14 @@ The full wording of each request is in [[Original Prompts]]; every picker answer
 - Clean the outside of the map; never let players see the underworld from underground (2026-11-21).
 - Trees in the second park like the first (2026-11-20).
 
+## GUI (2026-12-01, late night)
+- Inner frames: "Add inner frame inside of the store frame", "Utilise inner frames inside of GUIs"; tabs "Leave no gap between the inner frame and the tabs on top of it, I prefer them being connected".
+- Cash: "Add money logo on every cash GUI indicator".
+- Text: "make the text bigger on the small text, I notice you make almost many text small which becomes hard to read. This applies to all small text."
+- Icons: "please ensure the logo isn't overlayed with the text, this applies to all text and the logos".
+- NPC talk: "Make the dialog question from the NPC on the left side ... remove the label 'Your reply'. Also hide other GUIs and add cinematic bars"; crates: "Add cinematic bars when you are rolling", rarity "the hexagon is better ... Utilise the open space".
+- Swaps: "When I switch my guns, the camera has to readjust, no need to do that when I am holding a gun and switching to a gun, I need the screen to be smooth".
+
 ## Player text and content
 - No dash as punctuation in player text (OBT rule, 2026-10-25, carried over). [[Player-Facing Text]]
 - Keep blood non-realistic; ask before anything that could raise the maturity label. [[Content Maturity Rules]]

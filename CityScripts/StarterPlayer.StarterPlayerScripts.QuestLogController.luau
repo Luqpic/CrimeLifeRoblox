@@ -45,12 +45,15 @@ emptyState.BackgroundTransparency = 1
 emptyState.AnchorPoint = Vector2.new(0.5, 0.5)
 emptyState.Position = UDim2.fromScale(0.5, 0.5)
 emptyState.Size = UDim2.fromOffset(320, 170)
+-- over the list's inner frame (2026-12-01: the frame shares the list's level in this Global GUI and covered it)
+emptyState.ZIndex = 4
 emptyState.Visible = false
 emptyState.Parent = panel
 require(ReplicatedStorage:WaitForChild("UI"):WaitForChild("IconFx")).place(emptyState, "QuestGiver", {
 	AnchorPoint = Vector2.new(0.5, 0),
 	Position = UDim2.fromScale(0.5, 0),
 	Size = UDim2.fromOffset(72, 72),
+	ZIndex = 5,
 }):SetAttribute("IconOnShow", true)
 for i, line in { { "No quests yet", 24, Color3.new(1, 1, 1) }, { "Find a ! on your map and talk to them", 16, Color3.fromRGB(201, 208, 238) } } do
 	local label = Instance.new("TextLabel")
@@ -62,6 +65,7 @@ for i, line in { { "No quests yet", 24, Color3.new(1, 1, 1) }, { "Find a ! on yo
 	label.TextSize = line[2]
 	label.TextColor3 = line[3]
 	label.TextWrapped = true
+	label.ZIndex = 5
 	label.Parent = emptyState
 end
 
@@ -82,6 +86,8 @@ local function refresh()
 
 		local progress = (player:GetAttribute(QuestConfig.progressAttributeFor(questId)) :: number?) or 0
 		local entry = entryTemplate:Clone()
+		-- never under the list's inner frame, which shares the list's level (2026-12-01)
+		entry.ZIndex = math.max(entry.ZIndex, questList.ZIndex)
 		entry.NameLabel.Text = string.upper(quest.name)
 		-- The count moved out of the description and into its own right-aligned column (Figma
 		-- QuestLog), so the description no longer has "(7/10)" tacked onto the end of the sentence.

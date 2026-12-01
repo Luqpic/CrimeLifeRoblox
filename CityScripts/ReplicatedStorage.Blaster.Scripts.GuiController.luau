@@ -71,7 +71,9 @@ function GuiController.new(blaster: Tool)
 	-- weapon's icon faint behind them. The name never changes for the life of this GUI, so it is set once here.
 	local card = blasterGui.Blaster
 	card.NameLabel.Text = blaster.Name
-	local art = card:FindFirstChild("WeaponArt") :: ImageLabel?
+	-- (2026-12-01 round 2, developer: "the weapon can be seen above the borders of the frame, make it behind the frame":
+	-- the picture lives in ArtClip, a clip just inside the card's rim)
+	local art = card:FindFirstChild("WeaponArt", true) :: ImageLabel?
 	if art then
 		art.Image = WeaponIcons[blaster.Name] or blaster.TextureId
 	end

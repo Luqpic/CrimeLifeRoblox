@@ -204,3 +204,12 @@ An element with BackgroundTransparency 1 is treated as clear (popup rule) and it
 
 ## A UIPadding on a skinned button moves its skin (2026-12-01)
 UIPadding offsets every child, the KitSkin included. To inset a button's text, put the text in a child label instead of padding the button. [[2026-12-01 Drag Previews NPC Chat Thread Puzzle Fixes Red Errors]]
+
+## A Global GUI's tie goes to the later element (2026-12-01)
+In ZIndexBehavior.Global two elements on the same ZIndex draw in tree order, the later on top. A list's inner frame (a sibling back skin) added after the list covered its cards at the same level; lifting the list's contents did not help because run time items keep their template's level. `UI.Kit` now moves the list after its back once. A sibling created before the back (the quest log's empty state) still needs a higher ZIndex. [[2026-12-01 Inner Frames Cash Icons Rarity Radar NPC Bars Gun Swap]]
+
+## TextBounds are screen pixels; positions are not (2026-12-01)
+Under a UIScale (the crate panel's 0.92) TextBounds come back scaled while Position offsets are not: an icon placed from TextBounds landed on the price's first digit. Divide by the icon's own AbsoluteSize over its set size. A child of a padded label is placed inside the padded box. [[2026-12-01 Inner Frames Cash Icons Rarity Radar NPC Bars Gun Swap]]
+
+## A scrolling list cuts at its own box (2026-12-01)
+The kit's back skin for a ScrollingFrame matched its box, so items scrolled over the frame's drawn rim before the cut. The rim now sits 5 px outside the clip (`KitBackOutset` sets any margin). [[2026-12-01 Inner Frames Cash Icons Rarity Radar NPC Bars Gun Swap]]

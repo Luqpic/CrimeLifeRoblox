@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, weapons, animation, viewmodel]
-updated: 2026-11-20
+updated: 2026-12-01
 sources: ["CrimeLifeRoblox/FPSSystem/ViewmodelAnimations/README.md", "CrimeLifeRoblox/FPSSystem/ViewmodelAnimations/*.luau", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Viewmodel-*.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Melee-Viewmodel-Swing.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Baton-Viewmodel-Real-Mesh-Fix.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-AK47-Display-Fix-11-New-Guns-Integration.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -59,5 +59,8 @@ Third person is now the shoulder camera ([[Weapons and Blaster]]), and the chara
 - 2026-09-16: donor-skeleton swap for eleven viewmodels. [[FPS-AK47-Display-Fix-11-New-Guns-Integration]]
 - 2026-09-11: random shoot-animation variants. [[FPS-Melee-Combo-And-Shotgun-Reload-Refactor]]
 - Undated: three-weapon preview and the 26-firearm extension recorded in `FPSSystem/ViewmodelAnimations/README.md`.
+
+## Gun to gun swap keeps the view (2026-12-01 late night)
+`ViewModelController.disable` defers the mouse lock clear, the shoulder exit, CameraMode Classic and the zoom glide, and skips them when `equippedCount` says another weapon is out; `enable` keeps LockFirstPerson on a first person swap. Measured: MAC-10 to MP5, the camera's offset from the character identical every frame. [[2026-12-01 Inner Frames Cash Icons Rarity Radar NPC Bars Gun Swap]]
 
 See [[Batch Log]].

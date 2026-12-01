@@ -126,4 +126,7 @@ The ammo card's bullet is a child of the card (48 px, left), hidden for melee. `
 - 2026-09-11: six weapons as pure content. [[FPS-Loadout-Expansion]]
 - 2026-09-11: `infiniteAmmo`, `knockbackForce`, Crowbar / Mossberg / sniper. [[FPS-Loadout-Melee-Shotgun-Sniper]]
 
+## Ammo card and gun swaps (2026-12-01 late night)
+Bullet centred (0.5 Y); the weapon picture in `ArtClip`, 6 px inside the rim (`GuiController` finds `WeaponArt` recursively). A gun to gun swap keeps the camera: see [[Viewmodels and Weapon Animation]]. [[2026-12-01 Inner Frames Cash Icons Rarity Radar NPC Bars Gun Swap]]
+
 See [[Batch Log]].

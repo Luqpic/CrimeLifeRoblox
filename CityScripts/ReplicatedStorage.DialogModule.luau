@@ -70,7 +70,9 @@ function DialogModule.build(parent: Instance)
 			AlwaysOnTop = true,
 			LightInfluence = 0,
 			Size = UDim2.fromOffset(380, 190),
-			SizeOffset = Vector2.new(0.62, 0.12), -- beside the head (right), a little above it; in pixels
+			-- beside the head on the NPC's LEFT (2026-12-01, developer: "Make the dialog question from the NPC on the left
+			-- side of the screen"), a little above it; in pixels
+			SizeOffset = Vector2.new(-0.62, 0.12),
 			MaxDistance = 200,
 			Enabled = false,
 			Parent = parent,
@@ -78,7 +80,7 @@ function DialogModule.build(parent: Instance)
 		local tail = make("Frame", {
 			Name = "Tail",
 			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = UDim2.new(0, 18, 0.5, 6),
+			Position = UDim2.new(1, -18, 0.5, 6), -- points right, at the head
 			Size = UDim2.fromOffset(22, 22),
 			Rotation = 45,
 			BackgroundColor3 = Color3.fromRGB(32, 40, 78),
@@ -89,8 +91,8 @@ function DialogModule.build(parent: Instance)
 		make("UIStroke", { Color = Kit.OUTLINE, Thickness = 3, Parent = tail })
 		local bubble = make("Frame", {
 			Name = "Bubble",
-			AnchorPoint = Vector2.new(0, 0.5),
-			Position = UDim2.new(0, 22, 0.5, 0),
+			AnchorPoint = Vector2.new(1, 0.5),
+			Position = UDim2.new(1, -22, 0.5, 0),
 			Size = UDim2.new(1, -22, 0, 0),
 			AutomaticSize = Enum.AutomaticSize.Y,
 			BackgroundColor3 = Color3.fromRGB(32, 40, 78),
@@ -144,7 +146,7 @@ function DialogModule.build(parent: Instance)
 		chatGui = make("ScreenGui", {
 			Name = "NpcChatGui",
 			ResetOnSpawn = false,
-			DisplayOrder = 6,
+			DisplayOrder = 7, -- over the cinematic bars (UI.CinematicBars, 6)
 			ZIndexBehavior = Enum.ZIndexBehavior.Sibling,
 			ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets,
 			Enabled = false,
@@ -167,16 +169,7 @@ function DialogModule.build(parent: Instance)
 			Padding = UDim.new(0, 10),
 			Parent = replies,
 		})
-		make("TextLabel", {
-			Name = "YouTag",
-			LayoutOrder = 0,
-			BackgroundTransparency = 1,
-			Size = UDim2.fromOffset(REPLY_W, 22),
-			Text = "YOUR REPLY",
-			TextSize = 15,
-			TextColor3 = Color3.fromRGB(183, 240, 58),
-			Parent = replies,
-		})
+		-- (no "YOUR REPLY" label: 2026-12-01, developer: "remove the label 'Your reply'")
 		for i = 1, 9 do
 			local b = make("TextButton", {
 				Name = "Reply" .. i,
@@ -250,7 +243,15 @@ local bubblePop = bubble:WaitForChild("Pop") :: UIScale
 local replies = (chatGui :: any).Replies :: Frame
 local repliesFit = replies:WaitForChild("FitScale") :: UIScale
 local leaveButton = replies:WaitForChild("Leave") :: TextButton
-local youTag = replies:WaitForChild("YouTag") :: TextLabel
+local CinematicBars = require(ReplicatedStorage:WaitForChild("UI"):WaitForChild("CinematicBars"))
+local StarterGui = game:GetService("StarterGui")
+local GuiService = game:GetService("GuiService")
+do -- a copy saved before 2026-12-01 still has the "YOUR REPLY" label
+	local oldTag = replies:FindFirstChild("YouTag")
+	if oldTag then
+		oldTag:Destroy()
+	end
+end
 
 local function replyButton(i: number): TextButton
 	return replies:FindFirstChild("Reply" .. i) :: TextButton
@@ -402,11 +403,11 @@ local function talkCamera(dt: number)
 	local dir = flat.Unit
 	local right = dir:Cross(Vector3.yAxis)
 	-- over the left shoulder, close behind your head: your head and shoulder at the right edge of the frame (your replies
-	-- beside it), the NPC left of centre with room for its bubble on its right, never hidden behind you
+	-- beside it), the NPC a little right of centre with room for its bubble on its left (2026-12-01), never hidden
 	local myHead = player.Character and player.Character:FindFirstChild("Head") :: BasePart?
 	local headPos = if myHead then myHead.Position else myRoot.Position + Vector3.new(0, 1.5, 0)
 	local eye = headPos - dir * 3.2 - right * 2.4 + Vector3.new(0, 0.5, 0)
-	local target = npcHead.Position + right * 0.9 - Vector3.new(0, 0.4, 0)
+	local target = npcHead.Position - right * 0.2 - Vector3.new(0, 0.4, 0)
 	cameraGoal = CFrame.lookAt(eye, target)
 	camera.CameraType = Enum.CameraType.Scriptable
 	camera.CFrame = camera.CFrame:Lerp(cameraGoal :: CFrame, 1 - math.exp(-CAMERA_SPEED * dt))
@@ -415,6 +416,47 @@ local function talkCamera(dt: number)
 	-- you turn to face the NPC
 	local face = CFrame.lookAt(myRoot.Position, myRoot.Position + dir)
 	myRoot.CFrame = myRoot.CFrame:Lerp(face, 1 - math.exp(-10 * dt))
+end
+
+-- Everything else steps off the screen while you talk (2026-12-01, developer: "hide other GUIs and add cinematic bars"):
+-- the HUD leaves through Panels ("Dialogue"); every other ScreenGui still showing, Roblox's own chat, player list and
+-- emotes, and the phone's thumbstick and jump go too, and exactly those come back. Taken after the weapon is put
+-- away, so a weapon's crosshair and ammo card are already off and never come back without it.
+local KEEP_SHOWN = { NpcChatGui = true, CinematicBars = true, NotificationGui = true }
+local CORE_TYPES = { Enum.CoreGuiType.Chat, Enum.CoreGuiType.PlayerList, Enum.CoreGuiType.EmotesMenu, Enum.CoreGuiType.Health }
+local hidden: { hidden: boolean, guis: { ScreenGui }, core: { [Enum.CoreGuiType]: boolean }, touch: boolean } =
+	{ hidden = false, guis = {}, core = {}, touch = true }
+local function hideOthers(on: boolean)
+	if on == hidden.hidden then
+		return
+	end
+	hidden.hidden = on
+	if on then
+		for _, g in playerGui:GetChildren() do
+			if g:IsA("ScreenGui") and g.Enabled and not KEEP_SHOWN[g.Name] then
+				g.Enabled = false
+				table.insert(hidden.guis, g)
+			end
+		end
+		for _, t in CORE_TYPES do
+			hidden.core[t] = StarterGui:GetCoreGuiEnabled(t)
+			pcall(StarterGui.SetCoreGuiEnabled, StarterGui, t, false)
+		end
+		hidden.touch = GuiService.TouchControlsEnabled
+		GuiService.TouchControlsEnabled = false
+	else
+		for _, g in hidden.guis do
+			if g.Parent then
+				g.Enabled = true
+			end
+		end
+		table.clear(hidden.guis)
+		for t, was in hidden.core do
+			pcall(StarterGui.SetCoreGuiEnabled, StarterGui, t, was)
+		end
+		table.clear(hidden.core)
+		GuiService.TouchControlsEnabled = hidden.touch
+	end
 end
 
 local function beginTalk(self)
@@ -437,8 +479,13 @@ local function beginTalk(self)
 	UserInputService.MouseIconEnabled = true
 	CameraAuthority.FieldOfView:Set(FOV_SOURCE, TALKING_FOV)
 	RunService:BindToRenderStep(CAMERA_STEP, Enum.RenderPriority.Camera.Value + 50, talkCamera)
+	hideOthers(true)
+	CinematicBars.set("NpcTalk", true)
 	fitReplies()
 	chatGui.Enabled = true
+	-- the bubble never wider than 45 % of the screen (phones), at the same pixel size near or far
+	local viewport = if workspace.CurrentCamera then workspace.CurrentCamera.ViewportSize else Vector2.new(1280, 720)
+	bubbleGui.Size = UDim2.fromOffset(math.min(380, math.floor(viewport.X * 0.45)), 190)
 	bubbleGui.Adornee = self.npc:FindFirstChild("Head")
 	bubbleNameTag.Text = self.npcName
 	bubbleGui.Enabled = true
@@ -451,24 +498,28 @@ local function beginTalk(self)
 	end
 end
 
-local function endTalk(self)
+-- instant: no glide back (a death: the body is gone or new). 2026-12-01: dying mid-talk left the replies, the bubble and
+-- the hidden HUD up for good while the bars had gone; the hand-back now never waits on the glide's Completed (a fixed
+-- wait instead) and a death ends the talk at once.
+local function endTalk(self, instant: boolean?)
 	if current ~= self then
 		return
 	end
 	current = nil
 	RunService:UnbindFromRenderStep(CAMERA_STEP)
 	CameraAuthority.FieldOfView:Clear(FOV_SOURCE)
+	CinematicBars.set("NpcTalk", false) -- the bars leave with the camera's glide back
 	-- hand the camera back from where it is: a short glide to your own view first, never a cut
 	local camera = workspace.CurrentCamera
 	local myChar = player.Character
 	local head = myChar and myChar:FindFirstChild("Head") :: BasePart?
 	local myRoot = playerRoot()
-	if camera and head and myRoot then
+	if camera and head and myRoot and not instant then
 		local look = myRoot.CFrame.LookVector
 		local goal = CFrame.lookAt(head.Position - look * 4 + Vector3.new(0, 1, 0), head.Position + look * 10)
 		local glide = TweenService:Create(camera, TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { CFrame = goal })
 		glide:Play()
-		glide.Completed:Wait()
+		task.wait(0.3)
 	end
 	if current == nil and camera then
 		camera.CameraType = Enum.CameraType.Custom
@@ -483,6 +534,7 @@ local function endTalk(self)
 		chatGui.Enabled = false
 		bubbleGui.Enabled = false
 		bubbleGui.Adornee = nil
+		hideOthers(false)
 		Panels.closed("Dialogue")
 	end
 	local plate = self.npcGui
@@ -508,7 +560,6 @@ local function clearReplies()
 	for i = 1, 9 do
 		replyButton(i).Visible = false
 	end
-	youTag.Visible = false
 end
 
 local isTouch = function(): boolean
@@ -517,7 +568,6 @@ end
 
 local function showReplies(self, dialogNum: number, list: { string })
 	clearReplies()
-	youTag.Visible = true
 	local chosen = false
 	local function choose(i: number)
 		if chosen or not self.active then
@@ -621,15 +671,38 @@ end
 leaveLabel()
 UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(leaveLabel)
 
--- dying mid-conversation ends it (the controllers close their own objects too)
-player.CharacterAdded:Connect(function()
+-- dying mid-conversation ends it at once (the controllers close their own objects too)
+local function endOnDeath()
 	CameraAuthority.FieldOfView:Clear(FOV_SOURCE)
 	if current then
 		local self = current
 		self.active = false
-		task.spawn(endTalk, self)
+		clearReplies()
+		task.spawn(function()
+			-- the death screen hides every GUI and later puts back what was on when you died: the talk is closed after
+			-- that, or its replies and bars come back on with the restore and the HUD stays off (2026-12-01)
+			local since = os.clock()
+			task.wait(0.1)
+			while playerGui:GetAttribute("DeathScreenUp") and os.clock() - since < 30 do
+				task.wait(0.2)
+			end
+			endTalk(self, true)
+		end)
 	end
+end
+local function watchDeath(character: Model)
+	local humanoid = character:WaitForChild("Humanoid", 10)
+	if humanoid and humanoid:IsA("Humanoid") then
+		humanoid.Died:Connect(endOnDeath)
+	end
+end
+player.CharacterAdded:Connect(function(character)
+	endOnDeath()
+	watchDeath(character)
 end)
+if player.Character then
+	task.spawn(watchDeath, player.Character)
+end
 
 ------------------------------------------------------------------------------------------------ typing
 local typingToken = 0
@@ -728,6 +801,14 @@ function DialogModule:triggerDialog(triggeringPlayer, questionNumber)
 	end
 	if current == nil and not inFront(self) then
 		return -- never from behind (the prompt is hidden there too)
+	end
+	-- never from afar or dead (2026-12-01: a late reply from the server reopened a talk after a death, from the spawn:
+	-- in front of an NPC is a half of the map, so the front check alone let it through)
+	local myRoot, npcRoot = playerRoot(), rootOf(self.npc)
+	local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+	if current == nil and (not (myRoot and npcRoot) or (myRoot.Position - npcRoot.Position).Magnitude > TALK_RANGE
+		or not humanoid or humanoid.Health <= 0) then
+		return
 	end
 	local dialogNum = questionNumber or self.dialogOption
 	local dialog = self.dialogs[dialogNum]

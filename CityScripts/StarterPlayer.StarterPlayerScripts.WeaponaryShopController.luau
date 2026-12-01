@@ -230,6 +230,9 @@ local priceLabel = detailPanel:WaitForChild("PriceLabel")
 local priceIcon = detailPanel:WaitForChild("PriceIcon")
 local pricePill = detailPanel:WaitForChild("ActionButton"):WaitForChild("Price")
 local pricePillLabel = pricePill:WaitForChild("Label")
+-- 2026-12-01 (developer: "Add money logo on every cash GUI indicator"): the cash icon before an upgrade's cost (a rarity,
+-- FREE or a Robux price shows none)
+require(ReplicatedStorage:WaitForChild("UI"):WaitForChild("CashIcon")).inline(pricePillLabel)
 local categoryChip = detailPanel:WaitForChild("CategoryChip"):WaitForChild("Label")
 local descriptionLabel = detailPanel:WaitForChild("Description")
 -- The selected weapon's Spraypaint balance, shown as a pill below the 3D preview -- the same

@@ -16,6 +16,7 @@ local TweenService = game:GetService("TweenService")
 local Config = require(script.Parent:WaitForChild("Config"))
 local UI = ReplicatedStorage:WaitForChild("UI")
 local Kit = require(UI:WaitForChild("Kit"))
+local CinematicBars = require(UI:WaitForChild("CinematicBars"))
 local UiParticles = require(UI:WaitForChild("UiParticles"))
 local WeaponIcons = require(UI:WaitForChild("WeaponIconsDiagonal")) :: { [string]: string }
 
@@ -37,7 +38,6 @@ local BLOCK_ACTION = "CrateStageBlock"
 
 local folder: Folder? = nil
 local crate: Model? = nil
-local cinema: ScreenGui? = nil
 local camLocal = CAM_START
 local shakeUntil, shakePower = 0, 0
 local skipped = false
@@ -142,11 +142,15 @@ end
 -- Premium: navy wood, gold bands and a glowing violet gem for a lock, as the crate screen's icons draw them.
 local WOOD, NAVY, BAND = Color3.fromRGB(150, 96, 52), Color3.fromRGB(46, 58, 110), Color3.fromRGB(255, 190, 46)
 local GEM = Color3.fromRGB(176, 110, 255)
+-- 2026-12-01 round 2 (developer: "Add textures on the model crates"; picker "Roblox materials"): wood planks on the
+-- body and lid, metal on the bands and the brass lock; the Premium gem stays glowing neon.
 local function paintCrate(model: Model, name: string)
 	local premium = name == "Premium"
 	for _, p in model:GetDescendants() do
 		if p:IsA("BasePart") then
+			p.Material = Enum.Material.Metal
 			if p.Name == "Body" or p.Name == "Lid" then
+				p.Material = Enum.Material.WoodPlanks
 				p.Color = if premium then NAVY else WOOD
 			elseif p.Name == "KeyHole" and premium then
 				p.Color = GEM
@@ -191,6 +195,10 @@ local function makeCard(): Part
 	p.Size = CARD
 	p.Color = Color3.fromRGB(14, 20, 48)
 	p.Material = Enum.Material.SmoothPlastic
+	-- 2026-12-01 (developer: "The 3d cards have sharp edges which doesn't correlate with the rounded edges"): the slab
+	-- itself is invisible; only its two drawn faces show (a SurfaceGui draws on a transparent part), so the card's edge is
+	-- the art's own rounded corners. Edge-on it thins to nothing, as a card does.
+	p.Transparency = 1
 	local back = Instance.new("SurfaceGui")
 	back.Name = "BackSide"
 	back.Face = Enum.NormalId.Front
@@ -291,59 +299,39 @@ local function screenPoint(world: Vector3): Vector2
 	return Vector2.new(v.X, v.Y) - GuiService:GetGuiInset()
 end
 
--- Bars, and the SKIP in the bottom one.
+-- Bars, and the SKIP in the bottom one. 2026-12-01 round 2 (developer: "Add cinematic bars when you are rolling"): the
+-- shared bars (UI.CinematicBars, the NPC talk's too) slide in as the roll starts and stay through the reveal, behind
+-- the reveal card, until you go back to the crates or close (leave); SKIP shows only while the roll plays.
 local function cinemaGui(show: boolean)
-	if show and not cinema then
-		local g = Instance.new("ScreenGui")
-		g.Name = "CrateCinema"
-		g.DisplayOrder = 45
-		g.IgnoreGuiInset = true
-		g.ResetOnSpawn = false
-		for _, edge in { "Top", "Bottom" } do
-			local bar = Instance.new("Frame")
-			bar.Name = edge
-			bar.BorderSizePixel = 0
-			bar.BackgroundColor3 = Color3.new(0, 0, 0)
-			bar.AnchorPoint = Vector2.new(0, if edge == "Top" then 1 else 0)
-			bar.Position = UDim2.fromScale(0, if edge == "Top" then 0 else 1)
-			bar.Size = UDim2.fromScale(1, 0.11)
-			bar.Parent = g
-		end
-		local skip = Instance.new("TextButton")
-		skip.Name = "Skip"
-		skip.AnchorPoint = Vector2.new(1, 0.5)
-		skip.Position = UDim2.fromScale(0.97, 0.5)
-		skip.Size = UDim2.fromOffset(150, 40)
-		skip.Text = "SKIP"
-		skip.TextSize = 20
-		skip.TextColor3 = Color3.new(1, 1, 1)
-		skip.BackgroundTransparency = 1
-		skip.Parent = g.Bottom
-		Kit.skin(skip, "PillNavy", { always = true })
-		Kit.text(skip)
-		skip.Activated:Connect(function()
+	CinematicBars.set("CrateRoll", show)
+	local bottom = CinematicBars.bottom()
+	local skip = bottom:FindFirstChild("Skip") :: TextButton?
+	if not skip then
+		local b = Instance.new("TextButton")
+		b.Name = "Skip"
+		b.AnchorPoint = Vector2.new(1, 0.5)
+		b.Position = UDim2.fromScale(0.97, 0.5)
+		b.Size = UDim2.fromOffset(150, 40)
+		b.Text = "SKIP"
+		b.TextSize = 20
+		b.TextColor3 = Color3.new(1, 1, 1)
+		b.BackgroundTransparency = 1
+		b.Visible = false
+		b.Parent = bottom
+		Kit.skin(b, "PillNavy", { always = true })
+		Kit.text(b)
+		b.Activated:Connect(function()
 			skipped = true
 		end)
-		g.Parent = player:WaitForChild("PlayerGui")
-		cinema = g
+		skip = b
 	end
-	local g = cinema
-	if not g then
-		return
+	(skip :: TextButton).Visible = show
+end
+local function hideSkip()
+	local skip = CinematicBars.bottom():FindFirstChild("Skip")
+	if skip and skip:IsA("GuiObject") then
+		skip.Visible = false
 	end
-	local info = TweenInfo.new(0.35, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
-	TweenService:Create(g.Top, info, { Position = UDim2.fromScale(0, if show then 0.11 else 0) }):Play()
-	local t = TweenService:Create(g.Bottom, info, { Position = UDim2.fromScale(0, if show then 0.89 else 1) })
-	t:Play()
-	if not show then
-		t.Completed:Once(function()
-			if cinema == g and not g:GetAttribute("Showing") then
-				g.Enabled = false
-			end
-		end)
-	end
-	g.Enabled = true
-	g:SetAttribute("Showing", show)
 end
 
 local function cameraStep()
@@ -683,7 +671,7 @@ function CrateStage.play(results: { any }, crateName: string, cancelled: () -> b
 	if cancelled() then
 		return false
 	end
-	cinemaGui(false)
+	hideSkip() -- the bars stay through the reveal (leave() takes them away)
 	return true
 end
 

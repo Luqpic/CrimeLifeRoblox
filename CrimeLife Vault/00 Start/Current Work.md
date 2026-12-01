@@ -10,6 +10,32 @@ sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs 
 **Read this first after a context compaction.** It holds the request in progress, every answer the developer gave, what is done and what is next. Update it after each step. When a part is finished, it moves to a batch note in `70 Batches/` and the line here says so.
 
 
+## NEWEST request (2026-12-01, late night): notification layer, card gaps, ammo card, 3D card edges, car drag, gun swap camera, map space, stats margin, skins clip, baton colour, inner frames, heist card, crate textures, cash logos, NPC dialog left, cinematic bars. DONE, see [[2026-12-01 Inner Frames Cash Icons Rarity Radar NPC Bars Gun Swap]]
+Prompt and 3 picks: [[2026-12-01 Notification Layer Card Gaps Gun Swap Baton Skins Inner Frames Heist Card Cinematic Bars]].
+Picks: NPC bubble on the NPC's left (replies stay right); crates in Roblox materials; bag upgrade dialog rebuilt with COMING SOON.
+- [x] 1. Notifications in front of every GUI.
+- [x] 2. STORE cards: gap under COMING SOON; inner frame in the STORE.
+- [x] 3. Ammo card: bullet centred vertically; the gun's picture behind the frame (clipped inside).
+- [x] 4. 3D crate cards: no sharp slab corners behind the rounded art.
+- [x] 5. Garage car drag: no delay.
+- [x] 6. Gun to gun swap: the camera stays put.
+- [x] 7. Map PEOPLE: no open space (inner frames fill the column).
+- [x] 8. Weapon stats: badges clear of the frame's top and bottom.
+- [x] 9. Skins palette cut cleanly by its inner frame.
+- [x] 10. Skin colour on the baton (and every textured weapon: bat, snub revolver).
+- [x] 11. Heist card: divider, + centred, bag upgrade dialog rebuilt (COMING SOON).
+- [x] 12. Crate models in Roblox materials.
+- [x] 13. Cash icon on every cash amount.
+- [x] 14. Inner frames across the GUIs.
+- [x] 15. NPC talk: bubble on the NPC's left, no YOUR REPLY, every other GUI hidden, cinematic bars.
+- [x] 16. Cinematic bars during the crate roll.
+- [x] 17. Verify PC and phone, mirrors, save, camera home, vault, commit.
+- [x] 18. (added) Map icons flickering: the minimap edge badge was remade on every route redraw.
+- [x] 19. (added) Weapon info: description under the name, stats frame as tall as the preview.
+- [x] 20. (added) Crate odds as a diamond radar (picked "Diamond radar + badges"), blue ten-roll badge.
+- [x] 21. (added) The lone garage CARS tab removed.
+- [x] 22. (added) Tabs joined to their inner frame; 14 px text floor; no logo over any text (overlap probe).
+
 ## NEWEST request (2026-12-01, night): previews, close X, overlaps, ammo bullet, crosshair, car right click, wiring, lockpick, carry GUI, notification logos, pattern memory, NPC talk, word hints, puzzle titles, robbery overheads, red errors. DONE, see [[2026-12-01 Drag Previews NPC Chat Thread Puzzle Fixes Red Errors]]
 Prompt and 4 picks: [[2026-12-01 Preview Drag Close Padding Ammo Icon Crosshair Wiring Lockpick NPC Dialogue Puzzles Errors]]. Icon prompts go in the chat reply.
 - [x] 1. Drag to rotate the weapon preview and the garage car.

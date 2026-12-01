@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, robbery, heist, economy, hud]
-updated: 2026-11-30
+updated: 2026-12-01
 sources: ["70 Batches/2026-11-17 Heist Layers.md", "70 Batches/2026-11-17 Known Issues Pass.md", "70 Batches/2026-11-17 Police and Wanted.md", "CrimeLifeRoblox/CityMerge/police/final-run.md", "70 Batches/2026-11-16 Robbery Systems Into City.md", "CrimeLifeRoblox/CityMerge/after-import.md", "CrimeLifeRoblox/CityMerge/phase3/final-run.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Getaway-Distance-Replaces-Claim-Zone.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Performance-Optimization-And-Unification.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Post-Move-Fixes-And-GUI-Polish.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Timer-Hourglass-And-Duffel-Upgrade-GUI.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Global-Notifications-And-Location-Status-Billboards.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Supplier-Dialogue-On-Shared-Billboard-Engine.md", "CrimeLifeRoblox/CrimeLife Vault/90 Reference/Original Prompts/RobberySystem/Getaway-Distance-Claim-And-GUI.md", "CrimeLifeRoblox/CrimeLife Vault/90 Reference/Original Prompts/RobberySystem/Performance-Optimization-And-Unification.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-2-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-2-review.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-4-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/progress.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-17-heist-layers/final-review.md", ".superpowers/sdd/2026-11-18-open-items-pass/task-5-report.md", ".superpowers/sdd/2026-11-18-open-items-pass/task-6-report.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -172,5 +172,8 @@ Details: [[2026-11-20 Walking Bank Guards and Edit Rigs]].
 - 2026-09-18: HUD on Figma slices via `UITheme`; HUD slots derived, notification text measured. [[Figma-Slices-Imported-To-Studio]] [[UI-Bug-Fixes-Notification-HUD-Lockpick-Titles]] [[GUI-Audit-And-Figma-Redesign]] [[Slice-Transparency-And-Anchor-Fixes]]
 - 2026-09-13: stale `workspace.DuffelBag` references after the developer moved it to `HeistShared`; duffel/cash/notification polish (drafted, execution not confirmed). [[Post-Move-Fixes-And-GUI-Polish]]
 - 2026-09-12: `LocationServer` unification (Part 1 confirmed; Parts 0, 2-4 unverified); global notifications and status billboards; hourglass timer, duffel widget and upgrade dialog. [[Performance-Optimization-And-Unification]] [[Global-Notifications-And-Location-Status-Billboards]] [[Timer-Hourglass-And-Duffel-Upgrade-GUI]]
+
+## Heist card rows and the bag dialog (2026-12-01 late night)
+Each row: icon, caption left (TIME LEFT, HAUL, GET AWAY), value right (`KitKeepAlign`); the kit Divider above every shown row after the first (`setRow`, ZIndex 3); ROW_GAP 14; the + is two outlined bars centred on the circle. `DuffelUpgradeGui` redrawn: title, text, BAG X2 and BAG X4 cards in an `Inner` well, buttons grey COMING SOON while the pass id is 0, R$ price and OWNED otherwise (`wireTier`). [[2026-12-01 Inner Frames Cash Icons Rarity Radar NPC Bars Gun Swap]]
 
 See [[Batch Log]].

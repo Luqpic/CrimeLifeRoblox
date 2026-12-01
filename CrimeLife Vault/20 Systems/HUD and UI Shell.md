@@ -129,4 +129,7 @@ Every sliced kit piece draws its outline at the HUD buttons' weight on screen: `
 - 2026-09-16: menu blur via `MenuFovBlur`, cursor reactions from UltimateUIPack; shared hover tick and menu-button click sounds. [[FPS-UltimateUIPack-Effects-Integration]], [[FPS-Shop-Hover-Sound]]
 - 2026-09-11: stamina, leveling, stat panel and damage arrow converted to `GuiTemplates`. [[FPS-Gui-Template-Conversion-Cash-Sound-Static-Leveling-Bar]]
 
+## Inner frames, cash icons, 14 px floor (2026-12-01 late night)
+`UI.CashIcon`: `attach(label)` (icon before a number, padding makes room) and `inline(label)` (icon inside "ROLL  300", re-done on new text, hidden after a word); placed from TextBounds divided by the icon's screen-to-set ratio. Inner frames via kit back skins with `KitBackOutset` (STORE `Inner`, map wells, weapon loadout and grid, quest list, profile stats, bag dialog); a ScrollingFrame's rim sits 5 px outside its clip; in a Global GUI the list is moved after its back once. Tabs stand on their frame. `Kit.MIN_TEXT` 14 (short boxes drop top and bottom padding); `KitKeepAlign` keeps a label's alignment. `UI.CinematicBars` (`set(owner, on)`, `bottom()`), shared by NPC talks and the crate roll, DisplayOrder 6. Overlap probe (icons against drawn text) read 0 on every panel. [[2026-12-01 Inner Frames Cash Icons Rarity Radar NPC Bars Gun Swap]]
+
 See [[Batch Log]].

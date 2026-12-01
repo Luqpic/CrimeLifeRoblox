@@ -18,6 +18,7 @@ local CashClaimVFX = require(ReplicatedStorage:WaitForChild("SharedSystems"):Wai
 -- dynamic values below are still drawn natively.
 local UITheme = require(ReplicatedStorage:WaitForChild("SharedSystems"):WaitForChild("UITheme"))
 local Kit = require(ReplicatedStorage:WaitForChild("UI"):WaitForChild("Kit"))
+local CashIcon = require(ReplicatedStorage:WaitForChild("UI"):WaitForChild("CashIcon"))
 local Transitions = require(ReplicatedStorage:WaitForChild("UI"):WaitForChild("Transitions"))
 local PuzzleFx = require(ReplicatedStorage:WaitForChild("UI"):WaitForChild("PuzzleFx"))
 -- The duffel passes are entries in the city's gamepass config (2026-11-18): the upgrade dialog asks the
@@ -116,7 +117,9 @@ local GETAWAY_BAR_WIDTH = 276 -- the combined card's inner width (2026-12-01)
 -- GUI revamp (2026-12-01, developer picked "One combined card"): the timer, bag and getaway are ROWS of one kit card
 -- at top centre instead of three baked panels. A row shows or hides, the card's list layout closes the gap, and the
 -- card pops in while any row shows (setRow below). Card top 92: clear of the city stamina bar (y 78..88).
-local CARD_TOP, CARD_WIDTH, CARD_PAD, ROW_GAP = 92, 300, 12, 6
+-- ROW_GAP 14 (2026-12-01, developer: "Add like a divider for the content inside, I don't like how there's open space and
+-- it looks disorganised"): room for the kit divider between two shown rows.
+local CARD_TOP, CARD_WIDTH, CARD_PAD, ROW_GAP = 92, 300, 12, 14
 local TIMER_ROW_H, DUFFEL_ROW_H, GETAWAY_ROW_H = 40, 58, 54
 local CARD_MAX_H = CARD_PAD * 2 + TIMER_ROW_H + DUFFEL_ROW_H + GETAWAY_ROW_H + ROW_GAP * 2
 local TOAST_POSITION = UDim2.new(0.5, 0, 0, CARD_TOP + CARD_MAX_H + HUD_GUTTER) -- below the card at its tallest
@@ -153,7 +156,38 @@ local function cardRow(name: string, order: number, height: number): Frame
 	row.BackgroundTransparency = 1
 	row.Visible = false
 	row.Parent = heistCard
+	-- the kit divider in the gap above the row, shown when a row above it shows (setRow)
+	local divider = Instance.new("ImageLabel")
+	divider.Name = "Divider"
+	divider.BackgroundTransparency = 1
+	divider.AnchorPoint = Vector2.new(0, 0.5)
+	divider.Position = UDim2.new(0, 0, 0, -ROW_GAP / 2)
+	divider.Size = UDim2.new(1, 0, 0, 9)
+	divider.ZIndex = 3 -- (Global: at 1 it drew under the card's own picture)
+	divider.Visible = false
+	Kit.setImage(divider, "Divider")
+	divider.Parent = row
 	return row
+end
+
+-- A row's caption, left (after its icon), and its value, right: one line that reads across the card.
+local function rowCaption(row: Frame, text: string, height: number): TextLabel
+	local caption = Instance.new("TextLabel")
+	caption.Name = "Caption"
+	caption.BackgroundTransparency = 1
+	caption.Size = UDim2.new(0.55, 0, 0, height)
+	caption.FontFace = UITheme.Font.Display
+	caption.TextSize = 16
+	caption.TextColor3 = Color3.new(1, 1, 1)
+	caption.TextXAlignment = Enum.TextXAlignment.Left
+	caption:SetAttribute("KitKeepAlign", true)
+	caption.Text = text
+	caption.Parent = row
+	return caption
+end
+local function rowValue(label: TextLabel)
+	label.TextXAlignment = Enum.TextXAlignment.Right
+	label:SetAttribute("KitKeepAlign", true)
 end
 
 -- 2026-12-01 (GUI icons): each row leads with its Flow icon (UI.Icons), its text moved right of it. The icon plays its
@@ -196,6 +230,22 @@ end
 local cardShown = false
 local function setRow(row: GuiObject, shown: boolean)
 	row.Visible = shown
+	-- dividers: between shown rows only (none above the first)
+	local rows = {}
+	for _, child in heistCard:GetChildren() do
+		if child:IsA("GuiObject") and child.Visible then
+			table.insert(rows, child)
+		end
+	end
+	table.sort(rows, function(a, b)
+		return a.LayoutOrder < b.LayoutOrder
+	end)
+	for i, r in rows do
+		local divider = r:FindFirstChild("Divider")
+		if divider then
+			(divider :: GuiObject).Visible = i > 1
+		end
+	end
 	local any = false
 	for _, child in heistCard:GetChildren() do
 		if child:IsA("GuiObject") and child.Visible then
@@ -279,27 +329,49 @@ local function duffelWidget(name: string)
 	amount.TextColor3 = UITheme.Color.accent
 	amount.Text = ""
 	amount.Parent = root
+	rowValue(amount)
+	-- the haul is cash: the cash icon leads the amount (2026-12-01, "Add money logo on every cash GUI indicator")
+	CashIcon.attach(amount)
 
-	-- Kit round lime button (KitMap skins it); "+" drawn as text so it centres with the kit's padding.
+	-- Kit round lime button (KitMap skins it). The "+" is two white bars with the kit outline, centred on the drawn
+	-- circle (the art's lower 3 of 51 px are its rim shadow): a "+" glyph sat low and off centre in it (2026-12-01).
 	local plus = Instance.new("ImageButton")
 	plus.Name = "UpgradeButton"
 	plus.AnchorPoint = Vector2.new(1, 0.5)
 	plus.Position = UDim2.new(1, 0, 0, DUFFEL_ROW_H - BAR_H / 2 - 4)
-	plus.Size = UDim2.fromOffset(30, 32)
+	plus.Size = UDim2.fromOffset(32, 34)
 	plus.BackgroundTransparency = 1
 	plus.Image = ""
 	plus.AutoButtonColor = false
 	plus.Parent = root
-	local plusLabel = Instance.new("TextLabel")
-	plusLabel.Name = "Plus"
-	plusLabel.Size = UDim2.fromScale(1, 1)
-	plusLabel.BackgroundTransparency = 1
-	plusLabel.Text = "+"
-	plusLabel.TextSize = 20
-	plusLabel.TextColor3 = Color3.new(1, 1, 1)
-	plusLabel.Parent = plus
+	local cross = Instance.new("Frame")
+	cross.Name = "Plus"
+	cross.BackgroundTransparency = 1
+	cross.AnchorPoint = Vector2.new(0.5, 0.5)
+	cross.Position = UDim2.fromScale(0.5, 24 / 51)
+	cross.Size = UDim2.fromOffset(14, 14)
+	cross.ZIndex = 3
+	cross.Parent = plus
+	for _, size in { UDim2.fromOffset(14, 4), UDim2.fromOffset(4, 14) } do
+		local bar = Instance.new("Frame")
+		bar.AnchorPoint = Vector2.new(0.5, 0.5)
+		bar.Position = UDim2.fromScale(0.5, 0.5)
+		bar.Size = size
+		bar.BackgroundColor3 = Color3.new(1, 1, 1)
+		bar.BorderSizePixel = 0
+		bar.ZIndex = 3
+		local corner = Instance.new("UICorner")
+		corner.CornerRadius = UDim.new(1, 0)
+		corner.Parent = bar
+		local stroke = Instance.new("UIStroke")
+		stroke.Color = Kit.OUTLINE
+		stroke.Thickness = 1.5
+		stroke.Parent = bar
+		bar.Parent = cross
+	end
 
-	local icon = rowIcon(root, "Duffel", amount, 0)
+	local caption = rowCaption(root, "HAUL", 30)
+	local icon = rowIcon(root, "Duffel", caption, 0)
 
 	return { root = root, header = header, fill = fill, amount = amount, plus = plus, icon = icon }
 end
@@ -351,7 +423,9 @@ for _, location in ipairs(LOCATIONS) do
 	timerText.TextColor3 = UITheme.Color.accent
 	timerText.Text = ""
 	timerText.Parent = timerRoot
-	local timerIcon = rowIcon(timerRoot, "Timer", timerText, (TIMER_ROW_H - ROW_ICON) / 2)
+	rowValue(timerText)
+	local timerCaption = rowCaption(timerRoot, "TIME LEFT", TIMER_ROW_H)
+	local timerIcon = rowIcon(timerRoot, "Timer", timerCaption, (TIMER_ROW_H - ROW_ICON) / 2)
 
 	-- Getaway widget (spec: Getaway-Distance-Claim-And-GUI, 2026-09-19). Built
 	-- inline with the same imagePanel helper the timer uses, rather than in its
@@ -371,7 +445,8 @@ for _, location in ipairs(LOCATIONS) do
 	getawayStuds.TextColor3 = UITheme.Color.accent
 	getawayStuds.Text = ""
 	getawayStuds.Parent = getawayRoot
-	rowIcon(getawayRoot, "Getaway", getawayStuds, 0)
+	rowValue(getawayStuds)
+	rowIcon(getawayRoot, "Getaway", rowCaption(getawayRoot, "GET AWAY", 30), 0)
 
 	-- The track is the clipping parent so setFillRatio drives the fill in Scale, unchanged.
 	local _, getawayFill = kitBar(getawayRoot, GETAWAY_ROW_H - BAR_H - 2, 0)
@@ -417,25 +492,70 @@ local function promptCapacityPurchase(passKey: string)
 	promptGamepassRemote:FireServer(passKey)
 end
 
+-- 2026-12-01 (developer: "when I click that plus button, there's like a bug of empty GUI"; picker "Rebuild it, COMING
+-- SOON"): the dialog's words were baked into old art the kit replaced, so it showed an empty panel. It is now drawn in the
+-- kit (title, what it does, an X2 and an X4 card in an inner frame). A pass with no id yet (Constants id 0) shows a grey
+-- COMING SOON that does nothing, as the STORE's do; an id pasted in makes it R$ <price>, and OWNED once bought.
+local MonetizationConstants = require(ReplicatedStorage:WaitForChild("Monetization"):WaitForChild("Constants"))
+local function findIn(root: Instance, name: string): Instance?
+	for _ = 1, 50 do
+		local found = root:FindFirstChild(name, true)
+		if found then
+			return found
+		end
+		task.wait(0.2)
+	end
+	return nil
+end
+local function passByKey(key: string): any
+	for _, pass in MonetizationConstants.Gamepasses do
+		if pass.key == key then
+			return pass
+		end
+	end
+	return nil
+end
+local function wireTier(button: Instance?, key: string)
+	if not (button and button:IsA("GuiButton")) then
+		return
+	end
+	local pass = passByKey(key)
+	local configured = pass ~= nil and MonetizationConstants.isConfigured(pass.gamepassId)
+	local owned = MonetizationConstants.ownedAttributeFor(key)
+	local function refresh()
+		local has = player:GetAttribute(owned) == true
+		local text = if not configured then "COMING SOON" elseif has then "OWNED" else `R$ {commas(pass.robux)}`
+		if button:IsA("TextButton") then
+			button.Text = text
+		end
+		local drawn = button:FindFirstChild("KitText")
+		if drawn and drawn:IsA("TextLabel") then
+			drawn.Text = text
+		end
+		if button:GetAttribute("KitPiece") then
+			Kit.set(button, if configured and not has then "ButtonGold" else "ButtonGrey")
+		end
+	end
+	task.delay(0.3, refresh) -- after KitSkinner has skinned it
+	refresh()
+	player:GetAttributeChangedSignal(owned):Connect(refresh)
+	button.Activated:Connect(function()
+		if configured and player:GetAttribute(owned) ~= true then
+			promptCapacityPurchase(key)
+			closeUpgradeDialog()
+		end
+	end)
+end
+
 if upgradeFrame then
-	local x2Button = upgradeFrame:WaitForChild("X2Button", 10)
-	local x4Button = upgradeFrame:WaitForChild("X4Button", 10)
-	local upgradeExit = upgradeFrame:WaitForChild("ExitButton", 10)
-	if x2Button then
-		x2Button.Activated:Connect(function()
-			promptCapacityPurchase("DuffelCapacityX2")
-			closeUpgradeDialog()
-		end)
-	end
-	if x4Button then
-		x4Button.Activated:Connect(function()
-			promptCapacityPurchase("DuffelCapacityX4")
-			closeUpgradeDialog()
-		end)
-	end
-	if upgradeExit then
-		upgradeExit.Activated:Connect(closeUpgradeDialog)
-	end
+	task.spawn(function()
+		wireTier(findIn(upgradeFrame, "X2Button"), "DuffelCapacityX2")
+		wireTier(findIn(upgradeFrame, "X4Button"), "DuffelCapacityX4")
+		local upgradeExit = findIn(upgradeFrame, "ExitButton")
+		if upgradeExit and upgradeExit:IsA("GuiButton") then
+			upgradeExit.Activated:Connect(closeUpgradeDialog)
+		end
+	end)
 else
 	warn("[HeistClient] DuffelUpgradeGui not found -- the duffel upgrade button will do nothing")
 end
@@ -1337,7 +1457,7 @@ RunService.RenderStepped:Connect(function()
 		-- format and nothing else.
 		if session.state == "Active" and session.endsAt then
 			local remaining = session.endsAt - now
-			timer.time.Text = `<font size="15">TIME LEFT</font>   {formatClock(remaining)}`
+			timer.time.Text = formatClock(remaining)
 			local second = math.ceil(remaining)
 			if second <= 10 and second > 0 and timer._shookAt ~= second then
 				timer._shookAt = second
@@ -1546,7 +1666,7 @@ RunService.RenderStepped:Connect(function()
 			-- on screen under a full bar for the last stud of the run while no payout
 			-- has happened, and the player reads that as broken. Ceiling holds it at 1
 			-- until the bank actually fires. commas() still does the grouping.
-			widget.studs.Text = `<font size="15">GET AWAY</font>   {commas(math.ceil(urgentRemaining))} <font size="15">STUDS</font>`
+			widget.studs.Text = `{commas(math.ceil(urgentRemaining))} <font size="15">STUDS</font>`
 			-- Progress COVERED, not progress left, so the bar fills as they run.
 			-- Guard the divide: escapeDistance is only ever nil here if that
 			-- location's config failed to resolve, which already warned above.

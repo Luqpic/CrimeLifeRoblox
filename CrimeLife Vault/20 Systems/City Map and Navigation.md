@@ -53,3 +53,6 @@ The route is drawn from the point you are heading for (`route.next`), plus a hea
 - 2026-12-01: phones and tablets: a small round minimap top right, the route's edge marker on the circle; the quest log says what to do when empty. [[2026-12-01 Gacha Fix Store Weapon HUD Holster GUI Audit]]
 - 2026-11-30: OBT's arrow in lime replaces the ground trail; pop and fade; templates hidden; Edit place. [[2026-11-30 Arrow Crates Crouch Guards Transitions Puzzles]]
 - 2026-11-30: built. [[2026-11-30 Phase 1 First Minute]]
+
+## Inner frames and the flicker (2026-12-01 late night)
+The right column: `RobberiesWell` and `PeopleWell` (kit Wells, ALWAYS) fill it to the legend; rows 486 x 62; pills share the width (HorizontalFlex Fill). A route redraw now swaps only the lines (`clearLines`): it used to hide the minimap's edge marker, destroy its badge (remade a quarter second later) and set GuidePoint nil and back on every point passed. `resetEdge` runs on a new target or a cleared route. [[2026-12-01 Inner Frames Cash Icons Rarity Radar NPC Bars Gun Swap]]

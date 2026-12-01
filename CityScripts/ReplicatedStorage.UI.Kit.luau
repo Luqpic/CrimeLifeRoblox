@@ -27,6 +27,10 @@ Kit.FONT = "rbxasset://fonts/families/FredokaOne.json"
 Kit.SLICE_SCALE = 0.25 -- slices are drawn at 4x
 Kit.PAD_X = 8
 Kit.PAD_Y = 4
+-- No kit text smaller than this (2026-12-01, developer: "make the text bigger on the small text, I notice you make
+-- almost many text small which becomes hard to read. This applies to all small text"): 14 px, the readable floor on a
+-- phone. A label whose box is shorter than that keeps its text centred and drops its top and bottom padding.
+Kit.MIN_TEXT = 14
 Kit.STROKE = 1.5
 
 -- name = { id, w, h (1x size), slice = 9-slice centre at 4x, nil = fixed picture drawn with Fit }
@@ -407,8 +411,11 @@ local function pad(label: Instance)
 	p.Name = "KitPad"
 	p.PaddingLeft = UDim.new(0, Kit.PAD_X)
 	p.PaddingRight = UDim.new(0, Kit.PAD_X)
-	p.PaddingTop = UDim.new(0, Kit.PAD_Y)
-	p.PaddingBottom = UDim.new(0, Kit.PAD_Y)
+	-- a box too short for the text and its padding keeps the text centred instead of squeezing it
+	local tall = not label:IsA("GuiObject") or (label :: GuiObject).Size.Y.Scale > 0
+		or (label :: GuiObject).Size.Y.Offset >= Kit.MIN_TEXT + Kit.PAD_Y * 2
+	p.PaddingTop = UDim.new(0, if tall then Kit.PAD_Y else 0)
+	p.PaddingBottom = UDim.new(0, if tall then Kit.PAD_Y else 0)
 	p.Parent = label
 end
 
@@ -418,7 +425,13 @@ function Kit.text(label: TextLabel | TextButton | TextBox)
 		return
 	end
 	label.FontFace = Font.new(Kit.FONT, label.FontFace.Weight, label.FontFace.Style)
-	label.TextXAlignment = Enum.TextXAlignment.Center
+	if not label.TextScaled and label.TextSize < Kit.MIN_TEXT then
+		label.TextSize = Kit.MIN_TEXT
+	end
+	-- KitKeepAlign: a caption or value that lines up with its row (heist card: caption left, value right; 2026-12-01)
+	if not label:GetAttribute("KitKeepAlign") then
+		label.TextXAlignment = Enum.TextXAlignment.Center
+	end
 	label.TextYAlignment = Enum.TextYAlignment.Center
 	label.TextStrokeTransparency = 1
 	local holder = label.Parent
@@ -480,6 +493,7 @@ local function mirrorText(o: TextLabel | TextButton)
 end
 
 -- Sibling skin for an element that runs a layout: follows its box and visibility.
+local SCROLL_RIM = 5 -- px: a scrolling list's drawn rim, outside its box
 
 local function backSkin(o: GuiObject, name: string): ImageLabel?
 	local parent = o.Parent
@@ -497,16 +511,36 @@ local function backSkin(o: GuiObject, name: string): ImageLabel?
 		back = n
 	end
 	local skin = back :: ImageLabel
-	skin.ZIndex = o.ZIndex - 1
+	if isGlobal(o) then
+		-- Global: a sibling one below could tie with the panel's own skin and vanish behind it, so the back shares the
+		-- element's level. A tie in Global draws the LATER one in the tree on top: the element is moved after its back
+		-- once, so its items (cards made at run time included) draw over the frame (2026-12-01: the weapon grid's frame
+		-- covered the cards when the contents were lifted instead; run time cards keep their template's level).
+		skin.ZIndex = o.ZIndex
+		if (back :: Instance):GetAttribute("KitOrdered") == nil then
+			(back :: Instance):SetAttribute("KitOrdered", true)
+			o.Parent = nil
+			o.Parent = parent
+		end
+	else
+		skin.ZIndex = o.ZIndex - 1
+	end
 	Kit.setImage(skin, name)
+	-- A scrolling list cuts its items at its own box: the drawn rim sits just outside that box, so the cut is the frame's
+	-- inner edge (2026-12-01, developer: "The bottom skin palette isn't cleanly cut by the inner frame": the tiles ran
+	-- over the rim before the cut).
+	-- KitBackOutset (attribute, px): an inner frame drawn this far outside its list, so the items keep a margin from
+	-- the frame's rim (2026-12-01, "Utilise inner frames inside of GUIs": the weapon grid, loadout, quest list, stats)
+	local outset = o:GetAttribute("KitBackOutset")
+	local grow = if typeof(outset) == "number" then outset elseif o:IsA("ScrollingFrame") then SCROLL_RIM else 0
 	local function sync()
 		-- 2026-12-01: in screen pixels over the UIScales above (the skins card's well came out a size smaller than
 		-- the well under its ResponsiveScale, so the tiles stuck out of the inner frame)
 		local pa = (parent :: GuiBase2d).AbsolutePosition
 		local k = scaleAbove(parent)
 		skin.AnchorPoint = Vector2.zero
-		skin.Position = UDim2.fromOffset((o.AbsolutePosition.X - pa.X) / k, (o.AbsolutePosition.Y - pa.Y) / k)
-		skin.Size = UDim2.fromOffset(o.AbsoluteSize.X / k, o.AbsoluteSize.Y / k)
+		skin.Position = UDim2.fromOffset((o.AbsolutePosition.X - pa.X) / k - grow, (o.AbsolutePosition.Y - pa.Y) / k - grow)
+		skin.Size = UDim2.fromOffset(o.AbsoluteSize.X / k + grow * 2, o.AbsoluteSize.Y / k + grow * 2)
 		skin.Visible = o.Visible
 	end
 	if IS_PLAY then
@@ -520,8 +554,8 @@ local function backSkin(o: GuiObject, name: string): ImageLabel?
 		-- Edit: mirror the element's own layout so it scales with the viewport
 		local k = scaleAbove(parent)
 		skin.AnchorPoint = o.AnchorPoint
-		skin.Position = o.Position
-		skin.Size = UDim2.fromOffset(o.AbsoluteSize.X / k, o.AbsoluteSize.Y / k)
+		skin.Position = o.Position + UDim2.fromOffset(grow * (o.AnchorPoint.X * 2 - 1), grow * (o.AnchorPoint.Y * 2 - 1))
+		skin.Size = UDim2.fromOffset(o.AbsoluteSize.X / k + grow * 2, o.AbsoluteSize.Y / k + grow * 2)
 		skin.Visible = o.Visible
 	end
 	return skin

@@ -399,8 +399,12 @@ function ViewModelController:enable()
 	-- viewmodel renders as if the camera were at the head; third person must be Classic for the shoulder camera.
 	self.thirdPerson = ShoulderCamera.prefersThird()
 	player:SetAttribute("ViewMode", if self.thirdPerson then "third" else "first")
-	player.CameraMode = Enum.CameraMode.Classic
-	if not self.thirdPerson then
+	if self.thirdPerson then
+		player.CameraMode = Enum.CameraMode.Classic
+	elseif player.CameraMode == Enum.CameraMode.LockFirstPerson then
+		-- a swap from another weapon in first person: already in the head, nothing to glide (2026-12-01)
+	else
+		player.CameraMode = Enum.CameraMode.Classic
 		-- First person glides in from wherever the camera was (2026-11-21; LockFirstPerson alone cut straight in).
 		self.glidingIn = true
 		CameraAuthority.glideZoom(0.5, function()
@@ -443,24 +447,25 @@ function ViewModelController:disable()
 	self.model.Parent = nil
 	self:stopHidingToolInstances()
 
-	-- Undo the Set("Blaster", ...) from enable() -- MouseBehavior falls back to whatever the next
-	-- highest-priority source wants (e.g. ShiftLock) instead of unconditionally resetting to Default.
-	CameraAuthority.MouseBehavior:Clear("Blaster")
-
-	ShoulderCamera.exit()
-
-	-- Undo the LockFirstPerson forced in enable() -- without a weapon equipped the camera should be
-	-- free to orbit/zoom normally again.
-	player.CameraMode = Enum.CameraMode.Classic
-
-	-- Pull the camera back to a clear third-person distance so it's obvious no weapon is active: a glide there
-	-- (2026-11-21; it was pinned for one frame, a cut from first person). Deferred so a same-frame re-equip (swapping
-	-- weapons) is reflected in equippedCount before this decides whether to actually run.
+	-- The view is handed back only when no weapon follows (2026-12-01, developer: "When I switch my guns, the camera has
+	-- to readjust, no need to do that when I am holding a gun and switching to a gun, I need the screen to be smooth"):
+	-- a gun to gun swap unequips one and equips the next in the same frame, so the camera work below is deferred and
+	-- skipped when equippedCount says another weapon is out. The shoulder view (its offset, zoom and facing), the
+	-- first person lock and the mouse lock then carry straight over to the next gun; it used to drop them and blend back.
 	self.glidingIn = false
 	task.defer(function()
 		if equippedCount > 0 then
 			return
 		end
+		-- Undo the Set("Blaster", ...) from enable() -- MouseBehavior falls back to whatever the next
+		-- highest-priority source wants (e.g. ShiftLock) instead of unconditionally resetting to Default.
+		CameraAuthority.MouseBehavior:Clear("Blaster")
+		ShoulderCamera.exit()
+		-- Undo the LockFirstPerson forced in enable() -- without a weapon equipped the camera should be
+		-- free to orbit/zoom normally again.
+		player.CameraMode = Enum.CameraMode.Classic
+		-- Pull the camera back to a clear third-person distance so it's obvious no weapon is active: a glide there
+		-- (2026-11-21; it was pinned for one frame, a cut from first person).
 		CameraAuthority.glideZoom(UNEQUIPPED_ZOOM_DISTANCE)
 	end)
 

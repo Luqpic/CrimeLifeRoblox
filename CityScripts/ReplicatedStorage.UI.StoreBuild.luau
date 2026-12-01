@@ -18,13 +18,41 @@ StoreBuild.TABS = {
 }
 local TAB_TOP, TAB_H, TAB_W, TAB_GAP = 72, 50, 220, 10
 local PAGE_TOP = TAB_TOP + TAB_H + 10
+-- 2026-12-01 round 2 (developer: "Add inner frame inside of the store frame"; "Have some gap for the coming soon button
+-- and the bottom of the card inside"): both pages sit in one inner frame (Inner, a kit Well) under the tabs, the grid
+-- INNER_PAD inside it; the tiles are 222 x 188 with their button 14 px above the tile's bottom.
+-- (round 3, developer: "Leave no gap between the inner frame and the tabs on top of it": the frame starts where the
+-- tabs end, so the tabs stand on it)
+local INNER_TOP, INNER_SIDE, INNER_BOTTOM, INNER_PAD = TAB_TOP + TAB_H, 20, 18, 14
+local TILE_W, TILE_H, TILE_GAP = 222, 188, 12
+local TILE_LAYOUT = {
+	-- name = { x, y, w, h } in the tile (x nil: keep the template's own X)
+	Plate = { 11, 12, 200, 70 },
+	Amount = { nil, 86, nil, 28 },
+	Caption = { nil, 112, nil, 16 },
+	IconPlaceholder = { nil, 10, 70, 70 },
+	PassName = { nil, 84, nil, 24 },
+	Description = { nil, 106, nil, 18 },
+	BuyButton = { 16, 136, 190, 38 },
+}
+local function layTile(tile: Instance)
+	for name, box in TILE_LAYOUT do
+		local o = tile:FindFirstChild(name)
+		if o and o:IsA("GuiObject") then
+			local x, y, w, h = box[1], box[2], box[3], box[4]
+			o.Position = UDim2.new(o.Position.X.Scale, x or o.Position.X.Offset, 0, y)
+			o.Size = UDim2.new(o.Size.X.Scale, w or o.Size.X.Offset, 0, h)
+		end
+	end
+end
 
 function StoreBuild.build(templates: Instance): ScreenGui
 	local gui = Instance.new("ScreenGui")
 	gui.Name = "StoreGui"
 	gui.ResetOnSpawn = false
 	gui.DisplayOrder = 5
-	gui.ZIndexBehavior = Enum.ZIndexBehavior.Global
+	-- Sibling (2026-12-01): children draw over their parent, so the inner frame sits under the pages by ZIndex alone
+	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 
 	local store = (templates:WaitForChild("CashShop") :: GuiObject):Clone()
 	store.Name = "Store"
@@ -49,21 +77,32 @@ function StoreBuild.build(templates: Instance): ScreenGui
 	local passTemplate = passShop:WaitForChild("PassTemplate")
 	passTemplate.Parent = store
 	passShop:Destroy()
+	local inner = Instance.new("Frame")
+	inner.Name = "Inner"
+	inner.BackgroundTransparency = 1
+	inner.Position = UDim2.fromOffset(INNER_SIDE, INNER_TOP)
+	inner.Size = UDim2.new(1, -INNER_SIDE * 2, 1, -(INNER_TOP + INNER_BOTTOM))
+	inner.ZIndex = 2
+	inner.Parent = store
 	for _, page in { cashPage, passPage } do
-		page.Position = UDim2.fromOffset(24, PAGE_TOP)
-		page.Size = UDim2.new(1, -48, 1, -(PAGE_TOP + 20))
+		page.Position = UDim2.fromOffset(INNER_SIDE + INNER_PAD, INNER_TOP + INNER_PAD)
+		page.Size = UDim2.new(1, -(INNER_SIDE + INNER_PAD) * 2, 1, -(INNER_TOP + INNER_BOTTOM + INNER_PAD * 2))
+		page.ZIndex = 3
 	end
-	-- two full rows of tiles under the tabs on both pages (a tile's own content ends at 194); more passes scroll
+	-- two full rows of tiles on both pages; more passes scroll
 	for _, page in { cashPage, passPage } do
 		local layout = page:FindFirstChildOfClass("UIGridLayout")
 		if layout then
-			layout.CellSize = UDim2.fromOffset(226, 196)
+			layout.CellSize = UDim2.fromOffset(TILE_W, TILE_H)
+			layout.CellPadding = UDim2.fromOffset(TILE_GAP, TILE_GAP)
+			layout.HorizontalAlignment = Enum.HorizontalAlignment.Center
 		end
 	end
 	for _, name in { "TierTemplate", "PassTemplate" } do
 		local t = store:FindFirstChild(name)
 		if t and t:IsA("GuiObject") then
-			t.Size = UDim2.fromOffset(226, 196)
+			t.Size = UDim2.fromOffset(TILE_W, TILE_H)
+			layTile(t)
 		end
 	end
 	passPage.Visible = false
@@ -71,7 +110,7 @@ function StoreBuild.build(templates: Instance): ScreenGui
 	local tabs = Instance.new("Frame")
 	tabs.Name = "Tabs"
 	tabs.BackgroundTransparency = 1
-	tabs.Position = UDim2.fromOffset(24, TAB_TOP)
+	tabs.Position = UDim2.fromOffset(INNER_SIDE + 4, TAB_TOP)
 	tabs.Size = UDim2.new(1, -48, 0, TAB_H)
 	local list = Instance.new("UIListLayout")
 	list.FillDirection = Enum.FillDirection.Horizontal

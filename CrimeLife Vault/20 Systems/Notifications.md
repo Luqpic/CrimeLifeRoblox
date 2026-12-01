@@ -71,4 +71,7 @@ The card's badge shows the first icon as a 34 px logo on SquareNavy (a second ic
 - 2026-09-16: first notification (bottom-left) for quest hand-in. [[FPS-Quest-Feedback-NPC-Polish]]
 - 2026-09-12 (Robbery): global notifications. [[Global-Notifications-And-Location-Status-Billboards]]
 
+## In front of every GUI (2026-12-01 late night)
+`NotificationGui.DisplayOrder` 200 (30 sat under the crate screen, its stage, the effect layers, and tied with the garage). The crate's NOT ENOUGH CASH passes how much more. [[2026-12-01 Inner Frames Cash Icons Rarity Radar NPC Bars Gun Swap]]
+
 See [[Batch Log]].

@@ -19,6 +19,8 @@ local GuiService = game:GetService("GuiService")
 local Config = require(ReplicatedStorage.Gacha.Config)
 local Effects = require(ReplicatedStorage.UI.Effects)
 local NotificationController = require(ReplicatedStorage:WaitForChild("Modules"):WaitForChild("NotificationController"))
+-- 2026-12-01 (developer: "Add money logo on every cash GUI indicator"): the cash icon right before every cash price
+local CashIcon = require(ReplicatedStorage:WaitForChild("UI"):WaitForChild("CashIcon"))
 local MenuFovBlur = require(ReplicatedStorage.Modules.MenuFovBlur)
 local Panels = require(ReplicatedStorage.UI.Panels)
 local Sounds = require(ReplicatedStorage.UI.Sounds)
@@ -343,6 +345,7 @@ local function revealSingle(result: any, myGeneration: number, flipped: boolean?
 	dupe.Text = if result.duplicate and (result.cash or 0) > 0 then `Already owned. +{commas(result.cash)} cash` else ""
 	fillArt(revealCard:FindFirstChild("Art") :: Frame, result.weapon or "")
 	local again = revealPage:FindFirstChild("Again") :: TextButton
+	CashIcon.inline(again)
 	local freeLeft = (tonumber(player:GetAttribute("GachaFreeRolls")) or 0) > 0
 	again.Text = if lastRoll.crate ~= "Standard" then "OPEN AGAIN  1 KEY"
 		elseif freeLeft then "ROLL AGAIN  FREE"
@@ -547,7 +550,12 @@ local function roll(count: number, crate: string)
 		message.Text = ""
 		-- 2026-12-01: the red error card (the server says "Not enough cash." / "Not enough Premium keys.")
 		if why == "Not enough cash." then
-			NotificationController.notEnoughCash()
+			-- how much more (2026-12-01): the roll's price against the cash you hold
+			local leaderstats = player:FindFirstChild("leaderstats")
+			local held = leaderstats and leaderstats:FindFirstChild("Cash")
+			local price = if count == 10 then Config.TEN_ROLL_PRICE else Config.ROLL_PRICE
+			local have = if held and held:IsA("ValueBase") then tonumber((held :: any).Value) or 0 else 0
+			NotificationController.notEnoughCash(if price > have then price - have else nil)
 		else
 			NotificationController.error(why)
 		end
@@ -675,18 +683,31 @@ local function tiltCard(card: GuiObject)
 	end)
 end
 
+-- 2026-12-01 (developer: "For the rarity bars, I also think the hexagon is better. Use the hexagon design similar to the
+-- gun stats. Utilise the open space there is"; picker "Diamond radar + badges"): the odds are a diamond radar in the gun
+-- stats' style (UI.RarityRadar) in the open space right of the crate picture; the old bars (Odds) are hidden.
+local RarityRadar = require(ReplicatedStorage:WaitForChild("UI"):WaitForChild("RarityRadar"))
+local RADAR_CENTRE = Vector2.new(370, 186) -- in the crate card: right of the art (20..220), above the buttons (336)
+local RADAR_ORDER = { "Rare", "Epic", "Legendary", "Common" } -- top, right, bottom, left
+local function oddsText(odds: number): string
+	local p = math.round(odds * 1000) / 10 -- 0.28 * 100 is 28.000000000000004
+	return if p == math.floor(p) then `{p}%` else string.format("%.1f%%", p)
+end
 for _, crateFrame in { standard, premium } do
 	tiltCard(crateFrame)
 	local odds = Config.ODDS[crateFrame.Name]
 	local oddsFrame = crateFrame:WaitForChild("Odds")
-	for _, rarity in Config.ORDER do
-		local row = oddsFrame:WaitForChild(rarity)
-		local p = math.round((odds[rarity] or 0) * 1000) / 10 -- 0.28 * 100 is 28.000000000000004
-		local pct = row:FindFirstChild("Pct") :: TextLabel
-		pct.Text = if p == math.floor(p) then `{p}%` else string.format("%.1f%%", p)
-		local fill = (row:FindFirstChild("Bar") :: Frame):FindFirstChild("Fill") :: Frame
-		fill.Size = UDim2.fromScale(odds[rarity] or 0, 1)
+	oddsFrame.Visible = false
+	local entries = {}
+	for _, rarity in RADAR_ORDER do
+		table.insert(entries, {
+			name = string.upper(rarity),
+			color = Config.COLORS[rarity] or Color3.new(1, 1, 1),
+			odds = odds[rarity] or 0,
+			text = oddsText(odds[rarity] or 0),
+		})
 	end
+	RarityRadar.build(crateFrame, RADAR_CENTRE, entries)
 	-- GUI revamp 2026-12-01 (developer: "showing the icon of crate instead"): the select card's square slot holds
 	-- the crate's icon (Art.CrateIcon, image from the CrateIconImage attribute once the Google Flow icon is
 	-- uploaded), not a weapon showcase. The roll reveal still shows the weapon won.
@@ -704,8 +725,10 @@ local function refreshStandardOne()
 	standardOne.Text = if free > 0 then (if free == 1 then "ROLL  FREE" else `ROLL  FREE x{free}`) else `ROLL  {commas(Config.ROLL_PRICE)}`
 end
 refreshStandardOne()
+CashIcon.inline(standardOne)
 local standardTen = standard:FindFirstChild("Ten") :: TextButton
 standardTen.Text = `ROLL x10  {commas(Config.TEN_ROLL_PRICE)}`
+CashIcon.inline(standardTen)
 local note = (standard:WaitForChild("Footer")):WaitForChild("Note") :: TextLabel
 note.Text = `Ten rolls save {commas(Config.ROLL_PRICE * 10 - Config.TEN_ROLL_PRICE)} cash`
 local premiumFooter = premium:WaitForChild("Footer")

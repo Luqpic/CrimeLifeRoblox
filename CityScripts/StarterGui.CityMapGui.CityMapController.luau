@@ -299,12 +299,24 @@ local lastReroute = -math.huge
 
 -- The world arrow (StarterPlayerScripts.GuideArrow, OBT's guide beam in lime since 2026-11-30) points at the player
 -- attribute GuidePoint: the route's goal while a route is set.
-local function clearDrawn()
+-- The edge marker's badge follows the routed robbery: forget it when the route changes (clearDrawn, a new target).
+local function resetEdge()
+	for _, child in edge:GetChildren() do
+		if child.Name == "Badge" then
+			child:Destroy()
+		end
+	end
+end
+local function clearLines()
 	for _, art in { mapArt, miniArt } do
 		art.Route:ClearAllChildren()
 	end
+end
+local function clearDrawn()
+	clearLines()
 	player:SetAttribute("GuidePoint", nil)
 	edge.Visible = false
+	resetEdge()
 end
 
 local function placeLine(line: Frame, a: Vector3, b: Vector3, thickness: number)
@@ -328,10 +340,13 @@ local function drawLine(parent: Instance, a: Vector3, b: Vector3, thickness: num
 	return line
 end
 
--- The route from `next` on; the head (you to `next`) is placed every frame.
+-- The route from `next` on; the head (you to `next`) is placed every frame. 2026-12-01 (developer: "The icons in the map
+-- is flickering too"): a redraw as you pass each point only swaps the lines. It used to clear everything: the edge marker
+-- hid and its badge was destroyed (re-made a quarter second later), and GuidePoint went nil and back (the world arrow).
 local function drawRoute()
-	clearDrawn()
+	clearLines()
 	if not route then
+		clearDrawn()
 		return
 	end
 	local points = route.points
@@ -380,6 +395,9 @@ local function ask(id: string, quiet: boolean, reroute: boolean?)
 	end)
 	asking = false
 	if ok and typeof(answer) == "table" and typeof(answer.points) == "table" and #answer.points >= 2 then
+		if not (route and route.id == id) then
+			resetEdge() -- a new target: its own badge on the edge marker
+		end
 		route = { id = id, goal = answer.goal, points = answer.points, at = 1, next = 1 }
 		drawRoute()
 		setRowStates()
@@ -657,12 +675,3 @@ RunService.RenderStepped:Connect(function()
 	end
 end)
 
--- The edge marker's badge follows the routed robbery: forget it when the route changes.
-local function resetEdge()
-	for _, child in edge:GetChildren() do
-		if child.Name == "Badge" then
-			child:Destroy()
-		end
-	end
-end
-mapArt.Route.ChildRemoved:Connect(resetEdge)

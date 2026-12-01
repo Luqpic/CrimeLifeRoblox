@@ -27,6 +27,8 @@ local Panels = require(UI:WaitForChild("Panels"))
 local Sounds = require(UI:WaitForChild("Sounds"))
 local Transitions = require(UI:WaitForChild("Transitions"))
 local NotificationController = require(ReplicatedStorage:WaitForChild("Modules"):WaitForChild("NotificationController"))
+-- 2026-12-01 (developer: "Add money logo on every cash GUI indicator")
+local CashIcon = require(UI:WaitForChild("CashIcon"))
 local remote = Vehicles:WaitForChild("Remotes"):WaitForChild("Garage") :: RemoteFunction
 
 local player = Players.LocalPlayer
@@ -37,6 +39,7 @@ local tabs = root:WaitForChild("Tabs") :: Frame
 local info = root:WaitForChild("Info") :: Frame
 local items = (root:WaitForChild("Strip") :: Frame):WaitForChild("Items") :: ScrollingFrame
 local cashLabel = (root:WaitForChild("TopBar") :: Frame):WaitForChild("Cash"):WaitForChild("Value") :: TextLabel
+CashIcon.attach(cashLabel) -- your cash at the top of the garage (2026-12-01)
 local actionButton = info:WaitForChild("Action") :: TextButton
 local messageLabel = info:WaitForChild("Message") :: TextLabel
 local spawnButton = info:WaitForChild("Spawn") :: TextButton
@@ -174,15 +177,19 @@ end
 -- screen (not the menu) to turn the car; it keeps a little spin when let go, and the slow show turn comes back 2 s later
 local DragSpin = require(UI:WaitForChild("DragSpin"))
 local carDrag: any = nil
+-- the drag's yaw the car has already taken: a drag turns it BETWEEN frames (input events), so each frame adds what changed
+-- since the last frame. (2026-12-01, developer: "When I drag the cars, it has a strong delay": the change was read only
+-- across step(), which holds the release spin alone, so the car moved only after you let go.)
+local carDragSeen = 0
 
 local function cameraStep(dt: number)
 	local camera = workspace.CurrentCamera
 	camera.CameraType = Enum.CameraType.Scriptable
 	camera.CFrame = ROOM * CAM
 	if carDrag then
-		local before = carDrag.yaw
 		carDrag:step(dt)
-		turn += carDrag.yaw - before
+		turn += carDrag.yaw - carDragSeen
+		carDragSeen = carDrag.yaw
 		if carDrag:idle() > 2 then
 			turn += dt * 0.35
 		end
@@ -302,7 +309,9 @@ local function card(name: string, price: string, color: Color3?, icon: string?, 
 	c.LayoutOrder = order
 	c.Visible = true;
 	(c:FindFirstChild("NameLabel") :: TextLabel).Text = name;
-	(c:FindFirstChild("PriceLabel") :: TextLabel).Text = price
+	local priceLabel = c:FindFirstChild("PriceLabel") :: TextLabel
+	priceLabel.Text = price
+	CashIcon.inline(priceLabel) -- (2026-12-01: the cash icon before a price; OWNED, EQUIPPED, MAXED show none)
 	local swatch = c:FindFirstChild("Swatch") :: Frame
 	swatch.BackgroundColor3 = color or Color3.fromRGB(14, 18, 42)
 	local image = c:FindFirstChild("Icon") :: ImageLabel
@@ -404,13 +413,16 @@ refresh = function()
 	setStat("HANDLING", tune.SteerAngle, 40, tostring(math.floor(tune.SteerAngle)))
 	currentAction = actionFor(s, key)
 	actionButton.Text = currentAction.label
+	CashIcon.inline(actionButton) -- the icon before a price ("BUY  1,200"); none on EQUIP
 	actionButton.BackgroundColor3 = if currentAction.enabled then GOLD else GREY
 	spawnButton.Visible = s.selected ~= nil and s.owned[s.selected :: string] == true
 	for _, t in tabs:GetChildren() do
 		if t:IsA("TextButton") then
 			t.BackgroundTransparency = if t.Name == tab then 0 else 1
-			-- only the CARS tab before the car is yours
-			t.Visible = t.Name == "CARS" or s.owned[key] == true
+			-- the tab row only once the car on show is yours (CARS, PAINT, RIMS, GLOW, UPGRADES); before that the strip
+			-- is the cars and a lone CARS tab floated by itself (2026-12-01, developer: "remove this random cars tab
+			-- that's floating in the screen")
+			t.Visible = s.owned[key] == true
 		end
 	end
 	fillStrip(s)
@@ -448,6 +460,7 @@ local function open()
 	Panels.opened("Garage", close)
 	buildRoom()
 	carDrag = DragSpin.new(nil, { speed = 0.01 })
+	carDragSeen = 0
 	RunService:BindToRenderStep("GarageCamera", Enum.RenderPriority.Camera.Value + 10, cameraStep)
 	root.Visible = true
 	refresh()

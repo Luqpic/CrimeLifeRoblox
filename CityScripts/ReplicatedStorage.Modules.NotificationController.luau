@@ -64,8 +64,10 @@ gui.ResetOnSpawn = false
 -- SIBLINGS -- so the cards still stack by depth under the container, and each card's content draws
 -- above its own background.
 gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
--- in front of every panel (2026-12-01): an error shows while the panel that caused it is still open
-gui.DisplayOrder = 30
+-- in front of every GUI (2026-12-01): an error shows while the panel that caused it is still open. Round 2 ("Notifications
+-- is behind every GUI"): 30 sat under the crate screen (40) and its stage (45), tied with the garage (30) and under the
+-- effect layers (IconFx 60, UiParticles 90, PuzzleFx 100); 200 is above every ScreenGui in the game.
+gui.DisplayOrder = 200
 gui.Parent = playerGui
 
 -- UIScaleController skips any ScreenGui that already ships its own UIScale ("a GUI that already

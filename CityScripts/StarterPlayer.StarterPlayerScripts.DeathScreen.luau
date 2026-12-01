@@ -83,7 +83,10 @@ local respawnCount = 0
 -- blaster GUIs while no weapon is equipped.
 local previousEnabled: { [Instance]: boolean } = {}
 
+-- PlayerGui attribute DeathScreenUp: true from the hiding until the restore. Code that changes what shows because you
+-- died waits for it to clear (2026-12-01: an NPC talk closed at death came back on with the restore, the HUD left off).
 local function setOtherGuisHidden(hidden: boolean)
+	playerGui:SetAttribute("DeathScreenUp", if hidden then true else nil)
 	if hidden then
 		for _, child in playerGui:GetChildren() do
 			-- `gui` is this script's own ScreenGui; hiding it would hide the death screen itself.

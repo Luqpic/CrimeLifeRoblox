@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, quests, dialogue, npc]
-updated: 2026-11-21
+updated: 2026-12-01
 sources: ["70 Batches/2026-11-17 Police and Wanted.md", ".superpowers/sdd/2026-11-17-police-and-wanted/task-5-report.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Quest-System-Level1-KillThugs.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Quest-Feedback-NPC-Polish.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Quest-Expansion-5-New-Levels-Admin-SetLevel.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Dialogue-Responses-Billboard-Refactor.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Dialogue-Responses-Clickable-Fix.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Quest-Overflow-And-Dead-Code-Removal.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Quest-Givers-Law-Enforcement-Outfits.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Enemy-Roster-Rework-3-New-Recruits.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Supplier-Dialogue-On-Shared-Billboard-Engine.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Supplier-Billboard-Input-And-Toast-Duration.md", "CrimeLifeRoblox/CrimeLife Vault/90 Reference/Original Prompts/FPSSystem/FPS-Quest-Expansion-5-New-Levels-Admin-SetLevel.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-4-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-4-review.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/progress.md"]
 ---
 
@@ -102,5 +102,8 @@ Each `Workspace.Quests` giver stands about 80 studs from its criminals' `EnemySp
 - 2026-09-16: five more givers at 10/20/35/50/70. [[FPS-Quest-Expansion-5-New-Levels-Admin-SetLevel]]
 - 2026-09-16: completion toast, repeatable quests, badge, gestures. [[FPS-Quest-Feedback-NPC-Polish]]
 - 2026-09-16: quest system and the first quest. [[FPS-Quest-System-Level1-KillThugs]]
+
+## Bubble left, bars, everything else hidden (2026-12-01 late night)
+Bubble SizeOffset -0.62 (the NPC's left), tail on its right, width at most 45 % of the screen; camera target a little left of the NPC. No YOUR REPLY. `hideOthers` hides every other ScreenGui, Roblox's chat, player list, emotes and health and the touch controls, and gives back exactly those; `UI.CinematicBars` ("NpcTalk"). NpcChatGui DisplayOrder 7. `triggerDialog` refuses from afar (TALK_RANGE) or dead; a death closes the talk after the death screen's restore (PlayerGui `DeathScreenUp`), with no glide; the hand-back waits a fixed 0.3 s. Quest log: empty state and rows over the list's inner frame. [[2026-12-01 Inner Frames Cash Icons Rarity Radar NPC Bars Gun Swap]]
 
 See [[Batch Log]].

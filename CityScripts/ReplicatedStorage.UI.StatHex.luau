@@ -29,17 +29,24 @@ StatHex.ART = {
 
 export type Axis = { key: string, name: string, icon: string, color: Color3, ratio: number, text: string }
 
--- the card is 380 x 272; the chart sits a little high so the bottom tags end inside it
-local CX, CY = 190, 130
-local CHART = 0.92 -- the chart image at 92 % of its 1x size (the top tags clear its rim)
+-- the card is 380 x 312 (2026-12-01 round 2, developer: "increase the size of the stats frame and the height is the same
+-- as the preview frame"; it was 272). S scales the whole radar about its centre: the content spans 269 px at S 1 (top
+-- badge to bottom tag), CY sits so that leaves about 21 px above and below (round 1, "Can you not make the icons touch
+-- the bottom or the top of the stats frame?": they were 2 and 0 px from it). Every gap inside it scales with S.
+local CARD_W, CARD_H = 380, 312
+local S = 1
+local CX, CY = 190, 149
+local CHART = 0.92 * S -- the chart image at 92 % of its 1x size (the top tags clear its rim)
 local CHART_W, CHART_H = 176 * CHART, 157.25 * CHART
 local CHART_CX, CHART_CY = 88 * CHART, 76.6 * CHART -- the hexagon's centre inside the image
 local R = 70 * CHART -- full stat: the chart's outer ring
-local D = 122 -- badge centres from the chart centre (top and bottom: their tags clear the rim)
-local D_SIDE = 108 -- left and right: beside the chart
-local BADGE_W, BADGE_H = 50, 45.75
-local BADGE_CY = 21.9 -- the badge hexagon's centre inside its image
-local TAG_W, TAG_H = 60, 20
+local D = 122 * S -- badge centres from the chart centre (top and bottom: their tags clear the rim)
+local D_SIDE = 108 * S -- left and right: beside the chart
+local BADGE_W, BADGE_H = 50 * S, 45.75 * S
+local BADGE_CY = 21.9 * S -- the badge hexagon's centre inside its image
+local TAG_W, TAG_H = 62 * S, 22 * S -- (15 px text, 2026-12-01: "make the text bigger on the small text")
+local TAG_GAP = 16 * S -- tag top below the badge centre
+local ICON = 24 * S
 local MIN_RATIO = 0.06 -- a stat of nothing still shows a sliver
 local ANGLES = { 240, 300, 0, 60, 120, 180 } -- top left, clockwise (y down)
 local GRADIENT = ColorSequence.new({
@@ -149,7 +156,7 @@ end
 -- The static parts (idempotent): chart, polygon pieces, badges, tags. Returns the "Hex" frame inside the card.
 function StatHex.build(card: GuiObject): Frame
 	local hex = make("Frame", "Hex", card, {
-		Size = UDim2.fromOffset(380, 272),
+		Size = UDim2.fromOffset(CARD_W, CARD_H),
 		Position = UDim2.fromOffset(0, 0),
 		ZIndex = 3,
 	}) :: Frame
@@ -203,9 +210,9 @@ function StatHex.build(card: GuiObject): Frame
 		local tag = make("TextLabel", "Tag" .. i, hex, {
 			AnchorPoint = Vector2.new(0.5, 0),
 			Size = UDim2.fromOffset(TAG_W, TAG_H),
-			Position = UDim2.fromOffset(at.X, at.Y + 16),
+			Position = UDim2.fromOffset(at.X, at.Y + TAG_GAP),
 			Text = "",
-			TextSize = 13,
+			TextSize = 15,
 			TextColor3 = Color3.new(1, 1, 1),
 			ZIndex = 11,
 		})
@@ -245,7 +252,7 @@ function StatHex.set(hex: Frame, axes: { Axis }, animate: boolean?)
 		local badge = hex:FindFirstChild("Badge" .. i) :: ImageButton
 		badge.ImageColor3 = axis.color
 		IconFx.place(badge, axis.icon, {
-			Size = UDim2.fromOffset(24, 24),
+			Size = UDim2.fromOffset(ICON, ICON),
 			Position = UDim2.fromOffset(BADGE_W / 2, BADGE_CY),
 			ZIndex = 10,
 		})
@@ -324,5 +331,10 @@ function StatHex.axesFor(entry: Instance, bonus: number): { Axis }
 		{ key = "accuracy", name = "ACCURACY", icon = "Aim", color = VIOLET, ratio = accuracy / 100, text = `{accuracy}%` },
 	}
 end
+
+-- shared with UI.RarityRadar (the crate odds as a 4 point radar in this style, 2026-12-01)
+StatHex.make = make
+StatHex.triangle = triangle
+StatHex.edge = edge
 
 return StatHex

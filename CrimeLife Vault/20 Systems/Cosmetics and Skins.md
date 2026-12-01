@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, cosmetics, skins, monetisation, fps]
-updated: 2026-11-18
+updated: 2026-12-01
 sources: ["70 Batches/2026-11-17 Known Issues Pass.md", "CrimeLifeRoblox/docs/superpowers/specs/2026-09-22-cosmetics-monetisation-design.md", "CrimeLifeRoblox/docs/superpowers/plans/2026-09-22-cosmetics-phase-1.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Weapon-Skins-Phase-1.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Skins-Card-Detached-And-Palette-Expansion.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Skins-Card-Preview-Hover-Feedback-Vip-On-Hold.md", "CrimeLifeRoblox/.superpowers/sdd/skins-card-revamp-report.md", "CrimeLifeRoblox/.superpowers/sdd/skins-card-sticky-fix-report.md", "CrimeLifeRoblox/FPSSystem/Cosmetics/Palettes.luau", "CrimeLifeRoblox/FPSSystem/Cosmetics/SkinApplier.luau", "CrimeLifeRoblox/FPSSystem/Cosmetics/CosmeticsService.luau", "CrimeLifeRoblox/FPSSystem/Cosmetics/SkinsCardController.luau", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-4-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-4-review.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/progress.md"]
 ---
 
@@ -60,5 +60,8 @@ Weapon skins: 20 colour palettes, any of which can dress any weapon. A skin reco
 - 2026-09-23: Phase 1 close-out, eight palettes (5 Free, 3 Vip), all eight verification rows live. [[FPS-Weapon-Skins-Phase-1]]
 - 2026-09-22: chip and row designed in Figma (52x52, four states). [[FPS-Weapon-Skins-Chip-Design]]
 - 2026-09-22: monetisation spec (template, later superseded by the design doc). [[FPS-Monetization-Cosmetics-Spec]]
+
+## Skins on textured weapons (2026-12-01 late night)
+`Cosmetics.SkinApplier` (mirrored now) lifts a MeshPart's TextureID or a SpecialMesh's TextureId while a skin is on (attribute `SkinOriginalTexture` on the holder; `remove` puts it back): the Baton, Baseball Bat and Snub Revolver showed their texture, never the colour. The skins palette's frame rim sits outside its scroll clip. [[2026-12-01 Inner Frames Cash Icons Rarity Radar NPC Bars Gun Swap]]
 
 See [[Batch Log]].

@@ -47,3 +47,6 @@ The garage car turns with a drag on any free spot (`UI.DragSpin`, world mode), i
 - 2026-12-01 (night): drag the car, placement controls. [[2026-12-01 Drag Previews NPC Chat Thread Puzzle Fixes Red Errors]]
 - 2026-12-01 (evening): getting in: drive and ride. [[2026-12-01 Outline Weight Hex Stats Avatar Frame Car Prompts]]
 - 2026-12-01: built (cars, garage, point-to-spawn, driving). [[2026-12-01 Big Batch Cinematic Crates Cars Puzzles Optimisation]]
+
+## Drag and tabs (2026-12-01 late night)
+The car takes the drag's yaw change since the last frame (`carDragSeen`): it used to take only the change across `DragSpin.step`, the release spin, so it turned after you let go. The tab row shows only once the car on show is yours. Prices, the action button and the balance carry the cash icon. [[2026-12-01 Inner Frames Cash Icons Rarity Radar NPC Bars Gun Swap]]

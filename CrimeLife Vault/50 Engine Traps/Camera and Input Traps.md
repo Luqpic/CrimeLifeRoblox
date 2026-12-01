@@ -89,3 +89,12 @@ Related: [[Engine Traps MOC]] · [[Physics and Character Traps]]
 
 ## The number keys are the hotbar's (2026-12-01)
 An UserInputService listener for 1 to 9 sees them as processed (the hotbar sinks them) and the hotbar equips a weapon instead. Bind them with ContextActionService:BindActionAtPriority above the hotbar and return Sink while a menu needs them, and unbind after. [[2026-12-01 Drag Previews NPC Chat Thread Puzzle Fixes Red Errors]]
+
+## A drag changes the angle between frames (2026-12-01)
+Input events (InputChanged) move a DragSpin's yaw between RenderSteps. Reading `yaw` before and after `step()` catches only the release spin, so the garage car turned only after letting go. Take the change since the last frame. [[2026-12-01 Inner Frames Cash Icons Rarity Radar NPC Bars Gun Swap]]
+
+## In front of an NPC is half the map (2026-12-01)
+A look-direction check alone let a late server reply open a talk from the spawn, 2,000 studs away. Check distance and that the humanoid is alive too. [[2026-12-01 Inner Frames Cash Icons Rarity Radar NPC Bars Gun Swap]]
+
+## The death screen puts back what was on at the death (2026-12-01)
+`DeathScreen` hides every GUI and later restores each one's Enabled as it was when you died, so anything switched off during the death sequence comes back on. Wait for PlayerGui attribute `DeathScreenUp` to clear before closing something because of a death. [[2026-12-01 Inner Frames Cash Icons Rarity Radar NPC Bars Gun Swap]]
