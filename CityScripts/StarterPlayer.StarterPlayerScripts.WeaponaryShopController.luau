@@ -16,6 +16,7 @@ local setLoadoutSlotRequest = ReplicatedStorage.Weapons.Remotes.SetLoadoutSlotRe
 local UpgradeConfig = require(ReplicatedStorage.Weapons.UpgradeConfig)
 local MenuFovBlur = require(ReplicatedStorage.Modules.MenuFovBlur)
 local Effects = require(ReplicatedStorage.UI.Effects)
+local NotificationController = require(ReplicatedStorage:WaitForChild("Modules"):WaitForChild("NotificationController"))
 local CashBurst = require(ReplicatedStorage.UI.CashBurst)
 local SkinsCardController = require(script.Parent:WaitForChild("SkinsCardController"))
 local SpraypaintConstants = require(ReplicatedStorage.Spraypaint.Constants)
@@ -215,6 +216,11 @@ local statsContainer = detailPanel:WaitForChild("StatsContainer")
 -- 2026-12-01 (developer: "It looks generic, I want like this style"): the stats are a hexagon radar (UI.StatHex)
 local StatHex = require(ReplicatedStorage:WaitForChild("UI"):WaitForChild("StatHex"))
 local statHex = StatHex.build(statsContainer)
+-- 2026-12-01 (developer: "Let me drag and rotate the cars and weapons in their preview"): drag the stage to turn and
+-- tilt the weapon; a hint under it until the first drag
+local DragSpin = require(ReplicatedStorage:WaitForChild("UI"):WaitForChild("DragSpin"))
+local previewDrag = DragSpin.new(detailViewport, { pitch = 0.5 })
+local dragHint = detailPanel:FindFirstChild("HeroStage") and detailPanel.HeroStage:FindFirstChild("DragHint") :: GuiObject?
 local priceLabel = detailPanel:WaitForChild("PriceLabel")
 -- The price now lives as a dark pill INSIDE the buy button, the way the Figma detail state draws
 -- it, rather than as a separate icon+text row that duplicated the cash glyph beside it.
@@ -668,6 +674,7 @@ local function performAction()
 	local pass = entry and gamepassFor(entry)
 	if pass and not isOwned(weaponName) and not ownsGamepass(pass) then
 		denyAction()
+		NotificationController.error(`{weaponName} comes with a gamepass.`, "GAMEPASS WEAPON")
 		promptGamepass:FireServer(pass.key)
 		return
 	end
@@ -685,6 +692,7 @@ local function performAction()
 		end
 		if cost and currentCash() < cost then
 			denyAction()
+			NotificationController.notEnoughCash(cost - currentCash()) -- 2026-12-01: the red error card
 			return
 		end
 	end
@@ -856,12 +864,21 @@ function showDetail(weaponName: string)
 		if currentSpinConnection then
 			currentSpinConnection:Disconnect()
 		end
-		-- the sway turns about the model's centre on screen (the origin after the centring above)
+		-- the sway turns about the model's centre on screen (the origin after the centring above); a drag turns and tilts
+		-- it (UI.DragSpin) and the sway fades out while you hold it, back a moment after you let go
 		local basePivot = displayModel:GetPivot()
 		local t0 = os.clock()
-		currentSpinConnection = RunService.RenderStepped:Connect(function()
+		previewDrag:reset()
+		currentSpinConnection = RunService.RenderStepped:Connect(function(dt: number)
 			local t = os.clock() - t0
-			displayModel:PivotTo(CFrame.Angles(math.sin(t * 0.7) * 0.06, math.sin(t * 0.9) * 0.28, 0) * basePivot)
+			local yaw, pitch = previewDrag:step(dt)
+			local sway = math.clamp((previewDrag:idle() - 1) / 1.5, 0, 1)
+			displayModel:PivotTo(
+				CFrame.Angles(pitch + math.sin(t * 0.7) * 0.06 * sway, yaw + math.sin(t * 0.9) * 0.28 * sway, 0) * basePivot
+			)
+			if dragHint and dragHint.Visible and previewDrag.dragging then
+				dragHint.Visible = false -- learnt: gone for the session
+			end
 		end)
 	end
 
@@ -916,7 +933,7 @@ function refreshDetailStats(weaponName: string)
 		-- was what pushed this text into the icon.
 		priceLabel.Text = `Upgrade to Lv.{nextLevel}`
 		priceLabel.Visible = true
-		priceIcon.Visible = true
+		priceIcon.Visible = false -- (2026-12-01: the price is on the button; the line centres under the buttons alone)
 		-- The level moved to the line above: with the cost pill occupying the button's right side
 		-- there is only ~94px of label room, and "UPGRADE Lv.2" ran underneath the pill.
 		actionLabel.Text = "UPGRADE"

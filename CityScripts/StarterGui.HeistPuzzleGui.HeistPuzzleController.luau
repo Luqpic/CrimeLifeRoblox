@@ -35,7 +35,8 @@ local WIRE_COLORS = {
 	Purple = Color3.fromRGB(190, 120, 255),
 }
 local SOFT = Color3.fromRGB(201, 206, 218)
-local WATCH_LEAD, LIT, GAP = 0.6, 0.45, 0.1 -- HeistPuzzles.WATCH_LEAD / WATCH_STEP
+-- HeistPuzzles.WATCH_LEAD(_FIRST) / WATCH_STEP(_SLOW) (2026-12-01: 1.2 s before the first pattern, slower, a miss replays slower)
+local WATCH_LEAD, WATCH_LEAD_FIRST, LIT, GAP, LIT_SLOW, GAP_SLOW = 0.8, 1.2, 0.55, 0.15, 0.75, 0.2
 
 type Current = { id: number, kind: string, frame: Frame, deadline: number?, mistakes: number, max: number, data: any }
 local current: Current? = nil
@@ -218,7 +219,7 @@ RunService.RenderStepped:Connect(function()
 	local a = plugEnd(picked, true)
 	local d = local_ - a
 	live.Position = UDim2.fromOffset((a.X + local_.X) / 2, (a.Y + local_.Y) / 2)
-	live.Size = UDim2.fromOffset(d.Magnitude, 6)
+	live.Size = UDim2.fromOffset(d.Magnitude, 10) -- as thick as a placed wire
 	live.Rotation = math.deg(math.atan2(d.Y, d.X))
 	live.BackgroundColor3 = plug(picked).BackgroundColor3
 end)
@@ -269,7 +270,7 @@ local function status(text: string, color: Color3)
 	statusLabel.TextColor3 = color
 end
 
-local function play(seq: { number }, round: number, rounds: number)
+local function play(seq: { number }, round: number, rounds: number, lead: number?, slow: boolean?)
 	generation += 1
 	local mine = generation
 	yourTurn = false
@@ -279,17 +280,18 @@ local function play(seq: { number }, round: number, rounds: number)
 	for i = 1, 9 do
 		light(i, false)
 	end
+	local lit, gap = if slow then LIT_SLOW else LIT, if slow then GAP_SLOW else GAP
 	task.spawn(function()
-		task.wait(WATCH_LEAD)
+		task.wait(lead or WATCH_LEAD)
 		for _, i in seq do
 			if generation ~= mine then
 				return
 			end
 			light(i, true)
 			Sounds.hover():Play()
-			task.wait(LIT)
+			task.wait(lit)
 			light(i, false)
-			task.wait(GAP)
+			task.wait(gap)
 		end
 		if generation == mine then
 			yourTurn = true
@@ -317,11 +319,12 @@ local function memoryResult(update: any)
 	if update.result == "wrong" then
 		Sounds.denied():Play()
 		yourTurn = false
-		status("WRONG, WATCH AGAIN", C.danger)
+		local left = ((current :: Current).max or 3) - (update.mistakes or 0)
+		status(if left == 1 then "WRONG, LAST TRY. WATCH AGAIN" else "WRONG, WATCH AGAIN", C.danger)
 		shake(memory)
 		task.delay(0.5, function()
 			if current and current.kind == "Memory" then
-				play(update.seq, update.round, data.rounds)
+				play(update.seq, update.round, data.rounds, nil, true)
 			end
 		end)
 	elseif update.result == "round" then
@@ -456,7 +459,7 @@ local function open(payload: any)
 	if payload.kind == "Wire" then
 		setupWire(payload.data)
 	elseif payload.kind == "Memory" then
-		play(payload.data.seq, 1, payload.data.rounds)
+		play(payload.data.seq, 1, payload.data.rounds, WATCH_LEAD_FIRST)
 	else
 		setupFingerprint(payload.data)
 	end
@@ -515,7 +518,7 @@ remote.OnClientEvent:Connect(function(kind: string, payload: any)
 		elseif result == "failed" or result == "timeout" then
 			Sounds.denied():Play()
 			shake(current.frame)
-			NotificationController.show(if result == "timeout" then "Out of time. Try again." else "Too many mistakes. Try again.", "HACK FAILED")
+			NotificationController.error(if result == "timeout" then "Out of time. Try again." else "Too many mistakes. Try again.", "HACK FAILED")
 			local mine = generation
 			task.delay(0.4, function()
 				if generation == mine then

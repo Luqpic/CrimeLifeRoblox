@@ -26,6 +26,7 @@ local UI = ReplicatedStorage:WaitForChild("UI")
 local Panels = require(UI:WaitForChild("Panels"))
 local Sounds = require(UI:WaitForChild("Sounds"))
 local Transitions = require(UI:WaitForChild("Transitions"))
+local NotificationController = require(ReplicatedStorage:WaitForChild("Modules"):WaitForChild("NotificationController"))
 local remote = Vehicles:WaitForChild("Remotes"):WaitForChild("Garage") :: RemoteFunction
 
 local player = Players.LocalPlayer
@@ -169,11 +170,25 @@ local function show(key: string, mods: any)
 	CarLook.apply(showCar :: Model, key, mods)
 end
 
+-- 2026-12-01 (developer: "Let me drag and rotate the cars and weapons in their preview"): drag any free spot of the
+-- screen (not the menu) to turn the car; it keeps a little spin when let go, and the slow show turn comes back 2 s later
+local DragSpin = require(UI:WaitForChild("DragSpin"))
+local carDrag: any = nil
+
 local function cameraStep(dt: number)
 	local camera = workspace.CurrentCamera
 	camera.CameraType = Enum.CameraType.Scriptable
 	camera.CFrame = ROOM * CAM
-	turn += dt * 0.35
+	if carDrag then
+		local before = carDrag.yaw
+		carDrag:step(dt)
+		turn += carDrag.yaw - before
+		if carDrag:idle() > 2 then
+			turn += dt * 0.35
+		end
+	else
+		turn += dt * 0.35
+	end
 	if showCar then
 		showCar:PivotTo(ROOM * CFrame.new(-3.5, 0.4, 0) * CFrame.Angles(0, turn, 0) * (Vehicles.Cars:FindFirstChild(showCar:GetAttribute("CarKey") :: string) :: Model):GetPivot())
 	end
@@ -218,12 +233,18 @@ local function call(action: string, a: any?, b: any?)
 	if not ok or typeof(reply) ~= "table" then
 		reply = { ok = false, message = "No answer from the server." }
 	end
-	messageLabel.TextColor3 = if reply.ok then LIME else Color3.fromRGB(255, 120, 120)
-	messageLabel.Text = reply.message or ""
+	-- 2026-12-01: a refusal is the red error card (bottom right, in front of the garage); a success stays a line here
+	messageLabel.TextColor3 = LIME
+	messageLabel.Text = if reply.ok then (reply.message or "") else ""
 	if reply.ok then
 		Sounds.click():Play()
 	else
 		Sounds.denied():Play()
+		if reply.message == "Not enough cash." then
+			NotificationController.notEnoughCash()
+		else
+			NotificationController.error(reply.message or "Something went wrong. Try again.")
+		end
 	end
 	return reply.ok
 end
@@ -404,6 +425,10 @@ local function close()
 	preview = nil
 	root.Visible = false
 	RunService:UnbindFromRenderStep("GarageCamera")
+	if carDrag then
+		carDrag:destroy()
+		carDrag = nil
+	end
 	local camera = workspace.CurrentCamera
 	camera.CameraType = Enum.CameraType.Custom
 	local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
@@ -422,6 +447,7 @@ local function open()
 	messageLabel.Text = ""
 	Panels.opened("Garage", close)
 	buildRoom()
+	carDrag = DragSpin.new(nil, { speed = 0.01 })
 	RunService:BindToRenderStep("GarageCamera", Enum.RenderPriority.Camera.Value + 10, cameraStep)
 	root.Visible = true
 	refresh()
@@ -464,6 +490,11 @@ actionButton.Activated:Connect(function()
 		end)
 	else
 		Sounds.denied():Play()
+		-- a priced action that cannot be paid for says so (2026-12-01: the red error card); EQUIPPED, MAXED, SELECTED stay quiet
+		local price = tonumber((string.gsub(string.match(currentAction.label, "%d[%d,]*$") or "", ",", "")))
+		if price and currentAction.run then
+			NotificationController.notEnoughCash(price - cash())
+		end
 	end
 end)
 local closeButton = (root:WaitForChild("TopBar") :: Frame):WaitForChild("Close") :: GuiButton
@@ -588,7 +619,9 @@ end
 
 UserInputService.InputBegan:Connect(function(input, processed)
 	if placing then
-		if input.UserInputType == Enum.UserInputType.MouseButton2 or input.KeyCode == Enum.KeyCode.Escape then
+		-- 2026-12-01 (developer: "When I right click, while trying to spawn the car, it disappeared"): right mouse turns
+		-- the camera as everywhere else; Q, the pad's B or the CANCEL button end placing
+		if input.KeyCode == Enum.KeyCode.Q or input.KeyCode == Enum.KeyCode.ButtonB then
 			stopPlacing()
 			return
 		end
@@ -604,6 +637,7 @@ UserInputService.InputBegan:Connect(function(input, processed)
 					local ok, reply = pcall(remote.InvokeServer, remote, "spawn", at, yaw)
 					if not (ok and typeof(reply) == "table" and reply.ok) then
 						Sounds.denied():Play()
+						NotificationController.error(if ok and typeof(reply) == "table" and reply.message then reply.message else "Couldn't park it there.", "CAN'T PARK")
 					else
 						Sounds.click():Play()
 					end
@@ -630,6 +664,26 @@ spawnButton.Activated:Connect(function()
 	close()
 	startPlacing()
 end)
+
+-- the placing bar's own buttons (2026-12-01): phones have no R or Q, and a mouse no longer cancels with right click
+local rotateButton = placeHud:FindFirstChild("Rotate") :: GuiButton?
+local cancelButton = placeHud:FindFirstChild("Cancel") :: GuiButton?
+if rotateButton then
+	Sounds.bind(rotateButton)
+	rotateButton.Activated:Connect(function()
+		if placing then
+			yawOffset += math.rad(45)
+		end
+	end)
+end
+if cancelButton then
+	Sounds.bind(cancelButton)
+	cancelButton.Activated:Connect(function()
+		if placing then
+			stopPlacing()
+		end
+	end)
+end
 
 -- the HUD's GARAGE button (Custom Inventory is re-copied on respawn)
 local function wireButton(inventory: Instance)

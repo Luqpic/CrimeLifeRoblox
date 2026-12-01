@@ -78,6 +78,12 @@ function GuiController.new(blaster: Tool)
 	-- An infinite-ammo weapon (melee) has no count worth showing, so the readout is hidden outright
 	-- rather than left displaying a number that never moves: the name alone, centred in a shorter card.
 	card.Ammo.Visible = not infiniteAmmo
+	-- the bullet is the card's own, big at its left (2026-12-01, developer: "Put the bullet icon on the left side of the
+	-- box, and make it big and clear"); out of the count's row
+	local bullet = card:FindFirstChild("Bullet")
+	if bullet and bullet:IsA("GuiObject") then
+		bullet.Visible = not infiniteAmmo
+	end
 	if infiniteAmmo then
 		card.Size = UDim2.fromOffset(card.Size.X.Offset, 64)
 		card.NameLabel.AnchorPoint = Vector2.new(0, 0.5)

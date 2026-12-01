@@ -223,6 +223,7 @@ return {
 		{ "WeaponaryShop.ShopArea.DetailPanel.ActionButton.Price", "Tag" },
 		-- 2026-12-01 (developer: "fix the UI of the weapon info page, it looks awful. Just revamp it"): the model on a lit
 		-- stage, dark chips (lime and blue on white had no contrast), each stat a label pill and a value plate over a full bar.
+		{ "WeaponaryShop.ShopArea.DetailPanel.HeroStage.DragHint", "PillNavy" }, -- 2026-12-01: drag to rotate
 		{ "WeaponaryShop.ShopArea.DetailPanel.HeroStage", "Well" },
 		-- 2026-12-01 (developer: "rework it and make it look proper"): the stats in one titled card (StatsTitle above them)
 		{ "WeaponaryShop.ShopArea.DetailPanel.StatsContainer", "Card", ALWAYS },
@@ -276,6 +277,9 @@ return {
 	-- The garage (2026-12-01): the car stands in the middle on the 3D stage, the controls round it (category tabs left,
 	-- the item strip along the bottom, the car's card and SPAWN right, from common garage-screen layouts).
 	GarageGui = {
+		-- 2026-12-01: the placing bar's own ROTATE and CANCEL (phones; right click turns the camera now)
+		{ "PlaceHud.Rotate", "PillNavy" },
+		{ "PlaceHud.Cancel", "ButtonRed" },
 		{ "Garage.BannerPlate", "Ribbon", ribbonTitle("GARAGE") },
 		{ "Garage.TopBar.Cash", "Plate" },
 		{ "Garage.TopBar.Close", "Close" },
@@ -424,9 +428,10 @@ return {
 		-- 2026-12-01 round 2 (developer: "not made from shapes but rather drawn", "individual elements added on top of
 		-- each other"): each wire is a drawn cable and plug tinted its colour; each socket a drawn port on a steel plate
 		-- with its colour's name (child Name) on the plate. The wires laid between them are drawn cable (Wires.*).
+		-- the dragged wire before the plugs' L* (2026-12-01: L* matched "Live" first and drew a plug squeezed into the wire)
+		{ "WireSplice.Body.Live", "CableWhite", TINT },
 		{ "WireSplice.Body.L*", "WireEnd", with(PICTURE, TINT) },
 		{ "WireSplice.Body.R*", "Socket", PICTURE },
-		{ "WireSplice.Body.Live", "CableWhite", TINT },
 		{ "WireSplice.Body.Wires.*", "CableWhite", TINT },
 		{ "PatternMemory.Status", "ScreenPlain" },
 		{ "PatternMemory.Status.Progress.S*", "LedOff", with(stateByColor("LedWhite", "LedOff"), TINT, ALWAYS) },
@@ -456,7 +461,7 @@ return {
 		-- 2026-12-01 round 2: the lock is stacked drawn layers (Shackle, Padlock = PadlockBody2, Ring: LockDial2, Zone
 		-- arcs, PickHand, Hub), set as their own images in the GUI; progress is a glass tube with the gold fill inside.
 		{ "Track.ProgressBar", "GlassTube" },
-		{ "Track.ProgressBar.ProgressFill", "FillGold" },
+		-- (2026-12-01: Track.ProgressBar.ProgressFill is a clip holding a capsule Liquid, no kit skin; see HeistClient applyProgress)
 		{ "Track.ExitButton", "Close" },
 	},
 	HackCodeGui = {
@@ -464,12 +469,23 @@ return {
 		{ "DialogFrame.Digit*", "Well" },
 		{ "DialogFrame.CloseButton", "ButtonRed" },
 	},
+	-- NPC conversations (2026-12-01, picker "Chat thread"): the NPC's bubble beside their head, your replies on the right
+	NpcChatBubble = {
+		{ "Bubble", "HudCard" },
+	},
+	NpcChatGui = {
+		{ "Replies.Reply*.Key", "PillGold" },
+		{ "Replies.Reply*", "ButtonNavy" },
+		{ "Replies.Leave", "PillNavy" },
+	},
 	WordScrambleGui = {
 		{ "MainFrame.Chrome", "ScreenPlain" },
 		{ "MainFrame.PuzzleContainer.GuessBox", "Well" },
 		{ "MainFrame.PuzzleContainer.LetterRow.Letter*", "KeyCapWhite", TINT },
 		{ "MainFrame.PuzzleContainer.SubmitButton", "ButtonLime" },
 		{ "MainFrame.PuzzleContainer.RandomizeButton", "ButtonNavy" },
+		{ "MainFrame.PuzzleContainer.HintButton", "ButtonGold" }, -- 2026-12-01: word hints
+		{ "MainFrame.PuzzleContainer.PatternLabel", "Plate" },
 		{ "MainFrame.ExitButton", "Close" },
 	},
 	CasinoJackpot = {

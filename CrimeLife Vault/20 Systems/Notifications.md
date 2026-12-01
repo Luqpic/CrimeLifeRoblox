@@ -48,7 +48,11 @@ Toast cards for gains and events: quest completion, Spraypaint gains, and the ki
 - Do not destroy the module's cached `NotificationGui` while probing; it broke live notifications once.
 - Writing the same attribute from Server then Client `execute_luau` in one session threw `Unable to cast Font to Font` and ended Play.
 
+## Logos and red errors (2026-12-01 night)
+The card's badge shows the first icon as a 34 px logo on SquareNavy (a second icon stays inline, 20 px). `NotificationController.error(message, title?)`: SlotWhite tinted red, red title, shown at once even with a panel open; `notEnoughCash(missing)`. `NotificationGui.DisplayOrder` 30 (in front of panels). Callers: weapon shop, skins card, crates, garage, parking, failed hacks. [[2026-12-01 Drag Previews NPC Chat Thread Puzzle Fixes Red Errors]]
+
 ## History
+- 2026-12-01 (night): logos and red errors. [[2026-12-01 Drag Previews NPC Chat Thread Puzzle Fixes Red Errors]]
 - 2026-12-01: a `UI.Icons` icon shows untinted and plays on show; line icons 18 px; quest complete leads with Check, the free crate roll with Crates. [[2026-12-01 GUI Icons Placed and Interactive]]
 - 2026-11-20: `AdminAnnounce` card (title ADMIN). [[2026-11-20 Admin Animations Third Person]]
 - 2026-11-18: heist cards go through the city stack (titles "ALARM TRIGGERED" and "NOTICE", text unchanged, 3-card cap, 30 s waits); `HeistNotificationGui` quarantined; a wrapping message grows its card. [[2026-11-18 Open Items Pass]]

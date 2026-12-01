@@ -10,6 +10,26 @@ sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs 
 **Read this first after a context compaction.** It holds the request in progress, every answer the developer gave, what is done and what is next. Update it after each step. When a part is finished, it moves to a batch note in `70 Batches/` and the line here says so.
 
 
+## NEWEST request (2026-12-01, night): previews, close X, overlaps, ammo bullet, crosshair, car right click, wiring, lockpick, carry GUI, notification logos, pattern memory, NPC talk, word hints, puzzle titles, robbery overheads, red errors. DONE, see [[2026-12-01 Drag Previews NPC Chat Thread Puzzle Fixes Red Errors]]
+Prompt and 4 picks: [[2026-12-01 Preview Drag Close Padding Ammo Icon Crosshair Wiring Lockpick NPC Dialogue Puzzles Errors]]. Icon prompts go in the chat reply.
+- [x] 1. Drag to rotate the weapon preview and the garage car.
+- [x] 2. Close X: smaller X with room inside its circle (kit art).
+- [x] 3. Weapon cards no longer run over the loadout slots.
+- [x] 4. Ammo card: a big, clear bullet on the left.
+- [x] 5. Crosshair vanishing after long play: find and fix.
+- [x] 6. Right click while placing a car no longer ends placement.
+- [x] 7. Wire splice bug (the dragged wire drawn tiny and far off).
+- [x] 8. Lockpick: bigger padlock, same dial size; meter fill matches its tube.
+- [x] 9. Carry GUI (yellow) shows its text.
+- [x] 10. Notification logos bigger.
+- [x] 11. Pattern memory: 1.2 s before the pattern; 3 tries, a miss replays slower.
+- [x] 12. NPC talk: camera slides behind you looking at the NPC; the NPC's head looks at you when you are in front; no talking from behind.
+- [x] 13. NPC talk GUI: chat thread (NPC bubble beside the head, fixed size; your replies as bubbles on the right of the screen), free cursor.
+- [x] 14. Word scramble: clue line + HINT (2 letters); every puzzle's title and logo laid out cleanly.
+- [x] 15. Robbery overheads: shrink with distance to a fixed small size, visible map-wide, name hidden when small.
+- [x] 16. Errors (not enough cash and the like): red notifications from the bottom right.
+- [x] 17. Verify PC and phone, mirrors, save, camera home, vault, commit; icon prompts in chat.
+
 ## NEWEST request (2026-12-01, evening): skins frame, hex stats, crate hover, card faces, avatar frame, holster gap, head tilt, car prompts. DONE, see [[2026-12-01 Outline Weight Hex Stats Avatar Frame Car Prompts]]
 Prompt and picks: [[2026-12-01 Skins Frame Hex Stats Crate Hover Card Back Avatar Holster Tilt Car Prompt]]. New rule: [[Common Sense Completeness]].
 - [x] 1. Skins card: the inner well fits the tiles.

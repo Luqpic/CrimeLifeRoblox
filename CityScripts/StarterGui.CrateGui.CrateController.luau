@@ -18,6 +18,7 @@ local GuiService = game:GetService("GuiService")
 
 local Config = require(ReplicatedStorage.Gacha.Config)
 local Effects = require(ReplicatedStorage.UI.Effects)
+local NotificationController = require(ReplicatedStorage:WaitForChild("Modules"):WaitForChild("NotificationController"))
 local MenuFovBlur = require(ReplicatedStorage.Modules.MenuFovBlur)
 local Panels = require(ReplicatedStorage.UI.Panels)
 local Sounds = require(ReplicatedStorage.UI.Sounds)
@@ -542,7 +543,14 @@ local function roll(count: number, crate: string)
 		return
 	end
 	if not ok or typeof(answer) ~= "table" or not answer.ok then
-		message.Text = if ok and typeof(answer) == "table" and answer.message then tostring(answer.message) else "Something went wrong. Try again."
+		local why = if ok and typeof(answer) == "table" and answer.message then tostring(answer.message) else "Something went wrong. Try again."
+		message.Text = ""
+		-- 2026-12-01: the red error card (the server says "Not enough cash." / "Not enough Premium keys.")
+		if why == "Not enough cash." then
+			NotificationController.notEnoughCash()
+		else
+			NotificationController.error(why)
+		end
 		Sounds.denied():Play()
 		stopRays()
 		showPage("Select")

@@ -91,7 +91,11 @@ Details: [[2026-11-20 Readable Gunfights and Level Toughness]].
 ## Aim lean and back holster fit (2026-12-01)
 `ShoulderCamera.tilt(waist, neck, pitch, hips, roll)`: aiming leans the head `AIM_ROLL` 12 degrees toward the right shoulder by the aim blend; the AimPitch remote carries the aim state (boolean, rate limited) into character attribute `Aiming`, which `AimPitchView` eases on other players. `BackHolster.restPose` sizes the back pose from visible parts only (an invisible Handle had held the weapon off the back). [[2026-12-01 Outline Weight Hex Stats Avatar Frame Car Prompts]]
 
+## Ammo bullet, crosshair after panels (2026-12-01 night)
+The ammo card's bullet is a child of the card (48 px, left), hidden for melee. `UI.Panels` returns every HUD piece it sent away, across duplicate ReticleGui/BlasterGui (one per weapon), so a weapon got while a panel was open keeps its crosshair and card. [[2026-12-01 Drag Previews NPC Chat Thread Puzzle Fixes Red Errors]]
+
 ## History
+- 2026-12-01 (night): ammo bullet, crosshair after panels. [[2026-12-01 Drag Previews NPC Chat Thread Puzzle Fixes Red Errors]]
 - 2026-12-01 (evening): aim lean and back holster fit. [[2026-12-01 Outline Weight Hex Stats Avatar Frame Car Prompts]]
 - 2026-12-01: slot 1 on the back (`Weapons.Scripts.BackHolster`, `BackHolsterClient`), hip draw for the rest, OBT's equip sounds by kind, OBT's aim glide in `CameraAuthority`; the ammo card bottom left with a slide (touch: pill by fire); the viewmodel no longer plays the tool's equip sound. [[2026-12-01 Gacha Fix Store Weapon HUD Holster GUI Audit]]
 - 2026-11-20 night: `castRays` skips ghost parts (invisible, non-collidable, nobody's body: zone boxes, prompt anchors) and casts again (the vault door bug); the kill push is OBT's (`killPushFor(weapon, blow, maxHealth)`: 20 + 60 x clamp(blow / MaxHealth x 2), the blow = health at this shot's first hit, the body the full push). [[2026-11-20 Bank Guards Vault Shots Patrol Paths Park and Faces]]

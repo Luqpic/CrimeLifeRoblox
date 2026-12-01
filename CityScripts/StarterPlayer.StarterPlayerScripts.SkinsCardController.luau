@@ -32,6 +32,8 @@ local SpraypaintConstants = require(ReplicatedStorage.Spraypaint.Constants)
 local Sounds = require(ReplicatedStorage.UI.Sounds)
 local CashBurst = require(ReplicatedStorage.UI.CashBurst)
 local Transitions = require(ReplicatedStorage.UI.Transitions)
+local NotificationController = require(ReplicatedStorage:WaitForChild("Modules"):WaitForChild("NotificationController"))
+local Icons = require(ReplicatedStorage.UI.Icons) :: any
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
@@ -567,6 +569,8 @@ for index, palette in Palettes.list do
 				local balance = player:GetAttribute(SpraypaintConstants.ATTRIBUTE)
 				if typeof(balance) ~= "number" or balance < palette.price then
 					denyChip(palette)
+					local have = if typeof(balance) == "number" then balance else 0
+					NotificationController.error({ text = `You need {palette.price - have} more Spraypaint.`, icon = Icons.Spray }, "NOT ENOUGH SPRAYPAINT")
 					return
 				end
 				Sounds.click():Play()

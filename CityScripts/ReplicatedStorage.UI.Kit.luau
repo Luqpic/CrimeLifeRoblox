@@ -38,7 +38,7 @@ Kit.PIECES = {
 	ButtonNavy = { id = "rbxassetid://87053008637609", w = 160, h = 55, slice = Rect.new(120, 100, 520, 108) },
 	ButtonRed = { id = "rbxassetid://90927822624443", w = 160, h = 55, slice = Rect.new(120, 100, 520, 108) },
 	Card = { id = "rbxassetid://82508124818918", w = 60, h = 58, slice = Rect.new(80, 80, 160, 144) },
-	Close = { id = "rbxassetid://116755082890006", w = 48, h = 51, slice = nil },
+	Close = { id = "rbxassetid://136856886761213", w = 48, h = 51, slice = nil },
 	Divider = { id = "rbxassetid://121497084764551", w = 209, h = 9, slice = Rect.new(80, 8, 756, 28) },
 	FillCyan = { id = "rbxassetid://117347618563771", w = 188, h = 20, slice = Rect.new(48, 36, 704, 40) },
 	FillGold = { id = "rbxassetid://75341695836757", w = 188, h = 20, slice = Rect.new(48, 36, 704, 40) },

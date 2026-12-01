@@ -40,6 +40,10 @@ Players buy cars with cash, customise them in a garage (paint, rims, underglow, 
 ## Getting in: Drive and Ride (2026-12-01)
 Every rig has `Passenger1` (front), `Passenger2` and `Passenger3` (rear) welded to the Chassis; all seats `CanTouch` off. `VehicleService.seatPrompts` adds a `SeatPrompt` per seat (Drive on the DriveSeat for the owner, Ride on the passenger seats; attributes `Drive`, `PromptLabel`; `OnePerButton`); the server checks each press (alive, not seated, seat free, 12 studs, only the owner drives) and calls `Sit`; despawn empties every seat. `VehicleClient` shows Drive only to the owner, Ride only to others, hides taken seats and every prompt while you sit. Out: jump. [[2026-12-01 Outline Weight Hex Stats Avatar Frame Car Prompts]]
 
+## Drag the car, placement controls (2026-12-01 night)
+The garage car turns with a drag on any free spot (`UI.DragSpin`, world mode), its show turn resuming 2 s later. Placement: right mouse turns the camera; Q, pad B or CANCEL end it; R or ROTATE turn the car 45 degrees; the bar (`GarageGui.PlaceHud`) 400 wide, left of the quest card. Refusals are red error cards. [[2026-12-01 Drag Previews NPC Chat Thread Puzzle Fixes Red Errors]]
+
 ## History
+- 2026-12-01 (night): drag the car, placement controls. [[2026-12-01 Drag Previews NPC Chat Thread Puzzle Fixes Red Errors]]
 - 2026-12-01 (evening): getting in: drive and ride. [[2026-12-01 Outline Weight Hex Stats Avatar Frame Car Prompts]]
 - 2026-12-01: built (cars, garage, point-to-spawn, driving). [[2026-12-01 Big Batch Cinematic Crates Cars Puzzles Optimisation]]

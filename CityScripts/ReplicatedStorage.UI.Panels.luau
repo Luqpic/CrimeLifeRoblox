@@ -84,13 +84,15 @@ local function piecesOf(gui: Instance): { GuiObject }
 	return list
 end
 
+-- Every HUD ScreenGui, duplicates included (2026-12-01): each weapon in the backpack has its own ReticleGui and
+-- BlasterGui, and looking them up by name found only the first. A weapon that arrived while a panel was open (bought in
+-- the shop, won from a crate) went away and never came back: the crosshair and ammo card were gone for it.
 local function hudPieces(): { GuiObject }
 	local list = {}
 	local playerGui = player:FindFirstChildOfClass("PlayerGui")
 	if playerGui then
-		for name in HUD do
-			local gui = playerGui:FindFirstChild(name)
-			if gui then
+		for _, gui in playerGui:GetChildren() do
+			if HUD[gui.Name] then
 				for _, piece in piecesOf(gui) do
 					table.insert(list, piece)
 				end
@@ -171,9 +173,9 @@ local function setHudHidden(hidden: boolean)
 		end
 		return
 	end
-	for _, o in hudPieces() do
-		local piece = pieces[o]
-		if piece then
+	-- everything that went away comes back, whatever GUI it is in now
+	for o, piece in pieces do
+		if o.Parent then
 			TweenService:Create(o, HUD_IN, { Position = piece.rest }):Play()
 			Transitions.fade(o, 0, HUD_IN.Time)
 			o.Interactable = true

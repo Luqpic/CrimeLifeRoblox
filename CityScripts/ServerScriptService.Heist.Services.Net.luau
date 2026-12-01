@@ -78,6 +78,9 @@ local REMOTE_NAMES = {
 	-- the round-advance path already uses -- the client never learns any
 	-- word, only its scrambled letters.
 	"RandomizeWordRequested",
+	-- 2026-12-01 (developer: "add hints for guessing word puzzle"): the HINT button, a request like Randomise; the server
+	-- reveals one letter of its own word in place (2 a word), the client never learns the rest.
+	"WordScrambleHintRequested",
 	-- Global notification popups (spec addendum). Both are ToClient broadcasts
 	-- carrying nothing the client could exploit: a location name it already
 	-- learns from HeistState anyway, and a player name already visible on every
@@ -326,6 +329,13 @@ end
 -- server-held state; nothing the client sends can influence it.
 function Net:OnRandomizeWordRequested(callback: (player: Player) -> ())
 	self.remotes.RandomizeWordRequested.OnServerEvent:Connect(function(player)
+		callback(player)
+	end)
+end
+
+-- The client's HINT click (2026-12-01). No payload: the budget and the word are server-held.
+function Net:OnWordScrambleHintRequested(callback: (player: Player) -> ())
+	self.remotes.WordScrambleHintRequested.OnServerEvent:Connect(function(player)
 		callback(player)
 	end)
 end

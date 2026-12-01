@@ -86,3 +86,6 @@ Engine behaviour of cameras, the mouse, keys, touch and ProximityPrompts. Harnes
 - The emulator reports mouse and keyboard for a moment after Play starts. Read the input type at layout time and on change.
 
 Related: [[Engine Traps MOC]] · [[Physics and Character Traps]]
+
+## The number keys are the hotbar's (2026-12-01)
+An UserInputService listener for 1 to 9 sees them as processed (the hotbar sinks them) and the hotbar equips a weapon instead. Bind them with ContextActionService:BindActionAtPriority above the hotbar and return Sink while a menu needs them, and unbind after. [[2026-12-01 Drag Previews NPC Chat Thread Puzzle Fixes Red Errors]]

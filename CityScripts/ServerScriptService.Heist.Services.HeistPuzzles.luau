@@ -22,18 +22,23 @@ HeistPuzzles.COLORS = { "Red", "Blue", "Yellow", "Green", "Purple" }
 HeistPuzzles.PADS = 9
 HeistPuzzles.PIECES = 8
 HeistPuzzles.PICK = 4
-HeistPuzzles.WATCH_STEP = 0.55 -- a pattern step on screen: 0.45 s lit and a 0.1 s gap (HeistPuzzleClient)
-HeistPuzzles.WATCH_LEAD = 0.6 -- the pause before a pattern plays
+-- 2026-12-01 (developer: "For pattern memory, start the pattern sequence atleast 1 second, not immediately when opening the
+-- GUI. Also be forgiving"; picker "3 tries, replays on a miss"): slower steps, 1.2 s before the first pattern, a miss
+-- replays the same pattern slower, three tries.
+HeistPuzzles.WATCH_STEP = 0.7 -- a pattern step on screen: 0.55 s lit and a 0.15 s gap (HeistPuzzleController)
+HeistPuzzles.WATCH_STEP_SLOW = 0.95 -- the replay after a miss: 0.75 s lit and a 0.2 s gap
+HeistPuzzles.WATCH_LEAD = 0.8 -- the pause before a pattern plays
+HeistPuzzles.WATCH_LEAD_FIRST = 1.2 -- the pause before the first one (the screen has just opened)
 HeistPuzzles.REACH_ALLOWANCE = 6
 HeistPuzzles.INPUTS_PER_SECOND = 20 -- moves past this in one second are ignored (taps can arrive in one frame)
 HeistPuzzles.CHECK_EVERY = 0.25
 
 HeistPuzzles.PRESETS = table.freeze({
 	BankTerminal1 = { kind = "Wire", title = "WIRE SPLICE", subtitle = "Bank · Terminal 1", wires = 4, seconds = 20, mistakes = 3 },
-	BankTerminal2 = { kind = "Memory", title = "PATTERN MEMORY", subtitle = "Bank · Terminal 2", rounds = { 3, 4, 5, 6 }, mistakes = 2 },
+	BankTerminal2 = { kind = "Memory", title = "PATTERN MEMORY", subtitle = "Bank · Terminal 2", rounds = { 3, 4, 5, 6 }, mistakes = 3 },
 	BankVault = { kind = "Fingerprint", title = "FINGERPRINT MATCH", subtitle = "Bank · Vault door", seconds = 30, mistakes = 2 },
 	CasinoComputer2 = { kind = "Wire", title = "WIRE SPLICE", subtitle = "Casino · Security computer 2", wires = 5, seconds = 18, mistakes = 3 },
-	CasinoComputer3 = { kind = "Memory", title = "PATTERN MEMORY", subtitle = "Casino · Security computer 3", rounds = { 4, 5, 6 }, mistakes = 2 },
+	CasinoComputer3 = { kind = "Memory", title = "PATTERN MEMORY", subtitle = "Casino · Security computer 3", rounds = { 4, 5, 6 }, mistakes = 3 },
 })
 
 ------------------------------------------------------------------------------------------------ pure (HeistPuzzles_Test)
@@ -272,8 +277,8 @@ local function mistake(a: Attempt): boolean -- true when that was the last one a
 	return false
 end
 
-local function watchTime(seq: { number }): number
-	return os.clock() + HeistPuzzles.WATCH_LEAD + #seq * HeistPuzzles.WATCH_STEP
+local function watchTime(seq: { number }, lead: number?, step: number?): number
+	return os.clock() + (lead or HeistPuzzles.WATCH_LEAD) + #seq * (step or HeistPuzzles.WATCH_STEP)
 end
 
 -- Opens `presetName` (PRESETS) for `player` at `host` (reach: its prompt's MaxActivationDistance). onSolved(player) runs
@@ -307,7 +312,7 @@ function HeistPuzzles.start(player: Player, presetName: string, host: BasePart, 
 		data = { left = a.state.left, right = a.state.right }
 	elseif preset.kind == "Memory" then
 		a.state = HeistPuzzles.makeMemory(preset.rounds, rng)
-		a.watchUntil = watchTime(a.state.seq)
+		a.watchUntil = watchTime(a.state.seq, HeistPuzzles.WATCH_LEAD_FIRST)
 		data = { round = 1, rounds = #preset.rounds, seq = a.state.seq }
 	else
 		a.state = HeistPuzzles.makeFingerprint(rng)
@@ -387,13 +392,15 @@ local function onInput(player: Player, kind: unknown, id: unknown, x: unknown, y
 			if result == "wrong" and mistake(a) then
 				return
 			end
-			a.watchUntil = watchTime(a.state.seq)
+			local slow = result == "wrong"
+			a.watchUntil = watchTime(a.state.seq, nil, if slow then HeistPuzzles.WATCH_STEP_SLOW else nil)
 			remoteEvent:FireClient(player, "update", {
 				id = a.id,
 				result = result,
 				round = a.state.round,
 				seq = a.state.seq,
 				mistakes = a.mistakes,
+				slow = slow,
 			})
 		end
 	elseif pk == "Fingerprint" and kind == "check" then

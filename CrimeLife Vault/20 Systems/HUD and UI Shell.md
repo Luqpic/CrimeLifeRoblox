@@ -99,7 +99,11 @@ The admin panel (`AdminPanelGui`, F2) and its HUD button (`AdminHudGui`, a 76 x 
 ## Outline weight and Edit = Play sizes (2026-12-01)
 Every sliced kit piece draws its outline at the HUD buttons' weight on screen: `UI.Kit.fitSlice` (inside `Kit.setImage`, so every skin, `Kit.set` swap and outside caller) sets `SliceScale = 0.25 x Kit.hudScale() / resting UIScales`, thinner only where the box is shorter than the piece's corners; measured on the resting size (Pop, HoverPop, TiltScale, FxScale, PopScale, IconScale cancel out), refitted in Play on resize and viewport change. `Kit.hudScale()` is the HUD column's formula, used by `HudClusterScale` too. The kit art is heavier (`kit.py` `OW` 5). The Edit GUIs carry Play's layout scales at the developer's viewport (column 0.629, crates 0.923, city map 0.862, minimap 0.75, garage 0.90, weapon card 0.699) and Kit reads the Edit viewport. Bars are at least 14 px tall to carry the rim. IconFx tips drop when their button slides out from under the cursor and read `HoverLabel` live. [[2026-12-01 Outline Weight Hex Stats Avatar Frame Car Prompts]]
 
+## Panels, swaps, close X (2026-12-01 night)
+`UI.Panels.hudPieces` walks every HUD ScreenGui (duplicates too) and the return brings back everything in `pieces`. `Transitions.swap` cancels a page's drift before putting it at rest. Kit Close art has room around the X. `UI.DragSpin` is the shared drag to rotate. [[2026-12-01 Drag Previews NPC Chat Thread Puzzle Fixes Red Errors]]
+
 ## History
+- 2026-12-01 (night): panels, swaps, close x. [[2026-12-01 Drag Previews NPC Chat Thread Puzzle Fixes Red Errors]]
 - 2026-12-01 (evening): outline weight and edit = play sizes. [[2026-12-01 Outline Weight Hex Stats Avatar Frame Car Prompts]]
 - 2026-12-01: the CAR button shows the developer's car icon (`Icons.Garage`); the phone MENU copy drops it. [[2026-12-01 Friends Players Garage Icons]]
 - 2026-12-01: weapon card bottom left with a slide; phones and tablets: MENU fold (`HudTouchLayout`), round minimap, ammo pill; the column without the cash shop button (STORE); `UI.Effects` reset keeps a controller-placed Position; `Transitions.makeTracker` keeps a mid-swap page's reading. [[2026-12-01 Gacha Fix Store Weapon HUD Holster GUI Audit]]

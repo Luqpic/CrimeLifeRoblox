@@ -134,3 +134,6 @@ A server `PivotTo` in `CharacterAdded` right after `WaitForChild("HumanoidRootPa
 
 ## An invisible Handle inflates a weapon's box (2026-12-01)
 Tools carry a transparent `Handle` (the crowbar's is a 0.92 stud cube, thicker than the bar). A pose sized from all parts' bounds held the back weapon off the body by the difference. Size such fits from visible parts only. [[2026-12-01 Outline Weight Hex Stats Avatar Frame Car Prompts]]
+
+## Newer rigs have AnimationConstraint necks (2026-12-01)
+The city's NPCs (R15) use AnimationConstraint joints: Head.Neck is not a Motor6D, so code that looks for a Motor6D finds nothing and poses nothing (silently). Pose through `ShoulderCamera.joint`, which handles both (Motor6D C0, or the constraint's Attachment0 CFrame). Studio's execute tool also cannot write a Motor6D C0 ("read only"): test poses from game code. [[2026-12-01 Drag Previews NPC Chat Thread Puzzle Fixes Red Errors]]

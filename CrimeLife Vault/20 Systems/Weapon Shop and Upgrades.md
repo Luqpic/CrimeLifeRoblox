@@ -69,7 +69,11 @@ Unowned weapons come from crates (`ReplicatedStorage.Gacha`, `ServerScriptServic
 ## Hexagon stats, glow, crate hover and card backs (2026-12-01)
 The detail page's stats are `UI.StatHex` (built into the template in Edit, `StatHex.set` at run time): a navy hexagon chart, a magenta to yellow polygon, six coloured hexagon badges (icon, value tag, name on hover and long press). Guns: damage (x pellets), fire rate, magazine, range, reload, accuracy (100 - 7 x spread); melee: damage, speed, reach, knockback, bleed, stun. The catalog carries reloadTime, spread, raysPerShot, knockbackForce and the bleed and stun values. The viewport sits at Z5 above the stage's lifted glow. The price or rarity pill fits its word. Crate buttons wider than 1.8 pop through a UIScale (no tilt); stage cards show only back art until their own flip (`HiddenFace`). [[2026-12-01 Outline Weight Hex Stats Avatar Frame Car Prompts]]
 
+## Drag, grid drift, price line (2026-12-01 night)
+The detail stage drags to turn and tilt the weapon (`UI.DragSpin`, `HeroStage.DragHint` until the first drag). The grid and tabs no longer stay 36 px off after a close mid-swap (`Transitions.swap` cancels the drift before restoring). The upgrade or note line sits under the action buttons, centred, no coin. Not enough cash shows the red card. [[2026-12-01 Drag Previews NPC Chat Thread Puzzle Fixes Red Errors]]
+
 ## History
+- 2026-12-01 (night): drag, grid drift, price line. [[2026-12-01 Drag Previews NPC Chat Thread Puzzle Fixes Red Errors]]
 - 2026-12-01 (evening): hexagon stats, glow, crate hover and card backs. [[2026-12-01 Outline Weight Hex Stats Avatar Frame Car Prompts]]
 - 2026-12-01: detail page reworked (header row, aligned columns, STATS card, full-width action); the crate reward screen fix (page switched before the panel shows); the stage chest is the Creator Store wooden chest, painted per crate. [[2026-12-01 Gacha Fix Store Weapon HUD Holster GUI Audit]]
 - 2026-12-01: category tabs show the Flow icons (full colour, 50 x 30, hover labels above), Upgrade on the level chip, Spray on the spray chip; the price row moved above UPGRADE (it sat under the chips). [[2026-12-01 GUI Icons Placed and Interactive]]

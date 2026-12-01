@@ -53,6 +53,10 @@ The full wording of each request is in [[Original Prompts]]; every picker answer
 - **OBT motions:** "Reuse the aiming animation, putting weapon at the back (use first slot) and equip/dequip animation from OBT with sounds" (2026-12-01).
 - **One store:** "combine the gamepass and cash shop GUI HUD, rework the frame on top of it. Ensure they transition seamlessly between each other" (2026-12-01); picks: one STORE button, tabs in the header.
 - **Missing icons:** "for the missing icons, just send me the prompt in this chat" (2026-12-01).
+- **Icon prompts in the chat, easy to navigate:** "For the icons, just give me in this chat, easy fo rme to navigate" (2026-12-01): a section in the report, not a file.
+- **Previews turn by hand:** "Let me drag and rotate the cars and weapons in tehir preview" (2026-12-01).
+- **Errors are red, bottom right:** "When tehre's a error like lwo money to purchase, make it red, turn it into a notification taht comes form the bottom right side" (2026-12-01).
+- **Overheads seen from far, small:** "Make the overheadGUI of the robbery places can be seen from far away 'but becomes small as fixated'" (2026-12-01).
 - **Phones and tablets count:** "we are considering mobile players too. Ensure to scale for mobileplayers. I don't want to crowd teh screen with too much GUIs on viewport which makes it hard for mobile and tablet players too" (2026-12-01). Every GUI is checked at phone and tablet size; show less rather than more; keep the thumbstick and touch buttons clear. [[Phones First and Keep Optimised]]
 - Every text is centred horizontally and vertically inside its frame: "Can you center the text vertically and horizontally on each GUI" (2026-11-30). In Studio: `TextXAlignment.Center` + `TextYAlignment.Center` on every label.
 - Every text has padding inside its frame and HUD element: "Ensure there's a padding for each text in the frame and HUD GUI" (2026-11-30). In Studio: a `UIPadding` on every label (never text touching a rim).
@@ -74,6 +78,7 @@ The full wording of each request is in [[Original Prompts]]; every picker answer
 - **The casino has no betting** (2026-11-14).
 
 ## Robberies and police
+- **Puzzles are fair:** pattern memory starts "atleast 1 second" after opening and is "forgiving"; word puzzles have hints; titles and logos never "awkward" (2026-12-01).
 - Police: "Escalate in stars"; caught: "Die, lose the haul"; escape: "Break sight, then cool down"; banking while wanted: "No, you still have to escape" (2026-11-17).
 - "Polices initially aren't there in the robbery buildings but appear once you start robbing. Security guards only exist in bank and newsstation. Armed Police appear when you have high wanted level" (2026-11-17).
 - **Realistic heat:** "the max stars you could get from robbing small storees liek gas2go, newstation and slow foods is 2-3 stars depending on how much polices you kill, while bank should be 4-5 ... I don't find it realistic how robbing all places leaves 5 stars. be realistic in the environment" (2026-11-21).
@@ -84,6 +89,7 @@ The full wording of each request is in [[Original Prompts]]; every picker answer
 - Civilians can be killed, "ragdoll liek everyone else adn disappear once the robbery ends", back at the next opening (2026-11-21).
 
 ## NPCs and enemies
+- **Talking is realistic:** "slide the camera behind teh player and teh npc's head looks at the player (only if teh player is infront of the npc), the player cannot interact with the npc from behind, tryna put some realism"; the speech "on teh side like a side chat GUI but overhead for them, then your cursor becomes free ... and select teh choices", and it "doesn't scale as I go further or nearer" (2026-12-01); picked a chat thread.
 - Smooth movement, always: "I need them smoothen" (2026-11-20); "I want them to move fluidly" (2026-11-20).
 - Priorities: "police prioritise players but criminals still prioritise police" (2026-11-21, replacing the mutual priority of 2026-11-20, which "backfires").
 - Gangs stay home: "Ensure the criminals never leave their designated area (but can still attack from a distance)"; keep patrols away from gang areas (2026-11-21). Patrols walk by the colourful buildings all over the map (2026-11-21).

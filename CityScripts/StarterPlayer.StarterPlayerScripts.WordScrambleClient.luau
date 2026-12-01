@@ -50,6 +50,14 @@ local randomizeButton = puzzleContainer:WaitForChild("RandomizeButton")
 -- panel slice with NO text, because its label carries a live counter. The
 -- button itself is now a transparent hit target and this is what renders.
 local randomizeLabel = randomizeButton:WaitForChild("Label")
+-- Hints (2026-12-01, developer: "add hints for guessing word puzzle"; picker "Clue + reveal letters"): the clue line, the
+-- pattern of revealed letters ("T _ _ F T") and the HINT button (2 a word). The server picks the letter.
+local clueLabel = puzzleContainer:WaitForChild("ClueLabel") :: TextLabel
+local patternLabel = puzzleContainer:WaitForChild("PatternLabel") :: TextLabel
+local hintButton = puzzleContainer:WaitForChild("HintButton") :: GuiButton
+local hintLabel = hintButton:WaitForChild("Label") :: TextLabel
+local hintsRemaining = 0
+local lastScrambled: string?, lastRound: number? = nil, nil
 local UITheme = require(ReplicatedStorage:WaitForChild("SharedSystems"):WaitForChild("UITheme"))
 
 -- Letter tiles are built at runtime rather than baked into the chrome: WORDS
@@ -220,7 +228,13 @@ local function setRandomizeEnabled(enabled: boolean)
 	randomizeLabel.TextTransparency = enabled and 0 or 0.45
 end
 
+local function setHintEnabled(enabled: boolean)
+	hintButton.Active = enabled
+	hintLabel.TextTransparency = enabled and 0 or 0.45
+end
+
 local function setInputEnabled(enabled: boolean)
+	setHintEnabled(enabled and hintsRemaining > 0)
 	guessBox.TextEditable = enabled
 	submitButton.Active = enabled
 	-- The randomise button follows the same input gate as the guess box --
@@ -255,9 +269,18 @@ local function openRound(payload)
 	roundLabel.Text = string.format("ROUND %d / %d", payload.roundIndex, payload.roundCount)
 	renderScrambled(payload.scrambled)
 	randomizesRemaining = payload.randomizesRemaining or 0
-	randomizeLabel.Text = string.format("RANDOMISE WORD  \u{00B7}  %d LEFT", randomizesRemaining)
-	feedbackLabel.Text = ""
-	guessBox.Text = ""
+	randomizeLabel.Text = string.format("RANDOMISE  \u{00B7}  %d LEFT", randomizesRemaining)
+	hintsRemaining = payload.hintsRemaining or 0
+	hintLabel.Text = string.format("HINT  \u{00B7}  %d LEFT", hintsRemaining)
+	clueLabel.Text = if payload.clue and payload.clue ~= "" then "Clue: " .. payload.clue else ""
+	patternLabel.Text = payload.pattern or ""
+	-- a hint re-sends the same word: keep what the player has typed
+	local sameWord = wordScrambleGui.Enabled and payload.scrambled == lastScrambled and payload.roundIndex == lastRound
+	lastScrambled, lastRound = payload.scrambled, payload.roundIndex
+	if not sameWord then
+		feedbackLabel.Text = ""
+		guessBox.Text = ""
+	end
 	setInputEnabled(true)
 	puzzleContainer.Visible = true -- undo any breach-sequence hide from a prior attempt
 	breachedLabel.Visible = false
@@ -367,6 +390,14 @@ randomizeButton.Activated:Connect(function()
 	if not randomizeButton.Active then return end
 	if randomizesRemaining <= 0 then return end
 	randomizeRemote:FireServer()
+end)
+
+local hintRemote = remotes:WaitForChild("WordScrambleHintRequested")
+hintButton.Activated:Connect(function()
+	if not hintButton.Active or hintsRemaining <= 0 then
+		return
+	end
+	hintRemote:FireServer()
 end)
 
 exitButton.Activated:Connect(exitWordScramble)

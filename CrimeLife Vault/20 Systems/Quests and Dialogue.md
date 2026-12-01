@@ -78,7 +78,11 @@ Each `Workspace.Quests` giver stands about 80 studs from its criminals' `EnemySp
 - The Security shirt is a marketplace asset printed "RO-GHOUL" on the back.
 - The five later givers were placed in a line at temporary positions on 2026-09-16; no log records them being moved.
 
+## Conversations as a chat thread (2026-12-01 night)
+`ReplicatedStorage.DialogModule` rewritten behind the same API (now mirrored): the NPC's line types into `StarterGui.NpcChatBubble` (a pixel-sized BillboardGui on the head, beside it, never scaling with distance); replies are `StarterGui.NpcChatGui` (YOUR REPLY, numbered kit buttons, LEAVE), keys 1 to 9 and Q/B bound above the hotbar with ContextActionService (sunk); the camera glides over your left shoulder onto the NPC (Scriptable, render step `NpcTalkCamera`), controls off, weapon put away, cursor free, the HUD away (Panels "Dialogue"), a glide back on leaving. Prompts (tag NPCprompt and every registered prompt) show only in front of the NPC and while no conversation is open; `triggerDialog` refuses from behind. Heads follow you in front within 16 studs through `ShoulderCamera.joint` (AnimationConstraint necks). The old in-world dialog plate (Head.gui.dialog) is hidden; the name plate hides while talking. [[2026-12-01 Drag Previews NPC Chat Thread Puzzle Fixes Red Errors]]
+
 ## History
+- 2026-12-01 (night): conversations as a chat thread. [[2026-12-01 Drag Previews NPC Chat Thread Puzzle Fixes Red Errors]]
 - 2026-11-21: active quests show in the side HUD (`QuestTracker`, reads the `Quest_*` attributes). [[2026-11-21 Vault Police Realistic Heat Quest HUD Patrols Sneak Camera Cleanup Underground]]
 - 2026-11-18: turn-in records and saves before it pays; refusal toasts ("Too far away.", "Not ready yet.", "Your level is too low.") on the existing remotes; the restore prunes the save; the ready line lost its double hyphen ("Clean work."). [[2026-11-18 Open Items Pass]]
 - 2026-11-17 (city): the givers become crooked cops: new nameplates with ranks and new lines in `QuestDialogueController`; quests unchanged. [[2026-11-17 Police and Wanted]]

@@ -255,13 +255,17 @@ function Transitions.swap(from: GuiObject?, to: GuiObject?, direction: number?)
 		local generation = (pageGeneration[from] or 0) + 1
 		pageGeneration[from] = generation
 		Transitions.refresh(from)
-		TweenService:Create(from, TweenInfo.new(PAGE_TIME * 0.6, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+		local move = TweenService:Create(from, TweenInfo.new(PAGE_TIME * 0.6, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
 			Position = rest + UDim2.fromOffset(-dir * PAGE_SHIFT, 0),
-		}):Play()
+		})
+		move:Play()
 		Transitions.fade(from, 1, PAGE_TIME * 0.6, function()
 			if pageGeneration[from] ~= generation then
 				return
 			end
+			-- the drift stops first (2026-12-01): a panel closing mid-swap cancels the fade, so this ran while the drift
+			-- was still moving and the drift then left the page 36 px off (the weapon grid over the loadout slots)
+			move:Cancel()
 			from.Visible = false
 			from.Position = rest
 			Transitions.set(from, 0)

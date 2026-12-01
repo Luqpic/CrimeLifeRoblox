@@ -189,3 +189,18 @@ Inside the weapon shop's Global GUI a new CanvasGroup (the first hexagon polygon
 
 ## The kit lifts a skinned frame's contents to its ZIndex + 1 (2026-12-01)
 In a Global GUI, `Kit.liftContents` raises everything inside a skinned frame. The weapon stage's glow (Z2) became Z3 and tied with the 3D viewport (Z3) beside it, and the glow won by tree order. Give a sibling that must stay on top a clear margin (viewport Z5). [[2026-12-01 Outline Weight Hex Stats Avatar Frame Car Prompts]]
+
+## A page drift can outlive its own reset (2026-12-01)
+`Transitions.swap` tweened the old page 36 px aside and reset it in the fade's callback. Closing the panel mid-swap cancels the fade (Completed fires early), the reset runs, and the still-running drift then moves the page back off. Cancel the drift tween before resetting. [[2026-12-01 Drag Previews NPC Chat Thread Puzzle Fixes Red Errors]]
+
+## Looking up a ScreenGui by name finds one of several (2026-12-01)
+Each weapon in the backpack clones its own ReticleGui and BlasterGui into PlayerGui. `PlayerGui:FindFirstChild(name)` returned only the first, so `UI.Panels` sent a newly added weapon's GUI away and never brought it back (no crosshair). Walk every child with the name, and bring back everything you sent away. [[2026-12-01 Drag Previews NPC Chat Thread Puzzle Fixes Red Errors]]
+
+## A kit rule with a wildcard matches more than you meant (2026-12-01)
+`WireSplice.Body.L*` (the plugs L1 to L5) matched `Live` too, and rules are first match, so the dragged wire drew as a squeezed plug. Put the specific rule first, or name wildcard targets so they cannot collide. [[2026-12-01 Drag Previews NPC Chat Thread Puzzle Fixes Red Errors]]
+
+## The kit hides a clear element's skin (2026-12-01)
+An element with BackgroundTransparency 1 is treated as clear (popup rule) and its skin stays hidden unless ALWAYS. The runtime-built DROP SUPPLIES ImageButton was clear, so its gold never showed: give it a background (the kit hides it anyway). [[2026-12-01 Drag Previews NPC Chat Thread Puzzle Fixes Red Errors]]
+
+## A UIPadding on a skinned button moves its skin (2026-12-01)
+UIPadding offsets every child, the KitSkin included. To inset a button's text, put the text in a child label instead of padding the button. [[2026-12-01 Drag Previews NPC Chat Thread Puzzle Fixes Red Errors]]

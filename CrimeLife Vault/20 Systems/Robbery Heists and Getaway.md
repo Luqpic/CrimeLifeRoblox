@@ -148,7 +148,11 @@ Details: [[2026-11-20 Walking Bank Guards and Edit Rigs]].
 - **`HeistShared.LocationState`** (Configuration): `Net:BroadcastState` also writes `<Location>State`, `<Location>EndsAt`, `<Location>CooldownEndsAt`, so a player who joins after a broadcast reads the real state; `HeistClient` seeds its badges from it (before, a late joiner saw Idle everywhere until the next change).
 - Street ATMs outside the heists: [[City Map and Plots]].
 
+## Overheads map-wide (2026-12-01 night)
+`HeistClient` sizes every `StatusBillboard` by camera distance: 100 px to 120 studs, down to 44 px at 700, then fixed; `MaxDistance` infinite (also in Edit). DROP SUPPLIES: text, duffel icon, BACKSPACE, 300 px, above the XP bar. [[2026-12-01 Drag Previews NPC Chat Thread Puzzle Fixes Red Errors]]
+
 ## History
+- 2026-12-01 (night): overheads map-wide. [[2026-12-01 Drag Previews NPC Chat Thread Puzzle Fixes Red Errors]]
 - 2026-11-21: the Bank's gold room plan (`Config.HeistPoliceGold`: 3 + 2 / 60 s, cap 6, from the vault opening at `HeistMarkers.HeistPoliceGoldSpawn1..3`); guards publish `Aware` and can be taken down; the Bank underground is sealed by `Map.UndergroundShells.BankVault`. [[2026-11-21 Vault Police Realistic Heat Quest HUD Patrols Sneak Camera Cleanup Underground]]
 - 2026-11-21: the civilians (cashiers, clerks, news workers, the SlowFoods Manager) are cloned from their dressed Edit rigs (`NPCSpawnManager._rigs`; the plain template made them grey), turn `Scared` (scared face) while robbed, and can be killed: no `Invulnerable`, `NoKillReward` (heat only), ragdoll through `RagdollController`, the body goes at `Seal`, a fresh one at `Rearm`; a killed Manager keeps the key on his body (`FleeingManager._die`). [[2026-11-21 Serious Faces Killable Civilians Priority Gang Areas]]
 - 2026-11-20 night: the Bank's guards: the cover and post markers were invisible solid blocks (made non-colliding); in a robbery with nobody in sight a guard walks a 14-stud beat, a gun guard moves cover after a burst (40 %), sight through `ShotResolver.hasLineOfSight`; shots pass the vault's zone boxes. [[2026-11-20 Bank Guards Vault Shots Patrol Paths Park and Faces]]

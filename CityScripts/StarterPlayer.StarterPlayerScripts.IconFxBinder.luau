@@ -96,6 +96,50 @@ local function consider(d: Instance)
 	end
 end
 
+-- A title's icon (an ImageLabel named TitleIcon beside a TextLabel named Title, every puzzle window) sits a fixed gap left
+-- of the title's text as it is drawn (2026-12-01, developer: "ensure to check all the puzzle UI and their logo and title
+-- doesn't become awkward"): the kit redraws titles larger in Play than Edit measures them, so positions written in Edit
+-- drifted onto the text. Follows the text when it changes.
+local TITLE_GAP = 8
+local alignedTitles: { [Instance]: boolean } = setmetatable({}, { __mode = "k" }) :: any
+local function alignTitleIcon(icon: Instance)
+	if alignedTitles[icon] or not icon:IsA("GuiObject") or icon.Name ~= "TitleIcon" then
+		return
+	end
+	local title = icon.Parent and icon.Parent:FindFirstChild("Title")
+	if not (title and title:IsA("TextLabel")) then
+		return
+	end
+	alignedTitles[icon] = true
+	local t = title :: TextLabel
+	local function place()
+		local drawn = t:FindFirstChild("KitText")
+		local source = if drawn and drawn:IsA("TextLabel") then drawn else t
+		local w = source.TextBounds.X
+		if w <= 0 then
+			return
+		end
+		local iconW = icon.Size.X.Offset
+		local ax = t.AnchorPoint.X
+		icon.AnchorPoint = Vector2.new(0, 0.5)
+		icon.Position = UDim2.new(
+			t.Position.X.Scale + t.Size.X.Scale * (0.5 - ax),
+			t.Position.X.Offset + t.Size.X.Offset * (0.5 - ax) - w / 2 - TITLE_GAP - iconW,
+			t.Position.Y.Scale + t.Size.Y.Scale * (0.5 - t.AnchorPoint.Y),
+			t.Position.Y.Offset + t.Size.Y.Offset * (0.5 - t.AnchorPoint.Y)
+		)
+	end
+	t:GetPropertyChangedSignal("TextBounds"):Connect(place)
+	task.delay(0.5, function()
+		local drawn = t:FindFirstChild("KitText")
+		if drawn and drawn:IsA("TextLabel") then
+			drawn:GetPropertyChangedSignal("TextBounds"):Connect(place)
+		end
+		place()
+	end)
+	place()
+end
+
 local watched: { [Instance]: boolean } = setmetatable({}, { __mode = "k" }) :: any
 local function watch(gui: Instance)
 	if not gui:IsA("LayerCollector") or watched[gui] then
@@ -104,11 +148,13 @@ local function watch(gui: Instance)
 	watched[gui] = true
 	for _, d in gui:GetDescendants() do
 		consider(d)
+		alignTitleIcon(d)
 	end
 	gui.DescendantAdded:Connect(function(d)
 		task.defer(function()
 			if d.Parent then
 				consider(d)
+				alignTitleIcon(d)
 			end
 		end)
 	end)

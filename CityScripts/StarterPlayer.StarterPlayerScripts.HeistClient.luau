@@ -501,6 +501,35 @@ for _, location in ipairs(LOCATIONS) do
 	end
 end
 
+-- Robbery overheads seen from anywhere (2026-12-01, developer: "Make the overheadGUI of the robbery places can be seen from
+-- far away 'but becomes small as fixated'"; picker "Shrink to a fixed small size"): full size up to OVERHEAD_NEAR studs
+-- from the camera, shrinking to OVERHEAD_SMALL px by OVERHEAD_FAR, then that size across the whole map (the anchors are
+-- Persistent, so they never stream out). The logo and the state ring stay readable at the small size.
+local OVERHEAD_NEAR, OVERHEAD_FAR = 120, 700
+local OVERHEAD_BIG, OVERHEAD_SMALL = 100, 44
+local overheads: { [BasePart]: BillboardGui } = {}
+for _, anchor in locationAnchors do
+	local gui = anchor:FindFirstChild("StatusBillboard")
+	if gui and gui:IsA("BillboardGui") then
+		gui.MaxDistance = math.huge
+		overheads[anchor] = gui
+	end
+end
+RunService.RenderStepped:Connect(function()
+	local camera = workspace.CurrentCamera
+	if not camera then
+		return
+	end
+	local eye = camera.CFrame.Position
+	for anchor, gui in overheads do
+		local t = math.clamp(((eye - anchor.Position).Magnitude - OVERHEAD_NEAR) / (OVERHEAD_FAR - OVERHEAD_NEAR), 0, 1)
+		local size = math.floor(OVERHEAD_BIG + (OVERHEAD_SMALL - OVERHEAD_BIG) * t + 0.5)
+		if gui.Size.X.Offset ~= size then
+			gui.Size = UDim2.fromOffset(size, size)
+		end
+	end
+end)
+
 -- Per-location EscapeDistance, read from the SAME config module the server's
 -- own Getaway service was constructed from (spec:
 -- Getaway-Distance-Claim-And-GUI, 2026-09-19). Deliberately NOT a hardcoded
@@ -882,16 +911,54 @@ end)
 local dropButton = Instance.new("ImageButton")
 dropButton.Name = "DropSuppliesButton"
 dropButton.AnchorPoint = Vector2.new(0.5, 1)
-dropButton.Position = UDim2.new(0.5, 0, 1, -40)
-dropButton.Size = UDim2.fromOffset(UITheme.Size.DropSupplies.X, UITheme.Size.DropSupplies.Y)
-dropButton.BackgroundTransparency = 1
-dropButton.Image = UITheme.Assets.DropSupplies
+-- above the XP bar and hotbar (2026-12-01: at -40 it sat on top of them)
+dropButton.Position = UDim2.new(0.5, 0, 1, -168)
+dropButton.Size = UDim2.fromOffset(300, UITheme.Size.DropSupplies.Y) -- room for the words and the key (2026-12-01)
+-- 2026-12-01 (developer: "When I carry an item, the yellow gui is blank"): the words were baked into the old picture,
+-- which the kit replaced with its gold button; now they are text, with the key on a keyboard (BACKSPACE, Roblox's own
+-- drop key) and the duffel icon. Not clear (BackgroundTransparency 0, hidden by the kit itself): a clear element's kit
+-- skin stays hidden, and the gold button never showed.
+dropButton.Image = ""
+dropButton.BackgroundTransparency = 0
+dropButton.BackgroundColor3 = Color3.fromRGB(255, 190, 46)
 dropButton.AutoButtonColor = false
 dropButton.Visible = false
+do
+	local label = Instance.new("TextLabel")
+	label.Name = "Label"
+	label.BackgroundTransparency = 1
+	label.Size = UDim2.new(1, -56, 1, -6)
+	label.Position = UDim2.fromOffset(46, 0)
+	label.RichText = true
+	label.Text = "DROP SUPPLIES"
+	label.TextSize = 20
+	label.TextColor3 = Color3.new(1, 1, 1)
+	label.ZIndex = 3
+	label.Parent = dropButton
+	local function keyHint()
+		label.Text = if UserInputService.PreferredInput == Enum.PreferredInput.KeyboardAndMouse
+			then 'DROP SUPPLIES  <font size="12" transparency="0.25">BACKSPACE</font>'
+			else "DROP SUPPLIES"
+	end
+	keyHint()
+	UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(keyHint)
+	IconFx.place(dropButton, "Duffel", {
+		AnchorPoint = Vector2.new(0, 0.5),
+		Position = UDim2.new(0, 10, 0.5, -3),
+		Size = UDim2.fromOffset(30, 30),
+		ZIndex = 3,
+	})
+end
 dropButton.Parent = gui
 
-dropButton.MouseButton1Click:Connect(function()
+local function dropSupplies()
 	remotes:WaitForChild("DropSupplies"):FireServer()
+end
+dropButton.Activated:Connect(dropSupplies)
+UserInputService.InputBegan:Connect(function(input, processed)
+	if not processed and input.KeyCode == Enum.KeyCode.Backspace and dropButton.Visible then
+		dropSupplies()
+	end
 end)
 
 local function isCarryingSupplies(): boolean
@@ -1061,12 +1128,16 @@ local function applyZoneTransform(angle: number, zoneWidth: number)
 	if lockpickZone.Image ~= asset then lockpickZone.Image = asset end
 end
 
+-- The meter (2026-12-01, developer: "the bottom edges of the fill isn't the same shape as its container"): ProgressFill
+-- is a clip inside the glass (TUBE_INSET from its rim) rising from the bottom; the gold Liquid inside it is the glass's
+-- own capsule (round ends), pinned to the bottom, so the liquid's bottom is always the tube's round bottom and its top
+-- is level.
+local TUBE_INSET = 7
 local function applyProgress(progress: number)
 	local p = math.clamp(progress, 0, 1)
-	-- Anchored to the bottom so it fills upward, matching the redesign.
 	lockpickProgressFill.AnchorPoint = Vector2.new(0, 1)
-	lockpickProgressFill.Position = UDim2.fromScale(0, 1)
-	lockpickProgressFill.Size = UDim2.new(1, 0, p, 0)
+	lockpickProgressFill.Position = UDim2.new(0, TUBE_INSET, 1, -TUBE_INSET)
+	lockpickProgressFill.Size = UDim2.new(1, -2 * TUBE_INSET, p, -2 * TUBE_INSET * p)
 	lockpickPercent.Text = string.format("%d%%", math.floor(p * 100 + 0.5))
 end
 

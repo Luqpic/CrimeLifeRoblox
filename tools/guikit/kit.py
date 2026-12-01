@@ -146,9 +146,9 @@ comp("RoundNavy", 60, 60, lambda x, y: beveled(ci, x, y, 48, 48, NAVYB, 0, lip=3
 def close_btn(x, y):
     base = beveled(ci, x, y, 48, 48, RED, 0, lip=3, gloss=0.32)
     cx, cy = x + 24, y + 22.5
-    d = 9
-    xs = (f'<path d="M{cx-d},{cy-d} L{cx+d},{cy+d} M{cx+d},{cy-d} L{cx-d},{cy+d}" stroke="{OUT}" stroke-width="11" stroke-linecap="round"/>'
-          f'<path d="M{cx-d},{cy-d} L{cx+d},{cy+d} M{cx+d},{cy-d} L{cx-d},{cy+d}" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>')
+    d = 6  # 2026-12-01: room inside the disc ("The x is too big inside of the circle, please ensure there's some space")
+    xs = (f'<path d="M{cx-d},{cy-d} L{cx+d},{cy+d} M{cx+d},{cy-d} L{cx-d},{cy+d}" stroke="{OUT}" stroke-width="8.5" stroke-linecap="round"/>'
+          f'<path d="M{cx-d},{cy-d} L{cx+d},{cy+d} M{cx+d},{cy-d} L{cx-d},{cy+d}" stroke="#ffffff" stroke-width="3.8" stroke-linecap="round"/>')
     return base + xs
 
 

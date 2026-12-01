@@ -13,6 +13,7 @@ local TextService = game:GetService("TextService")
 local TweenService = game:GetService("TweenService")
 
 local Panels = require(ReplicatedStorage.UI:WaitForChild("Panels"))
+local Kit = require(ReplicatedStorage.UI:WaitForChild("Kit"))
 
 local HOLD_TIME = 4 -- unchanged from the old list version: time a card stays fully readable
 local ARRIVAL_TIME = 0.22
@@ -27,7 +28,10 @@ local CARD_HEIGHT = 64
 -- A card carrying a detail line (e.g. the kill toast's "+15 EXP" under "+5 Spraypaint") grows by one
 -- line. Cards anchor bottom-right, so the extra height extends upward and the stack offsets still hold.
 local DETAIL_LINE_HEIGHT = 20
-local DETAIL_ICON_SIZE = 18 -- the line's full height (2026-12-01: the Flow icons are drawn in colour and read at 18)
+local DETAIL_ICON_SIZE = 20 -- an icon inside a line (the second one; the first is the card's logo)
+local LOGO_SIZE = 34 -- 2026-12-01 (developer: "The logos for the notification is too small"): the first icon fills the badge
+local ERROR_RED = Color3.fromRGB(255, 82, 96)
+local ERROR_TITLE = Color3.fromRGB(255, 130, 130)
 local DEPTH_Y_STEP = 10 -- each older card sits this much higher than the one in front of it
 local DEPTH_INSET_STEP = 14 -- ...and this much narrower on each side
 local ARRIVAL_OFFSET_X = 40 -- new/expiring cards travel this far past their resting X
@@ -60,6 +64,8 @@ gui.ResetOnSpawn = false
 -- SIBLINGS -- so the cards still stack by depth under the container, and each card's content draws
 -- above its own background.
 gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+-- in front of every panel (2026-12-01): an error shows while the panel that caused it is still open
+gui.DisplayOrder = 30
 gui.Parent = playerGui
 
 -- UIScaleController skips any ScreenGui that already ships its own UIScale ("a GUI that already
@@ -241,25 +247,78 @@ local function wrapExtra(label: TextLabel): number
 	return math.max(0, math.ceil(bounds.Y) - (label.Size.Y.Offset - padY))
 end
 
-local function displayNow(message: string | Line, title: string?, detail: Detail?)
+-- The card's badge (AccentEdge) shows the first icon big (the logo) in place of its "!" on a navy square; an error card's
+-- badge is red. Swapped once the kit has skinned the badge (KitSkinner, a frame after the card is parented).
+local function restyleBadge(edge: Frame, piece: string, tint: Color3)
+	task.spawn(function()
+		local waited = 0
+		while edge.Parent and not edge:GetAttribute("KitPiece") and waited < 2 do
+			waited += task.wait()
+		end
+		if not edge.Parent then
+			return
+		end
+		Kit.set(edge, piece)
+		local skin = edge:FindFirstChild("KitSkin")
+		if skin and skin:IsA("ImageLabel") then
+			skin.ImageColor3 = tint
+		end
+	end)
+end
+
+local function addLogo(edge: Frame, line: Line): ImageLabel
+	local logo = Instance.new("ImageLabel")
+	logo.Name = "Logo"
+	logo.BackgroundTransparency = 1
+	logo.AnchorPoint = Vector2.new(0.5, 0.5)
+	logo.Position = UDim2.fromScale(0.5, 0.5)
+	logo.Size = UDim2.fromOffset(LOGO_SIZE, LOGO_SIZE)
+	logo.ScaleType = Enum.ScaleType.Fit
+	logo.Image = line.icon :: string
+	local flow = flowIconName[line.icon :: string]
+	if flow then
+		logo:SetAttribute("IconName", flow)
+		logo:SetAttribute("IconOnShow", true)
+	elseif line.iconColor then
+		logo.ImageColor3 = line.iconColor
+	end
+	logo.ZIndex = 3
+	logo.Parent = edge
+	local mark = edge:FindFirstChild("Mark")
+	if mark and mark:IsA("TextLabel") then
+		mark.Text = ""
+	end
+	return logo
+end
+
+local function displayNow(message: string | Line, title: string?, detail: Detail?, isError: boolean?)
 	local template = guiTemplates:WaitForChild("Notification")
 	local instance = template:Clone()
 	instance.Name = "Card"
 	instance.AnchorPoint = Vector2.new(1, 1)
 	local messageLine: Line = if typeof(message) == "table" then message else { text = message }
 	instance.MessageLabel.Text = messageLine.text
-	instance.TitleLabel.Text = title or "NOTICE"
+	instance.TitleLabel.Text = title or (if isError then "CAN'T DO THAT" else "NOTICE")
 	local icons: { ImageLabel } = {}
 	local detailLabel, detailIcon
+	-- the first icon is the logo in the badge; a second one (the detail line's, when the message has its own) stays inline
+	local logoLine: Line? = if messageLine.icon then messageLine elseif detail and detail.icon then detail else nil
 	if detail then
 		detailLabel = addDetail(instance, detail)
-		if detail.icon then
+		if detail.icon and logoLine ~= detail then
 			detailIcon = prependIcon(instance, detailLabel, detail)
 			table.insert(icons, detailIcon)
 		end
 	end
-	if messageLine.icon then
-		table.insert(icons, prependIcon(instance, instance.MessageLabel, messageLine))
+	local edge = instance.AccentEdge :: Frame
+	if logoLine then
+		table.insert(icons, addLogo(edge, logoLine))
+	end
+	if isError then
+		instance.TitleLabel.TextColor3 = ERROR_TITLE
+		restyleBadge(edge, "SlotWhite", ERROR_RED)
+	elseif logoLine then
+		restyleBadge(edge, "SquareNavy", Color3.new(1, 1, 1))
 	end
 	-- A message that wraps grows the card by the extra lines (upward, like the detail line); the detail
 	-- line moves down with it so the two never overlap.
@@ -382,6 +441,24 @@ function NotificationController.show(message: string | Line, title: string?, det
 		return
 	end
 	displayNow(message, title, detail)
+end
+
+-- An error the player has to see now (2026-12-01, developer: "When there's an error like low money to purchase, make it
+-- red, turn it into a notification that comes from the bottom right side"): a red card in front of every panel, never
+-- held back for one (the panel that caused it is usually the one open). `message` may lead with an icon (the logo).
+function NotificationController.error(message: string | Line, title: string?)
+	displayNow(message, title, nil, true)
+end
+
+-- The money one, said the same way everywhere: how much more is needed, with the cash logo.
+function NotificationController.notEnoughCash(missing: number?)
+	local Icons = require(ReplicatedStorage:WaitForChild("UI"):WaitForChild("Icons")) :: any
+	local text = "You don't have enough cash."
+	if missing and missing > 0 then
+		local grouped = tostring(math.ceil(missing)):reverse():gsub("(%d%d%d)", "%1,"):reverse()
+		text = "You need $" .. (grouped:gsub("^,", "")) .. " more."
+	end
+	displayNow({ text = text, icon = Icons.Cash }, "NOT ENOUGH CASH", nil, true)
 end
 
 return NotificationController

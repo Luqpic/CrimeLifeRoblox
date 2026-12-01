@@ -27,6 +27,36 @@ local WORDS = {
 	"FORGERY", "TRESPASS", "VANDALISM", "KIDNAP", "BRIBERY",
 }
 
+-- 2026-12-01 (developer: "add hints for guessing word puzzle"; picker "Clue + reveal letters"): a clue line for every
+-- word, and up to HINTS_PER_WORD letters revealed in their place on request (the pattern, e.g. "T _ _ F T").
+local HINTS_PER_WORD = 2
+local CLUES: { [string]: string } = {
+	THEFT = "Taking what isn't yours",
+	ALIBI = "Proof you were somewhere else",
+	SUSPECT = "The one the police are looking at",
+	WITNESS = "Someone who saw it happen",
+	EVIDENCE = "What proves the crime in court",
+	BURGLAR = "Breaks into houses to steal",
+	MOTIVE = "The reason behind the crime",
+	ROBBERY = "Taking cash by force or threat",
+	DETECTIVE = "Solves crimes for the police",
+	FELONY = "A serious crime",
+	VERDICT = "Guilty or not guilty",
+	GETAWAY = "The escape after the job",
+	ARREST = "What the cops do when they catch you",
+	WARRANT = "Lets the police search or arrest",
+	CRIMINAL = "Someone who breaks the law",
+	SMUGGLER = "Moves goods past the border in secret",
+	HOSTAGE = "Held to make demands",
+	RANSOM = "Money paid to free someone",
+	FRAUD = "Cheating people out of money",
+	FORGERY = "A fake signature or painting",
+	TRESPASS = "Going where you're not allowed",
+	VANDALISM = "Wrecking someone else's property",
+	KIDNAP = "Taking a person away by force",
+	BRIBERY = "Paying someone to look away",
+}
+
 local PROMPT_ACTION_TEXT = "Hack"
 local PROMPT_OBJECT_TEXT = "Master Computer"
 local PROMPT_HOLD_DURATION = 1
@@ -84,6 +114,36 @@ end
 MasterComputer._scramble = scramble
 MasterComputer._pickWord = pickWord
 
+-- What the client is shown for the current word: its letters scrambled (kept for the word, so a hint does not reshuffle
+-- them), the clue, the revealed letters in place ("_" for the rest) and the hints left.
+local function wordPayload(attempt, roundCount: number)
+	attempt.scrambled = attempt.scrambled or scramble(attempt.currentWord)
+	attempt.revealed = attempt.revealed or {}
+	local pattern = {}
+	for i = 1, #attempt.currentWord do
+		pattern[i] = if attempt.revealed[i] then string.sub(attempt.currentWord, i, i) else "_"
+	end
+	return {
+		roundIndex = attempt.roundIndex,
+		roundCount = roundCount,
+		scrambled = attempt.scrambled,
+		randomizesRemaining = attempt.randomizesRemaining,
+		clue = CLUES[attempt.currentWord] or "",
+		pattern = table.concat(pattern, " "),
+		hintsRemaining = HINTS_PER_WORD - (attempt.hintsUsed or 0),
+	}
+end
+MasterComputer._wordPayload = wordPayload
+
+-- A new word for the attempt: no scramble, reveals or hints carried over from the last one.
+local function setWord(attempt, word: string)
+	attempt.currentWord = word
+	attempt.usedWords[word] = true
+	attempt.scrambled = nil
+	attempt.revealed = {}
+	attempt.hintsUsed = 0
+end
+
 -- Identical closest-to-pivot algorithm to RobbableObject/Safe/SupplyObject/
 -- LockedDoor -- this model has no PrimaryPart.
 local function findAttachPart(model: Model): BasePart
@@ -102,7 +162,10 @@ local function findAttachPart(model: Model): BasePart
 end
 
 -- deps = {bank, net, onBreached?}. onBreached(player) (heist layers 2026-11-17) runs the first
--- time each player breaches in a session. Permanent, non-consumable fixture -- toggled .Enabled
+-- time each player breaches in a session. Casino (2026-11-28), all opt-in: objectText (the prompt's ObjectText),
+-- revealCode = false (no 4-digit code after the breach: the casino's computers guard a door, not safes; a re-trigger
+-- after a breach does nothing), onAttemptStart(player) (runs before a new attempt opens, so the casino can close the
+-- player's attempt at another computer: every computer hears every guess on the shared remotes). Permanent, non-consumable fixture -- toggled .Enabled
 -- in sync with RobberyActive, same as LockedDoor's own prompt.
 function MasterComputer.new(model: Model, deps)
 	assert(model and model:IsA("Model"), "MasterComputer requires a Model")
@@ -123,7 +186,7 @@ function MasterComputer.new(model: Model, deps)
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.Name = "MasterComputerPrompt"
 	prompt.ActionText = PROMPT_ACTION_TEXT
-	prompt.ObjectText = PROMPT_OBJECT_TEXT
+	prompt.ObjectText = deps.objectText or PROMPT_OBJECT_TEXT
 	prompt.HoldDuration = PROMPT_HOLD_DURATION
 	prompt.Enabled = false
 	prompt.Parent = part
@@ -136,6 +199,8 @@ function MasterComputer.new(model: Model, deps)
 		bank = deps.bank,
 		net = deps.net,
 		onBreached = deps.onBreached,
+		revealCode = deps.revealCode ~= false,
+		onAttemptStart = deps.onAttemptStart,
 		-- Keyed by the player value directly, NOT player.UserId -- preserves
 		-- compatibility with this project's established fake-string-player
 		-- test convention (an earlier build of this same component, in a
@@ -159,7 +224,7 @@ function MasterComputer.new(model: Model, deps)
 	-- bug to chase further.
 	self._promptShownConn = ProximityPromptService.PromptShown:Connect(function(shownPrompt, _inputType, player)
 		if shownPrompt ~= self.prompt then return end
-		self.prompt.ActionText = self._hackedBy[player] and PROMPT_ACTION_TEXT_HACKED or PROMPT_ACTION_TEXT
+		self.prompt.ActionText = (self._hackedBy[player] and self.revealCode) and PROMPT_ACTION_TEXT_HACKED or PROMPT_ACTION_TEXT
 	end)
 	self.net:OnWordScrambleGuessSubmitted(function(player, guess)
 		self:_onSubmitGuess(player, guess)
@@ -170,6 +235,11 @@ function MasterComputer.new(model: Model, deps)
 	self.net:OnRandomizeWordRequested(function(player)
 		self:_onRandomizeRequested(player)
 	end)
+	if self.net.OnWordScrambleHintRequested then
+		self.net:OnWordScrambleHintRequested(function(player)
+			self:_onHintRequested(player)
+		end)
+	end
 
 	return self
 end
@@ -184,7 +254,9 @@ function MasterComputer:_onTriggered(player)
 	-- completion; the client notices no breach-hold is in progress and pops
 	-- the reveal GUI straight in.
 	if self._hackedBy[player] then
-		self.net:RevealHackCode(player, self:GetCode())
+		if self.revealCode then
+			self.net:RevealHackCode(player, self:GetCode())
+		end
 		return
 	end
 
@@ -197,19 +269,18 @@ function MasterComputer:_onTriggered(player)
 	-- change, so a genuinely NEW attempt after backing out still works.
 	if self._attempts[player] then return end
 
-	local word = pickWord({})
-	self._attempts[player] = {
+	if self.onAttemptStart then
+		local ok, err = pcall(self.onAttemptStart, player)
+		if not ok then warn("[MasterComputer] onAttemptStart failed: " .. tostring(err)) end
+	end
+	local attempt = {
 		roundIndex = 1,
-		currentWord = word,
-		usedWords = { [word] = true },
+		usedWords = {},
 		randomizesRemaining = RANDOMIZES_PER_ATTEMPT,
 	}
-	self.net:OpenWordScrambleGui(player, {
-		roundIndex = 1,
-		roundCount = ROUND_COUNT,
-		scrambled = scramble(word),
-		randomizesRemaining = RANDOMIZES_PER_ATTEMPT,
-	})
+	setWord(attempt, pickWord({}))
+	self._attempts[player] = attempt
+	self.net:OpenWordScrambleGui(player, wordPayload(attempt, ROUND_COUNT))
 end
 
 -- "Randomise Word": swap the current round's word for a different one
@@ -229,17 +300,32 @@ function MasterComputer:_onRandomizeRequested(player)
 
 	attempt.usedWords[attempt.currentWord] = true
 	attempt.randomizesRemaining -= 1
-	local nextWord = pickWord(attempt.usedWords)
-	attempt.currentWord = nextWord
-	attempt.usedWords[nextWord] = true
+	setWord(attempt, pickWord(attempt.usedWords))
 
 	-- roundIndex deliberately untouched -- randomising is not progress.
-	self.net:OpenWordScrambleGui(player, {
-		roundIndex = attempt.roundIndex,
-		roundCount = ROUND_COUNT,
-		scrambled = scramble(attempt.currentWord),
-		randomizesRemaining = attempt.randomizesRemaining,
-	})
+	self.net:OpenWordScrambleGui(player, wordPayload(attempt, ROUND_COUNT))
+end
+
+-- HINT (2026-12-01): reveal one more letter of the server's word in its place, HINTS_PER_WORD a word; the letters left
+-- to reveal are picked at random so the first letter is not always given away.
+function MasterComputer:_onHintRequested(player)
+	local attempt = self._attempts[player]
+	if not attempt or (attempt.hintsUsed or 0) >= HINTS_PER_WORD then
+		return
+	end
+	attempt.revealed = attempt.revealed or {}
+	local hidden = {}
+	for i = 1, #attempt.currentWord do
+		if not attempt.revealed[i] then
+			table.insert(hidden, i)
+		end
+	end
+	if #hidden <= 1 then
+		return -- never the whole word
+	end
+	attempt.revealed[hidden[math.random(1, #hidden)]] = true
+	attempt.hintsUsed = (attempt.hintsUsed or 0) + 1
+	self.net:OpenWordScrambleGui(player, wordPayload(attempt, ROUND_COUNT))
 end
 
 -- guess is untrusted raw client input (a TextBox's .Text) -- normalized
@@ -261,7 +347,9 @@ function MasterComputer:_onSubmitGuess(player, guess: string?)
 		self._hackedBy[player] = true
 		self._attempts[player] = nil
 		self.net:WordScrambleResult(player, "breached")
-		self.net:RevealHackCode(player, self:GetCode())
+		if self.revealCode then
+			self.net:RevealHackCode(player, self:GetCode())
+		end
 		if self.onBreached then
 			local ok, err = pcall(self.onBreached, player)
 			if not ok then warn("[MasterComputer] onBreached failed: " .. tostring(err)) end
@@ -270,20 +358,13 @@ function MasterComputer:_onSubmitGuess(player, guess: string?)
 	end
 
 	attempt.roundIndex += 1
-	local nextWord = pickWord(attempt.usedWords)
-	attempt.currentWord = nextWord
-	attempt.usedWords[nextWord] = true
+	setWord(attempt, pickWord(attempt.usedWords))
 	self.net:WordScrambleResult(player, "correct")
 	-- randomizesRemaining is carried across the round boundary unchanged --
 	-- the budget is per-attempt, not per-round -- and re-sent so the client's
 	-- button stays accurate at every round transition, not only right after a
 	-- randomise.
-	self.net:OpenWordScrambleGui(player, {
-		roundIndex = attempt.roundIndex,
-		roundCount = ROUND_COUNT,
-		scrambled = scramble(nextWord),
-		randomizesRemaining = attempt.randomizesRemaining,
-	})
+	self.net:OpenWordScrambleGui(player, wordPayload(attempt, ROUND_COUNT))
 end
 
 function MasterComputer:_onExitRequested(player)
