@@ -46,3 +46,10 @@ Picker answers:
 Later in the batch:
 
 > Btw, fo rthe missing icons, just send me the prompt in this chat
+
+After the batch, the developer sent the three missing icons:
+
+> For friends and players, can use these: [Image #14] [Image #15]
+> For car: [Image #16]
+
+Image #14: three heads (Players), `assets/2026-12-01 players icon.png`. Image #15: two heads (Friends), `assets/2026-12-01 friends icon.png`. Image #16: the getaway car on magenta (the CAR button), `assets/2026-12-01 garage icon.png`.

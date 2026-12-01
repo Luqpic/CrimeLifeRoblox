@@ -112,7 +112,8 @@ end
 
 local function makeMenu(): (GuiButton, Frame)
 	local garage = inventory:FindFirstChild("garageButton") or (tray and tray:FindFirstChild("garageButton"))
-	-- the MENU button wears the column's own look (a copy of the CAR button: the kit's square navy button and its word)
+	-- the MENU button wears the column's own look (a copy of the CAR button: the kit's square navy button), with the
+	-- word MENU where the car picture is (the button's hidden word label shown, its icon dropped)
 	local m: GuiButton
 	if garage and garage:IsA("GuiButton") then
 		m = garage:Clone()
@@ -120,8 +121,11 @@ local function makeMenu(): (GuiButton, Frame)
 			m:SetAttribute(name, nil)
 		end
 		for _, d in m:GetDescendants() do
-			if d:IsA("TextLabel") or d:IsA("TextButton") then
+			if d:IsA("ImageLabel") and d:GetAttribute("IconName") then
+				d:Destroy()
+			elseif d:IsA("TextLabel") or d:IsA("TextButton") then
 				(d :: TextLabel).Text = "MENU"
+				d.Visible = true
 			end
 		end
 		if m:IsA("TextButton") then

@@ -19,8 +19,9 @@ return {
 	EyeClosed = "rbxassetid://109354297291356",
 	EyeOpen = "rbxassetid://72439065764659",
 	Fingerprint = "rbxassetid://96806101938495",
-	Friends = "rbxassetid://139213427489617",
+	Friends = "rbxassetid://138794684965392", -- 2026-12-01: the developer's two heads (the first upload never showed)
 	Fuel = "rbxassetid://126239313940209",
+	Garage = "rbxassetid://80863542478679", -- 2026-12-01: the developer's getaway car (the CAR button)
 	Getaway = "rbxassetid://89949661403058",
 	Hack = "rbxassetid://121816198059193",
 	Key = "rbxassetid://111940413491689",
@@ -32,7 +33,7 @@ return {
 	News = "rbxassetid://90204126768423",
 	Pistol = "rbxassetid://123739372157478",
 	PlayerCard = "rbxassetid://96654867403449",
-	Players = "rbxassetid://127081126934099",
+	Players = "rbxassetid://89024892866225", -- 2026-12-01: the developer's three heads (the first upload never showed)
 	QuestGiver = "rbxassetid://100213697544634",
 	Quests = "rbxassetid://132818938272009",
 	RPG = "rbxassetid://82674565736300",

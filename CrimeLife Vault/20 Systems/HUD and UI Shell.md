@@ -97,6 +97,7 @@ The admin panel (`AdminPanelGui`, F2) and its HUD button (`AdminHudGui`, a 76 x 
 - `UI.Effects.bind` bounce reads the resting Position at the click; a hide resets Position only after a bounce. [[2026-12-01 Gacha Fix Store Weapon HUD Holster GUI Audit]]
 
 ## History
+- 2026-12-01: the CAR button shows the developer's car icon (`Icons.Garage`); the phone MENU copy drops it. [[2026-12-01 Friends Players Garage Icons]]
 - 2026-12-01: weapon card bottom left with a slide; phones and tablets: MENU fold (`HudTouchLayout`), round minimap, ammo pill; the column without the cash shop button (STORE); `UI.Effects` reset keeps a controller-placed Position; `Transitions.makeTracker` keeps a mid-swap page's reading. [[2026-12-01 Gacha Fix Store Weapon HUD Holster GUI Audit]]
 - 2026-12-01: the GUI icons placed and interactive (`UI.Icons`, `UI.IconFx`, `IconFxBinder`), hover labels on the HUD column. [[2026-12-01 GUI Icons Placed and Interactive]]
 - 2026-11-30: pop and fade on every panel, the HUD slide, the CRATES button, Edit copies of run-time GUIs, the minimap authored at its Play place. [[2026-11-30 Arrow Crates Crouch Guards Transitions Puzzles]]

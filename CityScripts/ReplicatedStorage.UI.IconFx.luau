@@ -99,7 +99,7 @@ local GROUPS: { [string]: string } = {
 	XP = "spin", LevelUp = "jump", Upgrade = "jump", Spray = "shake", Timer = "tick", Skull = "chatter",
 	Check = "pop", EyeOpen = "blink", EyeClosed = "blink", Server = "shake", Settings = "spin",
 	Burger = "hop", Fuel = "hop", Slots = "shake", Bank = "bob", News = "bob", Reload = "spin", Aim = "pop",
-	Roll = "spin", Sprint = "roll", Crouch = "jiggle", Getaway = "roll", Bullet = "recoil",
+	Roll = "spin", Sprint = "roll", Crouch = "jiggle", Getaway = "roll", Garage = "roll", Bullet = "recoil",
 	Wire = "shake", Keypad = "pop", Fingerprint = "pop", Lockpick = "turn", Hack = "shake", Safe = "turn",
 }
 local MOVES: { [string]: { Step } } = {
