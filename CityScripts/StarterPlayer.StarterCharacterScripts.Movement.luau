@@ -426,10 +426,18 @@ CAS:BindAction("MovementRoll", function(_, state, input)
 	if state == Enum.UserInputState.Begin then startRoll() end
 	return Enum.ContextActionResult.Pass
 end, true, C.Roll.Key, C.Roll.PadKey)
-CAS:SetTitle("MovementRoll", "Roll")
+-- 2026-12-01 (GUI icons): the touch button shows the Flow roll icon (UI.Icons) instead of the word; IconName lets
+-- IconFxBinder give it the shared press pop and its roll move.
+CAS:SetImage("MovementRoll", (require(ReplicatedStorage:WaitForChild("UI"):WaitForChild("Icons")) :: any).Roll)
 CAS:SetPosition("MovementRoll", C.Roll.TouchPosition)
 local rollButton = CAS:GetButton("MovementRoll") -- nil without a touch screen
-if rollButton then rollButton.Size = UDim2.fromOffset(C.Roll.TouchSize, C.Roll.TouchSize) end
+if rollButton then
+	rollButton.Size = UDim2.fromOffset(C.Roll.TouchSize, C.Roll.TouchSize)
+	local actionIcon = rollButton:FindFirstChild("ActionIcon")
+	if actionIcon then
+		actionIcon:SetAttribute("IconName", "Roll")
+	end
+end
 -- other scripts can ask for a move: script.Do:Fire("Roll" | "Ledge") (the same checks as the keys apply)
 local doEvent = Instance.new("BindableEvent")
 doEvent.Name = "Do"

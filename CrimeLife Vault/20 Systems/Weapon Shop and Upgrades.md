@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, shop, weapons, upgrades, fps]
-updated: 2026-11-30
+updated: 2026-12-01
 sources: ["70 Batches/2026-11-17 Known Issues Pass.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Weaponary-Shop-Refactor.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Pistol-3D-Display-Fix-Persistent-Loadout-Slots.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Upgrade-Damage-CashBurst-SlotAnim-Baton-Sound-SpinFix.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Persistence-Phase-3.md", "CrimeLifeRoblox/FPSSystem/Weapons/WeaponUpgradeService.luau", "CrimeLifeRoblox/FPSSystem/Cosmetics/WeaponShopService.luau", "CrimeLifeRoblox/FPSSystem/Cosmetics/WeaponaryShopController.luau", "CLAUDE.md (Systems: Shop and upgrades)", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-3-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-3-review.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/progress.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -67,6 +67,7 @@ Unowned weapons come from crates (`ReplicatedStorage.Gacha`, `ServerScriptServic
 - The weapon info page's runtime layout lives in `ReplicatedStorage.GuiTemplates.WeaponaryShop` (the StarterGui copy is an Edit preview): HeroStage (rarity glow) behind the viewport, the model diagonal with a sway (no spin), chips side by side, stat rows as a PillNavy label and a Plate value over the bar. [[2026-12-01 Big Batch Cinematic Crates Cars Puzzles Optimisation]]
 
 ## History
+- 2026-12-01: category tabs show the Flow icons (full colour, 50 x 30, hover labels above), Upgrade on the level chip, Spray on the spray chip; the price row moved above UPGRADE (it sat under the chips). [[2026-12-01 GUI Icons Placed and Interactive]]
 - 2026-11-20: `giveFree` added as the admin give-weapon hook. [[2026-11-20 Admin Animations Third Person]]
 - 2026-11-18: the APS moves to the Pistol tab (Price 650, magazine 20); the shotgun-preview open item closed as not real (all 9 upright). [[2026-11-18 Open Items Pass]]
 - 2026-11-17: re-slotting a held weapon no longer grants a second copy (`WeaponShopService` grants only when `findLiveTool` finds nothing in the Backpack or the character; the held Tool keeps its ammo); the shop's detail card reads `Description`; a gamepass weapon's grid card reads OWNED once the pass is owned. [[2026-11-17 Known Issues Pass]]

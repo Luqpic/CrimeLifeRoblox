@@ -10,6 +10,9 @@ sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs 
 **Read this first after a context compaction.** It holds the request in progress, every answer the developer gave, what is done and what is next. Update it after each step. When a part is finished, it moves to a batch note in `70 Batches/` and the line here says so.
 
 
+## NEWEST request (2026-12-01): the GUI icons in, interactive. DONE, see [[2026-12-01 GUI Icons Placed and Interactive]]
+Prompt and picks: [[2026-12-01 GUI Icons In and Interactive]]. Garage icon: prompt sent, waits for the developer. Plan (done): map the 53 icons to their slots (the "Used in" column of [[GUI Revamp Icon Prompts]]), trim and upload, `UI.Icons` (name to id) + `UI.IconFx` (hover pop, press squash, a themed flourish per icon; status icons react to their value), place them, HUD column hover labels; verify in Play; vault, commit.
+
 ## NEWEST request (2026-12-01 night, developer asleep): the big batch. DONE, see [[2026-12-01 Big Batch Cinematic Crates Cars Puzzles Optimisation]]
 Prompt and 8 picker answers: [[2026-12-01 Big Batch Cinematic Crates Cars Puzzles Optimisation]]. The developer is asleep: no more questions, decide and write each call down as a ruling. Never publish; save to the local file `Crimelife city.rbxl`.
 

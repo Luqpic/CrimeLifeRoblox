@@ -88,7 +88,9 @@ local popupCaption = popup:FindFirstChild("Caption")
 -- Experience icon beside the level line. The label is centred text, so the icon cannot sit at a fixed
 -- offset from it; both go into a centred horizontal row where the label sizes to its text, which keeps
 -- the pair centred for "LEVEL 2" and "LEVEL 70" alike.
-local POPUP_ICON_SIZE = 28
+-- 2026-12-01: the Flow level-up icon (UI.Icons LevelUp), full colour (no tint), and it plays its move each time the
+-- popup shows (IconOnShow, StarterPlayerScripts.IconFxBinder).
+local POPUP_ICON_SIZE = 34
 local popupRow = Instance.new("Frame")
 popupRow.Name = "LevelRow"
 popupRow.BackgroundTransparency = 1
@@ -105,8 +107,9 @@ rowLayout.Parent = popupRow
 local popupIcon = Instance.new("ImageLabel")
 popupIcon.Name = "XpIcon"
 popupIcon.BackgroundTransparency = 1
-popupIcon.Image = LevelingConstants.XP_ICON_ID
-popupIcon.ImageColor3 = popupLabel.TextColor3
+popupIcon.Image = (require(ReplicatedStorage:WaitForChild("UI"):WaitForChild("Icons")) :: any).LevelUp
+popupIcon:SetAttribute("IconName", "LevelUp")
+popupIcon:SetAttribute("IconOnShow", true)
 popupIcon.ScaleType = Enum.ScaleType.Fit
 popupIcon.Size = UDim2.fromOffset(POPUP_ICON_SIZE, POPUP_ICON_SIZE)
 popupIcon.LayoutOrder = 0

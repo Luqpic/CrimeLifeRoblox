@@ -75,7 +75,8 @@ local HOVER_THICKNESS = 2
 local RINGED_THICKNESS = 3 -- selected / equipped: heavier than hover, so the two never read alike
 -- The purchase burst throws spray cans instead of coins, so a skin bought with Spraypaint does not
 -- read as a Cash spend. Tinted accent because the icon is white (see FPS-Weaponry-Category-Icons.md).
-local SPRAY_BURST = { image = SpraypaintConstants.ICON_ASSET_ID, color = COLOR_ACCENT, size = 30 }
+-- white: the spray icon is the full-colour Flow one since 2026-12-01 (a tint multiplies it dark)
+local SPRAY_BURST = { image = SpraypaintConstants.ICON_ASSET_ID, color = Color3.new(1, 1, 1), size = 30 }
 
 -- Matches the shop's own headings (DetailName, TitleLabel) -- see FPS-Figma-1to1-Image-Export-And-
 -- Font-Fix.md for why this is the live face rather than what ReplicatedStorage.UI.Theme claims
@@ -525,7 +526,7 @@ for index, palette in Palettes.list do
 		local icon = Instance.new("ImageLabel")
 		icon.Name = "Icon"
 		icon.BackgroundTransparency = 1
-		icon.Size = UDim2.fromOffset(11, 11)
+		icon.Size = UDim2.fromOffset(14, 14)
 		icon.Image = SpraypaintConstants.ICON_ASSET_ID
 		icon.ImageColor3 = Color3.new(1, 1, 1)
 		icon.LayoutOrder = 1

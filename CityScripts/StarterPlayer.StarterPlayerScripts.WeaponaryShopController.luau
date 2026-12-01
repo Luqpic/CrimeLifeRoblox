@@ -42,13 +42,18 @@ local SHOP_OPEN_SIZE = UDim2.fromOffset(920, 580)
 -- every chip/badge below falls back to its CURRENT rendering (text label / native shapes) whenever
 -- its id is empty, so this table is a no-op until the ids are filled in -- do not invent placeholder
 -- ids and do not reuse an unrelated existing one.
+-- 2026-12-01 (GUI icons): the full-colour Flow set (ReplicatedStorage.UI.Icons), shown untinted. Each icon is named
+-- (IconName) so UI.IconFx gives it the shared pop and its own move (StarterPlayerScripts.IconFxBinder).
+local Icons = require(ReplicatedStorage:WaitForChild("UI"):WaitForChild("Icons")) :: any
+local IconFx = require(ReplicatedStorage:WaitForChild("UI"):WaitForChild("IconFx"))
+local ICON_NAMES = { Melee = "Melee", Pistol = "Pistol", AutoRifle = "Rifle", Shotgun = "Shotgun", Gamepass = "Store" }
 local ICON_ASSET_IDS = {
-	Melee = "rbxassetid://106906257244958", -- /Users/luqpic/Downloads/Weaponary/Melee.png
-	Pistol = "rbxassetid://94971487013526", -- /Users/luqpic/Downloads/Weaponary/Pistol.png
-	AutoRifle = "rbxassetid://125690668175292", -- /Users/luqpic/Downloads/Weaponary/Autorifle.png
-	Shotgun = "rbxassetid://113177593124606", -- /Users/luqpic/Downloads/Weaponary/Shotgun.png
-	Gamepass = "rbxassetid://138640924680599", -- /Users/luqpic/Downloads/Gamepass.png, re-exported white so it tints
-	Spray = SpraypaintConstants.ICON_ASSET_ID, -- /Users/luqpic/Downloads/Weaponary/Spray.png (id owned by Spraypaint.Constants)
+	Melee = Icons.Melee,
+	Pistol = Icons.Pistol,
+	AutoRifle = Icons.Rifle,
+	Shotgun = Icons.Shotgun,
+	Gamepass = Icons.Store,
+	Spray = SpraypaintConstants.ICON_ASSET_ID, -- UI.Icons Spray (id owned by Spraypaint.Constants)
 }
 
 -- Hover outline for the loadout slots, shown only while the equip picker is waiting for a choice.
@@ -229,7 +234,7 @@ local spraypaintAmountLabel = spraypaintChip:WaitForChild("Amount") :: TextLabel
 -- carries only the native badge shapes, which it then discards for the bullet. Blue is the RANGE stat
 -- bar's own fill, so the two pills read as a pair but never as the same currency.
 local LEVEL_BLUE = Color3.fromRGB(61, 165, 255)
-local LEVEL_ICON_ID = "rbxassetid://118647925274215" -- ~/Downloads/Bullet.png, re-exported white so it tints
+local LEVEL_ICON_ID = Icons.Upgrade -- 2026-12-01: the Flow upgrade arrow, full colour (was a white bullet tinted blue)
 local levelChip = spraypaintChip:Clone()
 levelChip.Name = "LevelChip"
 -- beside the Spraypaint chip under the hero stage (2026-12-01 revamp), not under it
@@ -245,9 +250,9 @@ end
 local bulletImage = Instance.new("ImageLabel")
 bulletImage.Name = "BulletImage"
 bulletImage.BackgroundTransparency = 1
-bulletImage.Size = UDim2.fromOffset(16, 16)
+bulletImage.Size = UDim2.fromOffset(18, 18)
 bulletImage.Image = LEVEL_ICON_ID
-bulletImage.ImageColor3 = LEVEL_BLUE
+bulletImage:SetAttribute("IconName", "Upgrade")
 bulletImage.Parent = levelIcon
 local levelAmountLabel = levelChip:WaitForChild("Amount") :: TextLabel
 levelAmountLabel.TextColor3 = LEVEL_BLUE
@@ -358,19 +363,20 @@ local function applyCategoryIcon(tab: TextButton, category: string)
 		icon.BackgroundTransparency = 1
 		icon.AnchorPoint = Vector2.new(0.5, 0.5)
 		icon.Position = UDim2.fromScale(0.5, 0.5)
-		icon.Size = UDim2.fromOffset(20, 20)
+		icon.Size = UDim2.fromOffset(50, 30) -- wide: the gun icons are long, a square box drew them thin
+		icon.ScaleType = Enum.ScaleType.Fit
 		icon.ZIndex = 2
 		icon.Parent = tab
-		-- The glyphs are white so ImageColor3 can tint them: it MULTIPLIES, so the black originals
-		-- stayed black under any tint and all but vanished on the dark tab plate. Following the tab's
-		-- own TextColor3 makes the icon read exactly as the word it replaced did, including any
-		-- selected-state recolour, without this function needing to know the tab styling rules.
-		tab:GetPropertyChangedSignal("TextColor3"):Connect(function()
-			icon.ImageColor3 = tab.TextColor3
-		end)
 	end
+	-- Full colour (the Flow set is drawn in colour; a tint would multiply it dark). The tab plate shows the
+	-- selected state; the word moves to the hover label.
 	icon.Image = iconId
-	icon.ImageColor3 = tab.TextColor3
+	icon.ImageColor3 = Color3.new(1, 1, 1)
+	icon:SetAttribute("IconName", ICON_NAMES[category])
+	-- Bound here as well as by IconFxBinder (both are no-ops the second time): the tab was already on screen
+	-- before these attributes were set.
+	IconFx.bind(tab, icon)
+	IconFx.label(tab, string.upper(if category == "AutoRifle" then "Rifles" else category), "above")
 end
 
 for _, tab in categoryTabs:GetChildren() do
@@ -392,14 +398,10 @@ if ICON_ASSET_IDS.Spray ~= "" then
 	local sprayImage = Instance.new("ImageLabel")
 	sprayImage.Name = "SprayImage"
 	sprayImage.BackgroundTransparency = 1
-	sprayImage.Size = UDim2.fromOffset(16, 16)
-	sprayImage.Image = ICON_ASSET_IDS.Spray
-	-- Tinted to match the balance figure it sits beside -- see the ImageColor3 note in
-	-- applyCategoryIcon for why the source glyph has to be white for this to work at all.
-	local amount = spraypaintChip:FindFirstChild("Amount")
-	if amount and amount:IsA("TextLabel") then
-		sprayImage.ImageColor3 = amount.TextColor3
-	end
+	sprayImage.Size = UDim2.fromOffset(18, 18)
+	sprayImage.Image = ICON_ASSET_IDS.Spray -- full colour (2026-12-01), reacts when the balance changes
+	sprayImage:SetAttribute("IconName", "Spray")
+	sprayImage:SetAttribute("IconStatus", "spray")
 	sprayImage.Parent = nativeIcon
 end
 

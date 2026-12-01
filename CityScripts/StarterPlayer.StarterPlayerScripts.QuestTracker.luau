@@ -239,7 +239,8 @@ local function refreshGuide()
 		current.Text = "Banked! Your free crate roll is ready."
 		after.Text = "Open the crates to use it."
 		skip.Visible = false
-		NotificationController.show("Your free crate roll is ready.", FS.TITLE)
+		-- 2026-12-01 (GUI icons): led by the Flow crate, which hops as the card comes in.
+		NotificationController.show({ text = "Your free crate roll is ready.", icon = (require(ReplicatedStorage.UI.Icons) :: any).Crates }, FS.TITLE)
 		task.delay(4, function()
 			if lastGuideStep == FS.DONE then
 				TweenService:Create(guide, FADE, { GroupTransparency = 1 }):Play()

@@ -27,7 +27,7 @@ local CARD_HEIGHT = 64
 -- A card carrying a detail line (e.g. the kill toast's "+15 EXP" under "+5 Spraypaint") grows by one
 -- line. Cards anchor bottom-right, so the extra height extends upward and the stack offsets still hold.
 local DETAIL_LINE_HEIGHT = 20
-local DETAIL_ICON_SIZE = 14
+local DETAIL_ICON_SIZE = 18 -- the line's full height (2026-12-01: the Flow icons are drawn in colour and read at 18)
 local DEPTH_Y_STEP = 10 -- each older card sits this much higher than the one in front of it
 local DEPTH_INSET_STEP = 14 -- ...and this much narrower on each side
 local ARRIVAL_OFFSET_X = 40 -- new/expiring cards travel this far past their resting X
@@ -171,12 +171,25 @@ export type Detail = Line
 
 -- Puts an icon in the label's left margin and moves the label right to make room -- the same on the
 -- message line and the detail line, so icon-led lines always align with each other.
+-- 2026-12-01 (GUI icons): an icon from the full-colour Flow set (ReplicatedStorage.UI.Icons) shows untinted (a tint
+-- multiplies it dark) and plays its move as the card comes in (IconOnShow, IconFxBinder). Older white glyphs still tint.
+local flowIconName: { [string]: string } = {}
+for name, id in require(ReplicatedStorage:WaitForChild("UI"):WaitForChild("Icons")) :: any do
+	flowIconName[id] = name
+end
+
 local function prependIcon(instance: Frame, label: TextLabel, line: Line): ImageLabel
 	local icon = Instance.new("ImageLabel")
 	icon.Name = label.Name .. "Icon"
 	icon.BackgroundTransparency = 1
 	icon.Image = line.icon :: string
-	icon.ImageColor3 = line.iconColor or label.TextColor3
+	local flow = flowIconName[line.icon :: string]
+	if flow then
+		icon:SetAttribute("IconName", flow)
+		icon:SetAttribute("IconOnShow", true)
+	else
+		icon.ImageColor3 = line.iconColor or label.TextColor3
+	end
 	icon.ScaleType = Enum.ScaleType.Fit
 	icon.Size = UDim2.fromOffset(DETAIL_ICON_SIZE, DETAIL_ICON_SIZE)
 	icon.Position = UDim2.fromOffset(

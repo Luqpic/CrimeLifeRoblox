@@ -49,6 +49,11 @@ local eye = eyeBar:WaitForChild("Eye")
 local eyeStroke = eye:WaitForChild("UIStroke")
 local pupil = eye:WaitForChild("Pupil")
 local fill = eyeBar:WaitForChild("Track"):WaitForChild("Fill")
+-- 2026-12-01 (GUI icons): the drawn eye (EyeIcon, UI.Icons) replaces the round Eye (hidden in Edit, still coloured
+-- here). It is shut while nobody is close to noticing you and opens, with its blink, from AMBER (UI.IconFx.swap).
+local IconFx = require(game:GetService("ReplicatedStorage"):WaitForChild("UI"):WaitForChild("IconFx"))
+local eyeIcon = eyeBar:WaitForChild("EyeIcon")
+local eyeOpen = false
 local NOTICE_FROM, AMBER, STEP = 2, 0.5, 0.1
 local WHITE, AMBER_COLOR, RED = Color3.fromRGB(255, 255, 255), Color3.fromRGB(255, 213, 74), Color3.fromRGB(255, 75, 75)
 local FILL = TweenInfo.new(STEP, Enum.EasingStyle.Linear)
@@ -104,4 +109,8 @@ RunService.Heartbeat:Connect(function(dt)
 	local color = if seen >= 1 then RED elseif seen >= AMBER then AMBER_COLOR else WHITE
 	TweenService:Create(fill, FILL, { Size = UDim2.fromScale(seen, 1) }):Play()
 	fill.BackgroundColor3, eyeStroke.Color, pupil.BackgroundColor3 = color, color, color
+	if (seen >= AMBER) ~= eyeOpen then
+		eyeOpen = seen >= AMBER
+		IconFx.swap(eyeIcon, if eyeOpen then "EyeOpen" else "EyeClosed")
+	end
 end)

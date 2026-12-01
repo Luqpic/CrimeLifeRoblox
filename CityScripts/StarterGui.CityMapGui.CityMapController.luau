@@ -111,7 +111,11 @@ for order, robbery in Config.ROBBERIES do
 	end)
 end
 
-local function tagPin(parent: Instance, text: string, color: Color3, position: Vector3, id: string)
+-- 2026-12-01 (GUI icons): a tag leads with its Flow icon (UI.Icons, quest giver or supplier), the words padded right of
+-- it; hovering the tag plays the icon's move (UI.IconFx through IconFxBinder).
+local IconFx = require(ReplicatedStorage:WaitForChild("UI"):WaitForChild("IconFx"))
+local TAG_ICON = 16
+local function tagPin(parent: Instance, text: string, color: Color3, position: Vector3, id: string, iconName: string)
 	local pin = (templates:WaitForChild("TagPin") :: TextButton):Clone()
 	pin.Text = text
 	pin.TextColor3 = color
@@ -119,7 +123,20 @@ local function tagPin(parent: Instance, text: string, color: Color3, position: V
 	if stroke then
 		stroke.Color = color
 	end
-	pin.Size = UDim2.fromOffset(math.max(52, #text * 8 + 14), 20)
+	pin.Size = UDim2.fromOffset(math.max(52, #text * 8 + 14) + TAG_ICON + 2, 20)
+	local pinPad = pin:FindFirstChildWhichIsA("UIPadding")
+	IconFx.place(pin, iconName, {
+		AnchorPoint = Vector2.new(0, 0.5),
+		Position = UDim2.new(0, 2 - (if pinPad then pinPad.PaddingLeft.Offset else 0), 0.5, 0),
+		Size = UDim2.fromOffset(TAG_ICON, TAG_ICON),
+		ZIndex = pin.ZIndex + 2,
+	})
+	-- the words show through the kit's KitText mirror when the pin is skinned, else the pin's own text
+	local words = pin:FindFirstChild("KitText") or pin
+	local wordsPad = words:FindFirstChildWhichIsA("UIPadding")
+	if wordsPad then
+		wordsPad.PaddingLeft += UDim.new(0, TAG_ICON + 2)
+	end
 	pin.Position = fraction(position)
 	pin.Parent = parent
 	pin.Activated:Connect(function()
@@ -138,14 +155,14 @@ task.spawn(function()
 			local text = if nameLabel and nameLabel:IsA("TextLabel") then nameLabel.Text else giver.Name
 			local short = string.match(text, "%-%s*(.+)$") or text
 			for _, art in { mapArt, miniArt } do
-				tagPin(art.Pins, short, C.gold, giver:GetPivot().Position, "quest:" .. giver.Name)
+				tagPin(art.Pins, short, C.gold, giver:GetPivot().Position, "quest:" .. giver.Name, "QuestGiver")
 			end
 		end
 	end
 	local supplier = workspace:WaitForChild("Illegal Supplier", 20)
 	if supplier and supplier:IsA("Model") then
 		for _, art in { mapArt, miniArt } do
-			tagPin(art.Pins, "SUPPLIER", C.white, supplier:GetPivot().Position, "supplier")
+			tagPin(art.Pins, "SUPPLIER", C.white, supplier:GetPivot().Position, "supplier", "Supplier")
 		end
 	end
 end)

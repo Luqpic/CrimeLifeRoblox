@@ -1,7 +1,7 @@
 ---
 type: reference
 tags: [start, developer, rules, statements]
-updated: 2026-11-30
+updated: 2026-12-01
 sources: ["90 Reference/Original Prompts/Tycoon/ (all 12 prompts, 2026-11-14 to 2026-11-30)", "80 Decisions/ (all nine decision notes)", "10 Rules/ (the quotes each rule cites)", "~/.claude/projects/-Users-luqpic-Documents-Roblox/memory/ (CrimeLife-relevant entries)"]
 ---
 
@@ -56,6 +56,7 @@ The full wording of each request is in [[Original Prompts]]; every picker answer
 - Cars: OBT's system reused; your own customised car in a garage; buy different cars; spawn where you point, green can spawn, red blocked (2026-12-01). [[Vehicles and Garage]]
 - Puzzle GUIs must never look cropped or trimmed: individual drawn elements stacked on each other (2026-12-01).
 - Every GUI fades and slides in sync; page changes get interactive transitions; weapon images are diagonal, never squeezed (2026-12-01).
+- GUI icons well placed and interactive: "Here's the icons for all teh GUI, ensure they are well placed and make the icons interactive" (2026-12-01). Picks: every icon lifts and pops with its own small move, status icons react to changes, a label on hover; the garage icon comes from the prompt Claude sends. [[2026-12-01 GUI Icons Placed and Interactive]]
 - The revamp: original art in the reference sheet's style, dark navy and gold, Fredoka One, images not shapes, no design mistakes, no sudden cuts, no overlaps (2026-11-30). [[2026-11-30 Full GUI Revamp]]
 
 ## The game

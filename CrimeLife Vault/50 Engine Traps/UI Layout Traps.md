@@ -1,7 +1,7 @@
 ---
 type: trap
 tags: [trap, ui, layout, gui]
-updated: 2026-11-30
+updated: 2026-12-01
 sources: ["CLAUDE.md (Known traps)", "70 Batches/FPS System/*.md and 70 Batches/Robbery System/*.md (cited per trap)", "OBT Vault/50 Engine Traps/UI Layout Traps.md (generic traps)"]
 ---
 
@@ -162,3 +162,6 @@ A template frame parented under a Folder in a ScreenGui renders like any other c
 
 ## The shop's runtime GUI is a template, not the StarterGui copy (2026-12-01)
 `WeaponaryShopGui` in StarterGui is an Edit preview; the game builds the panel from `ReplicatedStorage.GuiTemplates.WeaponaryShop` (`ServerStorage.EditPreviews` holds the preview set). Layout edits go to the template, then the preview. [[2026-12-01 Big Batch Cinematic Crates Cars Puzzles Optimisation]]
+
+## An attribute set after the GUI is on screen misses a DescendantAdded binder (2026-12-01)
+`IconFxBinder` reads `IconName` / `HoverLabel` when a GUI object is added. A script that sets the attribute on something already in PlayerGui (the weapon shop's tabs) is not seen: that script calls `IconFx.bind` / `IconFx.label` itself (guarded, so a second bind is a no-op). Set attributes before parenting where you can. [[2026-12-01 GUI Icons Placed and Interactive]]

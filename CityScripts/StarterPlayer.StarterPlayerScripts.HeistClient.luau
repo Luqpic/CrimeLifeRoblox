@@ -156,6 +156,23 @@ local function cardRow(name: string, order: number, height: number): Frame
 	return row
 end
 
+-- 2026-12-01 (GUI icons): each row leads with its Flow icon (UI.Icons), its text moved right of it. The icon plays its
+-- move when the row shows (IconOnShow, IconFxBinder); the timer shakes every second of the last ten and the bag
+-- jiggles each tenth it fills (UI.IconFx.react, in the frame loop).
+local IconFx = require(ReplicatedStorage:WaitForChild("UI"):WaitForChild("IconFx"))
+local ROW_ICON, ROW_ICON_GAP = 30, 6
+local function rowIcon(row: Frame, name: string, label: GuiObject, y: number): ImageLabel
+	local icon = IconFx.place(row, name, {
+		AnchorPoint = Vector2.new(0, 0),
+		Position = UDim2.fromOffset(0, y),
+		Size = UDim2.fromOffset(ROW_ICON, ROW_ICON),
+	})
+	icon:SetAttribute("IconOnShow", true)
+	label.Position += UDim2.fromOffset(ROW_ICON + ROW_ICON_GAP, 0)
+	label.Size -= UDim2.fromOffset(ROW_ICON + ROW_ICON_GAP, 0)
+	return icon
+end
+
 -- Kit bar: track and fill are skinned by UI.Kit through KitMap (BarTrack / FillWhite tinted by the fill colour).
 local BAR_H = 18
 local function kitBar(parent: Instance, y: number, rightInset: number): (Frame, Frame)
@@ -282,7 +299,9 @@ local function duffelWidget(name: string)
 	plusLabel.TextColor3 = Color3.new(1, 1, 1)
 	plusLabel.Parent = plus
 
-	return { root = root, header = header, fill = fill, amount = amount, plus = plus }
+	local icon = rowIcon(root, "Duffel", amount, 0)
+
+	return { root = root, header = header, fill = fill, amount = amount, plus = plus, icon = icon }
 end
 
 -- Edge-triggered fill tween. The three lump-sum locations grant cash in one
@@ -332,6 +351,7 @@ for _, location in ipairs(LOCATIONS) do
 	timerText.TextColor3 = UITheme.Color.accent
 	timerText.Text = ""
 	timerText.Parent = timerRoot
+	local timerIcon = rowIcon(timerRoot, "Timer", timerText, (TIMER_ROW_H - ROW_ICON) / 2)
 
 	-- Getaway widget (spec: Getaway-Distance-Claim-And-GUI, 2026-09-19). Built
 	-- inline with the same imagePanel helper the timer uses, rather than in its
@@ -351,11 +371,12 @@ for _, location in ipairs(LOCATIONS) do
 	getawayStuds.TextColor3 = UITheme.Color.accent
 	getawayStuds.Text = ""
 	getawayStuds.Parent = getawayRoot
+	rowIcon(getawayRoot, "Getaway", getawayStuds, 0)
 
 	-- The track is the clipping parent so setFillRatio drives the fill in Scale, unchanged.
 	local _, getawayFill = kitBar(getawayRoot, GETAWAY_ROW_H - BAR_H - 2, 0)
 
-	timerWidgets[location] = { root = timerRoot, time = timerText }
+	timerWidgets[location] = { root = timerRoot, time = timerText, icon = timerIcon }
 	duffelWidgets[location] = duffelWidget(location .. "Duffel")
 	-- Keyed root/studs/fill deliberately: setFillRatio reads widget.fill and
 	-- stores its own _lastRatio/_fillTween on the table, so it drives this
@@ -723,6 +744,18 @@ do
 	title.TextSize = 24
 	title.ZIndex = 2
 	title.Parent = safeFrame
+	-- 2026-12-01 (GUI icons): the safe icon left of the title, its move each time the keypad opens.
+	local safeIcon = Instance.new("Frame")
+	safeIcon.Name = "TitleIcon"
+	safeIcon.BackgroundTransparency = 1
+	safeIcon.Position = UDim2.fromOffset(o.X + 24, o.Y + 20)
+	safeIcon.Size = UDim2.fromOffset(38, 38)
+	safeIcon.ZIndex = 2
+	safeIcon.Parent = safeFrame
+	local icon = IconFx.place(safeIcon, "Safe", { Size = UDim2.fromScale(1, 1), ZIndex = 3 })
+	icon:SetAttribute("IconOnShow", true)
+	title.Position += UDim2.fromOffset(44, 0)
+	title.Size -= UDim2.fromOffset(44, 0)
 	local word = Instance.new("TextLabel")
 	word.Name = "Label"
 	word.BackgroundTransparency = 1
@@ -1218,6 +1251,13 @@ RunService.RenderStepped:Connect(function()
 		if session.state == "Active" and session.endsAt then
 			local remaining = session.endsAt - now
 			timer.time.Text = `<font size="15">TIME LEFT</font>   {formatClock(remaining)}`
+			local second = math.ceil(remaining)
+			if second <= 10 and second > 0 and timer._shookAt ~= second then
+				timer._shookAt = second
+				if timer.root.Visible then
+					IconFx.react(timer.icon)
+				end
+			end
 			-- Under a minute the clock goes red (a kit row: colour only, no baked slice to swap).
 			local urgent = remaining < 60
 			if timer._urgent ~= urgent then
@@ -1244,6 +1284,13 @@ RunService.RenderStepped:Connect(function()
 			-- Guard the divide: cap is 0 until the first SendDuffel arrives.
 			local ratio = duffel.cap > 0 and math.clamp(amount / duffel.cap, 0, 1) or 0
 			setFillRatio(widget, ratio)
+			local tenth = math.floor(ratio * 10)
+			if widget._tenth ~= tenth then
+				if widget._tenth and tenth > widget._tenth then
+					IconFx.react(widget.icon)
+				end
+				widget._tenth = tenth
+			end
 			-- The >= comparison, and the fire-once guard around the cue, are
 			-- byte-for-byte the original behaviour -- only the presentation
 			-- moved from one label's Text to the header/bar/amount trio.

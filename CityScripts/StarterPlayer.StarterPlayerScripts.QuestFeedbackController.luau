@@ -70,7 +70,8 @@ local function onCompletionsChanged(questId: string)
 	completeSound:Play()
 	-- Title carries "QUEST COMPLETE" on the acid headline, so the message itself is just the quest
 	-- name -- previously the whole sentence went into the one-line message label.
-	NotificationController.show(quest.name, "QUEST COMPLETE")
+	-- 2026-12-01 (GUI icons): led by the Flow check mark, which pops as the card comes in.
+	NotificationController.show({ text = quest.name, icon = (require(ReplicatedStorage.UI.Icons) :: any).Check }, "QUEST COMPLETE")
 end
 
 -- A refused accept or turn-in: QuestService answers on the same remote with a reason key.

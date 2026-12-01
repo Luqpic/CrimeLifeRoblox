@@ -33,7 +33,7 @@ end
 -- White glyphs (tinted by ImageColor3), 24px originals from ~/Downloads upscaled 4x nearest-neighbour
 -- so they stay crisp on the level-up popup. One owner for the ids: every leveling and health readout
 -- reads them from here.
-Constants.XP_ICON_ID = "rbxassetid://83512206604799" -- Experience.png
+Constants.XP_ICON_ID = "rbxassetid://114168093064372" -- UI.Icons XP (Flow icon, 2026-12-01; was Experience.png 83512206604799)
 Constants.HEALTH_ICON_ID = "rbxassetid://85348455866621" -- Health.png
 
 -- Criminal rank by level: seven tiers of ten, one career from the street corner to running the family,
