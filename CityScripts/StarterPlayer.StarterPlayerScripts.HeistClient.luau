@@ -635,13 +635,50 @@ for _, anchor in locationAnchors do
 		overheads[anchor] = gui
 	end
 end
+-- Inside a robbery building, the other buildings' far badges hide (2026-12-02: the Gas2Go pump badge sat over a casino
+-- upload label, "NO WEIRD OVERLAPS"): they are behind walls there anyway. Inside = this player's root in any zone box
+-- (the workspace folders named "...Zones"), checked four times a second.
+local zoneBoxes: { BasePart } = {}
+for _, folder in workspace:GetChildren() do
+	if folder:IsA("Folder") and string.sub(folder.Name, -5) == "Zones" then
+		for _, part in folder:GetDescendants() do
+			if part:IsA("BasePart") then
+				table.insert(zoneBoxes, part)
+			end
+		end
+	end
+end
+local insideBuilding, insideCheckAt = false, 0
+local function checkInside(): boolean
+	local root = Players.LocalPlayer.Character and Players.LocalPlayer.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not root then
+		return false
+	end
+	for _, box in zoneBoxes do
+		local p = box.CFrame:PointToObjectSpace(root.Position)
+		local half = box.Size / 2
+		if math.abs(p.X) <= half.X and math.abs(p.Y) <= half.Y and math.abs(p.Z) <= half.Z then
+			return true
+		end
+	end
+	return false
+end
 RunService.RenderStepped:Connect(function()
 	local camera = workspace.CurrentCamera
 	if not camera then
 		return
 	end
+	if os.clock() >= insideCheckAt then
+		insideCheckAt = os.clock() + 0.25
+		insideBuilding = checkInside()
+	end
 	local eye = camera.CFrame.Position
 	for anchor, gui in overheads do
+		local far = (eye - anchor.Position).Magnitude > OVERHEAD_NEAR
+		local show = not (insideBuilding and far)
+		if gui.Enabled ~= show then
+			gui.Enabled = show
+		end
 		local t = math.clamp(((eye - anchor.Position).Magnitude - OVERHEAD_NEAR) / (OVERHEAD_FAR - OVERHEAD_NEAR), 0, 1)
 		local size = math.floor(OVERHEAD_BIG + (OVERHEAD_SMALL - OVERHEAD_BIG) * t + 0.5)
 		if gui.Size.X.Offset ~= size then

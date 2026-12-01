@@ -1066,6 +1066,39 @@ local function tryTriggerRobbery(player)
 	end
 end
 
+-- Entry point C (2026-12-02, developer: "another way we should trigger the robbery is when you already shoot one of the
+-- NPCs inside"): a player's hit on an NPC (clerks, guards) standing in one of the Bank's zones triggers it for that
+-- player, from wherever they shot; not while it runs or is sealed.
+do
+	local tagged = game:GetService("ServerScriptService").Blaster.Events:FindFirstChild("Tagged")
+	if tagged and tagged:IsA("BindableEvent") then
+		tagged.Event:Connect(function(attacker, humanoid)
+			if typeof(attacker) ~= "Instance" or not attacker:IsA("Player") or typeof(humanoid) ~= "Instance" then
+				return
+			end
+			local npc = humanoid.Parent
+			local root = (humanoid :: any).RootPart
+			if not npc or not root or game:GetService("Players"):GetPlayerFromCharacter(npc) then
+				return
+			end
+			if bank:GetState() == "Active" or (bank:GetCooldownEndsAt() or 0) > now() then
+				return
+			end
+			for _, zone in ipairs(zones) do
+				local part = zone.part
+				if part and part:IsA("BasePart") then
+					local p = part.CFrame:PointToObjectSpace(root.Position)
+					local half = part.Size / 2
+					if math.abs(p.X) <= half.X and math.abs(p.Y) <= half.Y and math.abs(p.Z) <= half.Z then
+						tryTriggerRobbery(attacker)
+						return
+					end
+				end
+			end
+		end)
+	end
+end
+
 -- Entry point A: weapon equipped while already inside the zone.
 zoneService.Entered:Connect(function(role, player)
 	if role ~= "Lobby" then return end

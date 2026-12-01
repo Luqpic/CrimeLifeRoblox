@@ -1,7 +1,7 @@
 ---
 type: tool
 tags: [tools, mcp, testing, gotchas]
-updated: 2026-11-30
+updated: 2026-12-02
 sources: ["docs/superpowers/plans/2026-09-23-persistence-phase-3.md (The medium)", "70 Batches/FPS System/FPS-Skins-Card-Detached-And-Palette-Expansion.md", "70 Batches/FPS System/Notification-Card-Fix-And-Weapon-HUD-Move.md", "70 Batches/FPS System/FPS-Hotbar-Icon-Clash-And-Drag-Drop-Feel.md", "70 Batches/FPS System/FPS-Quest-Givers-Law-Enforcement-Outfits.md", "70 Batches/FPS System/FPS-Skins-Card-Sticky-Fix-Responsive-Scale-Budget.md", ".superpowers/sdd/uploaded-asset-ids.md", "OBT Vault/40 Tools/Studio MCP Gotchas.md (generic parts)"]
 ---
 
@@ -97,3 +97,9 @@ Write the script in the mirror (`CityScripts/<Path>.luau`), serve the folder (`p
 
 ## The viewport collapses while the display sleeps (2026-12-01)
 With the developer away the Mac's display slept: `CurrentCamera.ViewportSize` read 1, 1, RenderStepped stopped, and `screen_capture` and `user_mouse_input` hung past 120 s (stop them with TaskStop). `caffeinate -u -t 3` woke it and `caffeinate -d -u -t 7200` in the background kept it awake. Check `ViewportSize` before blaming code. [[2026-12-01 Big Batch Cinematic Crates Cars Puzzles Optimisation]]
+
+## Close panels with their close button in a test (2026-12-02)
+Setting a panel's `Visible = false` from the command bar hides it but leaves the menu lock on (the world blurred, the HUD hidden, controls off), and every ProximityPrompt stays hidden with it: a quest giver's prompt never showed and E did nothing. Close panels through their close button (`user_mouse_input` on `...Panel.Select.Close`). With `Exclusivity = OnePerButton` a nearer E prompt (a robbery's) also hides another. [[2026-12-02 Police Squad AI Golden Hour Robbery Triggers]]
+
+## Real cars for crash tests (2026-12-02)
+The crash checks need a car tagged `PlayerCar` with attribute `Owner` = the tester's UserId and the tester in its `DriveSeat` (`CarCrash.drivenBy`); a clone without the tag is ignored by the server. A test profile without cash cannot buy one through the garage. Push the car by setting the `Chassis` velocity from the client (the driver owns it). [[2026-12-02 Police Squad AI Golden Hour Robbery Triggers]]

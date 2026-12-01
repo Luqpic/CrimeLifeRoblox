@@ -15,6 +15,7 @@ Calls about panels, the HUD, toasts and the camera. The code is in [[HUD and UI 
 - **Panel art is Figma-exported slices at 4x**; titles are baked into the banner artwork, so re-centring a title is an export change. (`CLAUDE.md`, Systems)
 
 ## Newest first
+- **2026-12-02 night: a click finishes the line only on the speech bubble** (developer: "You can speed up dialogue by clicking anywhere in teh screen"; picker "Only on the bubble"). Overheads are pixels in Edit as in Play; the casino upload ring is green inside, red outside (developer). [[2026-12-02 Police Squad AI Golden Hour Robbery Triggers]]
 - **2026-12-02: cars have health.** Gunfire, RPG blasts, hard crashes and rams cost it; at 0 the car explodes and kills everyone inside; a new one 30 s later. Knocked trees, lamps and props fall and come back in 60 s; bushes burst. [[2026-12-02 Car Crashes Car Health Menu Lock Buy Celebrations]]
 - **2026-12-02: full menus lock the player** (weapon away, no walking or jumping); driving excluded. [[2026-12-02 Car Crashes Car Health Menu Lock Buy Celebrations]]
 - **2026-12-02: buying a car or upgrade celebrates** (swoop, flash, confetti, banner, fanfare). [[2026-12-02 Car Crashes Car Health Menu Lock Buy Celebrations]]

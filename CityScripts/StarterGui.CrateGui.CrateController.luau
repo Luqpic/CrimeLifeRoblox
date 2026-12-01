@@ -14,7 +14,6 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
-local GuiService = game:GetService("GuiService")
 
 local Config = require(ReplicatedStorage.Gacha.Config)
 local Effects = require(ReplicatedStorage.UI.Effects)
@@ -643,43 +642,29 @@ end
 -- card under the pointer lifts, leans a few degrees toward it and catches a soft glare that follows the pointer.
 local TILT_INFO = TweenInfo.new(0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 local function tiltCard(card: GuiObject)
-	local scale = card:FindFirstChild("TiltScale") :: UIScale?
-	if not scale then
-		local s = Instance.new("UIScale")
-		s.Name = "TiltScale"
-		s.Parent = card
-		scale = s
+	-- 2026-12-02 (developer: "when you hover your mouse over the card, a duplicate of the roulette comes in. The only thing
+	-- I want to move when we hover the mouse is the crate icon, and the buttons only"): the card no longer tilts or grows
+	-- (a rotated card stops its card strip clipping, so both copies of the strip spilled out); hovering it lifts and tips
+	-- the crate's icon instead. The buttons keep their own hover (bindButton).
+	local art = card:FindFirstChild("Art") :: GuiObject?
+	if not art then
+		return
 	end
-	local glare = Instance.new("ImageLabel")
-	glare.Name = "TiltGlare"
-	glare.BackgroundTransparency = 1
-	glare.Image = Kit.PIECES.GlowSoft.id
-	glare.ImageTransparency = 1
-	glare.AnchorPoint = Vector2.new(0.5, 0.5)
-	glare.Size = UDim2.fromScale(0.7, 0.7)
-	glare.Position = UDim2.fromScale(0.5, 0.35)
-	glare.ZIndex = card.ZIndex + 1
-	glare.Active = false
-	glare:SetAttribute("UITransitionIgnore", true)
-	glare.Parent = card
+	local lift = art:FindFirstChild("HoverScale") :: UIScale?
+	if not lift then
+		local s = Instance.new("UIScale")
+		s.Name = "HoverScale"
+		s.Parent = art
+		lift = s
+	end
+	local rest = art.Rotation
 	card.MouseEnter:Connect(function()
-		TweenService:Create(scale :: UIScale, TILT_INFO, { Scale = 1.03 }):Play()
-		TweenService:Create(glare, TILT_INFO, { ImageTransparency = 0.82 }):Play()
-	end)
-	card.MouseMoved:Connect(function(x, y)
-		local size = card.AbsoluteSize
-		if size.X <= 0 then
-			return
-		end
-		local rx = math.clamp((x - card.AbsolutePosition.X) / size.X, 0.15, 0.85)
-		local ry = math.clamp((y - card.AbsolutePosition.Y - GuiService:GetGuiInset().Y) / size.Y, 0.15, 0.85)
-		TweenService:Create(card, TILT_INFO, { Rotation = (rx - 0.5) * 3 }):Play()
-		glare.Position = UDim2.fromScale(rx, ry)
+		TweenService:Create(lift :: UIScale, TILT_INFO, { Scale = 1.1 }):Play()
+		TweenService:Create(art, TILT_INFO, { Rotation = rest - 6 }):Play()
 	end)
 	card.MouseLeave:Connect(function()
-		TweenService:Create(scale :: UIScale, TILT_INFO, { Scale = 1 }):Play()
-		TweenService:Create(card, TILT_INFO, { Rotation = 0 }):Play()
-		TweenService:Create(glare, TILT_INFO, { ImageTransparency = 1 }):Play()
+		TweenService:Create(lift :: UIScale, TILT_INFO, { Scale = 1 }):Play()
+		TweenService:Create(art, TILT_INFO, { Rotation = rest }):Play()
 	end)
 end
 

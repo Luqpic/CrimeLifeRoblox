@@ -1,7 +1,7 @@
 ---
 type: trap
 tags: [trap, physics, character, humanoid, raycast]
-updated: 2026-11-30
+updated: 2026-12-02
 sources: ["70 Batches/FPS System/FPS-Carried-Weapons-Absorbed-Hits.md", "70 Batches/FPS System/FPS-Clustered-Enemies-Stop-Attacking.md", "70 Batches/FPS System/Enemies-Climbing-Each-Other-And-Nameplate-Gap.md", "70 Batches/FPS System/FPS-Shotgun-Kill-Knockback.md", "70 Batches/FPS System/FPS-RPG-Gamepass-Launcher.md", "70 Batches/FPS System/FPS-Viewmodel-KeyframeSequence-Export.md", "70 Batches/FPS System/FPS-Knife-Bleed-Melee.md", "70 Batches/FPS System/FPS-Baton-Stun-Becomes-A-Stagger.md", "OBT Vault/50 Engine Traps/Physics and Character Traps.md (generic traps)", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-1-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-2-report.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -140,3 +140,9 @@ The city's NPCs (R15) use AnimationConstraint joints: Head.Neck is not a Motor6D
 
 ## The roads' night light panel is a huge invisible part (2026-12-02)
 `Map.City.Roads.NIghtLights.SurfaceLightRoad` parts (one is 933 x 1 x 1816) float at y 13.5 over the roads, non-colliding but queryable: a plain downward ray finds "ground" at y 14. Use `RespectCanCollide` for ground probes (the toppling trees). [[2026-12-02 Car Crashes Car Health Menu Lock Buy Celebrations]]
+
+## A client joint offset on a server-owned rig shows nothing (2026-12-02)
+NPC rigs the server simulates (network owner nil, AnimationConstraint joints): a LocalScript writing `joint.Transform = joint.Transform * offset` each frame moved the neck about 3° on screen, nothing to see; the same offset written on the server in `RunService.PreSimulation` turned the head -41° and replicated to every player. Procedural poses on NPCs (hit springs, flinches) go on the server; the client keeps only effects (sparks, sounds). [[2026-12-02 Police Squad AI Golden Hour Robbery Triggers]]
+
+## An overlap query visits every part in a big box, filter or not (2026-12-02)
+`GetPartsInPart(zone, params)` and `GetPartBoundsInBox(cf, size, params)` with an Include filter of the player characters both cost about 0.94 ms a call on the robbery zones (blocks up to 127 x 37 x 99 studs full of walls and props): the engine walks the volume's parts before it filters. Eleven zones at 10 Hz were 3.5 s of server script time in 20 s. To ask "is a player in this box", test each player's root with `box.CFrame:PointToObjectSpace` against half the size (plus a margin); keep overlap queries for small volumes. [[2026-12-02 Police Squad AI Golden Hour Robbery Triggers]]

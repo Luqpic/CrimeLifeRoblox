@@ -461,8 +461,9 @@ end
 
 -- Voluntary Drop (GUI button) or death-while-carrying: reappears at an
 -- arbitrary world CFrame, fully promptable again, with a despawn timer that
--- hides it again if nobody re-triggers it in time (spec: a fixed window,
--- then it silently disappears for the rest of the session).
+-- sends it back if nobody re-triggers it in time (a fixed window, then since
+-- 2026-12-02 it returns to its first spot with its first prompt; a supplier's
+-- object hides and waits to be given again).
 -- Ticks once per second, doubling as both the countdown display's data
 -- source AND the real despawn timer (spec: never two separately-run
 -- clocks that could drift -- one shared counter drives both). Physics-
@@ -522,9 +523,20 @@ function SupplyObject:DropAt(cframe: CFrame)
 		self.countdownGui.Enabled = false
 		self:_playImplosion(function()
 			if self._despawnGen ~= myGen then return end
-			self.highlight.Enabled = false
-			self:_setVisible(false)
+			-- Back where it started (2026-12-02, developer: "Make the objects appear in the initial spot if they
+			-- despawn (the objects you carry)"): it no longer vanishes for the rest of the session; it reappears at its
+			-- original spot, still, with its first "Steal" prompt. One the supplier hands out (startHidden) goes back
+			-- to waiting to be given.
 			self:_setPhysicsActive(false)
+			self.model:PivotTo(self.originalCFrame)
+			if self.startHidden then
+				self.highlight.Enabled = false
+				self:_setVisible(false)
+				self._givable = true
+				return
+			end
+			self:_setVisible(true)
+			self:_arm(self.promptTemplate)
 		end)
 	end)
 end

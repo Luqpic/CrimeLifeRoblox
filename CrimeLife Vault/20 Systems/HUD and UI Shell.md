@@ -103,6 +103,7 @@ Every sliced kit piece draws its outline at the HUD buttons' weight on screen: `
 `UI.Panels.hudPieces` walks every HUD ScreenGui (duplicates too) and the return brings back everything in `pieces`. `Transitions.swap` cancels a page's drift before putting it at rest. Kit Close art has room around the X. `UI.DragSpin` is the shared drag to rotate. [[2026-12-01 Drag Previews NPC Chat Thread Puzzle Fixes Red Errors]]
 
 ## History
+- 2026-12-02 (night): crate hover, pill text lift, camera shake module. [[2026-12-02 Police Squad AI Golden Hour Robbery Triggers]]
 - 2026-12-01 (night): panels, swaps, close x. [[2026-12-01 Drag Previews NPC Chat Thread Puzzle Fixes Red Errors]]
 - 2026-12-01 (evening): outline weight and edit = play sizes. [[2026-12-01 Outline Weight Hex Stats Avatar Frame Car Prompts]]
 - 2026-12-01: the CAR button shows the developer's car icon (`Icons.Garage`); the phone MENU copy drops it. [[2026-12-01 Friends Players Garage Icons]]
@@ -136,3 +137,6 @@ See [[Batch Log]].
 
 ## Menu lock, tabs, STORE pages, crates, overheads (2026-12-02)
 `UI.Panels` MENUS (Store, WeaponaryShop, Crates, Garage, PlayerCard, QuestLog, CityMap, DuffelUpgrade, Admin, AdminPanel): opening one unequips tools and disables the PlayerModule controls; closing gives them back; seated (driving) nothing changes. `Effects.bindTab(tab, selected)`: a `HoverFade` (kit TabOn) fades in on hover, a click clears it with no scale; icons keep their IconFx pop (STORE and weapon category tabs). `UI.StoreBuild`: both pages are one kind of ScrollingFrame filling the `Inner` well (4 px inside it, 10 px padding, the 6 px bar in the right padding with `VerticalScrollBarInset` Always, so cards centre on the frame); `INNER_BOTTOM` 26; pass cards get the cash card's `Plate` with the pass icon (`StoreController.PASS_ICONS`) and a lime button. Crates: `Panel` no longer clips (the `Reveal` page clips its rays), so the `BannerPlate` ribbon overhangs like every frame's; `ButtonWell` (kit Well, Edit) behind each card's buttons; `UI.CardMarquee` slides a crate's weapon cards in its `Preview`. `OverheadFixedSize` turns every stud-sized BillboardGui into pixels (34 px a stud; 120 studs `MaxDistance` when none). `CashIcon` places again once a label's text has drawn (a label built before it is parented reads TextBounds 0). [[2026-12-02 Car Crashes Car Health Menu Lock Buy Celebrations]]
+
+## Crate hover, pill text, camera shake (2026-12-02 night)
+Crate cards: hover scales and tilts only the chest art (`HoverScale` UIScale to 1.1, rotation rest - 6; `Kit` treats `HoverScale` as transient). `UI.Kit` lifts a piece's text by its lip: `LIP_SHIFT` Button 14, Pill 14, Tag 5 art px, as `KitText` UIPadding bottom `+ floor(2 x shift x SliceScale + 0.5)`, redone when `KitPiece` or the skin's `SliceScale` changes, so the text sits in the middle of the face. `UI.CameraShake` (new) is the one shake for every client effect. [[2026-12-02 Police Squad AI Golden Hour Robbery Triggers]]

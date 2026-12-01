@@ -211,7 +211,9 @@ return function()
 		model:Destroy()
 	end)
 
-	suite:test("the countdown ticks down over real time and auto-hides/re-anchors when it reaches 0", function(expect)
+	-- Since 2026-12-02 (developer: "Make the objects appear in the initial spot if they despawn"): a despawned drop
+	-- goes back to its first spot, still, visible, with its first prompt; it no longer hides for the session.
+	suite:test("the countdown ticks down over real time and at 0 sends the object back to its first spot", function(expect)
 		local now = select(1, makeClock())
 		local bank, supply, model = makeBankAndSupply(now, { despawnTime = 2 })
 		bank:TryStart("p1")
@@ -224,13 +226,14 @@ return function()
 		expect.truthy(allPartsUnanchored(model), "still physics-active mid-countdown")
 
 		task.wait(1.2)
-		expect.truthy(allPartsHidden(model), "hidden once the countdown reaches 0")
+		expect.truthy(allPartsVisible(model), "visible again once the countdown reaches 0")
+		expect.equal(model:GetPivot().Position, ORIGIN.Position, "back at its first spot")
 		expect.truthy(allPartsAnchored(model), "re-anchored once the countdown reaches 0")
 		expect.falsy(supply.countdownGui.Enabled, "countdown hidden once expired")
 		model:Destroy()
 	end)
 
-	suite:test("an unclaimed drop despawns (hides again) after despawnTime elapses", function(expect)
+	suite:test("an unclaimed drop despawns back to its first spot, armed again, after despawnTime elapses", function(expect)
 		local now = select(1, makeClock())
 		local bank, supply, model = makeBankAndSupply(now, { despawnTime = 0.05 })
 		bank:TryStart("p1")
@@ -238,15 +241,29 @@ return function()
 		supply:DropAt(CFrame.new(20, 0, 20))
 		expect.truthy(allPartsVisible(model), "visible right after dropping")
 
-		-- Wait past despawnTime AND the ~0.35s implosion that now plays before
-		-- the object actually hides, not just despawnTime alone.
+		-- Wait past despawnTime AND the ~0.35s implosion that plays before it moves back.
 		task.wait(0.5)
-		expect.truthy(allPartsHidden(model), "hidden again once the despawn timer and implosion finish")
-		expect.equal(supply._prompt, nil, "prompt torn down")
+		expect.equal(model:GetPivot().Position, ORIGIN.Position, "back at its first spot")
+		expect.truthy(allPartsVisible(model), "visible there")
+		expect.truthy(supply._prompt ~= nil, "its prompt armed again")
 		model:Destroy()
 	end)
 
-	suite:test("re-picking up a drop before it despawns cancels the pending timer -- a later drop is not hidden by the stale one", function(expect)
+	suite:test("a supplier's object (startHidden) that despawns goes back to waiting to be given, hidden", function(expect)
+		local now = select(1, makeClock())
+		local bank, supply, model = makeBankAndSupply(now, { startHidden = true, despawnTime = 0.05 })
+		bank:TryStart("p1")
+		expect.truthy(supply:GiveTo("p1"), "given")
+		supply:DropAt(CFrame.new(20, 0, 20))
+		task.wait(0.5)
+		expect.truthy(allPartsHidden(model), "hidden again")
+		expect.falsy(supply.highlight.Enabled, "highlight off")
+		expect.equal(model:GetPivot().Position, ORIGIN.Position, "parked at its first spot")
+		expect.truthy(supply:GiveTo("p2"), "the supplier can hand it out again")
+		model:Destroy()
+	end)
+
+	suite:test("re-picking up a drop before it despawns cancels the pending timer -- a later drop is not reset by the stale one", function(expect)
 		local now = select(1, makeClock())
 		local bank, supply, model = makeBankAndSupply(now, { despawnTime = 0.05 })
 		bank:TryStart("p1")
@@ -260,7 +277,7 @@ return function()
 		-- Long enough for timer A to have fired (if it wasn't invalidated) AND
 		-- for timer B's own despawnTime + ~0.35s implosion to fully complete.
 		task.wait(0.5)
-		expect.truthy(allPartsHidden(model), "timer B fired, hiding it")
+		expect.equal(model:GetPivot().Position, ORIGIN.Position, "timer B fired, sending it back to its first spot")
 		-- If timer A had wrongly fired mid-flight it would have hidden the
 		-- object while it still visually sat at secondDrop -- the real
 		-- assertion that matters is that this test doesn't require any
@@ -397,7 +414,7 @@ return function()
 		model:Destroy()
 	end)
 
-	suite:test("natural despawn plays a collapse-inward implosion, then hides/re-anchors and resets scale to 1", function(expect)
+	suite:test("natural despawn plays a collapse-inward implosion, then re-anchors at its first spot at scale 1", function(expect)
 		local now = select(1, makeClock())
 		local bank, supply, model = makeBankAndSupply(now, { despawnTime = 0.05 })
 		bank:TryStart("p1")
@@ -409,7 +426,7 @@ return function()
 		expect.truthy(allPartsVisible(model), "still visible/physics-active while the implosion plays")
 
 		task.wait(0.5) -- implosion tween (0.35s) has had time to complete
-		expect.truthy(allPartsHidden(model), "hidden once the implosion completes")
+		expect.equal(model:GetPivot().Position, ORIGIN.Position, "at its first spot once the implosion completes")
 		expect.truthy(allPartsAnchored(model), "re-anchored once the implosion completes")
 		expect.equal(model:GetScale(), 1, "scale reset to 1, ready for the next reveal")
 		model:Destroy()
@@ -454,7 +471,7 @@ return function()
 		model:Destroy()
 	end)
 
-	suite:test("the Highlight stays enabled through the entire implosion, only turning off in the same step as the rest of the hide sequence", function(expect)
+	suite:test("the Highlight stays enabled through the entire implosion and on at its first spot", function(expect)
 		local now = select(1, makeClock())
 		local bank, supply, model = makeBankAndSupply(now, { despawnTime = 0.05 })
 		bank:TryStart("p1")
@@ -469,8 +486,8 @@ return function()
 		expect.truthy(supply.highlight.Enabled, "still on partway through the shrink")
 
 		task.wait(0.3) -- implosion now complete
-		expect.falsy(supply.highlight.Enabled, "off only once the object is actually gone")
-		expect.truthy(allPartsHidden(model), "hidden in the same step")
+		expect.truthy(supply.highlight.Enabled, "still on: it stands at its first spot again, as at the session's start")
+		expect.equal(model:GetPivot().Position, ORIGIN.Position, "back at its first spot in the same step")
 		model:Destroy()
 	end)
 

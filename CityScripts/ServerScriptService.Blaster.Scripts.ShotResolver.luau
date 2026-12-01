@@ -730,7 +730,7 @@ function ShotResolver.resolveShot(request: ShotRequest): ShotResult
 		-- it, a close shotgun blast knocks it down (HitReaction), once per shot per enemy.
 		if shooterIsPlayer and not reacted[taggedHumanoid] and not Players:GetPlayerFromCharacter(taggedHumanoid.Parent) then
 			reacted[taggedHumanoid] = true
-			HitReaction.react(taggedHumanoid, origin.Position, weapon, isHeadshot)
+			HitReaction.react(taggedHumanoid, origin.Position, weapon, isHeadshot, rayResult.instance, rayResult.position)
 		end
 		if shooterIsPlayer then
 			damagedEvent:Fire(shooter, taggedHumanoid, appliedDamage)

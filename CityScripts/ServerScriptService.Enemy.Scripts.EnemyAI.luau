@@ -36,6 +36,7 @@ local templateConfig = require(ReplicatedStorage.Enemy.templateConfig)
 local Stealth = require(ServerScriptService.Movement.Scripts.Stealth)
 local Tactics = require(ServerScriptService.Enemy.Scripts.Tactics)
 local EnemyMoves = require(ServerScriptService.Enemy.Scripts.EnemyMoves)
+local PoliceBrain = require(ServerScriptService.Wanted.PoliceBrain)
 
 local taggedEvent = ServerScriptService.Blaster.Events.Tagged
 
@@ -522,6 +523,12 @@ function EnemyAI:_accepts(player): boolean
 	if typeof(player) == "Instance" and player:IsA("Model") then
 		return self:_hostileTo(player) -- an NPC: by faction, not by the player filter
 	end
+	-- Remembers who attacked it or held a gun on it (2026-12-02, developer: "not target me despite me shooting at them"):
+	-- hits on police raise no heat, so a filter of wanted players alone let a shooter go unanswered.
+	local provoked = self.provokedBy and self.provokedBy[player]
+	if provoked and os.clock() < provoked then
+		return true
+	end
 	local filter = self.config.targetFilter
 	return filter == nil or filter(player) == true
 end
@@ -677,6 +684,9 @@ function EnemyAI:_setTarget(player: Player?)
 	end
 	if spotted then
 		self:_alertAllies(player :: Player)
+		if self:_faction() == POLICE_FACTION and typeof(player) == "Instance" and (player :: any):IsA("Player") then
+			PoliceBrain.say(self, "spot")
+		end
 	end
 end
 
@@ -928,6 +938,9 @@ function EnemyAI:_reload()
 	local weapon = self.weapon
 	if weapon:GetAttribute(BlasterConstants.RELOADING_ATTRIBUTE) then
 		return
+	end
+	if self:_faction() == POLICE_FACTION and self.target then
+		PoliceBrain.say(self, "reload")
 	end
 
 	-- Same attributes and the same reloadTime the player's reload uses, read off the same Tool.
@@ -1198,6 +1211,9 @@ function EnemyAI:_setState(newState: string)
 	self:_clearPath()
 
 	-- Entering Attack starts nothing: each Attack think swings a melee weapon or starts a gun's burst.
+	if newState == STATE.Search and self:_faction() == POLICE_FACTION and self.target then
+		PoliceBrain.say(self, "lost")
+	end
 	if newState == STATE.Search then
 		self.searchUntil = os.clock() + Constants.SEARCH_DURATION
 		self.hasLookedAround = false
@@ -1218,6 +1234,21 @@ function EnemyAI:_enterDead()
 
 	self.state = STATE.Dead
 	self.character:SetAttribute("AIState", STATE.Dead)
+	-- an officer down: the nearest officer still standing says so (2026-12-02, PoliceBrain callouts)
+	if self:_faction() == POLICE_FACTION then
+		local best, bestDistance = nil, 70
+		for other in activeEnemies do
+			if other ~= self and not other.destroyed and other.state ~= STATE.Dead and other:_faction() == POLICE_FACTION then
+				local d = (other.rootPart.Position - self.rootPart.Position).Magnitude
+				if d < bestDistance then
+					best, bestDistance = other, d
+				end
+			end
+		end
+		if best then
+			PoliceBrain.say(best, "officerDown", true)
+		end
+	end
 	self:_stopFiring()
 	self:_clearPath()
 	self:_releaseFacing()
@@ -1282,17 +1313,58 @@ function EnemyAI:_thinkPatrol(now: number)
 
 	if now < self.patrolDwellUntil then
 		self:_stopMoving()
+		-- Waiting is looking (2026-12-02, developer: "Often I would see them randomly facing walls"): it turns to the
+		-- most open view on arrival, then glances somewhere new every so often; police now and then check their radio
+		-- (the earpiece clip) as they wait.
+		if now >= (self.glanceAt or 0) then
+			self.glanceAt = now + 1.4 + math.random() * 1.6
+			self:_faceOpen(if self.glanced then self.rootPart.CFrame.LookVector else nil)
+			self.glanced = true
+		end
+		if self:_faction() == POLICE_FACTION and now >= (self.radioCheckAt or 0) then
+			self.radioCheckAt = now + 25 + math.random() * 35
+			if math.random() < 0.5 then
+				local animator = self.humanoid:FindFirstChildOfClass("Animator")
+				if animator then
+					local anim = Instance.new("Animation")
+					anim.AnimationId = PoliceBrain.RADIO_ANIMATION
+					local ok, track = pcall(animator.LoadAnimation, animator, anim)
+					if ok and track then
+						track.Priority = Enum.AnimationPriority.Action
+						track.Looped = false
+						track:Play(0.2)
+					end
+				end
+				self.character:SetAttribute("Radio", workspace:GetServerTimeNow())
+			end
+		end
 		return
 	end
+	self.glanced = false
+	self:_releaseFacing()
 
-	-- Wander to a random reachable point near the spawn point. If the destination turns out to be
+	-- Wander to a reachable point near the spawn point, chosen for open ground (2026-12-02: a random point next to a wall
+	-- left them staring at it): of a few candidates, the one with the most free space round it. If it turns out to be
 	-- unreachable the path simply fails and a different point is tried on the next replan.
 	if not self.pathDestination then
-		local angle = math.random() * math.pi * 2
-		local distance = math.random() * (self.patrolRadius or Constants.PATROL_RADIUS) -- heist police may keep closer
-		local destination = self.spawnPosition
-			+ Vector3.new(math.cos(angle) * distance, 0, math.sin(angle) * distance)
-		self:_computePath(destination, now)
+		local bestPoint, bestScore = nil, -math.huge
+		for _ = 1, 5 do
+			local angle = math.random() * math.pi * 2
+			local distance = 12 + math.random() * math.max((self.patrolRadius or Constants.PATROL_RADIUS) - 12, 1)
+			local point = self.spawnPosition + Vector3.new(math.cos(angle) * distance, 0, math.sin(angle) * distance)
+			local eye = point + Vector3.new(0, 2.5, 0)
+			local score = 0
+			for k = 0, 3 do
+				local a = k * math.pi / 2
+				score += self:_openness(eye, Vector3.new(math.cos(a), 0, math.sin(a)), 15)
+			end
+			if score > bestScore then
+				bestPoint, bestScore = point, score
+			end
+		end
+		if bestPoint then
+			self:_computePath(bestPoint, now)
+		end
 		if not self.pathDestination then
 			return
 		end
@@ -1363,7 +1435,11 @@ function EnemyAI:_thinkAttack(now: number)
 	self:_preferBetterTarget(now)
 	local targetHumanoid = self:_targetHumanoid()
 	if not targetHumanoid then
-		self:_setState(if self:_isTargetDead() then STATE.Patrol else STATE.Search)
+		local dead = self:_isTargetDead()
+		if dead and self:_faction() == POLICE_FACTION then
+			PoliceBrain.say(self, "suspectDown")
+		end
+		self:_setState(if dead then STATE.Patrol else STATE.Search)
 		return
 	end
 
@@ -1405,6 +1481,12 @@ function EnemyAI:_thinkAttack(now: number)
 	-- Hold a firing line instead of walking into the player.
 	self:_faceTowards(aimPosition)
 
+	-- On the radio for backup (PoliceBrain.startRadio): it holds still, looking at the suspect, and does not fire.
+	if self.radioUntil and now < self.radioUntil then
+		self:_stopMoving()
+		return
+	end
+
 	-- One swing per think for a melee weapon; a gun starts a burst when it may (_gunTick).
 	if self:_isMelee() then
 		self:_tryFire(now)
@@ -1436,6 +1518,42 @@ function EnemyAI:_thinkAttack(now: number)
 	elseif self.allyInLineAt and now - self.allyInLineAt <= Constants.THINK_INTERVAL * 2 then
 		self:_setTactic(nil)
 		self:_sidestep(aimPosition)
+	elseif gun and self:_faction() == POLICE_FACTION and PoliceBrain.roleOf(self) then
+		-- Squad roles (2026-12-02, PoliceBrain): the nearest officer holds and suppresses, stepping aside every few seconds
+		-- so it is never a still target; the others go round the left and the right, firing whenever they see the suspect.
+		local role = PoliceBrain.roleOf(self)
+		if role ~= self.lastRole then
+			self.lastRole = role
+			PoliceBrain.say(self, if role == "FlankLeft" then "flankLeft" elseif role == "FlankRight" then "flankRight" else "suppress")
+		end
+		local here = self.rootPart.Position
+		local fromTarget = Vector3.new(here.X - aimPosition.X, 0, here.Z - aimPosition.Z)
+		fromTarget = if fromTarget.Magnitude > 0.1 then fromTarget.Unit else Vector3.xAxis
+		if role == "FlankLeft" or role == "FlankRight" then
+			self:_setTactic("Flank")
+			local side = if role == "FlankLeft" then 1 else -1
+			local turned = CFrame.Angles(0, math.rad(70) * side, 0):VectorToWorldSpace(fromTarget)
+			local reach = math.clamp(engageRange * 0.55, 16, 36)
+			local goal = self:_leashed(aimPosition + turned * reach)
+			local offset = goal - here
+			if Vector3.new(offset.X, 0, offset.Z).Magnitude > Tactics.FLANK_REACHED then
+				self:_followPath(goal, self.config.chaseSpeed, now)
+			else
+				self:_stopMoving()
+			end
+		else
+			self:_setTactic("Suppress")
+			if now >= (self.strafeAt or 0) then
+				self.strafeAt = now + 1.8 + math.random() * 1.6
+				local across = Vector3.new(-fromTarget.Z, 0, fromTarget.X) * (if math.random() < 0.5 then 1 else -1)
+				local eye = self:_eyePosition()
+				if self:_openness(eye, across, 7) >= 6 then
+					self:_clearPath()
+					self.humanoid.WalkSpeed = self.config.walkSpeed
+					self.humanoid:MoveTo(self:_leashed(here + across * 5))
+				end
+			end
+		end
 	elseif flank then
 		self:_setTactic("Flank")
 		local offset = flank - self.rootPart.Position
@@ -1484,7 +1602,10 @@ function EnemyAI:_thinkSearch(now: number)
 			-- Once per Search entry: left unconditional it turned the enemy 50 degrees every think, spinning in place.
 			self.hasLookedAround = true
 			self:_stopMoving()
-			self.rootPart.CFrame = self.rootPart.CFrame * CFrame.Angles(0, math.rad(50), 0)
+			self:_faceOpen(self.rootPart.CFrame.LookVector) -- a look into the open, not at the wall (2026-12-02)
+			if self:_faction() == POLICE_FACTION then
+				PoliceBrain.say(self, "search")
+			end
 			return
 		end
 		-- 8 studs or more out, and 7 or more from where it stands: a spot within the 6-stud arrival distance counted as
@@ -1577,6 +1698,42 @@ function EnemyAI:investigate(position: Vector3)
 	self.searchUntil = os.clock() + Constants.SEARCH_DURATION
 end
 
+-- Turns on `player` for `seconds` whatever its target filter says (PoliceBrain: shot at, held a gun on).
+function EnemyAI:provoke(player: Player, seconds: number)
+	self.provokedBy = self.provokedBy or setmetatable({}, { __mode = "k" })
+	self.provokedBy[player] = os.clock() + seconds
+end
+
+-- The most open way to look from where it stands (2026-12-02, developer: "Often I would see them randomly facing walls,
+-- walk randomly"): eight flat rays from the eyes, the longest free one wins (ties go to the side it already faces).
+local openParams = RaycastParams.new()
+openParams.FilterType = Enum.RaycastFilterType.Exclude
+openParams.RespectCanCollide = true
+function EnemyAI:_openness(at: Vector3, dir: Vector3, reach: number): number
+	openParams.FilterDescendantsInstances = { self.character }
+	local hit = workspace:Raycast(at, dir * reach, openParams)
+	return if hit then hit.Distance else reach
+end
+function EnemyAI:_faceOpen(avoid: Vector3?)
+	local eye = self:_eyePosition()
+	local look = self.rootPart.CFrame.LookVector
+	local best, bestScore = nil, -math.huge
+	for k = 0, 7 do
+		local a = k * math.pi / 4
+		local dir = Vector3.new(math.cos(a), 0, math.sin(a))
+		local score = self:_openness(eye, dir, 30) + dir:Dot(look) * 2
+		if avoid and dir:Dot(avoid) > 0.7 then
+			score -= 12 -- glance somewhere new
+		end
+		if score > bestScore then
+			best, bestScore = dir, score
+		end
+	end
+	if best then
+		self:_faceTowards(self.rootPart.Position + best * 10)
+	end
+end
+
 -- Called when something damages this enemy. Being shot from outside the detection radius is itself a
 -- detection event, otherwise an enemy would ignore a sniper indefinitely.
 function EnemyAI:onDamagedBy(attacker: Player | Model)
@@ -1588,6 +1745,11 @@ function EnemyAI:onDamagedBy(attacker: Player | Model)
 		return
 	end
 	self:_flinch(os.clock())
+	-- Police answer whoever shoots them (2026-12-02): a callout, this officer and the squad nearby turn on the shooter,
+	-- who is wanted (at least 1 star) from then on (PoliceBrain).
+	if attacker:IsA("Player") and self:_faction() == POLICE_FACTION then
+		PoliceBrain.onOfficerShot(self, attacker)
+	end
 	if not Constants.RETALIATION_DETECTION then
 		return
 	end

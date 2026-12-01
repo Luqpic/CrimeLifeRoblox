@@ -127,6 +127,16 @@ The full wording of each request is in [[Original Prompts]]; every picker answer
 - Overlaps: "GOLDEN RULE IN OUR GAME, NO WEIRD OVERLAPS".
 - Cards and charts: "sync their looks and the way you scroll and their frame"; "make the letters of rarity logos much bigger"; "Make the stats logo much bigger as well, they all look so small"; "The hexagon didn't seem like it was on the center between all the stats".
 
+## Police, the look, robberies and cars (2026-12-02 night)
+- **Police must feel alive:** "I think teh police AI is a bit stupid, they don't feel natural at all. It doesn't feel chaotic when I rob or whatnot ... I wnat them to move at real time, have their own critical thinking skills, make random aniamtions like calling for backup where tehy woudl use tehir earpiece (make aniamtion for this using pipeline), have them have impacts on hits just like OBT ... Oftem I would seee them randomly facing walls, walk randomly, not target me despite me shooting at them". Picks: backup brings real officers, shouted lines, hit sparks and dust (no blood), "Add more SFX on top of ot".
+- **Aiming is a threat:** "If you point a gun at a police or any lw enfforcement, tehy will become hostile to you" (picked: warn, then hostile).
+- **Overheads never scale:** "The overhead GUI of the NPCs and all teh other polices/criminals should stay fixated, don't make them scale whether you come close or far away from them".
+- **The look:** "Since we have livestreaming on, teh maps looks weird when it's cut off. Let's add some realistic graphics on it. I am trying to replicate a real life look, use the skybox that we have ... I want a cinematic graphics and make teh environment feel cinematic" (picked golden hour).
+- **Robberies:** "another way we should trigger the robbery is when you already shoot one of the NPCs inside"; "Make the objects appear in the initial spot if they despawn (the objects you carry)"; the casino's red barrier on cooldown "just lik ethe other robbery buildings"; the upload spot: "form a glowing circle around it and make it green when teh player is in it and make it red when teh player isn't in it".
+- **Cars:** "If you crash against a tree, you will still knockdown the tree but your car will stop against that location and the camera shakes (implement where else teh camera shake should be)"; "When teh car blows up, it also blows up the surroundings and the players around it (enemies will be flinged and damaged)".
+- **GUI:** crate hover: "The only thing I want the thig to move when we hover the mous ei sthe crate icon, and the buttons only"; "Align the text vertically center on the box/pills"; dialogue: "You can speed up dialogue by clicking anywhere in teh screen" (picked: only on the bubble).
+- **"Optimise the game"** (2026-12-02).
+
 ## Player text and content
 - No dash as punctuation in player text (OBT rule, 2026-10-25, carried over). [[Player-Facing Text]]
 - Keep blood non-realistic; ask before anything that could raise the maturity label. [[Content Maturity Rules]]

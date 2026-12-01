@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, enemies, npc-ai, fps]
-updated: 2026-11-30
+updated: 2026-12-02
 sources: ["70 Batches/2026-11-17 Known Issues Pass.md", "70 Batches/2026-11-17 Police and Wanted.md", "CLAUDE.md (Instance tree, Systems)", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Enemy-AI-6-Types.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Enemy-Roster-Rework-3-New-Recruits.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Miss-Tracers-And-Spawn-Cap.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/Enemy-Spread-Spawn-Rate-And-Slot-Click-Equip.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Clustered-Enemies-Stop-Attacking.md", "CrimeLifeRoblox/CrimeLife Vault/90 Reference/Original Prompts/FPSSystem/FPS-Enemy-AI-6-Types.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-1-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-1-review.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -102,6 +102,7 @@ Details: [[2026-11-20 Combat Feel]].
 `EnemyAI._extendLeash`: each think that sees the target stretches a melee member's leash (`config.leashRadius`, 70) by `Tactics.MELEE_CHASE_SLACK` 60 for `MELEE_CHASE_MEMORY` 6 s, unless the target is further out than that (`Tactics.mayChaseOut`); then it walks back to its circle's edge and searches. Gun members keep the circle. Measured: out to 88 studs from home to attack; with the target at 200, chased to 116 then back. [[2026-11-30 Arrow Crates Crouch Guards Transitions Puzzles]]
 
 ## History
+- 2026-12-02 (night): police glance at open space, hit springs on the server. [[2026-12-02 Police Squad AI Golden Hour Robbery Triggers]]
 - 2026-11-30: melee gang members chase up to 60 studs past their area. [[2026-11-30 Arrow Crates Crouch Guards Transitions Puzzles]]
 - 2026-11-21: `EnemyMoves.measureLedge` needs the way over open at the top's height (a tall wall with a planter behind it read as a vault and the tween went through the wall); `Finishers.unaware`: a searching enemy and a guard without Aware can be taken down. [[2026-11-21 Vault Police Realistic Heat Quest HUD Patrols Sneak Camera Cleanup Underground]]
 - 2026-11-21: faces by mood (`NpcFaces` v2: fighters serious, angry with a target, scared when hurt or wounded; civilians calm, scared while robbed; others serious); priority: police a player first, criminals a police NPC first, `_preferBetterTarget` switches both ways mid-fight (was `_preferHostileNpc`); gang leash: `config.leashRadius` (`PATROL_RADIUS` 70, set by `EnemySpawner`) clamps every move goal and roll (`EnemyAI:_leashed`, `EnemyMoves.rollTo`), they still shoot beyond it. [[2026-11-21 Serious Faces Killable Civilians Priority Gang Areas]]
@@ -130,3 +131,7 @@ Details: [[2026-11-20 Combat Feel]].
 - 2026-09-11: six types with dedicated spawners; `StringValue` spawn tags; damage to 20%, enemy recoil; rifle rebalance, `StandardEnemy`/`HeavyEnemy` removed; enemy melee swing delay; 30% tiered cash drops. [[FPS-Enemy-AI-6-Types]] [[FPS-Spawner-Rework-Enemy-Nerf-Death-Inventory]] [[FPS-Rifle-Enemy-Balance-Death-Camera-Cleanup]] [[FPS-Death-Screen-Stuck-Crowbar-Desync-Lean-Turning-Errors]] [[FPS-Billboard-Scale-And-Cash-Drop-System]]
 
 See [[Batch Log]].
+
+## Open space, hit springs on the server (2026-12-02 night)
+`EnemyAI._openness(at, dir, reach)` / `_faceOpen(avoid?)`: patrol dwell glances (every 1.4 to 3 s), the search look-around and patrol destinations (the most open of 5) all turn toward open space, so officers no longer face walls; walking releases the facing (`_releaseFacing`). Police: an idle earpiece touch every 25 to 60 s (half the time), callouts on spotting, losing, reloading, an officer down and the suspect down (`PoliceBrain.say`), the squad roles in `_thinkAttack`, and `onDamagedBy` tells `PoliceBrain.onOfficerShot` before the retaliation check.
+`Enemy.Scripts.HitReaction` now kicks joint springs on the server (`PreSimulation`, neck, waist, shoulders, knees; stiffness 170, damping 13, kick by tier x9, max 55°, 2 s per body): a client `Transform` on a server-owned rig shows nothing (see [[Physics and Character Traps]]). `react(humanoid, from, weapon, isHeadshot, part?, point?)`; each hit goes to players within 150 through `Enemy.NpcHit` for `NpcHitReact` (sparks, dust, thud 9113568338, a grunt 118159008749338 at most every 1.3 s). Measured: torso lean 22° on a hit against 8° idle. [[2026-12-02 Police Squad AI Golden Hour Robbery Triggers]]

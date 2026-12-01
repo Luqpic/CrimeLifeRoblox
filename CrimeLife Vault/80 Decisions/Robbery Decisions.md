@@ -1,7 +1,7 @@
 ---
 type: decision
 tags: [decision, robbery]
-updated: 2026-11-30
+updated: 2026-12-02
 sources: ["CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Getaway-Distance-Replaces-Claim-Zone.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Supplier-Dialogue-On-Shared-Billboard-Engine.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Prompt-Circle-Liquid-And-Glow.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Post-Move-Fixes-And-GUI-Polish.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Performance-Optimization-And-Unification.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/NewsStation-Hacking-Randomize-Word-Button.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Shared-UI-Effects-FOV-Blur-And-Sounds.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Close-Button-Unified-With-FPS.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Timer-Hourglass-And-Duffel-Upgrade-GUI.md"]
 ---
 
@@ -10,6 +10,7 @@ sources: ["CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Getaway-Dis
 Calls about the **Robbery System** place. The code is in [[Robbery Heists and Getaway]], [[Robbery Puzzles]] and [[Robbery Prompts]]. Never edit that place unless it is named explicitly.
 
 ## Newest first
+- **2026-12-02 night: shooting the staff or a guard starts the robbery, from anywhere.** Developer: "another way we should trigger the robbery is when you already shoot one of the NPCs inside". A hit on an NPC standing in the location's zone counts, unless it already runs or cools down. Carried objects that despawn come back at their first spot with their first prompt (developer: "Make the objects appear in the initial spot if they despawn"); a supplier's object hides and waits to be handed out again (Claude). The casino seals its entrance on cooldown like the others. A zone counts a player by their root inside its box plus half a body (Claude, for the optimisation pass). [[2026-12-02 Police Squad AI Golden Hour Robbery Triggers]]
 - **2026-12-01: pattern memory gives 3 tries and replays slower after a miss; the word scramble gives a clue and up to 2 letters a word** (picks "3 tries, replays on a miss", "Clue + reveal letters"). [[2026-12-01 Drag Previews NPC Chat Thread Puzzle Fixes Red Errors]]
 - **2026-11-30 (night): three new puzzles, server-judged** (pickers "Wire splice", "Pattern memory", "Fingerprint match"; "Bank and casino, fixed"): Bank Terminal 1 wire splice (4 wires, 20 s, 3 mistakes), Terminal 2 pattern memory (rounds 3 to 6 steps, 2 mistakes), the vault door a fingerprint match before its roll (30 s, 2 mistakes); casino computer 2 wire splice (5, 18 s), computer 3 pattern memory (rounds 4 to 6), computer 1 keeps the word hack, all three still followed by the held upload. Small stores unchanged. [[2026-11-30 Arrow Crates Crouch Guards Transitions Puzzles]]
 - **2026-11-30 (late): the five street ATMs are quick robs, off the map** (picker "Wire them, off the map"). Claude's numbers: 250 cash straight in, 1 heat, 300 s sleep, the heist ATM prompt's 8 s hold measured on the server. The guided first robbery is SlowFoods (picker). [[2026-11-30 Phase 1 First Minute]]

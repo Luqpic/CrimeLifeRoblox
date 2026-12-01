@@ -5,6 +5,114 @@
 -- back up by itself) and stuns it while it is down. Once per shot per enemy (ShotResolver), with cooldowns so a fast
 -- gun cannot stun-lock. No animation clips: the engine's own states and a Highlight.
 local Clips = require(game:GetService("ReplicatedStorage").Combat.Clips)
+local Players = game:GetService("Players")
+
+-- What players near it see (2026-12-02, developer: "have them have impacts on hits just like OBT (the current one doesn't
+-- feel that immersive)"; picker "Hit sparks and dust, no blood"): every hit is sent to the players within SEE_RANGE
+-- (Enemy.NpcHit: model, the part hit, the shot's direction, tier 0 flinch / 1 stagger / 2 knockdown, the point) and each
+-- client kicks the body's joints by where it was hit (OBT's HitReact), with sparks, dust and a thud (NpcHitReact).
+local SEE_RANGE = 150
+local enemyFolder = game:GetService("ReplicatedStorage"):WaitForChild("Enemy")
+local npcHit = enemyFolder:FindFirstChild("NpcHit") or Instance.new("RemoteEvent")
+npcHit.Name = "NpcHit"
+npcHit.Parent = enemyFolder
+-- Joint springs (OBT's HitReact, moved to the server 2026-12-02: these rigs are server-owned physics, so a client's
+-- pose offset never shows; the server's does, for everyone). A hit kicks damped springs by where the body was hit,
+-- layered over its clip: the offsets go onto each AnimationConstraint's Transform every PreSimulation, after the
+-- Animator wrote the pose.
+--   Head    the head snaps away from the shot          an arm   that shoulder is flung back, the waist twists
+--   torso   the waist jolts away, shoulders lag         a leg    that knee buckles, the waist folds toward it
+local RunService = game:GetService("RunService")
+local STIFF, DAMP = 170, 13 -- a little overshoot, settled in about 0.4 s
+local KICK = { [0] = 1, [1] = 1.8, [2] = 2.6 }
+local MAX_ANGLE = math.rad(55)
+type Spring = { angle: Vector3, speed: Vector3 }
+type Body = { joints: { [string]: AnimationConstraint }, springs: { [string]: Spring }, since: number }
+local bodies: { [Model]: Body } = {}
+local function kickJoint(body: Body, joint: string, v: Vector3)
+	if not body.joints[joint] then
+		return
+	end
+	local spring = body.springs[joint]
+	if not spring then
+		spring = { angle = Vector3.zero, speed = Vector3.zero }
+		body.springs[joint] = spring
+	end
+	spring.speed += v
+end
+local function kickBody(character: Model, root: BasePart, partName: string, dir: Vector3, tier: number)
+	local body = bodies[character]
+	if not body then
+		local joints = {}
+		for _, d in character:GetDescendants() do
+			if d:IsA("AnimationConstraint") then
+				joints[d.Name] = d
+			end
+		end
+		body = { joints = joints, springs = {}, since = os.clock() }
+		bodies[character] = body
+	end
+	local b = body :: Body
+	b.since = os.clock()
+	local d = root.CFrame:VectorToObjectSpace(dir) -- the shot's direction in the body's frame (front is -Z)
+	local k = KICK[tier] * 9
+	if partName == "Head" then
+		kickJoint(b, "Neck", Vector3.new(d.Z, -d.X * 0.6, -d.X) * k * 1.3)
+	elseif string.find(partName, "Arm") or string.find(partName, "Hand") then
+		local left = string.find(partName, "Left") ~= nil
+		kickJoint(b, if left then "LeftShoulder" else "RightShoulder", Vector3.new(d.Z * 1.5, 0, if left then 1.2 else -1.2) * k)
+		kickJoint(b, "Waist", Vector3.new(0, if left then 0.6 else -0.6, 0) * k)
+	elseif string.find(partName, "Leg") or string.find(partName, "Foot") then
+		local left = string.find(partName, "Left") ~= nil
+		kickJoint(b, if left then "LeftKnee" else "RightKnee", Vector3.new(-1.4, 0, 0) * k)
+		kickJoint(b, "Waist", Vector3.new(0.4, 0, if left then 0.6 else -0.6) * k)
+	else
+		kickJoint(b, "Waist", Vector3.new(d.Z, 0, -d.X) * k)
+		kickJoint(b, "LeftShoulder", Vector3.new(d.Z * 0.6, 0, 0.5) * k)
+		kickJoint(b, "RightShoulder", Vector3.new(d.Z * 0.6, 0, -0.5) * k)
+		kickJoint(b, "Neck", Vector3.new(d.Z * 0.4, 0, 0) * k)
+	end
+	if tier >= 1 then -- a stagger or a knockdown: the head goes back on top
+		kickJoint(b, "Neck", Vector3.new(1.2, 0, 0) * k)
+	end
+end
+RunService.PreSimulation:Connect(function(dt)
+	local step = math.min(dt, 1 / 30)
+	local now = os.clock()
+	for character, body in bodies do
+		if not character.Parent or now - body.since > 2 then
+			bodies[character] = nil
+			continue
+		end
+		for name, spring in body.springs do
+			spring.speed += (-spring.angle * STIFF - spring.speed * DAMP) * step
+			spring.angle += spring.speed * step
+			local joint = body.joints[name]
+			if joint and joint.Parent and joint.Enabled then
+				local a = spring.angle
+				joint.Transform = joint.Transform * CFrame.Angles(
+					math.clamp(a.X, -MAX_ANGLE, MAX_ANGLE), math.clamp(a.Y, -MAX_ANGLE, MAX_ANGLE), math.clamp(a.Z, -MAX_ANGLE, MAX_ANGLE))
+			end
+		end
+	end
+end)
+
+local function tell(character: Model, part: Instance?, from: Vector3, tier: number, point: Vector3?)
+	local root = character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not root then
+		return
+	end
+	local dir = root.Position - from
+	dir = if dir.Magnitude > 0.01 then dir.Unit else Vector3.zAxis
+	local name = if part and part:IsA("BasePart") and part:IsDescendantOf(character) then part.Name else "UpperTorso"
+	kickBody(character, root, name, dir, tier)
+	for _, player in Players:GetPlayers() do
+		local theirs = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+		if theirs and (theirs.Position - root.Position).Magnitude <= SEE_RANGE then
+			npcHit:FireClient(player, character, name, dir, tier, point or root.Position)
+		end
+	end
+end
 
 local HitReaction = {}
 
@@ -66,7 +174,7 @@ local function push(root: BasePart, from: Vector3, speed: number)
 end
 
 -- One reaction of an NPC `humanoid` to a player's shot from `from` with `weapon`.
-function HitReaction.react(humanoid: Humanoid, from: Vector3, weapon: Instance?, isHeadshot: boolean)
+function HitReaction.react(humanoid: Humanoid, from: Vector3, weapon: Instance?, isHeadshot: boolean, part: Instance?, point: Vector3?)
 	local character = humanoid.Parent
 	local root = humanoid.RootPart
 	if not (character and character:IsA("Model") and root) or humanoid.Health <= 0 then
@@ -75,6 +183,7 @@ function HitReaction.react(humanoid: Humanoid, from: Vector3, weapon: Instance?,
 	local now = os.clock()
 	local kind = HitReaction.kind(isHeadshot, weapon and weapon:GetAttribute("Category"), (root.Position - from).Magnitude)
 	flash(character)
+	tell(character, part, from, if kind == "knockdown" then 2 elseif kind == "stagger" then 1 else 0, point)
 	if kind == "knockdown" and now - (lastKnockdown[humanoid] or -math.huge) >= HitReaction.KNOCKDOWN_COOLDOWN then
 		lastKnockdown[humanoid] = now
 		root:SetAttribute("StunnedUntil", math.max(root:GetAttribute("StunnedUntil") or 0, now + HitReaction.KNOCKDOWN_SECONDS))

@@ -26,7 +26,11 @@ local CarHealth = {}
 CarHealth.SMOKE_AT, CarHealth.FIRE_AT = 0.4, 0.2 -- of MaxHealth
 CarHealth.CAR_BLAST = 1.5 -- an RPG's blast on a car: x its damage
 local CREDIT_FOR = 15 -- s the last attacker is credited with the explosion's kills
-local BLAST_RADIUS, BLAST_DAMAGE, BLAST_PUSH = 14, 60, 70 -- people near the explosion (not in the car)
+-- people near the explosion (not in the car). 2026-12-02 (developer: "When the car blows up, it also blows up the
+-- surroundings and the players around it (enemies will be flinged and damaged)"): a wider, harder blast that also knocks
+-- the trees, lamps and props round it, hurts other cars and throws loose parts.
+local BLAST_RADIUS, BLAST_DAMAGE, BLAST_PUSH = 22, 85, 95
+local BLAST_CARS = 45 -- other cars: health at the centre (falls off to the rim)
 local WRECK_GROUP = "CarWreck"
 
 if not workspace:IsCollisionGroupRegistered(WRECK_GROUP) then
@@ -270,6 +274,31 @@ function CarHealth.explode(car: Model)
 				local falloff = math.clamp(away.Magnitude / BLAST_RADIUS, 0, 1)
 				local dir = if away.Magnitude > 0.1 then away.Unit else Vector3.xAxis
 				ShotResolver.hurt(if blamed and blamed.Parent then blamed else nil, humanoid, BLAST_DAMAGE * (1 - 0.6 * falloff), dir, BLAST_PUSH * (1 - 0.5 * falloff), "CarExplosion")
+			end
+		end
+	end
+	-- the surroundings: trees, lamps and props fall away from it, bushes burst; other cars are hurt (a chain can follow);
+	-- loose parts are thrown
+	local Knockables = require(script.Parent:WaitForChild("Knockables")) :: any
+	for _, obj in Knockables.within(centre, BLAST_RADIUS) do
+		local cf = Knockables.boxOf(obj)
+		Knockables.down(obj, cf.Position - centre)
+	end
+	local hurtCars: { [Model]: boolean } = {}
+	for _, part in workspace:GetPartBoundsInRadius(centre, BLAST_RADIUS) do
+		local other = CarHealth.carOf(part)
+		if other and other ~= car and not hurtCars[other] then
+			hurtCars[other] = true
+			local falloff = math.clamp((other:GetPivot().Position - centre).Magnitude / BLAST_RADIUS, 0, 1)
+			task.delay(0.15, CarHealth.hit, other, BLAST_CARS * (1 - 0.6 * falloff), blamed)
+		elseif not other and not part.Anchored and not part:IsDescendantOf(car) then
+			local model = part:FindFirstAncestorOfClass("Model")
+			if model and model:FindFirstChildOfClass("Humanoid") then
+				continue -- people are thrown above, by ShotResolver.hurt
+			end
+			local away = part.Position - centre
+			if away.Magnitude > 0.1 then
+				pcall(part.ApplyImpulse, part, (away.Unit + Vector3.yAxis * 0.6) * part.AssemblyMass * 60)
 			end
 		end
 	end

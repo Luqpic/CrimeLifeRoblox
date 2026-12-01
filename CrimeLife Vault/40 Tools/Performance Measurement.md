@@ -1,7 +1,7 @@
 ---
 type: tool
 tags: [tools, performance, measurement]
-updated: 2026-11-14
+updated: 2026-12-02
 sources: ["70 Batches/Robbery System/Performance-Optimization-And-Unification.md", "OBT Vault/40 Tools/Performance Measurement.md (generic parts)"]
 ---
 
@@ -13,6 +13,7 @@ How to measure CrimeLife performance in Studio. The rule is [[Phones First and K
 
 - [[Performance-Optimization-And-Unification]] (Robbery System, 2026-09-12): a structural read-through, **not a live profiler pass**. Bank / BankVault models had 572 / 624 descendants against 18 to 51 for SlowFoods, Gas2Go and NewsStation; the per-location orchestration scripts were about 85% duplicated. Status: Part 1 confirmed; Parts 0 and 2 to 4 not independently verified.
 - No FPS System profiler pass is recorded.
+- **First city profiler pass (2026-12-02 night), Play at the spawn, 20 s windows:** server script time 4,064 ms, of it 3,515 ms in the robbery zones' overlap queries (`ZoneService.Update` > `Zone.GetOccupants` > `GetPartsInPart`, 0.94 ms a call); after box math 318 ms (EnemyAI 86 ms, EnemySpawner 118 ms the largest). Client: about 10 ms of Lua a second in all (GuideArrow 2.4 ms/s, the character `Movement` script 2.2 ms/s, Footsteps 0.9 ms/s), not worth changing. Method: `ServerStart(1000)` after an 8 s boot, `ServerRequestData` 20 s later, sum the categories' node durations; functions sorted by `TotalDuration`. [[2026-12-02 Police Squad AI Golden Hour Robbery Triggers]]
 
 ## First: is it the Mac? (OBT, same Mac)
 

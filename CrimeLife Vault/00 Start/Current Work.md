@@ -10,6 +10,25 @@ sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs 
 **Read this first after a context compaction.** It holds the request in progress, every answer the developer gave, what is done and what is next. Update it after each step. When a part is finished, it moves to a batch note in `70 Batches/` and the line here says so.
 
 
+## NEWEST request (2026-12-02, night): police AI, cinematic graphics, robbery triggers, car explosions, upload ring. DONE, see [[2026-12-02 Police Squad AI Golden Hour Robbery Triggers]]
+Prompt and 4 picks: [[2026-12-02 Police AI Cinematic Graphics Robbery Triggers Car Explosions Upload Ring]]. The developer is asleep: build to the end, no more questions.
+Picks: aimed-at police warn ("Drop it!"), then hostile and 1 star after about 2 s or a shot; dialogue click only on the bubble; golden hour look (fixed time); police extras: backup brings real officers, shouted lines, hit sparks and dust (no blood), more SFX.
+- [x] 1. Crate card hover: no doubled strip; only the crate icon and the buttons move.
+- [x] 2. Shooting an NPC inside a robbery building from outside starts the robbery.
+- [x] 3. Trees: knocked down but the car stops there, camera shake; shakes wherever else they fit (explosions near you, RPG, hard hits).
+- [x] 4. Aiming a gun at police or guards: warn, then hostile and 1 star.
+- [x] 5. NPC, police and criminal overheads one size at any distance.
+- [x] 6. Dialogue: a click finishes the line only on the bubble.
+- [x] 7. Car explosions hurt and throw people and knock the surroundings.
+- [x] 8. Casino upload: a glowing ring at each computer, green when you are in it, red when not.
+- [x] 9. Carried objects that despawn come back at their first spot.
+- [x] 10. Casino red barrier on cooldown like the other buildings.
+- [x] 11. Text vertically centred on pills and boxes.
+- [x] 12. Optimise (measure before and after).
+- [x] 13. Cinematic golden hour graphics with our skybox; haze hides the map's end.
+- [x] 14. Police AI: research; real-time movement, cover, flanking, last seen position, never facing walls or wandering, always answering fire; backup radio with an earpiece animation (pipeline); shouted lines; OBT hit reactions; sparks and dust; more SFX.
+- [x] 15. Verify, mirrors, save, camera home, vault, commit.
+
 ## NEWEST request (2026-12-02): car crashes and health, menu lock, purchase feedback, tabs, frames, crate cards, getaway, police targeting, overheads, casino timer. DONE, see [[2026-12-02 Car Crashes Car Health Menu Lock Buy Celebrations]]
 Prompt and 4 picks: [[2026-12-02 Car Crashes Car Health Menu Lock Purchase Feedback Tabs Crate Cards Police Casino Timer]].
 Picks: objects topple and come back; bullets + hard crashes hurt cars, 30 s respawn; big celebration on buying; every full menu locks you (driving excluded).

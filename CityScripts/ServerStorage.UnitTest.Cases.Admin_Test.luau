@@ -86,7 +86,8 @@ return function(t)
 				refused(s.call(s.helper, name, { target = PLAYER }), R.ownerOnly)
 			end
 		end
-		expect.equal(ownerOnly, 17)
+		-- 22 since the crate tools (giveRolls, giveKeys, forceNextRoll, resetPity, freeRollAll); 17 before
+		expect.equal(ownerOnly, 22)
 		expect.equal(next(s.calls), nil)
 		expect.equal(#s.d.log, 0)
 	end)
@@ -184,11 +185,13 @@ return function(t)
 			expect.falsy(Actions.list.spawnEnemy.validate({ enemyType = name, count = 1 }, "owner"))
 		end
 		expect.truthy(Actions.list.spawnEnemy.validate({ enemyType = "Thug", count = 1 }, "owner"))
-		for _, name in { "Casino", "all", 1 } do
+		-- "Casino" became a heist on 2026-11-28; the warehouse is still art.
+		for _, name in { "Warehouse", "all", 1 } do
 			expect.falsy(Actions.list.resetCooldown.validate({ heist = name }, "owner"))
 		end
 		expect.truthy(Actions.list.resetCooldown.validate({ heist = "All" }, "owner"))
 		expect.truthy(Actions.list.resetCooldown.validate({ heist = "Gas2Go" }, "owner"))
+		expect.truthy(Actions.list.resetCooldown.validate({ heist = "Casino" }, "owner"))
 		for _, name in { "Moon", "", false } do
 			expect.falsy(Actions.list.teleportTo.validate({ place = name }, "helper"))
 		end

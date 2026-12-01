@@ -216,6 +216,14 @@ local function listenForHits()
 	end)
 end
 
+-- The guard behind a humanoid turns on `player` (2026-12-02, PoliceBrain: a player who keeps a gun on a guard).
+function GuardPost.provokeGuard(humanoid: Humanoid, player: Player)
+	local post = postByHumanoid[humanoid]
+	if post then
+		post:Provoke(player)
+	end
+end
+
 local function humanoidOf(player): Humanoid?
 	local character = player.Character
 	return character and character:FindFirstChildOfClass("Humanoid")

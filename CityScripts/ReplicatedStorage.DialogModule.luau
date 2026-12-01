@@ -706,8 +706,19 @@ end
 
 ------------------------------------------------------------------------------------------------ typing
 local typingToken = 0
+-- 2026-12-02 (developer: "You can speed up dialogue by clicking anywhere in the screen"; picker "Only on the bubble"): a
+-- click or tap on the speech bubble finishes the line being typed; clicks anywhere else do nothing.
+local hurry = false
+bubble.Active = true
+bubble.InputBegan:Connect(function(input)
+	local t = input.UserInputType
+	if t == Enum.UserInputType.MouseButton1 or t == Enum.UserInputType.Touch then
+		hurry = true
+	end
+end)
 local function typeLine(text: string)
 	typingToken += 1
+	hurry = false
 	local mine = typingToken
 	local plain = text:gsub("%b<>", "")
 	bubbleLine.Text = text
@@ -720,6 +731,9 @@ local function typeLine(text: string)
 	for i = 1, utf8.len(plain) or #plain do
 		if typingToken ~= mine then
 			return false
+		end
+		if hurry then
+			break -- the rest at once (below)
 		end
 		bubbleLine.MaxVisibleGraphemes = i
 		if kt and kt:IsA("TextLabel") then

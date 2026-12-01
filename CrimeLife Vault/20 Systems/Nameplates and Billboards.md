@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, ui, billboard, nameplate]
-updated: 2026-11-20
+updated: 2026-12-02
 sources: ["70 Batches/2026-11-17 Known Issues Pass.md", "CLAUDE.md (Known traps)", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Enemy-Overhead-GUI-Integration.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Figma-UI-Bugfix-Pass-5.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Player-Nameplates-And-LevelUp-Fix.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Nameplate-Scaling-And-Death-Hud-Hide.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Shop-Polish-And-Denied-Feedback.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Quest-Overflow-And-Dead-Code-Removal.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/Enemies-Climbing-Each-Other-And-Nameplate-Gap.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Criminal-Ranks-Overhead-Health-Icons-Toast-Icons.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Weapon-Stat-Billboard-And-Cash-Upgrade-System.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Billboard-Scale-And-Cash-Drop-System.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Global-Notifications-And-Location-Status-Billboards.md", "CrimeLifeRoblox/CrimeLife Vault/90 Reference/Original Prompts/FPSSystem/FPS-Player-Overhead-GUI-Integration.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -42,6 +42,7 @@ World-space overheads: one name + health plate design shared by enemies and play
 - No double name (read 2026-11-17): only `PlayerNameplates` draws a name over a player (and turns Roblox's default name off, yours included). A second player has still not looked.
 
 ## History
+- 2026-12-02 (night): Edit overheads in pixels, police callout bubbles. [[2026-12-02 Police Squad AI Golden Hour Robbery Triggers]]
 - 2026-11-20: no plate and no View Card prompt while the character has `AdminInvisible` (first mirror of `PlayerNameplates` in `CityScripts/`). [[Admin Panel]] [[2026-11-20 Admin Animations Third Person]]
 - 2026-11-17: checked for a double name over a player: none, only `PlayerNameplates` draws one; every NPC overhead kept. [[2026-11-17 Known Issues Pass]]
 - 2026-09-24: criminal ranks on player plates; Health icon in every overhead bar; plate waits for the Head. [[FPS-Criminal-Ranks-Overhead-Health-Icons-Toast-Icons]]
@@ -59,3 +60,6 @@ See [[Batch Log]].
 
 ## Fixed-size overheads (2026-12-02)
 `StarterPlayerScripts.OverheadFixedSize` turns any BillboardGui sized in studs into pixels on each client (34 px a stud, about its look at 15 studs) and gives one with no view distance 120 studs, so text and frame keep one size at any distance (developer: "every overhead gui, the text label will scale but the background would stay fixated"). Re-done when a script sets a stud size again. [[2026-12-02 Car Crashes Car Health Menu Lock Buy Celebrations]]
+
+## Edit in pixels, callout bubbles (2026-12-02 night)
+Edit now holds the overheads in pixels as Play shows them (`OverheadFixedSize`'s rule, 34 px a stud, 120 studs where no view distance was set): the 6 quest givers and the supplier (170 x 34), `ReplicatedStorage.GuiTemplates.EnemyGUI` (170 x 40), the casino upload labels (136 x 34), the C4 countdown (136 x 68) and `StarterGui.QuestResponsesGui` (108 x 61); the archived and quarantined copies left as they were. Police callouts (`PoliceClient`, bubble `PoliceCallout` in `PlayerGui`) share the nameplate's Head anchor and sit 16 px above it at any distance. [[2026-12-02 Police Squad AI Golden Hour Robbery Triggers]]

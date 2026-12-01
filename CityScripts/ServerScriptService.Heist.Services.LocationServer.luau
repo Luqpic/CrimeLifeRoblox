@@ -305,6 +305,21 @@ function LocationServer:_hasEquippedWeapon(character): boolean
 	return false
 end
 
+-- Whether a world point lies inside any of this location's zone boxes (any role).
+function LocationServer:_containsPoint(point: Vector3): boolean
+	for _, zone in ipairs(self.zones) do
+		local part = zone.part
+		if part and part:IsA("BasePart") then
+			local p = part.CFrame:PointToObjectSpace(point)
+			local half = part.Size / 2
+			if math.abs(p.X) <= half.X and math.abs(p.Y) <= half.Y and math.abs(p.Z) <= half.Z then
+				return true
+			end
+		end
+	end
+	return false
+end
+
 function LocationServer:TryTriggerRobbery(player)
 	-- Belt-and-braces on top of CarryState:PickUp's own Unequipped-based
 	-- safeguard: closes the "equip a weapon while carrying" loophole even in
@@ -421,6 +436,31 @@ function LocationServer:Start()
 	table.insert(conns, require(ServerScriptService.Wanted.WantedService).addActiveRobbery(function(player)
 		return bank:GetState() == "Active" and bank:IsParticipant(player) and self.getaway:IsNear(player)
 	end))
+
+	-- Shooting the staff or guards starts it (2026-12-02, developer: "You can shoot the NPCs from outside the robbery
+	-- place, another way we should trigger the robbery is when you already shoot one of the NPCs inside"): a player's
+	-- hit on an NPC standing in one of this location's zones triggers the robbery for that player, wherever they shot
+	-- from, unless it already runs or is sealed (cooling down).
+	local tagged = ServerScriptService:FindFirstChild("Blaster") and ServerScriptService.Blaster:FindFirstChild("Events")
+		and ServerScriptService.Blaster.Events:FindFirstChild("Tagged")
+	if tagged and tagged:IsA("BindableEvent") then
+		table.insert(conns, tagged.Event:Connect(function(attacker, humanoid)
+			if typeof(attacker) ~= "Instance" or not attacker:IsA("Player") or typeof(humanoid) ~= "Instance" then
+				return
+			end
+			local npc = humanoid.Parent
+			if not npc or Players:GetPlayerFromCharacter(npc) then
+				return
+			end
+			if bank:GetState() == "Active" or (bank:GetCooldownEndsAt() or 0) > self.now() then
+				return
+			end
+			local root = (humanoid :: Humanoid).RootPart
+			if root and self:_containsPoint(root.Position) then
+				self:TryTriggerRobbery(attacker)
+			end
+		end))
+	end
 
 	table.insert(conns, bank.StateChanged:Connect(function(state)
 		net:BroadcastState(self.name, state, bank:GetEndsAt(), bank:GetCooldownEndsAt())

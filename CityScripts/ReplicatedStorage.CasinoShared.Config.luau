@@ -109,6 +109,7 @@ Config.Tags = table.freeze({
 	CasinoComputer = "CasinoComputer",
 	CasinoCamera = "CasinoCamera",
 	CasinoGuardPost = "CasinoGuardPost",
+	CasinoAccessBarrier = "CasinoAccessBarrier", -- (2026-12-02) the red entrance barrier while it cools down
 	CasinoLaser = "CasinoLaser",
 	CasinoTile = "CasinoTile",
 	CasinoPlatform = "CasinoPlatform",

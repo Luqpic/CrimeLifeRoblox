@@ -34,6 +34,7 @@ local ComponentRegistry = require(Heist.ComponentRegistry)
 local LocationServer = require(Heist.Services.LocationServer)
 local GuardPost = require(Heist.Components.GuardPost)
 local LaserHazard = require(Heist.Components.LaserHazard)
+local AccessBarrier = require(Heist.Components.AccessBarrier)
 local MasterComputer = require(Heist.Components.MasterComputer)
 local PuzzlePrompt = require(Heist.Components.PuzzlePrompt)
 local HeistPuzzles = require(Heist.Services.HeistPuzzles)
@@ -98,6 +99,7 @@ end
 
 local lastGround = {} -- [player] = Vector3: the last ground stood on in the underground, above the pit
 local guardPosts, lasers, cameras, jackpots, computers, desks, platforms = {}, {}, {}, {}, {}, {}, {}
+local updateUploadRings: () -> () = function() end -- (set below with the computers' upload rings)
 local heistPolice, jewel, jewelGetaway, location
 local hackedFlags = {} -- [computer index] = true once its upload finished this robbery
 local hackedCount = 0
@@ -144,6 +146,7 @@ location = LocationServer.new({
 		for _, post in ipairs(guardPosts) do post:Update() end
 		for _, laser in ipairs(lasers) do laser:Update() end
 		for _, desk in ipairs(desks) do desk:Update() end
+		updateUploadRings()
 		for _, cam in ipairs(cameras) do cam:Update() end
 		for _, platform in ipairs(platforms) do platform:Update() end
 		heistPolice:Update()
@@ -197,7 +200,9 @@ local function carrying(player) return carryState:IsCarrying(player) end
 local registry = ComponentRegistry.new({
 	config = Config,
 	componentDeps = { onContact = applyLaserDamage },
-	classes = { [T.CasinoGuardPost] = GuardPost, [T.CasinoLaser] = LaserHazard },
+	-- (2026-12-02, developer: "Add the red barrier when the casino goes on cooldown mode just like the other robbery
+	-- buildings"): the entrance barrier seals and rearms with the session, as at the other buildings
+	classes = { [T.CasinoGuardPost] = GuardPost, [T.CasinoLaser] = LaserHazard, [T.CasinoAccessBarrier] = AccessBarrier },
 })
 local byTag = registry:BindAll(bank)
 guardPosts = byTag[T.CasinoGuardPost] or {}
@@ -355,6 +360,84 @@ buttonPrompt.Triggered:Connect(pressButton)
 -- since 2026-11-30 (picker "Bank and casino, fixed") computer 2 a wire splice and computer 3 a pattern memory
 -- (PuzzlePrompt + HeistPuzzles). Starting one closes the player's attempt at another.
 local uploadConfig = { BroadcastSeconds = Config.UploadSeconds, BroadcastRange = Config.UploadRange }
+
+-- Upload rings (2026-12-02, developer: "the moment you need to upload them, form a glowing circle around it and make it
+-- green when the player is in it and make it red when the player isn't in it"): a ring of glowing segments on the floor
+-- round each computer, UploadRange from the desk's measuring part, shown only while its upload runs (`Live`). Each
+-- client colours it for its own player (StarterPlayerScripts.UploadRingClient: green inside the range, red outside),
+-- measuring the way the desk does (attributes Center, Range).
+local RING_SEGMENTS = 40
+local uploadRings: { [any]: Model } = {}
+local function buildUploadRing(model: Model, index: number): Model
+	local attach = (model.PrimaryPart or model:FindFirstChildWhichIsA("BasePart", true)) :: BasePart
+	local pivot = model:GetPivot().Position
+	local best, bestDistance = attach, math.huge
+	for _, d in model:GetDescendants() do -- the desk's own measuring part: the part nearest the pivot
+		if d:IsA("BasePart") and (d.Position - pivot).Magnitude < bestDistance then
+			best, bestDistance = d, (d.Position - pivot).Magnitude
+		end
+	end
+	local center = best.Position
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = { model }
+	params.RespectCanCollide = true
+	local floor = workspace:Raycast(center, Vector3.new(0, -20, 0), params)
+	local y = (if floor then floor.Position.Y else center.Y - 3) + 0.08
+	-- the range is measured from the part to a player's root (about 3 studs over the floor): on the floor the edge is
+	-- a little inside it
+	local rootY = y + 2.9
+	local radius = math.sqrt(math.max(Config.UploadRange ^ 2 - (rootY - center.Y) ^ 2, 1))
+	local ring = Instance.new("Model")
+	ring.Name = "UploadRing" .. index
+	ring:SetAttribute("Center", center)
+	ring:SetAttribute("Range", Config.UploadRange)
+	ring:SetAttribute("Live", false)
+	local chord = 2 * radius * math.sin(math.pi / RING_SEGMENTS) + 0.15
+	for k = 1, RING_SEGMENTS do
+		local a = (k - 0.5) / RING_SEGMENTS * 2 * math.pi
+		local seg = Instance.new("Part")
+		seg.Name = "Segment"
+		seg.Anchored = true
+		seg.CanCollide, seg.CanQuery, seg.CanTouch = false, false, false
+		seg.CastShadow = false
+		seg.Material = Enum.Material.Neon
+		seg.Color = Color3.fromRGB(255, 70, 70)
+		seg.Transparency = 1
+		seg.Size = Vector3.new(0.5, 0.12, chord)
+		seg.CFrame = CFrame.new(center.X + math.cos(a) * radius, y, center.Z + math.sin(a) * radius)
+			* CFrame.Angles(0, -a, 0)
+		seg.Parent = ring
+	end
+	local fill = Instance.new("Part") -- a faint disc inside the ring
+	fill.Name = "Fill"
+	fill.Shape = Enum.PartType.Cylinder
+	fill.Anchored = true
+	fill.CanCollide, fill.CanQuery, fill.CanTouch = false, false, false
+	fill.CastShadow = false
+	fill.Material = Enum.Material.Neon
+	fill.Color = Color3.fromRGB(255, 70, 70)
+	fill.Transparency = 1
+	fill.Size = Vector3.new(0.06, radius * 2, radius * 2)
+	fill.CFrame = CFrame.new(center.X, y - 0.02, center.Z) * CFrame.Angles(0, 0, math.rad(90))
+	fill.Parent = ring
+	ring.Parent = model
+	game:GetService("CollectionService"):AddTag(ring, "UploadRing")
+	return ring
+end
+updateUploadRings = function()
+	for desk, ring in uploadRings do
+		local live = desk.state == "live"
+		if ring:GetAttribute("Live") ~= live then
+			ring:SetAttribute("Live", live)
+			for _, part in ring:GetChildren() do
+				if part:IsA("BasePart") then
+					part.Transparency = if not live then 1 elseif part.Name == "Fill" then 0.88 else 0.15
+				end
+			end
+		end
+	end
+end
 local computerModels = CollectionService:GetTagged(T.CasinoComputer)
 table.sort(computerModels, function(a, b) return (a:GetAttribute("ComputerIndex") or 0) < (b:GetAttribute("ComputerIndex") or 0) end)
 for i, model in ipairs(computerModels) do
@@ -385,6 +468,7 @@ for i, model in ipairs(computerModels) do
 	})
 	bank:RegisterComponent(desk)
 	table.insert(desks, desk)
+	uploadRings[desk] = buildUploadRing(model, i)
 	local puzzlePreset = if i == 2 then "CasinoComputer2" elseif i == 3 then "CasinoComputer3" else nil
 	if puzzlePreset then
 		local host = PuzzlePrompt.new(model, {

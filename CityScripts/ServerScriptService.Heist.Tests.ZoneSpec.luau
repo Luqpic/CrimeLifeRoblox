@@ -43,63 +43,43 @@ return function()
 		for _, p in ipairs(parts) do p:Destroy() end
 	end)
 
-	-- Regression for the sweep-cost bug. defaultQuery used an Exclude filter naming
-	-- only the zone part, so a building-sized volume handed back every wall, floor and
-	-- prop inside it (4,007 parts for NewsroomZone) and walked them all in Luau on
-	-- every sweep, 10 times a second -- ~835ms of work per second across the 12 zones,
-	-- pinning the server at ~29 FPS. The Include filter scopes the sweep to live
-	-- character parts, so unrelated geometry inside the volume costs nothing.
-	--
-	-- Every other test here injects queryOccupants, so the real sweep had no coverage
-	-- at all -- which is how the cost went unnoticed. This one deliberately uses it.
-	-- Cleanup runs before the assertions so a failure cannot leak fixtures.
-	suite:test("the real occupancy sweep ignores non-character geometry", function(expect)
-		local zonePart = Instance.new("Part")
-		zonePart.Anchored = true
-		zonePart.CanCollide = false
-		zonePart.Transparency = 1
-		zonePart.Size = Vector3.new(80, 40, 80)
-		zonePart.Position = Vector3.new(0, 5000, 0) -- clear of the real map
-		zonePart:SetAttribute("ZoneRole", "Vault")
-		zonePart.Parent = workspace
-
-		local clutter = {}
-		for i = 1, 1200 do
-			local p = Instance.new("Part")
-			p.Anchored = true
-			p.Size = Vector3.new(2, 2, 2)
-			p.Position = zonePart.Position
-				+ Vector3.new((i % 20) * 3 - 30, (i % 31) * 1.2 - 18, (i % 13) * 4 - 26)
-			p.Parent = workspace
-			clutter[i] = p
+	-- The real sweep (no queryOccupants injected; every other test here injects it). History: an Exclude filter
+	-- walked every wall inside a building-sized volume in Luau (~835 ms/s, 2026-09), then an Include filter of
+	-- characters still made the engine visit them (0.94 ms per zone per sweep, 2026-12-02). Since 2026-12-02 it is
+	-- box math on each character's root, so the geometry inside the volume is never looked at: a far zone holds
+	-- nobody, and when a character exists a zone round its root holds it (rotated too). Cleanup before assertions.
+	suite:test("the real occupancy sweep is the box round each character's root", function(expect)
+		local function zoneAt(cframe: CFrame): (any, BasePart)
+			local zonePart = Instance.new("Part")
+			zonePart.Anchored = true
+			zonePart.CanCollide = false
+			zonePart.Transparency = 1
+			zonePart.Size = Vector3.new(80, 40, 80)
+			zonePart.CFrame = cframe
+			zonePart:SetAttribute("ZoneRole", "Vault")
+			zonePart.Parent = workspace
+			return Zone.new(zonePart, { config = Config }), zonePart
 		end
 
-		-- No queryOccupants dependency: this exercises the real defaultQuery. Open items pass 2026-11-18: the
-		-- work is counted, not timed (a 3 ms wall-clock limit failed at 3.05 to 10.19 ms with the filter intact).
-		-- The overlap seam passes the real engine query through and counts the parts it hands to the Luau loop.
-		local calls, walked = 0, 0
-		local zone = Zone.new(zonePart, {
-			config = Config,
-			overlap = function(part, params)
-				calls += 1
-				local hits = workspace:GetPartsInPart(part, params)
-				walked += #hits
-				return hits
-			end,
-		})
-		local anyCharacter = false
+		local far, farPart = zoneAt(CFrame.new(0, 5000, 0)) -- clear of the real map
+		local farOccupants = far:GetOccupants()
+		farPart:Destroy()
+
+		local root
 		for _, player in ipairs(game:GetService("Players"):GetPlayers()) do
-			if player.Character then anyCharacter = true end
+			root = root or (player.Character and player.Character:FindFirstChild("HumanoidRootPart"))
+		end
+		local aroundCount = -1
+		if root then
+			local around, aroundPart = zoneAt(CFrame.new(root.Position + Vector3.new(15, 0, -15)) * CFrame.Angles(0, math.rad(35), 0))
+			aroundCount = #around:GetOccupants()
+			aroundPart:Destroy()
 		end
 
-		local occupants = zone:GetOccupants()
-
-		for _, p in ipairs(clutter) do p:Destroy() end
-		zonePart:Destroy()
-
-		expect.equal(#occupants, 0, "no player characters overlap, so no occupants")
-		expect.equal(calls, if anyCharacter then 1 else 0, "the real sweep ran through the overlap seam")
-		expect.equal(walked, 0, string.format("sweep must not walk the %d parts sharing its volume", #clutter))
+		expect.equal(#farOccupants, 0, "nobody stands in a zone 5,000 studs up")
+		if root then
+			expect.truthy(aroundCount >= 1, "a rotated zone holding a character's root lists that player")
+		end
 	end)
 
 	suite:test("entering fires Entered exactly once", function(expect)

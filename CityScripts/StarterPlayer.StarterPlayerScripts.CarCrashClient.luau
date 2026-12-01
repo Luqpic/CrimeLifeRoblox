@@ -27,8 +27,10 @@ local CarFx = Remotes:WaitForChild("CarFx") :: RemoteEvent
 
 local TAG = "CarKnock"
 local KNOCK_MIN = { bush = 8, prop = 16, tree = 30 } -- studs/s (Vehicles.CarCrash checks the same)
-local SLOW = { bush = 0.97, prop = 0.92, tree = 0.8 } -- of the car's speed left after the hit
-local KICK = { bush = 0.15, prop = 0.35, tree = 0.7 }
+-- of the car's speed left after the hit (2026-12-02, developer: "If you crash against a tree, you will still knockdown the
+-- tree but your car will stop against that location and the camera shakes"): a tree stops the car dead
+local SLOW = { bush = 0.97, prop = 0.92, tree = 0 }
+local KICK = { bush = 0.15, prop = 0.35, tree = 1.1 }
 local LIE, FADE = 2.5, 0.9
 local SOUNDS = {
 	crash = "rbxassetid://7340406466", -- Creator Store "car crash HARD5"
@@ -74,32 +76,11 @@ local function chips(position: Vector3, color: Color3, material: Enum.Material, 
 	end
 end
 
--- Camera kick for whoever rides the car (decays over KICK_TIME).
-local KICK_TIME = 0.35
-local kick, kickAt = 0, 0
+-- Camera kick for whoever rides the car: the shared UI.CameraShake.
+local CameraShake = require(ReplicatedStorage:WaitForChild("UI"):WaitForChild("CameraShake"))
 local function shake(amount: number)
-	kick, kickAt = math.max(kick * math.max(1 - (os.clock() - kickAt) / KICK_TIME, 0), amount), os.clock()
+	CameraShake.shake(amount)
 end
--- The kick is taken off again before the camera scripts run (they read the camera's own look): no drift.
-local applied: CFrame? = nil
-RunService:BindToRenderStep("CarCrashKickUndo", Enum.RenderPriority.Camera.Value - 1, function()
-	if applied then
-		local camera = workspace.CurrentCamera
-		camera.CFrame *= applied:Inverse()
-		applied = nil
-	end
-end)
-RunService:BindToRenderStep("CarCrashKick", Enum.RenderPriority.Camera.Value + 2, function()
-	local left = 1 - (os.clock() - kickAt) / KICK_TIME
-	if left <= 0 or kick <= 0 then
-		return
-	end
-	local a = math.rad(2.2) * kick * left
-	local offset = CFrame.Angles((math.random() - 0.5) * a, (math.random() - 0.5) * a, (math.random() - 0.5) * a * 0.6)
-	local camera = workspace.CurrentCamera
-	camera.CFrame *= offset
-	applied = offset
-end)
 
 local function ridesCar(car: Instance?): boolean
 	local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
@@ -412,6 +393,10 @@ RunService.Heartbeat:Connect(function()
 		playHit(obj, root.Position + heading * ext.Z / 2)
 		shake(KICK[kind])
 		root.AssemblyLinearVelocity *= SLOW[kind]
+		if kind == "tree" then
+			root.AssemblyAngularVelocity = Vector3.zero
+			sound(SOUNDS.crash, root.Position + heading * ext.Z / 2, 1)
+		end
 		task.delay(1.5, function()
 			if not obj:GetAttribute("KnockAt") then -- refused: solid again here
 				for _, p in ghosted do

@@ -153,7 +153,7 @@ local function onColour(piece: any): boolean
 end
 
 -- Scales that animate (pops, hovers, tilts, icon moves): not part of an element's resting size.
-local TRANSIENT_SCALES = { Pop = true, HoverPop = true, TiltScale = true, FxScale = true, PopScale = true, IconScale = true }
+local TRANSIENT_SCALES = { Pop = true, HoverPop = true, TiltScale = true, HoverScale = true, FxScale = true, PopScale = true, IconScale = true }
 
 -- The UIScales between `node` and its ScreenGui (the ScreenGui's own included): offsets under them are multiplied by
 -- their product, so a size measured in screen pixels has to be divided by it before it is written back as an offset.
@@ -452,6 +452,35 @@ function Kit.text(label: TextLabel | TextButton | TextBox)
 	end
 end
 
+-- Text on the face, not the box (2026-12-02, developer: "Align the text vertically center on the box/pills"). Buttons,
+-- pills and tags carry a darker lip under their face, so the face's middle sits above the box's: by LIP_SHIFT art pixels
+-- (measured on the 4x art: outline 20 to 24 rows above the face, lip, outline and shadow 48 to 52 below) times the
+-- piece's SliceScale, which the kit fits per box (corners keep one size). The mirrored text gets twice that as extra
+-- bottom padding, so its middle moves up onto the face; re-done when the piece or its slice scale changes.
+local LIP_SHIFT = { Button = 14, Pill = 14, Tag = 5 }
+local function lipShift(piece: any): number?
+	if typeof(piece) ~= "string" then
+		return nil
+	end
+	for prefix, shift in LIP_SHIFT do
+		if string.sub(piece, 1, #prefix) == prefix then
+			return shift
+		end
+	end
+	return nil
+end
+local function liftText(o: GuiObject, label: TextLabel)
+	local padding = label:FindFirstChildWhichIsA("UIPadding")
+	local skin = o:FindFirstChild("KitSkin")
+	if not padding or not (skin and (skin:IsA("ImageLabel") or skin:IsA("ImageButton"))) then
+		return
+	end
+	local shift = lipShift(o:GetAttribute("KitPiece"))
+	local top = padding.PaddingTop.Offset
+	local extra = if shift then math.floor(2 * shift * (skin :: ImageLabel).SliceScale + 0.5) else 0
+	padding.PaddingBottom = UDim.new(0, top + extra)
+end
+
 -- Redraw a skinned element's own text above its skin.
 local function mirrorText(o: TextLabel | TextButton)
 	local m = o:FindFirstChild("KitText") :: TextLabel?
@@ -484,11 +513,21 @@ local function mirrorText(o: TextLabel | TextButton)
 		c.Parent = label
 	end
 	Kit.text(label)
+	liftText(o, label)
 	if once(o, "mirror") then
 		for _, prop in { "Text", "RichText", "TextColor3", "TextSize", "TextScaled", "TextWrapped", "TextTransparency" } do
 			o:GetPropertyChangedSignal(prop :: any):Connect(sync)
 		end
 		o:GetAttributeChangedSignal("KitPiece"):Connect(sync) -- a state swap (Kit.set) changes the piece under it
+		o:GetAttributeChangedSignal("KitPiece"):Connect(function()
+			liftText(o, label)
+		end)
+		local skin = o:FindFirstChild("KitSkin")
+		if skin and (skin:IsA("ImageLabel") or skin:IsA("ImageButton")) then
+			skin:GetPropertyChangedSignal("SliceScale"):Connect(function()
+				liftText(o, label)
+			end)
+		end
 	end
 end
 

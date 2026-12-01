@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, quests, dialogue, npc]
-updated: 2026-12-01
+updated: 2026-12-02
 sources: ["70 Batches/2026-11-17 Police and Wanted.md", ".superpowers/sdd/2026-11-17-police-and-wanted/task-5-report.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Quest-System-Level1-KillThugs.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Quest-Feedback-NPC-Polish.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Quest-Expansion-5-New-Levels-Admin-SetLevel.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Dialogue-Responses-Billboard-Refactor.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Dialogue-Responses-Clickable-Fix.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Quest-Overflow-And-Dead-Code-Removal.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Quest-Givers-Law-Enforcement-Outfits.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Enemy-Roster-Rework-3-New-Recruits.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Supplier-Dialogue-On-Shared-Billboard-Engine.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Supplier-Billboard-Input-And-Toast-Duration.md", "CrimeLifeRoblox/CrimeLife Vault/90 Reference/Original Prompts/FPSSystem/FPS-Quest-Expansion-5-New-Levels-Admin-SetLevel.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-4-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-4-review.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/progress.md"]
 ---
 
@@ -82,6 +82,7 @@ Each `Workspace.Quests` giver stands about 80 studs from its criminals' `EnemySp
 `ReplicatedStorage.DialogModule` rewritten behind the same API (now mirrored): the NPC's line types into `StarterGui.NpcChatBubble` (a pixel-sized BillboardGui on the head, beside it, never scaling with distance); replies are `StarterGui.NpcChatGui` (YOUR REPLY, numbered kit buttons, LEAVE), keys 1 to 9 and Q/B bound above the hotbar with ContextActionService (sunk); the camera glides over your left shoulder onto the NPC (Scriptable, render step `NpcTalkCamera`), controls off, weapon put away, cursor free, the HUD away (Panels "Dialogue"), a glide back on leaving. Prompts (tag NPCprompt and every registered prompt) show only in front of the NPC and while no conversation is open; `triggerDialog` refuses from behind. Heads follow you in front within 16 studs through `ShoulderCamera.joint` (AnimationConstraint necks). The old in-world dialog plate (Head.gui.dialog) is hidden; the name plate hides while talking. [[2026-12-01 Drag Previews NPC Chat Thread Puzzle Fixes Red Errors]]
 
 ## History
+- 2026-12-02 (night): a click on the bubble finishes the line. [[2026-12-02 Police Squad AI Golden Hour Robbery Triggers]]
 - 2026-12-01 (night): conversations as a chat thread. [[2026-12-01 Drag Previews NPC Chat Thread Puzzle Fixes Red Errors]]
 - 2026-11-21: active quests show in the side HUD (`QuestTracker`, reads the `Quest_*` attributes). [[2026-11-21 Vault Police Realistic Heat Quest HUD Patrols Sneak Camera Cleanup Underground]]
 - 2026-11-18: turn-in records and saves before it pays; refusal toasts ("Too far away.", "Not ready yet.", "Your level is too low.") on the existing remotes; the restore prunes the save; the ready line lost its double hyphen ("Clean work."). [[2026-11-18 Open Items Pass]]
@@ -107,3 +108,6 @@ Each `Workspace.Quests` giver stands about 80 studs from its criminals' `EnemySp
 Bubble SizeOffset -0.62 (the NPC's left), tail on its right, width at most 45 % of the screen; camera target a little left of the NPC. No YOUR REPLY. `hideOthers` hides every other ScreenGui, Roblox's chat, player list, emotes and health and the touch controls, and gives back exactly those; `UI.CinematicBars` ("NpcTalk"). NpcChatGui DisplayOrder 7. `triggerDialog` refuses from afar (TALK_RANGE) or dead; a death closes the talk after the death screen's restore (PlayerGui `DeathScreenUp`), with no glide; the hand-back waits a fixed 0.3 s. Quest log: empty state and rows over the list's inner frame. [[2026-12-01 Inner Frames Cash Icons Rarity Radar NPC Bars Gun Swap]]
 
 See [[Batch Log]].
+
+## A click on the bubble finishes the line (2026-12-02 night)
+`DialogModule`: the NPC bubble is `Active`; a mouse click or tap on it sets `hurry`, and `typeLine` shows the rest of the line at once (picker: only on the bubble; clicks elsewhere do nothing). Not walked in Play this batch. [[2026-12-02 Police Squad AI Golden Hour Robbery Triggers]]

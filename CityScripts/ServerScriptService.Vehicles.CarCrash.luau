@@ -35,8 +35,8 @@ local Knock, CarFx = remote("Knock"), remote("CarFx")
 
 local TAG = "CarKnock"
 local KNOCK_MIN = { bush = 8, prop = 16, tree = 30 } -- studs/s (CarCrashClient asks at the same)
-local KNOCK_SELF = { bush = 0, prop = 2, tree = 6 } -- car health each one costs
-local BACK = 60 -- s a knocked object stays down
+-- car health each one costs (a tree stops the car dead since 2026-12-02: the hard crash it makes is what costs)
+local KNOCK_SELF = { bush = 0, prop = 2, tree = 0 }
 local REACH, REACH_PER_SPEED = 22, 0.6 -- the request comes ~0.15 s early and the server sees the car a lag behind
 local RAM_MIN, RAM_EVERY, RAM_GAP = 18, 0.1, 1
 local RAM_NPC, RAM_PLAYER = 0.9, 0.3 -- of MaxHealth at top speed (OBT: 0.95 walkers, 0.3 players)
@@ -70,45 +70,14 @@ local function drivenBy(player: Player): Model?
 end
 
 ------------------------------------------------------------------------------------------------ knocks
-local down: { [Instance]: { [BasePart]: boolean } } = {}
+local Knockables = require(script.Parent:WaitForChild("Knockables"))
 local knockBudget: { [Player]: { n: number, t: number } } = {}
-
-local function knockDown(obj: Instance, dir: Vector3)
-	local was: { [BasePart]: boolean } = {}
-	local parts = obj:GetDescendants()
-	if obj:IsA("BasePart") then
-		table.insert(parts, obj)
-	end
-	for _, p in parts do
-		if p:IsA("BasePart") then
-			was[p] = p.CanCollide
-			p.CanCollide = false
-		end
-	end
-	down[obj] = was
-	obj:SetAttribute("KnockDir", dir)
-	obj:SetAttribute("KnockAt", workspace:GetServerTimeNow())
-	task.delay(BACK, function()
-		if not obj.Parent then
-			down[obj] = nil
-			return
-		end
-		obj:SetAttribute("KnockAt", nil)
-		task.wait(1.2) -- the clients' fade in, then solid again
-		for p, c in was do
-			if p.Parent then
-				p.CanCollide = c
-			end
-		end
-		down[obj] = nil
-	end)
-end
 
 Knock.OnServerEvent:Connect(function(player: Player, obj: unknown, dir: unknown)
 	if typeof(obj) ~= "Instance" or typeof(dir) ~= "Vector3" then
 		return
 	end
-	if not CollectionService:HasTag(obj, TAG) or down[obj] or not obj:IsDescendantOf(workspace) then
+	if not CollectionService:HasTag(obj, TAG) or Knockables.isDown(obj) or not obj:IsDescendantOf(workspace) then
 		return
 	end
 	local now = os.clock()
@@ -142,7 +111,7 @@ Knock.OnServerEvent:Connect(function(player: Player, obj: unknown, dir: unknown)
 	if not (d.Magnitude >= 0.1 and d.Magnitude < 1e6) then -- (NaN compares false: finite only)
 		return
 	end
-	knockDown(obj, d.Unit)
+	Knockables.down(obj, d.Unit)
 	CarHealth.hit(car, KNOCK_SELF[kind], nil)
 end)
 

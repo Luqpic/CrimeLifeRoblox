@@ -156,9 +156,11 @@ return function()
 			expect.truthy(#children > 0, "has icons")
 			for _, icon in ipairs(children) do
 				expect.truthy(icon:IsA("ImageLabel"), "icon is an ImageLabel, not a procedural Frame")
-				-- City (phase 3 Task 5): the coin comes from UITheme.Assets.Coin, which moved to a new
-				-- slice after this spec pinned 18885492705; read the theme instead of a literal.
-				expect.equal(icon.Image, require(game.ReplicatedStorage.SharedSystems.UITheme).Assets.Coin, "uses the theme's cash decal")
+				-- The coin is the game's cash icon (UI.Icons.Cash, since "GUI icons in and interactive"), the theme's
+				-- coin only when that is missing: read the same source CashClaimVFX does instead of a literal.
+				local iconsModule = game.ReplicatedStorage:FindFirstChild("UI") and game.ReplicatedStorage.UI:FindFirstChild("Icons")
+				local cash = iconsModule and (require(iconsModule) :: any).Cash
+				expect.equal(icon.Image, cash or require(game.ReplicatedStorage.SharedSystems.UITheme).Assets.Coin, "uses the game's cash icon")
 				expect.truthy(icon.Image ~= "", "the decal is set")
 				expect.truthy(string.match(icon.Image, "^rbxassetid://%d+$") ~= nil, "a real asset id, not a placeholder")
 			end
