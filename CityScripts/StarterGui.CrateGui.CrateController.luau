@@ -570,12 +570,15 @@ local function roll(count: number, crate: string)
 	end
 	MenuFovBlur.open()
 	refreshWallet()
-	panel.Visible = true
+	-- The reveal page is filled and switched to while the panel is still hidden (a plain switch), THEN the panel pops in
+	-- (2026-12-01, developer: "I got stuck in the reward screen with a complete blank frame but icon": showing the panel
+	-- first swapped Select to Reveal during the panel's own fade-in, which read the half-faded page as its resting look).
 	if count == 1 then
 		revealSingle(best, myGeneration, true)
 	else
 		revealTen(results, best, myGeneration, true)
 	end
+	panel.Visible = true
 end
 
 local function backToCrates()

@@ -224,6 +224,8 @@ return {
 		-- 2026-12-01 (developer: "fix the UI of the weapon info page, it looks awful. Just revamp it"): the model on a lit
 		-- stage, dark chips (lime and blue on white had no contrast), each stat a label pill and a value plate over a full bar.
 		{ "WeaponaryShop.ShopArea.DetailPanel.HeroStage", "Well" },
+		-- 2026-12-01 (developer: "rework it and make it look proper"): the stats in one titled card (StatsTitle above them)
+		{ "WeaponaryShop.ShopArea.DetailPanel.StatsContainer", "Card", ALWAYS },
 		{ "WeaponaryShop.ShopArea.DetailPanel.LevelChip", "Plate" },
 		{ "WeaponaryShop.ShopArea.DetailPanel.StatsContainer.*.Label", "PillNavy", ALWAYS },
 		{ "WeaponaryShop.ShopArea.DetailPanel.StatsContainer.*.Value", "Plate", ALWAYS },
@@ -306,6 +308,27 @@ return {
 		{ "CashShop.TierTemplate.BuyButton", "ButtonLime" },
 		{ "CashShop.TierTemplate.BestValue", "PillGold" },
 	},
+	-- 2026-12-01: the STORE (UI.StoreBuild): the cash shop's frame with the cash tiers and the passes as two pages under
+	-- header tabs (the developer's "combine the gamepass and cash shop"). The two old GUIs' rules stay for their templates.
+	StoreGui = {
+		{ "Store", "Panel" },
+		{ "Store.BannerPlate", "Ribbon", ribbonTitle("STORE") },
+		{ "Store.TitleBar.Balance", "Plate" },
+		{ "Store.TitleBar.CloseButton", "Close" },
+		{ "Store.Tabs.*", "TabOff", with(stateByTransparency("TabOn", "TabOff"), ALWAYS) },
+		{ "Store.CashPage.*", "Card", stateByRim("SlotSelected", "Card") },
+		{ "Store.CashPage.*.Plate", "Well" },
+		{ "Store.CashPage.*.BuyButton", "ButtonLime" },
+		{ "Store.CashPage.*.BestValue", "PillGold" },
+		{ "Store.TierTemplate", "Card" },
+		{ "Store.TierTemplate.Plate", "Well" },
+		{ "Store.TierTemplate.BuyButton", "ButtonLime" },
+		{ "Store.TierTemplate.BestValue", "PillGold" },
+		{ "Store.PassPage.*", "Card", stateByRim("SlotSelected", "Card") },
+		{ "Store.PassPage.*.BuyButton", "ButtonGold" },
+		{ "Store.PassTemplate", "Card" },
+		{ "Store.PassTemplate.BuyButton", "ButtonGold" },
+	},
 	GamepassShopGui = {
 		{ "GamepassShop", "Panel" },
 		{ "GamepassShop.BannerPlate", "Ribbon", ribbonTitle("GAMEPASSES") },
@@ -323,9 +346,18 @@ return {
 		{ "QuestLog.QuestList.*.ProgressBar", "BarTrack" },
 		{ "QuestLog.QuestList.*.Status", "PillWhite", TINT },
 	},
+	-- 2026-12-01 (developer: "Fix this UI, I don't want any traces of the old UI ... They don't even have an x button"):
+	-- the gold ribbon replaces the old lime plate, the close is always drawn (a clear button's skin started hidden),
+	-- the avatar sits in a well with the level shield, the rank in a pill, the cash in a well (first match wins).
 	PlayerCardGui = {
 		{ "PlayerCard", "Panel" },
-		{ "PlayerCard.CloseButton", "Close" },
+		{ "PlayerCard.BannerPlate", "Ribbon", ribbonTitle("PROFILE") },
+		{ "PlayerCard.CloseButton", "Close", ALWAYS },
+		{ "PlayerCard.Thumbnail", "Well", BEHIND },
+		{ "PlayerCard.LevelBadge", "ShieldBadge" },
+		{ "PlayerCard.RankLabel", "PillNavy", ALWAYS },
+		{ "PlayerCard.StatsContainer.CashRow.Track", "Well" },
+		{ "PlayerCard.StatsContainer.*.Track.Fill", "FillWhite", TINT },
 		{ "PlayerCard.StatsContainer.*.Track", "BarTrack" },
 		{ "PlayerCard.CombatRecord.Divider", "Divider" },
 		{ "PlayerCard.CombatRecord.*Tile", "Card" },
@@ -407,13 +439,14 @@ return {
 		{ "Fingerprint.Check", "ButtonLime", stateByColor("ButtonLime", "ButtonGrey") },
 	},
 	DeathScreenGui = {
-		{ "DeathScreen.TextContainer.BannerPlate", "Ribbon" },
+		{ "DeathScreen.TextContainer.BannerPlate", "Ribbon", ribbonTitle("YOU DIED") }, -- the old art had the words baked in (2026-12-01)
 		{ "DeathScreen.TextContainer.Countdown", "PillNavy" },
 	},
 	HeistModals = {
 		{ "SafeCodeEntry", "GadgetPlate" },
 		{ "SafeCodeEntry.Digit*", "ScreenPlain" },
 		{ "SafeCodeEntry.Submit", "ButtonLime" },
+		{ "SafeCodeEntry.CloseButton", "Close", ALWAYS }, -- 2026-12-01: the keypad had no close
 	},
 	DuffelUpgradeGui = {
 		{ "DialogFrame.Chrome", "Panel" },

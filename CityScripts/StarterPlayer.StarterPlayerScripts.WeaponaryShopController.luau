@@ -1013,6 +1013,15 @@ function refreshDetailStats(weaponName: string)
 			actionButton.Visible = false
 		end
 	end
+	-- 2026-12-01 (developer: "I told you to fix this UI layout already, rework it and make it look proper"): the
+	-- buttons fill the info column edge to edge; with EQUIP hidden (not owned) the one button spans it (it sat at the
+	-- left with a hole beside it).
+	local column = statsContainer.Size.X.Offset
+	if equipButton.Visible then
+		actionButton.Size = UDim2.fromOffset(column - equipButton.Size.X.Offset - 10, actionButton.Size.Y.Offset)
+	else
+		actionButton.Size = UDim2.fromOffset(column, actionButton.Size.Y.Offset)
+	end
 end
 
 -- Cash physically leaving the button the player just pressed: coins explode out of it and fade.

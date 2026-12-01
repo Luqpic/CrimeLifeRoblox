@@ -152,6 +152,18 @@ local function makeTracker(root: Instance)
 	end
 	for _, d in ipairs(root:GetDescendants()) do capture(d) end
 	if root:IsA("GuiObject") then capture(root) end
+	-- A page inside this tree that is mid-swap or held faded shows a passing look, not its rest: its own last reading
+	-- stands (2026-12-01: the crate panel opened while its Reveal page faded in, read the page at transparency 1 as its
+	-- rest, and the reward screen stayed blank but for the weapon picture).
+	for sub, subBase in pairs(cache) do
+		if sub ~= root and not atRest(sub) and sub:IsDescendantOf(root) then
+			for inst, entry in pairs(subBase) do
+				if base[inst] then
+					base[inst] = table.clone(entry)
+				end
+			end
+		end
+	end
 	return base, capture
 end
 

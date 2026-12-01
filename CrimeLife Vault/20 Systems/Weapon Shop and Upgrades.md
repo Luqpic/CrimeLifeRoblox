@@ -67,6 +67,7 @@ Unowned weapons come from crates (`ReplicatedStorage.Gacha`, `ServerScriptServic
 - The weapon info page's runtime layout lives in `ReplicatedStorage.GuiTemplates.WeaponaryShop` (the StarterGui copy is an Edit preview): HeroStage (rarity glow) behind the viewport, the model diagonal with a sway (no spin), chips side by side, stat rows as a PillNavy label and a Plate value over the bar. [[2026-12-01 Big Batch Cinematic Crates Cars Puzzles Optimisation]]
 
 ## History
+- 2026-12-01: detail page reworked (header row, aligned columns, STATS card, full-width action); the crate reward screen fix (page switched before the panel shows); the stage chest is the Creator Store wooden chest, painted per crate. [[2026-12-01 Gacha Fix Store Weapon HUD Holster GUI Audit]]
 - 2026-12-01: category tabs show the Flow icons (full colour, 50 x 30, hover labels above), Upgrade on the level chip, Spray on the spray chip; the price row moved above UPGRADE (it sat under the chips). [[2026-12-01 GUI Icons Placed and Interactive]]
 - 2026-11-20: `giveFree` added as the admin give-weapon hook. [[2026-11-20 Admin Animations Third Person]]
 - 2026-11-18: the APS moves to the Pistol tab (Price 650, magazine 20); the shotgun-preview open item closed as not real (all 9 upright). [[2026-11-18 Open Items Pass]]

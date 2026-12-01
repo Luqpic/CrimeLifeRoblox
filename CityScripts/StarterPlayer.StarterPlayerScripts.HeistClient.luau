@@ -783,6 +783,22 @@ local function closeSafeGui()
 	Panels.closed("SafeCode")
 end
 
+-- 2026-12-01 (developer: "They don't even have an x button PLEASE CHECK FOR ALL OTHER GUIs"): the keypad's close on
+-- its top right corner, the kit's round Close (KitMap HeistModals), like every other panel.
+do
+	local safeClose = Instance.new("ImageButton")
+	safeClose.Name = "CloseButton"
+	safeClose.AnchorPoint = Vector2.new(0.5, 0.5)
+	safeClose.Position = UDim2.new(1, -10, 0, 10)
+	safeClose.Size = UDim2.fromOffset(48, 51)
+	safeClose.BackgroundTransparency = 1
+	safeClose.Image = ""
+	safeClose.ZIndex = 6
+	safeClose.Parent = safeFrame
+	require(ReplicatedStorage:WaitForChild("UI"):WaitForChild("Effects")).bindClose(safeClose)
+	safeClose.Activated:Connect(closeSafeGui)
+end
+
 -- Fires immediately on submit rather than waiting for a server response
 -- (spec: "close the GUI immediately" for a wrong code; success is
 -- communicated by the existing world-space burst/bounce/sound at the safe

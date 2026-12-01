@@ -46,6 +46,13 @@ The full wording of each request is in [[Original Prompts]]; every picker answer
 - [[Design and Asset Workflow]] holds the full procedure.
 
 ## GUI
+- **Camera home:** "From now on, after finishing a edit, put teh camera back on the original spot of the map" (2026-12-01); picker: the spawn plots. [[Verify in Edit and by Screenshot]]
+- **No old UI anywhere, an X on every panel, every GUI synced and designed in Claude Design, A to Z:** "I don't want any traces of teh old UI in our new GUI. They don't even have an x button PLEASE CHECK FOR ALL OTHER GUIs, this a important rule ... Sync them all now, edit on the claude design FOR ALL GUIs, check from a-z" (2026-12-01).
+- **Weapon HUD bottom left, sliding:** "Put the weapon HUD ... to teh bottom left and make it slide instead of sudden cut when you equip and dequuip" (2026-12-01); phones: the count by the fire button.
+- **OBT motions:** "Reuse the aiming animation, putting weapon at the back (use first slot) and equip/dequip animation from OBT with sounds" (2026-12-01).
+- **One store:** "combine the gamepass and cash shop GUI HUD, rework the frame on top of it. Ensure they transition seamlessly between each other" (2026-12-01); picks: one STORE button, tabs in the header.
+- **Missing icons:** "for the missing icons, just send me the prompt in this chat" (2026-12-01).
+- **Phones and tablets count:** "we are considering mobile players too. Ensure to scale for mobileplayers. I don't want to crowd teh screen with too much GUIs on viewport which makes it hard for mobile and tablet players too" (2026-12-01). Every GUI is checked at phone and tablet size; show less rather than more; keep the thumbstick and touch buttons clear. [[Phones First and Keep Optimised]]
 - Every text is centred horizontally and vertically inside its frame: "Can you center the text vertically and horizontally on each GUI" (2026-11-30). In Studio: `TextXAlignment.Center` + `TextYAlignment.Center` on every label.
 - Every text has padding inside its frame and HUD element: "Ensure there's a padding for each text in the frame and HUD GUI" (2026-11-30). In Studio: a `UIPadding` on every label (never text touching a rim).
 - No trace of the old UI anywhere: "ensure no more traces of the old UI" (2026-12-01). Puzzles are drawn, interactive devices, not shapes: "rework them make them look more interactive and not made from shapes but rather drawn" (2026-12-01).

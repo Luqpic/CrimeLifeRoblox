@@ -47,21 +47,40 @@ end
 
 local CameraAuthority = {}
 
+-- Aiming glides like OBT's guns (2026-12-01, developer: "Reuse the aiming animation ... from OBT"; picker "OBT's aim
+-- glide"): into ADS the zoom takes OBT's AIM_TWEEN (0.8 s Quint out), the shoulder offset eases in over 0.35 s; out of
+-- ADS both glide home over OBT's RELEASE_TIME (0.3 s). Every other change keeps GLIDE_TIME.
+local AIM_IN_FOV = TweenInfo.new(0.8, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
+local AIM_IN_OFFSET = TweenInfo.new(0.35, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
+local AIM_OUT = TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+local function infoFor(source: string?, previous: string?, aimIn: TweenInfo): TweenInfo
+	if source == "ADS" then
+		return aimIn
+	elseif previous == "ADS" then
+		return AIM_OUT
+	end
+	return TWEEN_INFO
+end
+
 local fovTween: Tween? = nil
+local fovSource: string? = nil
 -- "Menu" outranks "ADS" deliberately: an open full-screen menu is its own camera context and should
 -- win outright over an in-progress zoom, rather than being silently overridden by it. "Dialogue"
 -- (NPC conversations) sits just under it and is deliberately a SEPARATE source rather than reusing
 -- "Menu": values here are keyed by source name, so two systems sharing one would overwrite each
 -- other's value and, worse, either one's Clear would drop the other's contribution entirely.
-CameraAuthority.FieldOfView = PropertyAuthority.new(camera.FieldOfView, { "Menu", "Dialogue", "ADS", "Sprint", "Crouch" }, function(value: number)
+CameraAuthority.FieldOfView = PropertyAuthority.new(camera.FieldOfView, { "Menu", "Dialogue", "ADS", "Sprint", "Crouch" }, function(value: number, source: string?)
 	if fovTween then
 		fovTween:Cancel()
 	end
-	fovTween = TweenService:Create(camera, TWEEN_INFO, { FieldOfView = value })
+	local info = infoFor(source, fovSource, AIM_IN_FOV)
+	fovSource = source
+	fovTween = TweenService:Create(camera, info, { FieldOfView = value })
 	fovTween:Play()
 end)
 
 local cameraOffsetTween: Tween? = nil
+local offsetSource: string? = nil
 CameraAuthority.CameraOffset = PropertyAuthority.new(Vector3.new(0, 0, 0), { "Shoulder", "ADS", "Crouch" }, function(value: Vector3, source: string?)
 	local humanoid = currentHumanoid()
 	if not humanoid then
@@ -70,11 +89,13 @@ CameraAuthority.CameraOffset = PropertyAuthority.new(Vector3.new(0, 0, 0), { "Sh
 	if cameraOffsetTween then
 		cameraOffsetTween:Cancel()
 	end
+	local previous = offsetSource
+	offsetSource = source
 	if source == "Shoulder" then
 		humanoid.CameraOffset = value
 		return
 	end
-	cameraOffsetTween = TweenService:Create(humanoid, TWEEN_INFO, { CameraOffset = value })
+	cameraOffsetTween = TweenService:Create(humanoid, infoFor(source, previous, AIM_IN_OFFSET), { CameraOffset = value })
 	cameraOffsetTween:Play()
 end)
 

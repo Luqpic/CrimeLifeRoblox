@@ -165,3 +165,12 @@ A template frame parented under a Folder in a ScreenGui renders like any other c
 
 ## An attribute set after the GUI is on screen misses a DescendantAdded binder (2026-12-01)
 `IconFxBinder` reads `IconName` / `HoverLabel` when a GUI object is added. A script that sets the attribute on something already in PlayerGui (the weapon shop's tabs) is not seen: that script calls `IconFx.bind` / `IconFx.label` itself (guarded, so a second bind is a no-op). Set attributes before parenting where you can. [[2026-12-01 GUI Icons Placed and Interactive]]
+
+## A panel shown while its page swaps reads the half-faded page as its rest (2026-12-01)
+`Transitions.bind` re-reads a tree's resting look when it opens; a `Transitions.swap` inside it in the same frame had already set the new page to transparency 1, so the panel faded that page to invisible (the blank crate reward screen). Switch pages while the panel is hidden, then show it; `makeTracker` now keeps a sub-tree's own reading while it is mid-swap. [[2026-12-01 Gacha Fix Store Weapon HUD Holster GUI Audit]]
+
+## UI.Effects put a button back where it was bound (2026-12-01)
+`Effects.bind` captured Position at bind time and `resetToRest` (on every hide) wrote it back, so a button its controller moves later (ADMIN) jumped to its Edit spot, on top of CAR. Reset Position only after a bounce, and read the rest at the click. [[2026-12-01 Gacha Fix Store Weapon HUD Holster GUI Audit]]
+
+## A model placed with PivotTo keeps its PrimaryPart's facing (2026-12-01)
+Turning a template model does nothing when a script places it with `PivotTo(target)`: the pivot is the PrimaryPart's own frame. Turn it with `PrimaryPart.PivotOffset` (the stage chest's lock). [[2026-12-01 Gacha Fix Store Weapon HUD Holster GUI Audit]]

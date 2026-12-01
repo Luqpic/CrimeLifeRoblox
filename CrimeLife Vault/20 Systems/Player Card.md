@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, ui, player-card]
-updated: 2026-11-14
+updated: 2026-12-01
 sources: ["CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Player-Card-System.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/Player-Card-XP-Bar.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Figma-UI-Bugfix-Pass-4.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Figma-UI-Bugfix-Pass-5.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Player-Nameplates-And-LevelUp-Fix.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Criminal-Ranks-Overhead-Health-Icons-Toast-Icons.md", "CrimeLifeRoblox/CrimeLife Vault/90 Reference/Original Prompts/FPSSystem/FPS-Player-Card-System.md", "CrimeLifeRoblox/FPSSystem/Stats/KillStatsService.luau"]
 ---
 
@@ -37,6 +37,7 @@ A HUD button opens a card with the player's display name, Roblox profile photo, 
 - The View Card prompt and the BindableEvent round trip have not been exercised with a real second client.
 
 ## History
+- 2026-12-01: rebuilt in the kit: gold ribbon, the X always drawn, level shield (`LevelBadge`), rank pill, bars with values inside, cash well, kill tiles with icons. [[2026-12-01 Gacha Fix Store Weapon HUD Holster GUI Audit]]
 - 2026-09-24: `RankLabel` under the name; `StatsContainer` moved 11 px down. [[FPS-Criminal-Ranks-Overhead-Health-Icons-Toast-Icons]]
 - 2026-09-24: Health and Experience icons on the HEALTH and XP rows. [[FPS-Kill-Toast-XP-Line-Gun-Icons-Leveling-Icons]]
 - 2026-09-23: notification queue verified by opening the real card. [[Notification-Card-Fix-And-Weapon-HUD-Move]]

@@ -1,0 +1,219 @@
+--!strict
+-- Hover / press motion for GuiButtons, paired with UI.Sounds.
+--
+-- SHARED MODULE. This file is kept byte-identical in the "FPS System" and "Robbery System" places
+-- and must stay that way: it is the convergence point for UI feel across both, so that merging them
+-- is a folder union rather than a reconciliation. Change it in one place, copy it to the other.
+--
+-- The three styles below are the motions the two places had grown independently:
+--   "rotate"  was FPS System's HoverAndClick -- a tilt, for buttons that sit in rows
+--   "bounce"  was FPS System's HudButtonEffects / BounceOnClick -- a grow, for standalone icons
+--   "tint"    darken in place, for artwork that must not move
+-- The constants are copied from those originals, so a button that already had one of these motions
+-- is visually unchanged by being routed through here.
+--
+-- `opts.visual` exists because many buttons are TRANSPARENT HIT TARGETS laid over artwork baked
+-- into a panel image -- tweening the invisible button moves nothing a player can see, so the effect
+-- has to be able to animate a DIFFERENT node than the one it listens on.
+
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
+
+local Sounds = require(ReplicatedStorage.UI.Sounds)
+
+-- "rotate" -- from FPS System's HoverAndClick. A tilt rather than a grow, chosen there because a
+-- 1.1x swing on a wide button visibly shoves its neighbour. Correct default for our dialog buttons,
+-- which sit in rows (YES/NO, x2/x4).
+local ROTATE = {
+	hoverScale = 1.02, clickScale = 0.98, hoverRot = 4,
+	tweenInfo = TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut),
+}
+-- "bounce" -- from FPS System's HudButtonEffects. Bigger grow plus an up/down/settle press. Suits
+-- small standalone icon buttons with nothing beside them (our close X, the duffel "+").
+local BOUNCE = {
+	hoverScale = 1.1, bounceUp = -0.02, bounceDown = 0.02,
+	tweenInfo = TweenInfo.new(0.15, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut),
+}
+-- "tint" -- darken in place, no motion. For a button that sits INSIDE a packed widget (the duffel
+-- capacity "+"), where growing or tilting would collide with the fill bar beside it.
+-- ImageColor3 MULTIPLIES, so a grey below 1.0 darkens the artwork's own colour without needing a
+-- second asset -- which is exactly "a slightly darker shade of the original".
+local TINT = {
+	hover = Color3.new(0.80, 0.80, 0.80),
+	press = Color3.new(0.64, 0.64, 0.64),
+	rest  = Color3.new(1, 1, 1),
+	tweenInfo = TweenInfo.new(0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+}
+
+local Effects = {}
+
+local function scaled(base: UDim2, scale: number): UDim2
+	return UDim2.new(
+		base.X.Scale * scale, base.X.Offset * scale,
+		base.Y.Scale * scale, base.Y.Offset * scale
+	)
+end
+
+-- button: the node that receives input. visual: the node that actually moves (defaults to button).
+-- style: "rotate" (default) or "bounce". sound: defaults true.
+function Effects.bind(button: GuiButton, opts: { visual: GuiObject?, style: string?, sound: boolean? }?)
+	opts = opts or {}
+	local visual: GuiObject = (opts.visual :: GuiObject?) or button
+	local style = opts.style or "rotate"
+
+	-- Captured once, at bind time, so a click landing mid-hover-tween cannot bake the enlarged size
+	-- in as the new resting size -- which is how this kind of effect usually ends up creeping.
+	local baseSize = visual.Size
+	local basePosition = visual.Position
+	local baseRotation = visual.Rotation
+	local isClicking = false
+
+	-- Snap back to rest, cancelling anything in flight.
+	--
+	-- This exists because MouseLeave is NOT guaranteed. Focus mode disables the ambient HUD's
+	-- ScreenGui the moment a modal opens, and a disabled ScreenGui never delivers MouseLeave -- so a
+	-- button clicked while hovered (the duffel "+", which opens the upgrade dialog) would be left
+	-- stranded in its hover state and still look pressed when the HUD came back. Anything that can
+	-- hide a hovered button out from under it has to be able to reset it.
+	local activeTween: Tween? = nil
+	local function play(tween: Tween)
+		if activeTween then activeTween:Cancel() end
+		activeTween = tween
+		tween:Play()
+	end
+	local function resetToRest()
+		if activeTween then
+			activeTween:Cancel()
+			activeTween = nil
+		end
+		-- Position only when a bounce was moving it (2026-12-01): a button its controller places after this bind (the
+		-- ADMIN button, laid out by AdminPanelController) was sent back to its bind-time spot on every hide and show,
+		-- which put ADMIN on top of the CAR button.
+		if isClicking then
+			visual.Position = basePosition
+		end
+		isClicking = false
+		visual.Size = baseSize
+		visual.Rotation = baseRotation
+		if visual:IsA("ImageLabel") or visual:IsA("ImageButton") then
+			visual.ImageColor3 = Color3.new(1, 1, 1)
+		end
+	end
+
+	local screen = button:FindFirstAncestorWhichIsA("ScreenGui")
+	if screen then
+		screen:GetPropertyChangedSignal("Enabled"):Connect(function()
+			if not screen.Enabled then resetToRest() end
+		end)
+	end
+	-- Same hazard via the other route: a panel hidden by Visible rather than by its ScreenGui.
+	button:GetPropertyChangedSignal("Visible"):Connect(function()
+		if not button.Visible then resetToRest() end
+	end)
+
+	if style == "tint" then
+		-- Guarded: a tint has nothing to drive on a node with no ImageColor3.
+		if not visual:IsA("ImageLabel") and not visual:IsA("ImageButton") then
+			warn("[UI.Effects] tint style needs an Image node, got " .. visual.ClassName .. " for " .. button.Name)
+		else
+			local function tintTo(color: Color3)
+				return TweenService:Create(visual, TINT.tweenInfo, { ImageColor3 = color })
+			end
+			button.MouseEnter:Connect(function() play(tintTo(TINT.hover)) end)
+			button.MouseLeave:Connect(function() play(tintTo(TINT.rest)) end)
+			button.MouseButton1Down:Connect(function() play(tintTo(TINT.press)) end)
+			button.MouseButton1Up:Connect(function() play(tintTo(TINT.hover)) end)
+		end
+	elseif style == "bounce" then
+		local function sizeTween(scale: number): Tween
+			return TweenService:Create(visual, BOUNCE.tweenInfo, { Size = scaled(baseSize, scale) })
+		end
+		local function positionTween(offset: number): Tween
+			return TweenService:Create(visual, BOUNCE.tweenInfo, {
+				Position = UDim2.new(basePosition.X.Scale, basePosition.X.Offset,
+					basePosition.Y.Scale + offset, basePosition.Y.Offset),
+			})
+		end
+		button.MouseEnter:Connect(function()
+			if not isClicking then play(sizeTween(BOUNCE.hoverScale)) end
+		end)
+		button.MouseLeave:Connect(function()
+			if not isClicking then play(sizeTween(1)) end
+		end)
+		button.MouseButton1Click:Connect(function()
+			if not isClicking then
+				basePosition = visual.Position -- (where its controller has it now, not where it was at bind)
+			end
+			isClicking = true
+			local steps = { sizeTween(1), positionTween(BOUNCE.bounceUp),
+			                positionTween(BOUNCE.bounceDown), positionTween(0) }
+			steps[1]:Play()
+			for i = 1, #steps - 1 do
+				steps[i].Completed:Connect(function() steps[i + 1]:Play() end)
+			end
+			steps[#steps].Completed:Connect(function() isClicking = false end)
+		end)
+	else
+		local function makeTween(scale: number, rot: number): Tween
+			return TweenService:Create(visual, ROTATE.tweenInfo,
+				{ Size = scaled(baseSize, scale), Rotation = baseRotation + rot })
+		end
+		button.MouseEnter:Connect(function()
+			play(makeTween(ROTATE.hoverScale, ROTATE.hoverRot))
+		end)
+		button.MouseLeave:Connect(function()
+			play(makeTween(1, 0))
+		end)
+		button.MouseButton1Click:Connect(function()
+			local press = makeTween(ROTATE.clickScale, -ROTATE.hoverRot)
+			play(press)
+			press.Completed:Connect(function(state)
+				-- Only settle back if the press actually finished; a Cancel (from resetToRest)
+				-- must not then start a settle tween on a button already snapped to rest.
+				if state == Enum.PlaybackState.Completed then
+					play(makeTween(1, 0))
+				end
+			end)
+		end)
+	end
+
+	if opts.sound ~= false then
+		Sounds.bind(button)
+	end
+	return button
+end
+
+-- The close "X" contract, shared by both places.
+--
+-- Everything that makes a close button a close button lives here -- which slice it draws, how big
+-- it is, and how it moves -- because the alternative is what these two places already did: five
+-- panels in one and four in the other, each with its own size, its own corner radius and its own
+-- (or no) hover, all nominally "the X button". A panel that wants a close button asks for these
+-- rather than choosing its own.
+Effects.CLOSE_IMAGE = "rbxassetid://79437146374039"
+Effects.CLOSE_SIZE = 36
+
+function Effects.bindClose(button: GuiButton): GuiButton
+	return Effects.bind(button, { style = "bounce" })
+end
+
+-- From FPS System's StrokeHover: thicken an existing UIStroke on hover. Used for our native
+-- (non-baked) elements that already carry a stroke, e.g. the word-scramble letter tiles.
+function Effects.bindStrokeHover(button: GuiButton, stroke: UIStroke?)
+	local target = stroke or button:FindFirstChildOfClass("UIStroke")
+	if not target then
+		return button
+	end
+	local base = target.Thickness
+	local info = TweenInfo.new(0.2, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut)
+	button.MouseEnter:Connect(function()
+		Sounds.hover():Play()
+		TweenService:Create(target, info, { Thickness = base + 2 }):Play()
+	end)
+	button.MouseLeave:Connect(function()
+		TweenService:Create(target, info, { Thickness = base }):Play()
+	end)
+	return button
+end
+
+return Effects

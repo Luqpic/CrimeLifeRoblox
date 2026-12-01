@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, ui, death]
-updated: 2026-11-18
+updated: 2026-12-01
 sources: ["CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Death-Screen-Leveling-Tween-LevelUp-VFX.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Death-Screen-Stuck-Crowbar-Desync-Lean-Turning-Errors.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Death-Screen-Text-Stuck-Fix-V2.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Death-Screen-You-Died-And-Alignment.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Figma-UI-Bugfix-Pass.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Figma-UI-Bugfix-Pass-2.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Figma-UI-Bugfix-Pass-4.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Nameplate-Scaling-And-Death-Hud-Hide.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Upgrade-Button-Sounds-Recoil-Respawn-Hotbar-PFP-Landing.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Rifle-Enemy-Balance-Death-Camera-Cleanup.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-4-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-4-review.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/progress.md"]
 ---
 
@@ -40,6 +40,7 @@ On the local player's death: every other GUI hides, a red "YOU DIED" banner, a r
 - A fast manual respawn can race the sequence's baseline capture; keep the capture synchronous.
 
 ## History
+- 2026-12-01: the banner reads YOU DIED (KitMap ribbonTitle; the old art had the words baked in). [[2026-12-01 Gacha Fix Store Weapon HUD Holster GUI Audit]]
 - 2026-11-18: `DeathScreenGui` renumbered (`TextContainer` ZIndex 5 to 2) and switched to Sibling: Global and Sibling lists equal, drawn order unchanged. [[2026-11-18 Open Items Pass]]
 - 2026-09-19: "YOU DIED", centred as one block (0.00px horizontal spread); fade measured, not rebuilt. Appearance not eyeballed. [[FPS-Death-Screen-You-Died-And-Alignment]]
 - 2026-09-18: death hides every other GUI and restores recorded states. [[FPS-Nameplate-Scaling-And-Death-Hud-Hide]]

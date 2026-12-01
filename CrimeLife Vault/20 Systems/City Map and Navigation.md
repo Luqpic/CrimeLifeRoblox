@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, map, minimap, routes, onboarding, phase-1]
-updated: 2026-11-30
+updated: 2026-12-01
 sources: ["[[2026-11-30 Phase 1 First Minute]] (batch note and prompt)", "CrimeLifeRoblox/CityScripts/StarterGui.CityMapGui.CityMapController.luau", "CrimeLifeRoblox/CityScripts/ServerScriptService.CityMap.*.luau", "Claude Design canvas 'City Map': https://claude.ai/artifact/CJr5CqvMLZy1QWQmybDXap"]
 ---
 
@@ -46,5 +46,6 @@ The Phase 1 ground strip is replaced by OBT's guide beam in lime (`StarterPlayer
 The route is drawn from the point you are heading for (`route.next`), plus a head segment from you to it placed every frame; passing a point drops it; 45 studs off the segment you are on asks for a new route (at most every 3 s, `ask(id, true, true)` never clears it). The minimap leaves with the HUD (UI.Panels) and `placeMinimap` waits while `Panels.hudAway()`. [[2026-12-01 Big Batch Cinematic Crates Cars Puzzles Optimisation]]
 
 ## History
+- 2026-12-01: phones and tablets: a small round minimap top right, the route's edge marker on the circle; the quest log says what to do when empty. [[2026-12-01 Gacha Fix Store Weapon HUD Holster GUI Audit]]
 - 2026-11-30: OBT's arrow in lime replaces the ground trail; pop and fade; templates hidden; Edit place. [[2026-11-30 Arrow Crates Crouch Guards Transitions Puzzles]]
 - 2026-11-30: built. [[2026-11-30 Phase 1 First Minute]]

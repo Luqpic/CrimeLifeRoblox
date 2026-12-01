@@ -41,8 +41,7 @@ local HUD_COMBAT = { "BlasterGui", "ReticleGui", "BlasterTouchGui" }
 local PANELS = {
 	{ "WeaponaryShopGui", "WeaponaryShop" },
 	{ "QuestLogGui", "QuestLog" },
-	{ "CashShopGui", "CashShop" },
-	{ "GamepassShopGui", "GamepassShop" },
+	{ "StoreGui", "Store" }, -- 2026-12-01: the cash shop and gamepass shop in one (StoreController)
 }
 
 task.spawn(function()

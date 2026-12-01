@@ -10,6 +10,22 @@ sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs 
 **Read this first after a context compaction.** It holds the request in progress, every answer the developer gave, what is done and what is next. Update it after each step. When a part is finished, it moves to a batch note in `70 Batches/` and the line here says so.
 
 
+## NEWEST request (2026-12-01, after the icons): gacha, crate, death banner, weapon HUD, OBT motions, weapon page, player card, every GUI synced, phones, STORE. DONE, see [[2026-12-01 Gacha Fix Store Weapon HUD Holster GUI Audit]]
+Prompt and 7 picks: [[2026-12-01 Gacha Crate Death Banner Weapon HUD OBT Motions GUI Sync]]. New standing rules: phones and tablets never crowded ([[Phones First and Keep Optimised]]); every batch ends with the Edit camera on the spawn plots.
+
+Plan (tick as done):
+- [x] 1. Gacha: reward screen stuck on a blank frame with an icon. Cause: the panel showed first and the Select to Reveal swap ran inside its fade-in, so the panel read the half-faded page as its rest. Fix: reveal page switched while hidden, then the panel pops (CrateController); `Transitions.makeTracker` keeps a mid-swap page's own reading. Seen in Play (stage 7.7 s, then the full card).
+- [x] 2. Crates on the roll stage: Standard (wooden, gold corners, padlock) and Premium (ornate navy and gold, glowing lock); Creator Store first, Blender if nothing fits.
+- [x] 3. Death screen: the old art had YOU DIED baked in; KitMap ribbonTitle("YOU DIED") (Play read-back).
+- [x] 4. Weapon HUD: PC bottom left above the minimap, slides in on equip and out on dequip; phones and tablets: a small ammo count by the fire button.
+- [x] 5. OBT motions: slot 1 on the back (reach draw, slide back), other slots from the right hip, aim glide; OBT's sounds; group clip ids.
+- [x] 6. Weapon info page reworked from online references.
+- [x] 7. Player card rebuilt in the kit with an X.
+- [x] 8. A to Z GUI audit in Claude Design: kit look, X on every panel, no old pieces, Edit = Play, same pop/fade/blur, fits phone (844 x 390) and tablet.
+- [x] 9. Phones and tablets: HUD column folds into one MENU button; a small round minimap (tap for the map).
+- [x] 10. (added mid-batch) One STORE: the cash shop and gamepass shop as one panel, one STORE column button, a STORE ribbon with CASH and GAMEPASSES tabs and the balance; pages slide and fade into each other.
+- [x] 11. Verify, mirrors, save, vault, commit; camera to the spawn plots.
+
 ## NEWEST request (2026-12-01): the GUI icons in, interactive. DONE, see [[2026-12-01 GUI Icons Placed and Interactive]]
 Prompt and picks: [[2026-12-01 GUI Icons In and Interactive]]. Garage icon: prompt sent, waits for the developer. Plan (done): map the 53 icons to their slots (the "Used in" column of [[GUI Revamp Icon Prompts]]), trim and upload, `UI.Icons` (name to id) + `UI.IconFx` (hover pop, press squash, a themed flourish per icon; status icons react to their value), place them, HUD column hover labels; verify in Play; vault, commit.
 

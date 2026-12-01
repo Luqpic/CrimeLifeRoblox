@@ -1,7 +1,7 @@
 ---
 type: rule
 tags: [rule, testing, verification, studio]
-updated: 2026-11-20
+updated: 2026-12-01
 sources: ["CLAUDE.md (How to work in this project, item 3)", "OBT Vault/10 Rules/Verify in Edit and by Screenshot.md (adapted)", "70 Batches/FPS System/FPS-Figma-UI-Bugfix-Pass-3.md", "70 Batches/FPS System/FPS-Skins-Card-Sticky-Fix-Responsive-Scale-Budget.md", "70 Batches/FPS System/FPS-Weapon-Skins-Phase-1.md"]
 ---
 
@@ -27,6 +27,7 @@ sources: ["CLAUDE.md (How to work in this project, item 3)", "OBT Vault/10 Rules
 - [[FPS-Weapon-Skins-Phase-1]]: suites run from Edit after a module edit gave false failures (stale module cache).
 
 ## How to apply
+- **Camera home (2026-12-01):** the last Studio step of every batch puts the Edit camera at `CFrame.lookAt(Vector3.new(-250, 300, 2480), Vector3.new(-250, 0, 1950))` (the spawn plots 3, 1, 2), CameraType Custom. Developer: "From now on, after finishing a edit, put teh camera back on the original spot of the map"; picker "The spawn plots".
 
 - Run a read-back query right before the report and say in the report what was read and where.
 - When a check is impossible in this session (no render, no second player), list it under Not verified with the reason.

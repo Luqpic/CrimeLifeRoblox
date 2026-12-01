@@ -1,7 +1,7 @@
 ---
 type: rule
 tags: [rule, performance, mobile]
-updated: 2026-11-14
+updated: 2026-12-01
 sources: ["OBT Vault/10 Rules/Phones First and Keep Optimised.md (adapted)", "70 Batches/Robbery System/Performance-Optimization-And-Unification.md", "70 Batches/FPS System/FPS-Nameplate-Scaling-And-Death-Hud-Hide.md"]
 ---
 
@@ -16,6 +16,7 @@ Every addition keeps the game cheap enough for phones. It is part of "done", not
 - **Clone, don't build per hit.** Effects and coins come from templates and shared modules (`UI.CashBurst`, `ServerStorage.Cash`).
 - **Touch works.** The blaster has a touch HUD (`BlasterTouchGui`); new HUD elements need a touch path; no hover-only actions; a drag is not a click.
 - **Measure what you added** and say what was not measured ([[Performance Measurement]]).
+- **Don't crowd the screen** (2026-12-01): every GUI is scaled and checked at phone (844 x 390) and tablet size; prefer hiding, merging or collapsing over adding; the touch thumbstick (bottom left) and action buttons (bottom right) stay clear. Developer: "we are considering mobile players too. Ensure to scale for mobileplayers. I don't want to crowd teh screen with too much GUIs on viewport which makes it hard for mobile and tablet players too".
 
 ## Why
 

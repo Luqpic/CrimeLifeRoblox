@@ -112,6 +112,12 @@ local function openCard(target: Player)
 		local rank = LevelingConstants.rankForLevel(level)
 		rankLabel.Text = string.upper(rank.title)
 		rankLabel.TextColor3 = rank.color
+		-- the level on the shield at the avatar's corner (2026-12-01 card rebuild)
+		local badge = card:FindFirstChild("LevelBadge")
+		local badgeText = badge and badge:FindFirstChild("Level")
+		if badgeText and badgeText:IsA("TextLabel") then
+			badgeText.Text = tostring(level)
+		end
 	end
 
 	-- Kill counts are Player attributes written by KillStatsService, so they replicate to every

@@ -427,11 +427,9 @@ function ViewModelController:enable()
 	-- Explicit, marker-independent equip sound. See the loading loop for why this does not rely on
 	-- the animation carrying a "Sound" marker. Plays even if the Equip animation itself failed to
 	-- load, since the sound is not conditional on the track.
-	local equipSounds = self.blaster:FindFirstChild("Sounds")
-	local equipSound = equipSounds and equipSounds:FindFirstChild("Equip")
-	if equipSound and equipSound:IsA("Sound") then
-		playSoundFromSource(equipSound, self.handle)
-	end
+	-- 2026-12-01: the draw sound is OBT's per weapon kind, played for every character by
+	-- StarterPlayerScripts.BackHolsterClient (developer: "equip/dequip animation from OBT with sounds"); the tool's own
+	-- Sounds.Equip is no longer played here, so a draw is heard once.
 end
 
 function ViewModelController:disable()

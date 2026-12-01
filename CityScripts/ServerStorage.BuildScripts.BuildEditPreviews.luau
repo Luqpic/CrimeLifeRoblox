@@ -133,12 +133,16 @@ return function()
 	end
 	local templates = ReplicatedStorage.GuiTemplates
 	for _, spec in {
-		{ "WeaponaryShopGui", "WeaponaryShop" }, { "QuestLogGui", "QuestLog" }, { "CashShopGui", "CashShop" },
-		{ "GamepassShopGui", "GamepassShop" }, { "PlayerCardGui", "PlayerCard" },
+		{ "WeaponaryShopGui", "WeaponaryShop" }, { "QuestLogGui", "QuestLog" }, { "PlayerCardGui", "PlayerCard" },
 	} do
 		fromTemplate(spec[1], templates[spec[2]], { ZIndexBehavior = Enum.ZIndexBehavior.Global })
 		table.insert(made, spec[1])
 	end
+	-- the STORE (2026-12-01): built by the same module its controller uses
+	local store = require(ReplicatedStorage.UI.StoreBuild).build(templates)
+	store.Enabled = false
+	place(store)
+	table.insert(made, "StoreGui")
 	local blaster = ReplicatedStorage.Blaster.Scripts
 	fromTemplate("BlasterGui", blaster.GuiController.BlasterGui)
 	fromTemplate("ReticleGui", blaster.GuiController.ReticleGui)

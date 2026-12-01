@@ -1,7 +1,7 @@
 ---
 type: reference
 tags: [reference, index, prompts]
-updated: 2026-11-30
+updated: 2026-12-01
 sources: ["CrimeLifeRoblox/CrimeLife Vault/90 Reference/Original Prompts/ (listing and first headings, 2026-11-14)", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/ (listing)", "CLAUDE.md (How to work, rule 5)"]
 ---
 
@@ -172,6 +172,7 @@ The working ledger of the getaway change: briefs, reports, fix rounds, pre-chang
 | `Tycoon/2026-11-30 Map Corners Gun Sideshots Icon Prompt.md` | 330 | Queued after the revamp: the minimap's pointed corners poke over the map; side shots of every gun to recreate the icons cartoonish low poly; one universal Google Flow prompt for all weapon icons | [[2026-11-30 Map Corners Gun Sideshots Icon Prompt]] |
 | `Tycoon/2026-12-01 Broken GUIs Notifications Crate Slot Puzzle Gadgets.md` | 480 | Fix broken heist HUD, revamp notifications, crate cards get a crate icon slot, puzzles redrawn as heist gadgets with full feedback, no trace of the old UI; 4 picker answers | [[2026-12-01 Broken GUIs Notifications Crate Slot Puzzle Gadgets]] |
 | `Tycoon/2026-12-01 GUI Icons In and Interactive.md` | 212 | The 53 Flow GUI icons placed everywhere their prompt said, interactive (shared pop and themed flourish), status icons react to changes, hover labels on the HUD column; 4 picker answers | [[2026-12-01 GUI Icons In and Interactive]] |
+| `Tycoon/2026-12-01 Gacha Crate Death Banner Weapon HUD OBT Motions GUI Sync.md` | 213 | Gacha reward screen stuck, a better crate, death banner text, camera back to the spawn plots, weapon HUD bottom left with a slide (phones by fire), OBT back holster, hip draw and aim glide, weapon page rework, the player card, every GUI synced A to Z in Claude Design, phones and tablets not crowded; 7 picker answers | [[2026-12-01 Gacha Crate Death Banner Weapon HUD OBT Motions GUI Sync]] |
 | `Tycoon/2026-12-01 Big Batch Cinematic Crates Cars Puzzles Optimisation.md` | 211 | Admin roll controls, cinematic 3D crate stage with 3D cards, cars (store meshes, garage with OBT's full set, point-to-spawn), puzzles redrawn as layered pieces, weapon info page, synced fades, page transitions, live minimap, ammo readout, diagonal weapon images, heavy optimisation; 8 picker answers | [[2026-12-01 Big Batch Cinematic Crates Cars Puzzles Optimisation]] |
 | `Tycoon/2026-12-01 Gun Icons and Gacha Card Ring.md` | 210 | Weapon icons from Google Flow wired in everywhere; gacha as a clockwise 3D card ring with a flip reveal and drawn particle VFX; 4 picker answers | [[2026-12-01 Gun Icons and Gacha Card Ring]] |
 

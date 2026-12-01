@@ -43,6 +43,11 @@ local miniArt = mini:WaitForChild("Art") :: Frame
 local miniYou = mini:WaitForChild("You") :: TextLabel
 local edge = mini:WaitForChild("Edge") :: GuiButton
 local MINI_SIZE = 220
+-- Phones and tablets (2026-12-01, developer: "I don't want to crowd the screen ... mobile and tablet players"; picker
+-- "Smaller minimap"): the minimap is a small circle top right; a tap opens the city map, so its MAP M hint is hidden and
+-- the route's edge marker rides the circle, not the square.
+local miniRound = false
+local MINI_TOUCH_SCALE = 0.5
 local MINI_ART = miniArt.Size.X.Offset -- px for the whole map square in the minimap (0.44 px a stud)
 
 local STATE_IMAGE = { Idle = UITheme.Assets.StatusIdle, Active = UITheme.Assets.StatusActive, Cooldown = UITheme.Assets.StatusCooldown }
@@ -450,9 +455,26 @@ local function placeMinimap()
 	if Panels.hudAway() then
 		return -- UI.Panels has it away with the HUD (it follows the cash display, which is sliding too)
 	end
+	-- (Studio only: player attribute DebugTouchLayout shows the touch layout on a mouse, as HudTouchLayout does)
 	local touch = UserInputService.PreferredInput == Enum.PreferredInput.Touch
+		or (game:GetService("RunService"):IsStudio() and player:GetAttribute("DebugTouchLayout") == true)
+	miniRound = touch
+	local corner = mini:FindFirstChildOfClass("UICorner")
+	if corner then
+		corner.CornerRadius = if touch then UDim.new(0.5, 0) else UDim.new(0, 12)
+	end
+	local hint = mini:FindFirstChild("Hint")
+	if hint and hint:IsA("GuiObject") then
+		hint.Visible = not touch
+	end
+	local north = mini:FindFirstChild("North")
+	if north and north:IsA("GuiObject") then
+		-- the square's top right corner is outside the circle: N sits at the top centre
+		north.AnchorPoint = if touch then Vector2.new(0.5, 0) else Vector2.new(1, 0)
+		north.Position = if touch then UDim2.new(0.5, 0, 0, 6) else UDim2.new(1, -8, 0, 6)
+	end
 	if touch then
-		miniScale.Scale = 0.6
+		miniScale.Scale = MINI_TOUCH_SCALE
 		mini.AnchorPoint = Vector2.new(1, 0)
 		mini.Position = UDim2.new(1, -24, 0, 12)
 	else
@@ -471,6 +493,7 @@ Panels.onChanged(function(name: string?)
 	placeMinimap()
 end)
 UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(placeMinimap)
+player:GetAttributeChangedSignal("DebugTouchLayout"):Connect(placeMinimap)
 local function bindCamera()
 	local camera = workspace.CurrentCamera
 	if camera then
@@ -555,11 +578,12 @@ RunService.RenderStepped:Connect(function()
 		else
 			local gx, gy = MapMath.toMap(MAP, route.goal.X, route.goal.Z)
 			local dx, dy = (gx - fx) * MINI_ART, (gy - fy) * MINI_ART
-			local half = MINI_SIZE / 2 - 16
-			local outside = math.abs(dx) > half or math.abs(dy) > half
+			local half = MINI_SIZE / 2 - (if miniRound then 22 else 16)
+			local far = if miniRound then math.sqrt(dx * dx + dy * dy) else math.max(math.abs(dx), math.abs(dy))
+			local outside = far > half
 			edge.Visible = outside
 			if outside then
-				local k = half / math.max(math.abs(dx), math.abs(dy))
+				local k = half / far
 				edge.Position = UDim2.fromOffset(MINI_SIZE / 2 + dx * k, MINI_SIZE / 2 + dy * k)
 			end
 		end

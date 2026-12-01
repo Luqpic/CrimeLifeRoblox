@@ -38,7 +38,35 @@ local DEEP = Color3.fromHex("0E1016")
 local MUTED = Color3.fromHex("8A92A6")
 local LINE = Color3.fromHex("2A2F3C")
 
+-- 2026-12-01 (A to Z GUI pass): with no active quest the log was a blank panel; it now says what to do.
+local emptyState = Instance.new("Frame")
+emptyState.Name = "EmptyState"
+emptyState.BackgroundTransparency = 1
+emptyState.AnchorPoint = Vector2.new(0.5, 0.5)
+emptyState.Position = UDim2.fromScale(0.5, 0.5)
+emptyState.Size = UDim2.fromOffset(320, 170)
+emptyState.Visible = false
+emptyState.Parent = panel
+require(ReplicatedStorage:WaitForChild("UI"):WaitForChild("IconFx")).place(emptyState, "QuestGiver", {
+	AnchorPoint = Vector2.new(0.5, 0),
+	Position = UDim2.fromScale(0.5, 0),
+	Size = UDim2.fromOffset(72, 72),
+}):SetAttribute("IconOnShow", true)
+for i, line in { { "No quests yet", 24, Color3.new(1, 1, 1) }, { "Find a ! on your map and talk to them", 16, Color3.fromRGB(201, 208, 238) } } do
+	local label = Instance.new("TextLabel")
+	label.Name = "Line" .. i
+	label.BackgroundTransparency = 1
+	label.Position = UDim2.fromOffset(0, if i == 1 then 84 else 120)
+	label.Size = UDim2.new(1, 0, 0, if i == 1 then 32 else 26)
+	label.Text = line[1]
+	label.TextSize = line[2]
+	label.TextColor3 = line[3]
+	label.TextWrapped = true
+	label.Parent = emptyState
+end
+
 local function refresh()
+	local shown = 0
 	-- Only Frames are cleared, which leaves the UIListLayout in place.
 	for _, child in questList:GetChildren() do
 		if child:IsA("Frame") then
@@ -86,7 +114,9 @@ local function refresh()
 
 		entry.ProgressBar.Fill.Size = UDim2.fromScale(math.clamp(progress / quest.objectiveTarget, 0, 1), 1)
 		entry.Parent = questList
+		shown += 1
 	end
+	emptyState.Visible = shown == 0
 end
 
 local Panels = require(game:GetService("ReplicatedStorage"):WaitForChild("UI"):WaitForChild("Panels"))

@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, monetisation, gamepass, fps]
-updated: 2026-11-18
+updated: 2026-12-01
 sources: ["CrimeLifeRoblox/docs/superpowers/specs/2026-09-22-cosmetics-monetisation-design.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Monetization-Cosmetics-Spec.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-RPG-Gamepass-Launcher.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-RPG-Preview-Flip-Real-Pass-Sounds-Icons.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Gamepass-Shop-Scrolling-Grid.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Shop-Polish-And-Denied-Feedback.md", ".superpowers/sdd/2026-11-18-open-items-pass/task-6-report.md", ".superpowers/sdd/2026-11-18-open-items-pass/progress.md"]
 ---
 
@@ -45,6 +45,7 @@ Robux sales in the FPS place: game passes shown in the Gamepasses panel, and dev
 - Server-applied knockback from a gamepass weapon may land softer on another player (client-owned physics); not verified.
 
 ## History
+- 2026-12-01: the gamepass shop and the cash shop are one STORE (`UI.StoreBuild`, `StoreController`, tabs CASH and GAMEPASSES); the old two controllers are gone. [[2026-12-01 Gacha Fix Store Weapon HUD Holster GUI Audit]]
 - 2026-11-18: one ownership path (`PassOwnership`, one confirm by `UserOwnsGamePassAsync`, id 0 means not configured), duffel x2 / x4 and `DuffelSpeedBoost` as `shop = false` entries, `GamepassManager` a thin adapter; join readings unchanged (RPG OWNED, six COMING SOON, 7 tiles); city 315 / 315 and heist 740 / 0 at the close. [[2026-11-18 Open Items Pass]]
 - 2026-09-25: Gamepasses grid scrolls (canvas 662 px vs 438 px window); column padding 12 -> 10. [[FPS-Gamepass-Shop-Scrolling-Grid]]
 - 2026-09-24: Vip on hold, its skins sold for Spraypaint. [[FPS-Skins-Card-Preview-Hover-Feedback-Vip-On-Hold]]

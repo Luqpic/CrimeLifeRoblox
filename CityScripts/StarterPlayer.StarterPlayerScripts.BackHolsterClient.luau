@@ -1,0 +1,410 @@
+--[[
+	BackHolsterClient (client; 2026-12-01, developer: "Reuse the aiming animation, putting weapon at the back (use first
+	slot) and equip/dequip animation from OBT with sounds"; pickers "Slot 1 on the back", "Other slots from the hip", "Use
+	the group clips"). Ported from OBT's BackHolsterClient (studio-mirror/StarterPlayer/StarterPlayerScripts, 2026-11-21 to
+	11-25). The server's BackHolster keeps loadout slot 1's weapon on the back (model BackWeapon, weld BackWeld,
+	attributes Tool / RestC0). For every character on this client:
+	  - slot 1 drawn (its Tool into the character): the weapon slides from the back into the hand from the moment the hand
+	    reaches the back (GRAB) to the end of the clip (DRAW_END), by its RightGrip's C0, set here each frame (a weld's C0
+	    does not replicate from a client: each client places everyone's); put away: the back copy slides from the hand onto
+	    the back (BackWeld's C0) in PUT_END s;
+	  - any other weapon (a Weapons.Catalog entry): put away, a look-only copy rides the right hand down to the hip and is
+	    gone as the hand pushes in (POCKET_IN s); drawn, the hand glides up from the hip.
+	  - sounds (every character, 3D at the right hand): OBT's equip sound for the weapon's kind on a draw (Equip.Pistol,
+	    Rifle, Shotgun, Blade...), the same a little softer and lower on a put-away. The first-person viewmodel no longer
+	    plays its own equip sound (ViewModelController), so a draw is heard once.
+	Your own character plays OBT's reach clips (Player_Draw / Player_Holster for the back, Player_DrawHip /
+	Player_HolsterHip for the hip). They belong to the SolarArc Studios group, so they play in the group's cloud place; in
+	an unpublished file they fail to load and the slide and sounds still run.
+]]
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+
+local player = Players.LocalPlayer
+local DRAW, HOLSTER = "rbxassetid://118493053629758", "rbxassetid://91951139932565"
+local DRAW_HIP, HOLSTER_HIP = "rbxassetid://97325774339378", "rbxassetid://79490172117922"
+-- OBT's timings: the hip clips fade out before their last key, so the arm eases into the hold or the idle
+local POCKET_IN = 0.38
+local STOP_AT = { drawHip = 0.3, holsterHip = 0.5 }
+local FADE_OUT = { drawHip = 0.15, holsterHip = 0.22 }
+local FADE_IN = { drawHip = 0, holsterHip = 0.15 }
+-- the back draw plays DRAW_SPEED x: the hand at the back GRAB s in, in front DRAW_END s in (the clip's 0.18 / 0.55 s)
+local DRAW_SPEED = 1.6
+local GRAB, DRAW_END, PUT_END = 0.18 / DRAW_SPEED, 0.55 / DRAW_SPEED, 0.25
+
+-- OBT's equip sounds (SFX Equip.<kind>, Roblox's Pro Sound Effects library)
+local SOUNDS = {
+	Blade = { id = 9119742466, volume = 0.6 },
+	Blunt = { id = 9125681561, volume = 1 },
+	Pistol = { id = 9117396530, volume = 0.7 },
+	Revolver = { id = 9117396716, volume = 0.7 },
+	Rifle = { id = 9116357348, volume = 0.6 },
+	Bolt = { id = 9116357383, volume = 0.6 },
+	Heavy = { id = 9116357621, volume = 0.5 },
+	Shotgun = { id = 9119116176, volume = 0.8 },
+	Break = { id = 9119116960, volume = 0.8 },
+	Launcher = { id = 9116902919, volume = 0.4 },
+}
+local BLADES = { Knife = true, Machete = true, ["Fire Axe"] = true }
+local REVOLVERS = { ["Mateba 2006M"] = true, ["S&W 29"] = true, ["Snub Revolver"] = true, ["Magnum Revolver"] = true }
+local BOLTS = { ["Classic Rifle"] = true, DMR = true, ["M14 EBR"] = true, ["HK G3"] = true, ["Battle Rifle"] = true }
+local BREAKS = { ["Double Barrel"] = true, ["Sawed-Off 870"] = true }
+
+local catalog = ReplicatedStorage:WaitForChild("Weapons"):WaitForChild("Catalog", 30)
+local function entryOf(tool: Tool): Instance?
+	return catalog and catalog:FindFirstChild(tool.Name)
+end
+local function kindOf(tool: Tool): string?
+	local entry = entryOf(tool)
+	if not entry then
+		return nil
+	end
+	local category, name = entry:GetAttribute("Category"), tool.Name
+	if category == "Melee" then
+		return if BLADES[name] then "Blade" else "Blunt"
+	elseif category == "Pistol" then
+		return if REVOLVERS[name] then "Revolver" else "Pistol"
+	elseif category == "AutoRifle" then
+		return if name == "M249" then "Heavy" elseif BOLTS[name] then "Bolt" else "Rifle"
+	elseif category == "Shotgun" then
+		return if BREAKS[name] then "Break" else "Shotgun"
+	elseif category == "Launcher" then
+		return "Launcher"
+	end
+	return "Pistol"
+end
+
+local function playSound(c: Model, tool: Tool, putAway: boolean)
+	local kind = kindOf(tool)
+	local spec = kind and SOUNDS[kind]
+	local at = c:FindFirstChild("RightHand") or c:FindFirstChild("HumanoidRootPart")
+	if not (spec and at) then
+		return
+	end
+	local sound = Instance.new("Sound")
+	sound.Name = "HolsterSound"
+	sound.SoundId = "rbxassetid://" .. spec.id
+	sound.Volume = spec.volume * (if putAway then 0.55 else 1)
+	sound.PlaybackSpeed = if putAway then 0.92 else 1
+	sound.RollOffMaxDistance = 60
+	sound.Parent = at
+	sound:Play()
+	task.delay(3, function()
+		sound:Destroy()
+	end)
+end
+
+local function smooth(a: number): number
+	a = math.clamp(a, 0, 1)
+	return a * a * (3 - 2 * a)
+end
+
+local tracks = setmetatable({}, { __mode = "k" }) :: { [Animator]: { [string]: AnimationTrack } }
+local fading = setmetatable({}, { __mode = "k" }) :: { [AnimationTrack]: {} }
+local function clip(character: Model, which: string?)
+	if character ~= player.Character then
+		return
+	end
+	local hum = character:FindFirstChildOfClass("Humanoid")
+	local animator = hum and hum:FindFirstChildOfClass("Animator")
+	if not animator then
+		return
+	end
+	if which == nil and tracks[animator] then
+		return
+	end
+	local t = tracks[animator]
+	if not t then
+		t = {}
+		for key, id in { draw = DRAW, holster = HOLSTER, drawHip = DRAW_HIP, holsterHip = HOLSTER_HIP } do
+			local a = Instance.new("Animation")
+			a.AnimationId = id
+			local ok, track = pcall(animator.LoadAnimation, animator, a)
+			if ok and track then
+				track.Priority, track.Looped = Enum.AnimationPriority.Action4, false
+				t[key] = track
+			end
+		end
+		tracks[animator] = t
+	end
+	if which == nil then -- (loaded as the character spawns: a first draw found its clip still loading)
+		local list = {}
+		for _, tr in t do
+			table.insert(list, tr.Animation)
+		end
+		pcall(function()
+			game:GetService("ContentProvider"):PreloadAsync(list)
+		end)
+		return
+	end
+	for k, tr in t do
+		if k ~= which and tr.IsPlaying then
+			tr:Stop(0.05)
+		end
+	end
+	local tr = t[which]
+	if not tr then
+		return
+	end
+	pcall(function()
+		tr:Play(FADE_IN[which] or 0.08, 1, if which == "draw" then DRAW_SPEED else 1)
+	end)
+	if STOP_AT[which] then
+		local token = {}
+		fading[tr] = token
+		task.delay(STOP_AT[which], function()
+			if fading[tr] == token and tr.IsPlaying then
+				tr:Stop(FADE_OUT[which])
+			end
+		end)
+	end
+end
+
+local busy = setmetatable({}, { __mode = "k" }) :: { [Model]: RBXScriptConnection }
+local function stopSlide(c: Model)
+	if busy[c] then
+		busy[c]:Disconnect()
+		busy[c] = nil
+	end
+end
+
+local function backOf(c: Model, tool: Tool): Model?
+	local m = c:FindFirstChild("BackWeapon")
+	return if m and m:GetAttribute("Tool") == tool.Name then m :: Model else nil
+end
+
+-- The back copy as the hand says: hidden while its weapon is in the hand, else shown (on this screen, at once).
+local function setCopy(m: Instance, shown: boolean)
+	for _, d in m:GetDescendants() do
+		if d:IsA("BasePart") or d:IsA("Decal") then
+			d.LocalTransparencyModifier = if shown then 0 else 1
+		end
+	end
+end
+local function sync(c: Model)
+	local m = c:FindFirstChild("BackWeapon")
+	if not m then
+		return
+	end
+	local name, inHand = m:GetAttribute("Tool"), false
+	for _, t in c:GetChildren() do
+		if t:IsA("Tool") and t.Name == name then
+			inHand = true
+		end
+	end
+	setCopy(m, not inHand)
+end
+
+local function draw(c: Model, tool: Tool)
+	local m = backOf(c, tool)
+	if not m then
+		return
+	end
+	clip(c, "draw")
+	local hand, torso = c:FindFirstChild("RightHand") :: BasePart?, c:FindFirstChild("UpperTorso") :: BasePart?
+	local grip = hand and hand:WaitForChild("RightGrip", 0.5)
+	local rest = m:GetAttribute("RestC0")
+	if not (grip and grip:IsA("Weld") and hand and torso and typeof(rest) == "CFrame" and tool.Parent == c) then
+		sync(c)
+		return
+	end
+	stopSlide(c)
+	local c0, c1, t0 = grip.C0, grip.C1, os.clock()
+	local synced = false
+	local function place()
+		local k = os.clock() - t0
+		if not (grip.Parent and tool.Parent == c and hand.Parent and torso.Parent) or k >= DRAW_END then
+			if grip.Parent then
+				grip.C0 = c0
+			end
+			sync(c)
+			stopSlide(c)
+			return
+		end
+		if k >= GRAB and not synced then
+			synced = true
+			sync(c) -- (the hand has it: the copy leaves the back)
+		end
+		local onBack = torso.CFrame * rest
+		local inHand = hand.CFrame * c0 * c1:Inverse()
+		local want = onBack:Lerp(inHand, smooth((k - GRAB) / (DRAW_END - GRAB)))
+		grip.C0 = hand.CFrame:Inverse() * want * c1
+	end
+	busy[c] = RunService.PreRender:Connect(place)
+	place()
+end
+
+local function putAway(c: Model, tool: Tool)
+	local m = backOf(c, tool)
+	if not m then
+		return
+	end
+	setCopy(m, true) -- (at once: it slides from the hand to the back below)
+	local hum = c:FindFirstChildOfClass("Humanoid")
+	if not (hum and hum.Health > 0) then
+		return
+	end
+	clip(c, "holster")
+	local hand, torso = c:FindFirstChild("RightHand") :: BasePart?, c:FindFirstChild("UpperTorso") :: BasePart?
+	local att = hand and hand:FindFirstChild("RightGripAttachment") :: Attachment?
+	local root = m.PrimaryPart
+	local weld = root and root:FindFirstChild("BackWeld") :: Weld?
+	local rest = m:GetAttribute("RestC0")
+	if not (hand and att and torso and weld and typeof(rest) == "CFrame") then
+		return
+	end
+	stopSlide(c)
+	local grip, t0 = tool.Grip, os.clock()
+	busy[c] = RunService.PreRender:Connect(function()
+		local k = os.clock() - t0
+		if not (weld.Parent and hand.Parent and torso.Parent) or k >= PUT_END then
+			if weld.Parent then
+				weld.C0 = rest
+			end
+			stopSlide(c)
+			return
+		end
+		local inHand = hand.CFrame * att.CFrame * grip:Inverse()
+		local want = inHand:Lerp(torso.CFrame * rest, smooth(k / PUT_END))
+		weld.C0 = torso.CFrame:Inverse() * want
+	end)
+end
+
+-- the hip ------------------------------------------------------------------------------------------------------------
+local DROP = { "LuaSourceContainer", "Sound", "ParticleEmitter", "Light", "Beam", "Trail", "Fire", "Smoke", "Sparkles",
+	"BillboardGui", "ProximityPrompt", "ClickDetector", "Highlight" }
+local pocketing = setmetatable({}, { __mode = "k" }) :: { [Model]: Model }
+local function dropPocket(c: Model)
+	if pocketing[c] then
+		pocketing[c]:Destroy()
+		pocketing[c] = nil
+	end
+end
+
+local function pocketIn(c: Model, tool: Tool)
+	local hum = c:FindFirstChildOfClass("Humanoid")
+	local hand = c:FindFirstChild("RightHand")
+	local att = hand and hand:FindFirstChild("RightGripAttachment") :: Attachment?
+	local handle = tool:FindFirstChild("Handle")
+	if not (hum and hum.Health > 0 and hand and att and handle and handle:IsA("BasePart")) then
+		return
+	end
+	local was = tool.Archivable
+	tool.Archivable = true
+	local ok, copy = pcall(tool.Clone, tool)
+	tool.Archivable = was
+	if not (ok and copy) then
+		return
+	end
+	for _, d in copy:GetDescendants() do
+		for _, class in DROP do
+			if d:IsA(class) then
+				d:Destroy()
+				break
+			end
+		end
+	end
+	local model, root = Instance.new("Model"), nil
+	model.Name = "PocketWeapon"
+	for _, d in copy:GetDescendants() do
+		if d:IsA("BasePart") then
+			d.Anchored, d.CanCollide, d.CanTouch, d.CanQuery, d.Massless = false, false, false, false, true
+			d.LocalTransparencyModifier = 0
+			if d.Name == "Handle" and d.Parent == copy then
+				root = d
+			end
+		end
+	end
+	if not root then
+		copy:Destroy()
+		return
+	end
+	for _, d in copy:GetDescendants() do
+		if d:IsA("BasePart") and d ~= root then
+			local w = Instance.new("WeldConstraint")
+			w.Part0, w.Part1, w.Parent = root, d, d
+		end
+	end
+	for _, d in copy:GetChildren() do
+		d.Parent = model
+	end
+	copy:Destroy()
+	model.PrimaryPart = root
+	model:PivotTo((hand :: BasePart).CFrame * att.CFrame * tool.Grip:Inverse())
+	local weld = Instance.new("Weld")
+	weld.Name, weld.Part0, weld.Part1, weld.C0, weld.C1 = "PocketGrip", hand, root, att.CFrame, tool.Grip
+	weld.Parent = root
+	dropPocket(c)
+	model.Parent = c
+	pocketing[c] = model
+	task.delay(POCKET_IN, function()
+		if pocketing[c] == model then
+			dropPocket(c)
+		elseif model.Parent then
+			model:Destroy()
+		end
+	end)
+end
+
+local function watch(c: Model)
+	if c == player.Character then
+		task.spawn(function()
+			c:WaitForChild("Humanoid", 10)
+			task.wait(1)
+			clip(c, nil)
+		end)
+	end
+	sync(c)
+	c.ChildAdded:Connect(function(x)
+		if x.Name == "BackWeapon" then
+			sync(c) -- (built or rebuilt while its weapon is in hand: hidden at once)
+			return
+		end
+		if not x:IsA("Tool") or not entryOf(x) then
+			return
+		end
+		dropPocket(c) -- (a straight switch: the hand goes for the new one)
+		playSound(c, x, false)
+		if backOf(c, x) then
+			task.spawn(draw, c, x)
+		elseif c == player.Character then
+			clip(c, "drawHip")
+		end
+	end)
+	c.ChildRemoved:Connect(function(x)
+		if not x:IsA("Tool") or not entryOf(x) then
+			return
+		end
+		local hum = c:FindFirstChildOfClass("Humanoid")
+		if not (hum and hum.Health > 0) then
+			return
+		end
+		if backOf(c, x) then
+			playSound(c, x, true)
+			putAway(c, x)
+			return
+		end
+		task.defer(function() -- (a switch adds the next tool in the same step: no copy and no put-away sound then)
+			if c:FindFirstChildOfClass("Tool") then
+				return
+			end
+			playSound(c, x, true)
+			pocketIn(c, x)
+			if c == player.Character then
+				clip(c, "holsterHip")
+			end
+		end)
+	end)
+end
+
+local function watchPlayer(p: Player)
+	p.CharacterAdded:Connect(watch)
+	if p.Character then
+		watch(p.Character)
+	end
+end
+Players.PlayerAdded:Connect(watchPlayer)
+for _, p in Players:GetPlayers() do
+	watchPlayer(p)
+end

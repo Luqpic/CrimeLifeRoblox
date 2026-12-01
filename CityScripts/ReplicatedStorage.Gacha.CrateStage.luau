@@ -136,14 +136,28 @@ local function buildRoom()
 	sparks.Parent = fx
 end
 
+-- 2026-12-01 (developer: "Find a crate box from creator store or design yourself in Blender as the initial one looks too
+-- plain and ugly"; picker "Match the crate icons"): StageCrate is the Creator Store wooden chest (2865396247): Body and
+-- Lid are its wood, MetalBottom and MetalTop its bands, KeyHole its lock. Standard: warm wood, gold bands, a brass lock.
+-- Premium: navy wood, gold bands and a glowing violet gem for a lock, as the crate screen's icons draw them.
+local WOOD, NAVY, BAND = Color3.fromRGB(150, 96, 52), Color3.fromRGB(46, 58, 110), Color3.fromRGB(255, 190, 46)
+local GEM = Color3.fromRGB(176, 110, 255)
 local function paintCrate(model: Model, name: string)
 	local premium = name == "Premium"
 	for _, p in model:GetDescendants() do
 		if p:IsA("BasePart") then
 			if p.Name == "Body" or p.Name == "Lid" then
-				p.Color = if premium then Color3.fromRGB(46, 58, 110) else Color3.fromRGB(160, 132, 79)
+				p.Color = if premium then NAVY else WOOD
+			elseif p.Name == "KeyHole" and premium then
+				p.Color = GEM
+				p.Material = Enum.Material.Neon
+				local glow = Instance.new("PointLight")
+				glow.Color = GEM
+				glow.Range = 8
+				glow.Brightness = 2
+				glow.Parent = p
 			else
-				p.Color = if premium then Color3.fromRGB(255, 190, 46) else Color3.fromRGB(199, 172, 120)
+				p.Color = BAND
 			end
 		end
 	end

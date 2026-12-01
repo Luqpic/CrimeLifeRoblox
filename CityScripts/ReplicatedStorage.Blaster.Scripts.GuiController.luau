@@ -7,6 +7,24 @@ local Constants = require(ReplicatedStorage.Blaster.Constants)
 local InputCategorizer = require(script.Parent.InputCategorizer)
 local disconnectAndClear = require(ReplicatedStorage.Utility.disconnectAndClear)
 local WeaponIcons = require(ReplicatedStorage.UI.WeaponIconsDiagonal) :: { [string]: string }
+local Panels = require(ReplicatedStorage.UI.Panels)
+local Kit = require(ReplicatedStorage.UI.Kit)
+local Transitions = require(ReplicatedStorage.UI.Transitions)
+
+-- 2026-12-01 (developer: "Put the weapon HUD (the one on the right) to the bottom left and make it slide instead of
+-- sudden cut when you equip and dequip"; picker "PC bottom left, phone by fire"; "I don't want to crowd the screen ...
+-- mobile and tablet players"). Mouse and pad: the card rests bottom left, on the minimap's left edge and CARD_GAP above
+-- it, and slides in from the left screen edge on equip and back out on dequip. Touch (phones, tablets): the card stays
+-- hidden and a small ammo pill rides above the fire button (BlasterTouchGui), so the thumbstick corner stays clear.
+-- While a panel holds the HUD away (UI.Panels) the card just switches: Panels owns its slide then.
+local CARD_GAP = 10
+-- MinimapGui.Minimap is authored at (115, -105 from the bottom), 220 tall; this gui pads 20 px
+local CARD_FALLBACK = UDim2.new(0, 95, 1, -315)
+local SLIDE_IN = TweenInfo.new(0.32, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
+local SLIDE_OUT = TweenInfo.new(0.22, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+local PILL_SIZE = Vector2.new(112, 42)
+-- the one ammo pill on the touch buttons, and which weapon's controller is writing it
+local pillOwner: any = nil
 
 local player = Players.LocalPlayer
 local playerGui = player.PlayerGui
@@ -29,6 +47,15 @@ local MARKS = {
 local dryFireSound = script.DryFire
 
 local AMMO_TEXT_FORMAT_STRING = `<font transparency="0.5">%s</font>%s`
+
+local function isTouch(): boolean
+	return InputCategorizer.getLastInputCategory() == InputCategorizer.InputCategory.Touch
+end
+
+local function scaleOf(gui: Instance): number
+	local s = gui:FindFirstChildOfClass("UIScale")
+	return if s then s.Scale else 1
+end
 
 local GuiController = {}
 GuiController.__index = GuiController
@@ -128,24 +155,169 @@ function GuiController:initialize()
 end
 
 function GuiController:updateScale()
-	-- Update UI size. This is the same logic used by the default touch controls
+	-- Mouse and pad (2026-12-01): the card matches the HUD round it (the cash readout and the minimap), which
+	-- UIScaleController scales with Custom Inventory's ResponsiveScale; it was a size bigger than both. Touch keeps the
+	-- default touch controls' rule.
+	local hud = playerGui:FindFirstChild("Custom Inventory")
+	local hudScale = hud and hud:FindFirstChildOfClass("UIScale")
+	if hudScale and not self.hudScaleWatched then
+		self.hudScaleWatched = true
+		table.insert(self.connections, hudScale:GetPropertyChangedSignal("Scale"):Connect(function()
+			task.defer(function() -- (after the minimap has followed it)
+				self:updateScale()
+				self:updateAlignment()
+			end)
+		end))
+	end
 	local minScreenSize = math.min(self.blasterGui.AbsoluteSize.X, self.blasterGui.AbsoluteSize.Y)
 	local isSmallScreen = minScreenSize < Constants.UI_SMALL_SCREEN_THRESHOLD
-	self.blasterGui.UIScale.Scale = if isSmallScreen then Constants.UI_SMALL_SCREEN_SCALE else 1
+	-- as wide as the minimap it sits on (CityMapController scales that from the same cluster scale, at least 0.75)
+	local minimapGui = playerGui:FindFirstChild("MinimapGui")
+	local minimap = minimapGui and minimapGui:FindFirstChild("Minimap") :: GuiObject?
+	local cardWidth = self.blasterGui.Blaster.Size.X.Offset
+	self.blasterGui.UIScale.Scale = if isTouch() then (if isSmallScreen then Constants.UI_SMALL_SCREEN_SCALE else 1)
+		elseif minimap and minimap.AbsoluteSize.X > 0 and cardWidth > 0 then minimap.AbsoluteSize.X / cardWidth
+		elseif hudScale then math.clamp(hudScale.Scale, 0.75, 1)
+		else 1
+end
+
+-- Where the card rests: its bottom left CARD_GAP above the live minimap's top left while that is on screen at rest,
+-- else the minimap's authored spot. Worked out in this gui's own units (its padding and UIScale): where offset 0 puts
+-- the card's anchor is measured, then the card is moved onto the target.
+function GuiController:cardRest(): UDim2
+	local card = self.blasterGui.Blaster
+	local minimapGui = playerGui:FindFirstChild("MinimapGui")
+	local minimap = minimapGui and minimapGui:FindFirstChild("Minimap")
+	if Panels.hudAway() or not (minimap and minimap:IsA("GuiObject") and minimap.Visible and (minimapGui :: ScreenGui).Enabled) then
+		return CARD_FALLBACK
+	end
+	local k = scaleOf(self.blasterGui)
+	local saved = card.Position
+	card.Position = UDim2.new(0, 0, 1, 0)
+	local anchorAt = card.AbsolutePosition + Vector2.new(0, card.AbsoluteSize.Y)
+	card.Position = saved
+	local target = Vector2.new(minimap.AbsolutePosition.X, minimap.AbsolutePosition.Y - CARD_GAP)
+	return UDim2.new(0, math.round((target.X - anchorAt.X) / k), 1, math.round((target.Y - anchorAt.Y) / k))
+end
+
+-- Past the left screen edge from `rest`.
+function GuiController:cardAway(rest: UDim2): UDim2
+	local card = self.blasterGui.Blaster
+	local k = scaleOf(self.blasterGui)
+	local saved = card.Position
+	card.Position = rest
+	local right = card.AbsolutePosition.X + card.AbsoluteSize.X
+	card.Position = saved
+	return rest - UDim2.fromOffset(math.ceil((right + 24) / k), 0)
+end
+
+-- The touch ammo pill above the fire button (made once, shared by every weapon).
+function GuiController:touchPill(): Frame?
+	local touchGui = playerGui:FindFirstChild("BlasterTouchGui")
+	local buttons = touchGui and touchGui:FindFirstChild("Buttons")
+	local shoot = buttons and buttons:FindFirstChild("ShootButton")
+	if not (buttons and shoot and shoot:IsA("GuiObject")) then
+		return nil
+	end
+	local pill = buttons:FindFirstChild("AmmoPill") :: Frame?
+	if not pill then
+		local frame = Instance.new("Frame")
+		frame.Name = "AmmoPill"
+		frame.AnchorPoint = Vector2.new(0.5, 1)
+		frame.Size = UDim2.fromOffset(PILL_SIZE.X, PILL_SIZE.Y)
+		frame.BackgroundColor3 = Color3.fromRGB(30, 38, 72)
+		frame.BackgroundTransparency = 0
+		frame.Visible = false
+		local count = Instance.new("TextLabel")
+		count.Name = "Count"
+		count.BackgroundTransparency = 1
+		count.Size = UDim2.fromScale(1, 1)
+		count.RichText = true
+		count.TextSize = 22
+		count.TextColor3 = Color3.new(1, 1, 1)
+		count.Text = ""
+		count.ZIndex = 2
+		count.Parent = frame
+		frame.Parent = buttons
+		Kit.skin(frame, "PillNavy", { always = true })
+		Kit.text(count)
+		pill = frame
+	end
+	local p = pill :: Frame
+	p.Position = shoot.Position + UDim2.fromOffset(0, -math.floor(shoot.Size.Y.Offset / 2) - 6)
+	return p
 end
 
 function GuiController:updateAlignment()
-	local lastInputCategory = InputCategorizer.getLastInputCategory()
-	if lastInputCategory == InputCategorizer.InputCategory.Touch then
-		-- Align the blaster UI to the center of the screen, since the touch controls cover the bottom right corner
-		self.blasterGui.Blaster.AnchorPoint = Vector2.new(0.5, 1)
-		-- Slight vertical offset to account for the backpack UI
-		self.blasterGui.Blaster.Position = UDim2.new(0.5, 0, 1, -65)
+	local card = self.blasterGui.Blaster
+	card.AnchorPoint = Vector2.new(0, 1)
+	-- touch: the pill by the fire button carries the count; the card stays out of the thumbstick corner
+	card.Visible = not isTouch()
+	if self.enabled then
+		if isTouch() then
+			self:showPill(true)
+		else
+			self:showPill(false)
+			if not Panels.hudAway() then
+				self.rest = self:cardRest()
+				card.Position = self.rest
+			end
+		end
+	end
+end
+
+function GuiController:showPill(shown: boolean)
+	if shown then
+		local pill = if not self.infiniteAmmo then self:touchPill() else nil
+		if pill then
+			pillOwner = self
+			pill.Visible = true
+			self:updateAmmoText()
+		end
+	elseif pillOwner == self then
+		pillOwner = nil
+		local pill = self:touchPill()
+		if pill then
+			pill.Visible = false
+		end
+	end
+end
+
+-- The card slides in from (or out past) the left screen edge and fades as it goes.
+function GuiController:slide(shown: boolean)
+	local card = self.blasterGui.Blaster
+	self.slideGeneration = (self.slideGeneration or 0) + 1
+	local generation = self.slideGeneration
+	if self.slideTween then
+		self.slideTween:Cancel()
+		self.slideTween = nil
+	end
+	if Panels.hudAway() or not card.Visible then
+		self.blasterGui.Enabled = shown
+		return
+	end
+	if shown then
+		self.blasterGui.Enabled = true
+		local rest = self:cardRest()
+		self.rest = rest
+		card.Position = self:cardAway(rest)
+		Transitions.refresh(card)
+		Transitions.set(card, 1)
+		self.slideTween = TweenService:Create(card, SLIDE_IN, { Position = rest })
+		self.slideTween:Play()
+		Transitions.fade(card, 0, SLIDE_IN.Time)
 	else
-		-- Middle-right: bottom-right is the notification stack's territory now (see
-		-- NotificationController), so the ammo/weapon readout moved up to stay clear of it.
-		self.blasterGui.Blaster.AnchorPoint = Vector2.new(1, 0.5)
-		self.blasterGui.Blaster.Position = UDim2.new(1, -20, 0.5, 0)
+		local rest = self.rest or card.Position
+		self.slideTween = TweenService:Create(card, SLIDE_OUT, { Position = self:cardAway(rest) })
+		self.slideTween:Play()
+		Transitions.fade(card, 1, SLIDE_OUT.Time, function()
+			if generation ~= self.slideGeneration then
+				return
+			end
+			self.blasterGui.Enabled = false
+			card.Position = rest
+			Transitions.set(card, 0)
+		end)
 	end
 end
 
@@ -171,6 +343,13 @@ function GuiController:updateAmmoText()
 	end
 
 	self.blasterGui.Blaster.Ammo.AmmoLabel.Text = string.format(AMMO_TEXT_FORMAT_STRING, zeroText, ammoText)
+	if pillOwner == self then
+		local pill = self:touchPill()
+		local count = pill and pill:FindFirstChild("Count") :: TextLabel?
+		if count then
+			count.Text = `{if self.reloading then "--" else tostring(self.ammo)}<font size="15" transparency="0.35"> / {self.blaster:GetAttribute(Constants.MAGAZINE_SIZE_ATTRIBUTE)}</font>`
+		end
+	end
 end
 
 function GuiController:setAmmo(ammo: number)
@@ -221,8 +400,14 @@ function GuiController:enable()
 		return
 	end
 	self.enabled = true
-	self.blasterGui.Enabled = true
 	self.reticleGui.Enabled = true
+	self:updateScale()
+	self:updateAlignment()
+	if isTouch() then
+		self.blasterGui.Enabled = true -- (the card is hidden: the pill shows the count)
+	else
+		self:slide(true)
+	end
 
 	UserInputService.MouseIconEnabled = false
 end
@@ -232,14 +417,22 @@ function GuiController:disable()
 		return
 	end
 	self.enabled = false
-	self.blasterGui.Enabled = false
 	self.reticleGui.Enabled = false
+	self:showPill(false)
+	if isTouch() then
+		self.blasterGui.Enabled = false
+	else
+		self:slide(false)
+	end
 
 	UserInputService.MouseIconEnabled = true
 end
 
 function GuiController:destroy()
 	self:disable()
+	if self.slideTween then
+		self.slideTween:Cancel()
+	end
 	disconnectAndClear(self.connections)
 	self.blasterGui:Destroy()
 	self.reticleGui:Destroy()

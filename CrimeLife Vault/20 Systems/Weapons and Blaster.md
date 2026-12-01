@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, weapons, combat, blaster]
-updated: 2026-11-30
+updated: 2026-12-01
 sources: ["70 Batches/2026-11-17 Known Issues Pass.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Loadout-*.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Shotgun-Kill-Knockback.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Carried-Weapons-Absorbed-Hits.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-RPG-*.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Eight-New-Pistols-And-Shotguns.md", "CrimeLifeRoblox/FPSSystem/Blaster/ShotResolver.luau", "CrimeLifeRoblox/FPSSystem/Blaster/BuildNewPistolsShotguns.luau", "CLAUDE.md (Systems)", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-3-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-3-review.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/progress.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -89,6 +89,7 @@ Details: [[2026-11-20 Readable Gunfights and Level Toughness]].
 - Third person (2026-11-20), open Minors from the review: the `AimPitch` server rate limit lets a 0 through at any rate, and the server cannot know the shoulder camera is on (cosmetic only); `ShoulderCamera.enter` calls `lockBuiltIn` unprotected, so a throw would leave the state set; crouching in third person snaps the camera instead of easing; the `ViewMode` attribute is not cleared on unequip; a per-frame cost the review wants trimmed (one raycast and a filter re-assign each frame). No pure test covers the remembered-mode logic. [[Open Items]]
 
 ## History
+- 2026-12-01: slot 1 on the back (`Weapons.Scripts.BackHolster`, `BackHolsterClient`), hip draw for the rest, OBT's equip sounds by kind, OBT's aim glide in `CameraAuthority`; the ammo card bottom left with a slide (touch: pill by fire); the viewmodel no longer plays the tool's equip sound. [[2026-12-01 Gacha Fix Store Weapon HUD Holster GUI Audit]]
 - 2026-11-20 night: `castRays` skips ghost parts (invisible, non-collidable, nobody's body: zone boxes, prompt anchors) and casts again (the vault door bug); the kill push is OBT's (`killPushFor(weapon, blow, maxHealth)`: 20 + 60 x clamp(blow / MaxHealth x 2), the blow = health at this shot's first hit, the body the full push). [[2026-11-20 Bank Guards Vault Shots Patrol Paths Park and Faces]]
 - 2026-11-20: every killing shot flings the body from the part it hit, by weapon (`killPushFor`, a `killPush` attribute overrides); before only shotguns (`knockbackOnKill`) flung. Also: an AI shot hurts an NPC of the other faction (`canDamageHumanoid`, guards excluded). [[2026-11-20 Smooth Enemies Patrols and Dropped Duffels]]
 - 2026-11-20: `ShotRequest` gains `damageMultiplier` and `heavy` (melee combos); `applyDamage` asks `MeleeMoves.defend` for melee hits on players; `BlasterController.lastShotTime`. [[2026-11-20 Melee Combos and Block]]

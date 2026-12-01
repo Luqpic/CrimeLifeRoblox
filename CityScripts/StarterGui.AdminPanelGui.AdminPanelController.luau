@@ -760,15 +760,17 @@ Panels.onChanged(showHudButton)
 -- Same scale as the Custom Inventory column (HudClusterScale owns it), read after it updates.
 -- Its slot (2026-11-30): the CRATES button took the column's top slot (-459), so ADMIN sits one slot above it (-547)
 -- where the column still fits under the safe top, else beside CRATES (x 115) so it is never cut on a phone.
--- 2026-12-01: GARAGE took -547, so ADMIN sits above it (-635), else beside CRATES.
-local ADMIN_ABOVE, ADMIN_BESIDE = UDim2.new(0, 27, 1, -635), UDim2.new(0, 115, 1, -459)
+-- 2026-12-01: GARAGE took -547, so ADMIN sat above it (-635). 2026-12-01 later: the cash shop and gamepasses became
+-- one STORE button, the column closed up by one slot (GARAGE -459, CRATES -371), so ADMIN sits at -547, else beside CRATES.
+local ADMIN_SLOT = 547
+local ADMIN_ABOVE, ADMIN_BESIDE = UDim2.new(0, 27, 1, -ADMIN_SLOT), UDim2.new(0, 115, 1, -371)
 local function syncScale()
 	local column = playerGui:FindFirstChild("Custom Inventory")
 	local scale = column and column:FindFirstChildOfClass("UIScale")
 	local s = if scale then scale.Scale else 1
 	hud.ClusterScale.Scale = s
 	local height = hud.AbsoluteSize.Y
-	adminButton.Position = if height <= 0 or (635 + 76) * s <= height - 4 then ADMIN_ABOVE else ADMIN_BESIDE
+	adminButton.Position = if height <= 0 or (ADMIN_SLOT + 76) * s <= height - 4 then ADMIN_ABOVE else ADMIN_BESIDE
 end
 Workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(function()
 	task.defer(syncScale)
