@@ -1,7 +1,7 @@
 ---
 type: reference
 tags: [start, in-progress]
-updated: 2026-12-01
+updated: 2026-12-02
 sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs Combat Stealth Gacha]]"]
 ---
 
@@ -9,6 +9,29 @@ sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs 
 
 **Read this first after a context compaction.** It holds the request in progress, every answer the developer gave, what is done and what is next. Update it after each step. When a part is finished, it moves to a batch note in `70 Batches/` and the line here says so.
 
+
+## NEWEST request (2026-12-02): car crashes and health, menu lock, purchase feedback, tabs, frames, crate cards, getaway, police targeting, overheads, casino timer. DONE, see [[2026-12-02 Car Crashes Car Health Menu Lock Buy Celebrations]]
+Prompt and 4 picks: [[2026-12-02 Car Crashes Car Health Menu Lock Purchase Feedback Tabs Crate Cards Police Casino Timer]].
+Picks: objects topple and come back; bullets + hard crashes hurt cars, 30 s respawn; big celebration on buying; every full menu locks you (driving excluded).
+- [x] 1. Car crashes: people thrown and hurt by speed; trees, bushes, road objects topple and return (OBT's Crash).
+- [x] 2. Car health: gunfire and hard crashes, HUD bar, smoke when low, explosion kills the riders, 30 s respawn cooldown.
+- [x] 3. Menus put the weapon away and stop walking (driving excluded).
+- [x] 4. Car and upgrade purchases celebrate (camera swoop, flash, confetti, banner, fanfare; part flash, stat sparks).
+- [x] 5. Tabs joined to the frame: hover fades the colour, a click switches it with no bounce, the icon bounces.
+- [x] 6. Gap at the bottom of the inner frames.
+- [x] 7. Gamepass cards in the cash cards' format.
+- [x] 8. WEAPON CRATES ribbon.
+- [x] 9. Crate cards: chest icon on the top left corner, roll buttons on the left, no ten-roll note, a rolling card preview along the bottom (both crates).
+- [x] 10. Getaway counting while still inside SlowFoods.
+- [x] 11. Police at the casino and news station target wanted players.
+- [x] 12. ACCESS CODE title lower and bigger.
+- [x] 13. Cash burst uses the new cash icon.
+- [x] 14. Overhead text stays a fixed size like its background.
+- [x] 15. No dark lines inside the radar fill.
+- [x] 16. "Upgrade to Lv.N" clear of the button (no overlaps anywhere).
+- [x] 17. Casino timer stalling from the hacking computer.
+- [x] 18. Verify, mirrors, save, camera home, vault, commit.
+- [x] 19. Follow-ups: pass cards centred, scrolled and framed like the cash cards; the crate buttons' inner frame; much bigger rarity letters and stat icons; the stats hexagon centred between the stats (the diamond too).
 
 ## NEWEST request (2026-12-01, late night): notification layer, card gaps, ammo card, 3D card edges, car drag, gun swap camera, map space, stats margin, skins clip, baton colour, inner frames, heist card, crate textures, cash logos, NPC dialog left, cinematic bars. DONE, see [[2026-12-01 Inner Frames Cash Icons Rarity Radar NPC Bars Gun Swap]]
 Prompt and 3 picks: [[2026-12-01 Notification Layer Card Gaps Gun Swap Baton Skins Inner Frames Heist Card Cinematic Bars]].

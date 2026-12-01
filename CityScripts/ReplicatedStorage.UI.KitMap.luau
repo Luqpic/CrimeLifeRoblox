@@ -245,13 +245,17 @@ return {
 	},
 	CrateGui = {
 		{ "Panel", "Panel" },
+		-- 2026-12-02 (developer: "The header is missing its golden banner like every other frame")
+		{ "Panel.BannerPlate", "Ribbon", ribbonTitle("WEAPON CRATES") },
 		{ "Panel.Select.Cash", "Plate" },
 		{ "Panel.Select.Keys", "Plate" },
 		{ "Panel.Select.Close", "Close" },
 		{ "Panel.Select.Standard", "Card" },
 		{ "Panel.Select.Premium", "Card" },
 		{ "Panel.Select.*.Tag", "PillWhite", TINT },
-		{ "Panel.Select.*.Art", "Well" },
+		-- (2026-12-02: the crate's picture sits on the card's top left corner with no frame; the card preview's frame)
+		{ "Panel.Select.*.Preview", "Well", ALWAYS },
+		{ "Panel.Select.*.ButtonWell", "Well", ALWAYS }, -- (2026-12-02: the roll and buy buttons' inner frame)
 		{ "Panel.Select.*.One", "ButtonLime" },
 		{ "Panel.Select.*.Ten", "ButtonGold" },
 		{ "Panel.Select.Pity", "Card" },
@@ -300,6 +304,8 @@ return {
 		{ "Templates.ItemCard", "Card", stateByRim("SlotSelected", "Card") },
 		{ "Templates.ItemCard.Swatch", "FillWhite", TINT }, -- the paint or glow colour; dark under a car's picture
 		{ "DriveHud", "Plate" },
+		{ "DriveHud.Health.Track", "BarTrack" }, -- (2026-12-02) the car's health
+		{ "DriveHud.Health.Track.Fill", "FillWhite", TINT },
 		{ "PlaceHud", "Plate" },
 	},
 	CashShopGui = {
@@ -334,9 +340,11 @@ return {
 		{ "Store.TierTemplate.BuyButton", "ButtonLime" },
 		{ "Store.TierTemplate.BestValue", "PillGold" },
 		{ "Store.PassPage.*", "Card", stateByRim("SlotSelected", "Card") },
-		{ "Store.PassPage.*.BuyButton", "ButtonGold" },
+		{ "Store.PassPage.*.BuyButton", "ButtonLime" }, -- (2026-12-02: "sync their looks" with the cash cards)
+		{ "Store.PassPage.*.Plate", "Well" },
+		{ "Store.PassTemplate.Plate", "Well" },
 		{ "Store.PassTemplate", "Card" },
-		{ "Store.PassTemplate.BuyButton", "ButtonGold" },
+		{ "Store.PassTemplate.BuyButton", "ButtonLime" },
 	},
 	GamepassShopGui = {
 		{ "GamepassShop", "Panel" },

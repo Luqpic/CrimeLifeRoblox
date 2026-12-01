@@ -20,6 +20,12 @@ local Kit = require(UI:WaitForChild("Kit"))
 local Transitions = require(UI:WaitForChild("Transitions"))
 local StoreBuild = require(UI:WaitForChild("StoreBuild"))
 local CashIcon = require(UI:WaitForChild("CashIcon"))
+local Icons = require(UI:WaitForChild("Icons"))
+-- each pass's picture in its card's plate (2026-12-02: the cards read like the cash ones)
+local PASS_ICONS = {
+	DoubleCash = "Cash", DoubleXp = "XP", Vip = "Admin", ExtraSlot = "Slots", FastReload = "Reload",
+	InfiniteSprint = "Sprint", RPG = "RPG",
+}
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
@@ -101,6 +107,10 @@ local function buildPasses()
 		tile.Parent = pages.passes
 		tile.PassName.Text = pass.name
 		tile.Description.Text = pass.description
+		local plateIcon = tile:FindFirstChild("Plate") and tile.Plate:FindFirstChild("Icon")
+		if plateIcon then
+			plateIcon.Image = Icons[PASS_ICONS[pass.key] or "Store"] or ""
+		end
 		local buy = tile.BuyButton :: TextButton
 		local owned = Constants.ownedAttributeFor(pass.key)
 		local configured = Constants.isConfigured(pass.gamepassId)
@@ -169,7 +179,10 @@ end
 for _, spec in StoreBuild.TABS do
 	local tab = store.Tabs:WaitForChild(spec.name) :: GuiButton
 	tabButtons[spec.key] = tab
-	Effects.bind(tab)
+	-- no bounce: the tab stands on the frame (2026-12-02); hover fades, a click switches at once
+	Effects.bindTab(tab, function()
+		return tab.BackgroundTransparency < 0.1
+	end)
 	tab.Activated:Connect(function()
 		showTab(spec.key, true)
 	end)

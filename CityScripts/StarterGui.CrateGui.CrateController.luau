@@ -687,7 +687,34 @@ end
 -- gun stats. Utilise the open space there is"; picker "Diamond radar + badges"): the odds are a diamond radar in the gun
 -- stats' style (UI.RarityRadar) in the open space right of the crate picture; the old bars (Odds) are hidden.
 local RarityRadar = require(ReplicatedStorage:WaitForChild("UI"):WaitForChild("RarityRadar"))
-local RADAR_CENTRE = Vector2.new(370, 186) -- in the crate card: right of the art (20..220), above the buttons (336)
+-- 2026-12-02 (developer: "the chest becomes the icon on top the left of the frame ... move the roll buttons on left side of
+-- the frame, remove the '10 rolls saves 300 cash' ... a preview of rolling cards from left to right"): the radar takes the
+-- right column (buttons 20..256 on the left), above the card preview (Preview, y 352)
+local RADAR_CENTRE = Vector2.new(391, 202) -- (the badge groups centred on it: 12 px to the header and the card strip)
+-- (2026-12-02: badges x1.27 with 28 px letters, "make the letters of rarity logos much bigger"; spaced so every badge and
+-- tag clears the ring, the header, the card strip and the buttons' inner frame)
+local RADAR_SIZES = { ring = 58, d = 106, dSide = 90, tagW = 58, badge = 1.27, letter = 28, tagGap = 24 }
+local CardMarquee = require(ReplicatedStorage:WaitForChild("UI"):WaitForChild("CardMarquee"))
+-- What a crate can give, shuffled: every catalog weapon of a rarity the crate's odds include (up to 16)
+local function marqueeItems(crateName: string): { any }
+	local odds = Config.ODDS[crateName] or {}
+	local items = {}
+	for _, entry in catalog:GetChildren() do
+		local rarity = Config.rarityOf(entry)
+		local icon = WeaponIcons[entry.Name]
+		if rarity and (odds[rarity] or 0) > 0 and icon then
+			table.insert(items, { icon = icon, color = Config.COLORS[rarity] or Color3.new(1, 1, 1), rarity = rarity })
+		end
+	end
+	for i = #items, 2, -1 do
+		local j = math.random(i)
+		items[i], items[j] = items[j], items[i]
+	end
+	while #items > 16 do
+		table.remove(items)
+	end
+	return items
+end
 local RADAR_ORDER = { "Rare", "Epic", "Legendary", "Common" } -- top, right, bottom, left
 local function oddsText(odds: number): string
 	local p = math.round(odds * 1000) / 10 -- 0.28 * 100 is 28.000000000000004
@@ -707,7 +734,20 @@ for _, crateFrame in { standard, premium } do
 			text = oddsText(odds[rarity] or 0),
 		})
 	end
-	RarityRadar.build(crateFrame, RADAR_CENTRE, entries)
+	RarityRadar.build(crateFrame, RADAR_CENTRE, entries, RADAR_SIZES)
+	local preview = crateFrame:FindFirstChild("Preview")
+	if preview and preview:IsA("GuiObject") then
+		task.spawn(function()
+			-- the catalog fills from the server: wait for it before picking the cards
+			for _ = 1, 50 do
+				if #catalog:GetChildren() > 0 then
+					break
+				end
+				task.wait(0.2)
+			end
+			CardMarquee.build(preview, marqueeItems(crateFrame.Name))
+		end)
+	end
 	-- GUI revamp 2026-12-01 (developer: "showing the icon of crate instead"): the select card's square slot holds
 	-- the crate's icon (Art.CrateIcon, image from the CrateIconImage attribute once the Google Flow icon is
 	-- uploaded), not a weapon showcase. The roll reveal still shows the weapon won.
@@ -718,6 +758,18 @@ for _, crateFrame in { standard, premium } do
 	bindButton(crateFrame:WaitForChild("One"), function() roll(1, crateFrame.Name) end)
 	bindButton(crateFrame:WaitForChild("Ten"), function() roll(10, crateFrame.Name) end)
 end
+-- the card previews slide while the crate select page shows
+RunService.RenderStepped:Connect(function(dt)
+	if not (isOpen and panel.Visible and selectPage.Visible) then
+		return
+	end
+	for _, crateFrame in { standard, premium } do
+		local preview = crateFrame:FindFirstChild("Preview")
+		if preview and preview:IsA("GuiObject") then
+			CardMarquee.step(preview, dt)
+		end
+	end
+end)
 local standardOne = standard:FindFirstChild("One") :: TextButton
 -- A free roll (the first-score reward, 2026-11-30) pays for the next single Standard roll.
 local function refreshStandardOne()

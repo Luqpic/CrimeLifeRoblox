@@ -212,6 +212,51 @@ function Panels.hudAway(): boolean
 end
 
 -- Called by a panel as it opens. Closes whichever other panel is up and hides the HUD.
+-- A full menu puts your weapon away and stops you walking and jumping while it is open (2026-12-02, developer: "If a
+-- player is on a menu, he dequips a weapon automatically and can't move"; picker "Every full menu"). Not the puzzles
+-- (their interaction already holds you, and some need the tool in hand) nor an NPC talk (DialogModule holds you).
+-- Seated (driving or riding) changes nothing: the car keeps going under the map.
+local MENUS = {
+	Store = true, WeaponaryShop = true, Crates = true, Garage = true, PlayerCard = true, QuestLog = true,
+	CityMap = true, DuffelUpgrade = true, Admin = true, AdminPanel = true,
+}
+local controls: any = nil
+local function getControls(): any
+	if controls == nil then
+		local ok, module = pcall(function()
+			return require(player:WaitForChild("PlayerScripts"):WaitForChild("PlayerModule") :: any):GetControls()
+		end)
+		controls = if ok then module else false
+	end
+	return controls
+end
+local held = false
+local function holdPlayer(on: boolean)
+	if on == held then
+		return
+	end
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if on and humanoid and humanoid.SeatPart then
+		return
+	end
+	held = on
+	local c = getControls()
+	if on then
+		if humanoid then
+			humanoid:UnequipTools()
+		end
+		if c then
+			c:Disable()
+		end
+	elseif c then
+		c:Enable()
+	end
+end
+player.CharacterAdded:Connect(function()
+	held = false -- a new body starts free; the controls come back with it
+end)
+
 function Panels.opened(name: string, close: () -> ())
 	closers[name] = close
 
@@ -231,6 +276,7 @@ function Panels.opened(name: string, close: () -> ())
 
 	openName = name
 	setHudHidden(true)
+	holdPlayer(MENUS[name] == true)
 	notify()
 end
 
@@ -242,6 +288,7 @@ function Panels.closed(name: string)
 	end
 	openName = nil
 	setHudHidden(false)
+	holdPlayer(false)
 	notify()
 end
 

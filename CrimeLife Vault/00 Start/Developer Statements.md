@@ -1,7 +1,7 @@
 ---
 type: reference
 tags: [start, developer, rules, statements]
-updated: 2026-12-01
+updated: 2026-12-02
 sources: ["90 Reference/Original Prompts/Tycoon/ (all 12 prompts, 2026-11-14 to 2026-11-30)", "80 Decisions/ (all nine decision notes)", "10 Rules/ (the quotes each rule cites)", "~/.claude/projects/-Users-luqpic-Documents-Roblox/memory/ (CrimeLife-relevant entries)"]
 ---
 
@@ -118,6 +118,14 @@ The full wording of each request is in [[Original Prompts]]; every picker answer
 - Icons: "please ensure the logo isn't overlayed with the text, this applies to all text and the logos".
 - NPC talk: "Make the dialog question from the NPC on the left side ... remove the label 'Your reply'. Also hide other GUIs and add cinematic bars"; crates: "Add cinematic bars when you are rolling", rarity "the hexagon is better ... Utilise the open space".
 - Swaps: "When I switch my guns, the camera has to readjust, no need to do that when I am holding a gun and switching to a gun, I need the screen to be smooth".
+
+## Cars and the GUI (2026-12-02)
+- Cars: "Your car can crash into players, enemies and road objects and trees and bushes (can refer to OBT's car crash system)"; "the enemies can shoot your car which if it reaches 0 health, it can explode killing the player inside. (create a health bar in side of the car HUD)".
+- Menus: "If a player is on a menu, he dequips a weapon automatically and can't move".
+- Buying: "Make the purchasing car or upgrade feel more rewarding, right now it just feels like clicking a button. There needs to be a feedback".
+- Tabs: "when you hover your mouse, it switches color (fades) and when you click, it switches color without bouncing but the icon will bounce as usual".
+- Overlaps: "GOLDEN RULE IN OUR GAME, NO WEIRD OVERLAPS".
+- Cards and charts: "sync their looks and the way you scroll and their frame"; "make the letters of rarity logos much bigger"; "Make the stats logo much bigger as well, they all look so small"; "The hexagon didn't seem like it was on the center between all the stats".
 
 ## Player text and content
 - No dash as punctuation in player text (OBT rule, 2026-10-25, carried over). [[Player-Facing Text]]

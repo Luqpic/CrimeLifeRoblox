@@ -233,6 +233,45 @@ end
 Effects.CLOSE_IMAGE = "rbxassetid://79437146374039"
 Effects.CLOSE_SIZE = 36
 
+-- A tab (2026-12-02, developer: "I want the tab to be connected to the inner frame so when it bounces back, you will see a
+-- gap. Hence I suggest when you hover your mouse, it switches color (fades) and when you click, it switches color without
+-- bouncing but the icon will bounce as usual"): the tab never moves or scales. Hovering fades the selected look (the kit's
+-- TabOn) in over it; a click switches the look at once (its controller sets the state); its icon keeps IconFx's bounce.
+local TAB_FADE = TweenInfo.new(0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+function Effects.bindTab(tab: GuiButton, selected: () -> boolean)
+	local fade = tab:FindFirstChild("HoverFade") :: ImageLabel?
+	if not fade then
+		local n = Instance.new("ImageLabel")
+		n.Name = "HoverFade"
+		n.BackgroundTransparency = 1
+		n.Size = UDim2.fromScale(1, 1)
+		n.ImageTransparency = 1
+		n.Active = false
+		n.ZIndex = tab.ZIndex
+		local Kit = require(script.Parent:WaitForChild("Kit"))
+		Kit.setImage(n, "TabOn")
+		n.Parent = tab
+		fade = n
+	end
+	local glow = fade :: ImageLabel
+	local function to(t: number)
+		TweenService:Create(glow, TAB_FADE, { ImageTransparency = t }):Play()
+	end
+	tab.MouseEnter:Connect(function()
+		if not selected() then
+			to(0.45)
+			Sounds.hover():Play()
+		end
+	end)
+	tab.MouseLeave:Connect(function()
+		to(1)
+	end)
+	tab.Activated:Connect(function()
+		glow.ImageTransparency = 1
+		Sounds.click():Play()
+	end)
+end
+
 function Effects.bindClose(button: GuiButton): GuiButton
 	return Effects.bind(button, { style = "bounce" })
 end

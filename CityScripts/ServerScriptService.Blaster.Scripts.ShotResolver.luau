@@ -34,6 +34,8 @@ local findOwningHumanoid = require(ReplicatedStorage.Blaster.Utility.findOwningH
 local getRayDirections = require(ReplicatedStorage.Blaster.Utility.getRayDirections)
 local validateTag = require(script.validateTag)
 local RagdollController = require(ReplicatedStorage.Modules.RagdollController)
+-- Cars take gunfire (2026-12-02): a ray that ends on a car's body hurts the car (CarHealth requires this module lazily)
+local CarHealth = require(ServerScriptService.Vehicles.CarHealth)
 
 local remotes = ReplicatedStorage.Blaster.Remotes
 local replicateShotRemote = remotes.ReplicateShot
@@ -421,6 +423,13 @@ function ShotResolver.hasLineOfSight(shooter: Player | Model, fromPosition: Vect
 		if rayResult.taggedHumanoid == targetHumanoid then
 			return true
 		end
+		-- The car the target rides is no cover (2026-12-02): its body takes the shot (CarHealth), so a driver is a
+		-- target the police and gangs shoot at; a shot that reaches the car hurts it.
+		local seat = targetHumanoid.SeatPart
+		local ride = seat and seat.Parent
+		if ride and rayResult.instance and rayResult.instance:IsDescendantOf(ride) and CarHealth.carOf(rayResult.instance) then
+			return true
+		end
 
 		-- An ally in the way is not cover. castRays only excludes the shooter's OWN character, so a
 		-- second enemy's body -- or the weapon it is carrying -- stopped this cast, and because an
@@ -499,9 +508,13 @@ local function explode(shooter: Player | Model, weapon: Tool, position: Vector3,
 	end
 
 	local victims: { [Humanoid]: true } = {}
+	local cars: { [Model]: true } = {}
 	for _, part in Workspace:GetPartBoundsInRadius(position, radius) do
 		local humanoid = findOwningHumanoid(part)
-		if humanoid then
+		local car = if humanoid then nil else CarHealth.carOf(part)
+		if car then
+			cars[car] = true
+		elseif humanoid then
 			if humanoid.Parent ~= shooterCharacter and canDamageHumanoid(shooter, humanoid) then
 				victims[humanoid] = true
 			end
@@ -511,6 +524,14 @@ local function explode(shooter: Player | Model, weapon: Tool, position: Vector3,
 			if away.Magnitude > 1e-3 then
 				part:ApplyImpulse(away.Unit * part.AssemblyMass * knockback)
 			end
+		end
+	end
+
+	-- A blast on a car (2026-12-02): CAR_BLAST x the weapon's damage at the centre, its edge share at the rim
+	for car in cars do
+		if CarHealth.mayHurt(shooter, car) then
+			local falloff = math.clamp((car:GetPivot().Position - position).Magnitude / radius, 0, 1)
+			CarHealth.hit(car, damage * CarHealth.CAR_BLAST * (1 - (1 - edgeDamage) * falloff), shooter)
 		end
 	end
 
@@ -546,6 +567,42 @@ local function explode(shooter: Player | Model, weapon: Tool, position: Vector3,
 			RagdollController.stagger(character :: Model, EXPLOSION_STAGGER_TIME)
 			flingRagdoll(humanoid, direction, knockback)
 		end
+	end
+end
+
+-- Damage from outside a shot (2026-12-02: a car running someone down, a car's explosion): the same TakeDamage and
+-- Tagged / Damaged / Eliminated path and hit indicator a shot uses, so wanted stars, kill pay, quests and XP count it.
+-- The body is thrown along `direction` at `push` studs/s (a survivor drops for EXPLOSION_STAGGER_TIME, as an RPG's
+-- blast does). `attacker` may be nil (a car that crashed on its own): the damage lands, nobody is credited.
+-- `lethal` kills outright, through a spawn shield too (everyone in an exploding car dies).
+function ShotResolver.hurt(attacker: (Player | Model)?, humanoid: Humanoid, amount: number, direction: Vector3, push: number, cause: string, lethal: boolean?)
+	if humanoid.Health <= 0 then
+		return
+	end
+	local dealt = if lethal then humanoid.Health else amount
+	if lethal then
+		humanoid.Health = 0
+	else
+		humanoid:TakeDamage(dealt)
+	end
+	if attacker then
+		taggedEvent:Fire(attacker, humanoid, dealt)
+		if attacker:IsA("Player") then
+			damagedEvent:Fire(attacker, humanoid, dealt)
+			showDamageIndicator(attacker :: Player, humanoid, math.floor(dealt), false)
+		end
+	end
+	if humanoid.Health <= 0 then
+		flingRagdoll(humanoid, direction, push)
+		if attacker then
+			eliminatedEvent:Fire(attacker, humanoid, dealt, cause)
+		end
+	else
+		local character = humanoid.Parent
+		if character and character:IsA("Model") then
+			RagdollController.stagger(character, EXPLOSION_STAGGER_TIME)
+		end
+		flingRagdoll(humanoid, direction, push)
 	end
 end
 
@@ -822,6 +879,20 @@ function ShotResolver.resolveShot(request: ShotRequest): ShotResult
 
 			if not explosionRadius then
 				applyDamage(taggedHumanoid, rayResult)
+			end
+		end
+	end
+
+	-- A ray that ended on a car's body hurts the car (2026-12-02; an explosive round's blast does it below)
+	if not explosionRadius then
+		for _, rayResult in rayResults do
+			local car = if rayResult.taggedHumanoid then nil else CarHealth.carOf(rayResult.instance)
+			if car and CarHealth.mayHurt(shooter, car) then
+				local amount = damagePerRay * (request.damageMultiplier or 1)
+				if not shooterIsPlayer then -- an NPC's shot loses damage with range, as on a player (Enemy.Combat)
+					amount = Combat.npcDamage(amount, (rayResult.position - origin.Position).Magnitude, nil)
+				end
+				CarHealth.hit(car, amount, shooter)
 			end
 		end
 	end

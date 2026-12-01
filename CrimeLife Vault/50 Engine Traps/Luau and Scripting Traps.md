@@ -159,3 +159,6 @@ On a held ProximityPrompt the server gets `PromptButtonHoldBegan`, then at the e
 
 ## A type pack cannot be optional (2026-11-30)
 `function f(): (number, number)?` does not compile ("Requested module experienced an error while loading" at every require). Leave the return type off or return a table. In Edit, a module that failed to load stays failed in the plugin's require cache: replace the ModuleScript with a clone to retry. [[2026-11-30 Phase 1 First Minute]]
+
+## The command bar has its own module copies (2026-12-02)
+`require` from Studio's command bar or the MCP's execute_luau returns a separate copy of a ModuleScript: patching a function there (to log `CarHealth.hit`) never reaches the running game's scripts. Instrument through instances (attributes, a remote listener) or the script itself. [[2026-12-02 Car Crashes Car Health Menu Lock Buy Celebrations]]

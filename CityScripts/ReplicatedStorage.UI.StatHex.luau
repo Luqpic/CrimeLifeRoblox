@@ -35,18 +35,25 @@ export type Axis = { key: string, name: string, icon: string, color: Color3, rat
 -- the bottom or the top of the stats frame?": they were 2 and 0 px from it). Every gap inside it scales with S.
 local CARD_W, CARD_H = 380, 312
 local S = 1
-local CX, CY = 190, 149
+local CX, CY = 190, 156 -- the frame's middle (2026-12-02: "The hexagon didn't seem like it was on the center between all the stats")
 local CHART = 0.92 * S -- the chart image at 92 % of its 1x size (the top tags clear its rim)
 local CHART_W, CHART_H = 176 * CHART, 157.25 * CHART
 local CHART_CX, CHART_CY = 88 * CHART, 76.6 * CHART -- the hexagon's centre inside the image
 local R = 70 * CHART -- full stat: the chart's outer ring
 local D = 122 * S -- badge centres from the chart centre (top and bottom: their tags clear the rim)
 local D_SIDE = 108 * S -- left and right: beside the chart
-local BADGE_W, BADGE_H = 50 * S, 45.75 * S
-local BADGE_CY = 21.9 * S -- the badge hexagon's centre inside its image
+-- 2026-12-02 (developer: "Make the stats logo much bigger as well, they all look so small. This makes the hexagon more
+-- prominent to which vertex its leaning to"): the badges x BADGE_K (65 px) with 34 px icons; at D 122 the top badges
+-- start 15 px under the frame's top and the bottom tags end 15 px over its bottom, every badge clear of the chart.
+local BADGE_K = 1.3
+local BADGE_W, BADGE_H = 50 * S * BADGE_K, 45.75 * S * BADGE_K
+local BADGE_CY = 21.9 * S * BADGE_K -- the badge hexagon's centre inside its image
 local TAG_W, TAG_H = 62 * S, 22 * S -- (15 px text, 2026-12-01: "make the text bigger on the small text")
-local TAG_GAP = 16 * S -- tag top below the badge centre
-local ICON = 24 * S
+local TAG_GAP = 26 * S -- tag top below the badge centre (its text clear of the badge's box: no logo over text)
+-- Each stat reads as its badge with its tag below, so the badges sit LIFT above their even ring: every badge-and-tag
+-- group is then centred on the chart (the top tags no longer crowd its top edge while the bottom badges stand off).
+local LIFT = (TAG_GAP + TAG_H - BADGE_CY) / 2
+local ICON = 34 * S
 local MIN_RATIO = 0.06 -- a stat of nothing still shows a sliver
 local ANGLES = { 240, 300, 0, 60, 120, 180 } -- top left, clockwise (y down)
 local GRADIENT = ColorSequence.new({
@@ -98,6 +105,13 @@ end
 
 -- Right triangle with the right angle at d, one leg to x, the other to a (perpendicular to it).
 local function rightTri(img: ImageLabel, d: Vector2, x: Vector2, a: Vector2)
+	-- the two halves of a sector meet on the leg d-a: each reaches 1.5 px past it (same colour), so no seam shows
+	local back = d - x
+	if back.Magnitude > 0.01 then
+		local o = back.Unit * 1.5
+		d += o
+		a += o
+	end
 	local n = a - d
 	local h = n.Magnitude
 	local t = x - d
@@ -117,13 +131,15 @@ local function rightTri(img: ImageLabel, d: Vector2, x: Vector2, a: Vector2)
 	img.Visible = true
 end
 
--- Triangle p1 p2 p3 as two right triangles split at the foot of the height onto the longest side; grown about a pixel
--- from its centre so neighbours overlap (no hairline seams).
+-- Triangle p1 p2 p3 as two right triangles split at the foot of the height onto the longest side; grown from its centre
+-- so neighbours overlap. 2026-12-02 (developer: "Why is there random black lines inside of the fill"): 1.3 px left the
+-- pieces' soft edges side by side over the dark chart, and the chart showed through as dark lines; 3 px overlaps them.
+local SEAM_GROW = 3
 local function triangle(i1: ImageLabel, i2: ImageLabel, p1: Vector2, p2: Vector2, p3: Vector2)
 	local g = (p1 + p2 + p3) / 3
 	local function grow(p: Vector2): Vector2
 		local v = p - g
-		return if v.Magnitude > 0.01 then p + v.Unit * 1.3 else p
+		return if v.Magnitude > 0.01 then p + v.Unit * SEAM_GROW else p
 	end
 	p1, p2, p3 = grow(p1), grow(p2), grow(p3)
 	local a, b, c = p1, p2, p3
@@ -191,7 +207,7 @@ function StatHex.build(card: GuiObject): Frame
 		make("UICorner", "Round", dot, { CornerRadius = UDim.new(1, 0) })
 		make("UIStroke", "Rim", dot, { Color = Kit.OUTLINE, Thickness = 2 })
 
-		local at = Vector2.new(CX, CY) + dir(i) * (if ANGLES[i] % 180 == 0 then D_SIDE else D)
+		local at = Vector2.new(CX, CY) + dir(i) * (if ANGLES[i] % 180 == 0 then D_SIDE else D) - Vector2.new(0, LIFT)
 		local badge = make("ImageButton", "Badge" .. i, hex, {
 			Image = StatHex.ART.badge,
 			AutoButtonColor = false,

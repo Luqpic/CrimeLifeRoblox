@@ -87,6 +87,11 @@ Catalog.SPAWN_RANGE = 150
 Catalog.SPAWN_COOLDOWN = 8
 Catalog.MIN_UP = 0.85 -- the ground's normal . up (about 32 degrees of slope at most)
 
+-- Car health (2026-12-02; picked "Bullets + hard crashes"): every car spawns with CAR_HEALTH; at 0 it explodes and its
+-- owner waits WRECK_WAIT seconds before the garage gives them a new one (ServerScriptService.Vehicles.CarHealth).
+Catalog.CAR_HEALTH = 100
+Catalog.WRECK_WAIT = 30
+
 -- The tune a car drives with: its own stats raised by its upgrade levels.
 function Catalog.tune(key: string, upgrades: { [string]: number }?): { [string]: number }
 	local car = Catalog.BY_KEY[key]

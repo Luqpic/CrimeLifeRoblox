@@ -361,7 +361,7 @@ for i, model in ipairs(computerModels) do
 	local desk = BroadcastDesk.new(model, {
 		bank = bank,
 		config = uploadConfig,
-		texts = { action = "Start Upload", object = "Security Computer", live = "UPLOAD %d:%02d", armed = "START UPLOAD", done = "HACKED", off = "LOCKED", waiting = "HACK" },
+		texts = { action = "Start Upload", object = "Security Computer", live = "UPLOAD %d:%02d", paused = "COME BACK %d:%02d", armed = "START UPLOAD", done = "HACKED", off = "LOCKED", waiting = "HACK" },
 		isBlocked = carrying,
 		onRefused = function(player, reason)
 			if reason == "not_participant" or reason == "carrying_supplies" then notifyRefused(player, reason) end

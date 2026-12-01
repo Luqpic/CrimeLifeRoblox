@@ -56,3 +56,6 @@ World-space overheads: one name + health plate design shared by enemies and play
 - 2026-09-11: weapon stat billboard over pickups, later scaled 1.25x. [[FPS-Weapon-Stat-Billboard-And-Cash-Upgrade-System]], [[FPS-Billboard-Scale-And-Cash-Drop-System]]
 
 See [[Batch Log]].
+
+## Fixed-size overheads (2026-12-02)
+`StarterPlayerScripts.OverheadFixedSize` turns any BillboardGui sized in studs into pixels on each client (34 px a stud, about its look at 15 studs) and gives one with no view distance 120 studs, so text and frame keep one size at any distance (developer: "every overhead gui, the text label will scale but the background would stay fixated"). Re-done when a script sets a stud size again. [[2026-12-02 Car Crashes Car Health Menu Lock Buy Celebrations]]

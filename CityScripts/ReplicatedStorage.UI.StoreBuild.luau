@@ -23,18 +23,61 @@ local PAGE_TOP = TAB_TOP + TAB_H + 10
 -- INNER_PAD inside it; the tiles are 222 x 188 with their button 14 px above the tile's bottom.
 -- (round 3, developer: "Leave no gap between the inner frame and the tabs on top of it": the frame starts where the
 -- tabs end, so the tabs stand on it)
-local INNER_TOP, INNER_SIDE, INNER_BOTTOM, INNER_PAD = TAB_TOP + TAB_H, 20, 18, 14
+local INNER_TOP, INNER_SIDE, INNER_BOTTOM, INNER_PAD = TAB_TOP + TAB_H, 20, 26, 14 -- (2026-12-02: "Add some gap at the bottom")
 local TILE_W, TILE_H, TILE_GAP = 222, 188, 12
 local TILE_LAYOUT = {
 	-- name = { x, y, w, h } in the tile (x nil: keep the template's own X)
 	Plate = { 11, 12, 200, 70 },
 	Amount = { nil, 86, nil, 28 },
 	Caption = { nil, 112, nil, 16 },
-	IconPlaceholder = { nil, 10, 70, 70 },
-	PassName = { nil, 84, nil, 24 },
-	Description = { nil, 106, nil, 18 },
+	-- a pass card reads like a cash card (2026-12-02, developer: "Make the cards the same format as the cash"): its icon
+	-- in the same inner plate, the name where the amount is, the line where CASH is
+	PassName = { nil, 86, nil, 28 },
+	Description = { nil, 114, nil, 18 },
 	BuyButton = { 16, 136, 190, 38 },
 }
+-- Both pages one way (2026-12-02, developer: "In the gamepass section, the cards aren't centered like the cash, sync
+-- their looks and the way you scroll and their frame"): each page is the same scrolling list filling the inner frame
+-- (RIM inside its drawn edge, so a scrolled card is cut at the frame, not short of it), its cards INNER_PAD from that
+-- edge and centred, the bar in the right padding (it never pushes them); a page that fits shows no bar.
+local RIM, BAR = 4, 6
+local function asScroller(page: GuiObject): ScrollingFrame
+	local list: ScrollingFrame
+	if page:IsA("ScrollingFrame") then
+		list = page
+	else
+		list = Instance.new("ScrollingFrame")
+		list.Name = page.Name
+		list.Visible = page.Visible
+		for _, child in page:GetChildren() do
+			child.Parent = list
+		end
+		list.Parent = page.Parent
+		page:Destroy()
+	end
+	list.BackgroundTransparency = 1
+	list.BorderSizePixel = 0
+	list.Position = UDim2.fromOffset(INNER_SIDE + RIM, INNER_TOP + RIM)
+	list.Size = UDim2.new(1, -(INNER_SIDE + RIM) * 2, 1, -(INNER_TOP + INNER_BOTTOM + RIM * 2))
+	list.ZIndex = 3
+	list.ClipsDescendants = true
+	list.ScrollingDirection = Enum.ScrollingDirection.Y
+	list.CanvasSize = UDim2.new()
+	list.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	list.ScrollBarThickness = BAR
+	list.VerticalScrollBarInset = Enum.ScrollBarInset.Always
+	list.ScrollBarImageColor3 = Color3.fromRGB(150, 160, 210)
+	list.ScrollBarImageTransparency = 0.2
+	list.ElasticBehavior = Enum.ElasticBehavior.WhenScrollable
+	local pad = list:FindFirstChildOfClass("UIPadding") or Instance.new("UIPadding")
+	pad.PaddingLeft = UDim.new(0, INNER_PAD - RIM)
+	pad.PaddingRight = UDim.new(0, INNER_PAD - RIM - BAR) -- (with the bar's column: centred on the whole frame)
+	pad.PaddingTop = UDim.new(0, INNER_PAD - RIM)
+	pad.PaddingBottom = UDim.new(0, INNER_PAD - RIM)
+	pad.Parent = list
+	return list
+end
+
 local function layTile(tile: Instance)
 	for name, box in TILE_LAYOUT do
 		local o = tile:FindFirstChild(name)
@@ -74,6 +117,8 @@ function StoreBuild.build(templates: Instance): ScreenGui
 	local passPage = passShop:WaitForChild("Grid") :: GuiObject
 	passPage.Name = "PassPage"
 	passPage.Parent = store
+	cashPage = asScroller(cashPage)
+	passPage = asScroller(passPage)
 	local passTemplate = passShop:WaitForChild("PassTemplate")
 	passTemplate.Parent = store
 	passShop:Destroy()
@@ -84,11 +129,6 @@ function StoreBuild.build(templates: Instance): ScreenGui
 	inner.Size = UDim2.new(1, -INNER_SIDE * 2, 1, -(INNER_TOP + INNER_BOTTOM))
 	inner.ZIndex = 2
 	inner.Parent = store
-	for _, page in { cashPage, passPage } do
-		page.Position = UDim2.fromOffset(INNER_SIDE + INNER_PAD, INNER_TOP + INNER_PAD)
-		page.Size = UDim2.new(1, -(INNER_SIDE + INNER_PAD) * 2, 1, -(INNER_TOP + INNER_BOTTOM + INNER_PAD * 2))
-		page.ZIndex = 3
-	end
 	-- two full rows of tiles on both pages; more passes scroll
 	for _, page in { cashPage, passPage } do
 		local layout = page:FindFirstChildOfClass("UIGridLayout")
@@ -97,6 +137,29 @@ function StoreBuild.build(templates: Instance): ScreenGui
 			layout.CellPadding = UDim2.fromOffset(TILE_GAP, TILE_GAP)
 			layout.HorizontalAlignment = Enum.HorizontalAlignment.Center
 		end
+	end
+	-- the pass card gets the cash card's plate (a kit Well) with its icon in it; the round placeholder goes
+	local passCard = store:FindFirstChild("PassTemplate")
+	if passCard then
+		local holder = passCard:FindFirstChild("IconPlaceholder")
+		if holder and holder:IsA("GuiObject") then
+			holder.Visible = false
+		end
+		local plate = passCard:FindFirstChild("Plate") or Instance.new("Frame")
+		plate.Name = "Plate"
+		;(plate :: Frame).BackgroundTransparency = 0 -- (as the cash card's: the kit draws its Well over a shown background)
+		;(plate :: Frame).ZIndex = 3
+		plate.Parent = passCard
+		local icon = plate:FindFirstChild("Icon") or Instance.new("ImageLabel")
+		icon.Name = "Icon"
+		local img = icon :: ImageLabel
+		img.BackgroundTransparency = 1
+		img.AnchorPoint = Vector2.new(0.5, 0.5)
+		img.Position = UDim2.fromScale(0.5, 0.5)
+		img.Size = UDim2.fromOffset(56, 56)
+		img.ScaleType = Enum.ScaleType.Fit
+		img.ZIndex = 4
+		icon.Parent = plate
 	end
 	for _, name in { "TierTemplate", "PassTemplate" } do
 		local t = store:FindFirstChild(name)

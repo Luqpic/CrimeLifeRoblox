@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, robbery, heist, economy, hud]
-updated: 2026-12-01
+updated: 2026-12-02
 sources: ["70 Batches/2026-11-17 Heist Layers.md", "70 Batches/2026-11-17 Known Issues Pass.md", "70 Batches/2026-11-17 Police and Wanted.md", "CrimeLifeRoblox/CityMerge/police/final-run.md", "70 Batches/2026-11-16 Robbery Systems Into City.md", "CrimeLifeRoblox/CityMerge/after-import.md", "CrimeLifeRoblox/CityMerge/phase3/final-run.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Getaway-Distance-Replaces-Claim-Zone.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Performance-Optimization-And-Unification.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Post-Move-Fixes-And-GUI-Polish.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Timer-Hourglass-And-Duffel-Upgrade-GUI.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Global-Notifications-And-Location-Status-Billboards.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Supplier-Dialogue-On-Shared-Billboard-Engine.md", "CrimeLifeRoblox/CrimeLife Vault/90 Reference/Original Prompts/RobberySystem/Getaway-Distance-Claim-And-GUI.md", "CrimeLifeRoblox/CrimeLife Vault/90 Reference/Original Prompts/RobberySystem/Performance-Optimization-And-Unification.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-2-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-2-review.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-4-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/progress.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-17-heist-layers/final-review.md", ".superpowers/sdd/2026-11-18-open-items-pass/task-5-report.md", ".superpowers/sdd/2026-11-18-open-items-pass/task-6-report.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -177,3 +177,6 @@ Details: [[2026-11-20 Walking Bank Guards and Edit Rigs]].
 Each row: icon, caption left (TIME LEFT, HAUL, GET AWAY), value right (`KitKeepAlign`); the kit Divider above every shown row after the first (`setRow`, ZIndex 3); ROW_GAP 14; the + is two outlined bars centred on the circle. `DuffelUpgradeGui` redrawn: title, text, BAG X2 and BAG X4 cards in an `Inner` well, buttons grey COMING SOON while the pass id is 0, R$ price and OWNED otherwise (`wireTier`). [[2026-12-01 Inner Frames Cash Icons Rarity Radar NPC Bars Gun Swap]]
 
 See [[Batch Log]].
+
+## Heartbeat survives errors, casino upload, SlowFoods zone (2026-12-02)
+`LocationServer` runs each tick in a pcall and warns each distinct error once (one failing guard, laser or desk used to end the location's heartbeat for good, freezing every timer). `BroadcastDesk` takes `texts.paused` (casino: COME BACK m:ss) while nobody in range holds it; casino `UploadRange` 18 (was 12). `SlowFoodsZones.RestaurantZone` spans the building to its walls (x 37 to 123, z 1685 to 1758, 44 tall), so the getaway no longer counts inside. [[2026-12-02 Car Crashes Car Health Menu Lock Buy Celebrations]]

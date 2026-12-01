@@ -19,6 +19,7 @@ local Catalog = require(Vehicles:WaitForChild("Catalog"))
 local CarLook = require(Vehicles:WaitForChild("CarLook"))
 local Placement = require(Vehicles:WaitForChild("Placement"))
 local ProfileGateway = require(ServerScriptService.Persistence.Scripts.ProfileGateway) :: any
+local CarHealth = require(script.Parent:WaitForChild("CarHealth"))
 
 local remotes = Vehicles:FindFirstChild("Remotes") or Instance.new("Folder")
 remotes.Name = "Remotes"
@@ -199,7 +200,7 @@ local function watchSeat(player: Player, car: Model)
 			conn:Disconnect()
 			return
 		end
-		if chassis.Anchored or seat.Occupant then
+		if chassis.Anchored or seat.Occupant or car:GetAttribute("Wrecked") then
 			stillFor = 0
 			return
 		end
@@ -227,6 +228,11 @@ local function spawnCar(player: Player, state: State, at: unknown, yaw: unknown)
 	if not root then
 		return false, "No character."
 	end
+	-- a wrecked car (2026-12-02, CarHealth): the garage has a new one ready Catalog.WRECK_WAIT s later
+	local readyAt = player:GetAttribute("CarReadyAt")
+	if typeof(readyAt) == "number" and readyAt > workspace:GetServerTimeNow() then
+		return false, `Your car was wrecked. A new one is ready in {math.ceil(readyAt - workspace:GetServerTimeNow())} s.`
+	end
 	local now = os.clock()
 	if now - (lastSpawn[player] or -math.huge) < Catalog.SPAWN_COOLDOWN then
 		return false, `Wait {math.ceil(Catalog.SPAWN_COOLDOWN - (now - (lastSpawn[player] or 0)))} s.`
@@ -244,7 +250,9 @@ local function spawnCar(player: Player, state: State, at: unknown, yaw: unknown)
 	local car = template:Clone()
 	car.Name = player.Name .. "_Car"
 	car:SetAttribute("Owner", player.UserId)
+	car:SetAttribute("TopSpeed", Catalog.tune(key, state.mods[key] and state.mods[key].up).TopSpeed) -- (CarCrash's ram)
 	CarLook.apply(car, key, state.mods[key])
+	CarHealth.setup(car) -- full health, the smoke and fire it shows when hurt
 	car:PivotTo(pivot)
 	local chassis = car:FindFirstChild("Chassis") :: BasePart
 	chassis.Anchored = true -- parked until its owner gets in
@@ -253,6 +261,11 @@ local function spawnCar(player: Player, state: State, at: unknown, yaw: unknown)
 	car:AddPersistentPlayer(player)
 	CollectionService:AddTag(car, "PlayerCar")
 	spawned[player] = car
+	car.Destroying:Connect(function() -- (wrecked: CarHealth takes it apart)
+		if spawned[player] == car then
+			spawned[player] = nil
+		end
+	end)
 	watchSeat(player, car)
 	local info = Catalog.BY_KEY[key]
 	seatPrompts(player, car, if info and info.name then info.name else "Car")

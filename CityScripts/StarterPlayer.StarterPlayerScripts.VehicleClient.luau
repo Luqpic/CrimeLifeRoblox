@@ -182,6 +182,8 @@ local carDrag: any = nil
 -- across step(), which holds the release spin alone, so the car moved only after you let go.)
 local carDragSeen = 0
 
+local GARAGE_FOV = 70
+local swoop, swoopFov = 0, 0 -- a purchase celebration's extra car turn (radians) and camera dolly (FOV degrees in)
 local function cameraStep(dt: number)
 	local camera = workspace.CurrentCamera
 	camera.CameraType = Enum.CameraType.Scriptable
@@ -197,8 +199,9 @@ local function cameraStep(dt: number)
 		turn += dt * 0.35
 	end
 	if showCar then
-		showCar:PivotTo(ROOM * CFrame.new(-3.5, 0.4, 0) * CFrame.Angles(0, turn, 0) * (Vehicles.Cars:FindFirstChild(showCar:GetAttribute("CarKey") :: string) :: Model):GetPivot())
+		showCar:PivotTo(ROOM * CFrame.new(-3.5, 0.4, 0) * CFrame.Angles(0, turn + swoop, 0) * (Vehicles.Cars:FindFirstChild(showCar:GetAttribute("CarKey") :: string) :: Model):GetPivot())
 	end
+	camera.FieldOfView = GARAGE_FOV - swoopFov
 end
 
 ------------------------------------------------------------------------------------------------- the menu
@@ -258,6 +261,193 @@ end
 
 local refresh: () -> ()
 
+------------------------------------------------------------------------------------------------- celebrations
+-- 2026-12-02 (developer: "Make the purchasing car or upgrade feel more rewarding, right now it just feels like clicking a
+-- button. There needs to be a feedback"; picker "Big celebration"): a new car spins once under a camera dolly with a
+-- flash of light, confetti, coin rain, a NEW CAR banner and the purchase fanfare; a new part or an upgrade flashes the
+-- car in lime, bursts sparks at the stat bar and shows its banner with the level-up sound.
+local UiParticles = require(UI:WaitForChild("UiParticles"))
+local Kit = require(UI:WaitForChild("Kit"))
+local PURCHASE_SOUND, UPGRADE_SOUND = "rbxassetid://17161225362", "rbxassetid://127170375041015"
+local GOLD_C = Color3.fromRGB(255, 190, 46)
+
+local function playSound(id: string, volume: number)
+	local sound = Instance.new("Sound")
+	sound.SoundId = id
+	sound.Volume = volume
+	sound.Parent = workspace.CurrentCamera
+	sound:Play()
+	sound.Ended:Once(function()
+		sound:Destroy()
+	end)
+end
+
+local function flashCar(color: Color3)
+	local car = showCar
+	if not car then
+		return
+	end
+	local h = Instance.new("Highlight")
+	h.FillColor = color
+	h.OutlineColor = color
+	h.FillTransparency = 0.2
+	h.OutlineTransparency = 0
+	h.Parent = car
+	local info = TweenInfo.new(0.9, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+	TweenService:Create(h, info, { FillTransparency = 1, OutlineTransparency = 1 }):Play()
+	-- the stage light: a burst of light over the car
+	local body = car.PrimaryPart or car:FindFirstChildWhichIsA("BasePart", true)
+	if body then
+		local light = Instance.new("PointLight")
+		light.Color = color
+		light.Range = 24
+		light.Brightness = 6
+		light.Parent = body
+		TweenService:Create(light, info, { Brightness = 0 }):Play()
+		task.delay(1, function()
+			light:Destroy()
+		end)
+	end
+	task.delay(1, function()
+		h:Destroy()
+	end)
+end
+
+local bannerToken = 0
+local function banner(title: string, subtitle: string, color: Color3)
+	bannerToken += 1
+	local mine = bannerToken
+	local holder = gui:FindFirstChild("Celebrate") :: Frame?
+	if not holder then
+		local f = Instance.new("Frame")
+		f.Name = "Celebrate"
+		f.BackgroundTransparency = 1
+		f.AnchorPoint = Vector2.new(0.5, 0.5)
+		f.Position = UDim2.fromScale(0.42, 0.2)
+		f.Size = UDim2.fromOffset(440, 120)
+		f.ZIndex = 40
+		local pop = Instance.new("UIScale")
+		pop.Name = "Pop"
+		pop.Parent = f
+		local ribbon = Instance.new("ImageLabel")
+		ribbon.Name = "Ribbon"
+		ribbon.BackgroundTransparency = 1
+		ribbon.AnchorPoint = Vector2.new(0.5, 0)
+		ribbon.Position = UDim2.fromScale(0.5, 0)
+		ribbon.Size = UDim2.fromOffset(420, 72)
+		ribbon.ZIndex = 40
+		Kit.setImage(ribbon, "Ribbon")
+		ribbon.Parent = f
+		local t = Instance.new("TextLabel")
+		t.Name = "Title"
+		t.BackgroundTransparency = 1
+		t.Size = UDim2.new(1, 0, 1, -8)
+		t.TextSize = 34
+		t.TextColor3 = Color3.new(1, 1, 1)
+		t.ZIndex = 41
+		t.Parent = ribbon
+		Kit.text(t)
+		local sub = Instance.new("TextLabel")
+		sub.Name = "Subtitle"
+		sub.BackgroundTransparency = 1
+		sub.AnchorPoint = Vector2.new(0.5, 0)
+		sub.Position = UDim2.new(0.5, 0, 0, 78)
+		sub.Size = UDim2.fromOffset(440, 34)
+		sub.TextSize = 26
+		sub.ZIndex = 41
+		sub.Parent = f
+		Kit.text(sub)
+		f.Parent = gui
+		holder = f
+	end
+	local f = holder :: Frame
+	local ribbon = f:FindFirstChild("Ribbon") :: ImageLabel
+	local t = ribbon:FindFirstChild("Title") :: TextLabel
+	local sub = f:FindFirstChild("Subtitle") :: TextLabel
+	t.Text = title
+	sub.Text = subtitle
+	sub.TextColor3 = color
+	f.Visible = true
+	for _, o in { ribbon, t, sub } do
+		if o:IsA("ImageLabel") then
+			o.ImageTransparency = 0
+		else
+			(o :: TextLabel).TextTransparency = 0
+		end
+	end
+	local pop = f:FindFirstChild("Pop") :: UIScale
+	pop.Scale = 0.3
+	TweenService:Create(pop, TweenInfo.new(0.45, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+	task.delay(1.9, function()
+		if bannerToken ~= mine then
+			return
+		end
+		local out = TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+		TweenService:Create(ribbon, out, { ImageTransparency = 1 }):Play()
+		TweenService:Create(t, out, { TextTransparency = 1 }):Play()
+		TweenService:Create(sub, out, { TextTransparency = 1 }):Play()
+		task.delay(0.36, function()
+			if bannerToken == mine then
+				f.Visible = false
+			end
+		end)
+	end)
+end
+
+local function screenCentre(): Vector2
+	local camera = workspace.CurrentCamera
+	local v = if camera then camera.ViewportSize else Vector2.new(1280, 720)
+	return Vector2.new(v.X * 0.42, v.Y * 0.45)
+end
+
+local function celebrateCar(name: string)
+	playSound(PURCHASE_SOUND, 0.9)
+	flashCar(GOLD_C)
+	-- the swoop: one full extra turn of the car while the camera dollies in and back out
+	local v = Instance.new("NumberValue")
+	v.Changed:Connect(function(x: number)
+		swoop = x * math.pi * 2
+		swoopFov = math.sin(x * math.pi) * 14
+	end)
+	local t = TweenService:Create(v, TweenInfo.new(1.7, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), { Value = 1 })
+	t.Completed:Once(function()
+		turn += swoop
+		swoop, swoopFov = 0, 0
+		v:Destroy()
+	end)
+	t:Play()
+	UiParticles.rarityBurst(screenCentre(), 4, GOLD_C, 1.1, root)
+	banner("NEW CAR", string.upper(name), GOLD_C)
+end
+
+local function celebrateUpgrade(statName: string?, title: string, subtitle: string)
+	playSound(UPGRADE_SOUND, 0.85)
+	flashCar(LIME)
+	local row = statName and (info:WaitForChild("Stats") :: Frame):FindFirstChild(statName) :: Frame?
+	local fill = row and (row:FindFirstChild("Track") :: Frame?)
+	if fill and fill:FindFirstChild("Fill") then
+		local f = fill:FindFirstChild("Fill") :: Frame
+		task.delay(0.25, function() -- after the bar's own fill tween
+			local at = Vector2.new(f.AbsolutePosition.X + f.AbsoluteSize.X, f.AbsolutePosition.Y + f.AbsoluteSize.Y / 2)
+				+ game:GetService("GuiService"):GetGuiInset()
+			UiParticles.burst(at, {
+				pieces = { "Twinkle" },
+				colors = { LIME, Color3.new(1, 1, 1) },
+				count = 14,
+				speed = { 80, 220 },
+				size = { 14, 26 },
+				life = { 0.4, 0.8 },
+				drag = 2.5,
+				spin = 180,
+				shrink = true,
+			})
+		end)
+	end
+	UiParticles.rarityBurst(screenCentre(), 2, LIME, 0.8)
+	banner(title, subtitle, LIME)
+end
+
+
 local function actionFor(s: State, key: string): Action
 	local car = Catalog.BY_KEY[key]
 	local m = s.mods[key]
@@ -265,6 +455,7 @@ local function actionFor(s: State, key: string): Action
 		return { label = `BUY  {commas(car.price)}`, enabled = cash() >= car.price, run = function()
 			if call("buy", key) then
 				preview = nil
+				celebrateCar(car.name)
 			end
 		end }
 	end
@@ -279,8 +470,13 @@ local function actionFor(s: State, key: string): Action
 				return { label = "EQUIPPED", enabled = false }
 			end
 			return { label = if owned or free then "EQUIP" else `BUY  {commas(spec[2])}`, enabled = owned or free or cash() >= spec[2], run = function()
+				local buying = not (owned or free)
 				if call(spec[3], key, option) then
 					preview = nil
+					if buying then
+						local words = { paint = "NEW PAINT", rim = "NEW RIMS", glow = "NEW UNDERGLOW" }
+						celebrateUpgrade(nil, words[kind] or "NEW PART", string.upper(tostring(option)))
+					end
 				end
 			end }
 		end
@@ -291,7 +487,10 @@ local function actionFor(s: State, key: string): Action
 			end
 			local price = Catalog.UPGRADE_PRICE[level + 1]
 			return { label = `UPGRADE  {commas(price)}`, enabled = cash() >= price, run = function()
-				call("upgrade", key, option)
+				if call("upgrade", key, option) then
+					local row = ({ Engine = "SPEED", Tyres = "GRIP", Handling = "HANDLING" } :: any)[option]
+					celebrateUpgrade(row, "UPGRADED", `{string.upper(tostring(option))}  LV {level + 1}`)
+				end
 			end }
 		end
 	end
@@ -733,11 +932,52 @@ ContextActionService:BindAction("CarHandbrake", function(_, inputState)
 	return Enum.ContextActionResult.Pass
 end, false, Enum.KeyCode.LeftShift, Enum.KeyCode.ButtonL2)
 
+-- Car health (2026-12-02, developer: "create a health bar in side of the car HUD"): the DriveHud's bar follows the
+-- car's Health / MaxHealth (ServerScriptService.Vehicles.CarHealth): lime, gold under 60 %, red under 30 %, and the
+-- row pops on each hit.
+local RED = Color3.fromRGB(240, 70, 60)
+local healthRow = driveHud:WaitForChild("Health") :: Frame
+local healthFill = healthRow:WaitForChild("Track"):WaitForChild("Fill") :: Frame
+local healthValue = healthRow:WaitForChild("Value") :: TextLabel
+local healthPop = healthRow:FindFirstChildOfClass("UIScale") or Instance.new("UIScale")
+healthPop.Parent = healthRow
+local healthConn: RBXScriptConnection? = nil
+local function showHealth(car: Model?)
+	if healthConn then
+		healthConn:Disconnect()
+		healthConn = nil
+	end
+	if not car then
+		return
+	end
+	local shown = -1
+	local function update()
+		local max = car:GetAttribute("MaxHealth") or Catalog.CAR_HEALTH
+		local health = math.clamp(car:GetAttribute("Health") or max, 0, max)
+		local share = health / math.max(max, 1)
+		TweenService:Create(healthFill, TweenInfo.new(0.2, Enum.EasingStyle.Quad), { Size = UDim2.fromScale(share, 1) }):Play()
+		healthFill.BackgroundColor3 = if share > 0.6 then LIME elseif share > 0.3 then GOLD else RED
+		healthValue.Text = tostring(math.ceil(health))
+		if shown >= 0 and health < shown then
+			healthPop.Scale = 1.12
+			TweenService:Create(healthPop, TweenInfo.new(0.25, Enum.EasingStyle.Back), { Scale = 1 }):Play()
+		end
+		shown = health
+	end
+	healthConn = car:GetAttributeChangedSignal("Health"):Connect(update)
+	update()
+end
+
 local function stopDriving()
 	local d = driving
 	driving = nil
 	driveHud.Visible = false
+	showHealth(nil)
 	if not d then
+		return
+	end
+	if d.car:GetAttribute("Wrecked") then -- blown up (CarHealth): nothing left to hold up
+		d.sim:destroy()
 		return
 	end
 	-- keep holding it until the server parks it (an unanchored car with no spring forces would drop on its belly)
@@ -829,6 +1069,7 @@ local function watchCharacter(character: Model)
 			driving = { car = car, sim = Chassis.new(car), seat = seat }
 			braking = false
 			driveHud.Visible = true
+			showHealth(car)
 			stopPlacing()
 		elseif not active then
 			stopDriving()

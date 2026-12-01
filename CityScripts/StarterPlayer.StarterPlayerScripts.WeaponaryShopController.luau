@@ -377,6 +377,10 @@ end
 for _, tab in categoryTabs:GetChildren() do
 	if tab:IsA("TextButton") then
 		applyCategoryIcon(tab, tab.Name:gsub("^Tab", ""))
+		-- (2026-12-02) hover fades the selected look in, a click switches it at once, the tab never bounces
+		Effects.bindTab(tab, function()
+			return tab.BackgroundTransparency < 0.1
+		end)
 	end
 end
 

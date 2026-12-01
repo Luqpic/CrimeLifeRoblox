@@ -87,7 +87,13 @@ local function image(piece: string, at: Vector2, size: number, color: Color3, z:
 	end
 	local g = Instance.new("ImageLabel")
 	g.BackgroundTransparency = 1
-	Kit.setImage(g, piece)
+	if piece == "Coin" then
+		-- the game's cash icon (2026-12-02: "the old cash icon to the new cash icon"), not the kit's old coin
+		g.Image = require(script.Parent:WaitForChild("Icons")).Cash
+		g.ScaleType = Enum.ScaleType.Fit
+	else
+		Kit.setImage(g, piece)
+	end
 	g.ImageColor3 = color
 	g.AnchorPoint = Vector2.new(0.5, 0.5)
 	g.Position = UDim2.fromOffset(at.X, at.Y)

@@ -499,7 +499,18 @@ function LocationServer:Start()
 				if accumulator < interval then continue end
 				accumulator = 0
 
-				self:Tick()
+				-- One failing component (a guard, a laser, a desk) must not end the loop: an error here used to stop the
+				-- whole location's heartbeat for good (2026-12-02, developer: "For casino robbery, the timer would stall
+				-- sometimes from the hacking computer"). Each distinct error is warned once.
+				local ok, err = pcall(self.Tick, self)
+				if not ok then
+					local key = tostring(err)
+					self._tickErrors = self._tickErrors or {}
+					if not self._tickErrors[key] then
+						self._tickErrors[key] = true
+						warn(`[LocationServer] {self.name} tick failed: {key}`)
+					end
+				end
 			end
 		end)
 	end

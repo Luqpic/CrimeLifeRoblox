@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, vehicles, garage, ui]
-updated: 2026-12-01
+updated: 2026-12-02
 sources: ["70 Batches/2026-12-01 Big Batch Cinematic Crates Cars Puzzles Optimisation.md", "OBT studio-mirror/ReplicatedStorage/Vehicles/Chassis.lua (ported)"]
 ---
 
@@ -44,9 +44,13 @@ Every rig has `Passenger1` (front), `Passenger2` and `Passenger3` (rear) welded 
 The garage car turns with a drag on any free spot (`UI.DragSpin`, world mode), its show turn resuming 2 s later. Placement: right mouse turns the camera; Q, pad B or CANCEL end it; R or ROTATE turn the car 45 degrees; the bar (`GarageGui.PlaceHud`) 400 wide, left of the quest card. Refusals are red error cards. [[2026-12-01 Drag Previews NPC Chat Thread Puzzle Fixes Red Errors]]
 
 ## History
+- 2026-12-02: crashes, car health, buy celebrations. [[2026-12-02 Car Crashes Car Health Menu Lock Buy Celebrations]]
 - 2026-12-01 (night): drag the car, placement controls. [[2026-12-01 Drag Previews NPC Chat Thread Puzzle Fixes Red Errors]]
 - 2026-12-01 (evening): getting in: drive and ride. [[2026-12-01 Outline Weight Hex Stats Avatar Frame Car Prompts]]
 - 2026-12-01: built (cars, garage, point-to-spawn, driving). [[2026-12-01 Big Batch Cinematic Crates Cars Puzzles Optimisation]]
 
 ## Drag and tabs (2026-12-01 late night)
 The car takes the drag's yaw change since the last frame (`carDragSeen`): it used to take only the change across `DragSpin.step`, the release spin, so it turned after you let go. The tab row shows only once the car on show is yours. Prices, the action button and the balance carry the cash icon. [[2026-12-01 Inner Frames Cash Icons Rarity Radar NPC Bars Gun Swap]]
+
+## Crashes, car health, buy celebrations (2026-12-02)
+`ServerScriptService.Vehicles.CarCrash` (Script): rams (every 0.1 s at 18 studs/s or more, people in the car's box ahead thrown and hurt: NPCs 0.9, players 0.3 of their health at top speed, via `ShotResolver.hurt` credited to the driver; 3 car health each), hard crashes (flat speed down 25 studs/s within 0.15 s: `(drop - 15) x 0.6` health; `Remotes.CarFx` "crash" / "ram" for sounds, chips and the riders' camera kick) and knocks (`Remotes.Knock`: tag `CarKnock`, attribute `KnockKind` tree / bush / prop; min speeds 30 / 8 / 16; attributes `KnockAt`, `KnockDir`; collisions off for 60 s; costs 6 / 0 / 2). `StarterPlayerScripts.CarCrashClient`: the driver's look-ahead (0.15 s, ghosts the object locally, slows the car, kicks the camera), every client's topple (about its base toward `KnockDir`, accelerating, a bounce, 2.5 s on the ground, a fade; a bush bursts), the return fade, the sounds. `ServerScriptService.Vehicles.CarHealth` (module): `setup` at spawn (Health / MaxHealth 100, hood smoke under 40 %, fire under 20 %), `hit`, `carOf`, `mayHurt` (NPCs always; never your own car or the one you ride; another player's car where PvP lets you hurt its owner), `explode` (riders out and dead, 14 stud blast, the car flies apart in group `CarWreck` and fades, owner attribute `CarReadyAt` = now + `Catalog.WRECK_WAIT` 30; `spawn` refuses until then). Cars carry `TopSpeed`. Gunfire and RPG blasts reach it through `ShotResolver`; a driver is visible to NPCs through their car. The drive HUD's `Health` row (icon, kit bar, number) follows the car. Buying a car, a part or an upgrade celebrates (`celebrateCar`, `celebrateUpgrade`: swoop, flash, confetti, banner, fanfare). [[2026-12-02 Car Crashes Car Health Menu Lock Buy Celebrations]]

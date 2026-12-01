@@ -1,7 +1,7 @@
 ---
 type: decision
 tags: [decision, ui, hud]
-updated: 2026-12-01
+updated: 2026-12-02
 sources: ["CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Shop-Hover-Sound.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Figma-UI-Bugfix-Pass-3.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Figma-UI-Bugfix-Pass-4.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Figma-UI-Bugfix-Pass-5.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Banner-Title-Centring-And-UI-Fades.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Death-Screen-You-Died-And-Alignment.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Landing-Camera-Jolt.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/Notification-Card-Fix-And-Weapon-HUD-Move.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/Notification-Queue-While-Panel-Open.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Kill-Toast-Title-Buy-To-Equip-Knife-Backstab.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Kill-Toast-XP-Line-Gun-Icons-Leveling-Icons.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Shared-UI-Effects-FOV-Blur-And-Sounds.md", "CLAUDE.md (How to work in this project, rule 6; Systems, UI)"]
 ---
 
@@ -15,6 +15,11 @@ Calls about panels, the HUD, toasts and the camera. The code is in [[HUD and UI 
 - **Panel art is Figma-exported slices at 4x**; titles are baked into the banner artwork, so re-centring a title is an export change. (`CLAUDE.md`, Systems)
 
 ## Newest first
+- **2026-12-02: cars have health.** Gunfire, RPG blasts, hard crashes and rams cost it; at 0 the car explodes and kills everyone inside; a new one 30 s later. Knocked trees, lamps and props fall and come back in 60 s; bushes burst. [[2026-12-02 Car Crashes Car Health Menu Lock Buy Celebrations]]
+- **2026-12-02: full menus lock the player** (weapon away, no walking or jumping); driving excluded. [[2026-12-02 Car Crashes Car Health Menu Lock Buy Celebrations]]
+- **2026-12-02: buying a car or upgrade celebrates** (swoop, flash, confetti, banner, fanfare). [[2026-12-02 Car Crashes Car Health Menu Lock Buy Celebrations]]
+- **2026-12-02: tabs never scale.** Hover fades a highlight, a click switches it; only the icon moves. [[2026-12-02 Car Crashes Car Health Menu Lock Buy Celebrations]]
+- **2026-12-02: charts centre their badge-and-tag groups**, not their badges (the stats hexagon, the crate diamond). [[2026-12-02 Car Crashes Car Health Menu Lock Buy Celebrations]]
 - 2026-12-01 (developer asleep, recorded calls): the whole HUD leaves and returns in one motion owned by `UI.Panels`; pages move with `Transitions.swap`; weapon images are diagonal everywhere; puzzle pieces are separate full-canvas drawings; the crate roll plays on a 3D stage; the garage and crate rooms are client-only builds above the city. [[2026-12-01 Big Batch Cinematic Crates Cars Puzzles Optimisation]]
 - **2026-12-01 (late night): every cash amount has the cash icon** right before the number (`UI.CashIcon`); **panels use inner frames** with their tabs standing on them; **no kit text under 14 px**; **an icon never sits on text** (the overlap probe checks it). [[2026-12-01 Inner Frames Cash Icons Rarity Radar NPC Bars Gun Swap]]
 - **2026-12-01 (late night): NPC talk** (picked "Bubble left of the NPC"): the bubble on the NPC's left, no YOUR REPLY, cinematic bars, every other GUI and Roblox's chat hidden. **Crate odds are a diamond radar** (picked "Diamond radar + badges"); the roll's bars stay through the reveal. [[2026-12-01 Inner Frames Cash Icons Rarity Radar NPC Bars Gun Swap]]

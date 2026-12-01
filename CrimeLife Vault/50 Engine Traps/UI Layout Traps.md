@@ -1,7 +1,7 @@
 ---
 type: trap
 tags: [trap, ui, layout, gui]
-updated: 2026-12-01
+updated: 2026-12-02
 sources: ["CLAUDE.md (Known traps)", "70 Batches/FPS System/*.md and 70 Batches/Robbery System/*.md (cited per trap)", "OBT Vault/50 Engine Traps/UI Layout Traps.md (generic traps)"]
 ---
 
@@ -213,3 +213,12 @@ Under a UIScale (the crate panel's 0.92) TextBounds come back scaled while Posit
 
 ## A scrolling list cuts at its own box (2026-12-01)
 The kit's back skin for a ScrollingFrame matched its box, so items scrolled over the frame's drawn rim before the cut. The rim now sits 5 px outside the clip (`KitBackOutset` sets any margin). [[2026-12-01 Inner Frames Cash Icons Rarity Radar NPC Bars Gun Swap]]
+
+## A label built before it is parented reads TextBounds 0 (2026-12-02)
+Anything placed from TextBounds right after cloning (the garage's price icons) used width 0, and the change once the label drew was not always signalled: the cash icon sat on the "1,". Place again once TextBounds is above 0 (`CashIcon.whenDrawn`). [[2026-12-02 Car Crashes Car Health Menu Lock Buy Celebrations]]
+
+## A ScrollingFrame's bar eats its width (2026-12-02)
+A 6 px bar left 686 of 692 px, so a grid of three 222 px cards fell to two a row. Put the bar in the padding: `VerticalScrollBarInset` Always plus a right padding 6 px smaller than the left keeps the cards centred on the whole frame. [[2026-12-02 Car Crashes Car Health Menu Lock Buy Celebrations]]
+
+## A clipping panel cuts its overhanging ribbon (2026-12-02)
+`ClipsDescendants` on the crate panel cut the WEAPON CRATES ribbon at its top edge. Clip the inner page that needs it (the reveal's rays) and leave the panel open. [[2026-12-02 Car Crashes Car Health Menu Lock Buy Celebrations]]

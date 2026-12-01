@@ -64,7 +64,11 @@ local COIN_SIZE: Vector2? = nil
 
 local function makeCoin(parent: Instance, position: UDim2)
 	if not COIN_IMAGE_ID then
-		COIN_IMAGE_ID = UITheme.Assets.Coin
+		-- 2026-12-02 (developer: "Change the burst icon effect like the cash from the old cash icon to the new cash
+		-- icon"): the coins are the game's cash icon (UI.Icons.Cash), the one every cash amount carries
+		local icons = game:GetService("ReplicatedStorage"):FindFirstChild("UI")
+		local ok, Icons = pcall(require, icons and icons:FindFirstChild("Icons") :: any)
+		COIN_IMAGE_ID = if ok and Icons and Icons.Cash then Icons.Cash else UITheme.Assets.Coin
 		-- Size comes from the theme too. It was hardcoded at 40 while the theme said 48 -- the
 		-- exact kind of drift that put stale panel art on screen earlier in this project.
 		COIN_SIZE = UITheme.Size.Coin

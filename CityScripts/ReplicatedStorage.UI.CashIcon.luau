@@ -42,6 +42,29 @@ local function source(label: TextLabel | TextButton): TextLabel | TextButton
 	return if drawn and (drawn:IsA("TextLabel") or drawn:IsA("TextButton")) then drawn else label
 end
 
+-- A label not laid out yet (a card built before it is parented, a page not drawn) reads TextBounds 0, and the change
+-- once it draws is not always signalled (2026-12-02: the garage's Tyres and Handling prices kept their icon on the
+-- "1,"). place() calls this when it had no width to go by: it places again once there is one (a few seconds at most).
+local RunService = game:GetService("RunService")
+local function whenDrawn(label: TextLabel | TextButton, place: () -> (), state: { waiting: boolean })
+	if state.waiting then
+		return
+	end
+	state.waiting = true
+	task.spawn(function()
+		for _ = 1, 240 do
+			RunService.Heartbeat:Wait()
+			if source(label).TextBounds.X > 0 then
+				break
+			end
+		end
+		state.waiting = false
+		if source(label).TextBounds.X > 0 then
+			place()
+		end
+	end)
+end
+
 local function padOf(o: Instance, room: number): UIPadding
 	local pad = o:FindFirstChildWhichIsA("UIPadding")
 	if not pad then
@@ -68,6 +91,7 @@ function CashIcon.attach(label: TextLabel | TextButton, size: number?): ImageLab
 		return existing
 	end
 	local s = size or math.max(14, math.floor(label.TextSize * 1.1 + 0.5))
+	local settle = { waiting = false }
 	local icon = Instance.new("ImageLabel")
 	icon.Name = "CashIcon"
 	icon.BackgroundTransparency = 1
@@ -77,7 +101,8 @@ function CashIcon.attach(label: TextLabel | TextButton, size: number?): ImageLab
 	icon.Size = UDim2.fromOffset(s, s)
 	bound[label] = icon
 
-	local function place()
+	local place: () -> ()
+	function place()
 		local src = source(label)
 		local pad = padOf(src, s + GAP)
 		if icon.Parent ~= src then
@@ -91,6 +116,9 @@ function CashIcon.attach(label: TextLabel | TextButton, size: number?): ImageLab
 		local f = alignFactor(src)
 		local w = unscaled(icon, src.TextBounds.X)
 		icon.Position = UDim2.new(f, -w * f - GAP, 0.5, 0)
+		if src.Text ~= "" and src.TextBounds.X <= 0 then
+			whenDrawn(label, place, settle)
+		end
 	end
 
 	local hooked: { [Instance]: boolean } = {}
@@ -143,11 +171,13 @@ function CashIcon.inline(label: TextLabel | TextButton, size: number?): ImageLab
 	bound[label] = icon
 	local written: string? = nil -- the text this module wrote last (its own change is not a new text)
 	local prefixShare, gapShare = 0, 0 -- of the whole text's width, as measured (the drawn width can differ)
+	local settle = { waiting = false }
 	local function iconSize(): number
 		return size or math.max(14, math.floor(label.TextSize * 1.05 + 0.5))
 	end
 
-	local function place()
+	local place: () -> ()
+	function place()
 		local src = source(label)
 		if icon.Parent ~= src then
 			icon.Parent = src
@@ -156,6 +186,9 @@ function CashIcon.inline(label: TextLabel | TextButton, size: number?): ImageLab
 		icon.ImageTransparency = src.TextTransparency
 		if not icon.Visible then
 			return
+		end
+		if src.TextBounds.X <= 0 then
+			whenDrawn(label, place, settle)
 		end
 		local s = iconSize()
 		icon.Size = UDim2.fromOffset(s, s)

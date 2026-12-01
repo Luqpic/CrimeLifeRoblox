@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, shop, weapons, upgrades, fps]
-updated: 2026-12-01
+updated: 2026-12-02
 sources: ["70 Batches/2026-11-17 Known Issues Pass.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Weaponary-Shop-Refactor.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Pistol-3D-Display-Fix-Persistent-Loadout-Slots.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Upgrade-Damage-CashBurst-SlotAnim-Baton-Sound-SpinFix.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Persistence-Phase-3.md", "CrimeLifeRoblox/FPSSystem/Weapons/WeaponUpgradeService.luau", "CrimeLifeRoblox/FPSSystem/Cosmetics/WeaponShopService.luau", "CrimeLifeRoblox/FPSSystem/Cosmetics/WeaponaryShopController.luau", "CLAUDE.md (Systems: Shop and upgrades)", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-3-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-3-review.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/progress.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -98,3 +98,6 @@ The detail stage drags to turn and tilt the weapon (`UI.DragSpin`, `HeroStage.Dr
 Description under the name (y 42); HeroStage and StatsContainer y 70, 312 tall; `UI.StatHex` laid out for 380 x 312 (S 1, CY 149, tags 62 x 22 at 15 px). The loadout and the grid sit in inner frames (`KitBackOutset` 8 and 10), the grid's frame under the tabs. The upgrade pill carries the cash icon. Crates: odds as `UI.RarityRadar` (diamond, hexagon badges C R E L, % tags; old Odds bars hidden), the ten-roll note on a blue tinted pill, ROLL prices with the cash icon, the stage crate in WoodPlanks and Metal, 3D cards edgeless (slab Transparency 1), the roll's bars (`UI.CinematicBars`) kept through the reveal. STORE: one `Inner` frame under the tabs, tiles 222 x 188, buttons 14 px above the tile bottom, GUI Sibling. [[2026-12-01 Inner Frames Cash Icons Rarity Radar NPC Bars Gun Swap]]
 
 See [[Batch Log]].
+
+## Bigger stat badges, centred hexagon (2026-12-02)
+`UI.StatHex`: badges x1.3 (65 px) with 34 px icons; tags 26 px under the badge centre (their text clear of the badge box); every badge lifted by half the tag's drop so each badge-and-tag group centres on the chart, which sits at the frame's middle (CY 156; about 12 px to the frame above and below); fill triangles overlap 3 px (no seams). `UI.RarityRadar` (crates) does the same with `opts.badge` 1.27, `letter` 28, `tagGap` 24. The detail page's "Upgrade to Lv.N" sits under the button. [[2026-12-02 Car Crashes Car Health Menu Lock Buy Celebrations]]

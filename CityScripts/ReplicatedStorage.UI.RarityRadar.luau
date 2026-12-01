@@ -39,7 +39,16 @@ local function diamond(parent: Instance, name: string, centre: Vector2, radius: 
 	return f
 end
 
-function RarityRadar.build(card: GuiObject, centre: Vector2, entries: { any }): Frame
+-- opts (2026-12-02, the crate card's right column): ring, d, dSide, tagW override the sizes above
+function RarityRadar.build(card: GuiObject, centre: Vector2, entries: { any }, opts: { [string]: number }?): Frame
+	local o = opts or {}
+	local RING, D, D_SIDE, TAG_W = o.ring or RING, o.d or D, o.dSide or D_SIDE, o.tagW or TAG_W
+	-- opts.badge scales the rarity badges, their letters and the tags' drop (2026-12-02, developer: "make the letters of
+	-- rarity logos much bigger in the diamond")
+	local k = o.badge or 1
+	local BADGE_W, BADGE_H, BADGE_CY = BADGE_W * k, BADGE_H * k, BADGE_CY * k
+	local TAG_GAP = o.tagGap or TAG_GAP * k -- (the tag's text clear of the badge's box: no logo over text)
+	local LETTER = math.floor(o.letter or 17 * k)
 	local radar = make("Frame", "Radar", card, {
 		Size = UDim2.fromScale(1, 1),
 		ZIndex = 2,
@@ -94,7 +103,8 @@ function RarityRadar.build(card: GuiObject, centre: Vector2, entries: { any }): 
 		make("UICorner", "Round", dot, { CornerRadius = UDim.new(1, 0) })
 		make("UIStroke", "Rim", dot, { Color = Kit.OUTLINE, Thickness = 2 })
 
-		local at = centre + DIRS[i] * (if DIRS[i].X ~= 0 then D_SIDE else D)
+		-- (2026-12-02) lifted by half the tag's drop: each badge-and-tag group centred on the diamond, as on the stats hexagon
+		local at = centre + DIRS[i] * (if DIRS[i].X ~= 0 then D_SIDE else D) - Vector2.new(0, (TAG_GAP + TAG_H - BADGE_CY) / 2)
 		local badge = make("ImageLabel", "Badge" .. i, radar, {
 			Image = StatHex.ART.badge,
 			ImageColor3 = e.color,
@@ -115,7 +125,7 @@ function RarityRadar.build(card: GuiObject, centre: Vector2, entries: { any }): 
 			Size = UDim2.fromOffset(BADGE_W * 0.6, BADGE_H * 0.6),
 			Position = UDim2.fromOffset(BADGE_W / 2, BADGE_CY + 0.5),
 			Text = string.sub(e.name, 1, 1),
-			TextSize = 17,
+			TextSize = LETTER,
 			TextColor3 = e.color,
 			ZIndex = 9,
 		})

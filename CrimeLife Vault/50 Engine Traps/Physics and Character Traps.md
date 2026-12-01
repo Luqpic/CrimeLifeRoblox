@@ -137,3 +137,6 @@ Tools carry a transparent `Handle` (the crowbar's is a 0.92 stud cube, thicker t
 
 ## Newer rigs have AnimationConstraint necks (2026-12-01)
 The city's NPCs (R15) use AnimationConstraint joints: Head.Neck is not a Motor6D, so code that looks for a Motor6D finds nothing and poses nothing (silently). Pose through `ShoulderCamera.joint`, which handles both (Motor6D C0, or the constraint's Attachment0 CFrame). Studio's execute tool also cannot write a Motor6D C0 ("read only"): test poses from game code. [[2026-12-01 Drag Previews NPC Chat Thread Puzzle Fixes Red Errors]]
+
+## The roads' night light panel is a huge invisible part (2026-12-02)
+`Map.City.Roads.NIghtLights.SurfaceLightRoad` parts (one is 933 x 1 x 1816) float at y 13.5 over the roads, non-colliding but queryable: a plain downward ray finds "ground" at y 14. Use `RespectCanCollide` for ground probes (the toppling trees). [[2026-12-02 Car Crashes Car Health Menu Lock Buy Celebrations]]

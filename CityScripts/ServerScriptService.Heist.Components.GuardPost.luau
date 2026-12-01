@@ -791,7 +791,7 @@ function GuardPost:Update()
 
 	-- Outside a robbery a guard is passive unless a player hurt it (heist police and Bank guards, 2026-11-20); passive,
 	-- it walks its beat.
-	if not active and not self:_anyProvoked() then
+	if not active and not self:_anyProvoked() and not self:_anyWantedNear() then
 		self:_track(nil)
 		self:_patrol(now)
 		return
@@ -907,6 +907,25 @@ function GuardPost:_isProvokedBy(player): boolean
 end
 
 -- Is a provocation still running? Spent ones are dropped.
+-- A wanted player (WantedStars >= 1) alive within the guard's sight range of its post (2026-12-02, developer: "When I
+-- have wanted stars and I go to police at the casino or news station, the police there won't target me"): outside a
+-- robbery a posted guard was passive unless hurt, so `mayTarget`'s wanted rule never ran there.
+function GuardPost:_anyWantedNear(): boolean
+	local range = self.config.GuardSightRange or 120
+	for _, player in Players:GetPlayers() do
+		if (player:GetAttribute("WantedStars") or 0) >= 1 then
+			local character = player.Character
+			local playerRoot = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+			local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+			if playerRoot and humanoid and humanoid.Health > 0
+				and flatDistance(playerRoot.Position, self.marker.Position) <= range then
+				return true
+			end
+		end
+	end
+	return false
+end
+
 function GuardPost:_anyProvoked(): boolean
 	local now = self.now()
 	for player, untilTime in self._provoked do

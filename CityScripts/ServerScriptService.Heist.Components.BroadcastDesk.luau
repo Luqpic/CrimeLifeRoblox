@@ -103,7 +103,8 @@ end
 function BroadcastDesk:_render()
 	if self.state == "live" then
 		local left = math.max(0, math.ceil(self.config.BroadcastSeconds - self.airSeconds - 1e-6))
-		self.label.Text = string.format(self.texts.live or "LIVE %d:%02d", left // 60, left % 60)
+		local format = if self._paused and self.texts.paused then self.texts.paused else self.texts.live or "LIVE %d:%02d"
+		self.label.Text = string.format(format, left // 60, left % 60)
 	elseif self.state == "armed" then
 		self.label.Text = self.texts.armed or "GO LIVE"
 	elseif self.state == "done" then
@@ -180,7 +181,13 @@ function BroadcastDesk:Update()
 	local dt = math.max(0, t - self._lastUpdate)
 	self._lastUpdate = t
 	local holders = self:_participantsInRange()
-	if #holders == 0 then return end
+	-- texts.paused (opt-in, 2026-12-02): the label says the count is waiting for someone to come back
+	local paused = #holders == 0
+	if paused ~= self._paused then
+		self._paused = paused
+		self:_render()
+	end
+	if paused then return end
 	self.airSeconds = math.min(self.config.BroadcastSeconds, self.airSeconds + dt)
 	if self.airSeconds >= self.config.BroadcastSeconds then
 		self.state = "done"

@@ -1,0 +1,279 @@
+--!strict
+-- Car health (2026-12-02, developer: "the enemies can shoot your car which if it reaches 0 health, it can explode
+-- killing the player inside. (create a health bar in side of the car HUD)"; picked "Bullets + hard crashes": gunfire
+-- and big hits cost health, smoke when low, the explosion kills everyone inside, a new car from the garage after 30 s).
+-- Every spawned car carries attributes Health / MaxHealth (Catalog.CAR_HEALTH). Gunfire on its body and an RPG's blast
+-- (Blaster ShotResolver), a hard crash and every person or object it runs down (Vehicles.CarCrash) cost health. Under
+-- SMOKE_AT it smokes, under FIRE_AT it burns; at 0 it explodes: everyone in it dies, people near it are hurt and thrown,
+-- the car flies apart and fades, and its owner waits Catalog.WRECK_WAIT s for a new one (player attribute CarReadyAt,
+-- server time; VehicleService refuses a spawn until then). A new car always comes with full health.
+--   CarHealth.setup(car)                   at spawn
+--   CarHealth.hit(car, amount, attacker?)  attacker: the Player or NPC Model to credit for kills in the blast
+--   CarHealth.carOf(part) -> Model?        the player car a part belongs to (a live one)
+--   CarHealth.mayHurt(attacker, car)       NPCs always; a player never their own car or the one they ride, another
+--                                          player's only where PvP lets them hurt its owner
+local CollectionService = game:GetService("CollectionService")
+local Debris = game:GetService("Debris")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerScriptService = game:GetService("ServerScriptService")
+local TweenService = game:GetService("TweenService")
+
+local Catalog = require(ReplicatedStorage:WaitForChild("Vehicles"):WaitForChild("Catalog"))
+local canDamageHumanoid = require(ReplicatedStorage.Blaster.Utility.canDamageHumanoid)
+
+local CarHealth = {}
+CarHealth.SMOKE_AT, CarHealth.FIRE_AT = 0.4, 0.2 -- of MaxHealth
+CarHealth.CAR_BLAST = 1.5 -- an RPG's blast on a car: x its damage
+local CREDIT_FOR = 15 -- s the last attacker is credited with the explosion's kills
+local BLAST_RADIUS, BLAST_DAMAGE, BLAST_PUSH = 14, 60, 70 -- people near the explosion (not in the car)
+local WRECK_GROUP = "CarWreck"
+
+if not workspace:IsCollisionGroupRegistered(WRECK_GROUP) then
+	workspace:RegisterCollisionGroup(WRECK_GROUP)
+end
+task.defer(function() -- after the other scripts registered theirs: the pieces meet the ground (Default) only
+	for _, group in workspace:GetRegisteredCollisionGroups() do
+		if group.name ~= "Default" then
+			workspace:CollisionGroupSetCollidable(WRECK_GROUP, group.name, false)
+		end
+	end
+end)
+
+local lastAttacker: { [Model]: { who: Instance, at: number } } = setmetatable({}, { __mode = "k" }) :: any
+
+local function emitter(name: string, texture: string, colors: ColorSequence, size: NumberSequence, rate: number, life: NumberRange, speed: NumberRange, light: number): ParticleEmitter
+	local e = Instance.new("ParticleEmitter")
+	e.Name = name
+	e.Texture = texture
+	e.Color = colors
+	e.Size = size
+	e.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.35), NumberSequenceKeypoint.new(1, 1) })
+	e.Rate = rate
+	e.Lifetime = life
+	e.Speed = speed
+	e.SpreadAngle = Vector2.new(18, 18)
+	e.Acceleration = Vector3.new(0, 5, 0)
+	e.LightEmission = light
+	e.EmissionDirection = Enum.NormalId.Top
+	e.Enabled = false
+	return e
+end
+
+function CarHealth.setup(car: Model)
+	car:SetAttribute("MaxHealth", Catalog.CAR_HEALTH)
+	car:SetAttribute("Health", Catalog.CAR_HEALTH)
+	local chassis = car:FindFirstChild("Chassis") :: BasePart?
+	if not chassis then
+		return
+	end
+	local _, size = car:GetBoundingBox()
+	local at = Instance.new("Attachment")
+	at.Name = "DamageFx"
+	at.Position = Vector3.new(0, size.Y * 0.25, -size.Z * 0.3) -- the hood
+	emitter("Smoke", "rbxasset://textures/particles/smoke_main.dds",
+		ColorSequence.new(Color3.fromRGB(70, 70, 76), Color3.fromRGB(30, 30, 34)),
+		NumberSequence.new({ NumberSequenceKeypoint.new(0, 1.5), NumberSequenceKeypoint.new(1, 6) }),
+		14, NumberRange.new(1.4, 2.4), NumberRange.new(3, 6), 0).Parent = at
+	emitter("Fire", "rbxasset://textures/particles/fire_main.dds",
+		ColorSequence.new(Color3.fromRGB(255, 190, 60), Color3.fromRGB(230, 60, 20)),
+		NumberSequence.new({ NumberSequenceKeypoint.new(0, 2), NumberSequenceKeypoint.new(1, 0.4) }),
+		40, NumberRange.new(0.35, 0.7), NumberRange.new(3, 6), 1).Parent = at
+	at.Parent = chassis
+end
+
+function CarHealth.carOf(part: Instance?): Model?
+	local car = part and part:FindFirstAncestorOfClass("Model")
+	while car and not CollectionService:HasTag(car, "PlayerCar") do
+		car = car:FindFirstAncestorOfClass("Model")
+	end
+	if car and not car:GetAttribute("Wrecked") then
+		return car
+	end
+	return nil
+end
+
+function CarHealth.mayHurt(attacker: any, car: Model): boolean
+	if typeof(attacker) ~= "Instance" or car:GetAttribute("Wrecked") then
+		return false
+	end
+	if not attacker:IsA("Player") then
+		return true -- an NPC's gun: police, gangs, guards
+	end
+	local owner = Players:GetPlayerByUserId(car:GetAttribute("Owner") or 0)
+	if owner == attacker then
+		return false
+	end
+	local own = attacker.Character and attacker.Character:FindFirstChildOfClass("Humanoid")
+	local seat = own and own.SeatPart
+	if seat and seat:IsDescendantOf(car) then
+		return false -- a passenger shooting out of it
+	end
+	local ownerHumanoid = owner and owner.Character and owner.Character:FindFirstChildOfClass("Humanoid")
+	return ownerHumanoid ~= nil and canDamageHumanoid(attacker, ownerHumanoid)
+end
+
+local function setFx(car: Model, health: number, max: number)
+	local fx = car:FindFirstChild("DamageFx", true)
+	if not fx then
+		return
+	end
+	local smoke = fx:FindFirstChild("Smoke") :: ParticleEmitter?
+	local fire = fx:FindFirstChild("Fire") :: ParticleEmitter?
+	if smoke then
+		smoke.Enabled = health <= max * CarHealth.SMOKE_AT
+	end
+	if fire then
+		fire.Enabled = health <= max * CarHealth.FIRE_AT
+	end
+end
+
+function CarHealth.hit(car: Model, amount: number, attacker: Instance?)
+	if type(amount) ~= "number" or amount ~= amount or amount <= 0 or not car.Parent or car:GetAttribute("Wrecked") then
+		return
+	end
+	local max = car:GetAttribute("MaxHealth") or Catalog.CAR_HEALTH
+	local health = math.max((car:GetAttribute("Health") or max) - amount, 0)
+	car:SetAttribute("Health", health)
+	if attacker then
+		lastAttacker[car] = { who = attacker, at = os.clock() }
+	end
+	setFx(car, health, max)
+	if health <= 0 then
+		CarHealth.explode(car)
+	end
+end
+
+-- Apart: no joints, no drive forces; each piece flies off and tumbles (meeting the ground only), fades and the car goes.
+local function breakApart(car: Model, centre: Vector3)
+	for _, d in car:GetDescendants() do
+		if d:IsA("JointInstance") or d:IsA("WeldConstraint") or d:IsA("Constraint") or d:IsA("ProximityPrompt") then
+			d:Destroy()
+		end
+	end
+	local fade = TweenInfo.new(0.6)
+	for _, p in car:GetDescendants() do
+		if p:IsA("BasePart") then
+			p.Anchored = false
+			p.CollisionGroup = WRECK_GROUP
+			p.CanCollide = p.Transparency < 1
+			p.Massless = false
+			local away = (p.Position - centre) * Vector3.new(1, 0, 1)
+			away = if away.Magnitude > 0.1 then away.Unit else Vector3.xAxis
+			p.AssemblyLinearVelocity = away * (10 + math.random() * 16) + Vector3.yAxis * (24 + math.random() * 22)
+			p.AssemblyAngularVelocity = Vector3.new(math.random() - 0.5, math.random() - 0.5, math.random() - 0.5) * 14
+			pcall(p.SetNetworkOwner, p, nil)
+			if p.Transparency < 1 then
+				task.delay(2.8, function()
+					if p.Parent then
+						TweenService:Create(p, fade, { Transparency = 1 }):Play()
+					end
+				end)
+			end
+		elseif p:IsA("Decal") or p:IsA("Texture") then
+			task.delay(2.8, function()
+				if p.Parent then
+					TweenService:Create(p, fade, { Transparency = 1 }):Play()
+				end
+			end)
+		end
+	end
+	Debris:AddItem(car, 3.6)
+end
+
+local function boom(centre: Vector3)
+	local explosion = Instance.new("Explosion") -- the look and the bang only: no push, no broken joints
+	explosion.Position = centre
+	explosion.BlastRadius = BLAST_RADIUS
+	explosion.BlastPressure = 0
+	explosion.DestroyJointRadiusPercent = 0
+	explosion.ExplosionType = Enum.ExplosionType.NoCraters
+	explosion.Parent = workspace
+	local blast = ReplicatedStorage:FindFirstChild("Blaster") and ReplicatedStorage.Blaster.Objects:FindFirstChild("RPGBlast")
+	if blast then
+		local b = blast:Clone() :: BasePart
+		b.Position = centre
+		b.Parent = workspace
+		local flash = b:FindFirstChildOfClass("ParticleEmitter")
+		if flash then
+			flash:Emit(40)
+		end
+		Debris:AddItem(b, 3)
+	end
+	local template = ReplicatedStorage:FindFirstChild("HeistShared")
+		and ReplicatedStorage.HeistShared:FindFirstChild("SoundTemplates")
+		and ReplicatedStorage.HeistShared.SoundTemplates:FindFirstChild("ExplosionSound")
+	if template and template:IsA("Sound") then
+		local point = Instance.new("Attachment")
+		point.WorldPosition = centre
+		point.Parent = workspace.Terrain
+		local s = template:Clone()
+		s.Volume = 1.4
+		s.RollOffMaxDistance = 400
+		s.Parent = point
+		s:Play()
+		Debris:AddItem(point, 6)
+	end
+end
+
+function CarHealth.explode(car: Model)
+	if car:GetAttribute("Wrecked") then
+		return
+	end
+	car:SetAttribute("Wrecked", true)
+	car:SetAttribute("Health", 0)
+	local chassis = car:FindFirstChild("Chassis") :: BasePart?
+	local centre = if chassis then chassis.Position else car:GetPivot().Position
+	local owner = Players:GetPlayerByUserId(car:GetAttribute("Owner") or 0)
+	if owner then
+		owner:SetAttribute("CarReadyAt", workspace:GetServerTimeNow() + Catalog.WRECK_WAIT)
+	end
+	local last = lastAttacker[car]
+	local credit: Instance? = if last and os.clock() - last.at <= CREDIT_FOR and last.who.Parent then last.who else nil
+
+	-- everyone in it: out of the seat, then dead
+	local riders: { [Humanoid]: boolean } = {}
+	for _, seat in car:GetDescendants() do
+		if seat:IsA("Seat") or seat:IsA("VehicleSeat") then
+			local occupant = (seat :: any).Occupant :: Humanoid?
+			local weld = seat:FindFirstChild("SeatWeld")
+			if weld then
+				weld:Destroy()
+			end
+			if occupant then
+				riders[occupant] = true
+				occupant.Sit = false
+			end
+			(seat :: any).Disabled = true
+		end
+	end
+	boom(centre)
+	local ShotResolver = require(ServerScriptService.Blaster.Scripts.ShotResolver) :: any
+	for humanoid in riders do
+		local root = humanoid.RootPart
+		local away = if root then (root.Position - centre) * Vector3.new(1, 0, 1) else Vector3.zero
+		local dir = if away.Magnitude > 0.1 then away.Unit else Vector3.xAxis
+		local victim = Players:GetPlayerFromCharacter(humanoid.Parent)
+		ShotResolver.hurt(if credit and credit ~= victim then credit :: any else nil, humanoid, 0, dir, BLAST_PUSH, "CarExplosion", true)
+	end
+	-- people near it: hurt by distance and thrown, credited to whoever wrecked it (or its owner, whose crash it was)
+	local blamed: any = credit or owner
+	local near: { [Humanoid]: boolean } = {}
+	for _, part in workspace:GetPartBoundsInRadius(centre, BLAST_RADIUS) do
+		local model = part:FindFirstAncestorOfClass("Model")
+		local humanoid = model and model:FindFirstChildOfClass("Humanoid")
+		if humanoid and not riders[humanoid] and not near[humanoid] and humanoid.Health > 0 then
+			near[humanoid] = true
+			local root = humanoid.RootPart
+			if root and (not blamed or blamed.Parent == nil or canDamageHumanoid(blamed, humanoid)) then
+				local away = (root.Position - centre) * Vector3.new(1, 0, 1)
+				local falloff = math.clamp(away.Magnitude / BLAST_RADIUS, 0, 1)
+				local dir = if away.Magnitude > 0.1 then away.Unit else Vector3.xAxis
+				ShotResolver.hurt(if blamed and blamed.Parent then blamed else nil, humanoid, BLAST_DAMAGE * (1 - 0.6 * falloff), dir, BLAST_PUSH * (1 - 0.5 * falloff), "CarExplosion")
+			end
+		end
+	end
+	breakApart(car, centre)
+end
+
+return CarHealth

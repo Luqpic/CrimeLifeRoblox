@@ -17,8 +17,9 @@ local GuiService = game:GetService("GuiService")
 
 local CashBurst = {}
 
--- The same coin slice the Robbery place bursts with, so the two never drift apart visually.
-local COIN_IMAGE = "rbxassetid://134682502484497"
+-- The game's cash icon (2026-12-02, developer: "Change the burst icon effect like the cash from the old cash icon to the
+-- new cash icon"; was the old coin slice 134682502484497), the one every cash amount carries.
+local COIN_IMAGE = require(script.Parent:WaitForChild("Icons")).Cash
 local COIN_SIZE = 48
 
 -- Scatter is quick and eased-out (the "explosion"); the fade follows it. Kept deliberately short --
