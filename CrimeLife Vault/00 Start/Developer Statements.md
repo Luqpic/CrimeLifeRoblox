@@ -12,6 +12,7 @@ sources: ["90 Reference/Original Prompts/Tycoon/ (all 12 prompts, 2026-11-14 to 
 The full wording of each request is in [[Original Prompts]]; every picker answer is in its `80 Decisions` note. This page is the short form.
 
 ## How to work with me
+- **Common sense, the whole feature:** "when I ask you to make changes and improve, don't just be schematic, have common sense as well. For example, adding a car but you didn't add a way to get in, please do something logical or common senseful when you are assigned with a task, I don't want to nit pick everything. Ensure to engrave this in the instruction for future task" (2026-12-01). [[Common Sense Completeness]]
 - **Ask everything first, in pickers, then build to the end.** "Ask me all the questions now before proceeding for a more accurate output" (2026-11-14); "As always, ask me a question for everything" (2026-11-30). Pickers, not text lists (OBT, 2026-09-30). [[Ask First Then Build]]
 - **When I'm asleep, no questions:** "No need questions for this one, I want to sleep for now" (2026-11-29); "apply it until the end as I will sleep now" (2026-11-17). Decide, and write each call down as a ruling.
 - **Record everything in the vault:** "Ensure to record everything on the vault so taht when teh session gets compacted, just read from teh vault" (2026-11-20).

@@ -47,4 +47,10 @@ BillboardGuis, SurfaceGuis, custom ProximityPrompt UI and GUIs placed in the 3D 
 ### Captures skip some billboards (OBT)
 - Client captures skip AlwaysOnTop BillboardGuis and BillboardGuis held in PlayerGui. Judge by properties ([[Screen Captures]]).
 
+### A Custom style ProximityPrompt has no touch target (2026-12-01)
+With `Style = Custom` Roblox draws nothing, so a phone has nothing to tap: no prompt in the city could be used on touch. The custom face must call `prompt:InputHoldBegin()` on a touch and `InputHoldEnd()` when it ends (`UI.PromptUI`). [[2026-12-01 Outline Weight Hex Stats Avatar Frame Car Prompts]]
+
+### Captures skip run-time billboards (re-hit 2026-12-01)
+The car's prompt face (and a plain green test billboard) never showed in a client capture though every property read right. Judge prompts by pressing the key and reading the result. [[2026-12-01 Outline Weight Hex Stats Avatar Frame Car Prompts]]
+
 Related: [[Engine Traps MOC]] · [[UI Layout Traps]] · [[Camera and Input Traps]]

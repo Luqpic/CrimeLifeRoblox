@@ -121,12 +121,53 @@ local function despawn(player: Player)
 	local car = spawned[player]
 	spawned[player] = nil
 	if car then
-		local seat = car:FindFirstChild("DriveSeat") :: VehicleSeat?
-		local occupant = seat and seat.Occupant
-		if occupant then
-			occupant.Sit = false
+		for _, seat in car:GetChildren() do -- the driver and every passenger out first
+			local occupant = (seat:IsA("Seat") or seat:IsA("VehicleSeat")) and (seat :: any).Occupant
+			if occupant then
+				occupant.Sit = false
+			end
 		end
 		car:Destroy()
+	end
+end
+
+-- Getting in (2026-12-01, developer: "For the car, there's no prompt to get in and drive"; picked "Owner drives, others
+-- ride"): a Drive prompt on the DriveSeat (its owner only) and a Ride prompt on each passenger seat (anyone else).
+-- Walking into a seat sits nobody (the rigs' seats have CanTouch off); the prompts do, checked here. Each client shows
+-- only the prompts it may use (VehicleClient). Out: jump (SPACE, the jump button), as before.
+local SEAT_REACH = 12
+local function seatPrompts(owner: Player, car: Model, carName: string)
+	for _, seat in car:GetChildren() do
+		if not (seat:IsA("Seat") or seat:IsA("VehicleSeat")) then
+			continue
+		end
+		local drive = seat.Name == "DriveSeat"
+		local prompt = Instance.new("ProximityPrompt")
+		prompt.Name = "SeatPrompt"
+		prompt.ActionText = if drive then "Drive" else "Ride"
+		prompt.ObjectText = if drive then carName else `{owner.DisplayName}'s car`
+		prompt.HoldDuration = 0
+		prompt.MaxActivationDistance = 9
+		prompt.RequiresLineOfSight = false
+		prompt.Exclusivity = Enum.ProximityPromptExclusivity.OnePerButton -- the nearest seat's only
+		prompt:SetAttribute("Drive", drive)
+		prompt:SetAttribute("PromptLabel", true) -- UI.PromptUI shows DRIVE / RIDE beside the key
+		prompt.Parent = seat
+		prompt.Triggered:Connect(function(who: Player)
+			local character = who.Character
+			local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+			local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+			if not humanoid or not root or humanoid.Health <= 0 or humanoid.SeatPart or (seat :: any).Occupant then
+				return
+			end
+			if drive and who ~= owner then
+				return -- only the owner drives
+			end
+			if (root.Position - (seat :: BasePart).Position).Magnitude > SEAT_REACH then
+				return
+			end
+			(seat :: any):Sit(humanoid)
+		end)
 	end
 end
 
@@ -213,6 +254,8 @@ local function spawnCar(player: Player, state: State, at: unknown, yaw: unknown)
 	CollectionService:AddTag(car, "PlayerCar")
 	spawned[player] = car
 	watchSeat(player, car)
+	local info = Catalog.BY_KEY[key]
+	seatPrompts(player, car, if info and info.name then info.name else "Car")
 	return true, "Your car is here."
 end
 

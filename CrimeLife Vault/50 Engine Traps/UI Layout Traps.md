@@ -174,3 +174,18 @@ A template frame parented under a Folder in a ScreenGui renders like any other c
 
 ## A model placed with PivotTo keeps its PrimaryPart's facing (2026-12-01)
 Turning a template model does nothing when a script places it with `PivotTo(target)`: the pivot is the PrimaryPart's own frame. Turn it with `PrimaryPart.PivotOffset` (the stage chest's lock). [[2026-12-01 Gacha Fix Store Weapon HUD Holster GUI Audit]]
+
+## A 9-slice fitted from AbsoluteSize keeps a pop's size (2026-12-01)
+`Kit.fitSlice` thinned a piece's rim when its `AbsoluteSize` was small. Skinned during a panel's pop-in (UIScale 0.3 to 1) it measured the shrunk box and kept that rim (BACK pill 1.7 px, a jackpot button 0.4 px). Fit on the resting size: `AbsoluteSize / all UIScales above` for the box, and only the non-animating UIScales for the weight; refit on AbsoluteSize change. [[2026-12-01 Outline Weight Hex Stats Avatar Frame Car Prompts]]
+
+## A sibling back skin ignores the UIScales above it (2026-12-01)
+`Kit.backSkin` copied the element's screen box into offsets under a parent with a UIScale (the skins card's ResponsiveScale), so the well came out a size smaller than the tiles. Divide by the product of the UIScales above (`scaleAbove`). [[2026-12-01 Outline Weight Hex Stats Avatar Frame Car Prompts]]
+
+## Studio Edit leaves runtime UIScales at 1 (2026-12-01)
+Scripts that size the HUD (HudClusterScale, UIScaleController, FitScale) run only in Play, so the Edit copies draw everything at full size while Play shrinks them to the viewport: "big in my viewport, small in the test play". Write Play's values into the Edit UIScales (and let Kit read the Edit viewport) after any scale change. [[2026-12-01 Outline Weight Hex Stats Avatar Frame Car Prompts]]
+
+## A CanvasGroup can draw nothing (2026-12-01)
+Inside the weapon shop's Global GUI a new CanvasGroup (the first hexagon polygon) drew none of its children, a plain test frame included, while one outside it drew. Other CanvasGroups (quest card, XP bar, minimap) still drew. Do not build new pieces on CanvasGroups; plain frames and images instead. [[2026-12-01 Outline Weight Hex Stats Avatar Frame Car Prompts]]
+
+## The kit lifts a skinned frame's contents to its ZIndex + 1 (2026-12-01)
+In a Global GUI, `Kit.liftContents` raises everything inside a skinned frame. The weapon stage's glow (Z2) became Z3 and tied with the 3D viewport (Z3) beside it, and the glow won by tree order. Give a sibling that must stay on top a clear margin (viewport Z5). [[2026-12-01 Outline Weight Hex Stats Avatar Frame Car Prompts]]

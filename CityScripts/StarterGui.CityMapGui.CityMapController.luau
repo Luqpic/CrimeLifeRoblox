@@ -18,6 +18,7 @@ local UITheme = require(ReplicatedStorage:WaitForChild("SharedSystems"):WaitForC
 local Panels = require(ReplicatedStorage:WaitForChild("UI"):WaitForChild("Panels"))
 local Effects = require(ReplicatedStorage.UI:WaitForChild("Effects"))
 local Sounds = require(ReplicatedStorage.UI:WaitForChild("Sounds"))
+local Kit = require(ReplicatedStorage.UI:WaitForChild("Kit"))
 local MenuFovBlur = require(ReplicatedStorage:WaitForChild("Modules"):WaitForChild("MenuFovBlur"))
 local SMALL_SCREEN = require(ReplicatedStorage:WaitForChild("Blaster"):WaitForChild("Constants")).UI_SMALL_SCREEN_THRESHOLD
 
@@ -486,6 +487,14 @@ local function placeMinimap()
 		else
 			mini.Position = UDim2.new(0, 72, 1, -128)
 		end
+	end
+	-- 2026-12-01 (developer: "the map also doesn't have the outline"): the kit's dark rim at the HUD buttons' weight
+	-- on screen, square or round (the old 2 px grey stroke read as no outline)
+	local rim = mini:FindFirstChildOfClass("UIStroke")
+	if rim then
+		rim.Color = Kit.OUTLINE
+		rim.Transparency = 0
+		rim.Thickness = Kit.SLICE_SCALE * 20 * Kit.hudScale() / math.max(miniScale.Scale, 0.05)
 	end
 end
 Panels.onChanged(function(name: string?)

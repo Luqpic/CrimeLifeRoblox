@@ -50,8 +50,19 @@ end
 -- side runs along the diagonal and its thinnest out of the back, its centre on the back, the grip end raised (OBT's
 -- box rule; CrimeLife's tools carry no measured BackAxis fit).
 local function restPose(torso: BasePart, root: BasePart, parts: { BasePart }, grip: Vector3): CFrame
-	local lo, hi = Vector3.one * math.huge, -Vector3.one * math.huge
+	-- only what can be seen (2026-12-01, developer: "The back weapon has a gap between the body"): the invisible Handle
+	-- (a 0.92 stud cube on the crowbar) made the box thicker than the weapon and held it off the back
+	local seen = {}
 	for _, p in parts do
+		if p.Transparency < 0.99 then
+			table.insert(seen, p)
+		end
+	end
+	if #seen == 0 then
+		seen = parts
+	end
+	local lo, hi = Vector3.one * math.huge, -Vector3.one * math.huge
+	for _, p in seen do
 		local h = p.Size / 2
 		for _, sx in { -1, 1 } do
 			for _, sy in { -1, 1 } do

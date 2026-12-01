@@ -179,7 +179,9 @@ local function placeCrate(name: string)
 	crate = m
 end
 
--- A card: a thin slab, the drawn card back on its Front, the weapon face (painted for a winner) on its Back.
+-- A card: a thin slab with the drawn card back on BOTH faces (2026-12-01, developer: "During the roll, I saw the back of
+-- the card when it was spinning which spoils the surprise"): a winner's weapon face replaces the Back face's card back
+-- at the flip's half turn (flipCard), when the card is edge-on to the camera.
 local function makeCard(): Part
 	local p = Instance.new("Part")
 	p.Name = "Card"
@@ -202,6 +204,10 @@ local function makeCard(): Part
 	Kit.setImage(img, "CardBack")
 	img.ScaleType = Enum.ScaleType.Stretch
 	img.Parent = back
+	local hidden = back:Clone()
+	hidden.Name = "HiddenFace"
+	hidden.Face = Enum.NormalId.Back
+	hidden.Parent = p
 	p.Parent = folder
 	return p
 end
@@ -507,8 +513,7 @@ function CrateStage.play(results: { any }, crateName: string, cancelled: () -> b
 	-- the winners: one card for a single roll (at prizeIndex), ten for x10 (prizeIndex and the nine after it)
 	for k = 1, #results do
 		local i = ((prizeIndex - 1 + (k - 1)) % RING_CARDS) + 1
-		winners[i] = results[k]
-		paintFace(cards[i], results[k])
+		winners[i] = results[k] -- (painted at its flip)
 	end
 	local step = math.pi * 2 / RING_CARDS
 	local start = math.random() * math.pi * 2
@@ -626,6 +631,14 @@ function CrateStage.play(results: { any }, crateName: string, cancelled: () -> b
 		local half = rest * CFrame.new(0, 0.5, 0) * CFrame.Angles(0, math.rad(90), 0)
 		local t1 = tweenCFrame(c, half, 0.13, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
 		t1.Completed:Wait()
+		-- edge-on now: the weapon face goes on where the second card back was
+		local hidden = c:FindFirstChild("HiddenFace")
+		if hidden then
+			hidden:Destroy()
+		end
+		if not c:FindFirstChild("FaceSide") then
+			paintFace(c, result)
+		end
 		tweenCFrame(c, rest * CFrame.Angles(0, math.rad(180), 0), 0.22, Enum.EasingStyle.Back)
 		sound("LockpickSuccessSound", 0.6, 0.9 + rank * 0.08)
 		sparks.Color = ColorSequence.new(color)

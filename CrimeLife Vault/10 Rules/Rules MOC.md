@@ -41,3 +41,4 @@ Read [[Developer Statements]] (everything the developer has already said), then 
 ## Related
 
 [[Batch Workflow]] · [[Decisions MOC]] · [[Vault Conventions]]
+- [[Common Sense Completeness]]: the whole feature a player needs, not only the words asked (2026-12-01).

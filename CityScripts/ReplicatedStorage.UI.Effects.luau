@@ -45,6 +45,16 @@ local TINT = {
 	tweenInfo = TweenInfo.new(0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
 }
 
+-- a wide button (over WIDE.ratio as wide as tall) pops through a UIScale instead of the tilt
+local WIDE = { ratio = 1.8, hover = 1.04, press = 0.96 }
+local function isWide(visual: GuiObject, base: UDim2): boolean
+	local size = visual.AbsoluteSize
+	if size.X > 0 and size.Y > 0 then
+		return size.X / size.Y > WIDE.ratio
+	end
+	return base.X.Scale == 0 and base.Y.Scale == 0 and base.Y.Offset > 0 and base.X.Offset / base.Y.Offset > WIDE.ratio
+end
+
 local Effects = {}
 
 local function scaled(base: UDim2, scale: number): UDim2
@@ -76,6 +86,7 @@ function Effects.bind(button: GuiButton, opts: { visual: GuiObject?, style: stri
 	-- stranded in its hover state and still look pressed when the HUD came back. Anything that can
 	-- hide a hovered button out from under it has to be able to reset it.
 	local activeTween: Tween? = nil
+	local hoverPop: UIScale? = nil
 	local function play(tween: Tween)
 		if activeTween then activeTween:Cancel() end
 		activeTween = tween
@@ -93,6 +104,9 @@ function Effects.bind(button: GuiButton, opts: { visual: GuiObject?, style: stri
 			visual.Position = basePosition
 		end
 		isClicking = false
+		if hoverPop then
+			hoverPop.Scale = 1
+		end
 		visual.Size = baseSize
 		visual.Rotation = baseRotation
 		if visual:IsA("ImageLabel") or visual:IsA("ImageButton") then
@@ -152,6 +166,32 @@ function Effects.bind(button: GuiButton, opts: { visual: GuiObject?, style: stri
 				steps[i].Completed:Connect(function() steps[i + 1]:Play() end)
 			end
 			steps[#steps].Completed:Connect(function() isClicking = false end)
+		end)
+	elseif isWide(visual, baseSize) and not visual:FindFirstChildOfClass("UIScale") then
+		-- 2026-12-01 (developer: "When I put my cursor on the crate green button, it shrinks horizontally"): a wide button
+		-- pops evenly through its own UIScale, no tilt and no Size change (a wide chamfered skin tilted 4 degrees read as
+		-- squeezed); square buttons keep the tilt below.
+		local pop = Instance.new("UIScale")
+		pop.Name = "HoverPop"
+		pop.Parent = visual
+		hoverPop = pop
+		local function scaleTo(v: number): Tween
+			return TweenService:Create(pop, ROTATE.tweenInfo, { Scale = v })
+		end
+		button.MouseEnter:Connect(function()
+			play(scaleTo(WIDE.hover))
+		end)
+		button.MouseLeave:Connect(function()
+			play(scaleTo(1))
+		end)
+		button.MouseButton1Click:Connect(function()
+			local press = scaleTo(WIDE.press)
+			play(press)
+			press.Completed:Connect(function(state)
+				if state == Enum.PlaybackState.Completed then
+					play(scaleTo(1))
+				end
+			end)
 		end)
 	else
 		local function makeTween(scale: number, rot: number): Tween

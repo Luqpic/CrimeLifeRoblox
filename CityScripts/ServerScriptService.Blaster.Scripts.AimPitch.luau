@@ -14,11 +14,23 @@ local remote = ReplicatedStorage.Blaster.Remotes.AimPitch
 local MAX_PITCH = math.rad(Constants.SHOULDER_MAX_PITCH_DEGREES)
 local lastAt: { [Player]: number } = {}
 
-remote.OnServerEvent:Connect(function(player: Player, value: any)
+local aimAt: { [Player]: number } = {}
+
+remote.OnServerEvent:Connect(function(player: Player, value: any, aiming: any)
 	local pitch = shoulderMath.acceptPitch(value, MAX_PITCH)
 	local character = player.Character
 	if pitch == nil or not character then
 		return
+	end
+	-- 2026-12-01: aiming down the sights (a boolean only, a change at most ten times a second; ending the view always
+	-- clears it) is attribute Aiming: every view leans that head toward the right shoulder (AimPitchView)
+	local wants = if aiming == true then true else nil
+	if character:GetAttribute("Aiming") ~= wants then
+		local now = os.clock()
+		if wants == nil or shoulderMath.due(aimAt[player], now, 0.1) then
+			aimAt[player] = now
+			character:SetAttribute("Aiming", wants)
+		end
 	end
 	local now = os.clock()
 	if pitch ~= 0 and not shoulderMath.due(lastAt[player], now, Constants.AIM_PITCH_MIN_INTERVAL) then
@@ -30,4 +42,5 @@ end)
 
 Players.PlayerRemoving:Connect(function(player: Player)
 	lastAt[player] = nil
+	aimAt[player] = nil
 end)

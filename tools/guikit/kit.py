@@ -5,6 +5,9 @@ usage: python kit.py   -> sheet.html, slices.json ; render.sh renders and crops
 import json
 
 OUT = "#0b0e1c"        # outline, near-black navy
+# 2026-12-01 (developer: "it needs more thicker outlines around teh frame, the pills, the buttons, teh bars and all that.
+# To signify the cartoonishness"): every outline is thicker; OW is the bevelled bodies' outline (was 3)
+OW = 5
 NAVY_T, NAVY_B = "#2e3a6e", "#1f2750"   # panel fill
 RIM = "#5b6cb3"        # inner rim highlight
 CARD_T, CARD_B = "#25305e", "#1a2246"
@@ -55,7 +58,7 @@ def circle(cx, cy, r):
     return f"M{cx-r},{cy} A{r},{r} 0 1 0 {cx+r},{cy} A{r},{r} 0 1 0 {cx-r},{cy} Z"
 
 
-def beveled(shape_fn, x, y, w, h, colors, k, outline=OUT, ow=3, lip=4, gloss=0.22, shadow=True):
+def beveled(shape_fn, x, y, w, h, colors, k, outline=OUT, ow=OW, lip=4, gloss=0.22, shadow=True):
     """A chunky game-UI body: drop shadow, dark outline, colour gradient, a darker bottom lip, a glossy top and a light
     inner rim. shape_fn(x, y, w, h, k) -> path. colors = (top, mid, bottom, lipColor)."""
     top, mid, bot, lipc = colors
@@ -106,15 +109,15 @@ PAD = 6  # room for the drop shadow and anti-aliasing inside each cell
 comp("Panel", 104, 104, lambda x, y: beveled(rr, x, y, 92, 90, (NAVY_T, NAVY_T, NAVY_B, "#141a3a"), 20, lip=5, gloss=0.10),
      (28, 28, 28, 30), "panels and modals")
 # Card: rows, list items, chips inside a panel.
-comp("Card", 72, 72, lambda x, y: beveled(rr, x, y, 60, 58, (CARD_T, CARD_T, CARD_B, "#121836"), 14, ow=2.5, lip=3, gloss=0.08, shadow=False),
+comp("Card", 72, 72, lambda x, y: beveled(rr, x, y, 60, 58, (CARD_T, CARD_T, CARD_B, "#121836"), 14, ow=4, lip=3, gloss=0.08, shadow=False),
      (20, 20, 20, 22), "rows and cards inside panels")
 
 
 def well(x, y):
     parts = [f'<path d="{rrect(x, y, 48, 48, 12)}" fill="{OUT}"/>']
-    parts.append(f'<path d="{rrect(x+2.5, y+2.5, 43, 43, 10)}" fill="{grad([(0, WELL_T, 1), (1, WELL_B, 1)])}"/>')
-    parts.append(f'<path d="{rrect(x+2.5, y+2.5, 43, 10, 10)}" fill="#000" fill-opacity="0.25"/>')
-    parts.append(f'<path d="{rrect(x+2.5, y+2.5, 43, 43, 10)}" fill="none" stroke="#3a477f" stroke-opacity="0.6" stroke-width="1"/>')
+    parts.append(f'<path d="{rrect(x+4.5, y+4.5, 39, 39, 8)}" fill="{grad([(0, WELL_T, 1), (1, WELL_B, 1)])}"/>')
+    parts.append(f'<path d="{rrect(x+4.5, y+4.5, 39, 10, 8)}" fill="#000" fill-opacity="0.25"/>')
+    parts.append(f'<path d="{rrect(x+4.5, y+4.5, 39, 39, 8)}" fill="none" stroke="#3a477f" stroke-opacity="0.6" stroke-width="1"/>')
     return "".join(parts)
 
 
@@ -131,7 +134,7 @@ comp("Slot", 76, 76, lambda x, y: beveled(rr, x, y, 64, 62, (CARD_T, CARD_T, CAR
 
 
 def slot_on(x, y):
-    return beveled(rr, x, y, 64, 62, (CARD_T, CARD_T, CARD_B, "#121836"), 14, outline="#ffbe2e", ow=3.5, lip=4, gloss=0.1)
+    return beveled(rr, x, y, 64, 62, (CARD_T, CARD_T, CARD_B, "#121836"), 14, outline="#ffbe2e", ow=5.5, lip=4, gloss=0.1)
 
 
 comp("SlotSelected", 76, 76, slot_on, (20, 20, 20, 22), "hotbar slot, selected (gold rim)")
@@ -144,7 +147,7 @@ def close_btn(x, y):
     base = beveled(ci, x, y, 48, 48, RED, 0, lip=3, gloss=0.32)
     cx, cy = x + 24, y + 22.5
     d = 9
-    xs = (f'<path d="M{cx-d},{cy-d} L{cx+d},{cy+d} M{cx+d},{cy-d} L{cx-d},{cy+d}" stroke="{OUT}" stroke-width="9" stroke-linecap="round"/>'
+    xs = (f'<path d="M{cx-d},{cy-d} L{cx+d},{cy+d} M{cx+d},{cy-d} L{cx-d},{cy+d}" stroke="{OUT}" stroke-width="11" stroke-linecap="round"/>'
           f'<path d="M{cx-d},{cy-d} L{cx+d},{cy+d} M{cx+d},{cy-d} L{cx-d},{cy+d}" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>')
     return base + xs
 
@@ -167,8 +170,8 @@ comp("TabOff", 140, 52, tab(("#2b3566", "#243060", "#1c254d", "#141a3a")), (22, 
 
 def track(x, y):
     parts = [f'<path d="{rrect(x, y, 192, 24, 12)}" fill="{OUT}"/>',
-             f'<path d="{rrect(x+2.5, y+2.5, 187, 19, 9.5)}" fill="{grad([(0, "#0c1027", 1), (1, "#1a2246", 1)])}"/>',
-             f'<path d="{rrect(x+2.5, y+2.5, 187, 6, 3)}" fill="#000" fill-opacity="0.3"/>']
+             f'<path d="{rrect(x+4.5, y+4.5, 183, 15, 7.5)}" fill="{grad([(0, "#0c1027", 1), (1, "#1a2246", 1)])}"/>',
+             f'<path d="{rrect(x+4.5, y+4.5, 183, 5, 2.5)}" fill="#000" fill-opacity="0.3"/>']
     return "".join(parts)
 
 
@@ -179,9 +182,10 @@ def fill(c):
     top, mid, bot, lipc = c
 
     def body(x, y):
-        return (f'<path d="{rrect(x, y, 188, 20, 10)}" fill="{grad([(0, top, 1), (0.5, mid, 1), (1, bot, 1)])}"/>'
-                f'<path d="{rrect(x+3, y+2, 182, 7, 3.5)}" fill="#ffffff" fill-opacity="0.35"/>'
-                f'<path d="{rrect(x, y+14, 188, 6, 3)}" fill="{lipc}" fill-opacity="0.35"/>')
+        return (f'<path d="{rrect(x, y, 188, 20, 10)}" fill="{OUT}"/>'
+                f'<path d="{rrect(x+3, y+3, 182, 14, 7)}" fill="{grad([(0, top, 1), (0.5, mid, 1), (1, bot, 1)])}"/>'
+                f'<path d="{rrect(x+5, y+4, 178, 5, 2.5)}" fill="#ffffff" fill-opacity="0.35"/>'
+                f'<path d="{rrect(x+3, y+12, 182, 5, 2.5)}" fill="{lipc}" fill-opacity="0.35"/>')
     return body
 
 
@@ -191,14 +195,14 @@ for nm, col in (("FillGold", GOLD), ("FillLime", LIME), ("FillRed", RED), ("Fill
 
 def shield_badge(x, y):
     return beveled(sh, x, y, 52, 60, GOLD, 0, lip=0, gloss=0.25) + \
-        f'<path d="{shield(x+7, y+7, 38, 45)}" fill="{grad([(0, NAVY_T, 1), (1, "#18204a", 1)])}" stroke="{OUT}" stroke-width="2"/>'
+        f'<path d="{shield(x+7, y+7, 38, 45)}" fill="{grad([(0, NAVY_T, 1), (1, "#18204a", 1)])}" stroke="{OUT}" stroke-width="3.5"/>'
 
 
 comp("ShieldBadge", 64, 72, shield_badge, None, "level badge (number on top)")
 
 
 def tag(x, y):
-    return beveled(ch, x, y, 120, 28, ("#ffffff", "#e8ebf5", "#b9c0d6", "#6c738c"), 10, ow=2.5, lip=3, gloss=0.25, shadow=False)
+    return beveled(ch, x, y, 120, 28, ("#ffffff", "#e8ebf5", "#b9c0d6", "#6c738c"), 10, ow=4, lip=3, gloss=0.25, shadow=False)
 
 
 comp("Tag", 128, 36, tag, (16, 12, 16, 14), "rarity tag, tinted per rarity with ImageColor3")
@@ -206,8 +210,8 @@ comp("Tag", 128, 36, tag, (16, 12, 16, 14), "rarity tag, tinted per rarity with 
 
 def plate(x, y):
     parts = [f'<path d="{rrect(x, y, 120, 36, 18)}" fill="{OUT}" fill-opacity="0.9"/>',
-             f'<path d="{rrect(x+2.5, y+2.5, 115, 31, 15.5)}" fill="{grad([(0, "#2a3566", 0.95), (1, "#161d40", 0.95)])}"/>',
-             f'<path d="{rrect(x+2.5, y+2.5, 115, 31, 15.5)}" fill="none" stroke="#ffbe2e" stroke-opacity="0.85" stroke-width="1.6"/>']
+             f'<path d="{rrect(x+4.5, y+4.5, 111, 27, 13.5)}" fill="{grad([(0, "#2a3566", 0.95), (1, "#161d40", 0.95)])}"/>',
+             f'<path d="{rrect(x+4.5, y+4.5, 111, 27, 13.5)}" fill="none" stroke="#ffbe2e" stroke-opacity="0.85" stroke-width="1.8"/>']
     return "".join(parts)
 
 
@@ -217,7 +221,7 @@ comp("Plate", 132, 48, plate, (22, 17, 22, 18), "overhead name plate, currency p
 def ring(colors):
     def body(x, y):
         return beveled(ci, x, y, 52, 52, GOLD, 0, lip=0, gloss=0.2) + \
-            f'<path d="{circle(x+26, y+25, 19)}" fill="{grad([(0, colors[0], 1), (1, colors[1], 1)])}" stroke="{OUT}" stroke-width="2"/>'
+            f'<path d="{circle(x+26, y+25, 19)}" fill="{grad([(0, colors[0], 1), (1, colors[1], 1)])}" stroke="{OUT}" stroke-width="3.5"/>'
     return body
 
 
@@ -237,9 +241,9 @@ def star(filled):
             pts.append(f"{cx + rad * math.cos(a):.2f},{cy + rad * math.sin(a):.2f}")
         d = "M" + " L".join(pts) + " Z"
         if filled:
-            return (f'<path d="{d}" fill="{OUT}" stroke="{OUT}" stroke-width="5" stroke-linejoin="round"/>'
+            return (f'<path d="{d}" fill="{OUT}" stroke="{OUT}" stroke-width="8" stroke-linejoin="round"/>'
                     f'<path d="{d}" fill="{grad([(0, "#fff0a6", 1), (0.5, "#ffc83a", 1), (1, "#e68a10", 1)])}"/>')
-        return (f'<path d="{d}" fill="{OUT}" stroke="{OUT}" stroke-width="5" stroke-linejoin="round"/>'
+        return (f'<path d="{d}" fill="{OUT}" stroke="{OUT}" stroke-width="8" stroke-linejoin="round"/>'
                 f'<path d="{d}" fill="#2a3360"/>')
     return body
 
@@ -250,7 +254,7 @@ comp("StarOff", 40, 40, star(False), None, "wanted star, empty")
 
 def tooltip(x, y):
     parts = [f'<path d="{rrect(x, y, 96, 72, 14)}" fill="{OUT}"/>',
-             f'<path d="{rrect(x+2.5, y+2.5, 91, 67, 11.5)}" fill="{grad([(0, "#f4f6ff", 1), (1, "#d9def2", 1)])}"/>']
+             f'<path d="{rrect(x+4.5, y+4.5, 87, 63, 9.5)}" fill="{grad([(0, "#f4f6ff", 1), (1, "#d9def2", 1)])}"/>']
     return "".join(parts)
 
 
@@ -262,20 +266,20 @@ def toggle(on):
         c = LIME if on else ("#3a4470", "#2c355f", "#202848", "#121836")
         base = beveled(rr, x, y, 88, 40, c, 20, lip=3, gloss=0.25)
         kx = x + (68 if on else 20)
-        knob = beveled(ci, kx - 17, y + 2, 34, 34, GREY, 0, ow=2.5, lip=2, gloss=0.35, shadow=False)
+        knob = beveled(ci, kx - 17, y + 2, 34, 34, GREY, 0, ow=4, lip=2, gloss=0.35, shadow=False)
         return base + knob
     return body
 
 
 comp("ToggleOn", 100, 52, toggle(True), None, "toggle on")
 comp("ToggleOff", 100, 52, toggle(False), None, "toggle off")
-comp("Knob", 48, 48, lambda x, y: beveled(ci, x, y, 36, 36, GREY, 0, ow=2.5, lip=2, gloss=0.35), None, "slider knob")
+comp("Knob", 48, 48, lambda x, y: beveled(ci, x, y, 36, 36, GREY, 0, ow=4, lip=2, gloss=0.35), None, "slider knob")
 
 
 def banner(x, y):
     # a title ribbon: gold chamfered band with darker tails
-    tails = (f'<path d="M{x},{y+12} H{x+30} V{y+44} H{x} L{x+10},{y+28} Z" fill="#b86a0c" stroke="{OUT}" stroke-width="3" stroke-linejoin="round"/>'
-             f'<path d="M{x+250},{y+12} H{x+220} V{y+44} H{x+250} L{x+240},{y+28} Z" fill="#b86a0c" stroke="{OUT}" stroke-width="3" stroke-linejoin="round"/>')
+    tails = (f'<path d="M{x},{y+12} H{x+30} V{y+44} H{x} L{x+10},{y+28} Z" fill="#b86a0c" stroke="{OUT}" stroke-width="5" stroke-linejoin="round"/>'
+             f'<path d="M{x+250},{y+12} H{x+220} V{y+44} H{x+250} L{x+240},{y+28} Z" fill="#b86a0c" stroke="{OUT}" stroke-width="5" stroke-linejoin="round"/>')
     return tails + beveled(ch, x + 18, y, 214, 48, GOLD, 14, lip=5, gloss=0.3)
 
 
@@ -284,7 +288,7 @@ comp("Ribbon", 262, 60, banner, (60, 24, 60, 26), "title ribbon")
 
 def divider(x, y):
     g = grad([(0, "#ffbe2e", 0.15), (0.5, "#ffe27a", 1), (1, "#ffbe2e", 0.15)], vertical=False)
-    return (f'<path d="M{x},{y+4} H{x+200}" stroke="{OUT}" stroke-opacity="0.8" stroke-width="7" stroke-linecap="round"/>'
+    return (f'<path d="M{x},{y+4} H{x+200}" stroke="{OUT}" stroke-opacity="0.9" stroke-width="9" stroke-linecap="round"/>'
             f'<path d="M{x+1},{y+4} H{x+199}" stroke="{g}" stroke-width="3.5" stroke-linecap="round"/>')
 
 
@@ -294,8 +298,8 @@ comp("Divider", 212, 14, divider, (20, 2, 20, 2), "gold divider")
 def vignette_panel(x, y):
     # a translucent dark strip for HUD cards (quest card, notifications), gold edge
     return (f'<path d="{rrect(x, y, 92, 76, 16)}" fill="{OUT}" fill-opacity="0.85"/>'
-            f'<path d="{rrect(x+2.5, y+2.5, 87, 71, 13.5)}" fill="{grad([(0, "#26305e", 0.92), (1, "#161d40", 0.92)])}"/>'
-            f'<path d="{rrect(x+2.5, y+2.5, 87, 71, 13.5)}" fill="none" stroke="#ffbe2e" stroke-opacity="0.9" stroke-width="2"/>'
+            f'<path d="{rrect(x+4.5, y+4.5, 83, 67, 11.5)}" fill="{grad([(0, "#26305e", 0.92), (1, "#161d40", 0.92)])}"/>'
+            f'<path d="{rrect(x+4.5, y+4.5, 83, 67, 11.5)}" fill="none" stroke="#ffbe2e" stroke-opacity="0.9" stroke-width="2.2"/>'
             f'<path d="{rrect(x+5, y+5, 82, 22, 10)}" fill="#ffffff" fill-opacity="0.05"/>')
 
 

@@ -131,3 +131,6 @@ Related: [[Engine Traps MOC]] · [[Camera and Input Traps]] · [[Streaming and R
 
 ## CharacterAdded fires before the character is in the world (2026-11-30)
 A server `PivotTo` in `CharacterAdded` right after `WaitForChild("HumanoidRootPart")` is undone: the character is not yet parented (position 0, 0, 0 for the first quarter second, measured) and the spawn then places it at the SpawnLocation. Wait until `character:IsDescendantOf(workspace)` (loop on `AncestryChanged`), then one `task.wait()`, then move it. [[2026-11-30 Phase 1 First Minute]]
+
+## An invisible Handle inflates a weapon's box (2026-12-01)
+Tools carry a transparent `Handle` (the crowbar's is a 0.92 stud cube, thicker than the bar). A pose sized from all parts' bounds held the back weapon off the body by the difference. Size such fits from visible parts only. [[2026-12-01 Outline Weight Hex Stats Avatar Frame Car Prompts]]

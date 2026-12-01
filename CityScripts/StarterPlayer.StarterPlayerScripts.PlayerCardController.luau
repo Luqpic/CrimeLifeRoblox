@@ -213,7 +213,9 @@ local function openCard(target: Player)
 			Players.GetUserThumbnailAsync,
 			Players,
 			target.UserId,
-			Enum.ThumbnailType.HeadShot,
+			-- head and shoulders (2026-12-01: the head shot cut off tall hats and horns at the square's edge), round
+			-- inside the gold hexagon frame (AvatarFrame)
+			Enum.ThumbnailType.AvatarBust,
 			Enum.ThumbnailSize.Size180x180
 		)
 		if ok and card.Parent then

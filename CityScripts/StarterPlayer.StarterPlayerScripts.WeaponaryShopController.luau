@@ -212,6 +212,9 @@ local backButton = detailPanel:WaitForChild("BackButton")
 local detailViewport = detailPanel:WaitForChild("DetailViewport") :: ViewportFrame
 local detailName = detailPanel:WaitForChild("DetailName")
 local statsContainer = detailPanel:WaitForChild("StatsContainer")
+-- 2026-12-01 (developer: "It looks generic, I want like this style"): the stats are a hexagon radar (UI.StatHex)
+local StatHex = require(ReplicatedStorage:WaitForChild("UI"):WaitForChild("StatHex"))
+local statHex = StatHex.build(statsContainer)
 local priceLabel = detailPanel:WaitForChild("PriceLabel")
 -- The price now lives as a dark pill INSIDE the buy button, the way the Figma detail state draws
 -- it, rather than as a separate icon+text row that duplicated the cash glyph beside it.
@@ -258,23 +261,6 @@ local levelAmountLabel = levelChip:WaitForChild("Amount") :: TextLabel
 levelAmountLabel.TextColor3 = LEVEL_BLUE
 levelChip.Parent = detailPanel
 
--- Full-bar reference values for the stat tracks. A bar needs a ceiling to read against, and these
--- are the top of each stat's range across the 32-weapon catalogue rather than per-weapon maxima,
--- so the bars stay comparable BETWEEN weapons -- which is the whole point of showing them.
-local STAT_MAX = { Damage = 100, FireRate = 1200, Magazine = 100, Range = 1000 }
-
-local function setStatBar(rowName: string, value: number)
-	local row = statsContainer:FindFirstChild(rowName)
-	local track = row and row:FindFirstChild("Track")
-	local fill = track and track:FindFirstChild("Fill")
-	if not fill then
-		return
-	end
-	local ratio = math.clamp(value / (STAT_MAX[rowName] or 1), 0, 1)
-	-- A zero-width fill still shows its 5px corner radius as a dot, so floor it at nothing visible.
-	fill.Visible = ratio > 0.001
-	fill.Size = UDim2.new(ratio, 0, 1, 0)
-end
 local actionButton = detailPanel:WaitForChild("ActionButton")
 -- The button's caption is a child TextLabel, not the button's own Text. A TextLabel cannot be inset
 -- from its edges without a UIPadding, and a UIPadding on the BUTTON would also offset the price
@@ -637,10 +623,6 @@ end
 -- ============================================
 -- DETAIL PANEL
 -- ============================================
-local function formatFireRate(rpm: number): string
-	return `{rpm} RPM`
-end
-
 -- The single player-wide Spraypaint balance -- reverted from a per-weapon figure (own balance plus a
 -- shared-bucket fallback). `weaponName` is accepted, and unused, only so every call site that reads
 -- "the balance for the weapon on screen" still has one signature to call.
@@ -919,28 +901,9 @@ function refreshDetailStats(weaponName: string)
 
 	detailName.Text = weaponName
 
-	local stockDamage = entry:GetAttribute("damage")
 	local level = player:GetAttribute(UpgradeConfig.attributeFor(weaponName)) or 0
 	local bonus = level * UpgradeConfig.DAMAGE_PER_LEVEL
-	statsContainer.Damage.Value.Text = if bonus > 0
-		then `{stockDamage + bonus} (+{bonus})`
-		else tostring(stockDamage)
-	statsContainer.FireRate.Value.Text = formatFireRate(entry:GetAttribute("rateOfFire"))
-	statsContainer.Magazine.Value.Text = tostring(entry:GetAttribute("magazineSize"))
-	statsContainer.Range.Value.Text = tostring(entry:GetAttribute("range"))
-
-	setStatBar("Damage", stockDamage + bonus)
-	setStatBar("FireRate", entry:GetAttribute("rateOfFire") or 0)
-	setStatBar("Magazine", entry:GetAttribute("magazineSize") or 0)
-	setStatBar("Range", entry:GetAttribute("range") or 0)
-
-	-- A melee weapon has no magazine, so the row is hidden rather than shown reading 0 -- which
-	-- looked like a stat the crowbar was simply bad at. The UIListLayout closes the gap.
-	local isMelee = entry:GetAttribute("Category") == "Melee"
-	local magazineRow = statsContainer:FindFirstChild("Magazine")
-	if magazineRow then
-		magazineRow.Visible = not isMelee
-	end
+	StatHex.set(statHex, StatHex.axesFor(entry, bonus), true)
 
 	categoryChip.Text = string.upper(entry:GetAttribute("Category") or "WEAPON")
 	descriptionLabel.Text = entry:GetAttribute("Description") or ""
@@ -1022,6 +985,10 @@ function refreshDetailStats(weaponName: string)
 	else
 		actionButton.Size = UDim2.fromOffset(column, actionButton.Size.Y.Offset)
 	end
+	-- the price or rarity pill fits its word ("COMMON" crowded the 68 px pill, "LEGENDARY" ran out of it)
+	local label = pricePillLabel :: TextLabel
+	local words = game:GetService("TextService"):GetTextSize(label.Text, label.TextSize, Enum.Font.FredokaOne, Vector2.new(1000, 100)) -- (the kit draws it in Fredoka One)
+	pricePill.Size = UDim2.fromOffset(math.max(68, math.ceil(words.X) + 26), pricePill.Size.Y.Offset)
 end
 
 -- Cash physically leaving the button the player just pressed: coins explode out of it and fade.

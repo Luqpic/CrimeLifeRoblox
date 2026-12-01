@@ -10,6 +10,22 @@ sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs 
 **Read this first after a context compaction.** It holds the request in progress, every answer the developer gave, what is done and what is next. Update it after each step. When a part is finished, it moves to a batch note in `70 Batches/` and the line here says so.
 
 
+## NEWEST request (2026-12-01, evening): skins frame, hex stats, crate hover, card faces, avatar frame, holster gap, head tilt, car prompts. DONE, see [[2026-12-01 Outline Weight Hex Stats Avatar Frame Car Prompts]]
+Prompt and picks: [[2026-12-01 Skins Frame Hex Stats Crate Hover Card Back Avatar Holster Tilt Car Prompt]]. New rule: [[Common Sense Completeness]].
+- [x] 1. Skins card: the inner well fits the tiles.
+- [x] 2. Weapon stats as a hexagon radar (6 real stats: damage, fire rate, magazine, range, reload speed, accuracy) with hexagon badges (built in Studio straight from the reference; no Claude Design board this time).
+- [x] 3. Crate select green button no longer shrinks on hover.
+- [x] 4. Crate stage cards: no weapon face visible before the flip.
+- [x] 5. Avatar: head and shoulders in a gold hexagon frame.
+- [x] 6. Back weapon sits on the back (no gap).
+- [x] 7. Head tilts right while aiming (everyone sees it).
+- [x] 8. Cars: DRIVE prompt (owner), RIDE prompts on new passenger seats; exits; phones.
+- [x] 9. Verify, mirrors, save, camera home, vault, commit.
+- [x] 10. (added mid-batch) Thicker outlines on every frame, pill, button and bar; the glow behind the weapon.
+- [x] 11. (added mid-batch) Buttons inside frames and the map with the HUD buttons' outline, on every GUI (Kit rim weight).
+- [x] 12. (added mid-batch) Edit sizes follow the test play (Play's scales in the Edit GUIs).
+- [x] 13. (added mid-batch) A txt with the prompts for the missing icons (`Art/GUIKit/Icon Prompts 2026-12-01b.txt`).
+
 ## NEWEST request (2026-12-01, after the icons): gacha, crate, death banner, weapon HUD, OBT motions, weapon page, player card, every GUI synced, phones, STORE. DONE, see [[2026-12-01 Gacha Fix Store Weapon HUD Holster GUI Audit]]
 Prompt and 7 picks: [[2026-12-01 Gacha Crate Death Banner Weapon HUD OBT Motions GUI Sync]]. New standing rules: phones and tablets never crowded ([[Phones First and Keep Optimised]]); every batch ends with the Edit camera on the spawn plots.
 

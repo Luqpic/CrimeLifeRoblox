@@ -361,14 +361,14 @@
  },
  "StarOn": {
   "file": "StarOn.png",
-  "w4": 136,
-  "h4": 129,
+  "w4": 148,
+  "h4": 141,
   "note": "wanted star"
  },
  "StarOff": {
   "file": "StarOff.png",
-  "w4": 136,
-  "h4": 129,
+  "w4": 148,
+  "h4": 141,
   "note": "wanted star, empty"
  },
  "Tooltip": {
@@ -403,26 +403,26 @@
  },
  "Ribbon": {
   "file": "Ribbon.png",
-  "w4": 1012,
+  "w4": 1020,
   "h4": 204,
   "note": "title ribbon",
   "slice": [
    240,
    96,
-   772,
+   780,
    100
   ]
  },
  "Divider": {
   "file": "Divider.png",
-  "w4": 828,
-  "h4": 28,
+  "w4": 836,
+  "h4": 36,
   "note": "gold divider",
   "slice": [
    80,
    8,
-   748,
-   20
+   756,
+   28
   ]
  },
  "HudCard": {

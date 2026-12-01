@@ -36,7 +36,11 @@ A HUD button opens a card with the player's display name, Roblox profile photo, 
 - CASH is the current balance, not lifetime earnings; nothing tracks lifetime cash (a lifetime stat was offered to the developer on 2026-09-18; not built).
 - The View Card prompt and the BindableEvent round trip have not been exercised with a real second client.
 
+## Gold hexagon avatar (2026-12-01)
+`PlayerCard.AvatarFrame` (gold pointy-top hexagon, `Art/GUIKit/Stats/AvatarFrame.png`) holds the round `Thumbnail` (AvatarBust 180, UICorner circle, dark rim, 94 px); `LevelBadge` sits on the frame's lower right corner. The thumbnail has no kit rule any more. [[2026-12-01 Outline Weight Hex Stats Avatar Frame Car Prompts]]
+
 ## History
+- 2026-12-01 (evening): gold hexagon avatar. [[2026-12-01 Outline Weight Hex Stats Avatar Frame Car Prompts]]
 - 2026-12-01: rebuilt in the kit: gold ribbon, the X always drawn, level shield (`LevelBadge`), rank pill, bars with values inside, cash well, kill tiles with icons. [[2026-12-01 Gacha Fix Store Weapon HUD Holster GUI Audit]]
 - 2026-09-24: `RankLabel` under the name; `StatsContainer` moved 11 px down. [[FPS-Criminal-Ranks-Overhead-Health-Icons-Toast-Icons]]
 - 2026-09-24: Health and Experience icons on the HEALTH and XP rows. [[FPS-Kill-Toast-XP-Line-Gun-Icons-Leveling-Icons]]

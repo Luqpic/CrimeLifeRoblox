@@ -37,5 +37,9 @@ Players buy cars with cash, customise them in a garage (paint, rims, underglow, 
 - Only the driver poses the wheels; on other screens they stand still (open item).
 - MeshPart MeshId cannot change at runtime: rims replace the wheel part and rewire its Motor6D.
 
+## Getting in: Drive and Ride (2026-12-01)
+Every rig has `Passenger1` (front), `Passenger2` and `Passenger3` (rear) welded to the Chassis; all seats `CanTouch` off. `VehicleService.seatPrompts` adds a `SeatPrompt` per seat (Drive on the DriveSeat for the owner, Ride on the passenger seats; attributes `Drive`, `PromptLabel`; `OnePerButton`); the server checks each press (alive, not seated, seat free, 12 studs, only the owner drives) and calls `Sit`; despawn empties every seat. `VehicleClient` shows Drive only to the owner, Ride only to others, hides taken seats and every prompt while you sit. Out: jump. [[2026-12-01 Outline Weight Hex Stats Avatar Frame Car Prompts]]
+
 ## History
+- 2026-12-01 (evening): getting in: drive and ride. [[2026-12-01 Outline Weight Hex Stats Avatar Frame Car Prompts]]
 - 2026-12-01: built (cars, garage, point-to-spawn, driving). [[2026-12-01 Big Batch Cinematic Crates Cars Puzzles Optimisation]]

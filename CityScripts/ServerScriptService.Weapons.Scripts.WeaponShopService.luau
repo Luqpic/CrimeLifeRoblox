@@ -34,7 +34,9 @@ end
 local catalogFolder = Instance.new("Folder")
 catalogFolder.Name = "Catalog"
 
-local CATALOG_ATTRIBUTES = { "Category", "Price", "Gamepass", "damage", "rateOfFire", "magazineSize", "range", "ShopViewRotation", "Description", "Rarity" }
+-- (2026-12-01: + reload, spread, pellets and the melee extras for the weapon page's hexagon stats, UI.StatHex)
+local CATALOG_ATTRIBUTES = { "Category", "Price", "Gamepass", "damage", "rateOfFire", "magazineSize", "range", "ShopViewRotation", "Description", "Rarity",
+	"reloadTime", "spread", "raysPerShot", "knockbackForce", "bleedDuration", "bleedDamagePerSecond", "stunDuration" }
 
 for _, template in WEAPONS_FOLDER:GetChildren() do
 	-- Category, not Price: every weapon has a Category, only sellable ones have a Price. Keying

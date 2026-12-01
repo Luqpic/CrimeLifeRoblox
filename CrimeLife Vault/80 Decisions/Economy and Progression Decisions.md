@@ -12,6 +12,7 @@ Calls about Cash, XP, levels, quests and saving. The code is in [[Economy and Ca
 ## Newest first
 - 2026-12-01 (picker "Cash only"): cars cost cash only, no starter car (Getaway Hatch 2,500 to Mobster Classic 40,000); paints 500, rims 750, underglow 1,000 once per car; upgrades 1,500 / 3,500 / 7,000 per level. Admins can give rolls and keys, force a roll, reset pity, and give everyone a free roll. [[2026-12-01 Big Batch Cinematic Crates Cars Puzzles Optimisation]]
 
+- **2026-12-01: cars are entered by prompt only; the owner drives, anyone else rides** (picked "Owner drives, others ride"); three passenger seats in every car; walking into a seat sits nobody. [[2026-12-01 Outline Weight Hex Stats Avatar Frame Car Prompts]]
 - **2026-11-30 (late): the first-score reward is one free Standard crate roll** (picker "One free crate roll", chosen knowing the 11-20 "NO free gun" rule: it is a gacha roll, not a fixed gun). A restricted account gets the roll's 300 cash. [[2026-11-30 Phase 1 First Minute]]
 
 - **2026-11-20 morning: no free starter gun; weapons go gacha.** The developer: "NO free gun, actually I want to revamp the weaponary. Instead of buying, we are doing gacha." A future batch. [[2026-11-20 Walking Bank Guards and Edit Rigs]]

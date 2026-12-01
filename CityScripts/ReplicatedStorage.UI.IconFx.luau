@@ -12,6 +12,8 @@
 -- the button's own hover effects are left alone.
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+local GuiService = game:GetService("GuiService")
 
 local Icons = require(script.Parent:WaitForChild("Icons")) :: { [string]: string }
 local Kit = require(script.Parent:WaitForChild("Kit"))
@@ -283,6 +285,9 @@ function IconFx.label(button: GuiButton, text: string, side: string?)
 			tip = t
 		end
 		local t = tip :: TextLabel
+		-- the button's HoverLabel is read each time, so a label that changes (a weapon's stat) stays current
+		local live = button:GetAttribute("HoverLabel")
+		t.Text = if typeof(live) == "string" and live ~= "" then live else text
 		local p, s = button.AbsolutePosition, button.AbsoluteSize
 		local inset = l.AbsolutePosition
 		t.Position = if side == "above"
@@ -309,6 +314,18 @@ function IconFx.label(button: GuiButton, text: string, side: string?)
 	end)
 	button:GetPropertyChangedSignal("Visible"):Connect(hide)
 	button.Activated:Connect(hide)
+	-- 2026-12-01: a button that slides out from under a still cursor gets no MouseLeave (the HUD going away for a
+	-- panel left "ADMIN" over the crate panel): the tip goes once the cursor is no longer over the button
+	button:GetPropertyChangedSignal("AbsolutePosition"):Connect(function()
+		if not tip or not tip.Visible then
+			return
+		end
+		local m = UserInputService:GetMouseLocation() - GuiService:GetGuiInset()
+		local p, sz = button.AbsolutePosition, button.AbsoluteSize
+		if m.X < p.X or m.Y < p.Y or m.X > p.X + sz.X or m.Y > p.Y + sz.Y then
+			hide()
+		end
+	end)
 end
 
 return IconFx

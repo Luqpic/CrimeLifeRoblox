@@ -22,13 +22,15 @@ local function readTargets()
 		if character and character.Parent then
 			local target = character:GetAttribute("AimPitch")
 			target = if type(target) == "number" then target else 0
+			local roll = if character:GetAttribute("Aiming") == true then 1 else 0 -- (the head's aim lean, 2026-12-01)
 			local entry = tilted[character]
-			if not entry and target ~= 0 then
-				entry = { current = 0 }
+			if not entry and (target ~= 0 or roll ~= 0) then
+				entry = { current = 0, roll = 0 }
 				tilted[character] = entry
 			end
 			if entry then
 				entry.target = target
+				entry.rollTarget = roll
 			end
 		end
 	end
@@ -63,8 +65,12 @@ RunService.RenderStepped:Connect(function(dt: number)
 		if entry.target == 0 and math.abs(entry.current) < 0.005 then
 			entry.current = 0
 		end
-		ShoulderCamera.tilt(entry.waist, entry.neck, entry.current)
-		if entry.current == 0 and entry.target == 0 then
+		entry.roll += ((entry.rollTarget or 0) - entry.roll) * a
+		if (entry.rollTarget or 0) == 0 and entry.roll < 0.005 then
+			entry.roll = 0
+		end
+		ShoulderCamera.tilt(entry.waist, entry.neck, entry.current, nil, entry.roll)
+		if entry.current == 0 and entry.target == 0 and entry.roll == 0 and (entry.rollTarget or 0) == 0 then
 			tilted[character] = nil
 		end
 	end

@@ -45,7 +45,11 @@ The Phase 1 ground strip is replaced by OBT's guide beam in lime (`StarterPlayer
 ## Live route (2026-12-01)
 The route is drawn from the point you are heading for (`route.next`), plus a head segment from you to it placed every frame; passing a point drops it; 45 studs off the segment you are on asks for a new route (at most every 3 s, `ask(id, true, true)` never clears it). The minimap leaves with the HUD (UI.Panels) and `placeMinimap` waits while `Panels.hudAway()`. [[2026-12-01 Big Batch Cinematic Crates Cars Puzzles Optimisation]]
 
+## Minimap rim (2026-12-01)
+`placeMinimap` gives the minimap's UIStroke the kit's dark outline at the HUD buttons' weight (`5 x Kit.hudScale() / its UIScale`), square or round. [[2026-12-01 Outline Weight Hex Stats Avatar Frame Car Prompts]]
+
 ## History
+- 2026-12-01 (evening): minimap rim. [[2026-12-01 Outline Weight Hex Stats Avatar Frame Car Prompts]]
 - 2026-12-01: phones and tablets: a small round minimap top right, the route's edge marker on the circle; the quest log says what to do when empty. [[2026-12-01 Gacha Fix Store Weapon HUD Holster GUI Audit]]
 - 2026-11-30: OBT's arrow in lime replaces the ground trail; pop and fade; templates hidden; Edit place. [[2026-11-30 Arrow Crates Crouch Guards Transitions Puzzles]]
 - 2026-11-30: built. [[2026-11-30 Phase 1 First Minute]]

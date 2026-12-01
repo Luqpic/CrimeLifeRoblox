@@ -42,7 +42,11 @@ Replaces Roblox's default proximity prompt everywhere with the project's own fac
 - **Automation shows a prompt only while its part is on screen.** In the city's first run a prompt could be held through `InputHoldBegin` / `InputHoldEnd` only with the camera aimed at its part; with the first-person camera facing away, `InputHoldBegin` and a real E press did nothing ([[Open Items]]).
 - Prompts on NPCs whose prompt part sits inside the rig need `RequiresLineOfSight = false`.
 
+## Tap and action word (2026-12-01)
+`UI.PromptUI` (mirrored since 2026-12-01): a touch on the prompt's disc holds it (`InputHoldBegin` / `InputHoldEnd`; Custom style prompts had no touch target, so phones could use no prompt); a prompt with attribute `PromptLabel` shows its ActionText in a kit pill right of the disc (the car seats), others keep the key-only face. [[2026-12-01 Outline Weight Hex Stats Avatar Frame Car Prompts]]
+
 ## History
+- 2026-12-01 (evening): tap and action word. [[2026-12-01 Outline Weight Hex Stats Avatar Frame Car Prompts]]
 - 2026-11-20: holding a robbery prompt locks the controls and eases the player to 2.2 to 3.2 studs from the object, facing it, until they let go or the minigame closes (`InteractionAnimations` `lock` / `unlock`). [[2026-11-20 Smooth Enemies Patrols and Dropped Duffels]]
 - 2026-11-20: holding a robbery prompt (and an open lockpick, hack or word-scramble minigame) plays a clip on the player's character that everyone sees (`StarterPlayerScripts.InteractionAnimations`, ids in `ReplicatedStorage.Combat.Clips`). [[2026-11-20 Interaction Animations and Takedown Prompt]]
 - 2026-11-16 (city): the heist prompts (registers, terminals, C4, `Go to Vault`, `Vault Door`, `Return to Lobby`) run on this face; of the city's 26 old leftover prompts, 2 went with the quarantined art buildings and 4 are still in `Workspace.Map` (casino, warehouse), all saved `Default` and forced to `Custom` at runtime; where the other 20 are is not recorded (Open Item). [[2026-11-16 Robbery Systems Into City]]

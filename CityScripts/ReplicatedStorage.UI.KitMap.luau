@@ -226,9 +226,8 @@ return {
 		{ "WeaponaryShop.ShopArea.DetailPanel.HeroStage", "Well" },
 		-- 2026-12-01 (developer: "rework it and make it look proper"): the stats in one titled card (StatsTitle above them)
 		{ "WeaponaryShop.ShopArea.DetailPanel.StatsContainer", "Card", ALWAYS },
+		-- (2026-12-01: the stat rows became the hexagon radar, UI.StatHex, which skins its own value tags)
 		{ "WeaponaryShop.ShopArea.DetailPanel.LevelChip", "Plate" },
-		{ "WeaponaryShop.ShopArea.DetailPanel.StatsContainer.*.Label", "PillNavy", ALWAYS },
-		{ "WeaponaryShop.ShopArea.DetailPanel.StatsContainer.*.Value", "Plate", ALWAYS },
 		{ "WeaponaryShop.TitleBar.CashChip", "Plate" },
 		{ "WeaponaryShop.TitleBar.CloseButton", "Close" },
 		{ "WeaponaryShop.InventoryColumn.Slots.*", "Card", stateByRim("SlotSelected", "Card") },
@@ -238,8 +237,6 @@ return {
 		{ "WeaponaryShop.ShopArea.DetailPanel.EquipButton", "ButtonGold" },
 		{ "WeaponaryShop.ShopArea.DetailPanel.CategoryChip", "PillNavy" },
 		{ "WeaponaryShop.ShopArea.DetailPanel.SpraypaintChip", "Plate" },
-		{ "WeaponaryShop.ShopArea.DetailPanel.StatsContainer.*.Track", "BarTrack" },
-		{ "WeaponaryShop.ShopArea.DetailPanel.StatsContainer.*.Track.Fill", "FillGold" },
 	},
 	CrateGui = {
 		{ "Panel", "Panel" },
@@ -353,7 +350,7 @@ return {
 		{ "PlayerCard", "Panel" },
 		{ "PlayerCard.BannerPlate", "Ribbon", ribbonTitle("PROFILE") },
 		{ "PlayerCard.CloseButton", "Close", ALWAYS },
-		{ "PlayerCard.Thumbnail", "Well", BEHIND },
+		-- (2026-12-01: the avatar sits in its own gold hexagon frame, PlayerCard.AvatarFrame, not a Well)
 		{ "PlayerCard.LevelBadge", "ShieldBadge" },
 		{ "PlayerCard.RankLabel", "PillNavy", ALWAYS },
 		{ "PlayerCard.StatsContainer.CashRow.Track", "Well" },

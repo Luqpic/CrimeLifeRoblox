@@ -31,52 +31,52 @@ Kit.STROKE = 1.5
 
 -- name = { id, w, h (1x size), slice = 9-slice centre at 4x, nil = fixed picture drawn with Fit }
 Kit.PIECES = {
-	BarTrack = { id = "rbxassetid://129095605753465", w = 192, h = 24, slice = Rect.new(56, 44, 712, 48) },
-	ButtonGold = { id = "rbxassetid://103955480474854", w = 160, h = 55, slice = Rect.new(120, 100, 520, 108) },
-	ButtonGrey = { id = "rbxassetid://135163869175783", w = 160, h = 55, slice = Rect.new(120, 100, 520, 108) },
-	ButtonLime = { id = "rbxassetid://135509988234229", w = 160, h = 55, slice = Rect.new(120, 100, 520, 108) },
-	ButtonNavy = { id = "rbxassetid://95821371888830", w = 160, h = 55, slice = Rect.new(120, 100, 520, 108) },
-	ButtonRed = { id = "rbxassetid://100674356574020", w = 160, h = 55, slice = Rect.new(120, 100, 520, 108) },
-	Card = { id = "rbxassetid://134747036812177", w = 60, h = 58, slice = Rect.new(80, 80, 160, 144) },
-	Close = { id = "rbxassetid://114668378032834", w = 48, h = 51, slice = nil },
-	Divider = { id = "rbxassetid://95727122243922", w = 207, h = 7, slice = Rect.new(80, 8, 748, 20) },
-	FillCyan = { id = "rbxassetid://75445885246943", w = 188, h = 20, slice = Rect.new(48, 36, 704, 40) },
-	FillGold = { id = "rbxassetid://71205522051965", w = 188, h = 20, slice = Rect.new(48, 36, 704, 40) },
-	FillLime = { id = "rbxassetid://94395700852874", w = 188, h = 20, slice = Rect.new(48, 36, 704, 40) },
-	FillRed = { id = "rbxassetid://117593644357114", w = 188, h = 20, slice = Rect.new(48, 36, 704, 40) },
-	FillWhite = { id = "rbxassetid://133940046429421", w = 188, h = 20, slice = Rect.new(48, 36, 704, 40) },
-	HudCard = { id = "rbxassetid://131679279177687", w = 92, h = 76, slice = Rect.new(96, 96, 272, 208) },
-	Knob = { id = "rbxassetid://111897056352901", w = 36, h = 39, slice = nil },
-	Panel = { id = "rbxassetid://122255084691756", w = 92, h = 93, slice = Rect.new(112, 112, 256, 252) },
-	PillGold = { id = "rbxassetid://80305031038384", w = 120, h = 47, slice = Rect.new(104, 80, 376, 92) },
-	PillLime = { id = "rbxassetid://81751462264881", w = 120, h = 47, slice = Rect.new(104, 80, 376, 92) },
-	PillNavy = { id = "rbxassetid://119822118501998", w = 120, h = 47, slice = Rect.new(104, 80, 376, 92) },
-	PillRed = { id = "rbxassetid://74768886137653", w = 120, h = 47, slice = Rect.new(104, 80, 376, 92) },
-	Plate = { id = "rbxassetid://98084877273124", w = 120, h = 36, slice = Rect.new(88, 68, 392, 72) },
-	Ribbon = { id = "rbxassetid://134503579056893", w = 253, h = 51, slice = Rect.new(240, 96, 772, 100) },
-	RingActive = { id = "rbxassetid://96414676816510", w = 52, h = 55, slice = nil },
-	RingOpen = { id = "rbxassetid://117938031197292", w = 52, h = 55, slice = nil },
-	RingSealed = { id = "rbxassetid://77454133811454", w = 52, h = 55, slice = nil },
-	RoundLime = { id = "rbxassetid://111234391868243", w = 48, h = 51, slice = nil },
-	RoundNavy = { id = "rbxassetid://112582006995361", w = 48, h = 51, slice = nil },
-	RoundRed = { id = "rbxassetid://133555143838415", w = 48, h = 51, slice = nil },
-	ShieldBadge = { id = "rbxassetid://93534061143998", w = 52, h = 63, slice = nil },
-	Slot = { id = "rbxassetid://83469475688590", w = 64, h = 65, slice = Rect.new(80, 80, 176, 172) },
-	SlotSelected = { id = "rbxassetid://94992438443920", w = 64, h = 65, slice = Rect.new(80, 80, 176, 172) },
-	SquareGold = { id = "rbxassetid://81017392286822", w = 76, h = 77, slice = Rect.new(104, 104, 200, 196) },
-	SquareNavy = { id = "rbxassetid://134408521796335", w = 76, h = 77, slice = Rect.new(104, 104, 200, 196) },
-	StarOff = { id = "rbxassetid://132016123542332", w = 34, h = 32, slice = nil },
-	StarOn = { id = "rbxassetid://96293875883300", w = 34, h = 32, slice = nil },
-	TabOff = { id = "rbxassetid://108075025590798", w = 128, h = 46, slice = Rect.new(88, 80, 424, 160) },
-	TabOn = { id = "rbxassetid://78530582469390", w = 128, h = 46, slice = Rect.new(88, 80, 424, 160) },
-	Tag = { id = "rbxassetid://120832907940390", w = 120, h = 28, slice = Rect.new(64, 48, 416, 56) },
-	ToggleOff = { id = "rbxassetid://82782116065711", w = 88, h = 43, slice = nil },
-	ToggleOn = { id = "rbxassetid://95542851511037", w = 88, h = 43, slice = nil },
-	Tooltip = { id = "rbxassetid://83684644906517", w = 96, h = 72, slice = Rect.new(80, 80, 304, 208) },
-	ButtonWhite = { id = "rbxassetid://92607902872901", w = 160, h = 55, slice = Rect.new(120, 100, 520, 108) },
-	PillWhite = { id = "rbxassetid://86901294674771", w = 120, h = 47, slice = Rect.new(104, 80, 376, 92) },
-	SlotWhite = { id = "rbxassetid://117554670325099", w = 64, h = 65, slice = Rect.new(80, 80, 176, 172) },
-	Well = { id = "rbxassetid://85717141188556", w = 48, h = 48, slice = Rect.new(64, 64, 128, 128) },
+	BarTrack = { id = "rbxassetid://131308948038685", w = 192, h = 24, slice = Rect.new(56, 44, 712, 48) },
+	ButtonGold = { id = "rbxassetid://90009644894663", w = 160, h = 55, slice = Rect.new(120, 100, 520, 108) },
+	ButtonGrey = { id = "rbxassetid://99276416773535", w = 160, h = 55, slice = Rect.new(120, 100, 520, 108) },
+	ButtonLime = { id = "rbxassetid://77263620704655", w = 160, h = 55, slice = Rect.new(120, 100, 520, 108) },
+	ButtonNavy = { id = "rbxassetid://87053008637609", w = 160, h = 55, slice = Rect.new(120, 100, 520, 108) },
+	ButtonRed = { id = "rbxassetid://90927822624443", w = 160, h = 55, slice = Rect.new(120, 100, 520, 108) },
+	Card = { id = "rbxassetid://82508124818918", w = 60, h = 58, slice = Rect.new(80, 80, 160, 144) },
+	Close = { id = "rbxassetid://116755082890006", w = 48, h = 51, slice = nil },
+	Divider = { id = "rbxassetid://121497084764551", w = 209, h = 9, slice = Rect.new(80, 8, 756, 28) },
+	FillCyan = { id = "rbxassetid://117347618563771", w = 188, h = 20, slice = Rect.new(48, 36, 704, 40) },
+	FillGold = { id = "rbxassetid://75341695836757", w = 188, h = 20, slice = Rect.new(48, 36, 704, 40) },
+	FillLime = { id = "rbxassetid://130983281466288", w = 188, h = 20, slice = Rect.new(48, 36, 704, 40) },
+	FillRed = { id = "rbxassetid://80210321182961", w = 188, h = 20, slice = Rect.new(48, 36, 704, 40) },
+	FillWhite = { id = "rbxassetid://81574171419932", w = 188, h = 20, slice = Rect.new(48, 36, 704, 40) },
+	HudCard = { id = "rbxassetid://90034281647282", w = 92, h = 76, slice = Rect.new(96, 96, 272, 208) },
+	Knob = { id = "rbxassetid://103897161459010", w = 36, h = 39, slice = nil },
+	Panel = { id = "rbxassetid://91588736664961", w = 92, h = 93, slice = Rect.new(112, 112, 256, 252) },
+	PillGold = { id = "rbxassetid://107053066520973", w = 120, h = 47, slice = Rect.new(104, 80, 376, 92) },
+	PillLime = { id = "rbxassetid://93688660588064", w = 120, h = 47, slice = Rect.new(104, 80, 376, 92) },
+	PillNavy = { id = "rbxassetid://97705113800918", w = 120, h = 47, slice = Rect.new(104, 80, 376, 92) },
+	PillRed = { id = "rbxassetid://75481883353600", w = 120, h = 47, slice = Rect.new(104, 80, 376, 92) },
+	Plate = { id = "rbxassetid://130282139994124", w = 120, h = 36, slice = Rect.new(88, 68, 392, 72) },
+	Ribbon = { id = "rbxassetid://74886455731270", w = 255, h = 51, slice = Rect.new(240, 96, 780, 100) },
+	RingActive = { id = "rbxassetid://123643859545657", w = 52, h = 55, slice = nil },
+	RingOpen = { id = "rbxassetid://130500814410236", w = 52, h = 55, slice = nil },
+	RingSealed = { id = "rbxassetid://109029507771909", w = 52, h = 55, slice = nil },
+	RoundLime = { id = "rbxassetid://75907894558377", w = 48, h = 51, slice = nil },
+	RoundNavy = { id = "rbxassetid://73324528895035", w = 48, h = 51, slice = nil },
+	RoundRed = { id = "rbxassetid://70905104094831", w = 48, h = 51, slice = nil },
+	ShieldBadge = { id = "rbxassetid://120346064059521", w = 52, h = 63, slice = nil },
+	Slot = { id = "rbxassetid://77054422340723", w = 64, h = 65, slice = Rect.new(80, 80, 176, 172) },
+	SlotSelected = { id = "rbxassetid://86251579395929", w = 64, h = 65, slice = Rect.new(80, 80, 176, 172) },
+	SquareGold = { id = "rbxassetid://73231063812237", w = 76, h = 77, slice = Rect.new(104, 104, 200, 196) },
+	SquareNavy = { id = "rbxassetid://123728454742111", w = 76, h = 77, slice = Rect.new(104, 104, 200, 196) },
+	StarOff = { id = "rbxassetid://130019680743996", w = 37, h = 35, slice = nil },
+	StarOn = { id = "rbxassetid://130290007073349", w = 37, h = 35, slice = nil },
+	TabOff = { id = "rbxassetid://75560831121211", w = 128, h = 46, slice = Rect.new(88, 80, 424, 160) },
+	TabOn = { id = "rbxassetid://80735795126356", w = 128, h = 46, slice = Rect.new(88, 80, 424, 160) },
+	Tag = { id = "rbxassetid://115979314907398", w = 120, h = 28, slice = Rect.new(64, 48, 416, 56) },
+	ToggleOff = { id = "rbxassetid://86143322231229", w = 88, h = 43, slice = nil },
+	ToggleOn = { id = "rbxassetid://89518763735971", w = 88, h = 43, slice = nil },
+	Tooltip = { id = "rbxassetid://87539711329544", w = 96, h = 72, slice = Rect.new(80, 80, 304, 208) },
+	ButtonWhite = { id = "rbxassetid://131196013752874", w = 160, h = 55, slice = Rect.new(120, 100, 520, 108) },
+	PillWhite = { id = "rbxassetid://94314122883680", w = 120, h = 47, slice = Rect.new(104, 80, 376, 92) },
+	SlotWhite = { id = "rbxassetid://137853150822189", w = 64, h = 65, slice = Rect.new(80, 80, 176, 172) },
+	Well = { id = "rbxassetid://133033748762647", w = 48, h = 48, slice = Rect.new(64, 64, 128, 128) },
 	-- Heist gadgets (2026-12-01, Art/GUIKit/Gadgets, tools/guikit/gadgets.py): the puzzles as drawn devices
 	CableWhite = { id = "rbxassetid://119946209625677", w = 120, h = 18, slice = Rect.new(48, 32, 432, 40) },
 	GadgetPlate = { id = "rbxassetid://130816190095391", w = 120, h = 121, slice = Rect.new(120, 120, 360, 348) },
@@ -148,19 +148,83 @@ local function onColour(piece: any): boolean
 	return p:find("Gold") ~= nil or p:find("Lime") ~= nil or p:find("Red") ~= nil
 end
 
--- An element smaller than the piece's 1x size gets proportionally thinner rims instead of corners
--- that overlap (crate odds bars are 7 px tall, the bar piece's caps are 23).
-local function fitSlice(img: ImageLabel | ImageButton, holder: GuiObject, name: string)
+-- Scales that animate (pops, hovers, tilts, icon moves): not part of an element's resting size.
+local TRANSIENT_SCALES = { Pop = true, HoverPop = true, TiltScale = true, FxScale = true, PopScale = true, IconScale = true }
+
+-- The UIScales between `node` and its ScreenGui (the ScreenGui's own included): offsets under them are multiplied by
+-- their product, so a size measured in screen pixels has to be divided by it before it is written back as an offset.
+-- restOnly leaves out the animating ones (the resting size).
+local function scaleAbove(node: Instance, restOnly: boolean?): number
+	local k = 1
+	local n: Instance? = node
+	while n do
+		local s = n:FindFirstChildOfClass("UIScale")
+		if s and not (restOnly and TRANSIENT_SCALES[s.Name]) then
+			k *= s.Scale
+		end
+		if n:IsA("LayerCollector") then
+			break
+		end
+		n = n.Parent
+	end
+	return math.max(k, 0.05)
+end
+
+-- The HUD column's scale on this screen (StarterPlayerScripts.HudClusterScale uses it): the 1080 px design canvas,
+-- floored where the 76 px buttons would drop under a 44 px touch target. Edit reads its own viewport too: the Edit
+-- copies carry Play's scales (2026-12-01, developer: "the icons looks big in my viewport but small in the test play").
+function Kit.hudScale(): number
+	local camera = workspace.CurrentCamera
+	if not camera or camera.ViewportSize.Y <= 0 then
+		return 1
+	end
+	return math.clamp(camera.ViewportSize.Y / 1080, 44 / 76, 1)
+end
+
+-- Rim weight (2026-12-01, developer: "The button inside the frame doesn't have the outline that the HUD buttons have,
+-- I want them to have the same thickness ... PLEASE DO FOR ALL GUIs"). Every sliced piece draws its outline at the HUD
+-- buttons' weight on screen (the art's 20 px at 4x times SLICE_SCALE times the HUD's scale), whatever UIScale its own
+-- GUI runs at. Only a box too small for the piece's corners gets a thinner rim (crate odds bars). Measured on the
+-- resting size: a pop or hover scale cancels out (the old fit read AbsoluteSize mid pop-in and kept a thin rim).
+-- A 3D SurfaceGui keeps the design weight. In Play the fit follows the box and the screen.
+local fitted: { [Instance]: string } = setmetatable({}, { __mode = "k" }) :: any
+local function fitSlice(img: ImageLabel | ImageButton, name: string)
 	local p = Kit.PIECES[name]
-	if not p.slice then
+	if not p or not p.slice then
 		return
 	end
-	local size = holder.AbsoluteSize
-	if size.X <= 0 or size.Y <= 0 then
-		return
+	local lc = img:FindFirstAncestorWhichIsA("LayerCollector")
+	local hud = if lc and lc:IsA("ScreenGui") then Kit.hudScale() else 1
+	local k = Kit.SLICE_SCALE * hud / scaleAbove(img, true)
+	local size = img.AbsoluteSize
+	if size.X > 0 and size.Y > 0 then
+		local full = scaleAbove(img)
+		local cornersX = p.slice.Min.X + (p.w * 4 - p.slice.Max.X)
+		local cornersY = p.slice.Min.Y + (p.h * 4 - p.slice.Max.Y)
+		k = math.min(k, size.X / full / cornersX, size.Y / full / cornersY)
 	end
-	local f = math.min(1, size.X / p.w, size.Y / p.h)
-	img.SliceScale = Kit.SLICE_SCALE * f
+	if math.abs(img.SliceScale - k) > 0.0005 then
+		img.SliceScale = k
+	end
+	if IS_PLAY and fitted[img] == nil then
+		img:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+			local current = fitted[img]
+			if current then
+				fitSlice(img, current)
+			end
+		end)
+	end
+	fitted[img] = name
+end
+if IS_PLAY then
+	local camera = workspace.CurrentCamera
+	if camera then
+		camera:GetPropertyChangedSignal("ViewportSize"):Connect(function()
+			for img, name in fitted do
+				fitSlice(img :: any, name)
+			end
+		end)
+	end
 end
 
 local function isText(o: Instance): boolean
@@ -195,9 +259,10 @@ function Kit.setImage(img: ImageLabel | ImageButton, name: string)
 	if p.slice then
 		img.ScaleType = Enum.ScaleType.Slice
 		img.SliceCenter = p.slice
-		img.SliceScale = Kit.SLICE_SCALE
+		fitSlice(img, name)
 	else
 		img.ScaleType = Enum.ScaleType.Fit
+		fitted[img] = nil
 	end
 end
 
@@ -415,6 +480,7 @@ local function mirrorText(o: TextLabel | TextButton)
 end
 
 -- Sibling skin for an element that runs a layout: follows its box and visibility.
+
 local function backSkin(o: GuiObject, name: string): ImageLabel?
 	local parent = o.Parent
 	if not parent or not parent:IsA("GuiBase2d") or hasLayout(parent) then
@@ -433,12 +499,14 @@ local function backSkin(o: GuiObject, name: string): ImageLabel?
 	local skin = back :: ImageLabel
 	skin.ZIndex = o.ZIndex - 1
 	Kit.setImage(skin, name)
-	fitSlice(skin, o, name)
 	local function sync()
+		-- 2026-12-01: in screen pixels over the UIScales above (the skins card's well came out a size smaller than
+		-- the well under its ResponsiveScale, so the tiles stuck out of the inner frame)
 		local pa = (parent :: GuiBase2d).AbsolutePosition
+		local k = scaleAbove(parent)
 		skin.AnchorPoint = Vector2.zero
-		skin.Position = UDim2.fromOffset(o.AbsolutePosition.X - pa.X, o.AbsolutePosition.Y - pa.Y)
-		skin.Size = UDim2.fromOffset(o.AbsoluteSize.X, o.AbsoluteSize.Y)
+		skin.Position = UDim2.fromOffset((o.AbsolutePosition.X - pa.X) / k, (o.AbsolutePosition.Y - pa.Y) / k)
+		skin.Size = UDim2.fromOffset(o.AbsoluteSize.X / k, o.AbsoluteSize.Y / k)
 		skin.Visible = o.Visible
 	end
 	if IS_PLAY then
@@ -450,9 +518,10 @@ local function backSkin(o: GuiObject, name: string): ImageLabel?
 		end
 	else
 		-- Edit: mirror the element's own layout so it scales with the viewport
+		local k = scaleAbove(parent)
 		skin.AnchorPoint = o.AnchorPoint
 		skin.Position = o.Position
-		skin.Size = UDim2.fromOffset(o.AbsoluteSize.X, o.AbsoluteSize.Y)
+		skin.Size = UDim2.fromOffset(o.AbsoluteSize.X / k, o.AbsoluteSize.Y / k)
 		skin.Visible = o.Visible
 	end
 	return skin
@@ -501,7 +570,6 @@ function Kit.skin(o: GuiObject, name: string, opts: Opts?): boolean
 
 	if (o:IsA("ImageLabel") or o:IsA("ImageButton")) and (o.Image == "" or o:GetAttribute("KitOwnImage")) then
 		Kit.setImage(o :: any, name)
-		fitSlice(o :: any, o, name)
 		o:SetAttribute("KitOwnImage", true)
 		o.BackgroundTransparency = 1
 		flattenCorners(o)
@@ -547,7 +615,6 @@ function Kit.skin(o: GuiObject, name: string, opts: Opts?): boolean
 	end
 	local s = skin :: ImageLabel
 	Kit.setImage(s, name)
-	fitSlice(s, o, name)
 	fill(s, o)
 	hideOwn(o)
 	if isGlobal(o) then

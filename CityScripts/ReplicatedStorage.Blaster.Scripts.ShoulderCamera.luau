@@ -138,13 +138,17 @@ end
 
 -- Tilts an upper body by `pitch` (radians): the waist takes 0.6 of it and the neck 0.4. `hips` turns the waist back
 -- by the hips' yaw against the root, so the chest and gun stay on the crosshair while the legs strafe (own body only).
-function ShoulderCamera.tilt(waist, neck, pitch: number, hips: number?)
+-- The head's lean toward the right shoulder while aiming down the sights (2026-12-01, developer: "When you aim, have the
+-- head tilt abit to the right"): roll is 0..1 of it (the aim blend), on your own view and on everyone else's.
+ShoulderCamera.AIM_ROLL = math.rad(12)
+
+function ShoulderCamera.tilt(waist, neck, pitch: number, hips: number?, roll: number?)
 	if waist and waist.alive() then
 		local rest = waist.rest
 		waist.set(CFrame.new(rest.Position) * CFrame.Angles(0, -(hips or 0), 0) * rest.Rotation * CFrame.Angles(pitch * 0.6, 0, 0))
 	end
 	if neck and neck.alive() then
-		neck.set(neck.rest * CFrame.Angles(pitch * 0.4, 0, 0))
+		neck.set(neck.rest * CFrame.Angles(pitch * 0.4, 0, -(roll or 0) * ShoulderCamera.AIM_ROLL))
 	end
 end
 
@@ -234,11 +238,12 @@ local function update(dt: number)
 		local _, y = s.root.CFrame:ToObjectSpace(s.lower.CFrame):ToEulerAnglesYXZ()
 		hips = y
 	end
-	ShoulderCamera.tilt(s.waist, s.neck, s.pitch, hips)
+	ShoulderCamera.tilt(s.waist, s.neck, s.pitch, hips, shoulderMath.smooth(s.aimBlend))
 	local now = os.clock()
-	if shoulderMath.due(s.sentAt, now, Constants.AIM_PITCH_SEND_INTERVAL) and math.abs(s.pitch - s.sentPitch) > SEND_STEP then
-		s.sentAt, s.sentPitch = now, s.pitch
-		aimRemote:FireServer(s.pitch)
+	local pitchMoved = shoulderMath.due(s.sentAt, now, Constants.AIM_PITCH_SEND_INTERVAL) and math.abs(s.pitch - s.sentPitch) > SEND_STEP
+	if pitchMoved or s.aiming ~= s.sentAiming then
+		s.sentAt, s.sentPitch, s.sentAiming = now, s.pitch, s.aiming
+		aimRemote:FireServer(s.pitch, s.aiming) -- (the aim state: the others' views lean the head too)
 	end
 end
 
@@ -277,6 +282,7 @@ function ShoulderCamera.enter(): boolean
 		lower = character:FindFirstChild("LowerTorso"),
 		pitch = 0,
 		sentPitch = 0,
+		sentAiming = false,
 		sentAt = nil,
 		zoomFrom = math.clamp(fromZoom, 0.5, 400),
 		zoomTo = Constants.SHOULDER_ZOOM,
@@ -336,8 +342,8 @@ function ShoulderCamera.exit()
 	try(function()
 		s.character:SetAttribute("ShoulderCam", nil)
 	end)
-	if s.sentPitch ~= 0 then
-		aimRemote:FireServer(0)
+	if s.sentPitch ~= 0 or s.sentAiming then
+		aimRemote:FireServer(0, false)
 	end
 	if s.leaving then
 		task.spawn(s.leaving)

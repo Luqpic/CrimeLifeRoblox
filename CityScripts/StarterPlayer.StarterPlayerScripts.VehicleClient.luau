@@ -705,8 +705,51 @@ RunService.RenderStepped:Connect(function(dt)
 	end
 end)
 
+------------------------------------------------------------------------------------------------- getting in
+-- (2026-12-01, developer: "there's no prompt to get in and drive") The seat prompts VehicleService puts on every car:
+-- Drive shows to the car's owner only, Ride to everyone else; a taken seat's prompt hides, and all of them hide while
+-- you sit anywhere. (The server checks every press: this only keeps the screen honest.)
+local carsFolder = workspace:WaitForChild("PlayerCars")
+local seatPromptList: { [ProximityPrompt]: boolean } = setmetatable({}, { __mode = "k" }) :: any
+local function refreshPrompt(prompt: ProximityPrompt)
+	local seat = prompt.Parent
+	local car = seat and seat.Parent
+	if not (car and seat and seat:IsA("BasePart")) then
+		return
+	end
+	local mine = car:GetAttribute("Owner") == player.UserId
+	local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+	local seated = humanoid ~= nil and humanoid.SeatPart ~= nil
+	prompt.Enabled = (prompt:GetAttribute("Drive") == true) == mine and not seated and (seat :: any).Occupant == nil
+end
+local function refreshSeatPrompts()
+	for prompt in seatPromptList do
+		if prompt.Parent then
+			refreshPrompt(prompt)
+		end
+	end
+end
+local function trackPrompt(d: Instance)
+	if d:IsA("ProximityPrompt") and d.Name == "SeatPrompt" and not seatPromptList[d] then
+		seatPromptList[d] = true
+		local seat = d.Parent
+		if seat and seat:IsA("BasePart") then
+			seat:GetPropertyChangedSignal("Occupant"):Connect(function()
+				refreshPrompt(d)
+			end)
+		end
+		refreshPrompt(d)
+	end
+end
+for _, d in carsFolder:GetDescendants() do
+	trackPrompt(d)
+end
+carsFolder.DescendantAdded:Connect(trackPrompt)
+
 local function watchCharacter(character: Model)
 	local humanoid = character:WaitForChild("Humanoid") :: Humanoid
+	humanoid:GetPropertyChangedSignal("SeatPart"):Connect(refreshSeatPrompts)
+	refreshSeatPrompts()
 	humanoid.Seated:Connect(function(active, seat)
 		if active and seat and seat:IsA("VehicleSeat") and seat.Name == "DriveSeat" then
 			local car = seat.Parent :: Model
