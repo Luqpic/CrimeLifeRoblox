@@ -34,7 +34,7 @@ Shared with OBT: one install in `Documents/Roblox`, reached from this repo throu
 1. Claude Code started in `Documents/Roblox`, with the `blender` server approved (first time only).
 2. The developer opens Blender (GUI); the BlenderMCP tab in the N sidebar shows the server running.
 3. Load the skill and follow its phases with the CrimeLife rules below. Working files go to `Blender/_skill/CrimeLife/<Clip>/`, apart from OBT's folders ([[Blender Pipeline]]).
-4. Studio side: Cautioned's **Blender Animations (ultimate edition)** plugin (Creator Store 16708835782) transfers the rig and imports the `.rbxanim` back as a KeyframeSequence. Installing it is the developer's click.
+4. Studio side: the **RBXMonkey - Blender Animations** plugin by CAUTlONED (lowercase L; renamed from "Blender Animations (ultimate edition)", so searching the old name finds nothing). Open it by id: `create.roblox.com/store/asset/16708835782`. It transfers the rig and imports the `.rbxanim` back as a KeyframeSequence. Installing it is the developer's click.
 5. From the KeyframeSequence to an id is **not walked yet**, and the owning group for CrimeLife clips is not settled (the 2026-11-20 group upload got a 403). Ask before the first upload; group clips play only in the group-owned cloud place ([[Which Project This Is]]).
 
 ## Where CrimeLife differs from the skill
