@@ -16,15 +16,18 @@ Clips.ids = {
 	CrimePickUp = "rbxassetid://96438680246946", -- a squat and lift
 	CrimeChoke = "rbxassetid://123284190249472", -- the takedown chokehold (1.6 s)
 	CrimeStagger = "rbxassetid://119918548663254", -- an enemy's headshot stagger (0.5 s)
-	-- The finishers (Blender, uploaded 2026-12-02): the wounded enemy's loop and three paired moves (the player's swing,
-	-- the enemy's fall; markers Impact / Impact1 / Impact2 and Kill, frames in Enemy.Scripts.Finishers.MOVES)
-	CrimeDazed = "rbxassetid://129139917730735", -- dazed: hips swaying, head lolling, a hand rubbing the head (loop)
-	CrimeFinish1 = "rbxassetid://122149489055396", -- the skull crack, over the left shoulder onto the top of the head
-	CrimeFinished1 = "rbxassetid://134744080532383",
-	CrimeFinish2 = "rbxassetid://111825125202596", -- a blow from the right, then a charged one on the other side
-	CrimeFinished2 = "rbxassetid://93965207021840",
-	CrimeFinish3 = "rbxassetid://101185573265287", -- the home run, feet planted
-	CrimeFinished3 = "rbxassetid://126376196149465",
+	-- The finishers, round 3 (Blender, the animate-roblox-characters skill, uploaded 2026-12-02 night as Player_Crime*R3;
+	-- real joint limits, no clipping between the two): the wounded enemy's loop and three paired moves (the player's swing,
+	-- the enemy's fall; markers Impact / Impact1 / Impact2 and Kill, frames in Enemy.Scripts.Finishers.MOVES).
+	-- Rollback (the afternoon's clips): Dazed 129139917730735, Finish1 122149489055396, Finished1 134744080532383,
+	-- Finish2 111825125202596, Finished2 93965207021840, Finish3 101185573265287, Finished3 126376196149465.
+	CrimeDazed = "rbxassetid://93592731753711", -- dazed: a stumbling half step, arms out, head shakes, a hand rubbing the temple (loop)
+	CrimeFinish1 = "rbxassetid://119432888700836", -- a forehand sweep onto the left temple, the follow-through over the left shoulder
+	CrimeFinished1 = "rbxassetid://108348440764575", -- spun to its right, falls face down
+	CrimeFinish2 = "rbxassetid://90534474643583", -- a forehand, then a held, trembling, charged backhand onto the right temple
+	CrimeFinished2 = "rbxassetid://73254531248627", -- staggers, then falls onto its back
+	CrimeFinish3 = "rbxassetid://99266728375343", -- a one-handed called-shot home run, a high finish, feet planted
+	CrimeFinished3 = "rbxassetid://117321896435983", -- launched back and spun, a step, onto its back
 } :: { [string]: string }
 
 Clips.uses = {

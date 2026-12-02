@@ -7,7 +7,20 @@ sources: ["[[2026-12-02 Rework Finisher and Dazed With Animation Skill]] (prompt
 
 # Finisher and Dazed Rework With Animation Skill
 
-**Round 3 (the quality audit) built and exported; finisher 3 stays one-handed (developer's pick); waiting for the developer's review of the GIFs. Nothing uploaded, nothing wired into the game.**
+**Round 3 (the quality audit) is in the game (developer: "export and wire in until finish"): uploaded with new ids, `Combat.Clips` and `Finishers.MOVES` updated, Play-tested. Studio NOT saved by me (the developer saves), nothing published.**
+
+## Round 3 in the game (2026-12-02 night)
+**Package:** `make_ks.py` (working folder) turns each `.rbxanim` into a KeyframeSequence `.rbxmx` like the afternoon's (`Blender/_enemies/Player/Player_<Clip>R3.rbxmx`): the 15 body joints under HumanoidRootPart (face, bat and accessory bones dropped), every baked frame, Linear poses, markers `Impact` / `Impact1` / `Impact2` and `Kill` on their frames. **Upload:** `Blender/_pipeline/upload_anims.py 4998611 --prefix Player_Crime` (Open Cloud, group 4998611, key in `~/.roblox_key`), new assets; the afternoon's ids stay in `Blender/_enemies/ids.json` and in a comment in `Combat.Clips` for rollback.
+
+| Clip | New id | Length |
+|---|---|---|
+| CrimeDazed (loop) | 93592731753711 | 4.000 s |
+| CrimeFinish1 / CrimeFinished1 | 119432888700836 / 108348440764575 | 2.300 / 3.300 s |
+| CrimeFinish2 / CrimeFinished2 | 90534474643583 / 73254531248627 | 2.700 / 3.300 s |
+| CrimeFinish3 / CrimeFinished3 | 99266728375343 / 117321896435983 | 2.500 / 3.300 s |
+
+**Wired:** `ReplicatedStorage.Combat.Clips.ids` (the seven ids, new descriptions, the old ids in a comment); `ServerScriptService.Enemy.Scripts.Finishers.MOVES`, frames from 0 (time = frame / 30): `{ gap = 3.1, impacts = { 21 }, length = 70, kill = 65 }`, `{ gap = 3.3, impacts = { 12, 45 }, length = 82, kill = 75 }`, `{ gap = 3.3, impacts = { 23 }, length = 76, kill = 67 }` (finisher 3's kill at Blender frame 68, once the player is back on the ready hold). Mirrors `CityScripts/ReplicatedStorage.Combat.Clips.luau` and `CityScripts/ServerScriptService.Enemy.Scripts.Finishers.luau` updated (same bytes as Studio).
+**Play test (fresh Play, local file):** all seven ids load with the lengths above; `Finishers_Test` 5 / 5. Each move set up on a live Smuggler with the game's own `stand` and bat weld, both clips paused on every impact frame (21; 12 and 45; 23) and screenshotted from the client: the bat lands on the side of the head each time (client: the bat's axis 0.5 studs from the head part's box, the bat's own half-thickness). The real path, `Finishers.request` on a wounded enemy (it rolled move 2): the pair at 3.31 studs, the bat copy in hand, the enemy dead at 2.52 s (kill 75 / 30), the player released (unanchored, `TakingDown` cleared, the copy gone); no errors from the finisher in the output. Edit left as found apart from the two modules; camera home.
 
 ## Round 3: the quality audit (after the developer's biomechanics brief)
 The developer pasted an animation quality audit brief (real shoulders, elbows and wrists; no limb clipping in either character; contact awareness; QC from front, side and three-quarter; "Prioritise believable biomechanics and clean joint articulation over simply achieving the intended pose") and picked real wrist limits over round 2's "bat along the arm line". Then: "continue".
@@ -91,6 +104,7 @@ World: the Offender NPC (`Workspace.EnemySpawns.OffenderSpawner.Offender`) clone
 
 ## Left open
 - Round 3: finisher 3's grip: the developer picked one-handed (the called shot as built).
+- The developer saves Studio (the two modules), then watches the three finishers in a live session from close up (a real player's avatar, other enemy types; the test used the Studio avatar on a Smuggler).
 - The developer reviews the four GIFs. Then: strip face and accessory bones, build KeyframeSequences (`.rbxmx`), upload under group 4998611 with new ids (old ids kept in a comment), update `Combat.Clips` and `Enemy.Scripts.Finishers.MOVES` (gap, impacts, length, kill: proposed kills 90, 86, 70), test in Play.
 - The skill's pin still names add-on v2.6.3 and its `export_rbxanim` re-registers it: the pin wants updating (with the developer) if Route C stays on v3.
 - The Roblox login in Blender stays saved until the developer logs out in the RBXMonkey tab (and can revoke the app in Roblox account settings); Blender's "Allow Online Access" is on.

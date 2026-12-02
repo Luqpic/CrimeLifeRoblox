@@ -42,13 +42,15 @@ Finishers.CHOKE_SECONDS = 1.6
 -- studs behind the enemy's root (1.6 until 2026-12-02, developer: "the silent kill (choke), I want the player to get
 -- closer to the enemy"; the two torsos are 1 stud deep, so 1.15 leaves a hair between them)
 Finishers.CHOKE_BEHIND = 1.15
--- The three moves (Blender/_pipeline/animate_player.py FIN_GAP, FIN_MARKERS, FR; 30 fps): studs between the two roots,
--- the frames each blow lands on, the length of the player's clip and the enemy's Kill frame (it lies on the ground).
+-- The three moves (round 3, 2026-12-02 night: Blender/_skill/CrimeLife/Finishers/finish1-3.py GAP, IMPACTS, P_LEN,
+-- KILL; 30 fps; frames here count from 0, time = frame / FPS): studs between the two roots, the frames each blow lands
+-- on, the length of the player's clip (in frames) and the enemy's Kill frame (it lies still on the ground and the
+-- player is back on the ready hold). Round 2's afternoon values were 4.4 / 4.0 / 4.6 studs, kills 88 / 102 / 92.
 Finishers.FPS = 30
 Finishers.MOVES = {
-	{ gap = 4.4, impacts = { 22 }, length = 56, kill = 88 }, -- the skull crack
-	{ gap = 4.0, impacts = { 13, 46 }, length = 76, kill = 102 }, -- a blow, then a charged one
-	{ gap = 4.6, impacts = { 24 }, length = 66, kill = 92 }, -- the home run
+	{ gap = 3.1, impacts = { 21 }, length = 70, kill = 65 }, -- the forehand sweep
+	{ gap = 3.3, impacts = { 12, 45 }, length = 82, kill = 75 }, -- a forehand, then a charged backhand
+	{ gap = 3.3, impacts = { 23 }, length = 76, kill = 67 }, -- the called-shot home run
 }
 Finishers.PROP_FALLBACK = "Baseball Bat" -- ServerStorage.Weapons: in the hand of a player who owns no melee weapon
 local MELEE_ATTRIBUTE = "meleeHitEffect" -- (Blaster.Constants.MELEE_HIT_EFFECT_ATTRIBUTE: set on every melee weapon)

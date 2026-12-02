@@ -47,3 +47,9 @@ Verbatim:
 > continue
 
 Picker answer (after the round 3 report): finisher 3 grip: keep one-handed (the called-shot home run as built).
+
+## Later message (2026-12-02 night, after the round 3 report)
+
+Verbatim:
+
+> export and wire in until finish
