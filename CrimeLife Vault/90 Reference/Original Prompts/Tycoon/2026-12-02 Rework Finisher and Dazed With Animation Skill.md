@@ -20,3 +20,16 @@ Verbatim:
 - Review: GIF previews first, then upload and wire; new ids, the old ids kept in a comment.
 - Rig route (the skill's pinned add-on v2.6.3 cannot read RBXMonkey's `.rbxm` rig export): update the Blender add-on to v3.1.3.
 - Roblox login in Blender (OAuth `legacy-asset:manage`, token in Blender's config folder) to fetch the rig's meshes: yes, the developer logs in.
+
+## Later message (2026-12-02, after the first GIFs)
+
+Verbatim:
+
+> Actually the initial aniamtion for the swings from the old animation was already wrong so when you try to replicate, you replicate wrong as well. Supposedly, teh swing is wrong, it looks like you hit starting from the rise and to teh bottom and you hold the bat downwards. That's wrong. This applies to the other finishers too. It's supposed to be more like this [Image #1], [Image #2], [Image #3], redo from your own ways
+
+Images: (1) a baseball swing sequence: bat up behind the shoulder, stride, level swing, high follow-through over the other shoulder; (2) a golf follow-through, club high over the shoulder; (3) sword sweeps: arm extended, the blade continuing the arm line, horizontal arcs round the body, forehand and backhand, lunges.
+
+Picker answers:
+- Grip: bend the wrist to hold the bat along the arm line (the weld stays the game's gear weld); the arcs come from hips, shoulders and elbows, the wrist only holds the angle.
+- Swings: 1 a one-handed forehand sweep at head height; 2 a forehand sweep, then a slow charged backhand sweep back the other way; 3 a two-handed home run with a high, golf-style finish over the shoulder. No top-to-bottom chops.
+- Enemy: takes the hit standing; spun by the blow, then falls (face down or onto its back, varied).

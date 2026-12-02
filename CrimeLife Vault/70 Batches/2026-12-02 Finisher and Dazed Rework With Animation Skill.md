@@ -7,7 +7,22 @@ sources: ["[[2026-12-02 Rework Finisher and Dazed With Animation Skill]] (prompt
 
 # Finisher and Dazed Rework With Animation Skill
 
-**Built and exported; waiting for the developer's review of the GIFs. Nothing uploaded, nothing wired into the game.**
+**Round 2 (redo) built and exported; waiting for the developer's review of the GIFs. Nothing uploaded, nothing wired into the game.**
+
+## Round 2: the redo (after the developer's references)
+The developer on the round 1 GIFs: the old swings were already wrong and round 1 copied them ("you hit starting from the rise and to the bottom and you hold the bat downwards"); swings should look like a baseball swing, a golf follow-through and sword sweeps ("redo from your own ways"). Pickers: bend the wrist to hold the bat along the arm line (the weld stays the game's gear weld; arcs from hips, shoulders and elbows); swings 1 forehand sweep, 2 forehand then a slow charged backhand, 3 two-handed home run with a high finish; the enemy takes the hit standing, is spun, then falls. Dazed unchanged.
+**New solver** (`cl_anim.swing_arm` / `swing_hit` / `left_grip`): the fist placed by IK, the forearm turned so the bat's plane faces the swing, the wrist bent in pure flexion until the bat points where the arc needs it (along the arm when swung out); impacts iterate until the bat's point 2.3 studs out sits on the head's surface. The two-handed grip stacks the left fist under the right (a right-handed batter's grip).
+
+| Clip | Frames | Gap | Impact frames | Enemy still at | What it does |
+|---|---|---|---|---|---|
+| CrimeFinish1 / CrimeFinished1 | 70 / 100 | 3.9 | 22 | 61 | Forehand sweep: coiled sword-style (arm extended back, the bat continuing it, the left arm forward); unwinds, the arm and bat swing out wide on the right and round level onto the left temple; the follow-through rises up and over to the left and is held while the enemy goes down. Enemy: head snapped round, spun to its right, the left foot crosses, falls face down away from the player |
+| CrimeFinish2 / CrimeFinished2 | 82 / 100 | 3.3 | 13, 46 | 74 | A quick forehand onto the left temple; the follow-through folds the arm across the chest into the backhand coil; held, trembling (26 to 38); the backhand sweeps back out onto the right temple and rises. Enemy: snapped to its right, a stagger and a wobble on its feet, straightens; the backhand spins it left, it stumbles back and falls onto its back |
+| CrimeFinish3 / CrimeFinished3 | 76 / 100 | 3.6 | 24 | 54 | Home run: a batting stance (bat up and back over the right shoulder, both fists); loads, hips fire, shoulders follow, the bat lags then comes round level onto the temple; bounces off and rises into a high finish behind the left shoulder (both hands). Enemy: launched back and spun to its right, a step, over onto its back |
+
+On the frame after each blow the enemy's head is already half snapped and the bat bounces up instead of carrying on through: without that the bat went into the head between keys. Round 1's specs and GIFs are kept as `finish1_v1.py` to `finish3_v1.py` and `gif/v1/`.
+Round 2 verified: FINAL audits pass for all six finisher clips (player feet drift at most 0.012 studs in the home run, where the hips turn furthest; the rest under 0.00005); `pair_checks` on every frame of all three: no bat in the enemy or in the player's own body, no body in the other; bat to head at the impacts 0.022 (1), 0.014 and 0.042 (2), 0.010 (3); exports re-made and checked by keyframe count; GIFs read back (100 frames each, 3.33 s, loop 0, disposal 2). Not verified: the swinging arm peaks at 75 to 86 degrees a frame on the bounce right after each blow (a strike); the in-game look (no upload yet).
+
+## Round 1 (superseded by round 2)
 
 ## Asked for
 Rework the finisher and dazed animations with the `animate-roblox-characters` skill (Route C). Pickers: the same three moves redone; Dazed as "stumbling dizzy"; GIF previews before anything goes into the game, new ids. Mid-task the developer: "work on all 7 animations, then I'll review then you can export it into the game". Full wording: [[2026-12-02 Rework Finisher and Dazed With Animation Skill]].
@@ -30,7 +45,7 @@ Every player clip starts and ends on the same ready hold (right arm forward, bat
 **Previews:** `gif/Dazed.gif` (120 frames, 4.00 s), `Finisher1.gif` (96, 3.20 s), `Finisher2.gif` (112, 3.73 s), `Finisher3.gif` (104, 3.46 s): 512 px, three-quarter side view of both rigs, shared palette, loop 0, disposal 2, 30 fps (read back).
 
 ## Decisions
-- Proposed, in review: the skull crack hits a kneeling enemy (the game's square grip puts the fist at the player's own face for a level blow on a standing head); falls are face down or on the back, never on the side (an R15 arm block props a side-lying body about 0.9 studs off the floor); finishers end on the ready hold; gaps 4.0, 3.3, 3.4. [[Weapon and Combat Decisions]]
+- Round 2 (pickers): the wrist bends to hold the bat along the arm line, the weld unchanged; finishers are sweeping arcs (forehand; forehand then charged backhand; two-handed home run with a high finish), never top-to-bottom chops; the enemy takes the hit standing, is spun, then falls (face down or on its back; never on its side: an R15 arm block props it); every finisher ends on the ready hold; gaps 3.9, 3.3, 3.6. Round 1's kneeling skull crack is dropped. [[Weapon and Combat Decisions]]
 - The Blender add-on for Route C is Cautioned v3.1.3 (the skill pins v2.6.3, which today's RBXMonkey cannot feed). [[Admin, Animation and Camera Decisions]]
 
 ## Asset sources
