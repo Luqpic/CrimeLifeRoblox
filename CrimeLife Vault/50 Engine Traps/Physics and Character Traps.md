@@ -152,3 +152,6 @@ NPC rigs the server simulates (network owner nil, AnimationConstraint joints): a
 
 ## Taking a player's ownership for a stagger rubber-bands them (2026-12-02)
 `RagdollController` set the staggered player's root to server ownership for the second it lasted, and the player snapped back and forth; recovery also restored the WalkSpeed the server had read, which was stale. Keep a player's own ownership (`keepOwner`) and restore at least the movement baseline. [[2026-12-02 Crates Thug Facing Guard Baton Finishers]]
+
+## R15 arms are blocks: a two-handed hold or a rolled bent elbow clips (2026-12-02)
+A 1-stud forearm or fist in front of the 2-stud torso needs its centre about a stud off the chest; two fists on one held object (a bat) always sink a forearm 0.19-0.45 studs into the chest or head somewhere, and the Baseball Bat's knob leaves no handle below the right fist. A forearm rolled more than ~10 degrees with the elbow bent past ~50 sinks its corner into the upper arm (0.17+). Blending a hand's facing between two keys as a direction flips the roll in one frame when the keys roll far apart: interpolate the roll as a number. Measure with the working folder's `qc.audit`. [[Animation Skill and Blender MCP]] [[2026-12-02 Finisher and Dazed Rework With Animation Skill]]

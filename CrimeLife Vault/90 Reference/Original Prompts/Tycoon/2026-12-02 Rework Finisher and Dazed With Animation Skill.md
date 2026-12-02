@@ -33,3 +33,15 @@ Picker answers:
 - Grip: bend the wrist to hold the bat along the arm line (the weld stays the game's gear weld); the arcs come from hips, shoulders and elbows, the wrist only holds the angle.
 - Swings: 1 a one-handed forehand sweep at head height; 2 a forehand sweep, then a slow charged backhand sweep back the other way; 3 a two-handed home run with a high, golf-style finish over the shoulder. No top-to-bottom chops.
 - Enemy: takes the hit standing; spun by the blow, then falls (face down or onto its back, varied).
+
+## Later message (2026-12-02): animation quality audit brief
+
+The developer pasted a brief, "Roblox Animation Quality Audit — Human Biomechanics, Joint Articulation & Collision Prevention" (kept in the session; its points): anatomically correct shoulders, elbows (a consistent hinge, never backwards, no impossible angles) and wrists (no excessive twisting, believable hand-to-object alignment, no sudden wrist changes, no unnecessary forearm roll); no limb or body clipping (arms through the torso, forearm into upper arm, hands inside the body, either character's limbs inside the other), checked from several angles; coordinated whole-body movement with weight, momentum and intention; two-character contact awareness (clear contact points, the victim reacting to the actual point of contact, coordinated rather than independent clips); anticipation, follow-through, overlapping action, weight, timing, recovery, no linear interpolation; inspect the real rig, its joints and local axes before rotating; a mandatory QC of every important keyframe from front, side and three-quarter views. Most important: "Prioritise believable biomechanics and clean joint articulation over simply achieving the intended pose."
+
+Picker answer: real wrist limits win over the earlier "bat along the arm line" pick (the bat sits about 55 degrees off the arm line, like a real grip; the swing arcs stay).
+
+## Later message (2026-12-02, after the wrist-limit picker)
+
+Verbatim:
+
+> continue
