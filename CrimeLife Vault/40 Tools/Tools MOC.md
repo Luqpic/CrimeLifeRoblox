@@ -1,7 +1,7 @@
 ---
 type: moc
 tags: [tools, moc, studio, mcp]
-updated: 2026-11-14
+updated: 2026-12-02
 sources: ["CLAUDE.md (Operating Context)", "docs/superpowers/plans/2026-09-23-persistence-phase-3.md (The medium)"]
 ---
 
@@ -11,7 +11,8 @@ Everything Claude uses to read, change and test CrimeLife. All of it runs throug
 
 ## Knowing what to load and where code is
 
-- [[Roblox Skills]]: which of the 24 Roblox skills to load for a task, and where CrimeLife's way differs from them.
+- [[Roblox Skills]]: which of the 25 Roblox skills to load for a task, and where CrimeLife's way differs from them.
+- [[Animation Skill and Blender MCP]]: the hand-keyed clip route (Route C), the Blender MCP setup, and the route picker.
 - [[Code Graph]]: the (stale) graphify graph of the change logs, and the cheaper ways to find code.
 
 ## Testing

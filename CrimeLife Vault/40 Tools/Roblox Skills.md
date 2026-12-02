@@ -1,13 +1,13 @@
 ---
 type: tool
 tags: [tool, skills, workflow]
-updated: 2026-11-18
-sources: ["Documents/Roblox/.claude/skills/roblox-*/SKILL.md (symlinked at CrimeLifeRoblox/.claude/skills)", "~/.claude/skills/roblox-blender-modelling", "CrimeLifeRoblox/FPSSystem/**/*.luau (grep counts, 2026-11-14)", "OBT Vault/40 Tools/Roblox Skills.md (shape)"]
+updated: 2026-12-02
+sources: ["Documents/Roblox/.claude/skills/roblox-*/SKILL.md (symlinked at CrimeLifeRoblox/.claude/skills)", "~/.claude/skills/roblox-blender-modelling", "Documents/Roblox/.claude/skills/animate-roblox-characters/SKILL.md", "CrimeLifeRoblox/FPSSystem/**/*.luau (grep counts, 2026-11-14)", "OBT Vault/40 Tools/Roblox Skills.md (shape)"]
 ---
 
 # Roblox Skills
 
-The project has 23 `roblox-*` skills in `Documents/Roblox/.claude/skills/` (also reachable as `CrimeLifeRoblox/.claude/skills`, a symlink to that folder) and one user-level `roblox-blender-modelling` in `~/.claude/skills/`. They are **generic Roblox knowledge**: APIs, pitfalls, recipes. This note routes a CrimeLife task to the right ones.
+The project has 23 `roblox-*` skills in `Documents/Roblox/.claude/skills/` (also reachable as `CrimeLifeRoblox/.claude/skills`, a symlink to that folder) and one user-level `roblox-blender-modelling` in `~/.claude/skills/`, plus the project skill `animate-roblox-characters` in the same project folder (since 2026-12-02: one hand-keyed clip in a GUI Blender, [[Animation Skill and Blender MCP]]). They are **generic Roblox knowledge**: APIs, pitfalls, recipes. This note routes a CrimeLife task to the right ones.
 
 ## How to use them
 
@@ -24,6 +24,7 @@ The project has 23 `roblox-*` skills in `Documents/Roblox/.claude/skills/` (also
 | Guns, blaster, `ShotResolver`, damage, knockback, stun, kill credit ([[Weapons and Blaster]]) | `roblox-game-systems`, `roblox-physics` (+ `roblox-security` when a remote changes) |
 | Melee: crowbar, baton, knife, swing timing, bleed ([[Melee]]) | `roblox-physics`, `roblox-characters-animation` |
 | Viewmodels, first-person motion, KeyframeSequences, reload poses ([[Viewmodels and Weapon Animation]]) | `roblox-characters-animation` (+ `roblox-blender-modelling` for meshes) |
+| A new character clip: emote, finisher, takedown, interaction ([[Character Movement and Animation]]) | Ask the route first ([[Animation Skill and Blender MCP]]): Route C `animate-roblox-characters`, Route B `roblox-blender-modelling` + [[Animation Pipeline]]; `roblox-characters-animation` to play it |
 | Enemies, `EnemyAI`, `EnemySpawner`, chase / attack / search, accuracy ([[Enemies and Spawner]]) | `roblox-npc-ai`, `roblox-physics` |
 | Quests, dialogue, quest givers, kill tagging ([[Quests and Dialogue]]) | `roblox-game-systems`, `roblox-ui` |
 | Weapon shop, upgrades, `BuyRequest` / `UpgradeRequest` ([[Weapon Shop and Upgrades]]) | `roblox-game-systems`, `roblox-security` |
@@ -69,12 +70,14 @@ Measured on 2026-11-14 with grep over the **40 `.luau` mirrors** in `CrimeLifeRo
 | Test DataStores | Separate test universe | `ProfileGateway.useMockStore()`, Studio only ([[Safety and Security Rules]]) | No production store is touched from a session |
 | Chat | TextChatService | Not used in the mirrors (0 of 40); the place's chat version is not recorded | Check in Studio before any chat work |
 | Monetization | `MarketplaceService`, ProcessReceipt | Not in the mirrors (0 of 40); gamepass code lives in Studio only ([[Gamepasses]]) | Read it live before changing it |
+| Animation authoring (`animate-roblox-characters`) | GUI Blender only, exaggerated stylized motion, planted feet within 0.02 studs | The developer picks the route per clip (2026-12-02); Route B's clip rules: faithful, start on the idle pose, upper-body attacks, feet at 0.00 | Full list in [[Animation Skill and Blender MCP]] |
 | Publishing | Open Cloud place publishing | **Never publish**; the developer saves ([[Save and Publish Rules]]) | Developer's rule |
 
 ## Skill catalogue
 
 | Skill | In CrimeLife, mostly for |
 |---|---|
+| `animate-roblox-characters` (project) | One hand-keyed character clip through the Blender MCP, when the developer picks Route C ([[Animation Skill and Blender MCP]]) |
 | `roblox-analytics-liveops` | Badges, events, funnels (none recorded yet) |
 | `roblox-architecture` | Where a new script or module belongs; replication |
 | `roblox-audio` | Weapon, hover, click, cash and equip sounds |

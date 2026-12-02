@@ -1,13 +1,16 @@
 ---
 type: decision
 tags: [decision, admin, animation, camera, third-person, workflow]
-updated: 2026-11-20
+updated: 2026-12-02
 sources: [".superpowers/sdd/2026-11-20-admin-anim-thirdperson/progress.md", ".superpowers/sdd/2026-11-20-admin-anim-thirdperson/admin-design.md", ".superpowers/sdd/2026-11-20-admin-anim-thirdperson/task-1-report.md", ".superpowers/sdd/2026-11-20-admin-anim-thirdperson/task-3-4-report.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
 # Admin, Animation and Camera Decisions
 
 Calls from 2026-11-20 ([[2026-11-20 Admin Animations Third Person]]). The request, quoted: "Design an admin panel I can use in the game (you design). Ensure there's animations to character; reuse the animations from the group animations. Add a third person POV for the FPS system (can toggle); reuse OBT's weaponry system." Code: [[Admin Panel]], [[Character Movement and Animation]], [[Weapons and Blaster]], [[Camera Authority]].
+
+## Animation route per clip (developer, 2026-12-02)
+- **Ask which route makes each new clip.** After the `animate-roblox-characters` skill and the Blender MCP were installed, the developer answered the role picker with "Next time, can ask the user to choose which route/pipeline when making animation." No route is the default: every animation task opens with a picker (Route A code, Route B `_pipeline` scripts, Route C the skill). [[Animation Skill and Blender MCP]] [[2026-12-02 Animation Skill and Blender MCP]]
 
 ## The eight picker answers (developer, 2026-11-20), binding
 1. **Animations unblock.** The developer publishes the city privately into SolarArc Studios (File > Publish to Roblox As > group > a new place, kept private); Claude adds a Roblox-default fallback for any clip that fails to load. Done the same day: the cloud place "Crimelife Tycoon" (placeId 128488619644399) ([[Which Project This Is]]).

@@ -1,7 +1,7 @@
 ---
 type: reference
 tags: [reference, pipeline, blender]
-updated: 2026-11-14
+updated: 2026-12-02
 sources: ["Roblox-Claude-Workflow.md §10, §10.1, §10.3", "Blender/ (listing 2026-11-14)", "CrimeLifeRoblox/FPSSystem/Blaster/BuildNewPistolsShotguns.luau", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Eight-New-Pistols-And-Shotguns.md"]
 ---
 
@@ -19,6 +19,7 @@ Blender animates, builds skinned rigs and authors camera tracks. It does not mak
 
 - Headless: `B=/Applications/Blender.app/Contents/MacOS/Blender`, then `$B -b <file>.blend --python <script>.py -- <args>`. A symlink to the binary loses Blender's bundled Python; use a wrapper script if you want `blender` on PATH.
 - `ffmpeg` installed (Blender 5 has no FFMPEG image format).
+- Second mode since 2026-12-02: one GUI Blender window driven through the Blender MCP, for the `animate-roblox-characters` skill only ([[Animation Skill and Blender MCP]]). Its add-on stays off under `-b`.
 - Uploads go through an Open Cloud key with Assets read and write, made under the group that owns the game so group-owned assets play. For CrimeLife the owning group and key location are **not recorded**; ask before the first upload. Never print a key.
 - Drive Studio's UI only when the developer is not using the machine (the other project gates on a `ready.sh` READY check).
 - Every result gets a preview (an `index.html` or a contact sheet) and the developer's OK before upload.

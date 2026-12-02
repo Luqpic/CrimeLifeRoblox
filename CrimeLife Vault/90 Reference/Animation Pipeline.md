@@ -1,13 +1,15 @@
 ---
 type: reference
 tags: [reference, pipeline, animation, viewmodel, blender]
-updated: 2026-11-14
-sources: ["CrimeLifeRoblox/FPSSystem/ViewmodelAnimations/README.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Viewmodel-KeyframeSequence-Export.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Viewmodel-Animation-Linear-Easing.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Viewmodel-Hands-Off-Weapon.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Melee-Viewmodel-Swing.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Fall-Animation-Dead-Asset.md", "docs/GUIDE-Walker-Animation-Pipeline.md §0-§5, §7", "Roblox-Claude-Workflow.md §10.2"]
+updated: 2026-12-02
+sources: ["40 Tools/Animation Skill and Blender MCP.md", "CrimeLifeRoblox/FPSSystem/ViewmodelAnimations/README.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Viewmodel-KeyframeSequence-Export.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Viewmodel-Animation-Linear-Easing.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Viewmodel-Hands-Off-Weapon.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Melee-Viewmodel-Swing.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Fall-Animation-Dead-Asset.md", "docs/GUIDE-Walker-Animation-Pipeline.md §0-§5, §7", "Roblox-Claude-Workflow.md §10.2"]
 ---
 
 # Animation Pipeline
 
-Two routes. **Route A** is what CrimeLife actually runs: first-person viewmodel motion authored in code, with an export to editable KeyframeSequences. **Route B** is the generic Blender rig-and-clip pipeline carried over from another project; it is **not yet used in CrimeLife** and is kept here so the method is ready when a character, enemy or NPC clip is needed. Recipe: [[Add a Viewmodel Animation]]. Systems: [[Viewmodels and Weapon Animation]], [[Melee]], [[Movement and Stamina]].
+**Ask the developer which route makes each new clip** (picker, 2026-12-02: "Next time, can ask the user to choose which route/pipeline when making animation."). **Route C**, the `animate-roblox-characters` skill (one hand-keyed clip in a GUI Blender through the Blender MCP), was added that day: [[Animation Skill and Blender MCP]].
+
+Two older routes. **Route A** is what CrimeLife actually runs: first-person viewmodel motion authored in code, with an export to editable KeyframeSequences. **Route B** is the generic Blender rig-and-clip pipeline carried over from another project; it is **not yet used in CrimeLife** and is kept here so the method is ready when a character, enemy or NPC clip is needed. Recipe: [[Add a Viewmodel Animation]]. Systems: [[Viewmodels and Weapon Animation]], [[Melee]], [[Movement and Stamina]].
 
 ## Where CrimeLife's animation comes from today
 
