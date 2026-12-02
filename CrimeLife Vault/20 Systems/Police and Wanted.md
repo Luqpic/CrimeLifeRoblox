@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, police, wanted, npc-ai, heists, hud]
-updated: 2026-12-02
+updated: 2026-12-03
 sources: ["70 Batches/2026-11-17 Known Issues Pass.md", "70 Batches/2026-11-17 Police and Wanted.md", "70 Batches/2026-11-17 Police Slow Fill.md", "CrimeLifeRoblox/docs/superpowers/specs/2026-11-17-police-and-wanted-design.md", "CrimeLifeRoblox/docs/superpowers/plans/2026-11-17-police-and-wanted.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-17-police-and-wanted/progress.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-17-police-and-wanted/task-1-report.md to task-6-report.md", "CrimeLifeRoblox/CityMerge/police/final-run.md", "CrimeLifeRoblox/CityScripts/ReplicatedStorage.Wanted.Constants.luau", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-1-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-1-review.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-2-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/progress.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -124,3 +124,6 @@ Measured: aimed at, star at 2.6 s; two Deagle hits drew the squad's fire and the
 
 ## Mirror catch-up and callouts (2026-12-02 afternoon)
 Studio held the casino's police pieces the mirror missed since 2026-11-28 (`Wanted.Constants` Casino alarm 4 and heat cap 5, `PoliceDispatcher` casino markers, zones and the dotted model path); copied into the mirror unchanged. `PoliceClient` skips a callout over a dazed or finished officer. [[2026-12-02 Crates Thug Facing Guard Baton Finishers]]
+
+## Civilians phone it in (2026-12-03)
+Street civilians ([[Civilians]]) who see a player's crime phone the police: 6 s later that player's heat rises 0.5 (`WantedService.addHeat`, reason "witness call") unless the caller was killed or held up first. Civilians read stars too (2 stars: they walk off; 4: they run; 2 or more: they won't talk). `PolicePatrols` shares `walkway` (now with `anyPath`), `playerRoots` and `seenByAny`; `PoliceBrain` shares `hasGun` and `canSee`; `PoliceClient` bubbles civilians' lines and reports a gun on a civilian as AimedAt. [[2026-12-03 Eight Bug Fixes and Street Civilians]]

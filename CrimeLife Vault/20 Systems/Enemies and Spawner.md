@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, enemies, npc-ai, fps]
-updated: 2026-12-02
+updated: 2026-12-03
 sources: ["70 Batches/2026-11-17 Known Issues Pass.md", "70 Batches/2026-11-17 Police and Wanted.md", "CLAUDE.md (Instance tree, Systems)", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Enemy-AI-6-Types.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Enemy-Roster-Rework-3-New-Recruits.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Miss-Tracers-And-Spawn-Cap.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/Enemy-Spread-Spawn-Rate-And-Slot-Click-Equip.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Clustered-Enemies-Stop-Attacking.md", "CrimeLifeRoblox/CrimeLife Vault/90 Reference/Original Prompts/FPSSystem/FPS-Enemy-AI-6-Types.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-1-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-1-review.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -147,3 +147,6 @@ See [[Batch Log]].
 
 ## Chase lanes and the finisher reward (2026-12-02 evening)
 `EnemyAI:_laneGoal`: each enemy runs at its own lane, `LANE_MIN` 3 to `LANE_MAX` 7 studs either side of its line to the target, narrowing over the last `LANE_FADE` 18 studs (Chase and Attack's closing in), so a pack fans out instead of walking single file (five crowbar members came in about 80 degrees apart). `Finishers.kill` (finisher and takedown) gives `REWARD_HEALTH` 25 health and fills every carried gun's magazine; `FinishFx("Reward")` shows "+25 health, magazine refilled" (FINISHER / TAKEDOWN). [[2026-12-02 Puzzle Death Slot Reels Glued Overheads Combat Feel]]
+
+## Death grunt (2026-12-03)
+`Enemy.Scripts.DeathGrunt.play(character)` plays one of three short Pro Sound Effects death cries, quiet, 3D at the body, on every enemy and officer death (`EnemyAI:_enterDead`) and on civilians. Picker "Short grunt", after the developer: "There's a weird crash sound when you kill teh enemies, I suggest just use a normal death sound". [[2026-12-03 Eight Bug Fixes and Street Civilians]]

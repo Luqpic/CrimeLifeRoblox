@@ -1,7 +1,7 @@
 ---
 type: tool
 tags: [tool, skills, animation, blender, mcp]
-updated: 2026-12-02
+updated: 2026-12-03
 sources: ["70 Batches/2026-12-02 Finisher and Dazed Rework With Animation Skill.md", ".claude/skills/animate-roblox-characters/SKILL.md and references/*.md (github.com/dillydog580/animate-roblox-characters, commit 9f73625)", ".mcp.json", "OBT Vault/40 Tools/Animation Skill and Blender MCP.md (same setup)", "70 Batches/2026-12-02 Animation Skill and Blender MCP.md"]
 ---
 
@@ -90,3 +90,9 @@ CrimeLife's rules win ([[Roblox Skills]]).
 - **Blocky hands on guns:** the hand is a 1 x 0.3 x 1 block: a wrist target sits a hand-length off what the fingers touch; long guns' fore-ends are out of the left hand's reach at their size (rifle well 0.7, shotgun pump ~1.2, RPG grip ~2 studs ahead of the trigger hand).
 
 Related: [[Animation Pipeline]] · [[Roblox Skills]] · [[Tools MOC]]
+
+## Learned on the civilian clips (2026-12-03)
+- **Working folder `Blender/_skill/CrimeLife/Civilians/`:** `civ.py` patches `clipspec.build` with `"ik": {"Right" / "Left": ("head" | "char", point, elbow_dir[, flex])}` (hand targets in the head bone's frame, X right, Y up, Z back, or the character frame from the root's ground point), `search_hand` / `probe_hand` (arm sinking, hand-to-head gap, arm against arm), `make` (bake + FINAL audit + qc), `make_audit`; `civ_clips.py` holds the four specs and `tremble` (fear shake in whole cycles so the loop seam stays welded). `Civilians_work.blend` (rig `__CL_Unarmed_Armature`), `export/`, `gif/`. Packaging: `Weapons/make_ks.py Player_Civ` (full body rows).
+- **Hands on the head:** the R15 wrist can't come within ~1.3 studs of the shoulder; hands behind the head need the head bowed (35 degrees) to touch without sinking; the ear is aimed at with `flex`.
+- **A tremble at a non-integer cycle count breaks the seam** (1.7x looked fine mid-clip): use whole cycles.
+- **The left arm's absolute clip depth reads 0.19 at rest** (arms flush with the torso): judge by qc's rest-relative self-penetration. [[2026-12-03 Eight Bug Fixes and Street Civilians]]

@@ -1,7 +1,7 @@
 ---
 type: trap
 tags: [trap, streaming, replication, network]
-updated: 2026-11-20
+updated: 2026-12-03
 sources: ["CLAUDE.md (Known traps)", "70 Batches/FPS System/FPS-Monetization-Cosmetics-Spec.md", "70 Batches/FPS System/Notification-Blank-Card-ZIndexBehavior.md", "70 Batches/FPS System/FPS-RPG-Gamepass-Launcher.md", "70 Batches/FPS System/FPS-Persistence-Phase-3.md", "OBT Vault/50 Engine Traps/Streaming and Replication Traps.md (generic traps)", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -66,3 +66,9 @@ What replicates, who owns what, and instance streaming. Whether FPS System has `
 - Streaming properties cannot be read by script ("lacking capability"); read them in Properties.
 
 Related: [[Engine Traps MOC]] · [[Two-Player Test]] · [[Physics and Character Traps]]
+
+## A far shooter's Tool streams in before its Handle (2026-12-03)
+`ShotReplication` indexed `blaster.Handle` for a shot replicated from a far NPC and errored: the Tool had streamed in, its Handle part not yet. Use `FindFirstChild` on a replicated tool's parts and skip what is missing. [[2026-12-03 Eight Bug Fixes and Street Civilians]]
+
+## The server's part update can run a step behind an unequip (2026-12-03)
+Cloning the back / pocket copy of a melee tool one step after the unequip read the bat's Body 5 studs off its Handle (the server's out-of-step update had moved it): the copy floated. Clone at `ChildRemoved`, while the parts are still where the hand had them. [[2026-12-03 Eight Bug Fixes and Street Civilians]]

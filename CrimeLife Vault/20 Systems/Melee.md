@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, melee, combat]
-updated: 2026-12-02
+updated: 2026-12-03
 sources: ["CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Knife-Bleed-Melee.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Baton-Stun-Becomes-A-Stagger.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Melee-Shop-View-And-Bleed-Effect.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Melee-Hit-And-LevelUp-VFX.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Crowbar-*.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Weaponary-Melee-Display-Fixes-And-Baton.md", "CrimeLifeRoblox/FPSSystem/Blaster/ShotResolver.luau", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-3-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-3-review.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/progress.md"]
 ---
 
@@ -85,3 +85,6 @@ See [[Batch Log]].
 
 ## Finishers (2026-12-02 afternoon)
 The three finishers show the player's melee weapon (in hand, else the first in the backpack, else the Baseball Bat) as a welded copy, never an equip: a copy of the tool's parts welded RightHand to Handle with C0 = RightGripAttachment.CFrame and C1 = tool.Grip, exactly the engine's own grip (an equip would start the weapon's shoulder camera, crosshair and viewmodel). The same weapon's back copy (`BackWeapon`) is hidden meanwhile. The clips hold the wrist neutral, so the weapon stands square to the forearm like a held gear. [[2026-12-02 Crates Thug Facing Guard Baton Finishers]]
+
+## Own sounds per weapon; shield while finishing (2026-12-03)
+Each melee weapon has its own swing and hit on its `Sounds` (Crowbar metal pipe hit; Baseball Bat wood whoosh, 2x4 body hit; Fire Axe heavy whoosh, the axe hit; Machete sword swish, machete slash; the Thug's crowbar as the player's; ids in the batch note). A finisher's last blow plays a plain hit (it played the weapon hit twice at half speed: the "crash"). While `TakingDown` is set the player wears an invisible ForceField `FinisherShield` (developer: "Enemies can't hurt you when you are performing a finish off mode"). [[2026-12-03 Eight Bug Fixes and Street Civilians]]

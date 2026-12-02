@@ -1,7 +1,7 @@
 ---
 type: moc
 tags: [moc, system]
-updated: 2026-11-30
+updated: 2026-12-03
 sources: ["CLAUDE.md (Instance tree, Systems)", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Batch Log.md"]
 ---
 
@@ -43,6 +43,7 @@ What exists in CrimeLife and where it lives, one note per system. Each note has 
 - [[Enemies and Spawner]]: enemy types, spawner, AI, shooter tokens, wind-up aim line, bursts (2026-11-20).
 - [[Police and Wanted]]: wanted stars, police squads, witnesses, Bank and NewsStation guards, the star meter (city, 2026-11-17), timed heist police and the squad hold (2026-11-20).
 - [[Quests and Dialogue]]: quest givers, dialogue replies, quest log.
+- [[Civilians]]: about 20 street civilians with borrowed blocky avatars, landmark queues, lines and E talk, crime reactions (hold-ups, witness calls, panic, fear) (2026-12-03).
 - [[Movement and Stamina]]: sprint, stamina, landings, lean.
 - [[Character Movement and Animation]]: the OBT clip set, roll (Q), ledge climb, the fallback clips (2026-11-20).
 

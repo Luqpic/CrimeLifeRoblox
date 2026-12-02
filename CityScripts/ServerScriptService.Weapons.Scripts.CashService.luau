@@ -248,6 +248,8 @@ local function spawnCashDrop(position: Vector3, value: number)
 	-- Under a folder rather than loose in Workspace, matching how Enemies are grouped.
 	cashModel.Parent = getDropsFolder()
 end
+-- A held-up civilian's cash (Civilians.CivilianService, 2026-12-03): the same pickup, through Admin.Hooks.
+require(ServerScriptService.Admin.Hooks).cashDrop = spawnCashDrop
 
 -- Reuses the Eliminated BindableEvent ShotResolver already fires on every kill, so there is no new
 -- event and no second place that has to learn what a kill is. It fires as

@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, weapons, combat, blaster]
-updated: 2026-12-02
+updated: 2026-12-03
 sources: ["70 Batches/2026-11-17 Known Issues Pass.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Loadout-*.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Shotgun-Kill-Knockback.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Carried-Weapons-Absorbed-Hits.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-RPG-*.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Eight-New-Pistols-And-Shotguns.md", "CrimeLifeRoblox/FPSSystem/Blaster/ShotResolver.luau", "CrimeLifeRoblox/FPSSystem/Blaster/BuildNewPistolsShotguns.luau", "CLAUDE.md (Systems)", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-3-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-3-review.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/progress.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -146,3 +146,6 @@ Third-person clips per gun category, made with the animate-roblox-characters ski
 - **AutoRifle / Shotgun / Launcher:** bladed (chest turned 50 deg), high-ready Hold, the left hand at its furthest clean reach (rifle: the magazine well; shotgun: just ahead of the trigger guard, pump stroke 0.3; RPG: under the tube). Reloads: rifle magazine swap (no handle rack), shotgun one shell per call, RPG mimed (rocket pushed along the tube; it loads 6 studs ahead).
 - **Pistol:** Hold a low one-handed carry, Aim a two-handed raise (developer: "hands down ... only when you aim (hands up)"); `RaiseToShoot`. Reload racks the slide from its left flank.
 Play check (local file): all 30 clips load; draws, holds, Aim, Fire / FirePump (Remington pumps, Benelli does not), reloads (shells chain), raise to shoot, armed sprint in step with the legs.
+
+## Shot event, streaming guard, holster timing (2026-12-03)
+`ShotResolver` fires the BindableEvent `ServerScriptService.Blaster.Events.Shot(shooter, origin)` for every resolved gunshot (never a melee swing); civilians scatter from it ([[Civilians]]). `ShotReplication` checks for the Handle and Sounds: a far shooter's Tool can stream in before its Handle. `BackHolsterClient` clones the back and pocket copies at `ChildRemoved`: a step later the server's out-of-step part update had moved the bat's Body 5 studs off its Handle and the copy floated (developer: "the bat would be in teh air"). [[2026-12-03 Eight Bug Fixes and Street Civilians]]

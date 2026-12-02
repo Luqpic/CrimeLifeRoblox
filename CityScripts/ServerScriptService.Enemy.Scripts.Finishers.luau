@@ -189,6 +189,28 @@ local function kill(player: Player, humanoid: Humanoid, kind: string)
 	ReplicatedStorage.Combat.Remotes.FinishFx:FireClient(player, "Reward", character, healed, refilled, kind)
 end
 
+-- Untouchable during a finisher or a chokehold (2026-12-03, developer: "Enemies can't hurt you when you are performing a
+-- finish off mode"): the character's TakingDown attribute starts it, and while it is set an invisible ForceField (the
+-- plots' shield) refuses every TakeDamage: shots, melee, splash, bleed, police.
+local SHIELD = "FinisherShield"
+local function takingDown(character: Model)
+	character:SetAttribute("TakingDown", true)
+	if character:FindFirstChild(SHIELD) then
+		return
+	end
+	local field = Instance.new("ForceField")
+	field.Name = SHIELD
+	field.Visible = false
+	field.Parent = character
+	local watch: RBXScriptConnection
+	watch = character:GetAttributeChangedSignal("TakingDown"):Connect(function()
+		if character:GetAttribute("TakingDown") ~= true then
+			watch:Disconnect()
+			field:Destroy()
+		end
+	end)
+end
+
 -- The takedown (developer picker 2026-11-20, "Prompt + chokehold"): a CHOKE_SECONDS chokehold from behind, both locked
 -- in place (the enemy stunned, both roots anchored, the player CHOKE_BEHIND studs behind it facing the same way), the
 -- player's Choker clip and the enemy's Choked clip (Combat.Clips), then the kill. It finishes even if another enemy sees
@@ -327,7 +349,7 @@ local function finisher(player: Player, humanoid: Humanoid, enemyRoot: BasePart,
 	end
 	local killAt = move.kill / Finishers.FPS
 	model:SetAttribute("TakenDown", true)
-	character:SetAttribute("TakingDown", true)
+	takingDown(character)
 	enemyRoot:SetAttribute("StunnedUntil", math.max(enemyRoot:GetAttribute("StunnedUntil") or 0, os.clock() + killAt + 0.5))
 
 	-- the weapon: what was in hand goes away, a copy of a melee weapon goes in it
@@ -451,7 +473,7 @@ function Finishers.request(player: Player, model: unknown, kind: unknown): boole
 		return false
 	end
 	if kind == "Takedown" then
-		(character :: Model):SetAttribute("TakingDown", true)
+		takingDown(character :: Model)
 		task.delay(Finishers.CHOKE_SECONDS, function()
 			(character :: Model):SetAttribute("TakingDown", nil)
 		end)

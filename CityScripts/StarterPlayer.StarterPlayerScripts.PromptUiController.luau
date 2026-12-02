@@ -29,14 +29,55 @@ local function forceCustom(prompt: ProximityPrompt)
 	end
 end
 
+-- Per-player prompts (2026-12-03, developer: "there's an overlapping of F and E in teh door at the back" of
+-- SlowFoods): a prompt with attribute ShowIfPlayerAttribute shows only to a player whose attribute of that name is
+-- set, one with HideIfPlayerAttribute only to a player without it (the storage door: "Use Key" to the key holder,
+-- the lockpick to everyone else, so the two never share the handle on one screen). Done on this client only, by the
+-- prompt's activation distance (0: never shown or triggered here); the server sets that distance once at build, so
+-- the local value holds.
+local ownDistance: { [ProximityPrompt]: number } = {}
+local function applyPersonal(prompt: ProximityPrompt)
+	local show, hide = prompt:GetAttribute("ShowIfPlayerAttribute"), prompt:GetAttribute("HideIfPlayerAttribute")
+	if type(show) ~= "string" and type(hide) ~= "string" then
+		return
+	end
+	if ownDistance[prompt] == nil then
+		ownDistance[prompt] = prompt.MaxActivationDistance
+		prompt.Destroying:Once(function()
+			ownDistance[prompt] = nil
+		end)
+	end
+	local has = function(name)
+		local v = player:GetAttribute(name)
+		return v ~= nil and v ~= false
+	end
+	local visible = (type(show) ~= "string" or has(show)) and (type(hide) ~= "string" or not has(hide))
+	prompt.MaxActivationDistance = if visible then ownDistance[prompt] else 0
+end
+local function watchPrompt(prompt: ProximityPrompt)
+	forceCustom(prompt)
+	applyPersonal(prompt)
+	prompt:GetAttributeChangedSignal("ShowIfPlayerAttribute"):Connect(function()
+		applyPersonal(prompt)
+	end)
+	prompt:GetAttributeChangedSignal("HideIfPlayerAttribute"):Connect(function()
+		applyPersonal(prompt)
+	end)
+end
+player.AttributeChanged:Connect(function()
+	for prompt in ownDistance do
+		applyPersonal(prompt)
+	end
+end)
+
 for _, d in ipairs(workspace:GetDescendants()) do
 	if d:IsA("ProximityPrompt") then
-		forceCustom(d)
+		watchPrompt(d)
 	end
 end
 workspace.DescendantAdded:Connect(function(d)
 	if d:IsA("ProximityPrompt") then
-		forceCustom(d)
+		watchPrompt(d)
 	end
 end)
 

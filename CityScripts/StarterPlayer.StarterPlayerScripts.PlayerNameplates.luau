@@ -124,8 +124,10 @@ local function buildNameplate(character: Model, humanoid: Humanoid, player: Play
 
 	local track = Instance.new("Frame")
 	track.Name = "HealthTrack"
-	track.Size = UDim2.fromScale(0.84, 0.165)
-	track.Position = UDim2.fromScale(0.08, 0.575)
+	-- 0.24 of the plate (13 px at the pixel design), was 0.165 (9 px): the number in it was 1 px tall once the kit's text
+	-- padding took 8 (2026-12-03, developer on the enemy plates: "I can't see the text o fthe health left number")
+	track.Size = UDim2.fromScale(0.84, 0.24)
+	track.Position = UDim2.fromScale(0.08, 0.54)
 	track.BackgroundColor3 = PANEL_DEEP
 	track.BorderSizePixel = 0
 	track.Parent = billboard
@@ -138,12 +140,20 @@ local function buildNameplate(character: Model, humanoid: Humanoid, player: Play
 	trackStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 	trackStroke.Parent = track
 
+	-- The fill keeps the track's width and is cut to the health left by its holder: a low bar stays a bar instead of a
+	-- shrunk pill standing on end (2026-12-03, developer: "Sometimes the health GUI of teh enemies woudl go sideways").
+	local fillClip = Instance.new("Frame")
+	fillClip.Name = "FillClip"
+	fillClip.Size = UDim2.fromScale(1, 1)
+	fillClip.BackgroundTransparency = 1
+	fillClip.ClipsDescendants = true
+	fillClip.Parent = track
 	local fill = Instance.new("Frame")
 	fill.Name = "Fill"
 	fill.Size = UDim2.fromScale(1, 1)
 	fill.BackgroundColor3 = DANGER
 	fill.BorderSizePixel = 0
-	fill.Parent = track
+	fill.Parent = fillClip
 	local fillCorner = Instance.new("UICorner")
 	fillCorner.CornerRadius = UDim.new(0, 999)
 	fillCorner.Parent = fill
@@ -171,13 +181,17 @@ local function buildNameplate(character: Model, humanoid: Humanoid, player: Play
 	healthLabel.TextScaled = true
 	healthLabel.TextXAlignment = Enum.TextXAlignment.Right
 	healthLabel.ZIndex = 3
+	local healthPad = Instance.new("UIPadding") -- (its own: the kit pads a text 4 px top and bottom, more than this bar has)
+	healthPad.PaddingRight = UDim.new(0, 4)
+	healthPad.Parent = healthLabel
 	healthLabel.Parent = track
 
 	local function refresh()
 		local maxHealth = humanoid.MaxHealth
 		local fraction = if maxHealth > 0 then math.clamp(humanoid.Health / maxHealth, 0, 1) else 0
-		fill.Visible = fraction > 0.001
-		fill.Size = UDim2.fromScale(fraction, 1)
+		fillClip.Visible = fraction > 0.001
+		fillClip.Size = UDim2.fromScale(fraction, 1)
+		fill.Size = UDim2.fromScale(1 / math.max(fraction, 0.01), 1)
 		healthLabel.Text = tostring(math.floor(humanoid.Health))
 	end
 

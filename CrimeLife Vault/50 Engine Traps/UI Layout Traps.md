@@ -1,7 +1,7 @@
 ---
 type: trap
 tags: [trap, ui, layout, gui]
-updated: 2026-12-02
+updated: 2026-12-03
 sources: ["CLAUDE.md (Known traps)", "70 Batches/FPS System/*.md and 70 Batches/Robbery System/*.md (cited per trap)", "OBT Vault/50 Engine Traps/UI Layout Traps.md (generic traps)"]
 ---
 
@@ -222,3 +222,9 @@ A 6 px bar left 686 of 692 px, so a grid of three 222 px cards fell to two a row
 
 ## A clipping panel cuts its overhanging ribbon (2026-12-02)
 `ClipsDescendants` on the crate panel cut the WEAPON CRATES ribbon at its top edge. Clip the inner page that needs it (the reveal's rays) and leave the panel open. [[2026-12-02 Car Crashes Car Health Menu Lock Buy Celebrations]]
+
+## A kit padding can leave a small label no room for text (2026-12-03)
+The kit's 4 + 4 px padding on a 10 px health number left 2 px of text: give small labels their own UIPadding and check `TextBounds`, not just `AbsoluteSize`. [[2026-12-03 Eight Bug Fixes and Street Civilians]]
+
+## A pill fill shrunk by width turns into an upright capsule (2026-12-03)
+Scaling a rounded fill's width below its height squeezes the pill art into a vertical capsule ("the health GUI goes sideways"). Keep the fill at the track's width inside a `ClipsDescendants` holder and move or clip it instead. [[2026-12-03 Eight Bug Fixes and Street Civilians]]

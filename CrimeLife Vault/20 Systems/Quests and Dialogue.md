@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, quests, dialogue, npc]
-updated: 2026-12-02
+updated: 2026-12-03
 sources: ["70 Batches/2026-11-17 Police and Wanted.md", ".superpowers/sdd/2026-11-17-police-and-wanted/task-5-report.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Quest-System-Level1-KillThugs.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Quest-Feedback-NPC-Polish.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Quest-Expansion-5-New-Levels-Admin-SetLevel.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Dialogue-Responses-Billboard-Refactor.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Dialogue-Responses-Clickable-Fix.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Quest-Overflow-And-Dead-Code-Removal.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Quest-Givers-Law-Enforcement-Outfits.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Enemy-Roster-Rework-3-New-Recruits.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Supplier-Dialogue-On-Shared-Billboard-Engine.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Supplier-Billboard-Input-And-Toast-Duration.md", "CrimeLifeRoblox/CrimeLife Vault/90 Reference/Original Prompts/FPSSystem/FPS-Quest-Expansion-5-New-Levels-Admin-SetLevel.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-4-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-4-review.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/progress.md"]
 ---
 
@@ -111,3 +111,6 @@ See [[Batch Log]].
 
 ## A click on the bubble finishes the line (2026-12-02 night)
 `DialogModule`: the NPC bubble is `Active`; a mouse click or tap on it sets `hurry`, and `typeLine` shows the rest of the line at once (picker: only on the bubble; clicks elsewhere do nothing). Not walked in Play this batch. [[2026-12-02 Police Squad AI Golden Hour Robbery Triggers]]
+
+## Civilians talk through the chat thread (2026-12-03)
+`DialogModule` gained `ended` (fires whenever a conversation with that NPC closes: a reply, LEAVE, a death, walking off) and `destroy()` (for NPCs that come and go: closes its talk, forgets its prompt). `CivilianClient` builds each civilian's talk from these (greeting, robbery tip, police tip, goodbye). [[Civilians]] [[2026-12-03 Eight Bug Fixes and Street Civilians]]

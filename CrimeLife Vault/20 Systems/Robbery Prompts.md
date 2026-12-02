@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, robbery, ui, prompts, shared]
-updated: 2026-11-16
+updated: 2026-12-03
 sources: ["CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Figma-ProximityPrompt-Redesign.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/Figma-ProximityPrompt-Redesign.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Prompt-Size-And-Ring-Starts-Empty.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Prompt-Liquid-Fill-And-Animations.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Prompt-Liquid-Shape-And-Hover-Lift.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Prompt-Circle-Liquid-And-Glow.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Prompt-Closes-When-Disabled.md"]
 ---
 
@@ -58,3 +58,6 @@ Replaces Roblox's default proximity prompt everywhere with the project's own fac
 - 2026-09-19: Figma prompt design replaces the default face in both places. [[Figma-ProximityPrompt-Redesign]]
 
 See [[Batch Log]].
+
+## Per-player prompts (2026-12-03)
+A prompt with `ShowIfPlayerAttribute` shows only to players who have that attribute; `HideIfPlayerAttribute` hides it from them (`PromptUiController`). The SlowFoods back door uses `SlowFoodsKey`: the key holder sees "Use Key" alone, everyone else the lockpick (they overlapped as F and E). [[2026-12-03 Eight Bug Fixes and Street Civilians]]

@@ -41,8 +41,8 @@ function NpcFaces.roleOf(model: Instance): string
 	if model:GetAttribute("Faction") ~= nil then
 		return "fighter"
 	end
-	if CollectionService:HasTag(model, "Witness") then
-		return "civilian"
+	if CollectionService:HasTag(model, "Witness") or CollectionService:HasTag(model, "Civilian") then
+		return "civilian" -- (street civilians, Civilians.CivilianService, 2026-12-03)
 	end
 	return "other"
 end

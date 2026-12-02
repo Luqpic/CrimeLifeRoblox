@@ -46,7 +46,8 @@ local function canDamageHumanoid(shooter: Player | Model, taggedHumanoid: Humano
 		-- Nor anything tagged Witness (police and wanted, final review 2026-11-17): heist guards and civilians.
 		-- A police volley through a Bank guard must not kill it and open the GuardRoom (GuardsCleared); players
 		-- still damage guards, and police (Witness and Enemy) as before.
-		if taggedCharacter and CollectionService:HasTag(taggedCharacter, "Witness") then
+		-- Street civilians too (2026-12-03): a gang's or an officer's stray shot does not kill them.
+		if taggedCharacter and (CollectionService:HasTag(taggedCharacter, "Witness") or CollectionService:HasTag(taggedCharacter, "Civilian")) then
 			return false
 		end
 		return true

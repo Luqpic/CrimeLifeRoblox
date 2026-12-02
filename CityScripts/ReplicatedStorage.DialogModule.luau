@@ -508,6 +508,7 @@ local function endTalk(self, instant: boolean?)
 		plate.Enabled = true
 	end
 	refreshPrompts()
+	self.fireEnded:Fire()
 end
 
 ------------------------------------------------------------------------------------------------ replies
@@ -746,6 +747,10 @@ function DialogModule.new(npcName, npc, prompt, animation)
 	local eventSignal = Instance.new("BindableEvent")
 	self.responded = eventSignal.Event
 	self.fireResponded = eventSignal
+	-- ended: fires each time a conversation with this NPC closes (a reply, LEAVE, a death, walking off), 2026-12-03
+	local endedSignal = Instance.new("BindableEvent")
+	self.ended = endedSignal.Event
+	self.fireEnded = endedSignal
 
 	if animation ~= nil then
 		local newAnimation = Instance.new("Animation")
@@ -838,6 +843,20 @@ function DialogModule:hideGui(exitQuip, notActuallyAnExitQuip)
 	if not notActuallyAnExitQuip then
 		task.spawn(endTalk, self)
 	end
+end
+
+-- An NPC that comes and goes (street civilians, 2026-12-03): its talk closes and it is forgotten.
+function DialogModule:destroy()
+	if current == self then
+		endTalk(self, true)
+	end
+	registry[self.prompt] = nil
+	local i = table.find(npcs, self)
+	if i then
+		table.remove(npcs, i)
+	end
+	self.fireResponded:Destroy()
+	self.fireEnded:Destroy()
 end
 
 function DialogModule:nextOption()

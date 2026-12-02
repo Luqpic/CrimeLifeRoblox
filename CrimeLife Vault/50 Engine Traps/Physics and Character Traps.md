@@ -1,7 +1,7 @@
 ---
 type: trap
 tags: [trap, physics, character, humanoid, raycast]
-updated: 2026-12-02
+updated: 2026-12-03
 sources: ["70 Batches/FPS System/FPS-Carried-Weapons-Absorbed-Hits.md", "70 Batches/FPS System/FPS-Clustered-Enemies-Stop-Attacking.md", "70 Batches/FPS System/Enemies-Climbing-Each-Other-And-Nameplate-Gap.md", "70 Batches/FPS System/FPS-Shotgun-Kill-Knockback.md", "70 Batches/FPS System/FPS-RPG-Gamepass-Launcher.md", "70 Batches/FPS System/FPS-Viewmodel-KeyframeSequence-Export.md", "70 Batches/FPS System/FPS-Knife-Bleed-Melee.md", "70 Batches/FPS System/FPS-Baton-Stun-Becomes-A-Stagger.md", "OBT Vault/50 Engine Traps/Physics and Character Traps.md (generic traps)", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-1-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-2-report.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -155,3 +155,15 @@ NPC rigs the server simulates (network owner nil, AnimationConstraint joints): a
 
 ## R15 arms are blocks: a two-handed hold or a rolled bent elbow clips (2026-12-02)
 A 1-stud forearm or fist in front of the 2-stud torso needs its centre about a stud off the chest; two fists on one held object (a bat) always sink a forearm 0.19-0.45 studs into the chest or head somewhere, and the Baseball Bat's knob leaves no handle below the right fist. A forearm rolled more than ~10 degrees with the elbow bent past ~50 sinks its corner into the upper arm (0.17+). Blending a hand's facing between two keys as a direction flips the roll in one frame when the keys roll far apart: interpolate the roll as a number. Measure with the working folder's `qc.audit`. [[Animation Skill and Blender MCP]] [[2026-12-02 Finisher and Dazed Rework With Animation Skill]]
+
+## A collision group a script registers collides with everything, CarrierLedge too (2026-12-03)
+A group created at run time by `RegisterCollisionGroup` collides with every group by default, including `CarrierLedge` (the carrier-only Bank ledges): the heist suite's WorldSpec failed ("Corpse passes through the ledges"). Register such groups in the place itself with their whole matrix (done for `Corpse` and `Civilians`), as `HeistServer` does for EnemyCharacter and Ragdoll. [[2026-12-03 Eight Bug Fixes and Street Civilians]]
+
+## A Humanoid writes its torso's CanCollide back every step (re-hit 2026-12-03)
+Measured on a corpse: a client `CanCollide = false` held on the arms, but UpperTorso and LowerTorso came back on, without a changed signal. Use a collision group (`CorpseClient`). [[2026-12-03 Eight Bug Fixes and Street Civilians]]
+
+## A landmark model's box is not its inside (2026-12-03)
+The robbery landmark models also hold their lots, trees and parking (SlowFoods: 177 by 233 studs), so "inside the box" caught nearly every passer-by. Indoors = a roof above (a ray up into the model) and staff nearby. [[2026-12-03 Eight Bug Fixes and Street Civilians]]
+
+## The R15 arm cannot fold onto its own head: the ear is aimed at, not reached (2026-12-03)
+With the elbow's 78-degree crease the wrist comes no closer than about 1.3 studs to the shoulder, so a hand at the ear (a phone) or on the crown sits inside the shortest reach and an IK target there clamps. Aim it: put the wrist on the shoulder-to-target line at the reach of a chosen bend (`civ.py`'s `flex`). [[Animation Skill and Blender MCP]] [[2026-12-03 Eight Bug Fixes and Street Civilians]]

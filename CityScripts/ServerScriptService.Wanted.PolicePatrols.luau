@@ -85,8 +85,9 @@ local function nearGang(point: Vector3): boolean
 	return false
 end
 
--- A walkway point by a building from up to PATROL_LEG_SAMPLES (x, z) samples, or nil.
-local function walkway(sample: () -> (number, number)): Vector3?
+-- A walkway point by a building from up to PATROL_LEG_SAMPLES (x, z) samples, or nil. `anyPath` (civilians,
+-- 2026-12-03): any footpath or BaseBrick clear of buildings, not only one beside a building.
+local function walkway(sample: () -> (number, number), anyPath: boolean?): Vector3?
 	if not walkwaysReady then
 		local city = Workspace.Map.City
 		walkGround.FilterDescendantsInstances = { city.BaseBricks, city.FootPaths }
@@ -111,7 +112,7 @@ local function walkway(sample: () -> (number, number)): Vector3?
 		if hit and not hit.Instance:FindFirstChild("OpenLot") and not nearGang(hit.Position) then
 			local body = hit.Position + Vector3.new(0, 3, 0)
 			if #Workspace:GetPartBoundsInBox(CFrame.new(body), Vector3.new(gap, 5, gap), nearBuildings) == 0
-				and #Workspace:GetPartBoundsInRadius(body, Constants.PATROL_BUILDING_NEAR, nearBuildings) > 0
+				and (anyPath or #Workspace:GetPartBoundsInRadius(body, Constants.PATROL_BUILDING_NEAR, nearBuildings) > 0)
 			then
 				return body
 			end
@@ -209,6 +210,11 @@ local function step(now: number)
 		end
 	end
 end
+
+-- Shared with Civilians.CivilianService (2026-12-03): the same walkways, the same players and the same sight.
+PolicePatrols.walkway = walkway
+PolicePatrols.playerRoots = playerRoots
+PolicePatrols.seenByAny = seenByAny
 
 function PolicePatrols.start()
 	task.spawn(function()

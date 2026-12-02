@@ -335,6 +335,9 @@ local function canSee(player: Player, model: Model): boolean
 	params.FilterDescendantsInstances = { player.Character :: Instance, model }
 	return workspace:Raycast(head.Position, theirs.Position - head.Position, params) == nil
 end
+-- (Civilians.CivilianService reads a gun on a civilian the same way, 2026-12-03)
+PoliceBrain.hasGun = hasGun
+PoliceBrain.canSee = canSee
 
 local GuardPost = nil
 local function guardProvoke(model: Model, player: Player)

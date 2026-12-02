@@ -1,7 +1,7 @@
 ---
 type: reference
 tags: [start, developer, rules, statements]
-updated: 2026-12-02
+updated: 2026-12-03
 sources: ["90 Reference/Original Prompts/Tycoon/ (all 12 prompts, 2026-11-14 to 2026-11-30)", "80 Decisions/ (all nine decision notes)", "10 Rules/ (the quotes each rule cites)", "~/.claude/projects/-Users-luqpic-Documents-Roblox/memory/ (CrimeLife-relevant entries)"]
 ---
 
@@ -159,6 +159,15 @@ The full wording of each request is in [[Original Prompts]]; every picker answer
 ## Gun animations (2026-12-02 night)
 - **Every gun category's clips by the quality audit:** "remake the sprint animation, alongside with all teh weaponary animations (equip, hold, draw out (aim) fire, reload) for each gun category. Please do consider the rules that was mentioned to make the "finish off" animations". Guns keep their sizes ("Keep sizes, shoulder anyway"); two-handed long guns may brush 0.15 ("Allow 0.15 brush"); Hold is high ready. [[2026-12-02 Weapon Clips Per Category and Sprint Remake]]
 - **The pistol: hands down at rest, up to aim:** "For the pistol, I suggest when you are not shooting, hands down (while holding gun) and only when you aim (hands up)" (raised while shooting too). [[2026-12-02 Weapon Clips Per Category and Sprint Remake]]
+
+## Bugs and civilians (2026-12-03)
+- Prompts: "there's an overlapping of F and E in teh door at the back" (SlowFoods, with the manager's key).
+- Bodies: "I would suddenly jump high (or fling idk) when I run top of their dead corpse".
+- Melee: "Each melee weapon gets their own weapon sound". Deaths: "I suggest just use a normal death sound" (picker "Short grunt").
+- Finishers: "Enemies can't hurt you when you are performing a finish off mode".
+- Holster: "the bat would be in teh air. Fix this and other weapons if there is".
+- Overheads: "I can't see the text o fthe health left number"; "Sometimes the health GUI of teh enemies woudl go sideways".
+- Civilians: "these civilians will walk around the city, usually by the roadside, or just at random locations. They would also go to the robbery landmarks to interact with teh NPCs in the building there"; "each landmarks have its own sets of animation"; "reuse the normal walk and jump animation"; "add an additional scared and get down animation for them whenever they're in a place of being robbed or when you point a weapon at them"; "their own sets of random lines just like teh polices too"; "reuse random players across the roblox IDs as long as they have a blocky avatar"; "come up with more ideas that we can add and polish". New clips: GIFs first, upload after approval (picker). [[2026-12-03 Eight Bug Fixes and Street Civilians]]
 
 ## Player text and content
 - No dash as punctuation in player text (OBT rule, 2026-10-25, carried over). [[Player-Facing Text]]

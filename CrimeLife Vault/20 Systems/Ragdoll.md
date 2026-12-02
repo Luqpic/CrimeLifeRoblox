@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, combat, physics, ragdoll]
-updated: 2026-12-02
+updated: 2026-12-03
 sources: ["CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Baton-Stun-Becomes-A-Stagger.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Shotgun-Kill-Knockback.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-RPG-Gamepass-Launcher.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Upgrade-Button-Sounds-Recoil-Respawn-Hotbar-PFP-Landing.md", "CrimeLifeRoblox/CrimeLife Vault/90 Reference/Original Prompts/FPSSystem/FPS-Rifle-Enemy-Balance-Death-Camera-Cleanup.md", "CrimeLifeRoblox/CrimeLife Vault/90 Reference/Original Prompts/FPSSystem/FPS-Death-Screen-Stuck-Crowbar-Desync-Lean-Turning-Errors.md", "CrimeLifeRoblox/FPSSystem/Blaster/ShotResolver.luau"]
 ---
 
@@ -51,3 +51,6 @@ See [[Batch Log]].
 
 ## Player staggers (2026-12-02 afternoon)
 `RagdollController.ragdoll(..., { keepOwner = true })` for a player's stagger keeps the player's own network ownership (the server took it for a second and the player rubber-banded), and recovery restores at least `Movement.Constants.WALK_SPEED_BASELINE` (a stale server walk speed left the player slow). The module is now in the mirror. [[2026-12-02 Crates Thug Facing Guard Baton Finishers]]
+
+## Bodies don't trip players (2026-12-03)
+`RagdollController` tags every dead body `Corpse` (`CORPSE_TAG`, `CORPSE_GROUP`); `CorpseClient` moves its parts into the `Corpse` collision group on each screen. The group is registered in the place (off with Default, Corpse, Ragdoll, CarrierLedge), so a player or a driven car passes through, the server keeps the bodies on the floor, and shots still hit them. Developer: "I would suddenly jump high (or fling idk) when I run top of their dead corpse". [[2026-12-03 Eight Bug Fixes and Street Civilians]]

@@ -49,6 +49,9 @@ local eliminatedEvent = events.Eliminated
 -- damage, never for an NPC shooter and never per bleed tick (the cut that started the bleed already
 -- counted; a bleed kill still fires Eliminated). WantedService listens (police and wanted, 2026-11-17).
 local damagedEvent = events.Damaged
+-- Shot(shooter: Player | Model, origin: Vector3): every gunshot resolved (never a melee swing). Civilians scatter from
+-- it and one phones a player's shooting in (Civilians.CivilianService, 2026-12-03).
+local shotEvent = events:FindFirstChild("Shot") :: BindableEvent?
 
 local DAMAGE_INDICATOR_WINDOW = 3
 local HEADSHOT_DAMAGE_MULTIPLIER = 2
@@ -957,6 +960,10 @@ function ShotResolver.resolveShot(request: ShotRequest): ShotResult
 				rayResult.instance:ApplyImpulseAtPosition(impulse, rayResult.position)
 			end
 		end
+	end
+
+	if shotEvent and not isMeleeHit then
+		shotEvent:Fire(shooter, origin.Position)
 	end
 
 	-- Replicate the shot so every other client sees the muzzle flash, laser and impacts. A shooting

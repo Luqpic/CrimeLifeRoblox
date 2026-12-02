@@ -23,6 +23,7 @@
 -- Head 6.6). Simply leaving that one AnimationConstraint enabled is NOT enough -- the engine's own
 -- death handling disables the AnimationConstraints too, so it gets switched off from under us. A
 -- real WeldConstraint is created for that joint instead, which nothing else touches.
+local CollectionService = game:GetService("CollectionService")
 local PhysicsService = game:GetService("PhysicsService")
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
@@ -45,6 +46,7 @@ local STRUCTURAL_PART_NAME = "LowerTorso"
 -- studs/s indefinitely. Bodies still collide with the world, and bullets still hit them, because
 -- only Ragdoll-vs-Ragdoll is switched off.
 local RAGDOLL_COLLISION_GROUP = "Ragdoll"
+RagdollController.CORPSE_GROUP = "Corpse"
 local collisionGroupReady = false
 
 local function ensureCollisionGroup(): boolean
@@ -62,6 +64,15 @@ local function ensureCollisionGroup(): boolean
 			PhysicsService:RegisterCollisionGroup(RAGDOLL_COLLISION_GROUP)
 		end
 		PhysicsService:CollisionGroupSetCollidable(RAGDOLL_COLLISION_GROUP, RAGDOLL_COLLISION_GROUP, false)
+		-- CorpseClient puts a dead body's parts in this group on its own screen only (a client-side CanCollide does not
+		-- hold: the Humanoid writes its torso's back every step): players (Default) walk through it there. The server
+		-- never uses it, so the body still lies on the floor.
+		if not PhysicsService:IsCollisionGroupRegistered(RagdollController.CORPSE_GROUP) then
+			PhysicsService:RegisterCollisionGroup(RagdollController.CORPSE_GROUP)
+		end
+		PhysicsService:CollisionGroupSetCollidable(RagdollController.CORPSE_GROUP, "Default", false)
+		PhysicsService:CollisionGroupSetCollidable(RagdollController.CORPSE_GROUP, RagdollController.CORPSE_GROUP, false)
+		PhysicsService:CollisionGroupSetCollidable(RagdollController.CORPSE_GROUP, RAGDOLL_COLLISION_GROUP, false)
 	end)
 
 	collisionGroupReady = ok
@@ -123,6 +134,16 @@ function RagdollController.isRagdolled(character: Model): boolean
 	return character:GetAttribute(RAGDOLLED_ATTRIBUTE) == true
 end
 
+-- A dead body (not a stagger) is tagged Corpse (2026-12-03, developer: "During combat, I would suddenly jump high (or
+-- fling idk) when I run top of their dead corpse"): CorpseClient stops each player's own character colliding with it.
+-- Tagged after the body's collisions are set below, so a client never ghosts parts the server then switches back on.
+RagdollController.CORPSE_TAG = "Corpse"
+local function markCorpse(character: Model, humanoid: Humanoid)
+	if humanoid.Health <= 0 then
+		CollectionService:AddTag(character, RagdollController.CORPSE_TAG)
+	end
+end
+
 -- Hands the character's pose over to physics. Safe to call more than once.
 function RagdollController.ragdoll(character: Model, options: RagdollOptions?)
 	local humanoid = character:FindFirstChildOfClass("Humanoid")
@@ -141,6 +162,7 @@ function RagdollController.ragdoll(character: Model, options: RagdollOptions?)
 	end
 
 	if RagdollController.isRagdolled(character) then
+		markCorpse(character, humanoid) -- (a stagger had it down already, then it died)
 		return
 	end
 	character:SetAttribute(RAGDOLLED_ATTRIBUTE, true)
@@ -242,6 +264,7 @@ function RagdollController.ragdoll(character: Model, options: RagdollOptions?)
 		end
 	end
 
+	markCorpse(character, humanoid)
 end
 
 -- ============================================================================

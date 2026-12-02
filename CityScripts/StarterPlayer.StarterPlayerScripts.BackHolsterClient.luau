@@ -315,19 +315,24 @@ local function dropPocket(c: Model)
 	end
 end
 
-local function pocketIn(c: Model, tool: Tool)
-	local hum = c:FindFirstChildOfClass("Humanoid")
-	local hand = c:FindFirstChild("RightHand")
-	local att = hand and hand:FindFirstChild("RightGripAttachment") :: Attachment?
-	local handle = tool:FindFirstChild("Handle")
-	if not (hum and hum.Health > 0 and hand and att and handle and handle:IsA("BasePart")) then
-		return
-	end
+-- The copy is taken the moment the Tool leaves the hand (ChildRemoved): its parts still sit as they did in the hand. A
+-- step later the server's last word on the tool's parts can land out of step, Body and blade a few studs off the Handle
+-- (measured 2026-12-03 after a quick draw and put-away while walking: Body (-1.6, -5.1, -3.1) from the Handle, 0.45 up
+-- and 2 back in the hand), and a copy made then rode the hand with the bat hanging in the air (developer, 2026-12-03).
+local function copyOf(tool: Tool): Instance?
 	local was = tool.Archivable
 	tool.Archivable = true
 	local ok, copy = pcall(tool.Clone, tool)
 	tool.Archivable = was
-	if not (ok and copy) then
+	return if ok then copy else nil
+end
+
+local function pocketIn(c: Model, tool: Tool, copy: Instance)
+	local hum = c:FindFirstChildOfClass("Humanoid")
+	local hand = c:FindFirstChild("RightHand")
+	local att = hand and hand:FindFirstChild("RightGripAttachment") :: Attachment?
+	if not (hum and hum.Health > 0 and hand and att) then
+		copy:Destroy()
 		return
 	end
 	for _, d in copy:GetDescendants() do
@@ -444,12 +449,18 @@ local function watch(c: Model)
 			putAway(c, x)
 			return
 		end
+		local copy = copyOf(x) -- (now, while its parts are as they were in the hand)
 		task.defer(function() -- (a switch adds the next tool in the same step: no copy and no put-away sound then)
 			if c:FindFirstChildOfClass("Tool") then
+				if copy then
+					copy:Destroy()
+				end
 				return
 			end
 			playSound(c, x, true)
-			pocketIn(c, x)
+			if copy then
+				pocketIn(c, x, copy)
+			end
 			if c == player.Character then
 				clip(c, "holsterHip")
 			end

@@ -27,6 +27,7 @@ local CharacterAnimationController = require(ReplicatedStorage.Blaster.Scripts.C
 local Combat = require(ReplicatedStorage.Enemy.Combat)
 local Constants = require(ReplicatedStorage.Enemy.Constants)
 local NpcFire = require(ServerScriptService.Enemy.Scripts.NpcFire)
+local DeathGrunt = require(ServerScriptService.Enemy.Scripts.DeathGrunt)
 local RagdollController = require(ReplicatedStorage.Modules.RagdollController)
 local ShotResolver = require(ServerScriptService.Blaster.Scripts.ShotResolver)
 local castRays = require(ReplicatedStorage.Blaster.Utility.castRays)
@@ -1255,6 +1256,7 @@ function EnemyAI:_enterDead()
 
 	self.state = STATE.Dead
 	self.character:SetAttribute("AIState", STATE.Dead)
+	DeathGrunt.play(self.character) -- a short grunt, quiet, at the body (2026-12-03)
 	-- an officer down: the nearest officer still standing says so (2026-12-02, PoliceBrain callouts)
 	if self:_faction() == POLICE_FACTION then
 		local best, bestDistance = nil, 70

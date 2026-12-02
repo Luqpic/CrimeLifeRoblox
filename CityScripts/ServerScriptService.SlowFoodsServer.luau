@@ -241,6 +241,8 @@ useKeyPrompt.GamepadKeyCode = Enum.KeyCode.ButtonY
 useKeyPrompt.MaxActivationDistance = 10
 useKeyPrompt.RequiresLineOfSight = false
 useKeyPrompt.Enabled = false
+-- 2026-12-03: only the key holder sees "Use Key"; the lockpick is hidden from them (below). PromptUiController.
+useKeyPrompt:SetAttribute("ShowIfPlayerAttribute", "SlowFoodsKey")
 useKeyPrompt.Parent = workspace.SlowFoods.LockedDoor["ProximityPart Handle"]
 
 -- LockedDoor lockpicking (spec addendum, 2026-09-2X): one persistent,
@@ -265,6 +267,8 @@ local lockedDoor = LockedDoor.new(workspace.SlowFoods.LockedDoor, {
 	onSolved = function() useKeyPrompt.Enabled = false end,
 })
 bank:RegisterComponent(lockedDoor)
+-- 2026-12-03: the key holder sees "Use Key" alone on the handle, not the lockpick under it (PromptUiController).
+lockedDoor.prompt:SetAttribute("HideIfPlayerAttribute", "SlowFoodsKey")
 
 -- Heist layers 2026-11-17: "Use Key" on the storage-room door (shown to everyone while the door is closed in
 -- an Active run, accepted only from the key holder) and the storage safe (open from session start, robbable

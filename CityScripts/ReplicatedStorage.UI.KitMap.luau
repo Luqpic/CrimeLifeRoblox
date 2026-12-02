@@ -549,7 +549,7 @@ return {
 	},
 	["Billboard:EnemyGUI"] = {
 		{ "GUI.HealthGUI", "BarTrack" },
-		{ "GUI.HealthGUI.Healthbar", "FillRed" },
+		{ "GUI.HealthGUI.Healthbar.Fill", "FillRed" }, -- (Healthbar is its clipping holder since 2026-12-03)
 	},
 	["Billboard:UploadBillboard"] = {
 		{ "TextLabel", "Plate" },

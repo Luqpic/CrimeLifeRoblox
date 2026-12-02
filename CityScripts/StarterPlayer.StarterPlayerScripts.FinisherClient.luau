@@ -248,9 +248,10 @@ local function impact(model: Model, heavy: boolean, soundId: string, finisher: P
 	light.Range = 10 * k
 	light.Parent = at
 	TweenService:Create(light, TweenInfo.new(0.22), { Brightness = 0 }):Play()
-	-- the weapon's own hit, slowed down and doubled an octave lower for the weight of it
-	sound(soundId, head, if heavy then 1.6 else 1.2, if heavy then 0.78 else 0.88)
-	sound(soundId, head, if heavy then 1.1 else 0.7, 0.5)
+	-- the weapon's own hit, a touch louder on the last blow. (It was slowed and doubled an octave lower, which made the
+	-- killing blow a crash; developer, 2026-12-03: "There's a weird crash sound when you kill teh enemies, I suggest just
+	-- use a normal death sound". The body's death grunt is Enemy.Scripts.DeathGrunt.)
+	sound(soundId, head, if heavy then 1.2 else 1, if heavy then 0.95 else 1)
 	Debris:AddItem(at, 2)
 
 	if finisher == player then

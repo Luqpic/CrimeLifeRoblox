@@ -165,6 +165,8 @@ local function gunOut(): boolean
 	local tool = player.Character and player.Character:FindFirstChildOfClass("Tool")
 	return tool ~= nil and tool:GetAttribute(BC.DAMAGE_ATTRIBUTE) ~= nil and not tool:GetAttribute(BC.MELEE_HIT_EFFECT_ATTRIBUTE)
 end
+-- (2026-12-03) civilians too: CivilianService ducks them, or holds them up from close
+local CollectionService = game:GetService("CollectionService")
 local function lawModel(hit: Instance): Model?
 	local model = hit:FindFirstAncestorOfClass("Model")
 	while model and not model:FindFirstChildOfClass("Humanoid") do
@@ -174,7 +176,9 @@ local function lawModel(hit: Instance): Model?
 		return nil
 	end
 	local template = model:GetAttribute("EnemyTemplate")
-	if template == "Police" or template == "Armed Police" or model:GetAttribute("WitnessRole") == "Guard" then
+	if template == "Police" or template == "Armed Police" or model:GetAttribute("WitnessRole") == "Guard"
+		or CollectionService:HasTag(model, "Civilian")
+	then
 		return model
 	end
 	return nil

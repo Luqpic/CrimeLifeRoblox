@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, ui, billboard, nameplate]
-updated: 2026-12-02
+updated: 2026-12-03
 sources: ["70 Batches/2026-11-17 Known Issues Pass.md", "CLAUDE.md (Known traps)", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Enemy-Overhead-GUI-Integration.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Figma-UI-Bugfix-Pass-5.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Player-Nameplates-And-LevelUp-Fix.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Nameplate-Scaling-And-Death-Hud-Hide.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Shop-Polish-And-Denied-Feedback.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Quest-Overflow-And-Dead-Code-Removal.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/Enemies-Climbing-Each-Other-And-Nameplate-Gap.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Criminal-Ranks-Overhead-Health-Icons-Toast-Icons.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Weapon-Stat-Billboard-And-Cash-Upgrade-System.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Billboard-Scale-And-Cash-Drop-System.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Global-Notifications-And-Location-Status-Billboards.md", "CrimeLifeRoblox/CrimeLife Vault/90 Reference/Original Prompts/FPSSystem/FPS-Player-Overhead-GUI-Integration.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -69,3 +69,6 @@ Edit now holds the overheads in pixels as Play shows them (`OverheadFixedSize`'s
 
 ## Glued to the character (2026-12-02 evening)
 Developer pick "Glued to the NPC": an overhead on any character (NPCs and players; FINISH THEM by attribute `OverheadGlued`) grows and shrinks with the character. `OverheadFixedSize` keeps the plate's pixel design (34 px a stud, its look at about 15 studs) and gives each root element a `Glue` UIScale, set each frame to how big a stud looks from the camera over 34 px, its place scaled about the plate's centre; `UI.Kit` treats `Glue` as transient, so the rims scale with it. Capped at 1.6x (closer than about 9 studs), drawn to 60 studs. The dazed stars stay native studs (`OverheadStuds`). PlayerGui bubbles (NPC talk, police callouts, prompts) and place badges keep a fixed screen size. Measured 236 / 120 / 60 px wide at 10 / 20 / 40 studs, text 47 x 16 / 24 x 9 / 13 x 5. Why not plain stud sizes: the kit's pixel padding ate the text. [[2026-12-02 Puzzle Death Slot Reels Glued Overheads Combat Feel]]
+
+## Health number and bar (2026-12-03)
+The enemy health number has its own UIPadding (the kit's 4 + 4 px left 2 px of text) and the bar is 0.36 of the plate (was 0.25): 9 px text at 24 studs. The fill sits in a clipping `Healthbar` holder and keeps the track's width, so a low fill no longer squeezes the pill art into an upright capsule ("go sideways"); `KitMap` skins `Healthbar.Fill`. `HealthManager` updates on health changes only. [[2026-12-03 Eight Bug Fixes and Street Civilians]]
