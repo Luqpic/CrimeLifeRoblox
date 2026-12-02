@@ -48,10 +48,11 @@ local function setStep(player: Player, step: number)
 end
 
 local function reward(player: Player)
-	if player:GetAttribute("GachaAllowed") == true and GachaService.grantFreeRolls(player, 1) then
+	-- a free roll for everyone (2026-12-02: a free roll is earned, never paid, so restricted players open it too)
+	if GachaService.grantFreeRolls(player, 1) then
 		return
 	end
-	currency:Add(player.UserId, GachaConfig.ROLL_PRICE) -- no crates for this account: the roll's price instead
+	currency:Add(player.UserId, GachaConfig.ROLL_PRICE) -- no gacha state yet: the roll's price instead
 end
 
 local function advance(player: Player, to: number)

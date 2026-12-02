@@ -103,3 +103,6 @@ Setting a panel's `Visible = false` from the command bar hides it but leaves the
 
 ## Real cars for crash tests (2026-12-02)
 The crash checks need a car tagged `PlayerCar` with attribute `Owner` = the tester's UserId and the tester in its `DriveSeat` (`CarCrash.drivenBy`); a clone without the tag is ignored by the server. A test profile without cash cannot buy one through the garage. Push the car by setting the `Chassis` velocity from the client (the driver owns it). [[2026-12-02 Police Squad AI Golden Hour Robbery Triggers]]
+
+## A camera change during an execute_luau is undone (2026-12-02)
+When the client's `CameraType` changes while an `execute_luau` call is still running (a remote fired from inside it starts a scripted camera), Studio's assistant puts it back to `Custom` when the call ends. Fire the remote from a `task.delay` and return at once; sample with a spawned loop into `_G` and read it in a later call. Capture timing is loose (a capture lands 0.5 to 1.5 s after the call): freeze the tracks client-side (`AdjustSpeed(0)` on the local copies) to capture a given frame. [[2026-12-02 Crates Thug Facing Guard Baton Finishers]]

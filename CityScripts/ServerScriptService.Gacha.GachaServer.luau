@@ -21,7 +21,8 @@ end
 
 remotes.BuyKeys.OnServerEvent:Connect(function(player: Player, key: unknown)
 	local product = typeof(key) == "string" and Config.keyProductByKey(key)
-	if product and product.productId ~= 0 then
+	-- no Robux keys for a player who may not buy random items (they open free rolls only)
+	if product and product.productId ~= 0 and player:GetAttribute("GachaAllowed") == true then
 		MarketplaceService:PromptProductPurchase(player, product.productId)
 	end
 end)

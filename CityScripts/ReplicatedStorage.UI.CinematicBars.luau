@@ -4,7 +4,10 @@
 -- while anyone holds them and out when the last lets go, so two moments overlapping never cut them.
 --   CinematicBars.set("NpcTalk", true) ... CinematicBars.set("NpcTalk", false)
 --   CinematicBars.bottom() -> the bottom bar, for a SKIP or a caption inside it
+--   CinematicBars.hideOthers("NpcTalk", true, keep?) ... (.., false): every other GUI off the screen meanwhile
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
+local StarterGui = game:GetService("StarterGui")
 local TweenService = game:GetService("TweenService")
 
 local CinematicBars = {}
@@ -68,6 +71,50 @@ end
 
 function CinematicBars.bottom(): Frame
 	return ensure():FindFirstChild("Bottom") :: Frame
+end
+
+-- Everything else steps off the screen while a moment holds it (the NPC talk's, 2026-12-01, developer: "hide other GUIs
+-- and add cinematic bars"; shared with the finisher camera 2026-12-02): every ScreenGui still showing but the bars, the
+-- notifications and the holder's own `keep`, Roblox's chat, player list, emotes and health, and the phone's thumbstick
+-- and jump. Exactly those come back when the last holder lets go.
+local KEEP = { CinematicBars = true, NotificationGui = true }
+local CORE_TYPES = { Enum.CoreGuiType.Chat, Enum.CoreGuiType.PlayerList, Enum.CoreGuiType.EmotesMenu, Enum.CoreGuiType.Health }
+local hiders: { [string]: boolean } = {}
+local hidden: { guis: { ScreenGui }, core: { [Enum.CoreGuiType]: boolean }, touch: boolean } = { guis = {}, core = {}, touch = true }
+
+function CinematicBars.hideOthers(owner: string, on: boolean, keep: { [string]: boolean }?)
+	local was = next(hiders) ~= nil
+	hiders[owner] = if on then true else nil
+	local now = next(hiders) ~= nil
+	if now == was then
+		return
+	end
+	if now then
+		for _, g in Players.LocalPlayer:WaitForChild("PlayerGui"):GetChildren() do
+			if g:IsA("ScreenGui") and g.Enabled and not KEEP[g.Name] and not (keep and keep[g.Name]) then
+				g.Enabled = false
+				table.insert(hidden.guis, g)
+			end
+		end
+		for _, t in CORE_TYPES do
+			hidden.core[t] = StarterGui:GetCoreGuiEnabled(t)
+			pcall(StarterGui.SetCoreGuiEnabled, StarterGui, t, false)
+		end
+		hidden.touch = GuiService.TouchControlsEnabled
+		GuiService.TouchControlsEnabled = false
+	else
+		for _, g in hidden.guis do
+			if g.Parent then
+				g.Enabled = true
+			end
+		end
+		table.clear(hidden.guis)
+		for t, shown in hidden.core do
+			pcall(StarterGui.SetCoreGuiEnabled, StarterGui, t, shown)
+		end
+		table.clear(hidden.core)
+		GuiService.TouchControlsEnabled = hidden.touch
+	end
 end
 
 return CinematicBars

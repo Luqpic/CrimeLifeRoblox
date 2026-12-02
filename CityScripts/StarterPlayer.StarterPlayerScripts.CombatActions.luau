@@ -22,7 +22,7 @@ local currentKind: string? = nil
 local function pick(): (Model?, string?)
 	local character = player.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
-	if not root then
+	if not root or character:GetAttribute("TakingDown") == true then -- (mid finisher or chokehold: nothing to offer)
 		return nil, nil
 	end
 	local crouched = root:GetAttribute("IsCrouching") == true
@@ -34,7 +34,7 @@ local function pick(): (Model?, string?)
 			local offset = root.Position - enemyRoot.Position
 			local distance = offset.Magnitude
 			if distance < bestDistance then
-				if model:GetAttribute("Wounded") == true and distance <= FINISH_RANGE then
+				if model:GetAttribute("Wounded") == true and model:GetAttribute("TakenDown") ~= true and distance <= FINISH_RANGE then
 					best, bestKind, bestDistance = model, "Finish", distance
 				elseif crouched and (model:GetAttribute("Aware") ~= true or model:GetAttribute("AIState") == "Search") and distance <= TAKEDOWN_RANGE then
 					local look = Vector3.new(enemyRoot.CFrame.LookVector.X, 0, enemyRoot.CFrame.LookVector.Z)

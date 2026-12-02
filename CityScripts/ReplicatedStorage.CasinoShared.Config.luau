@@ -40,7 +40,7 @@ Config.JewelSpeedCap = 12
 -- UploadRange studs; pauses otherwise, never resets.
 Config.ComputerCount = 3
 Config.UploadSeconds = 30
-Config.UploadRange = 18 -- 12 until 2026-12-02: a robber fighting a guard a few steps away paused it
+Config.UploadRange = 12 -- 18 on 2026-12-02 only; back to 12 on 2026-12-02 (developer: "Make the radius smaller for the computer upload")
 Config.DoorOpenSeconds = 1.6
 
 -- The pit below (developer: "If you fall to the pit, you die"): anything under PitY inside the underground.

@@ -210,6 +210,7 @@ Config.LocationPhrase = table.freeze({
 	SlowFoods = "SlowFoods",
 	Gas2Go = "the Gas Station",
 	NewsStation = "the News Station",
+	Casino = "the Casino",
 })
 
 -- Persistence

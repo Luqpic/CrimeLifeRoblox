@@ -146,3 +146,9 @@ NPC rigs the server simulates (network owner nil, AnimationConstraint joints): a
 
 ## An overlap query visits every part in a big box, filter or not (2026-12-02)
 `GetPartsInPart(zone, params)` and `GetPartBoundsInBox(cf, size, params)` with an Include filter of the player characters both cost about 0.94 ms a call on the robbery zones (blocks up to 127 x 37 x 99 studs full of walls and props): the engine walks the volume's parts before it filters. Eleven zones at 10 Hz were 3.5 s of server script time in 20 s. To ask "is a player in this box", test each player's root with `box.CFrame:PointToObjectSpace` against half the size (plus a margin); keep overlap queries for small volumes. [[2026-12-02 Police Squad AI Golden Hour Robbery Triggers]]
+
+## Unanchoring a root gives its physics to a client (2026-12-02)
+`root.Anchored = false` resets the assembly's network ownership to automatic, so a server NPC that climbed, vaulted or was held (anchored, then let go) became client-owned, and the server's joint-spring hit reactions (`Motor6D.Transform` on `PreSimulation`) stopped showing. Call `root:SetNetworkOwner(nil)` right after every unanchor of a server NPC. [[2026-12-02 Crates Thug Facing Guard Baton Finishers]]
+
+## Taking a player's ownership for a stagger rubber-bands them (2026-12-02)
+`RagdollController` set the staggered player's root to server ownership for the second it lasted, and the player snapped back and forth; recovery also restored the WalkSpeed the server had read, which was stale. Keep a player's own ownership (`keepOwner`) and restore at least the movement baseline. [[2026-12-02 Crates Thug Facing Guard Baton Finishers]]

@@ -1115,6 +1115,7 @@ local function buildGrid()
 		card.MouseButton1Click:Connect(function()
 			showDetail(entry.Name)
 		end)
+		Effects.bindCard(card, icon) -- the crate cards' hover: a white glow, the weapon lifts and tips (2026-12-02)
 
 		card.Parent = weaponGrid
 	end

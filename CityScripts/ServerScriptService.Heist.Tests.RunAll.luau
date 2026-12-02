@@ -53,6 +53,7 @@ local SPECS = {
 	"BroadcastHooksSpec", -- open items pass 2026-11-18
 	"HeistPoliceSpec", -- heist police and Bank guards 2026-11-20
 	"DuffelDropSpec", -- dropped duffels 2026-11-20
+	"CasinoSpec", -- the casino heist 2026-11-28
 }
 
 return function()

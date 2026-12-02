@@ -40,13 +40,14 @@ local PoliceDispatcher = {}
 
 local FACTION = "Police"
 -- Where each alarm location's StatusBillboardAnchor lives (names WantedService.onAlarm receives).
-local MARKERS = { Bank = "HeistMarkers", SlowFoods = "SlowFoodsMarkers", Gas2Go = "Gas2GoMarkers", NewsStation = "NewsStationMarkers" }
+local MARKERS = { Bank = "HeistMarkers", SlowFoods = "SlowFoodsMarkers", Gas2Go = "Gas2GoMarkers", NewsStation = "NewsStationMarkers", Casino = "CasinoMarkers" }
 -- The four robbery locations' roots (CityMerge/phase3/locations.md 6.1): main models are one box each, the
 -- zone folders one box per zone part. Map.Robbery's children are boxes too.
 -- Each markers model's location model (the building the robber is in).
-local LOCATION_MODEL = { HeistMarkers = "Bank", SlowFoodsMarkers = "SlowFoods", Gas2GoMarkers = "Gas2Go", NewsStationMarkers = "NewsStation" }
+-- A dotted path from Workspace where the model is not top level (the casino, 2026-11-28).
+local LOCATION_MODEL = { HeistMarkers = "Bank", SlowFoodsMarkers = "SlowFoods", Gas2GoMarkers = "Gas2Go", NewsStationMarkers = "NewsStation", CasinoMarkers = "Map.Robbery.CasinoMain" }
 local ROBBERY_MODELS = { "SlowFoods", "Gas2Go", "NewsStation", "Bank", "BankVault" }
-local ROBBERY_ZONE_FOLDERS = { "SlowFoodsZones", "Gas2GoZones", "NewsStationZones", "HeistZones" }
+local ROBBERY_ZONE_FOLDERS = { "SlowFoodsZones", "Gas2GoZones", "NewsStationZones", "HeistZones", "CasinoZones" }
 
 -- ===== where police may stand =====
 
@@ -139,8 +140,11 @@ end
 local function entranceNear(position: Vector3): Vector3?
 	for _, name in MARKERS do
 		local markers = Workspace:FindFirstChild(name)
-		local location = markers and Workspace:FindFirstChild(LOCATION_MODEL[name])
-		if location and inBox({ location:GetBoundingBox() }, position, false) then
+		local location: Instance? = markers and LOCATION_MODEL[name] and Workspace or nil
+		for part in string.gmatch(location and LOCATION_MODEL[name] or "", "[^%.]+") do
+			location = location and location:FindFirstChild(part)
+		end
+		if location and location:IsA("Model") and inBox({ location:GetBoundingBox() }, position, false) then
 			for _, child in markers:GetChildren() do
 				if child:IsA("BasePart") and string.sub(child.Name, -9) == "ExitSpawn" then
 					return child.Position

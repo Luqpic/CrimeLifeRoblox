@@ -1,9 +1,16 @@
 --!strict
 -- Wounded enemies, finishers and stealth takedowns (combat, developer picker 2026-11-20).
 -- Wounded: an EnemyAI NPC a player's hit leaves below WOUNDED_FRACTION of its health has a WOUNDED_CHANCE (once per
--- life) to go down on one knee for WOUNDED_SECONDS: stunned (EnemyAI holds fire and stays put), the crouch clip,
--- attribute Wounded on the model. Then it gets up. A player within FINISH_RANGE presses E (CombatActions) to finish
--- it. No crawl: EnemyAI's stun holds WalkSpeed at 0, and the crouch idle clip would only glide (tested 2026-11-20).
+-- life) to be dazed for WOUNDED_SECONDS: stunned (EnemyAI holds fire and stays put), the Dazed loop (Combat.Clips;
+-- 2026-12-02, developer: "dazed and spinning (instead of crouching which looks awkward)"), attribute Wounded on the
+-- model (FinisherClient shows FINISH THEM and stars over it). Then it comes round. A player within FINISH_RANGE presses
+-- E (CombatActions) to finish it.
+-- Finish (2026-12-02, developer: "Add an animation that finishes them off with a melee weapon when you get close, add 3
+-- for variation"; pickers: with a gun, swap to melee; seen by all, keep the bonus): one of MOVES at random. Both stand on
+-- their marks facing each other, anchored, and play the move's paired clips; a copy of the player's melee weapon is in
+-- his hand meanwhile (the gun or tool he held goes away and comes back after). Combat.Remotes.FinishFx tells every
+-- client each blow ("Impact": the hit VFX) and the finisher when it starts ("Begin": the cinematic camera). On the
+-- enemy's Kill frame it is released and killed.
 -- Takedown: a player crouched (Stealth) within TAKEDOWN_RANGE behind an enemy that has no target (EnemyAI publishes
 -- Aware) presses E for a silent kill (no stealth breaker fires).
 -- Both kills fire Blaster's Tagged and Eliminated with the player as the shooter, so XP, the cash drop and quest
@@ -12,6 +19,7 @@ local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
+local ServerStorage = game:GetService("ServerStorage")
 
 local EnemyConstants = require(ReplicatedStorage.Enemy.Constants)
 local Clips = require(ReplicatedStorage.Combat.Clips)
@@ -26,9 +34,21 @@ Finishers.TAKEDOWN_RANGE = 5
 Finishers.BEHIND_DOT = -0.5 -- the enemy's look direction against the direction to the player
 Finishers.BONUS = 0.5
 Finishers.REQUEST_GAP = 0.4
-Finishers.KNEEL_CLIP = "rbxassetid://89055632668771" -- Animate2's crouch idle
+Finishers.KNEEL_CLIP = "rbxassetid://89055632668771" -- Animate2's crouch idle (only if the Dazed clip has no id)
 Finishers.CHOKE_SECONDS = 1.6
-Finishers.CHOKE_BEHIND = 1.6 -- studs behind the enemy's root
+-- studs behind the enemy's root (1.6 until 2026-12-02, developer: "the silent kill (choke), I want the player to get
+-- closer to the enemy"; the two torsos are 1 stud deep, so 1.15 leaves a hair between them)
+Finishers.CHOKE_BEHIND = 1.15
+-- The three moves (Blender/_pipeline/animate_player.py FIN_GAP, FIN_MARKERS, FR; 30 fps): studs between the two roots,
+-- the frames each blow lands on, the length of the player's clip and the enemy's Kill frame (it lies on the ground).
+Finishers.FPS = 30
+Finishers.MOVES = {
+	{ gap = 4.4, impacts = { 22 }, length = 56, kill = 88 }, -- the skull crack
+	{ gap = 4.0, impacts = { 13, 46 }, length = 76, kill = 102 }, -- a blow, then a charged one
+	{ gap = 4.6, impacts = { 24 }, length = 66, kill = 92 }, -- the home run
+}
+Finishers.PROP_FALLBACK = "Baseball Bat" -- ServerStorage.Weapons: in the hand of a player who owns no melee weapon
+local MELEE_ATTRIBUTE = "meleeHitEffect" -- (Blaster.Constants.MELEE_HIT_EFFECT_ATTRIBUTE: set on every melee weapon)
 
 -- Has the enemy not noticed the player? An EnemyAI with no target, or searching (it lost sight; 2026-11-21, developer:
 -- "You can also do a sneak attack to polices too": a cop hunting a wanted player who lost him); a heist guard (no
@@ -51,7 +71,15 @@ function Finishers.isBehind(enemyCFrame: CFrame, playerPos: Vector3, range: numb
 	return look.Magnitude > 0.01 and look.Unit:Dot(flat.Unit) <= Finishers.BEHIND_DOT
 end
 
+-- Pure: where the two stand for a finisher: the enemy at `enemyPos` turned toward `dir` (flat, unit: toward the player),
+-- the player `gap` studs out along it facing back, its root at height `playerY`.
+function Finishers.stand(enemyPos: Vector3, dir: Vector3, gap: number, playerY: number): (CFrame, CFrame)
+	local spot = Vector3.new(enemyPos.X + dir.X * gap, playerY, enemyPos.Z + dir.Z * gap)
+	return CFrame.lookAt(enemyPos, enemyPos + dir), CFrame.lookAt(spot, spot - dir)
+end
+
 local rolled: { [Humanoid]: boolean } = setmetatable({}, { __mode = "k" }) :: any
+local dazedTracks: { [Humanoid]: AnimationTrack } = setmetatable({}, { __mode = "k" }) :: any
 local lastRequest: { [Player]: number } = {}
 local random = Random.new()
 
@@ -75,23 +103,29 @@ local function wound(ai: any)
 	local track: AnimationTrack? = nil
 	local animator = humanoid:FindFirstChildOfClass("Animator")
 	if animator then
-		local ok, loaded = pcall(function()
-			local animation = Instance.new("Animation")
-			animation.AnimationId = Finishers.KNEEL_CLIP
-			return animator:LoadAnimation(animation)
-		end)
-		if ok and loaded then
+		local loaded = Clips.track(animator, "Dazed", {})
+		if not loaded then
+			local ok, kneel = pcall(function()
+				local animation = Instance.new("Animation")
+				animation.AnimationId = Finishers.KNEEL_CLIP
+				return animator:LoadAnimation(animation)
+			end)
+			loaded = if ok then kneel else nil
+		end
+		if loaded then
 			track = loaded
 			-- Action4: at Action it blended with the held weapon's own Action clips and hardly showed, so a wounded
 			-- enemy just stood still for 6 s ("Thugs freeze with health left", 2026-11-20).
 			loaded.Priority = Enum.AnimationPriority.Action4
 			loaded.Looped = true
-			loaded:Play(0.15)
+			loaded:Play(0.2)
+			dazedTracks[humanoid] = loaded
 		end
 	end
 	task.delay(Finishers.WOUNDED_SECONDS, function()
-		if track then
-			track:Stop(0.2)
+		if track and dazedTracks[humanoid] == track then
+			track:Stop(0.25)
+			dazedTracks[humanoid] = nil
 		end
 		if character.Parent and humanoid.Health > 0 then
 			character:SetAttribute("Wounded", nil)
@@ -139,6 +173,12 @@ local function chokehold(player: Player, humanoid: Humanoid, enemyRoot: BasePart
 	local character = root.Parent :: Model
 	model:SetAttribute("TakenDown", true)
 	enemyRoot:SetAttribute("StunnedUntil", math.max(enemyRoot:GetAttribute("StunnedUntil") or 0, os.clock() + Finishers.CHOKE_SECONDS + 0.3))
+	-- both hands are on him: a gun or tool in hand goes away for the hold and comes back after (2026-12-02)
+	local own = character:FindFirstChildOfClass("Humanoid")
+	local previous = character:FindFirstChildOfClass("Tool")
+	if own and previous then
+		own:UnequipTools()
+	end
 	enemyRoot.Anchored = true
 	root.Anchored = true
 	character:PivotTo(enemyRoot.CFrame * CFrame.new(0, 0, Finishers.CHOKE_BEHIND))
@@ -161,12 +201,194 @@ local function chokehold(player: Player, humanoid: Humanoid, enemyRoot: BasePart
 		end
 		if enemyRoot.Parent then
 			enemyRoot.Anchored = false
+			pcall(enemyRoot.SetNetworkOwner, enemyRoot, nil) -- back to the server (unanchoring sets it automatic)
 		end
 		model:SetAttribute("TakenDown", nil)
 		if humanoid.Health > 0 then
 			kill(player, humanoid, "Takedown")
 		end
+		if own and previous and previous.Parent and own.Health > 0 and character.Parent then
+			own:EquipTool(previous)
+		end
 	end)
+end
+
+-- The melee weapon for the show: the one in hand, else the first in the backpack, else PROP_FALLBACK.
+local function meleeTool(player: Player, character: Model): Tool?
+	local held = character:FindFirstChildOfClass("Tool")
+	if held and held:GetAttribute(MELEE_ATTRIBUTE) ~= nil then
+		return held
+	end
+	local backpack = player:FindFirstChildOfClass("Backpack")
+	for _, tool in (if backpack then backpack:GetChildren() else {}) do
+		if tool:IsA("Tool") and tool:GetAttribute(MELEE_ATTRIBUTE) ~= nil then
+			return tool
+		end
+	end
+	local weapons = ServerStorage:FindFirstChild("Weapons")
+	local fallback = weapons and weapons:FindFirstChild(Finishers.PROP_FALLBACK)
+	return if fallback and fallback:IsA("Tool") then fallback else nil
+end
+
+-- A copy of `tool`'s parts welded in the right hand exactly as the engine holds a tool (the RightGripAttachment and the
+-- tool's Grip: 2026-12-02, developer: "welded where the weapon is perpendicular to the palm, just like other gears").
+-- Never equipped: an equip would start the weapon's own shoulder camera, crosshair and first-person viewmodel.
+local function holdCopy(tool: Tool, character: Model): Model?
+	local hand = character:FindFirstChild("RightHand") :: BasePart?
+	local grip = hand and hand:FindFirstChild("RightGripAttachment") :: Attachment?
+	local copy = tool:Clone()
+	local handle = copy:FindFirstChild("Handle") :: BasePart?
+	if not (hand and grip and handle) then
+		copy:Destroy()
+		return nil
+	end
+	for _, d in copy:GetDescendants() do
+		if d:IsA("LuaSourceContainer") or d:IsA("Sound") then
+			d:Destroy()
+		elseif d:IsA("BasePart") then
+			d.Anchored, d.CanCollide, d.CanQuery, d.CanTouch, d.Massless = false, false, false, false, true
+		end
+	end
+	local prop = Instance.new("Model")
+	prop.Name = "FinisherWeapon"
+	for _, child in copy:GetChildren() do
+		child.Parent = prop
+	end
+	copy:Destroy()
+	local weld = Instance.new("Weld")
+	weld.Name = "FinisherGrip"
+	weld.Part0, weld.Part1 = hand, handle
+	weld.C0, weld.C1 = grip.CFrame, tool.Grip
+	weld.Parent = handle
+	prop.Parent = character
+	return prop
+end
+
+-- The way to the player's mark: toward where he stands, else turned 90, -90 or 180 degrees, the first with nothing
+-- solid within the gap (never into a wall).
+local function clearDirection(enemyRoot: BasePart, root: BasePart, model: Model, character: Model, gap: number): Vector3
+	local flat = root.Position - enemyRoot.Position
+	flat = Vector3.new(flat.X, 0, flat.Z)
+	local look = Vector3.new(enemyRoot.CFrame.LookVector.X, 0, enemyRoot.CFrame.LookVector.Z)
+	local first = if flat.Magnitude > 0.05 then flat.Unit elseif look.Magnitude > 0.05 then look.Unit else Vector3.zAxis
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = { model, character }
+	params.RespectCanCollide = true
+	for _, turn in { 0, 90, -90, 180 } do
+		local dir = CFrame.Angles(0, math.rad(turn), 0):VectorToWorldSpace(first)
+		if not workspace:Raycast(enemyRoot.Position, dir * (gap + 1), params) then
+			return dir
+		end
+	end
+	return first
+end
+
+-- The finisher itself (see the top). False when a clip will not load (the caller then kills at once).
+local function finisher(player: Player, humanoid: Humanoid, enemyRoot: BasePart, root: BasePart, own: Humanoid): boolean
+	local model = humanoid.Parent :: Model
+	local character = root.Parent :: Model
+	local enemyAnimator = humanoid:FindFirstChildOfClass("Animator")
+	local animator = own:FindFirstChildOfClass("Animator")
+	if not (enemyAnimator and animator) then
+		return false
+	end
+	local n = random:NextInteger(1, #Finishers.MOVES)
+	local move = Finishers.MOVES[n]
+	local enemyTrack = Clips.track(enemyAnimator, "Finished" .. n, {})
+	local playerTrack = Clips.track(animator, "Finish" .. n, {})
+	if not (enemyTrack and playerTrack) then
+		return false
+	end
+	local killAt = move.kill / Finishers.FPS
+	model:SetAttribute("TakenDown", true)
+	character:SetAttribute("TakingDown", true)
+	enemyRoot:SetAttribute("StunnedUntil", math.max(enemyRoot:GetAttribute("StunnedUntil") or 0, os.clock() + killAt + 0.5))
+
+	-- the weapon: what was in hand goes away, a copy of a melee weapon goes in it
+	local previous = character:FindFirstChildOfClass("Tool")
+	local tool = meleeTool(player, character)
+	own:UnequipTools()
+	local prop = if tool then holdCopy(tool, character) else nil
+	-- the same weapon is not on the back at the same time (BackHolster's look-only copy of loadout slot 1)
+	local backHidden: { [BasePart]: number } = {}
+	local back = character:FindFirstChild("BackWeapon")
+	if tool and back and back:GetAttribute("Tool") == tool.Name then
+		for _, d in back:GetDescendants() do
+			if d:IsA("BasePart") and d.Transparency < 1 then
+				backHidden[d] = d.Transparency
+				d.Transparency = 1
+			end
+		end
+	end
+	local hitSoundId = "" -- the weapon's own hit sound (named Hit..., the Knife has two)
+	for _, d in (if tool then tool:GetDescendants() else {}) do
+		if d:IsA("Sound") and string.sub(d.Name, 1, 3) == "Hit" then
+			hitSoundId = d.SoundId
+			break
+		end
+	end
+
+	-- both on their marks, facing each other, on the enemy's floor
+	local dir = clearDirection(enemyRoot, root, model, character, move.gap)
+	local floor = enemyRoot.Position.Y - enemyRoot.Size.Y / 2 - humanoid.HipHeight
+	local enemyCFrame, playerCFrame = Finishers.stand(enemyRoot.Position, dir, move.gap, floor + own.HipHeight + root.Size.Y / 2)
+	enemyRoot.Anchored = true
+	root.Anchored = true
+	enemyRoot.CFrame = enemyCFrame
+	root.CFrame = playerCFrame
+
+	-- the daze and anything else at the top priority (a stagger) give way to the move, or they would blend into it
+	dazedTracks[humanoid] = nil
+	for _, track in enemyAnimator:GetPlayingAnimationTracks() do
+		if track.Priority == Enum.AnimationPriority.Action4 then
+			track:Stop(0.12)
+		end
+	end
+	enemyTrack.Looped, playerTrack.Looped = false, false
+	enemyTrack:Play(0.12)
+	playerTrack:Play(0.12)
+	ReplicatedStorage.Combat.Remotes.FinishFx:FireClient(player, "Begin", model, killAt + 0.35)
+	for k, frame in move.impacts do
+		task.delay(frame / Finishers.FPS, function()
+			if model.Parent then
+				ReplicatedStorage.Combat.Remotes.FinishFx:FireAllClients("Impact", model, k == #move.impacts, hitSoundId, player)
+			end
+		end)
+	end
+	-- the player holds his last pose (the weapon up after the blow) until the enemy is down
+	task.delay(math.max(move.length - 1, 0) / Finishers.FPS, function()
+		if playerTrack.IsPlaying then
+			playerTrack:AdjustSpeed(0)
+		end
+	end)
+	task.delay(killAt, function()
+		playerTrack:Stop(0.3)
+		if prop then
+			prop:Destroy()
+		end
+		for part, transparency in backHidden do
+			if part.Parent then
+				part.Transparency = transparency
+			end
+		end
+		if root.Parent then
+			root.Anchored = false
+		end
+		if enemyRoot.Parent then
+			enemyRoot.Anchored = false
+			pcall(enemyRoot.SetNetworkOwner, enemyRoot, nil) -- back to the server (unanchoring sets it automatic)
+		end
+		model:SetAttribute("TakenDown", nil)
+		character:SetAttribute("TakingDown", nil)
+		if humanoid.Health > 0 then
+			kill(player, humanoid, "Finish")
+		end
+		if previous and previous.Parent and own.Health > 0 and character.Parent then
+			own:EquipTool(previous)
+		end
+	end)
+	return true
 end
 
 -- E from CombatActions: kind "Finish" or "Takedown" on `model`. Checked here; true when it killed.
@@ -209,6 +431,9 @@ function Finishers.request(player: Player, model: unknown, kind: unknown): boole
 			(character :: Model):SetAttribute("TakingDown", nil)
 		end)
 		chokehold(player, humanoid, enemyRoot, root)
+		return true
+	end
+	if finisher(player, humanoid, enemyRoot, root, own) then
 		return true
 	end
 	kill(player, humanoid, kind :: string)

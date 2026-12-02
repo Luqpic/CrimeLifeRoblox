@@ -47,6 +47,11 @@ local MELEE_MEMORY = 6
 -- post at its own pace and gives its cover back; a gun guard ending a burst moves to another free cover point with
 -- COVER_SHIFT_CHANCE.
 local ROBBERY_BEAT_RADIUS = 14
+-- A melee guard's swing (2026-12-02, developer: "The security guard has such a huge hitbox"): it starts only with the
+-- target within `reach` studs root to root on the flat (the old test, the target within the weapon's 6-stud range of the
+-- baton's raised tip, started swings from about 7 studs); its rays run `range` studs from the tip (held about 3 studs
+-- over the guard's root and 1.8 in front, measured), over `spread` degrees, `rays` of `radius`.
+local GUARD_SWING = { reach = 4, range = 5.5, spread = 8, rays = 3, radius = 0.5 }
 local ENGAGE_HOLD = 4
 local COVER_SHIFT_CHANCE = 0.4
 
@@ -391,6 +396,14 @@ function GuardPost:OnSessionStart()
 	self._windupDone, self._lastTarget, self._pauseUntil = false, nil, -math.huge
 	if weapon and self.config and typeof(self.config.GuardDamage) == "number" then
 		weapon:SetAttribute(BlasterConstants.DAMAGE_ATTRIBUTE, self.config.GuardDamage)
+	end
+	-- A guard's swing is short and narrow (2026-12-02, picker "Baton hits me from too far"): GUARD_SWING, not the
+	-- player's baton (6 rays over 20 degrees, 6 studs past its tip).
+	if weapon and self._melee then
+		weapon:SetAttribute(BlasterConstants.RANGE_ATTRIBUTE, GUARD_SWING.range)
+		weapon:SetAttribute(BlasterConstants.SPREAD_ATTRIBUTE, GUARD_SWING.spread)
+		weapon:SetAttribute(BlasterConstants.RAYS_PER_SHOT_ATTRIBUTE, GUARD_SWING.rays)
+		weapon:SetAttribute(BlasterConstants.RAY_RADIUS_ATTRIBUTE, GUARD_SWING.radius)
 	end
 
 	self._humanoid = guard:FindFirstChildOfClass("Humanoid")
@@ -759,14 +772,15 @@ function GuardPost:_fire(target)
 	if not ok then warn("[GuardPost] shot failed: " .. tostring(err)) end
 end
 
--- A melee guard's reach: the target's root within its weapon's range of the muzzle.
+-- A melee guard's reach: the target's root within GUARD_SWING.reach of its own root on the flat (2026-12-02).
 function GuardPost:_inReach(target): boolean
 	local weapon = self._guard and self._guard:FindFirstChildOfClass("Tool")
+	local own = self._guard and self._guard:FindFirstChild("HumanoidRootPart") :: BasePart?
 	local humanoid = humanoidOf(target)
 	local root = humanoid and humanoid.RootPart
-	if not weapon or not root then return false end
-	local reach = weapon:GetAttribute(BlasterConstants.RANGE_ATTRIBUTE)
-	return typeof(reach) == "number" and (root.Position - NpcFire.muzzlePosition(weapon, self._guard)).Magnitude <= reach
+	if not weapon or not root or not own then return false end
+	local offset = root.Position - own.Position
+	return Vector3.new(offset.X, 0, offset.Z).Magnitude <= GUARD_SWING.reach
 end
 
 -- Still staggered by a stun (ShotResolver's StunnedUntil, os.clock), or within GuardFireInterval of getting up.

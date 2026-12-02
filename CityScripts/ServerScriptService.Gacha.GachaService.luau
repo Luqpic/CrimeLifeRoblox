@@ -6,11 +6,14 @@
 -- gachaSinceEpic, gachaSinceLegendary; gachaReceipts holds the handled key PurchaseIds).
 --
 -- Paid random items (Roblox policy): cash can be bought with Robux, so every roll counts. checkPolicy publishes
--- GachaAllowed on the player from PolicyService (a failed check counts as restricted); a restricted player cannot
--- roll and buys weapons directly as before (WeaponShopService refuses direct buys from everyone else). The odds are
--- on the crate page before any roll.
+-- GachaAllowed on the player from PolicyService (a failed check counts as restricted); a restricted player opens only
+-- free rolls (earned, never paid: the first-score reward) and buys weapons directly as before (WeaponShopService
+-- refuses direct buys from everyone else). In Studio crates are always allowed (2026-12-02, developer picker "Studio
+-- override + free rolls": the Studio session's policy answer turned restricted and hid the crates while testing). The
+-- odds are on the crate page before any roll.
 local Players = game:GetService("Players")
 local PolicyService = game:GetService("PolicyService")
+local RunService = game:GetService("RunService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 local ServerStorage = game:GetService("ServerStorage")
@@ -92,7 +95,7 @@ function GachaService.checkPolicy(player: Player)
 	local ok, info = pcall(function()
 		return PolicyService:GetPolicyInfoForPlayerAsync(player)
 	end)
-	local allowed = ok and typeof(info) == "table" and info.ArePaidRandomItemsRestricted == false
+	local allowed = RunService:IsStudio() or (ok and typeof(info) == "table" and info.ArePaidRandomItemsRestricted == false)
 	if player.Parent == Players then
 		player:SetAttribute("GachaAllowed", allowed)
 	end
@@ -107,14 +110,15 @@ function GachaService.roll(player: Player, count: unknown, crate: unknown): (boo
 	if crate ~= "Standard" and crate ~= "Premium" then
 		return false, "Invalid crate."
 	end
-	if player:GetAttribute("GachaAllowed") ~= true then
-		return false, "Crates are not available for your account."
-	end
 	local state = states[player]
 	local cash = cashOf(player)
 	local giveWeapon = (require(ServerScriptService.Admin.Hooks) :: any).giveWeapon
 	if not (state and cash and giveWeapon) then
 		return false, "Still loading. Try again in a moment."
+	end
+	-- Restricted (paid random items): only a free roll, a single Standard one.
+	if player:GetAttribute("GachaAllowed") ~= true and not (crate == "Standard" and count == 1 and state.freeRolls > 0) then
+		return false, "Only free rolls here. Buy weapons in the weapon shop."
 	end
 	if busy[player] then
 		return false, "Opening a crate already."

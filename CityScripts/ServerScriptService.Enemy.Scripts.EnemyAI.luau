@@ -1195,10 +1195,14 @@ function EnemyAI:_setState(newState: string)
 		return
 	end
 
+	-- Every change of state lets go of a held facing (2026-12-02, developer: "When the thugs chase me, they don't change
+	-- their body direction yet run to me"): a patrol glance or the search look-around (2026-12-02, _faceOpen) left the
+	-- facing on with AutoRotate off, so a chase that began from them ran with the body turned away. Attack takes it
+	-- again on its next think (_faceTowards).
+	self:_releaseFacing()
 	if self.state == STATE.Attack then
 		self:_stopFiring()
-		-- Leaving Attack ends its cover, its flank side, its tactic and its smooth facing.
-		self:_releaseFacing()
+		-- Leaving Attack ends its cover, its flank side and its tactic.
 		self.coverUntil = 0
 		self.flankDegrees = nil
 		self:_setTactic(nil)
@@ -1622,9 +1626,11 @@ function EnemyAI:_thinkSearch(now: number)
 		end
 		self:_clearPath()
 		if self.searchPoint then
+			self:_releaseFacing() -- walk facing the way it goes, not the look-around's direction (2026-12-02)
 			self:_followPath(self.searchPoint, self.config.walkSpeed, now) -- off at once, not a think later
 		end
 	else
+		self:_releaseFacing()
 		self:_followPath(goal, if self.searchPoint then self.config.walkSpeed else self.config.chaseSpeed, now)
 	end
 end

@@ -1,0 +1,381 @@
+--!strict
+-- Finishers as this player sees them (2026-12-02, developer: "When you are about to finish the enemy, I suggest put a
+-- overheadGUI on top of them that says finish them that hovers (use our design rules) ... put some dazed particles around
+-- them" and "ensure to add the finishing hit VFX on top of the animation"; picker: seen by all). Server side:
+-- ServerScriptService.Enemy.Scripts.Finishers.
+--   overhead  every wounded enemy (Wounded, not TakenDown) within SHOW_RANGE: a red kit pill FINISH THEM 16 px over its
+--             nameplate (the nameplate's own anchor, as the police callouts: Head, 2.1 studs up), bobbing, and three
+--             stars circling its head
+--   impact    Combat.Remotes.FinishFx("Impact", model, heavy, soundId, finisher): at the enemy's head a flash, sparks,
+--             dust, a shockwave and the weapon's own hit sound, bigger on the last blow; the camera kicks for the
+--             finisher and shakes by distance for anyone near
+--   camera    FinishFx("Begin", model, seconds), to the finisher only: a side-on camera pushing in slowly with the
+--             cinematic bars, every other GUI off the screen, then a glide back to the player's own view
+local CollectionService = game:GetService("CollectionService")
+local Debris = game:GetService("Debris")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+
+local ENEMY_TAG = require(ReplicatedStorage:WaitForChild("Enemy"):WaitForChild("Constants")).ENEMY_TAG
+local UI = ReplicatedStorage:WaitForChild("UI")
+local Kit = require(UI:WaitForChild("Kit"))
+local CameraShake = require(UI:WaitForChild("CameraShake"))
+local CinematicBars = require(UI:WaitForChild("CinematicBars"))
+local fxRemote = ReplicatedStorage:WaitForChild("Combat"):WaitForChild("Remotes"):WaitForChild("FinishFx") :: RemoteEvent
+
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+local SHOW_RANGE = 60
+local SHAKE_RANGE = 45
+local STAR = Kit.PIECES.StarOn.id
+local PARTICLES = "rbxasset://textures/particles/"
+
+------------------------------------------------------------------------------------------------ overhead and stars
+type Marks = { pill: BillboardGui, stars: BillboardGui, starImages: { ImageLabel } }
+local marks: { [Model]: Marks } = {}
+
+local function makeMarks(head: BasePart): Marks
+	-- The pill: a 160 px gui centred on the nameplate's anchor (EnemyGUI: 170 x 40 px, so its top is 60 px down), the
+	-- 36 px pill hovering between 6 and 12 px down: 12 to 18 px clear of the nameplate at any distance (the police
+	-- callouts' layout).
+	local pill = Instance.new("BillboardGui")
+	pill.Name = "FinishThem"
+	pill.Adornee = head
+	pill.Size = UDim2.fromOffset(240, 160)
+	pill.StudsOffset = Vector3.new(0, 2.1, 0)
+	pill.AlwaysOnTop = false -- (as the nameplate: an always-on-top billboard was never drawn in the screen captures)
+	pill.MaxDistance = SHOW_RANGE
+	pill.LightInfluence = 0
+	pill.ResetOnSpawn = false
+	local holder = Instance.new("Frame")
+	holder.Name = "Holder"
+	holder.BackgroundTransparency = 1
+	holder.AnchorPoint = Vector2.new(0.5, 0.5)
+	holder.Position = UDim2.new(0.5, 0, 0, 30)
+	holder.Size = UDim2.new(1, 0, 0, 48)
+	holder.Parent = pill
+	local pop = Instance.new("UIScale")
+	pop.Scale = 0.6
+	pop.Parent = holder
+	local label = Instance.new("TextLabel")
+	label.Name = "Line"
+	label.AnchorPoint = Vector2.new(0.5, 0.5)
+	label.Position = UDim2.fromScale(0.5, 0.5)
+	label.AutomaticSize = Enum.AutomaticSize.X
+	label.Size = UDim2.fromOffset(0, 36)
+	label.BackgroundColor3 = Color3.fromRGB(170, 30, 40)
+	label.Text = "FINISH THEM"
+	label.TextSize = 20
+	label.TextColor3 = Color3.new(1, 1, 1)
+	label.Parent = holder
+	local pad = Instance.new("UIPadding")
+	pad.Name = "KitPad"
+	pad.PaddingLeft, pad.PaddingRight = UDim.new(0, 16), UDim.new(0, 16)
+	pad.Parent = label
+	pcall(Kit.skin, label, "PillRed", { always = true })
+	pcall(Kit.text, label)
+	pill.Parent = playerGui
+	TweenService:Create(pop, TweenInfo.new(0.2, Enum.EasingStyle.Back), { Scale = 1 }):Play()
+	-- the hover: 6 px up and back (the pill's centre between 24 and 30 px down)
+	TweenService:Create(holder, TweenInfo.new(0.7, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), {
+		Position = UDim2.new(0.5, 0, 0, 24),
+	}):Play()
+
+	-- The stars: a ring around the crown, in studs (they shrink with distance like the head)
+	local stars = Instance.new("BillboardGui")
+	stars.Name = "DazedStars"
+	stars.Adornee = head
+	stars.Size = UDim2.fromScale(3, 1.2)
+	stars.StudsOffset = Vector3.new(0, 0.95, 0)
+	stars.MaxDistance = SHOW_RANGE
+	stars.LightInfluence = 0
+	stars.ResetOnSpawn = false
+	local images = {}
+	for i = 1, 3 do
+		local star = Instance.new("ImageLabel")
+		star.Name = "Star" .. i
+		star.BackgroundTransparency = 1
+		star.Image = STAR
+		star.AnchorPoint = Vector2.new(0.5, 0.5)
+		star.Size = UDim2.fromScale(0.16, 0.4)
+		star.ScaleType = Enum.ScaleType.Fit
+		star.Parent = stars
+		table.insert(images, star)
+	end
+	stars.Parent = playerGui
+	return { pill = pill, stars = stars, starImages = images }
+end
+
+local function dropMarks(model: Model)
+	local m = marks[model]
+	if m then
+		marks[model] = nil
+		m.pill:Destroy()
+		m.stars:Destroy()
+	end
+end
+
+RunService.RenderStepped:Connect(function()
+	local t = os.clock()
+	for _, m in marks do
+		for i, star in m.starImages do
+			local a = t * 3.4 + (i - 1) * 2 * math.pi / 3
+			local front = math.sin(a) -- toward the camera: bigger and solid; behind: smaller and faded
+			star.Position = UDim2.fromScale(0.5 + 0.36 * math.cos(a), 0.5 + 0.2 * front)
+			star.Size = UDim2.fromScale(0.13 + 0.04 * front, 0.32 + 0.1 * front)
+			star.ImageTransparency = 0.2 - 0.2 * front
+			star.ZIndex = if front > 0 then 2 else 1
+			star.Rotation = (t * 160 + i * 40) % 360
+		end
+	end
+end)
+
+task.spawn(function()
+	while true do
+		local camera = workspace.CurrentCamera
+		local eye = if camera then camera.CFrame.Position else Vector3.zero
+		local seen: { [Model]: boolean } = {}
+		for _, model in CollectionService:GetTagged(ENEMY_TAG) do
+			if model:IsA("Model") and model:GetAttribute("Wounded") == true and model:GetAttribute("TakenDown") ~= true then
+				local head = model:FindFirstChild("Head") :: BasePart?
+				local humanoid = model:FindFirstChildOfClass("Humanoid")
+				if head and humanoid and humanoid.Health > 0 and (head.Position - eye).Magnitude <= SHOW_RANGE then
+					seen[model] = true
+					if not marks[model] then
+						marks[model] = makeMarks(head)
+					end
+				end
+			end
+		end
+		for model in marks do
+			if not seen[model] then
+				dropMarks(model)
+			end
+		end
+		task.wait(0.15)
+	end
+end)
+
+------------------------------------------------------------------------------------------------ impact
+local function burst(parent: Attachment, props: { [string]: any }, count: number)
+	local e = Instance.new("ParticleEmitter")
+	e.Enabled = false
+	for k, v in props do
+		(e :: any)[k] = v
+	end
+	e.Parent = parent
+	e:Emit(count)
+end
+
+local function sound(id: string, parent: Instance, volume: number, speed: number)
+	if id == "" then
+		return
+	end
+	local s = Instance.new("Sound")
+	s.SoundId = id
+	s.Volume = volume
+	s.PlaybackSpeed = speed
+	s.RollOffMinDistance = 10
+	s.RollOffMaxDistance = 120
+	s.Parent = parent
+	s:Play()
+	Debris:AddItem(s, 4)
+end
+
+local function impact(model: Model, heavy: boolean, soundId: string, finisher: Player?)
+	local head = model:FindFirstChild("Head") :: BasePart?
+	if not head then
+		return
+	end
+	local k = if heavy then 1.45 else 1
+	local at = Instance.new("Attachment")
+	at.Name = "FinishHit"
+	at.Position = Vector3.new(0, 0.45, 0) -- the crown, where the blows land
+	at.Parent = head
+	burst(at, { -- the flash
+		Texture = PARTICLES .. "explosion01_core_main.dds",
+		Color = ColorSequence.new(Color3.fromRGB(255, 244, 220)),
+		LightEmission = 1,
+		Brightness = 3,
+		Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1.6 * k), NumberSequenceKeypoint.new(1, 3.2 * k) }),
+		Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(1, 1) }),
+		Lifetime = NumberRange.new(0.12),
+		Speed = NumberRange.new(0),
+	}, 1)
+	burst(at, { -- the shockwave
+		Texture = PARTICLES .. "explosion01_shockwave_main.dds",
+		Color = ColorSequence.new(Color3.new(1, 1, 1)),
+		LightEmission = 0.7,
+		Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.6), NumberSequenceKeypoint.new(1, 6.5 * k) }),
+		Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.1), NumberSequenceKeypoint.new(1, 1) }),
+		Lifetime = NumberRange.new(0.3),
+		Speed = NumberRange.new(0),
+	}, 1)
+	burst(at, { -- sparks: a quick upward spray off the crown that falls away (not a cloud hanging in the air)
+		Texture = PARTICLES .. "sparkles_main.dds",
+		Color = ColorSequence.new(Color3.fromRGB(255, 250, 235), Color3.fromRGB(255, 175, 70)),
+		LightEmission = 1,
+		Brightness = 2,
+		Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.3 * k), NumberSequenceKeypoint.new(1, 0) }),
+		Lifetime = NumberRange.new(0.12, 0.28),
+		Speed = NumberRange.new(20, 36),
+		SpreadAngle = Vector2.new(70, 70),
+		Drag = 1.5,
+		Acceleration = Vector3.new(0, -60, 0),
+	}, math.floor(14 * k))
+	burst(at, { -- dust
+		Texture = PARTICLES .. "smoke_main.dds",
+		Color = ColorSequence.new(Color3.fromRGB(160, 150, 135)),
+		Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.6), NumberSequenceKeypoint.new(1, 2.4 * k) }),
+		Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.45), NumberSequenceKeypoint.new(1, 1) }),
+		Lifetime = NumberRange.new(0.5, 0.9),
+		Speed = NumberRange.new(2, 5),
+		SpreadAngle = Vector2.new(180, 180),
+		Drag = 4,
+		Rotation = NumberRange.new(0, 360),
+		RotSpeed = NumberRange.new(-60, 60),
+	}, math.floor(8 * k))
+	local light = Instance.new("PointLight")
+	light.Color = Color3.fromRGB(255, 225, 180)
+	light.Brightness = 5 * k
+	light.Range = 10 * k
+	light.Parent = at
+	TweenService:Create(light, TweenInfo.new(0.22), { Brightness = 0 }):Play()
+	-- the weapon's own hit, slowed down and doubled an octave lower for the weight of it
+	sound(soundId, head, if heavy then 1.6 else 1.2, if heavy then 0.78 else 0.88)
+	sound(soundId, head, if heavy then 1.1 else 0.7, 0.5)
+	Debris:AddItem(at, 2)
+
+	if finisher == player then
+		CameraShake.shake(if heavy then 1.2 else 0.75, if heavy then 0.45 else 0.3)
+	else
+		local camera = workspace.CurrentCamera
+		local d = if camera then (camera.CFrame.Position - head.Position).Magnitude else math.huge
+		if d < SHAKE_RANGE then
+			CameraShake.shake((if heavy then 0.6 else 0.35) * (1 - d / SHAKE_RANGE) + 0.05, 0.3)
+		end
+	end
+end
+
+------------------------------------------------------------------------------------------------ camera
+local CAMERA_STEP = "FinisherCamera"
+local shot: { model: Model, started: number, length: number, side: number, reach: number }? = nil
+
+-- Nothing in the way of the camera, people included (a thug beside you filled half the shot): a 1.2 stud sphere swept
+-- from the pair to the eye.
+local function clear(from: Vector3, to: Vector3): boolean
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	local ignore: { Instance } = {}
+	if player.Character then
+		table.insert(ignore, player.Character)
+	end
+	if shot then
+		table.insert(ignore, shot.model)
+	end
+	params.FilterDescendantsInstances = ignore
+	return workspace:Spherecast(from, 1.2, to - from, params) == nil
+end
+
+-- Side on to the pair, a little behind the player, pushing in over the move.
+local function goal(): CFrame?
+	local s = shot
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	local enemyRoot = s and s.model.PrimaryPart
+	if not (s and root and enemyRoot) then
+		return nil
+	end
+	local flat = enemyRoot.Position - root.Position
+	flat = Vector3.new(flat.X, 0, flat.Z)
+	if flat.Magnitude < 0.1 then
+		return nil
+	end
+	local dir = flat.Unit
+	local right = dir:Cross(Vector3.yAxis) * s.side
+	local mid = (root.Position + enemyRoot.Position) / 2
+	local t = math.clamp((os.clock() - s.started) / s.length, 0, 1)
+	local eye = mid + (right * (9.5 - 2 * t) - dir * 1.4) * s.reach + Vector3.new(0, 2.3 - 0.5 * t, 0)
+	return CFrame.lookAt(eye, mid + Vector3.new(0, 1.2, 0))
+end
+
+local function step(dt: number)
+	local camera = workspace.CurrentCamera
+	local g = goal()
+	if not (camera and g) then
+		return
+	end
+	camera.CameraType = Enum.CameraType.Scriptable
+	camera.CFrame = camera.CFrame:Lerp(g, 1 - math.exp(-7 * dt))
+end
+
+local function endShot(model: Model)
+	if not shot or shot.model ~= model then
+		return
+	end
+	shot = nil
+	RunService:UnbindFromRenderStep(CAMERA_STEP)
+	CinematicBars.set("Finisher", false)
+	CinematicBars.hideOthers("Finisher", false)
+	local camera = workspace.CurrentCamera
+	local character = player.Character
+	local head = character and character:FindFirstChild("Head") :: BasePart?
+	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if camera and head and root then
+		local look = root.CFrame.LookVector
+		local back = CFrame.lookAt(head.Position - look * 8 + Vector3.new(0, 2, 0), head.Position + look * 10)
+		TweenService:Create(camera, TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { CFrame = back }):Play()
+		task.wait(0.35)
+	end
+	if shot == nil and camera then
+		camera.CameraType = Enum.CameraType.Custom
+		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+		if humanoid then
+			camera.CameraSubject = humanoid
+		end
+	end
+end
+
+local function begin(model: Model, seconds: number)
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	local enemyRoot = model.PrimaryPart
+	if not (root and enemyRoot) then
+		return
+	end
+	-- the player's weapon side if the view is clear there, else the other side, else closer in
+	local mid = (root.Position + enemyRoot.Position) / 2 + Vector3.new(0, 1.2, 0)
+	local s = { model = model, started = os.clock(), length = seconds, side = 1, reach = 1 }
+	shot = s
+	for _, try in { { 1, 1 }, { -1, 1 }, { 1, 0.7 }, { -1, 0.7 }, { 1, 0.5 } } do
+		s.side, s.reach = try[1], try[2]
+		local g = goal()
+		if g and clear(mid, g.Position) then
+			break
+		end
+	end
+	CinematicBars.set("Finisher", true)
+	CinematicBars.hideOthers("Finisher", true)
+	RunService:BindToRenderStep(CAMERA_STEP, Enum.RenderPriority.Camera.Value + 1, step) -- (the shake adds on at +2)
+	task.delay(seconds, endShot, model)
+end
+
+fxRemote.OnClientEvent:Connect(function(kind: unknown, model: unknown, a: unknown, b: unknown, c: unknown)
+	if typeof(model) ~= "Instance" or not model:IsA("Model") then
+		return
+	end
+	if kind == "Impact" then
+		impact(model, a == true, if type(b) == "string" then b else "", if typeof(c) == "Instance" and c:IsA("Player") then c else nil)
+	elseif kind == "Begin" and type(a) == "number" and a > 0 and a < 10 then
+		begin(model, a)
+	end
+end)
+
+player.CharacterAdded:Connect(function()
+	if shot then
+		endShot(shot.model)
+	end
+end)

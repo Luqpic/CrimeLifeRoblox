@@ -23,6 +23,27 @@ return function(t)
 		model:Destroy()
 	end)
 
+	t.test("stand: the enemy faces the player's mark, the player stands gap studs out facing back (2026-12-02)", function()
+		local enemyCFrame, playerCFrame = Finishers.stand(Vector3.new(10, 3, 0), Vector3.new(1, 0, 0), 4.4, 2.5)
+		expect.near((playerCFrame.Position - Vector3.new(14.4, 2.5, 0)).Magnitude, 0, 1e-4)
+		expect.near(enemyCFrame.LookVector:Dot(Vector3.new(1, 0, 0)), 1, 1e-4)
+		expect.near(playerCFrame.LookVector:Dot(Vector3.new(-1, 0, 0)), 1, 1e-4)
+		expect.near((enemyCFrame.Position - Vector3.new(10, 3, 0)).Magnitude, 0, 1e-4)
+	end)
+
+	t.test("MOVES: every finisher's blows land before its kill, and the clips are listed (2026-12-02)", function()
+		local Clips = require(game:GetService("ReplicatedStorage").Combat.Clips)
+		expect.equal(#Finishers.MOVES, 3)
+		for n, move in Finishers.MOVES do
+			for _, frame in move.impacts do
+				expect.truthy(frame < move.length and frame < move.kill)
+			end
+			expect.truthy(Clips.id("Finish" .. n))
+			expect.truthy(Clips.id("Finished" .. n))
+		end
+		expect.truthy(Clips.id("Dazed"))
+	end)
+
 	t.test("request: refuses a model that is not a tagged enemy", function()
 		local player = game:GetService("Players"):GetPlayers()[1]
 		expect.truthy(player)

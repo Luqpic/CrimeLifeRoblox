@@ -244,8 +244,6 @@ local replies = (chatGui :: any).Replies :: Frame
 local repliesFit = replies:WaitForChild("FitScale") :: UIScale
 local leaveButton = replies:WaitForChild("Leave") :: TextButton
 local CinematicBars = require(ReplicatedStorage:WaitForChild("UI"):WaitForChild("CinematicBars"))
-local StarterGui = game:GetService("StarterGui")
-local GuiService = game:GetService("GuiService")
 do -- a copy saved before 2026-12-01 still has the "YOUR REPLY" label
 	local oldTag = replies:FindFirstChild("YouTag")
 	if oldTag then
@@ -422,41 +420,9 @@ end
 -- the HUD leaves through Panels ("Dialogue"); every other ScreenGui still showing, Roblox's own chat, player list and
 -- emotes, and the phone's thumbstick and jump go too, and exactly those come back. Taken after the weapon is put
 -- away, so a weapon's crosshair and ammo card are already off and never come back without it.
-local KEEP_SHOWN = { NpcChatGui = true, CinematicBars = true, NotificationGui = true }
-local CORE_TYPES = { Enum.CoreGuiType.Chat, Enum.CoreGuiType.PlayerList, Enum.CoreGuiType.EmotesMenu, Enum.CoreGuiType.Health }
-local hidden: { hidden: boolean, guis: { ScreenGui }, core: { [Enum.CoreGuiType]: boolean }, touch: boolean } =
-	{ hidden = false, guis = {}, core = {}, touch = true }
+local KEEP_SHOWN = { NpcChatGui = true } -- (with the bars and the notifications, which CinematicBars always keeps)
 local function hideOthers(on: boolean)
-	if on == hidden.hidden then
-		return
-	end
-	hidden.hidden = on
-	if on then
-		for _, g in playerGui:GetChildren() do
-			if g:IsA("ScreenGui") and g.Enabled and not KEEP_SHOWN[g.Name] then
-				g.Enabled = false
-				table.insert(hidden.guis, g)
-			end
-		end
-		for _, t in CORE_TYPES do
-			hidden.core[t] = StarterGui:GetCoreGuiEnabled(t)
-			pcall(StarterGui.SetCoreGuiEnabled, StarterGui, t, false)
-		end
-		hidden.touch = GuiService.TouchControlsEnabled
-		GuiService.TouchControlsEnabled = false
-	else
-		for _, g in hidden.guis do
-			if g.Parent then
-				g.Enabled = true
-			end
-		end
-		table.clear(hidden.guis)
-		for t, was in hidden.core do
-			pcall(StarterGui.SetCoreGuiEnabled, StarterGui, t, was)
-		end
-		table.clear(hidden.core)
-		GuiService.TouchControlsEnabled = hidden.touch
-	end
+	CinematicBars.hideOthers("NpcTalk", on, KEEP_SHOWN)
 end
 
 local function beginTalk(self)

@@ -1,7 +1,7 @@
 ---
 type: reference
 tags: [start, in-progress]
-updated: 2026-12-02
+updated: 2026-12-03
 sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs Combat Stealth Gacha]]"]
 ---
 
@@ -10,7 +10,23 @@ sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs 
 **Read this first after a context compaction.** It holds the request in progress, every answer the developer gave, what is done and what is next. Update it after each step. When a part is finished, it moves to a batch note in `70 Batches/` and the line here says so.
 
 
-## NEWEST request (2026-12-02, night): police AI, cinematic graphics, robbery triggers, car explosions, upload ring. DONE, see [[2026-12-02 Police Squad AI Golden Hour Robbery Triggers]]
+## NEWEST request (2026-12-02, morning to afternoon): crates gone, thug facing, upload radius, guard baton, baton slow, finishers, dazed, criminal hit reactions. DONE, see [[2026-12-02 Crates Thug Facing Guard Baton Finishers]]
+Prompt and 7 picks (and the later messages): [[2026-12-02 Crates Gone Thug Facing Upload Radius Guard Baton Finishers Dazed]].
+Picks: Studio shows crates, restricted live players free rolls only; upload ring 12; guard baton reaches too far; E with a gun swaps to melee for the finisher; daze 40 %, 6 s; finisher previews before upload; seen by all, +50 % bonus; weapons menu: button glow on hover.
+- [x] 1. Crates back in Studio; restricted players keep free rolls (PolicyService).
+- [x] 2. Thugs turn toward where they run (facing lock from the 2026-12-02 glances).
+- [x] 3. Casino upload ring 12.
+- [x] 4. Guard baton swing shorter and narrower.
+- [x] 5. Baton stun leaves the player glitched and slow.
+- [x] 6. Criminal hit reactions (NPC physics back to automatic after climbs and vaults).
+- [x] 7. Dazed enemies: FINISH THEM overhead (kit, hovering), dazed clip, dazed stars (kit star; the store candidates failed).
+- [x] 8. Three paired melee finishers (references, Blender pipeline, 4 preview rounds, upload and wire).
+- [x] 9. Weapons menu cards: the crate menu's hover glow and card reaction.
+- [x] 10. Chokehold closer (1.15 studs).
+- [x] 11. Finisher hit VFX on top of the animation.
+- [x] 12. Verify, mirrors, save, camera home, vault, commit.
+
+## Previous request (2026-12-02, night): police AI, cinematic graphics, robbery triggers, car explosions, upload ring. DONE, see [[2026-12-02 Police Squad AI Golden Hour Robbery Triggers]]
 Prompt and 4 picks: [[2026-12-02 Police AI Cinematic Graphics Robbery Triggers Car Explosions Upload Ring]]. The developer is asleep: build to the end, no more questions.
 Picks: aimed-at police warn ("Drop it!"), then hostile and 1 star after about 2 s or a shot; dialogue click only on the bubble; golden hour look (fixed time); police extras: backup brings real officers, shouted lines, hit sparks and dust (no blood), more SFX.
 - [x] 1. Crate card hover: no doubled strip; only the crate icon and the buttons move.

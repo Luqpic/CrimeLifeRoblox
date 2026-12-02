@@ -1,7 +1,7 @@
 ---
 type: trap
 tags: [trap, luau, scripting, signals]
-updated: 2026-11-30
+updated: 2026-12-02
 sources: [".superpowers/sdd/2026-11-17-police-and-wanted/task-1-report.md", ".superpowers/sdd/2026-11-17-police-and-wanted/task-2-report.md", ".superpowers/sdd/2026-11-17-police-and-wanted/task-4-report.md", "docs/superpowers/plans/2026-09-23-persistence-phase-3.md (The medium)", "70 Batches/FPS System/FPS-Spraypaint-Phase-2.md", "70 Batches/FPS System/FPS-Persistence-Phase-3.md", "70 Batches/FPS System/Notification-Queue-While-Panel-Open.md", "70 Batches/Robbery System/Puzzle-Prompt-Guard-Cash-Logo-And-GUI-Fades.md", "70 Batches/FPS System/FPS-Knife-Bleed-Melee.md", "70 Batches/FPS System/FPS-New-Guns-Missing-MuzzleAttachment-Fix.md", "70 Batches/FPS System/FPS-Enemy-Search-State-Spin-Fix.md", "70 Batches/Robbery System/Performance-Optimization-And-Unification.md", "OBT Vault/50 Engine Traps/Luau and Scripting Traps.md (generic traps)", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -162,3 +162,6 @@ On a held ProximityPrompt the server gets `PromptButtonHoldBegan`, then at the e
 
 ## The command bar has its own module copies (2026-12-02)
 `require` from Studio's command bar or the MCP's execute_luau returns a separate copy of a ModuleScript: patching a function there (to log `CarHealth.hit`) never reaches the running game's scripts. Instrument through instances (attributes, a remote listener) or the script itself. [[2026-12-02 Car Crashes Car Health Menu Lock Buy Celebrations]]
+
+## PolicyService restricts paid random items in Studio (2026-12-02)
+`PolicyService:GetPolicyInfoForPlayerAsync` answered `ArePaidRandomItemsRestricted = true` for the Studio session, so the game, built to hide crates from restricted players, hid them in every test ("It's gone now when I test run"). Gate policy-based features with `RunService:IsStudio()` (allowed in Studio) and keep a free path for restricted players. [[2026-12-02 Crates Thug Facing Guard Baton Finishers]]

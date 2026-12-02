@@ -161,6 +161,10 @@ local function goOver(ai: any, kind: string, landing: Vector3)
 		over.Completed:Wait()
 		if root.Parent then
 			root.Anchored = false
+			-- Unanchoring hands the body back to automatic network ownership, so a nearby player's client could take
+			-- its physics (measured 2026-12-02: climbed Disrupters and Saboteurs on auto), and the server's hit
+			-- reactions (Enemy.Scripts.HitReaction) no longer showed on them. Pin it to the server again.
+			pcall(root.SetNetworkOwner, root, nil)
 		end
 	end)
 end

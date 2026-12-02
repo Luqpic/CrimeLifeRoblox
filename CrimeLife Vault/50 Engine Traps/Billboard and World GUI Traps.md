@@ -1,7 +1,7 @@
 ---
 type: trap
 tags: [trap, ui, billboard, surfacegui, prompts]
-updated: 2026-11-14
+updated: 2026-12-02
 sources: ["CLAUDE.md (Known traps)", "70 Batches/FPS System/FPS-Dialogue-Responses-Clickable-Fix.md", "70 Batches/FPS System/FPS-Billboard-Scale-And-Cash-Drop-System.md", "70 Batches/Robbery System/Prompt-Closes-When-Disabled.md", "OBT Vault/50 Engine Traps/Billboard and World GUI Traps.md (generic traps)"]
 ---
 
@@ -54,3 +54,6 @@ With `Style = Custom` Roblox draws nothing, so a phone has nothing to tap: no pr
 The car's prompt face (and a plain green test billboard) never showed in a client capture though every property read right. Judge prompts by pressing the key and reading the result. [[2026-12-01 Outline Weight Hex Stats Avatar Frame Car Prompts]]
 
 Related: [[Engine Traps MOC]] · [[UI Layout Traps]] · [[Camera and Input Traps]]
+
+## An always-on-top billboard never showed in the Studio screen captures (2026-12-02)
+The FINISH THEM pill (a BillboardGui in PlayerGui, `AlwaysOnTop = true`) read as enabled, visible, sized and skinned, yet two `screen_capture`s showed nothing; with `AlwaysOnTop = false` it drew at once. Whether a live client draws it was not tested: keep world labels not always on top (like the nameplates), or check on a real screen. A billboard's children report `AbsolutePosition` in the billboard's own canvas, so compare two billboards by their shared anchor, not by those numbers. [[2026-12-02 Crates Thug Facing Guard Baton Finishers]]

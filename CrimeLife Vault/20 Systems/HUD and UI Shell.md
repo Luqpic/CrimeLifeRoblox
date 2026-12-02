@@ -140,3 +140,6 @@ See [[Batch Log]].
 
 ## Crate hover, pill text, camera shake (2026-12-02 night)
 Crate cards: hover scales and tilts only the chest art (`HoverScale` UIScale to 1.1, rotation rest - 6; `Kit` treats `HoverScale` as transient). `UI.Kit` lifts a piece's text by its lip: `LIP_SHIFT` Button 14, Pill 14, Tag 5 art px, as `KitText` UIPadding bottom `+ floor(2 x shift x SliceScale + 0.5)`, redone when `KitPiece` or the skin's `SliceScale` changes, so the text sits in the middle of the face. `UI.CameraShake` (new) is the one shake for every client effect. [[2026-12-02 Police Squad AI Golden Hour Robbery Triggers]]
+
+## Cinematic moments share one hide (2026-12-02 afternoon)
+`UI.CinematicBars.hideOthers(owner, on, keep?)` (moved from `DialogModule`): every other ScreenGui, the core chat, player list, emotes and health, and the touch controls go while any owner holds it, and exactly those come back. The NPC talk ("NpcTalk", keeps NpcChatGui) and the finisher camera ("Finisher") use it with the bars. [[2026-12-02 Crates Thug Facing Guard Baton Finishers]]

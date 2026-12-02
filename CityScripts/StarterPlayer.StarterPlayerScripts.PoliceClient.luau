@@ -43,7 +43,8 @@ end
 local bubbles: { [Instance]: BillboardGui } = setmetatable({}, { __mode = "k" }) :: any
 local function bubble(model: Model, text: string, key: string)
 	local head = model:FindFirstChild("Head") :: BasePart?
-	if not head then
+	-- (2026-12-02) a dazed or finished officer says nothing: FINISH THEM holds the spot over its nameplate
+	if not head or model:GetAttribute("Wounded") == true or model:GetAttribute("TakenDown") == true then
 		return
 	end
 	local old = bubbles[model]

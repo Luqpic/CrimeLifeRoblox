@@ -1,7 +1,7 @@
 ---
 type: decision
 tags: [decision, economy, progression, persistence, quests]
-updated: 2026-11-30
+updated: 2026-12-02
 sources: ["CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Kill-Leveling-System.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Weaponary-Shop-Refactor.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Pistol-3D-Display-Fix-Persistent-Loadout-Slots.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Upgrade-Damage-CashBurst-SlotAnim-Baton-Sound-SpinFix.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Quest-Feedback-NPC-Polish.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Quest-Expansion-5-New-Levels-Admin-SetLevel.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Enemy-Roster-Rework-3-New-Recruits.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Persistence-Phase-3.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/Revert-Global-Spraypaint-Balance.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Criminal-Ranks-Overhead-Health-Icons-Toast-Icons.md", "CrimeLifeRoblox/docs/superpowers/specs/2026-09-23-persistence-phase-3-design.md", "CrimeLifeRoblox/docs/superpowers/specs/2026-09-23-renown-phase-2-design.md"]
 ---
 
@@ -10,6 +10,7 @@ sources: ["CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Kill-Leveli
 Calls about Cash, XP, levels, quests and saving. The code is in [[Economy and Cash]], [[Weapon Shop and Upgrades]], [[Leveling and Renown]], [[Quests and Dialogue]] and [[Persistence and Saves]]. Spraypaint and skin prices are in [[Cosmetics and Monetisation Decisions]].
 
 ## Newest first
+- **2026-12-02: crates always open in Studio; restricted live players open free rolls only and buy weapons directly** (picker "Studio override + free rolls"; PolicyService restricts paid random items in Studio and for some regions). The first-score quest pays its free roll to everyone. [[2026-12-02 Crates Thug Facing Guard Baton Finishers]]
 - 2026-12-01 (picker "Cash only"): cars cost cash only, no starter car (Getaway Hatch 2,500 to Mobster Classic 40,000); paints 500, rims 750, underglow 1,000 once per car; upgrades 1,500 / 3,500 / 7,000 per level. Admins can give rolls and keys, force a roll, reset pity, and give everyone a free roll. [[2026-12-01 Big Batch Cinematic Crates Cars Puzzles Optimisation]]
 
 - **2026-12-01: cars are entered by prompt only; the owner drives, anyone else rides** (picked "Owner drives, others ride"); three passenger seats in every car; walking into a seat sits nobody. [[2026-12-01 Outline Weight Hex Stats Avatar Frame Car Prompts]]

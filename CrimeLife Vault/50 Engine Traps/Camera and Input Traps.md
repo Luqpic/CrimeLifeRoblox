@@ -1,7 +1,7 @@
 ---
 type: trap
 tags: [trap, camera, input, prompts, mouse]
-updated: 2026-11-20
+updated: 2026-12-02
 sources: ["CLAUDE.md (Known traps)", "70 Batches/FPS System/Enemy-Spread-Spawn-Rate-And-Slot-Click-Equip.md", "70 Batches/FPS System/Enemies-Climbing-Each-Other-And-Nameplate-Gap.md", "70 Batches/FPS System/FPS-Hotbar-Icon-Clash-And-Drag-Drop-Feel.md", "70 Batches/FPS System/FPS-Landing-Jolt-Root-Cause.md", "70 Batches/FPS System/FPS-Dialogue-Responses-Clickable-Fix.md", "OBT Vault/50 Engine Traps/Camera and Input Traps.md (generic traps)", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-3-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/progress.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -98,3 +98,6 @@ A look-direction check alone let a late server reply open a talk from the spawn,
 
 ## The death screen puts back what was on at the death (2026-12-01)
 `DeathScreen` hides every GUI and later restores each one's Enabled as it was when you died, so anything switched off during the death sequence comes back on. Wait for PlayerGui attribute `DeathScreenUp` to clear before closing something because of a death. [[2026-12-01 Inner Frames Cash Icons Rarity Radar NPC Bars Gun Swap]]
+
+## A server equip starts the weapon's own camera (2026-12-02)
+`Humanoid:EquipTool` on a Blaster weapon starts its client side: the shoulder camera, the crosshair, `MouseBehavior` lock and, for a player who picked first person, `LockFirstPerson` and the viewmodel arms, which would sit in front of a scripted cinematic camera. For a cutscene with a weapon in the hand, weld a copy of the tool's parts (C0 = RightGripAttachment.CFrame, C1 = tool.Grip: the engine's own grip) and unequip the real one. [[2026-12-02 Crates Thug Facing Guard Baton Finishers]]

@@ -137,11 +137,23 @@ The full wording of each request is in [[Original Prompts]]; every picker answer
 - **GUI:** crate hover: "The only thing I want the thig to move when we hover the mous ei sthe crate icon, and the buttons only"; "Align the text vertically center on the box/pills"; dialogue: "You can speed up dialogue by clicking anywhere in teh screen" (picked: only on the bubble).
 - **"Optimise the game"** (2026-12-02).
 
+## Crates, enemies and finishers (2026-12-02 afternoon)
+- **Crates are always there:** "Wait what did you do with teh crate? It's gone now when I test run, and suddenly we have to buy weapons?? Fix this huge bug." Studio always shows them; restricted players keep a free path. [[2026-12-02 Crates Thug Facing Guard Baton Finishers]]
+- **Enemies turn toward where they run:** "When the thugs chase me, they don't change their body direction yet run to me".
+- **Melee hitboxes match the weapon:** "The security guard has such a huge hitbox" (the baton hit from too far).
+- **A flinch never leaves the player broken:** "Player glitches and walkspeed becomes slow when you get flinched by teh baton".
+- **Finishers:** "put a overheadGUI on top of them that says finish them that hovers (use our design rules)"; "dazed and spinning (instead of crouching which looks awkward)"; "finishes them off with a melee weapon when you get close, add 3 for variation purposes"; "Use videos in Youtube to see clips of real finish offs of characters in video game. Use teh blender pipeline."
+- **Animation quality:** "the melee weapon woudl go through the head and body" (never); "make teh enemy feel that feedback hit (head shakes, ect.)"; "Use your elbow as teh pivot, not the wrist"; "make him collapse realistically, no need to have a max duration of the animation"; "The second swing is more slow liek a charged hit"; "don't spin teh whole torso, swing teh body while his legs stay in teh stance of teh ground, I need teh animation to look more cinematic and realistic"; "ensure to add teh finishing hit VFX on top of teh animation".
+- **A held weapon sits like a gear:** "it's supposed to be welded where the weapon is perpendicular to teh palm, just like other gears".
+- **Menus share their feel:** "I want that cursor white glow taht happens in the crate menu to also happen on teh weapons menu, and the cards will also react to it similar to crates menu".
+- **The chokehold is close:** "the silent kill (choke), I want teh player to get closer to the enemy".
+
 ## Player text and content
 - No dash as punctuation in player text (OBT rule, 2026-10-25, carried over). [[Player-Facing Text]]
 - Keep blood non-realistic; ask before anything that could raise the maturity label. [[Content Maturity Rules]]
 
 ## Corrections the developer had to make (never repeat these)
+- **2026-12-02: crates vanished in every Studio test** (PolicyService restricts paid random items in Studio; the crate gate hid them): test the game as a player sees it after any monetisation or policy change. [[2026-12-02 Crates Thug Facing Guard Baton Finishers]]
 | Date | What went wrong | The developer's words |
 |---|---|---|
 | 2026-11-30 | New ATMs, registers, chip stacks, obby pads and glow markers added to the casino instead of wiring what was there | "WHY DO YOU HAVE TO ADD NEW ATMS WHEN THERES ALREADY AN ATM, STOP CREATING NEW OBJECST OMG I AM GETTING FRUSTRATED" |

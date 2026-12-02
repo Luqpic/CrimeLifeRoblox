@@ -8,8 +8,9 @@ return {
 	-- much polices you kill, while bank should be 4-5"; picker "Alarm floor + kills"): stores 2, the Bank 4, and
 	-- the most a wanted spell can reach is the biggest place robbed in it (HEAT_CAPS), STREET_HEAT_CAP without a
 	-- robbery (picker "Biggest robbery sets cap"). Robbing every store still tops out at 3.
-	ALARM_LEVELS = { Gas2Go = 2, SlowFoods = 2, NewsStation = 2, Bank = 4 },
-	HEAT_CAPS = { Gas2Go = 3, SlowFoods = 3, NewsStation = 3, Bank = 5 },
+	-- The casino (2026-11-28, picker "Bank-like, longer"): the Bank's 4, police kills to 5.
+	ALARM_LEVELS = { Gas2Go = 2, SlowFoods = 2, NewsStation = 2, Bank = 4, Casino = 4 },
+	HEAT_CAPS = { Gas2Go = 3, SlowFoods = 3, NewsStation = 3, Bank = 5, Casino = 5 },
 	STREET_HEAT_CAP = 3,
 	-- A police kill: at least POLICE_KILL_FLOOR (a cop killed makes you wanted), else +POLICE_KILL_HEAT, so about
 	-- four kills earn a robbery's last star. A hit that does not kill adds nothing (2026-11-21; it was +0.25).

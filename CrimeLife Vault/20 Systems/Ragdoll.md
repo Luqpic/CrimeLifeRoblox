@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, combat, physics, ragdoll]
-updated: 2026-11-21
+updated: 2026-12-02
 sources: ["CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Baton-Stun-Becomes-A-Stagger.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Shotgun-Kill-Knockback.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-RPG-Gamepass-Launcher.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Upgrade-Button-Sounds-Recoil-Respawn-Hotbar-PFP-Landing.md", "CrimeLifeRoblox/CrimeLife Vault/90 Reference/Original Prompts/FPSSystem/FPS-Rifle-Enemy-Balance-Death-Camera-Cleanup.md", "CrimeLifeRoblox/CrimeLife Vault/90 Reference/Original Prompts/FPSSystem/FPS-Death-Screen-Stuck-Crowbar-Desync-Lean-Turning-Errors.md", "CrimeLifeRoblox/FPSSystem/Blaster/ShotResolver.luau"]
 ---
 
@@ -48,3 +48,6 @@ Any knock-down effect should call `RagdollController.stagger` (it restores captu
 - 2026-09-11: velocity zeroing noted as by design. [[FPS-Loadout-Melee-Shotgun-Sniper]]
 
 See [[Batch Log]].
+
+## Player staggers (2026-12-02 afternoon)
+`RagdollController.ragdoll(..., { keepOwner = true })` for a player's stagger keeps the player's own network ownership (the server took it for a second and the player rubber-banded), and recovery restores at least `Movement.Constants.WALK_SPEED_BASELINE` (a stale server walk speed left the player slow). The module is now in the mirror. [[2026-12-02 Crates Thug Facing Guard Baton Finishers]]

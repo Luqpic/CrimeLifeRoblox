@@ -101,3 +101,7 @@ See [[Batch Log]].
 
 ## Bigger stat badges, centred hexagon (2026-12-02)
 `UI.StatHex`: badges x1.3 (65 px) with 34 px icons; tags 26 px under the badge centre (their text clear of the badge box); every badge lifted by half the tag's drop so each badge-and-tag group centres on the chart, which sits at the frame's middle (CY 156; about 12 px to the frame above and below); fill triangles overlap 3 px (no seams). `UI.RarityRadar` (crates) does the same with `opts.badge` 1.27, `letter` 28, `tagGap` 24. The detail page's "Upgrade to Lv.N" sits under the button. [[2026-12-02 Car Crashes Car Health Menu Lock Buy Celebrations]]
+
+## Shared card hover, crates back (2026-12-02 afternoon)
+- `UI.Effects.bindCard(card, art)`: the crate cards' hover as one helper (a white `GlowSoft` behind the art, the art to 1.1 with a tilt); the crate cards and every weapon shop card use it (developer: "the cursor white glow ... also happen on the weapons menu").
+- Crates: Studio always counts as `GachaAllowed`; a restricted live player sees the crate menu, opens Standard with free rolls only ("FREE ROLLS ONLY"), cannot buy keys or roll for cash (the server refuses), and buys weapons in the shop. [[2026-12-02 Crates Thug Facing Guard Baton Finishers]]

@@ -16,6 +16,15 @@ Clips.ids = {
 	CrimePickUp = "rbxassetid://96438680246946", -- a squat and lift
 	CrimeChoke = "rbxassetid://123284190249472", -- the takedown chokehold (1.6 s)
 	CrimeStagger = "rbxassetid://119918548663254", -- an enemy's headshot stagger (0.5 s)
+	-- The finishers (Blender, uploaded 2026-12-02): the wounded enemy's loop and three paired moves (the player's swing,
+	-- the enemy's fall; markers Impact / Impact1 / Impact2 and Kill, frames in Enemy.Scripts.Finishers.MOVES)
+	CrimeDazed = "rbxassetid://129139917730735", -- dazed: hips swaying, head lolling, a hand rubbing the head (loop)
+	CrimeFinish1 = "rbxassetid://122149489055396", -- the skull crack, over the left shoulder onto the top of the head
+	CrimeFinished1 = "rbxassetid://134744080532383",
+	CrimeFinish2 = "rbxassetid://111825125202596", -- a blow from the right, then a charged one on the other side
+	CrimeFinished2 = "rbxassetid://93965207021840",
+	CrimeFinish3 = "rbxassetid://101185573265287", -- the home run, feet planted
+	CrimeFinished3 = "rbxassetid://126376196149465",
 } :: { [string]: string }
 
 Clips.uses = {
@@ -27,6 +36,13 @@ Clips.uses = {
 	Choker = { "CrimeChoke" }, -- the takedown, the player's side
 	Choked = { "Choked" }, -- the takedown, the enemy's side
 	Stagger = { "CrimeStagger" }, -- an enemy's headshot stagger
+	Dazed = { "CrimeDazed" }, -- a wounded enemy waiting to be finished
+	Finish1 = { "CrimeFinish1" }, -- the finishers, the player's side
+	Finish2 = { "CrimeFinish2" },
+	Finish3 = { "CrimeFinish3" },
+	Finished1 = { "CrimeFinished1" }, -- and the enemy's
+	Finished2 = { "CrimeFinished2" },
+	Finished3 = { "CrimeFinished3" },
 }
 
 -- The asset id for a use, or nil when none of its clips is uploaded yet.

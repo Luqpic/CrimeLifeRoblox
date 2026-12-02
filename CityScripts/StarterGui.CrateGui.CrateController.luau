@@ -618,8 +618,8 @@ local function close()
 end
 
 local function open()
-	if player:GetAttribute("GachaAllowed") == false or isOpen then
-		return -- the weapon panel still sells directly to a restricted player
+	if isOpen then
+		return -- a restricted player (GachaAllowed false) opens it too: free rolls only (2026-12-02)
 	end
 	isOpen = true
 	-- Blur first: Panels.opened closes the weapon panel, which releases its own blur reference.
@@ -640,32 +640,13 @@ end
 
 -- The crate cards lean in 3D (2026-12-01, developer: "I want the cards to be 3d", picked the crate select cards): the
 -- card under the pointer lifts, leans a few degrees toward it and catches a soft glare that follows the pointer.
-local TILT_INFO = TweenInfo.new(0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 local function tiltCard(card: GuiObject)
 	-- 2026-12-02 (developer: "when you hover your mouse over the card, a duplicate of the roulette comes in. The only thing
 	-- I want to move when we hover the mouse is the crate icon, and the buttons only"): the card no longer tilts or grows
 	-- (a rotated card stops its card strip clipping, so both copies of the strip spilled out); hovering it lifts and tips
-	-- the crate's icon instead. The buttons keep their own hover (bindButton).
-	local art = card:FindFirstChild("Art") :: GuiObject?
-	if not art then
-		return
-	end
-	local lift = art:FindFirstChild("HoverScale") :: UIScale?
-	if not lift then
-		local s = Instance.new("UIScale")
-		s.Name = "HoverScale"
-		s.Parent = art
-		lift = s
-	end
-	local rest = art.Rotation
-	card.MouseEnter:Connect(function()
-		TweenService:Create(lift :: UIScale, TILT_INFO, { Scale = 1.1 }):Play()
-		TweenService:Create(art, TILT_INFO, { Rotation = rest - 6 }):Play()
-	end)
-	card.MouseLeave:Connect(function()
-		TweenService:Create(lift :: UIScale, TILT_INFO, { Scale = 1 }):Play()
-		TweenService:Create(art, TILT_INFO, { Rotation = rest }):Play()
-	end)
+	-- the crate's icon instead. The buttons keep their own hover (bindButton). 2026-12-02: the shared card hover
+	-- (Effects.bindCard: the same lift and tip, and a white glow), which the weapon cards use too.
+	Effects.bindCard(card, card:FindFirstChild("Art") :: GuiObject?)
 end
 
 -- 2026-12-01 (developer: "For the rarity bars, I also think the hexagon is better. Use the hexagon design similar to the
@@ -757,9 +738,12 @@ RunService.RenderStepped:Connect(function(dt)
 end)
 local standardOne = standard:FindFirstChild("One") :: TextButton
 -- A free roll (the first-score reward, 2026-11-30) pays for the next single Standard roll.
+-- A restricted player (paid random items, GachaAllowed false) opens free rolls only (2026-12-02); the server refuses the rest.
 local function refreshStandardOne()
 	local free = tonumber(player:GetAttribute("GachaFreeRolls")) or 0
-	standardOne.Text = if free > 0 then (if free == 1 then "ROLL  FREE" else `ROLL  FREE x{free}`) else `ROLL  {commas(Config.ROLL_PRICE)}`
+	standardOne.Text = if free > 0 then (if free == 1 then "ROLL  FREE" else `ROLL  FREE x{free}`)
+		elseif player:GetAttribute("GachaAllowed") == false then "FREE ROLLS ONLY"
+		else `ROLL  {commas(Config.ROLL_PRICE)}`
 end
 refreshStandardOne()
 CashIcon.inline(standardOne)
@@ -771,6 +755,27 @@ note.Text = `Ten rolls save {commas(Config.ROLL_PRICE * 10 - Config.TEN_ROLL_PRI
 local premiumFooter = premium:WaitForChild("Footer")
 bindButton(premiumFooter:WaitForChild("Buy1"), function() remotes.BuyKeys:FireServer("PremiumKey1") end)
 bindButton(premiumFooter:WaitForChild("Buy10"), function() remotes.BuyKeys:FireServer("PremiumKey10") end)
+
+-- A restricted player (paid random items, GachaAllowed false) is offered no paid roll and no keys (2026-12-02, picker
+-- "Studio override + free rolls"): the ten-roll and the key buttons hide, the premium crate says NOT AVAILABLE, and
+-- the Standard single roll reads FREE ROLLS ONLY until a free roll is earned. The server refuses the rest anyway.
+local premiumOneText: string? = nil
+local function refreshAccess()
+	local restricted = player:GetAttribute("GachaAllowed") == false
+	for _, button in { standardTen, premium:FindFirstChild("Ten"), premiumFooter:FindFirstChild("Buy1"), premiumFooter:FindFirstChild("Buy10") } do
+		if button and button:IsA("GuiObject") then
+			button.Visible = not restricted
+		end
+	end
+	local premiumOne = premium:FindFirstChild("One")
+	if premiumOne and premiumOne:IsA("TextButton") then
+		premiumOneText = premiumOneText or premiumOne.Text
+		premiumOne.Text = if restricted then "NOT AVAILABLE" else premiumOneText :: string
+	end
+	refreshStandardOne()
+end
+refreshAccess()
+player:GetAttributeChangedSignal("GachaAllowed"):Connect(refreshAccess)
 
 local closeButton = selectPage:WaitForChild("Close") :: GuiButton
 Effects.bindClose(closeButton)
@@ -796,8 +801,7 @@ require(ReplicatedStorage.UI:WaitForChild("Transitions")).bindFrame(panel, { pop
 
 -- The CRATES button at the top of the HUD column (developer, 2026-11-30: "Add a new button for crates where I can
 -- access immediately"; picker "HUD column, box icon"): one tap opens this screen. Its hover and bounce come from
--- HudButtonEffects like the other column buttons. Hidden for a player whose crates are closed (GachaAllowed false), as
--- the weapon panel then sells directly.
+-- HudButtonEffects like the other column buttons.
 task.spawn(function()
 	local inventory = player:WaitForChild("PlayerGui"):WaitForChild("Custom Inventory", 30)
 	local button = inventory and inventory:WaitForChild("cratesButton", 30) :: GuiButton?
@@ -805,11 +809,9 @@ task.spawn(function()
 		return
 	end
 	button.Activated:Connect(open)
-	local function allowed()
-		button.Visible = player:GetAttribute("GachaAllowed") ~= false
-	end
-	player:GetAttributeChangedSignal("GachaAllowed"):Connect(allowed)
-	allowed()
+	-- Always shown (2026-12-02): it hid for a restricted player, which read as the crates vanishing; a restricted player
+	-- now opens free rolls here and buys the rest in the weapon panel.
+	button.Visible = true
 end)
 player.AttributeChanged:Connect(function(name)
 	if name == "GachaFreeRolls" then

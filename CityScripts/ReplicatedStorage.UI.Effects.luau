@@ -295,4 +295,66 @@ function Effects.bindStrokeHover(button: GuiButton, stroke: UIStroke?)
 	return button
 end
 
+-- A card under the pointer (2026-12-02, developer: "I want that cursor white glow that happens in the crate menu to also
+-- happen on the weapons menu, and the cards will also react to it similar to crates menu"; picker "Button glow on
+-- hover"): a soft white glow fades up behind the card's art (1.6 times its size, centred on it; the whole card when it
+-- has none), and the art lifts and tips (its UIScale "HoverScale" to 1.1 and 6 degrees), as the crate cards' chest
+-- does. Shared by the crate and weapon cards. Touch has no hover: nothing changes there. A second call does nothing.
+local CARD_HOVER = TweenInfo.new(0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+function Effects.bindCard(card: GuiObject, art: GuiObject?)
+	if card:GetAttribute("CardHoverBound") then
+		return card
+	end
+	card:SetAttribute("CardHoverBound", true)
+	local Kit = require(script.Parent:WaitForChild("Kit")) :: any
+	local glow = Instance.new("ImageLabel")
+	glow.Name = "HoverGlow"
+	glow.BackgroundTransparency = 1
+	glow.AnchorPoint = Vector2.new(0.5, 0.5)
+	glow.Image = Kit.PIECES.GlowSoft.id
+	glow.ImageColor3 = Color3.new(1, 1, 1)
+	glow.ImageTransparency = 1
+	if art and art.Parent then
+		-- behind the art, centred on it: its sibling, one layer under it
+		local a, p, z = art.AnchorPoint, art.Position, art.Size
+		glow.Position = UDim2.new(p.X.Scale + z.X.Scale * (0.5 - a.X), p.X.Offset + z.X.Offset * (0.5 - a.X),
+			p.Y.Scale + z.Y.Scale * (0.5 - a.Y), p.Y.Offset + z.Y.Offset * (0.5 - a.Y))
+		glow.Size = UDim2.new(z.X.Scale * 1.6, z.X.Offset * 1.6, z.Y.Scale * 1.6, z.Y.Offset * 1.6)
+		glow.ZIndex = art.ZIndex - 1
+		glow.Parent = art.Parent
+	else
+		glow.Position = UDim2.fromScale(0.5, 0.5)
+		glow.Size = UDim2.fromScale(1, 1)
+		glow.ZIndex = 0 -- over the kit's skin (-1), under the card's art and text
+		glow.Parent = card
+	end
+	local lift: UIScale? = nil
+	local rest = 0
+	if art then
+		lift = art:FindFirstChild("HoverScale") :: UIScale?
+		if not lift then
+			local s = Instance.new("UIScale")
+			s.Name = "HoverScale"
+			s.Parent = art
+			lift = s
+		end
+		rest = art.Rotation
+	end
+	card.MouseEnter:Connect(function()
+		TweenService:Create(glow, CARD_HOVER, { ImageTransparency = 0.55 }):Play()
+		if art and lift then
+			TweenService:Create(lift, CARD_HOVER, { Scale = 1.1 }):Play()
+			TweenService:Create(art, CARD_HOVER, { Rotation = rest - 6 }):Play()
+		end
+	end)
+	card.MouseLeave:Connect(function()
+		TweenService:Create(glow, CARD_HOVER, { ImageTransparency = 1 }):Play()
+		if art and lift then
+			TweenService:Create(lift, CARD_HOVER, { Scale = 1 }):Play()
+			TweenService:Create(art, CARD_HOVER, { Rotation = rest }):Play()
+		end
+	end)
+	return card
+end
+
 return Effects

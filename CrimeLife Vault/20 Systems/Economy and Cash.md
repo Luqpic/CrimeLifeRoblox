@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, economy, cash, fps, robbery]
-updated: 2026-11-20
+updated: 2026-12-02
 sources: ["CrimeLifeRoblox/FPSSystem/Weapons/CashService.luau", "CrimeLifeRoblox/FPSSystem/UI/CashBurst.luau", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Billboard-Scale-And-Cash-Drop-System.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/Cash-Spend-Burst-Replaces-Price-Label.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Persistence-Phase-3.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Figma-UI-Bugfix-Pass-4.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Cash-Burst-Emitter-Icon.md", "CrimeLifeRoblox/docs/superpowers/specs/2026-09-22-cosmetics-monetisation-design.md", "CLAUDE.md (Systems: Economy)", ".superpowers/sdd/2026-11-18-open-items-pass/task-5-report.md"]
 ---
 
@@ -76,3 +76,6 @@ A Standard roll costs 300 cash (ten for 2,700); a duplicate pays 60 / 150 / 400 
 - 2026-09-11: Cash introduced (`CashService`, leaderstats); level-up cash bonus; init-order fix. [[FPS-Weapon-Stat-Billboard-And-Cash-Upgrade-System]] [[FPS-Kill-Leveling-System]]
 
 See [[Batch Log]].
+
+## Crates and restricted players (2026-12-02 afternoon)
+PolicyService says `ArePaidRandomItemsRestricted = true` in Studio. Studio now always allows crates; on a live server a restricted player keeps the free path (free rolls, the first-score quest's free roll for everyone) and buys weapons directly. `GachaService.roll` refuses paid rolls and `GachaServer` refuses key purchases without `GachaAllowed`. [[2026-12-02 Crates Thug Facing Guard Baton Finishers]]

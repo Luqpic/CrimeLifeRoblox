@@ -63,3 +63,6 @@ See [[Batch Log]].
 
 ## Edit in pixels, callout bubbles (2026-12-02 night)
 Edit now holds the overheads in pixels as Play shows them (`OverheadFixedSize`'s rule, 34 px a stud, 120 studs where no view distance was set): the 6 quest givers and the supplier (170 x 34), `ReplicatedStorage.GuiTemplates.EnemyGUI` (170 x 40), the casino upload labels (136 x 34), the C4 countdown (136 x 68) and `StarterGui.QuestResponsesGui` (108 x 61); the archived and quarantined copies left as they were. Police callouts (`PoliceClient`, bubble `PoliceCallout` in `PlayerGui`) share the nameplate's Head anchor and sit 16 px above it at any distance. [[2026-12-02 Police Squad AI Golden Hour Robbery Triggers]]
+
+## FINISH THEM and stars (2026-12-02 afternoon)
+`FinisherClient` puts a red kit pill FINISH THEM on every dazed enemy within 60 studs: a 240 x 160 px BillboardGui on the Head at the nameplate's own offset (2.1), the pill's centre hovering between 24 and 30 px down, so it stays 12 to 18 px over the 40 px nameplate at any distance. Not always on top (an always-on-top billboard never showed in the screen captures; the nameplate is not either). Three kit stars circle the crown in a studs-sized billboard. Police callouts skip a dazed or finished officer. [[2026-12-02 Crates Thug Facing Guard Baton Finishers]]
