@@ -77,4 +77,16 @@ CrimeLife's rules win ([[Roblox Skills]]).
 - **R15 feet touch at rest** (32 crossing triangles between the two feet): count foot overlaps against the rest pose.
 - **Long Blender MCP calls drop:** a call past ~2 minutes may come back "No data received" though Blender finished; split searches and renders into chunks (50 GIF frames a call) and write results to a file.
 
+## Learned on the gun clips (2026-12-02 night)
+
+- **Working folder `Blender/_skill/CrimeLife/Weapons/`:** `build_rigs.luau` (Offender clones with the game's guns, exported from Studio through the transfer server), `wa.py` (rigs, renders, gun geometry, the arm solvers, `audit`), `wclip.py` (specs -> keys -> bake, `probe`, `search`, `chest_relative`), `ar_clips.py` / `cat_clips.py` (the clip specs), `make_ks.py` (KeyframeSequences: upper / full / legs joint sets), `compose_views.py` (front | side | 3/4 GIF frames). [[2026-12-02 Weapon Clips Per Category and Sprint Remake]]
+- **A gun on RightHand is not the hand:** the importer hangs the gun's meshes on the RightHand bone, so `cl_anim.geo` filed them under the hand: the "hand" box was the whole gun and two-handed holds looked unsolvable. Clip tests use body-only geometry (`wa.body_geo`).
+- **qc reads only rendered parts:** a hidden rig audits clean with nothing checked; `wa.audit` solos its rig first and refuses fewer than 15 parts.
+- **The arm model's elbow preference** (`arms.arm_frames`) is the upper arm's rest "back" axis carried by its rotation (`wa.elbow_dir`), not the elbow's offset from the shoulder-wrist line (47 degrees apart on R15); and the solve keeps only the part of a preference across the arm: a preference nearly along it flips the elbow.
+- **IK on every frame flips elbows and breaks wrists between distant keys:** solve at the keys only (clean solvers: arm search re-ranked on the blocks, left elbow scored by where it actually points, down-ish candidates only); in-betweens follow the Catmull-Rom arc of the key rotations; the left hand is re-solved onto the gun only between two gun contacts, with the arc's own elbow. A key with `lkeep` keeps the previous key's left elbow; `rest` keys use the idle's exact arms; `free` keys reach with a neutral wrist.
+- **Near full stretch the elbow chatters** (25 to 5 degrees of bend over 0.04 studs of target): a soft reach (`wa.soft`) eases the last 0.17 studs; the hand may fall up to ~0.07 short.
+- **No overshoot:** interpolated values stay between their two keys, held values stay put, loops weld their seam frame bit for bit (a hand near 180 degrees from rest read 359.99998 degrees apart in the FINAL audit).
+- **Kinks, not speed:** a frame's turn far off the mean of its neighbours' is a pop (a stop then a fast start, chatter); a fast eased swing is not. An "out" or "snap" segment straight after a stop makes one.
+- **Blocky hands on guns:** the hand is a 1 x 0.3 x 1 block: a wrist target sits a hand-length off what the fingers touch; long guns' fore-ends are out of the left hand's reach at their size (rifle well 0.7, shotgun pump ~1.2, RPG grip ~2 studs ahead of the trigger hand).
+
 Related: [[Animation Pipeline]] · [[Roblox Skills]] · [[Tools MOC]]

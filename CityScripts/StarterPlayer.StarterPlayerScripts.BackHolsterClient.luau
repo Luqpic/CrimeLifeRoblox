@@ -16,12 +16,20 @@
 	Your own character plays OBT's reach clips (Player_Draw / Player_Holster for the back, Player_DrawHip /
 	Player_HolsterHip for the hip). They belong to the SolarArc Studios group, so they play in the group's cloud place; in
 	an unpublished file they fail to load and the slide and sounds still run.
+	2026-12-02 (sprint and weapon animations remake): a gun whose Category has a row in Blaster.CategoryClips draws with
+	its own clips instead (EquipBack, EquipHip, at 1x, played to their end: they finish in the category's Hold), the back
+	slide timed to them (BackGrab / BackDrawn), and on a hip draw the Tool hidden on every screen until HipGrab (the hand
+	reaches the holster first).
 ]]
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local player = Players.LocalPlayer
+local CategoryClips = require(ReplicatedStorage:WaitForChild("Blaster"):WaitForChild("CategoryClips"))
+local function clipsOf(tool: Tool)
+	return CategoryClips[tool:GetAttribute("Category")]
+end
 local DRAW, HOLSTER = "rbxassetid://118493053629758", "rbxassetid://91951139932565"
 local DRAW_HIP, HOLSTER_HIP = "rbxassetid://97325774339378", "rbxassetid://79490172117922"
 -- OBT's timings: the hip clips fade out before their last key, so the arm eases into the hold or the idle
@@ -102,7 +110,7 @@ end
 
 local tracks = setmetatable({}, { __mode = "k" }) :: { [Animator]: { [string]: AnimationTrack } }
 local fading = setmetatable({}, { __mode = "k" }) :: { [AnimationTrack]: {} }
-local function clip(character: Model, which: string?)
+local function clip(character: Model, which: string?, id: string?)
 	if character ~= player.Character then
 		return
 	end
@@ -117,9 +125,18 @@ local function clip(character: Model, which: string?)
 	local t = tracks[animator]
 	if not t then
 		t = {}
-		for key, id in { draw = DRAW, holster = HOLSTER, drawHip = DRAW_HIP, holsterHip = HOLSTER_HIP } do
+		local wanted = { draw = DRAW, holster = HOLSTER, drawHip = DRAW_HIP, holsterHip = HOLSTER_HIP }
+		for _, row in CategoryClips do -- the category draws, keyed "draw@<id>" / "drawHip@<id>"
+			if row.EquipBack then
+				wanted["draw@" .. row.EquipBack] = row.EquipBack
+			end
+			if row.EquipHip then
+				wanted["drawHip@" .. row.EquipHip] = row.EquipHip
+			end
+		end
+		for key, clipId in wanted do
 			local a = Instance.new("Animation")
-			a.AnimationId = id
+			a.AnimationId = clipId
 			local ok, track = pcall(animator.LoadAnimation, animator, a)
 			if ok and track then
 				track.Priority, track.Looped = Enum.AnimationPriority.Action4, false
@@ -133,24 +150,38 @@ local function clip(character: Model, which: string?)
 		for _, tr in t do
 			table.insert(list, tr.Animation)
 		end
+		for _, row in CategoryClips do -- and the category clips CharacterAnimationController loads at the equip
+			for _, field in { "Hold", "Aim", "Fire", "FirePump", "Reload", "SprintArmed" } do
+				if type(row[field]) == "string" then
+					local a = Instance.new("Animation")
+					a.AnimationId = row[field]
+					table.insert(list, a)
+				end
+			end
+		end
 		pcall(function()
 			game:GetService("ContentProvider"):PreloadAsync(list)
 		end)
 		return
 	end
+	local key = if id then which .. "@" .. id else which
 	for k, tr in t do
-		if k ~= which and tr.IsPlaying then
+		if k ~= key and tr.IsPlaying then
 			tr:Stop(0.05)
 		end
 	end
-	local tr = t[which]
+	local tr = t[key]
 	if not tr then
 		return
 	end
 	pcall(function()
-		tr:Play(FADE_IN[which] or 0.08, 1, if which == "draw" then DRAW_SPEED else 1)
+		if id then -- a category draw: 1x to its end (it lands in the category's Hold)
+			tr:Play(0.05, 1, 1)
+		else
+			tr:Play(FADE_IN[which] or 0.08, 1, if which == "draw" then DRAW_SPEED else 1)
+		end
 	end)
-	if STOP_AT[which] then
+	if STOP_AT[which] and not id then
 		local token = {}
 		fading[tr] = token
 		task.delay(STOP_AT[which], function()
@@ -201,7 +232,9 @@ local function draw(c: Model, tool: Tool)
 	if not m then
 		return
 	end
-	clip(c, "draw")
+	local row = clipsOf(tool)
+	local grabAt, drawEnd = if row then row.BackGrab else GRAB, if row then row.BackDrawn else DRAW_END
+	clip(c, "draw", row and row.EquipBack)
 	local hand, torso = c:FindFirstChild("RightHand") :: BasePart?, c:FindFirstChild("UpperTorso") :: BasePart?
 	local grip = hand and hand:WaitForChild("RightGrip", 0.5)
 	local rest = m:GetAttribute("RestC0")
@@ -214,7 +247,7 @@ local function draw(c: Model, tool: Tool)
 	local synced = false
 	local function place()
 		local k = os.clock() - t0
-		if not (grip.Parent and tool.Parent == c and hand.Parent and torso.Parent) or k >= DRAW_END then
+		if not (grip.Parent and tool.Parent == c and hand.Parent and torso.Parent) or k >= drawEnd then
 			if grip.Parent then
 				grip.C0 = c0
 			end
@@ -222,13 +255,13 @@ local function draw(c: Model, tool: Tool)
 			stopSlide(c)
 			return
 		end
-		if k >= GRAB and not synced then
+		if k >= grabAt and not synced then
 			synced = true
 			sync(c) -- (the hand has it: the copy leaves the back)
 		end
 		local onBack = torso.CFrame * rest
 		local inHand = hand.CFrame * c0 * c1:Inverse()
-		local want = onBack:Lerp(inHand, smooth((k - GRAB) / (DRAW_END - GRAB)))
+		local want = onBack:Lerp(inHand, smooth((k - grabAt) / (drawEnd - grabAt)))
 		grip.C0 = hand.CFrame:Inverse() * want * c1
 	end
 	busy[c] = RunService.PreRender:Connect(place)
@@ -347,6 +380,26 @@ local function pocketIn(c: Model, tool: Tool)
 	end)
 end
 
+-- A category hip draw: the Tool unseen (this screen only: a client-side Transparency does not replicate) until the hand
+-- reaches the holster; each part gets back what it had unless something else changed it meanwhile. (Not
+-- LocalTransparencyModifier: Roblox's camera transparency rewrites it on a newly added tool's parts at once.)
+local function hideUntilGrab(c: Model, tool: Tool, seconds: number)
+	local was = {}
+	for _, d in tool:GetDescendants() do
+		if (d:IsA("BasePart") or d:IsA("Decal")) and d.Transparency < 1 then
+			was[d] = d.Transparency
+			d.Transparency = 1
+		end
+	end
+	task.delay(seconds, function()
+		for d, v in was do
+			if d.Parent and d.Transparency == 1 then
+				d.Transparency = v
+			end
+		end
+	end)
+end
+
 local function watch(c: Model)
 	if c == player.Character then
 		task.spawn(function()
@@ -368,8 +421,14 @@ local function watch(c: Model)
 		playSound(c, x, false)
 		if backOf(c, x) then
 			task.spawn(draw, c, x)
-		elseif c == player.Character then
-			clip(c, "drawHip")
+		else
+			local row = clipsOf(x)
+			if row and row.HipGrab then
+				hideUntilGrab(c, x, row.HipGrab)
+			end
+			if c == player.Character then
+				clip(c, "drawHip", row and row.EquipHip)
+			end
 		end
 	end)
 	c.ChildRemoved:Connect(function(x)

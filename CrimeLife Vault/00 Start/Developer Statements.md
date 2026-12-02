@@ -156,6 +156,10 @@ The full wording of each request is in [[Original Prompts]]; every picker answer
 - **Blender can be busy:** "currently blender is being used": ask before using Blender while another session works in it.
 [[2026-12-02 Puzzle Death Slot Reels Glued Overheads Combat Feel]]
 
+## Gun animations (2026-12-02 night)
+- **Every gun category's clips by the quality audit:** "remake the sprint animation, alongside with all teh weaponary animations (equip, hold, draw out (aim) fire, reload) for each gun category. Please do consider the rules that was mentioned to make the "finish off" animations". Guns keep their sizes ("Keep sizes, shoulder anyway"); two-handed long guns may brush 0.15 ("Allow 0.15 brush"); Hold is high ready. [[2026-12-02 Weapon Clips Per Category and Sprint Remake]]
+- **The pistol: hands down at rest, up to aim:** "For the pistol, I suggest when you are not shooting, hands down (while holding gun) and only when you aim (hands up)" (raised while shooting too). [[2026-12-02 Weapon Clips Per Category and Sprint Remake]]
+
 ## Player text and content
 - No dash as punctuation in player text (OBT rule, 2026-10-25, carried over). [[Player-Facing Text]]
 - Keep blood non-realistic; ask before anything that could raise the maturity label. [[Content Maturity Rules]]

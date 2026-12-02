@@ -82,3 +82,5 @@ Related: [[Engine Traps MOC]] · [[Studio MCP Gotchas]] (`upload_image` takes UR
 
 ## A textured MeshPart ignores Color; recolouring needs owned images (2026-12-01)
 A MeshPart with a TextureID shows the texture, not its Color (Color only shows through transparent texels), so a paint job is a new texture. `AssetService:CreateEditableImageAsync` only opens images associated with the experience's creator, so a store texture cannot be recoloured at runtime: recolour offline and upload. In Edit it opened fine, which hides the problem. [[2026-12-01 Big Batch Cinematic Crates Cars Puzzles Optimisation]]
+
+- **A clip loaded for the first time at the moment it should play shows nothing for about a second** (2026-12-02): a gun's Hold played under its 0.6 s draw on later equips but was missing for the first 0.84 s of the first one. Preload new clips at spawn (`ContentProvider:PreloadAsync` with Animation objects; `BackHolsterClient` does it for `Blaster.CategoryClips`). [[2026-12-02 Weapon Clips Per Category and Sprint Remake]]

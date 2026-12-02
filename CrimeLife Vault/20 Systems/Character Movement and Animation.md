@@ -48,6 +48,7 @@ The player character plays OBT's `Player_` clip set through one script: idle, wa
 - Hold clips and the third-person camera are in [[Weapons and Blaster]] and [[Viewmodels and Weapon Animation]].
 
 ## History
+- 2026-12-02 (night): `PlayerMovement.Animations.Sprint` and `SprintLegs` are the remade sprint (`Player_SprintR4` 76596311030997, full body; `Player_SprintR4Legs` 129735660125811, root and legs; old ids on each Animation's attribute `PreviousAnimationId`), `Config.BaseSpeed.Sprint` 38 -> 16.4 (its planted foot 18 studs/s on a 2.192-stud hip-to-sole rig: at the 38 sprint it plays at Movement's 2.2 clamp, feet slip 1 to 2 %). A category gun's SprintArmed rides the `SprintLegs` track ([[Weapons and Blaster]]). [[2026-12-02 Weapon Clips Per Category and Sprint Remake]]
 - 2026-11-20: crouching with a tool out keeps the tool's hold: `Crouching` drops its clips (idle Action2, walk Action3) to Movement while a Tool is held, so the Blaster hold (Action) keeps the arms; robbery prompts lock the controls and ease the player into place (`InteractionAnimations`). [[2026-11-20 Smooth Enemies Patrols and Dropped Duffels]]
 - 2026-11-20: built. Review fixes: the leaked `CharacterAdded` connection, per-frame allocations, roll refused while crouched, seated or PlatformStand and after leaving, `spend` refused while locked out. Measured: roll 18.07 studs in 0.634 s for 12.3 stamina; ledge 6.00 studs in 0.999 s; sprint hip swing 140.2 degrees before and 111.6 after. [[2026-11-20 Admin Animations Third Person]]
 

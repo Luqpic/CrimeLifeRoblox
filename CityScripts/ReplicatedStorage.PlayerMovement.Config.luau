@@ -8,7 +8,9 @@ return {
 	-- CrimeLife (2026-11-20): retuned so each CrimeLife gait plays its own kind at 1x rather than at the feet's
 	-- speed: a heavy carry 12 plays Jog, the walk 20 Run, the sprint 38 Sprint (crouched at 8, Crouching's own clips
 	-- play instead). The feet slip by a fifth to a quarter of the speed for it. Climb and Swim use Roblox's own scale.
-	BaseSpeed = { Walk = 3, Jog = 12, Run = 20, Sprint = 38, Climb = 5, Swim = 12 },
+	-- 2026-12-02 (sprint remake, Player_SprintR4): the new Sprint's planted foot moves 18 studs/s on a 2.192-stud
+	-- hip-to-sole rig = 16.4 on this 2.0 base, so it plays at its feet's speed (about 2.1x at the 38 sprint; was 38).
+	BaseSpeed = { Walk = 3, Jog = 12, Run = 20, Sprint = 16.4, Climb = 5, Swim = 12 },
 	-- the clips were measured on a rig whose hip joint sits 2.0 studs above the sole; base speeds scale by the avatar's
 	-- own hip-to-sole height over this
 	RigLegLength = 2.0,
