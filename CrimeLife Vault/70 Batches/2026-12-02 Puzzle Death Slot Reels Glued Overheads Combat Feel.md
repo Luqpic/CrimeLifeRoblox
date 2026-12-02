@@ -12,7 +12,7 @@ Bugs: puzzle frames still on screen after dying; the casino slot machine UI with
 Picks (three rounds): all four missing combat pieces (camera and sightline, gun feel, legs follow movement, enemy spacing + finisher reward), "Just dont remove the player accessories" (follow-up: see-through, not hidden); strafe clips with the animate-roblox-characters skill, 3 clips sped up to run, GIFs first; slot icons as Google Flow prompts with stand-ins; overheads seen scaling in Studio Play, then (third round, after the measurement) "Glued to the NPC"; save the local file after each part. Mid-batch: "currently blender is being used", so the strafe clips wait.
 
 ## What changed
-**Audit (the brief's step 1).** Already built and kept: the shoulder camera (RMB zoom FOV 50, Z swap, V first person), head-to-crosshair shots that stop at walls (`thirdPersonAim`), `CameraRecoiler`, `AimPitch` upper body seen by all, crouch on C / Ctrl, hit flinch, stagger, knockdown, FINISH THEM with three finishers, reload sounds (MagOut, MagIn, Charger on every gun), gunshot variations. Not taken: Q / E for the swap (Q rolls, E interacts and finishes), F for the finisher (F blocks), a tap-RMB scope view (no scoped gun; V is first person). `Blaster.Constants` stays the one tuning table.
+**Audit (the brief's step 1).** Already built and kept (and, found after the picker round, the directional strafe clips, see 7): the shoulder camera (RMB zoom FOV 50, Z swap, V first person), head-to-crosshair shots that stop at walls (`thirdPersonAim`), `CameraRecoiler`, `AimPitch` upper body seen by all, crouch on C / Ctrl, hit flinch, stagger, knockdown, FINISH THEM with three finishers, reload sounds (MagOut, MagIn, Charger on every gun), gunshot variations. Not taken: Q / E for the swap (Q rolls, E interacts and finishes), F for the finisher (F blocks), a tap-RMB scope view (no scoped gun; V is first person). `Blaster.Constants` stays the one tuning table.
 
 **1. Puzzle frames after death** (`UI.Panels`, `UI.Transitions`, `StarterPlayerScripts.DeathScreen`, `CasinoClient`, `Heist.Components.CasinoJackpot`). Reproduced: lockpick and jackpot reels opened, player killed; both hidden during the death screen and `Enabled = true` again at respawn (t+9 s). Root cause, from an `Enabled` change log: `DeathScreen` records every ScreenGui's `Enabled` at death and restores it at respawn; a puzzle closing at that moment is switched back on by `Transitions` for its 0.15 s fade-out, and the close path yields, so `DeathScreen` recorded "on". Fix: `Panels.closeCurrent()` (the open panel closes through its own closer, which also tells the server), called by `DeathScreen` before it records; `Transitions.shown(root)` (the logical state, false from the moment of a close) and `DeathScreen` records `Enabled and shown ~= false`. The jackpot reels are now a `UI.Panels` panel and a `UiButtonEffects` modal; the server ends a jackpot attempt on death (`Humanoid.Died`, outcome "dead"). After: lockpick, reels and wire splice all off at t+0.3 s and after respawn (t+9, t+11).
 
@@ -26,7 +26,7 @@ Picks (three rounds): all four missing combat pieces (camera and sightline, gun 
 
 **6. Enemy spacing and the finisher reward** (`EnemyAI`, `Enemy.Constants`, `Finishers`, `FinisherClient`). Each enemy keeps a chase lane, 3 to 7 studs either side of its line to the target, narrowing to nothing over the last 18 studs (`_laneGoal`, used by Chase and by Attack's closing in). Five crowbar members chasing from 35 studs came in on bearings -64 to -143 degrees (about 80 degrees apart) rather than one behind another. Finisher and takedown reward: +25 health (`REWARD_HEALTH`) and every carried gun's magazine full, with a notification card "+25 health, magazine refilled" titled FINISHER or TAKEDOWN (measured: health 25 to 50 at the kill, AK47 10 to 30, the card at 1.7 s).
 
-**7. Strafe clips**: not started. Blender is in use (the finisher round 3); the three clips (walk left, right, back) come next, GIFs first.
+**7. Strafe clips: not needed (audit correction).** The audit listed "legs follow the movement" as missing; it was not. `StarterCharacterScripts.Movement` already blends OBT's directional clips (`Walk_`, `Jog_`, `Run_` x F / B / L / R, each with a `Legs` layer, in `ReplicatedStorage.PlayerMovement.Animations`) by the move direction against the facing. Checked in Play: strafing right in the shoulder view played `Run_R` 0.68, `Jog_R` 0.20, `Walk_R` 0.12 with their legs layers, all loaded (lengths 0.50 to 0.90 s, not the default-walk fallback). Picker: keep the existing clips; nothing was made in Blender.
 
 ## Decisions
 - Overheads on characters are glued (developer pick); the dialogue bubble and police callouts stay fixed on screen (2026-12-01 statement for the speech).
@@ -47,7 +47,7 @@ Picks (three rounds): all four missing combat pieces (camera and sightline, gun 
 - "instead of words, use icons and numbers, make them all tween like an actual rolling": met with stand-in pictures; the developer's Flow pictures pending.
 - "overheadGUI of the NPCs and the healthbar of the enemies ... don't scale based on distance, They stay a fixated size" + pick "Glued to the NPC": met (one piece, proportional, measured at three distances).
 - "Just dont remove the player accessories" + pick "See-through": met (0.7 locally, nothing removed).
-- Gemini brief: covered or already built item by item (audit above); strafe clips pending.
+- Gemini brief: covered or already built item by item (audit above); strafing was already built (the audit's miss, corrected).
 - "Ensure no GUIs is cut", "no weird overlaps": the reels and the reward card checked in Play; the FINISH THEM gap to the plate now scales with it.
 - "Edit is the truth": the overheads' pixel designs in Edit are the glued plates' design size; the glue itself only exists at a distance (Play).
 - Phones first: reels fit scale, glue capped, bullet holes capped at 40.
@@ -65,7 +65,6 @@ Play (local file): the death repro before and after (numbers above); reels rolli
 - Another player seeing the gunshot pitch or the server spread on a real network.
 
 ## Left open
-- Strafe clips (Route C), waiting for Blender.
 - Google Flow pictures for the 7 slot symbols.
 - The FIRST SCORE tracker cuts its text ("2...", "Then: Fill your bag at the"), seen in the screenshots: not this batch.
 

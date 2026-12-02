@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, animation, movement, roll, ledge, city]
-updated: 2026-11-20
+updated: 2026-12-02
 sources: [".superpowers/sdd/2026-11-20-admin-anim-thirdperson/progress.md", ".superpowers/sdd/2026-11-20-admin-anim-thirdperson/task-1-report.md", ".superpowers/sdd/2026-11-20-admin-anim-thirdperson/task-1-review.md", "CityMerge/after-import.md (Task 1 and Task 1 review fixes, 2026-11-20)", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -52,3 +52,6 @@ The player character plays OBT's `Player_` clip set through one script: idle, wa
 - 2026-11-20: built. Review fixes: the leaked `CharacterAdded` connection, per-frame allocations, roll refused while crouched, seated or PlatformStand and after leaving, `spend` refused while locked out. Measured: roll 18.07 studs in 0.634 s for 12.3 stamina; ledge 6.00 studs in 0.999 s; sprint hip swing 140.2 degrees before and 111.6 after. [[2026-11-20 Admin Animations Third Person]]
 
 See [[Batch Log]].
+
+## Strafing (checked 2026-12-02)
+With the shoulder view on (the root faces the camera), `Movement` blends the directional clips `Walk_`, `Jog_`, `Run_` x F / B / L / R (each with a `Legs` layer; `PlayerMovement.Animations`) by the move direction against the facing (`dirW`); a sprint-speed strafe stays a run. Strafing right measured `Run_R` 0.68, `Jog_R` 0.20, `Walk_R` 0.12, all loaded in the local file. A brief that calls for "strafe clips" is already met. [[2026-12-02 Puzzle Death Slot Reels Glued Overheads Combat Feel]]
