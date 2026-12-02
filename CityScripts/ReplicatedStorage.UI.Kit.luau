@@ -153,7 +153,9 @@ local function onColour(piece: any): boolean
 end
 
 -- Scales that animate (pops, hovers, tilts, icon moves): not part of an element's resting size.
-local TRANSIENT_SCALES = { Pop = true, HoverPop = true, TiltScale = true, HoverScale = true, FxScale = true, PopScale = true, IconScale = true }
+-- Glue (2026-12-02): a world overhead glued to its character (OverheadFixedSize) scales with distance as one piece, so its
+-- rims must scale with it rather than keep a fixed screen weight.
+local TRANSIENT_SCALES = { Pop = true, HoverPop = true, TiltScale = true, HoverScale = true, FxScale = true, PopScale = true, IconScale = true, Glue = true }
 
 -- The UIScales between `node` and its ScreenGui (the ScreenGui's own included): offsets under them are multiplied by
 -- their product, so a size measured in screen pixels has to be divided by it before it is written back as an offset.

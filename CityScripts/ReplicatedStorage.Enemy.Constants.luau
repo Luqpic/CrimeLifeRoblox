@@ -53,6 +53,12 @@ local Constants = {
 	-- A gun enemy with an ally first in its line of fire holds the shot and walks sideways, toward a point
 	-- this far across the line, until the line clears (open items pass 2026-11-18).
 	ALLY_SIDESTEP = 4,
+	-- Chase lanes (2026-12-02, combat brief: "add lateral separation/flanking offsets to their pathfinding so they don't
+	-- clump in a single-file conga line"): each enemy runs at its own side offset, LANE_MIN to LANE_MAX studs either
+	-- side of its line to the target, narrowing to nothing over the last LANE_FADE studs so it still arrives.
+	LANE_MIN = 3,
+	LANE_MAX = 7,
+	LANE_FADE = 18,
 
 	-- === Recoil ===
 	-- Radians/second the accumulated recoil offset decays by. Tuned against automatic weapons: a shot

@@ -188,3 +188,6 @@ A player hit (`Blaster.Events.Tagged`) on a non-player NPC whose root is inside 
 ## Guard baton and the upload ring (2026-12-02 afternoon)
 - A melee guard's swing is `GuardPost.GUARD_SWING` (reach 4, range 5.5, spread 8, 3 rays of radius 0.5) and it swings only with the player within 4 studs measured flat between the roots (the baton tip is held 3 studs up, so a 3D range let it hit from too far).
 - The casino upload ring is 12 studs (`CasinoShared.Config.UploadRange`; picker). [[2026-12-02 Crates Thug Facing Guard Baton Finishers]]
+
+## Casino jackpot reels rebuilt (2026-12-02)
+`CasinoClient` draws the Rig Jackpot reels as kit pieces (`KitMap.CasinoJackpot`: `Fit.Panel` Panel, `Reels` Well, `Reel1..3` SlotWhite tinted by state, `Badge` Round*, `Prize` PillNavy, `Stop` ButtonGold, `Close`), each reel a strip of pictures (`SYMBOL_IMAGES`, stand-ins until the developer's Google Flow pictures; the 7 is a number) scrolling on the server's formula, a stop eased onto the payline. A `UI.Panels` panel ("CasinoJackpot") and a `UiButtonEffects` modal; `CasinoJackpot` (server) ends an attempt on the player's death ("dead"). Design: Claude Design board https://claude.ai/artifact/1hSZNXnpHyvyn2d1aLo6n1. [[2026-12-02 Puzzle Death Slot Reels Glued Overheads Combat Feel]]

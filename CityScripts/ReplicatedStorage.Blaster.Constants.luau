@@ -119,6 +119,37 @@ local Constants = {
 	INTERVAL_TOLERANCE = 0.9,
 	ARRIVAL_SLACK = 0.25,
 
+	-- Combat feel (2026-12-02, the developer's Gemini brief; picks in the vault prompt "2026-12-02 Puzzle Death Slot
+	-- Reels Fixed Overheads Combat Feedback"). Every tuning number of that pass lives here.
+	-- The shoulder view's own field of view (the default is 70); the aim zoom eases from it to 50.
+	SHOULDER_FOV = 72,
+	-- Your own head accessories (hats, antlers) turn this see-through on your screen while aiming, or looking up past
+	-- SEE_THROUGH_PITCH_FROM degrees (fully by SEE_THROUGH_PITCH_TO). Never removed; others always see them.
+	SEE_THROUGH = 0.7,
+	SEE_THROUGH_PITCH_FROM = 25,
+	SEE_THROUGH_PITCH_TO = 40,
+	-- Spread by stance (Blaster.Utility.stanceSpread, on the client and in ShotResolver): multipliers on `spread`.
+	SPREAD_AIM = 0.6,
+	SPREAD_CROUCH = 0.72,
+	SPREAD_MOVE = 1.5, -- at SPREAD_MOVE_SPEED studs/s and faster, eased in from standing still
+	SPREAD_MOVE_SPEED = 20,
+	SPREAD_SPRINT = 1.8,
+	SPREAD_AIR = 2.2,
+	SPREAD_MIN = 0.35,
+	-- The crosshair opens with the spread (its 50 px box times the multiplier), eased at this rate.
+	RETICLE_BLOOM_SPEED = 12,
+	-- Tracers: a thin streak TRACER_LENGTH studs long flying at LASER_BEAM_VISUAL_SPEED (was a beam 1 and 3 studs wide
+	-- crawling from the muzzle at 200 studs/s).
+	TRACER_LENGTH = 10,
+	-- Gunshots: each one pitched within +-SHOT_PITCH_JITTER (playRandomSoundFromSource), so full auto never loops.
+	SHOT_PITCH_JITTER = 0.06,
+	-- Bullet holes on anchored world geometry (impactEffect): BULLET_HOLE_SIZE studs, at most BULLET_HOLE_MAX at once,
+	-- each fading out over the last second of BULLET_HOLE_LIFETIME.
+	BULLET_HOLE_IMAGE = "rbxassetid://126796234963380",
+	BULLET_HOLE_SIZE = 0.45,
+	BULLET_HOLE_LIFETIME = 8,
+	BULLET_HOLE_MAX = 40,
+
 	-- View model
 	VIEW_MODEL_BIND_NAME = "BlasterViewModel",
 	VIEW_MODEL_OFFSET = CFrame.new(0.9, -1.3, -1.3),
@@ -131,7 +162,7 @@ local Constants = {
 	RECOIL_STOP_SPEED = 10,
 	RECOIL_ZOOM_RETURN_SPEED = 20,
 	-- VFX
-	LASER_BEAM_VISUAL_SPEED = 200,
+	LASER_BEAM_VISUAL_SPEED = 900,
 }
 
 return Constants

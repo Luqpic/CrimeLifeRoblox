@@ -21,12 +21,14 @@ local castRays = require(script.Parent.Parent.Utility.castRays)
 local thirdPersonAim = require(script.Parent.Parent.Utility.thirdPersonAim)
 local ShoulderCamera = require(script.Parent.ShoulderCamera)
 local canDamageHumanoid = require(script.Parent.Parent.Utility.canDamageHumanoid)
+local stanceSpread = require(script.Parent.Parent.Utility.stanceSpread)
 
 local player = Players.LocalPlayer
 local camera = Workspace.CurrentCamera
 local remotes = ReplicatedStorage.Blaster.Remotes
 local shootRemote = remotes.Shoot
 local reloadRemote = remotes.Reload
+local aimRemote = remotes:WaitForChild("AimPitch")
 
 -- Shotgun-only pacing. PUMP_CYCLE_SECONDS is the pump action after each shot; the shell time scale
 -- makes every shell but the last slightly quicker, so a full reload lands near the old total.
@@ -117,8 +119,23 @@ function BlasterController:recoil()
 	CameraRecoiler.recoil(recoil)
 end
 
+-- The stance multiplier on this gun's spread (2026-12-02, Blaster.Utility.stanceSpread; ShotResolver rebuilds the same
+-- cone from the server's view of the stance). A melee swing keeps its own fan: 1.
+function BlasterController:stanceMultiplier(): number
+	if self.blaster:GetAttribute(Constants.MELEE_HIT_EFFECT_ATTRIBUTE) then
+		return 1
+	end
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	local crouched = root ~= nil and root:GetAttribute("IsCrouching") == true
+	return stanceSpread.of(stanceSpread.read(character, self.isZoomedIn == true, crouched))
+end
+
 function BlasterController:shoot()
 	local spread = self.blaster:GetAttribute(Constants.SPREAD_ATTRIBUTE)
+	if typeof(spread) == "number" then
+		spread *= self:stanceMultiplier()
+	end
 	local raysPerShot = self.blaster:GetAttribute(Constants.RAYS_PER_SHOT_ATTRIBUTE)
 	local range = self.blaster:GetAttribute(Constants.RANGE_ATTRIBUTE)
 	local rayRadius = self.blaster:GetAttribute(Constants.RAY_RADIUS_ATTRIBUTE)
@@ -365,6 +382,14 @@ function BlasterController:applyZoom()
 	self.isZoomedIn = true
 	self.viewModelController:setAiming(true)
 	self:startAimAssist()
+	-- 2026-12-02: walking slows while aiming (Animate2 reads the local attribute AimSlow), and the server learns the
+	-- aim in first person too (the shoulder view reports its own), so its spread matches this one (stanceSpread).
+	if player.Character then
+		player.Character:SetAttribute("AimSlow", true)
+	end
+	if not ShoulderCamera.active() then
+		aimRemote:FireServer(0, true)
+	end
 end
 
 function BlasterController:removeZoom()
@@ -372,9 +397,16 @@ function BlasterController:removeZoom()
 	CameraAuthority.FieldOfView:Clear("ADS")
 	CameraAuthority.MouseDeltaSensitivity:Clear("ADS")
 
+	local wasZoomed = self.isZoomedIn == true
 	self.isZoomedIn = false
 	self.viewModelController:setAiming(false)
 	self:stopAimAssist()
+	if player.Character then
+		player.Character:SetAttribute("AimSlow", nil)
+	end
+	if wasZoomed and not ShoulderCamera.active() then
+		aimRemote:FireServer(0, false)
+	end
 end
 
 -- Finds the nearest valid enemy within a narrow cone in front of the camera, for the aim assist
@@ -505,6 +537,13 @@ function BlasterController:equip()
 		end)
 	end
 
+	-- The crosshair opens with the stance's spread (2026-12-02; guns only).
+	if not self.blaster:GetAttribute(Constants.MELEE_HIT_EFFECT_ATTRIBUTE) then
+		self.connections.bloom = RunService.RenderStepped:Connect(function(dt)
+			self.guiController:setBloom(self:stanceMultiplier(), dt)
+		end)
+	end
+
 	-- Handle zoom events
 	self.connections.zoomIn = UserInputService.InputBegan:Connect(function(input, processed)
 		if processed then return end
@@ -562,6 +601,10 @@ function BlasterController:unequip()
 	if self.connections.died then
 		self.connections.died:Disconnect()
 		self.connections.died = nil
+	end
+	if self.connections.bloom then
+		self.connections.bloom:Disconnect()
+		self.connections.bloom = nil
 	end
 
 	-- Remove zoom adjustments

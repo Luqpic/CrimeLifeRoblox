@@ -69,7 +69,8 @@ local fovSource: string? = nil
 -- (NPC conversations) sits just under it and is deliberately a SEPARATE source rather than reusing
 -- "Menu": values here are keyed by source name, so two systems sharing one would overwrite each
 -- other's value and, worse, either one's Clear would drop the other's contribution entirely.
-CameraAuthority.FieldOfView = PropertyAuthority.new(camera.FieldOfView, { "Menu", "Dialogue", "ADS", "Sprint", "Crouch" }, function(value: number, source: string?)
+-- "Shoulder" (2026-12-02): the shoulder view's own slightly wider view, the lowest claim (Blaster.Constants.SHOULDER_FOV).
+CameraAuthority.FieldOfView = PropertyAuthority.new(camera.FieldOfView, { "Menu", "Dialogue", "ADS", "Sprint", "Crouch", "Shoulder" }, function(value: number, source: string?)
 	if fovTween then
 		fovTween:Cancel()
 	end

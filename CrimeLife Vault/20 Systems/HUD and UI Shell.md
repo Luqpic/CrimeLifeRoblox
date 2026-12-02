@@ -143,3 +143,6 @@ Crate cards: hover scales and tilts only the chest art (`HoverScale` UIScale to 
 
 ## Cinematic moments share one hide (2026-12-02 afternoon)
 `UI.CinematicBars.hideOthers(owner, on, keep?)` (moved from `DialogModule`): every other ScreenGui, the core chat, player list, emotes and health, and the touch controls go while any owner holds it, and exactly those come back. The NPC talk ("NpcTalk", keeps NpcChatGui) and the finisher camera ("Finisher") use it with the bars. [[2026-12-02 Crates Thug Facing Guard Baton Finishers]]
+
+## Death closes the open panel (2026-12-02)
+`UI.Panels.closeCurrent()` closes the open panel through its own closer; `UI.Transitions.shown(root)` is a bound GUI's logical state (false from a close, while its fade-out still shows it). `DeathScreen` calls the first and records the second, so nothing closed at death comes back on at respawn. [[2026-12-02 Puzzle Death Slot Reels Glued Overheads Combat Feel]]

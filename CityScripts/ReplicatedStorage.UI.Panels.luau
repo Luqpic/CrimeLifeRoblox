@@ -296,4 +296,24 @@ function Panels.current(): string?
 	return openName
 end
 
+-- Closes the open panel through its own close function (2026-12-02, developer: "When you die with teh puzzle frames,
+-- they are still attached even after dyring"). DeathScreen calls this before it records which GUIs were on, so a
+-- puzzle or menu open at death is recorded as off and is not switched back on at respawn.
+function Panels.closeCurrent()
+	local name = openName
+	if not name then
+		return
+	end
+	local close = closers[name]
+	if close then
+		local ok, err = pcall(close)
+		if not ok then
+			warn(`Panels: closing {name} failed: {err}`)
+		end
+	end
+	if openName == name then
+		Panels.closed(name)
+	end
+end
+
 return Panels

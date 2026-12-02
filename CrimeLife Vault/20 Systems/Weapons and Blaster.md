@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, weapons, combat, blaster]
-updated: 2026-12-01
+updated: 2026-12-02
 sources: ["70 Batches/2026-11-17 Known Issues Pass.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Loadout-*.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Shotgun-Kill-Knockback.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Carried-Weapons-Absorbed-Hits.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-RPG-*.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Eight-New-Pistols-And-Shotguns.md", "CrimeLifeRoblox/FPSSystem/Blaster/ShotResolver.luau", "CrimeLifeRoblox/FPSSystem/Blaster/BuildNewPistolsShotguns.luau", "CLAUDE.md (Systems)", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-3-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-3-review.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/progress.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -130,3 +130,12 @@ The ammo card's bullet is a child of the card (48 px, left), hidden for melee. `
 Bullet centred (0.5 Y); the weapon picture in `ArtClip`, 6 px inside the rim (`GuiController` finds `WeaponArt` recursively). A gun to gun swap keeps the camera: see [[Viewmodels and Weapon Animation]]. [[2026-12-01 Inner Frames Cash Icons Rarity Radar NPC Bars Gun Swap]]
 
 See [[Batch Log]].
+
+## Combat feel (2026-12-02 evening)
+- **Spread by stance:** `Blaster.Utility.stanceSpread` (pure) multiplies `spread`: aim 0.6, crouch 0.72, moving up to 1.5 at 20 studs/s, sprint 1.8, air 2.2, floor 0.35 (`SPREAD_*`). `BlasterController` fires with it; `ShotResolver` rebuilds a player's rays with the same multiplier from the server's view (attribute `Aiming`, `Stealth.isCrouched`, speed, air, `IsSprinting`). Melee and NPC shots unchanged. First-person aim reports to `AimPitch` too. Test `StanceSpread_Test` (4).
+- **Crosshair bloom:** `GuiController:setBloom` grows the reticle box by the multiplier, eased (`RETICLE_BLOOM_SPEED`).
+- **Tracers:** a `TRACER_LENGTH` 10 stud streak at `LASER_BEAM_VISUAL_SPEED` 900 (was 200); LaserBeam beams 0.1 and 0.3 wide (were 1 and 3).
+- **Impacts:** `EnvironmentImpact.DustEmitter`; bullet holes (`BULLET_HOLE_*`, picture 126796234963380, 40 at most, 8 s, anchored visible non-character parts, never melee; `impactEffect` takes the hit part, passed by `drawRayResults`); character sparks in a 28 degree cone.
+- **Audio:** every gunshot pitched within `SHOT_PITCH_JITTER` +-6 % (`playRandomSoundFromSource` / `playSoundFromSource(pitch)`); a headshot adds `GuiController.Headshot` (Creator Store 118799613600209).
+- **Aiming:** local attribute `AimSlow` while zoomed (Animate2 caps the walk, [[Movement and Stamina]]); the shoulder view's FOV 72 and see-through head accessories ([[Camera Authority]]).
+[[2026-12-02 Puzzle Death Slot Reels Glued Overheads Combat Feel]]

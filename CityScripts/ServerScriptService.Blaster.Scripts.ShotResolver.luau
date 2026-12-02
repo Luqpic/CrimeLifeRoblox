@@ -32,6 +32,7 @@ local castRays = require(ReplicatedStorage.Blaster.Utility.castRays)
 local canDamageHumanoid = require(ReplicatedStorage.Blaster.Utility.canDamageHumanoid)
 local findOwningHumanoid = require(ReplicatedStorage.Blaster.Utility.findOwningHumanoid)
 local getRayDirections = require(ReplicatedStorage.Blaster.Utility.getRayDirections)
+local stanceSpread = require(ReplicatedStorage.Blaster.Utility.stanceSpread)
 local validateTag = require(script.validateTag)
 local RagdollController = require(ReplicatedStorage.Modules.RagdollController)
 -- Cars take gunfire (2026-12-02): a ray that ends on a car's body hurts the car (CarHealth requires this module lazily)
@@ -161,6 +162,17 @@ local function flingRagdoll(taggedHumanoid: Humanoid, direction: Vector3, speed:
 end
 
 local ShotResolver = {}
+
+-- The server's crouch (Movement.Scripts.Stealth), looked up once; nil where the place has no Stealth.
+local stealthModule: any = nil
+local function getStealth(): any
+	if stealthModule == nil then
+		local movement = game:GetService("ServerScriptService"):FindFirstChild("Movement")
+		local found = movement and movement:FindFirstChild("Stealth", true)
+		stealthModule = if found and found:IsA("ModuleScript") then require(found) else false
+	end
+	return stealthModule or nil
+end
 
 -- A shot to resolve.
 --   shooter      the Player firing, or an enemy character Model. Decides team rules (an enemy has
@@ -651,6 +663,18 @@ function ShotResolver.resolveShot(request: ShotRequest): ShotResult
 	-- The seed drives the blaster's random spread. On the player path it is the timestamp the client
 	-- sent, which lets us recalculate the client's spread accurately on the server relative to the
 	-- look direction, rather than simply accepting a direction or directions from the client.
+	-- 2026-12-02: a player's gun spreads by stance (Blaster.Utility.stanceSpread), from the server's own view of it: aim
+	-- (character attribute Aiming, from the AimPitch remote), crouch (Stealth), speed, air and sprint. The client
+	-- fires with the same multiplier from its view. Melee keeps its fan; NPCs keep their weapon's spread.
+	if shooterIsPlayer and not isMeleeHit then
+		local character = (shooter :: Player).Character
+		local crouched = false
+		local stealth = getStealth()
+		if stealth then
+			crouched = stealth.isCrouched(shooter :: Player)
+		end
+		spread *= stanceSpread.of(stanceSpread.read(character, character ~= nil and character:GetAttribute("Aiming") == true, crouched))
+	end
 	local spreadAngle = math.rad(spread)
 	local rayDirections = getRayDirections(origin, raysPerShot, spreadAngle, request.seed)
 	for index, direction in rayDirections do

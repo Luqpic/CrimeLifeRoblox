@@ -143,3 +143,6 @@ See [[Batch Log]].
 - **Chokehold** 1.15 studs behind (was 1.6); a tool in hand is put away and comes back.
 - **Facing:** `EnemyAI:_setState` releases the facing lock on every change, and a search sweep or chase releases it before `_followPath` (thugs ran sideways at you).
 - **Ownership:** unanchoring a root (EnemyMoves climb and vault, the chokehold, the finisher) hands its physics to a nearby client; each sets `SetNetworkOwner(nil)` after, or the server's hit-reaction springs never show. [[2026-12-02 Crates Thug Facing Guard Baton Finishers]]
+
+## Chase lanes and the finisher reward (2026-12-02 evening)
+`EnemyAI:_laneGoal`: each enemy runs at its own lane, `LANE_MIN` 3 to `LANE_MAX` 7 studs either side of its line to the target, narrowing over the last `LANE_FADE` 18 studs (Chase and Attack's closing in), so a pack fans out instead of walking single file (five crowbar members came in about 80 degrees apart). `Finishers.kill` (finisher and takedown) gives `REWARD_HEALTH` 25 health and fills every carried gun's magazine; `FinishFx("Reward")` shows "+25 health, magazine refilled" (FINISHER / TAKEDOWN). [[2026-12-02 Puzzle Death Slot Reels Glued Overheads Combat Feel]]

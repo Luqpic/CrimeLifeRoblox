@@ -23,6 +23,9 @@ local Constants = {
 	-- sprint, and Crouching never exceeds it. Absent = no cap.
 	CARRY_SPEED_CAP_ATTRIBUTE = "CarrySpeedCap",
 	CARRY_SPEED_CAP = 12,
+	-- Aiming (2026-12-02, combat brief: "reduce player movement speed while aiming"): while the local character attribute
+	-- AimSlow is on (BlasterController's aim) Animate2 walks at this share of WALK_SPEED_BASELINE and drops the sprint.
+	AIM_WALK_SHARE = 0.65,
 
 	-- Landing recovery. EVERY landing costs the player all of their momentum -- a sprint landing and
 	-- a step off a low ledge are treated the same.

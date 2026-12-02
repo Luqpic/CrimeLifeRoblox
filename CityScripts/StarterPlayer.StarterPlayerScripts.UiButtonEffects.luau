@@ -234,4 +234,8 @@ task.spawn(function()
 	local modals = get(playerGui, "HeistModals", 20)
 	local safe = modals and get(modals, "SafeCodeEntry", 20)
 	watchModal(safe, "frame", if safe and safe:IsA("GuiObject") then safe else nil)
+	-- The casino's jackpot reels (2026-12-02): a puzzle like the others.
+	local jackpot = get(playerGui, "CasinoJackpot", 20)
+	local jackpotFit = jackpot and jackpot:FindFirstChild("Fit")
+	watchModal(jackpot, "screen", jackpotFit and frameOf(jackpotFit, "Panel"))
 end)

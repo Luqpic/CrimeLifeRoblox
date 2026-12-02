@@ -45,6 +45,9 @@ local MARKS = {
 }
 -- Dry-fire click for a trigger press the client's own fire-rate cooldown held back (BlasterController).
 local dryFireSound = script.DryFire
+-- A headshot has its own sound on top of the higher ding (2026-12-02, combat brief: "distinct audio differentiation
+-- between standard body hits and headshots"): Creator Store "Headshot Ding" 118799613600209.
+local headshotSound = script:FindFirstChild("Headshot") :: Sound?
 
 local AMMO_TEXT_FORMAT_STRING = `<font transparency="0.5">%s</font>%s`
 
@@ -387,6 +390,9 @@ function GuiController:showHitmarker(kind: string?)
 		hitmarkerSound.PlaybackSpeed = mark.pitch
 		hitmarkerSound.Volume = HITMARKER_SOUND_VOLUME * mark.volume
 		hitmarkerSound:Play()
+		if kind == "headshot" and headshotSound then
+			headshotSound:Play()
+		end
 	end)
 
 	if self.hitmarkerScaleTween.PlaybackState == Enum.PlaybackState.Playing then
@@ -401,6 +407,23 @@ function GuiController:showHitmarker(kind: string?)
 
 	self.hitmarkerScaleTween:Play()
 	self.hitmarkerTransparencyTween:Play()
+end
+
+-- The crosshair opens with the shot's spread (2026-12-02): its box grows by the stance multiplier (stanceSpread), eased;
+-- the arms sit on the box's edges, so they spread apart.
+function GuiController:setBloom(k: number, dt: number)
+	local reticle = self.reticleGui:FindFirstChild("Reticle") :: Frame?
+	if not reticle then
+		return
+	end
+	self.reticleBase = self.reticleBase or reticle.Size.X.Offset
+	local bloom = self.bloom or 1
+	bloom += (k - bloom) * (1 - math.exp(-Constants.RETICLE_BLOOM_SPEED * dt))
+	self.bloom = bloom
+	local px = math.floor(self.reticleBase * bloom + 0.5)
+	if reticle.Size.X.Offset ~= px then
+		reticle.Size = UDim2.fromOffset(px, px)
+	end
 end
 
 function GuiController:enable()

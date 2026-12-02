@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, robbery, puzzles, ui]
-updated: 2026-11-30
+updated: 2026-12-02
 sources: ["CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/NewsStation-Hacking-Randomize-Word-Button.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Puzzle-Prompt-Guard-Cash-Logo-And-GUI-Fades.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/UI-Bug-Fixes-Notification-HUD-Lockpick-Titles.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Shared-UI-Effects-FOV-Blur-And-Sounds.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Figma-Slices-Imported-To-Studio.md", "CrimeLifeRoblox/CrimeLife Vault/90 Reference/Original Prompts/RobberySystem/Performance-Optimization-And-Unification.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-2-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-2-review.md", ".superpowers/sdd/2026-11-18-open-items-pass/task-5-report.md", ".superpowers/sdd/2026-11-18-open-items-pass/task-6-report.md"]
 ---
 
@@ -70,3 +70,6 @@ Pattern memory: `WATCH_LEAD_FIRST` 1.2 s, `WATCH_LEAD` 0.8, `WATCH_STEP` 0.7 (0.
 - 2026-09-12: "Randomise Word" button, 3 per attempt. [[NewsStation-Hacking-Randomize-Word-Button]]
 
 See [[Batch Log]].
+
+## Closed at death (2026-12-02)
+A puzzle open at death closes and stays closed after respawn: `DeathScreen` calls `UI.Panels.closeCurrent()` (the panel's own closer, which also tells the server) before it records which GUIs were on, and records `Enabled and UI.Transitions.shown(gui) ~= false` (a GUI closed a moment ago is still on for its fade-out). Before, the lockpick and the reels came back on at respawn. [[2026-12-02 Puzzle Death Slot Reels Glued Overheads Combat Feel]]

@@ -64,60 +64,273 @@ remotes:WaitForChild("LiftFade").OnClientEvent:Connect(function(seconds: number)
 end)
 
 ---------------------------------------------------------------- jackpot reels
-local gui = Instance.new("ScreenGui")
-gui.Name = "CasinoJackpot" gui.ResetOnSpawn = false gui.DisplayOrder = 20 gui.Enabled = false
-local panel = Instance.new("Frame")
-panel.AnchorPoint = Vector2.new(0.5, 0.5) panel.Position = UDim2.fromScale(0.5, 0.55) panel.Size = UDim2.fromOffset(440, 250)
-panel.BackgroundColor3 = Color3.fromRGB(20, 14, 30) panel.BorderSizePixel = 0
-Instance.new("UICorner", panel).CornerRadius = UDim.new(0, 14)
-local stroke = Instance.new("UIStroke", panel) stroke.Color = Color3.fromRGB(255, 196, 40) stroke.Thickness = 3
-local scale = Instance.new("UIScale", panel)
-panel.Parent = gui
-local title = Instance.new("TextLabel")
-title.BackgroundTransparency = 1 title.Position = UDim2.fromOffset(0, 10) title.Size = UDim2.new(1, 0, 0, 30)
-title.Font = Enum.Font.GothamBlack title.TextSize = 24 title.TextColor3 = Color3.fromRGB(255, 196, 40) title.Text = "RIG THE JACKPOT"
-title.Parent = panel
-local hint = Instance.new("TextLabel")
-hint.BackgroundTransparency = 1 hint.Position = UDim2.fromOffset(0, 40) hint.Size = UDim2.new(1, 0, 0, 20)
-hint.Font = Enum.Font.GothamMedium hint.TextSize = 15 hint.TextColor3 = Color3.fromRGB(220, 210, 240) hint.Text = "Stop each reel on the 7"
-hint.Parent = panel
-local reels = {}
-for i = 1, 3 do
-	local box = Instance.new("Frame")
-	box.Position = UDim2.fromOffset(40 + (i - 1) * 125, 72) box.Size = UDim2.fromOffset(110, 90)
-	box.BackgroundColor3 = Color3.fromRGB(245, 240, 230) box.BorderSizePixel = 0 box.ClipsDescendants = true
-	Instance.new("UICorner", box).CornerRadius = UDim.new(0, 10)
-	local bs = Instance.new("UIStroke", box) bs.Thickness = 3 bs.Color = Color3.fromRGB(90, 80, 110)
-	local label = Instance.new("TextLabel")
-	label.BackgroundTransparency = 1 label.Size = UDim2.fromScale(1, 1) label.Font = Enum.Font.GothamBlack label.TextScaled = true
-	label.TextColor3 = Color3.fromRGB(30, 20, 40) label.Text = "7" label.Parent = box
-	box.Parent = panel
-	reels[i] = { box = box, label = label, stroke = bs }
-end
-local stopButton = Instance.new("TextButton")
-stopButton.AnchorPoint = Vector2.new(0.5, 0) stopButton.Position = UDim2.new(0.5, 0, 0, 178) stopButton.Size = UDim2.fromOffset(200, 50)
-stopButton.BackgroundColor3 = Color3.fromRGB(255, 196, 40) stopButton.Font = Enum.Font.GothamBlack stopButton.TextSize = 24
-stopButton.TextColor3 = Color3.fromRGB(30, 20, 40) stopButton.Text = "STOP" stopButton.AutoButtonColor = true
-Instance.new("UICorner", stopButton).CornerRadius = UDim.new(0, 10)
-stopButton.Parent = panel
-local close = Instance.new("TextButton")
-close.AnchorPoint = Vector2.new(1, 0) close.Position = UDim2.new(1, -8, 0, 8) close.Size = UDim2.fromOffset(34, 34)
-close.BackgroundColor3 = Color3.fromRGB(60, 40, 80) close.Font = Enum.Font.GothamBlack close.TextSize = 18 close.TextColor3 = Color3.new(1, 1, 1) close.Text = "X"
-Instance.new("UICorner", close).CornerRadius = UDim.new(0, 8)
-close.Parent = panel
-gui.Parent = player.PlayerGui
+-- 2026-12-02 (developer: "improve the slot machine UI, instead of words, use icons and numbers, make them all tween like
+-- an actual rolling then just sudden changes"; design board "Casino Slot Reels"). Each reel is ONE strip of pictures
+-- that scrolls on the server's clock (the formula the server judges stops with), so it rolls instead of jumping symbol
+-- to symbol, and symbols fall downward like a real reel; the 7 is a number. A stop eases the strip onto the payline with
+-- a small overshoot: a hit lands on the 7 (green), a miss on the nearest symbol (red, shake). Kit pieces come from
+-- KitMap.CasinoJackpot; UiButtonEffects makes it a modal like the other puzzles (pop, fade, blur, HUD away) and it is a
+-- UI.Panels panel, so dying or opening another panel closes it (and tells the server).
+local UI = ReplicatedStorage:WaitForChild("UI")
+local Kit = require(UI:WaitForChild("Kit"))
+local Panels = require(UI:WaitForChild("Panels"))
+local PuzzleFx = require(UI:WaitForChild("PuzzleFx"))
+local UiParticles = require(UI:WaitForChild("UiParticles"))
+local CashIcon = require(UI:WaitForChild("CashIcon"))
+local Effects = require(UI:WaitForChild("Effects"))
+local Sounds = require(UI:WaitForChild("Sounds"))
+local Config = require(shared:WaitForChild("Config"))
 
-local current = nil :: any -- {t0, period, phases, symbols, reel, stopped = {[i] = symbol}}
-local GREEN, GREY, RED2 = Color3.fromRGB(60, 220, 120), Color3.fromRGB(90, 80, 110), Color3.fromRGB(255, 60, 80)
+-- Stand-in pictures (tools/guikit/slots/symbols.py, picker "Flow prompts, stand-ins until then"): swap an id here when
+-- the developer's Google Flow picture arrives. The 7 has no picture: it is drawn as a number.
+local SYMBOL_IMAGES: { [string]: string } = {
+	BAR = "rbxassetid://86919454312747",
+	CHERRY = "rbxassetid://131599014849104",
+	BELL = "rbxassetid://80424564437952",
+	LEMON = "rbxassetid://127140683661832",
+	STAR = "rbxassetid://99580085421725",
+	GRAPE = "rbxassetid://133690364933644",
+	DIAMOND = "rbxassetid://132496251112336",
+}
+local CELL = 62 -- px per symbol; the window shows three (above, payline, below)
+local WINDOW_W = 112
+local PANEL_W, PANEL_H = 560, 420
+local SETTLE_TIME = 0.42
+local STATE_COLOR = {
+	roll = Color3.fromRGB(64, 74, 120),
+	active = Color3.fromRGB(255, 200, 61),
+	hit = Color3.fromRGB(76, 217, 100),
+	miss = Color3.fromRGB(255, 75, 75),
+}
+local RED7 = Color3.fromRGB(232, 38, 58)
+local HINT = "Stop each reel on the 7"
+
+local function label(name: string, text: string, size: number, parent: Instance): TextLabel
+	local l = Instance.new("TextLabel")
+	l.Name = name
+	l.BackgroundTransparency = 1
+	l.FontFace = Font.new(Kit.FONT)
+	l.Text = text
+	l.TextSize = size
+	l.TextColor3 = Color3.new(1, 1, 1)
+	l.Parent = parent
+	return l
+end
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "CasinoJackpot"
+gui.ResetOnSpawn = false
+gui.DisplayOrder = 20
+gui.Enabled = false
+gui.ScreenInsets = Enum.ScreenInsets.CoreUISafeInsets
+gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+-- The screen fit lives on a clear holder so the panel itself is free for UI.Transitions' pop (a frame that already
+-- owns a UIScale only fades).
+local fitBox = Instance.new("Frame")
+fitBox.Name = "Fit"
+fitBox.AnchorPoint = Vector2.new(0.5, 0.5)
+fitBox.Position = UDim2.fromScale(0.5, 0.5)
+fitBox.Size = UDim2.fromOffset(PANEL_W, PANEL_H)
+fitBox.BackgroundTransparency = 1
+fitBox.Parent = gui
+local scale = Instance.new("UIScale")
+scale.Name = "FitScale"
+scale.Parent = fitBox
+local panel = Instance.new("Frame")
+panel.Name = "Panel"
+panel.Size = UDim2.fromScale(1, 1)
+panel.BackgroundColor3 = Color3.fromRGB(26, 33, 66)
+panel.Parent = fitBox
+
+local title = label("Title", "RIG THE JACKPOT", 30, panel)
+title.TextColor3 = Color3.fromRGB(255, 200, 61)
+title.Position = UDim2.fromOffset(0, 14)
+title.Size = UDim2.new(1, 0, 0, 38)
+local hint = label("Hint", HINT, 18, panel)
+hint.Position = UDim2.fromOffset(0, 54)
+hint.Size = UDim2.new(1, 0, 0, 26)
+
+local close = Instance.new("TextButton")
+close.Name = "Close"
+close.AnchorPoint = Vector2.new(1, 0)
+close.Position = UDim2.new(1, -14, 0, 14)
+close.Size = UDim2.fromOffset(44, 44)
+close.Text = ""
+close.BackgroundColor3 = Color3.fromRGB(255, 75, 75)
+close.Parent = panel
+
+-- The reels sit in a dark well; each reel is a tinted slot (its colour is its state) around a cream window that
+-- clips the rolling strip.
+local reelsWell = Instance.new("Frame")
+reelsWell.Name = "Reels"
+reelsWell.AnchorPoint = Vector2.new(0.5, 0)
+reelsWell.Position = UDim2.new(0.5, 0, 0, 90)
+reelsWell.Size = UDim2.fromOffset(3 * (WINDOW_W + 16) + 2 * 14 + 40, CELL * 3 + 16 + 46)
+reelsWell.BackgroundColor3 = Color3.fromRGB(13, 18, 48)
+reelsWell.Parent = panel
+
+type Reel = { frame: Frame, window: Frame, strip: Frame?, badge: TextLabel, settle: any?, c: number }
+local reels: { Reel } = {}
+for i = 1, 3 do
+	local frame = Instance.new("Frame")
+	frame.Name = "Reel" .. i
+	frame.Position = UDim2.fromOffset(20 + (i - 1) * (WINDOW_W + 16 + 14), 8)
+	frame.Size = UDim2.fromOffset(WINDOW_W + 16, CELL * 3 + 16)
+	frame.BackgroundColor3 = STATE_COLOR.roll
+	frame.Parent = reelsWell
+	local window = Instance.new("Frame")
+	window.Name = "Window"
+	window.AnchorPoint = Vector2.new(0.5, 0.5)
+	window.Position = UDim2.fromScale(0.5, 0.5)
+	window.Size = UDim2.fromOffset(WINDOW_W, CELL * 3)
+	window.BackgroundColor3 = Color3.fromRGB(245, 238, 220)
+	window.ClipsDescendants = true
+	window.ZIndex = 2
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0, 10)
+	corner.Parent = window
+	-- the payline: a soft gold band behind the middle symbol
+	local payline = Instance.new("Frame")
+	payline.Name = "Payline"
+	payline.AnchorPoint = Vector2.new(0, 0.5)
+	payline.Position = UDim2.fromScale(0, 0.5)
+	payline.Size = UDim2.new(1, 0, 0, CELL)
+	payline.BackgroundColor3 = Color3.fromRGB(255, 214, 110)
+	payline.BackgroundTransparency = 0.55
+	payline.BorderSizePixel = 0
+	payline.ZIndex = 2
+	payline.Parent = window
+	window.Parent = frame
+	local badge = label("Badge", tostring(i), 18, reelsWell)
+	badge.AnchorPoint = Vector2.new(0.5, 0)
+	badge.Position = UDim2.fromOffset(frame.Position.X.Offset + (WINDOW_W + 16) / 2, CELL * 3 + 16 + 14)
+	badge.Size = UDim2.fromOffset(34, 34)
+	badge.BackgroundColor3 = Color3.fromRGB(42, 50, 102)
+	badge.BackgroundTransparency = 0
+	reels[i] = { frame = frame, window = window, strip = nil, badge = badge, settle = nil, c = 0 }
+end
+
+-- The prize, the STOP button and the key hint along the bottom.
+local prize = label("Prize", "4,000", 22, panel)
+prize.AnchorPoint = Vector2.new(0, 1)
+prize.Position = UDim2.new(0, 34, 1, -26)
+prize.Size = UDim2.fromOffset(150, 46)
+prize.TextColor3 = Color3.fromRGB(203, 242, 60)
+prize.BackgroundColor3 = Color3.fromRGB(13, 18, 48)
+prize.BackgroundTransparency = 0
+local stopButton = Instance.new("TextButton")
+stopButton.Name = "Stop"
+stopButton.AnchorPoint = Vector2.new(0.5, 1)
+stopButton.Position = UDim2.new(0.5, 30, 1, -22)
+stopButton.Size = UDim2.fromOffset(200, 56)
+stopButton.FontFace = Font.new(Kit.FONT)
+stopButton.TextSize = 26
+stopButton.TextColor3 = Color3.new(1, 1, 1)
+stopButton.Text = "STOP"
+stopButton.BackgroundColor3 = Color3.fromRGB(255, 200, 61)
+stopButton.Parent = panel
+local keys = label("Keys", "SPACE / E", 14, panel)
+keys.AnchorPoint = Vector2.new(1, 1)
+keys.Position = UDim2.new(1, -24, 1, -36)
+keys.Size = UDim2.fromOffset(100, 26)
+keys.TextColor3 = Color3.fromRGB(185, 192, 224)
+gui.Parent = player.PlayerGui
+CashIcon.attach(prize)
+Effects.bindClose(close)
+
+local function showKeys()
+	local input = UserInputService.PreferredInput
+	keys.Visible = input ~= Enum.PreferredInput.Touch
+	keys.Text = if input == Enum.PreferredInput.Gamepad then "A" else "SPACE / E"
+end
+showKeys()
+UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(showKeys)
+
+local current = nil :: any -- {t0, period, phases, symbols, reel, stopped = {[i] = true}, waiting}
+local builtFor = ""
+
 local function fit()
 	local vp = workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(1000, 700)
-	scale.Scale = math.clamp(math.min(vp.X / 520, vp.Y / 380), 0.6, 1.2)
+	scale.Scale = math.clamp(math.min(vp.X / (PANEL_W + 60), vp.Y / (PANEL_H + 60)), 0.55, 1.15)
 end
+
+-- One strip per reel: cells j = -1 .. n + 1, cell j shows symbol (n - j) % n, so a growing position scrolls the
+-- symbols DOWN and cells 0 and n (both the 7) make the wrap seamless.
+local function buildStrips(symbols: { string })
+	local key = table.concat(symbols, ",")
+	if key == builtFor then
+		return
+	end
+	builtFor = key
+	local n = #symbols
+	for _, r in reels do
+		if r.strip then
+			r.strip:Destroy()
+		end
+		local strip = Instance.new("Frame")
+		strip.Name = "Strip"
+		strip.BackgroundTransparency = 1
+		strip.Size = UDim2.fromOffset(WINDOW_W, CELL * (n + 3))
+		strip.ZIndex = 3
+		for j = -1, n + 1 do
+			local sym = symbols[((n - j) % n) + 1]
+			local y = (j + 1) * CELL
+			if sym == "7" then
+				local seven = label("Seven", "7", 54, strip)
+				seven.TextColor3 = RED7
+				seven.Position = UDim2.fromOffset(0, y)
+				seven.Size = UDim2.fromOffset(WINDOW_W, CELL)
+				seven.ZIndex = 4
+			else
+				local pic = Instance.new("ImageLabel")
+				pic.Name = sym
+				pic.BackgroundTransparency = 1
+				pic.Image = SYMBOL_IMAGES[sym] or ""
+				pic.ScaleType = Enum.ScaleType.Fit
+				pic.AnchorPoint = Vector2.new(0.5, 0.5)
+				pic.Position = UDim2.fromOffset(WINDOW_W / 2, y + CELL / 2)
+				pic.Size = UDim2.fromOffset(CELL - 10, CELL - 10)
+				pic.ZIndex = 4
+				pic.Parent = strip
+			end
+		end
+		strip.Parent = r.window
+		r.strip = strip
+	end
+end
+
+-- Draw reel r at position c (symbols from the 7, growing as it turns; any real number).
+local function place(r: Reel, c: number, n: number)
+	r.c = c
+	local j = (n - (c % n)) % n
+	if r.strip then
+		r.strip.Position = UDim2.fromOffset(0, -j * CELL)
+	end
+end
+
+local function setState(i: number, state: string)
+	local r = reels[i]
+	r.frame.BackgroundColor3 = STATE_COLOR[state]
+	Kit.set(r.badge, if state == "hit" then "RoundLime" elseif state == "miss" then "RoundRed" else "RoundNavy")
+end
+
 local function closeGui(delaySeconds: number?)
 	local mine = current
 	task.delay(delaySeconds or 0, function()
-		if current == mine then current = nil gui.Enabled = false end
+		if current == mine then
+			current = nil
+			gui.Enabled = false
+			Panels.closed("CasinoJackpot")
+		end
 	end)
+end
+local function exit()
+	if current then
+		remotes.JackpotExit:FireServer()
+		current = nil
+		gui.Enabled = false
+		Panels.closed("CasinoJackpot")
+	end
 end
 local function sendStop()
 	if current and current.reel <= 3 and not current.waiting then
@@ -126,60 +339,104 @@ local function sendStop()
 	end
 end
 stopButton.Activated:Connect(sendStop)
-close.Activated:Connect(function()
-	if current then remotes.JackpotExit:FireServer() current = nil gui.Enabled = false end
-end)
+close.Activated:Connect(exit)
 UserInputService.InputBegan:Connect(function(input, processed)
 	if not gui.Enabled or processed then return end
-	if input.KeyCode == Enum.KeyCode.Space or input.KeyCode == Enum.KeyCode.E or input.KeyCode == Enum.KeyCode.ButtonA then sendStop() end
+	if input.KeyCode == Enum.KeyCode.Space or input.KeyCode == Enum.KeyCode.E or input.KeyCode == Enum.KeyCode.ButtonA then
+		sendStop()
+	elseif input.KeyCode == Enum.KeyCode.ButtonB then
+		exit()
+	end
 end)
+
 remotes.JackpotOpen.OnClientEvent:Connect(function(payload)
-	if type(payload) ~= "table" then return end
+	if type(payload) ~= "table" or type(payload.symbols) ~= "table" or #payload.symbols < 2 then return end
 	current = { t0 = payload.t0, period = payload.period, phases = payload.phases, symbols = payload.symbols, reel = 1, stopped = {}, waiting = false }
-	for i, r in reels do r.stroke.Color = GREY r.label.TextColor3 = Color3.fromRGB(30, 20, 40) end
-	hint.Text = "Stop each reel on the 7"
+	buildStrips(payload.symbols)
+	for i, r in reels do
+		r.settle = nil
+		place(r, 0, #payload.symbols)
+		setState(i, if i == 1 then "active" else "roll")
+	end
+	hint.Text = HINT
+	hint.TextColor3 = Color3.new(1, 1, 1)
+	prize.Text = string.format("%d,%03d", Config.JackpotAmount // 1000, Config.JackpotAmount % 1000)
+	stopButton.Text = "STOP"
 	fit()
+	Panels.opened("CasinoJackpot", exit)
 	gui.Enabled = true
 end)
+
+-- Ease reel i from where it is drawn to `target` (Back out: it runs a touch past the payline and settles back).
+local function settle(i: number, target: number)
+	local r = reels[i]
+	r.settle = { from = r.c, to = target, start = os.clock() }
+end
+
 remotes.JackpotResult.OnClientEvent:Connect(function(result)
 	if not current or type(result) ~= "table" then return end
 	current.waiting = false
 	local i = result.reel
 	local outcome = result.outcome
-	if outcome == "hit" or outcome == "win" then
-		current.stopped[i] = "7"
-		reels[i].stroke.Color = GREEN
+	local n = #current.symbols
+	local r = reels[i]
+	if (outcome == "hit" or outcome == "win") and r then
+		current.stopped[i] = true
+		-- the nearest 7 (position a multiple of n)
+		settle(i, math.floor(r.c / n + 0.5) * n)
+		setState(i, "hit")
+		PuzzleFx.burst(r.frame, 0.5)
+		Sounds.click():Play()
 		current.reel = i + 1
-		if outcome == "win" then hint.Text = string.format("JACKPOT! +%d in the bag", result.amount or 0) closeGui(1.6) end
-	elseif outcome == "miss" then
-		local r = reels[i]
-		current.stopped[i] = r.label.Text
-		r.stroke.Color = RED2
+		if outcome == "win" then
+			for k = 1, 3 do reels[k].frame.BackgroundColor3 = STATE_COLOR.active end
+			hint.Text = string.format("JACKPOT! +%s in the bag", prize.Text)
+			hint.TextColor3 = Color3.fromRGB(255, 200, 61)
+			stopButton.Text = "JACKPOT"
+			PuzzleFx.burst(panel, 1)
+			UiParticles.burst(UiParticles.centreOf(reelsWell), {
+				pieces = { "Coin" }, colors = { Color3.new(1, 1, 1) }, count = 22, speed = { 260, 560 }, angle = { 200, 340 },
+				size = { 22, 34 }, life = { 0.9, 1.4 }, gravity = 900, spin = 360, spread = 40,
+			})
+			closeGui(1.8)
+		else
+			setState(i + 1, "active")
+			hint.Text = if i == 1 then "Nice. Two more 7s." else "One more 7!"
+			hint.TextColor3 = Color3.fromRGB(203, 242, 60)
+		end
+	elseif outcome == "miss" and r then
+		current.stopped[i] = true
+		settle(i, math.floor(r.c + 0.5)) -- the nearest symbol
+		setState(i, "miss")
+		PuzzleFx.fail(r.frame)
 		hint.Text = "Missed. The machine's alarm is ringing."
+		hint.TextColor3 = Color3.fromRGB(255, 138, 138)
+		stopButton.Text = "MISSED"
 		current.reel = 4
-		closeGui(1.4)
+		closeGui(1.5)
 	elseif outcome == "full" then
 		hint.Text = "Your bag is full."
+		hint.TextColor3 = Color3.fromRGB(255, 138, 138)
 		closeGui(1.4)
 	else
-		closeGui(0)
+		closeGui(0) -- closed, walked away, exit, dead
 	end
 end)
+
 RunService.RenderStepped:Connect(function()
 	if not current then return end
 	local t = workspace:GetServerTimeNow()
 	local n = #current.symbols
 	for i, r in reels do
-		if current.stopped[i] then
-			r.label.Text = current.stopped[i]
-		elseif t < current.t0 then
-			r.label.Text = "7"
-		else
-			local p = ((t - current.t0) / current.period + current.phases[i]) % 1
-			-- the 7 is centred on p = 0: slot k covers [(k - 0.5) / n, (k + 0.5) / n)
-			local k = math.floor(p * n + 0.5) % n
-			r.label.Text = current.symbols[k + 1]
-			r.label.TextColor3 = (k == 0) and Color3.fromRGB(220, 30, 50) or Color3.fromRGB(30, 20, 40)
+		if r.settle then
+			local a = math.clamp((os.clock() - r.settle.start) / SETTLE_TIME, 0, 1)
+			local k = TweenService:GetValue(a, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+			place(r, r.settle.from + (r.settle.to - r.settle.from) * k, n)
+			if a >= 1 then r.settle = nil end
+		elseif not current.stopped[i] then
+			-- the server's own formula: position p in [0, 1) of a turn, the 7 centred on p = 0
+			local p = if t < current.t0 then 0 else ((t - current.t0) / current.period + current.phases[i]) % 1
+			place(r, p * n, n)
 		end
 	end
 end)

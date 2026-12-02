@@ -288,6 +288,14 @@ function Transitions.swap(from: GuiObject?, to: GuiObject?, direction: number?)
 	end
 end
 
+-- Each bound GUI's LOGICAL state (2026-12-02): false from the moment it is closed, though it stays on screen for its
+-- exit fade. DeathScreen records this, not the raw property: a puzzle closed at death was caught mid-fade (on) and
+-- switched back on at respawn.
+local shownState = (setmetatable({}, { __mode = "k" }) :: any) :: { [Instance]: boolean }
+function Transitions.shown(root: Instance): boolean?
+	return shownState[root]
+end
+
 -- Core binding. `property` is "Enabled" (ScreenGui) or "Visible" (GuiObject).
 --
 -- onShow/onHide report the LOGICAL state, never the momentary re-show this performs to play the
@@ -317,6 +325,7 @@ local function bind(root: Instance, property: string, opts)
 	local function isOn(): boolean
 		return (root :: any)[property] == true
 	end
+	shownState[root] = isOn()
 
 	-- Self-writes are COUNTED, not flagged.
 	--
@@ -359,6 +368,7 @@ local function bind(root: Instance, property: string, opts)
 		local myGeneration = generation
 
 		if isOn() then
+			shownState[root] = true
 			recapture()
 			currentAlpha = 0
 			Transitions.set(root, 1)
@@ -366,6 +376,7 @@ local function bind(root: Instance, property: string, opts)
 			if popTarget then Transitions.pop(popTarget, true, duration) end
 			if opts.onShow then opts.onShow() end
 		else
+			shownState[root] = false
 			write(true)
 			recapture()
 			currentAlpha = 1

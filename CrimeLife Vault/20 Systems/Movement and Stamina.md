@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, movement, stamina, camera, fps]
-updated: 2026-11-30
+updated: 2026-12-02
 sources: ["70 Batches/2026-11-17 Known Issues Pass.md", "CLAUDE.md (Instance tree)", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Sprint-Landing-Dead-Stop.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-All-Landings-Dead-Stop.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Landing-Camera-Jolt.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Landing-Jolt-Root-Cause.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Fall-Animation-Dead-Asset.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Figma-UI-Bugfix-Pass.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-2-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-2-review.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/progress.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -77,3 +77,6 @@ The crouch reaches the server through `PlayerMovement.Crouch`; `Movement.Scripts
 - 2026-09-11: stamina bar converted to a template; Lean/Turning disabled to stop per-frame errors. [[FPS-Gui-Template-Conversion-Cash-Sound-Static-Leveling-Bar]] [[FPS-Death-Screen-Stuck-Crowbar-Desync-Lean-Turning-Errors]]
 
 See [[Batch Log]].
+
+## Aim walk (2026-12-02)
+While the local character attribute `AimSlow` is on (BlasterController's zoom), Animate2 caps the walk target at `WALK_SPEED_BASELINE` x `AIM_WALK_SHARE` 0.65 (20 to 13) and drops the sprint; the usual ramp eases into it. [[2026-12-02 Puzzle Death Slot Reels Glued Overheads Combat Feel]]

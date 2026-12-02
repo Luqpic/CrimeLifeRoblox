@@ -33,6 +33,9 @@ Finishers.FINISH_RANGE = 8
 Finishers.TAKEDOWN_RANGE = 5
 Finishers.BEHIND_DOT = -0.5 -- the enemy's look direction against the direction to the player
 Finishers.BONUS = 0.5
+-- The close kill's reward (2026-12-02, combat brief: "rewards the player with a small burst of HP/ammo"): this much
+-- health back and every gun's magazine full, for a finisher and a takedown alike.
+Finishers.REWARD_HEALTH = 25
 Finishers.REQUEST_GAP = 0.4
 Finishers.KNEEL_CLIP = "rbxassetid://89055632668771" -- Animate2's crouch idle (only if the Dazed clip has no id)
 Finishers.CHOKE_SECONDS = 1.6
@@ -162,6 +165,26 @@ local function kill(player: Player, humanoid: Humanoid, kind: string)
 			pcall(hook, player, character, Finishers.BONUS)
 		end
 	end
+	-- the reward: health, and the magazines of the guns carried (a gun's own count resyncs when it comes back out)
+	local own = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+	local healed = 0
+	if own and own.Health > 0 then
+		local before = own.Health
+		own.Health = math.min(own.MaxHealth, own.Health + Finishers.REWARD_HEALTH)
+		healed = math.floor(own.Health - before + 0.5)
+	end
+	local refilled = 0
+	for _, holder in { player.Character, player:FindFirstChildOfClass("Backpack") } do
+		for _, tool in (if holder then holder:GetChildren() else {}) do
+			local size = tool:GetAttribute("magazineSize")
+			if tool:IsA("Tool") and typeof(size) == "number" and not tool:GetAttribute(MELEE_ATTRIBUTE)
+				and not tool:GetAttribute("infiniteAmmo") and (tool:GetAttribute("_ammo") or 0) < size then
+				tool:SetAttribute("_ammo", size)
+				refilled += 1
+			end
+		end
+	end
+	ReplicatedStorage.Combat.Remotes.FinishFx:FireClient(player, "Reward", character, healed, refilled, kind)
 end
 
 -- The takedown (developer picker 2026-11-20, "Prompt + chokehold"): a CHOKE_SECONDS chokehold from behind, both locked

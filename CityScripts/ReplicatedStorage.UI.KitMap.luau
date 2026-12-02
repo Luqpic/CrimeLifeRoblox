@@ -513,10 +513,15 @@ return {
 		{ "MainFrame.PuzzleContainer.PatternLabel", "Plate" },
 		{ "MainFrame.ExitButton", "Close" },
 	},
+	-- 2026-12-02: the reels rebuilt (CasinoClient): tinted slots whose colour is the reel's state, numbered badges.
 	CasinoJackpot = {
-		{ "Frame", "Panel" },
-		{ "Frame.Frame", "Well" },
-		{ "Frame.TextButton", "ButtonGold" },
+		{ "Fit.Panel", "Panel" },
+		{ "Fit.Panel.Reels", "Well" },
+		{ "Fit.Panel.Reels.Reel*", "SlotWhite", { tint = true } },
+		{ "Fit.Panel.Reels.Badge", "RoundNavy" },
+		{ "Fit.Panel.Prize", "PillNavy" },
+		{ "Fit.Panel.Stop", "ButtonGold" },
+		{ "Fit.Panel.Close", "Close" },
 	},
 	StealthVignette = {
 		{ "EyeBar.Track", "BarTrack" },

@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, camera, input]
-updated: 2026-11-21
+updated: 2026-12-02
 sources: ["CLAUDE.md (Systems, Known traps)", "CrimeLifeRoblox/FPSSystem/ViewmodelAnimations/BlasterController.luau", "CrimeLifeRoblox/FPSSystem/ViewmodelAnimations/ViewModelController.luau", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-UltimateUIPack-Effects-Integration.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Landing-Camera-Jolt.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Landing-Jolt-Root-Cause.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Rifle-Enemy-Balance-Death-Camera-Cleanup.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Monetization-Cosmetics-Spec.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Shared-UI-Effects-FOV-Blur-And-Sounds.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-3-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-3-review.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/progress.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -50,3 +50,6 @@ Arbitrates every claim on camera and mouse properties (field of view, camera off
 - When `CameraAuthority` itself was first written is not recorded in the change-log archive.
 
 See [[Batch Log]].
+
+## Shoulder FOV (2026-12-02)
+`FieldOfView` gained the lowest source "Shoulder": the shoulder view claims `Blaster.Constants.SHOULDER_FOV` 72 while it runs; the aim zoom ("ADS", 50) outranks it. [[2026-12-02 Puzzle Death Slot Reels Glued Overheads Combat Feel]]

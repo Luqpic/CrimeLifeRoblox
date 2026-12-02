@@ -50,6 +50,7 @@ local function makeMarks(head: BasePart): Marks
 	pill.MaxDistance = SHOW_RANGE
 	pill.LightInfluence = 0
 	pill.ResetOnSpawn = false
+	pill:SetAttribute("OverheadGlued", true) -- grows and shrinks with the nameplate under it (OverheadFixedSize)
 	local holder = Instance.new("Frame")
 	holder.Name = "Holder"
 	holder.BackgroundTransparency = 1
@@ -57,9 +58,6 @@ local function makeMarks(head: BasePart): Marks
 	holder.Position = UDim2.new(0.5, 0, 0, 30)
 	holder.Size = UDim2.new(1, 0, 0, 48)
 	holder.Parent = pill
-	local pop = Instance.new("UIScale")
-	pop.Scale = 0.6
-	pop.Parent = holder
 	local label = Instance.new("TextLabel")
 	label.Name = "Line"
 	label.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -75,13 +73,18 @@ local function makeMarks(head: BasePart): Marks
 	pad.Name = "KitPad"
 	pad.PaddingLeft, pad.PaddingRight = UDim.new(0, 16), UDim.new(0, 16)
 	pad.Parent = label
+	-- the pop and the hover move the label inside the holder: the holder's own scale is the glue
+	local pop = Instance.new("UIScale")
+	pop.Name = "Pop"
+	pop.Scale = 0.6
+	pop.Parent = label
 	pcall(Kit.skin, label, "PillRed", { always = true })
 	pcall(Kit.text, label)
 	pill.Parent = playerGui
 	TweenService:Create(pop, TweenInfo.new(0.2, Enum.EasingStyle.Back), { Scale = 1 }):Play()
 	-- the hover: 6 px up and back (the pill's centre between 24 and 30 px down)
-	TweenService:Create(holder, TweenInfo.new(0.7, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), {
-		Position = UDim2.new(0.5, 0, 0, 24),
+	TweenService:Create(label, TweenInfo.new(0.7, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), {
+		Position = UDim2.new(0.5, 0, 0.5, -6),
 	}):Play()
 
 	-- The stars: a ring around the crown, in studs (they shrink with distance like the head)
@@ -93,6 +96,7 @@ local function makeMarks(head: BasePart): Marks
 	stars.MaxDistance = SHOW_RANGE
 	stars.LightInfluence = 0
 	stars.ResetOnSpawn = false
+	stars:SetAttribute("OverheadStuds", true) -- pictures only: the engine scales a stud size with the head
 	local images = {}
 	for i = 1, 3 do
 		local star = Instance.new("ImageLabel")
@@ -364,6 +368,21 @@ local function begin(model: Model, seconds: number)
 end
 
 fxRemote.OnClientEvent:Connect(function(kind: unknown, model: unknown, a: unknown, b: unknown, c: unknown)
+	if kind == "Reward" and type(a) == "number" and type(b) == "number" then
+		-- the close kill's reward (2026-12-02): what came back, on a notification card (the body may be gone already)
+		local parts = {}
+		if a > 0 then
+			table.insert(parts, string.format("+%d health", a))
+		end
+		if b > 0 then
+			table.insert(parts, if b == 1 then "magazine refilled" else "magazines refilled")
+		end
+		if #parts > 0 then
+			local Notifications = require(ReplicatedStorage:WaitForChild("Modules"):WaitForChild("NotificationController")) :: any
+			Notifications.show(table.concat(parts, ", "), if c == "Takedown" then "TAKEDOWN" else "FINISHER")
+		end
+		return
+	end
 	if typeof(model) ~= "Instance" or not model:IsA("Model") then
 		return
 	end

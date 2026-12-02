@@ -458,6 +458,11 @@ local function resolveMovementTargets()
 		targetWalkSpeed = math.min(originalWalkSpeed, carryCap)
 		Humanoid.WalkSpeed = math.min(Humanoid.WalkSpeed, carryCap)
 	end
+
+	-- Aiming (2026-12-02): no sprint, AIM_WALK_SHARE of the walk pace; the ramp in move() eases down to it.
+	if Figure:GetAttribute("AimSlow") then
+		targetWalkSpeed = math.min(targetWalkSpeed, originalWalkSpeed * MovementConstants.AIM_WALK_SHARE)
+	end
 end
 
 local function resolveLocomotion()

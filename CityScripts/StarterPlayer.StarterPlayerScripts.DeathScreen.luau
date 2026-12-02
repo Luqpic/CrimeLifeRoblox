@@ -19,6 +19,8 @@ local TweenService = game:GetService("TweenService")
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
+local Panels = require(ReplicatedStorage:WaitForChild("UI"):WaitForChild("Panels"))
+local Transitions = require(ReplicatedStorage.UI:WaitForChild("Transitions"))
 
 -- Ragebait phrases -- edit freely, this is content, not logic.
 local PHRASES = {
@@ -88,10 +90,15 @@ local previousEnabled: { [Instance]: boolean } = {}
 local function setOtherGuisHidden(hidden: boolean)
 	playerGui:SetAttribute("DeathScreenUp", if hidden then true else nil)
 	if hidden then
+		-- A puzzle or menu open at death closes through its own code first (it also tells the server), so it is
+		-- recorded as off below and does not come back on at respawn (2026-12-02).
+		Panels.closeCurrent()
 		for _, child in playerGui:GetChildren() do
 			-- `gui` is this script's own ScreenGui; hiding it would hide the death screen itself.
 			if child:IsA("LayerCollector") and child ~= gui and previousEnabled[child] == nil then
-				previousEnabled[child] = child.Enabled
+				-- the logical state where UI.Transitions drives it: a GUI closed a moment ago is still on screen for its
+				-- fade-out and must be recorded as off
+				previousEnabled[child] = child.Enabled and Transitions.shown(child) ~= false
 				child.Enabled = false
 			end
 		end

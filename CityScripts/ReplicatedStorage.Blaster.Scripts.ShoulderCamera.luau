@@ -152,6 +152,34 @@ function ShoulderCamera.tilt(waist, neck, pitch: number, hips: number?, roll: nu
 	end
 end
 
+-- Your own hats, hair and antlers (accessories worn on the head) turn SEE_THROUGH see-through on your screen while
+-- aiming or looking sharply up (2026-12-02, combat brief "Cosmetic / Accessory Sightline Clearing"; developer: "Just dont
+-- remove the player accessories", picker "See-through, not hidden"). LocalTransparencyModifier only: nothing is removed
+-- and other players always see them. Roblox's TransparencyController owns the same property near first person, so
+-- this writes only while the shoulder view runs (never while gliding into first person) and an exit gives back only
+-- what it wrote.
+local HEAD_TYPES = { [Enum.AccessoryType.Hat] = true, [Enum.AccessoryType.Hair] = true, [Enum.AccessoryType.Face] = true }
+local function headParts(character: Model): { BasePart }
+	local head = character:FindFirstChild("Head")
+	local parts = {}
+	for _, accessory in character:GetChildren() do
+		if accessory:IsA("Accessory") then
+			local handle = accessory:FindFirstChild("Handle")
+			local weld = handle and handle:FindFirstChildWhichIsA("JointInstance")
+			local onHead = (weld ~= nil and head ~= nil and ((weld :: any).Part0 == head or (weld :: any).Part1 == head))
+				or HEAD_TYPES[accessory.AccessoryType] == true
+			if onHead then
+				for _, d in accessory:GetDescendants() do
+					if d:IsA("BasePart") then
+						table.insert(parts, d)
+					end
+				end
+			end
+		end
+	end
+	return parts
+end
+
 local function blocked(humanoid: Humanoid): boolean
 	return Panels.current() ~= nil
 		or CameraAuthority.FieldOfView:Get("Dialogue") ~= nil
@@ -239,6 +267,17 @@ local function update(dt: number)
 		hips = y
 	end
 	ShoulderCamera.tilt(s.waist, s.neck, s.pitch, hips, shoulderMath.smooth(s.aimBlend))
+	-- head accessories see-through while aiming or looking up (above)
+	local upFrom, upTo = math.rad(Constants.SEE_THROUGH_PITCH_FROM), math.rad(Constants.SEE_THROUGH_PITCH_TO)
+	local up = math.clamp((s.pitch - upFrom) / (upTo - upFrom), 0, 1)
+	local wantSee = if s.leaving then 0 else math.max(shoulderMath.smooth(s.aimBlend), up) * Constants.SEE_THROUGH
+	s.see += math.clamp(wantSee - s.see, -aimStep, aimStep)
+	if not s.leaving and math.abs(s.see - s.seeWritten) > 0.01 then
+		s.seeWritten = if s.see < 0.01 then 0 else s.see
+		for _, part in s.headParts do
+			part.LocalTransparencyModifier = s.seeWritten
+		end
+	end
 	local now = os.clock()
 	local pitchMoved = shoulderMath.due(s.sentAt, now, Constants.AIM_PITCH_SEND_INTERVAL) and math.abs(s.pitch - s.sentPitch) > SEND_STEP
 	if pitchMoved or s.aiming ~= s.sentAiming then
@@ -287,9 +326,13 @@ function ShoulderCamera.enter(): boolean
 		zoomFrom = math.clamp(fromZoom, 0.5, 400),
 		zoomTo = Constants.SHOULDER_ZOOM,
 		blendStart = os.clock(),
+		headParts = headParts(character),
+		see = 0,
+		seeWritten = 0,
 	}
 	humanoid.AutoRotate = false
 	character:SetAttribute("ShoulderCam", true)
+	CameraAuthority.FieldOfView:Set("Shoulder", Constants.SHOULDER_FOV)
 	lockBuiltIn()
 	RunService:BindToRenderStep(BIND_NAME, BIND_PRIORITY, renderStep)
 	return true
@@ -313,6 +356,18 @@ function ShoulderCamera.exit()
 		CameraAuthority.CameraOffset:Clear("Shoulder")
 		CameraAuthority.MinZoomDistance:Clear("Shoulder")
 		CameraAuthority.MaxZoomDistance:Clear("Shoulder")
+		CameraAuthority.FieldOfView:Clear("Shoulder")
+	end)
+	try(function()
+		-- the head accessories back to solid, only where this view's own write still stands (not after a glide into first
+		-- person: the TransparencyController hides them there)
+		if not s.leaving and s.seeWritten > 0 then
+			for _, part in s.headParts do
+				if math.abs(part.LocalTransparencyModifier - s.seeWritten) < 0.02 then
+					part.LocalTransparencyModifier = 0
+				end
+			end
+		end
 	end)
 	try(function()
 		-- AutoRotate back on (CustomShiftLock takes it back every frame while shift lock is on). Not in the middle of a

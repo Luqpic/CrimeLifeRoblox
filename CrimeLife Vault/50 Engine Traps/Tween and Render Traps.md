@@ -1,7 +1,7 @@
 ---
 type: trap
 tags: [trap, render, tween, viewport, mesh]
-updated: 2026-11-20
+updated: 2026-12-02
 sources: ["CLAUDE.md (Known traps)", "70 Batches/FPS System/FPS-Skins-Card-Detached-And-Palette-Expansion.md", "70 Batches/FPS System/FPS-Spraypaint-Phase-2.md", "70 Batches/FPS System/FPS-Weaponary-Persistence-Sorting-Sounds-3D-Display.md", "70 Batches/FPS System/FPS-Monetization-Cosmetics-Spec.md", "OBT Vault/50 Engine Traps/Tween and Render Traps.md (generic traps)", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -69,3 +69,6 @@ Related: [[Engine Traps MOC]] · [[Screen Captures]] · [[Viewmodels and Weapon 
 
 ## One tween's Completed is not the whole fade (2026-11-30)
 A fade made of one tween per element and an `onDone` on the last tween's `Completed` can run before the other tweens finish; they finish a frame later and write their goal back over anything set in `onDone`. Cancel the tree's running tweens (`Tween:Cancel()` stops where it is) before setting values directly. [[2026-11-30 Arrow Crates Crouch Guards Transitions Puzzles]]
+
+## A closing GUI reads Enabled = true during its fade-out (2026-12-02)
+`UI.Transitions` switches a closed ScreenGui back on to play its exit fade (0.15 to 0.24 s). Anything that snapshots `Enabled` in that window (DeathScreen did, to restore at respawn) records "on" and later switches the closed GUI back on: the puzzles came back after death. Read the logical state, `Transitions.shown(gui)`, which is false from the moment of the close. [[2026-12-02 Puzzle Death Slot Reels Glued Overheads Combat Feel]]

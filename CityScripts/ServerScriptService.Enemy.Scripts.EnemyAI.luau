@@ -167,6 +167,8 @@ function EnemyAI.new(
 		coverUntil = 0,
 		attackSince = 0,
 		flankDegrees = nil :: number?,
+		-- this enemy's chase lane (studs to the side of its line to the target, + right / - left; see _laneGoal)
+		lane = (if math.random() < 0.5 then -1 else 1) * (Constants.LANE_MIN + math.random() * (Constants.LANE_MAX - Constants.LANE_MIN)),
 		tactic = nil :: string?,
 
 		connections = {},
@@ -898,6 +900,21 @@ end
 -- When another enemy entered Attack on the same target earlier, a point Tactics.FLANK_MIN to MAX_DEGREES round the
 -- target from it (the side picked once per Attack), at the current distance (at least FLANK_MIN_DISTANCE, at most
 -- the preferred range). nil for the first attacker, which holds its line.
+-- Where to run when chasing `goal` (2026-12-02, combat brief: "so they don't clump in a single-file conga line"): the
+-- goal moved sideways by this enemy's own lane, across the line from it to the goal, narrowing to the goal itself over
+-- the last LANE_FADE studs, so a pack fans out on the way and comes in from different sides.
+function EnemyAI:_laneGoal(goal: Vector3): Vector3
+	local here = self.rootPart.Position
+	local flat = Vector3.new(goal.X - here.X, 0, goal.Z - here.Z)
+	local d = flat.Magnitude
+	if d < 1 or not self.lane then
+		return goal
+	end
+	local across = Vector3.new(-flat.Z, 0, flat.X) / d
+	local k = math.clamp((d - 4) / Constants.LANE_FADE, 0, 1)
+	return self:_leashed(goal + across * self.lane * k)
+end
+
 function EnemyAI:_flankPoint(aimPosition: Vector3, distance: number, engageRange: number): Vector3?
 	local first = nil
 	for other in activeEnemies do
@@ -1432,7 +1449,7 @@ function EnemyAI:_thinkChase(now: number)
 		end
 	end
 
-	self:_followPath(self.lastKnownPosition or aimPosition, self.config.chaseSpeed, now)
+	self:_followPath(self:_laneGoal(self.lastKnownPosition or aimPosition), self.config.chaseSpeed, now)
 end
 
 function EnemyAI:_thinkAttack(now: number)
@@ -1568,7 +1585,7 @@ function EnemyAI:_thinkAttack(now: number)
 		end
 	elseif spacing == "close" or (spacing == nil and distance > engageRange * self.config.preferredRangeFraction and not (gun and self:_faction() == "Police")) then
 		self:_setTactic(nil)
-		self:_followPath(aimPosition, self.config.chaseSpeed, now)
+		self:_followPath(self:_laneGoal(aimPosition), self.config.chaseSpeed, now)
 	else
 		self:_setTactic(nil)
 		self:_stopMoving()

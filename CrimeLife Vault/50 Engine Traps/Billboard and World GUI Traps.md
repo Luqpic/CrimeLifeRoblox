@@ -57,3 +57,6 @@ Related: [[Engine Traps MOC]] · [[UI Layout Traps]] · [[Camera and Input Traps
 
 ## An always-on-top billboard never showed in the Studio screen captures (2026-12-02)
 The FINISH THEM pill (a BillboardGui in PlayerGui, `AlwaysOnTop = true`) read as enabled, visible, sized and skinned, yet two `screen_capture`s showed nothing; with `AlwaysOnTop = false` it drew at once. Whether a live client draws it was not tested: keep world labels not always on top (like the nameplates), or check on a real screen. A billboard's children report `AbsolutePosition` in the billboard's own canvas, so compare two billboards by their shared anchor, not by those numbers. [[2026-12-02 Crates Thug Facing Guard Baton Finishers]]
+
+## A UIScale under a BillboardGui scales Offset only (2026-12-02)
+Parented to the BillboardGui itself, a UIScale 0.5 halved an Offset-sized child (50 x 20 to 25 x 10) but left a Scale-sized frame at the full 170 x 40 canvas. To scale a whole plate, put the UIScale on its root element, anchored at its centre (it then scales about that centre; 0.5 gave 85 x 20 at 42.5, 10). Stud sizes (Size's Scale) alone do not keep a kit plate in proportion either: the kit's padding is pixels and ate the text (11 x 4 px of text in a 99 px plate at 16 studs). [[2026-12-02 Puzzle Death Slot Reels Glued Overheads Combat Feel]]
