@@ -7,7 +7,7 @@ sources: ["[[2026-12-02 Rework Finisher and Dazed With Animation Skill]] (prompt
 
 # Finisher and Dazed Rework With Animation Skill
 
-**Round 3 (the quality audit) built and exported; waiting for the developer's review of the GIFs and one choice (finisher 3 one-handed or two-handed). Nothing uploaded, nothing wired into the game.**
+**Round 3 (the quality audit) built and exported; finisher 3 stays one-handed (developer's pick); waiting for the developer's review of the GIFs. Nothing uploaded, nothing wired into the game.**
 
 ## Round 3: the quality audit (after the developer's biomechanics brief)
 The developer pasted an animation quality audit brief (real shoulders, elbows and wrists; no limb clipping in either character; contact awareness; QC from front, side and three-quarter; "Prioritise believable biomechanics and clean joint articulation over simply achieving the intended pose") and picked real wrist limits over round 2's "bat along the arm line". Then: "continue".
@@ -90,7 +90,7 @@ World: the Offender NPC (`Workspace.EnemySpawns.OffenderSpawner.Offender`) clone
 - Shin corners dip up to 0.2 studs under the floor at deep knee bends with flat feet, and a few in-between frames of the falls dip a foot or hand 0.1 to 0.2 (hidden by the floor); the enemy's knife accessory sinks under the lying body (ignored for grounding on purpose).
 
 ## Left open
-- Round 3: the developer picks finisher 3's grip (one-handed called shot as built; or two-handed left-handed with the forearms sinking 0.2-0.4 into the body; or two-handed with the bat re-gripped lower in the right hand, a game-side grip change).
+- Round 3: finisher 3's grip: the developer picked one-handed (the called shot as built).
 - The developer reviews the four GIFs. Then: strip face and accessory bones, build KeyframeSequences (`.rbxmx`), upload under group 4998611 with new ids (old ids kept in a comment), update `Combat.Clips` and `Enemy.Scripts.Finishers.MOVES` (gap, impacts, length, kill: proposed kills 90, 86, 70), test in Play.
 - The skill's pin still names add-on v2.6.3 and its `export_rbxanim` re-registers it: the pin wants updating (with the developer) if Route C stays on v3.
 - The Roblox login in Blender stays saved until the developer logs out in the RBXMonkey tab (and can revoke the app in Roblox account settings); Blender's "Allow Online Access" is on.

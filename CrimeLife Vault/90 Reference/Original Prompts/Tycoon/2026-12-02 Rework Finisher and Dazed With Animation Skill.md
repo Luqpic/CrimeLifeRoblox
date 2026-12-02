@@ -45,3 +45,5 @@ Picker answer: real wrist limits win over the earlier "bat along the arm line" p
 Verbatim:
 
 > continue
+
+Picker answer (after the round 3 report): finisher 3 grip: keep one-handed (the called-shot home run as built).
