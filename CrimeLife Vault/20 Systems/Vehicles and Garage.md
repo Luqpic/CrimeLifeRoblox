@@ -1,8 +1,8 @@
 ---
 type: system
 tags: [system, vehicles, garage, ui]
-updated: 2026-12-02
-sources: ["70 Batches/2026-12-01 Big Batch Cinematic Crates Cars Puzzles Optimisation.md", "OBT studio-mirror/ReplicatedStorage/Vehicles/Chassis.lua (ported)"]
+updated: 2026-12-03
+sources: ["70 Batches/2026-12-03 Civilians Round 2 Weapons Cars.md", "70 Batches/2026-12-01 Big Batch Cinematic Crates Cars Puzzles Optimisation.md", "OBT studio-mirror/ReplicatedStorage/Vehicles/Chassis.lua (ported)"]
 ---
 
 # Vehicles and Garage
@@ -58,3 +58,8 @@ The car takes the drag's yaw change since the last frame (`carDragSeen`): it use
 
 ## Trees stop the car, shake, blast on the surroundings (2026-12-02 night)
 `CarCrashClient`: `SLOW` tree 0 (bush 0.97, prop 0.92), a tree also zeroes the spin and plays the crash sound; `KICK` tree 1.1 through the shared `UI.CameraShake` (`shake(strength, time?)`, the strongest wins, undone before the camera scripts at `Camera - 1`, applied at `Camera + 2`). `CameraShakeClient` shakes for an `Explosion` or `RPGBlast` within 90 studs and for a health drop of 15+. `CarHealth.explode`: `BLAST_RADIUS` 22, `BLAST_DAMAGE` 85, `BLAST_PUSH` 95; knocks every `Vehicles.Knockables.within(centre, 22)` object away from the centre; other cars `BLAST_CARS` 45 at the centre; loose unanchored parts thrown. `Vehicles.Knockables` (new ModuleScript: `down`, `isDown`, `within`, `boxOf`) is shared by `CarCrash` and `CarHealth`. Measured: palm knocked with the probe 18 studs out, speed 55 to 0; 6 of 6 knockables within 22 studs knocked, an officer 10 studs away 100 to 35 and thrown at 31 studs/s. [[2026-12-02 Police Squad AI Golden Hour Robbery Triggers]]
+
+## Spawn beside roads, crash box to the body (2026-12-03 night)
+- Placing: the cursor ray in `VehicleClient` respects CanCollide (the roads' invisible light slabs 12 studs up, canopies and zones stopped it, and the ground test under that point found nothing). `Placement.check` drives over a kerb, footpath or step up to `STEP` 1.5 studs and sets the car on the highest one under it; it returns the lift, and `VehicleService` leaves a lifted car unanchored to settle before it parks. 12 of 12 grass spots beside roads accepted.
+- Crash box: `CarCrash`'s ram box is the body's own box (was 1.5 studs wider on every side); `CarCrashClient`'s look-ahead is speed x 0.05 s + 1.5 (was 0.15 s + 3, 16 studs at speed), and non-colliding canopies and palm leaves are not obstacles (bushes still are). Developer: "Car's crash sensitivity hitbox is too high" (picker "Hitbox reaches too far").
+- "Spawn a car while having one and decline, can't get to the old car": not reproduced (cancel by button and Q, a cooldown refusal and a replace each left the old car drivable). [[2026-12-03 Civilians Round 2 Weapons Cars]]

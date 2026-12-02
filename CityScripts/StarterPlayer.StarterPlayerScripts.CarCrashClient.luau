@@ -367,7 +367,9 @@ RunService.Heartbeat:Connect(function()
 	end
 	local ext = extents[car] or car:GetExtentsSize()
 	extents[car] = ext
-	local ahead = speed * 0.15 + 3 -- where the car will be in about 0.15 s
+	-- where the car will be in about 0.05 s (2026-12-03, developer: "Car's crash sensitivity hitbox is too high": it was
+	-- 0.15 s + 3 studs, 16 studs at speed); that is still ahead of the next physics step, so it never stops the car
+	local ahead = speed * 0.05 + 1.5
 	local heading = vel.Unit
 	local box = CFrame.lookAt(root.Position, root.Position + heading) * CFrame.new(0, 0, -(ext.Z / 2 + ahead / 2 - 1))
 	overlap.FilterDescendantsInstances = { car, player.Character :: Instance }
@@ -377,6 +379,9 @@ RunService.Heartbeat:Connect(function()
 			continue
 		end
 		local kind = kindOf(obj)
+		if not part.CanCollide and kind ~= "bush" then
+			continue -- a canopy or a palm's leaves: their box reaches far past the trunk the car would hit
+		end
 		if speed < KNOCK_MIN[kind] then
 			continue -- too slow: the car hits it (a hard enough hit is a crash)
 		end

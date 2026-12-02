@@ -766,6 +766,9 @@ local function placementStep()
 		end
 	end
 	params.FilterDescendantsInstances = skip
+	-- 2026-12-03: through what a car passes through too (the roads' invisible light slabs 12 studs up, tree canopies,
+	-- zones): the cursor stopped on them and the ground test under that point found nothing
+	params.RespectCanCollide = true
 	local hit = workspace:Raycast(ray.Origin, ray.Direction * 600, params)
 	local look = camera.CFrame.LookVector
 	local yaw = math.atan2(look.X, look.Z) + yawOffset

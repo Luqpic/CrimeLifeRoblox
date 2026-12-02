@@ -2,41 +2,46 @@
 type: system
 tags: [system, civilians, npc-ai, dialogue, animation]
 updated: 2026-12-03
-sources: ["70 Batches/2026-12-03 Eight Bug Fixes and Street Civilians.md", "CrimeLifeRoblox/CityScripts/ServerScriptService.Civilians.CivilianService.luau", "CrimeLifeRoblox/CityScripts/ServerScriptService.Civilians.AvatarPool.luau", "CrimeLifeRoblox/CityScripts/StarterPlayer.StarterPlayerScripts.CivilianClient.luau"]
+sources: ["70 Batches/2026-12-03 Eight Bug Fixes and Street Civilians.md", "70 Batches/2026-12-03 Civilians Round 2 Weapons Cars.md", "CrimeLifeRoblox/CityScripts/ServerScriptService.Civilians.CivilianService.luau", "CrimeLifeRoblox/CityScripts/ServerScriptService.Civilians.AvatarPool.luau", "CrimeLifeRoblox/CityScripts/StarterPlayer.StarterPlayerScripts.CivilianClient.luau"]
 ---
 
 # Civilians
 
 **Skills:** `roblox-npc-ai`, `roblox-characters-animation`, `roblox-game-systems` (add `roblox-text-chat` / `roblox-ui` for the talk)
 
-Crimelife City only, since 2026-12-03 ([[2026-12-03 Eight Bug Fixes and Street Civilians]]).
+Crimelife City only, since 2026-12-03 ([[2026-12-03 Eight Bug Fixes and Street Civilians]], round 2: [[2026-12-03 Civilians Round 2 Weapons Cars]]).
 
 ## What it does
-About 20 civilians live around the players. They have blocky avatars borrowed from real Roblox users (looks only), walk the footpaths, chat in pairs, wave and phone, and visit the robbery landmarks' counters. They say police-style bubble lines and talk on E (with tips). They react to crime: they cower in a robbed building, duck or put their hands up when aimed at (a hold-up drops cash), scatter from gunfire, phone the police on a player they saw (heat), and keep away from wanted players. Bystanders leave after a robbery. They can be killed (ragdoll); hurting one is a crime within 45 studs and a kill within 70, so others scatter and one may phone it in.
+About 40 civilians live over the whole city, at least 10 round each player. Their avatars are borrowed from real Roblox users (looks only, any body, each with a Robux or limited item). Outside they walk footpath legs anywhere, chat in pairs, wave and phone. Inside the robbery landmarks they follow each one's steps: queue and pay, sit at a table (a meal with a tray at SlowFoods), browse shelves, look round and chat, play the Casino's slot machines. They carry props: a tray, a shopping bag, a suitcase. They say police-style bubble lines and talk on E (with tips). They react to crime: they cower in a robbed building, duck or put their hands up when aimed at (a hold-up drops cash), scatter from gunfire, phone the police on a player they saw (heat), and keep away from wanted players. Bystanders leave after a robbery. A civilian frightened or hurt by a player holds a grudge: it never talks to that player again and backs off from them, and talks to nobody for 1 to 2 minutes. They can be killed (ragdoll); hurting one is a crime within 45 studs and a kill within 70, so others scatter and one may phone it in.
 
 ## Where it lives
-- `ServerScriptService.Civilians.CivilianService` (ModuleScript): the one brain; `CivilianRunner` (Script) calls `start()`. Live civilians are under `Workspace.Civilians`, tagged `Civilian`, attributes `CivName`, `Mode`, `Scared`, `Calling`.
-- `ServerScriptService.Civilians.AvatarPool`: 230 user ids (blocky Torso, arms and legs; dressed).
-- `StarterPlayer.StarterPlayerScripts.CivilianClient`: the E talk (`TalkPrompt` on the root, `DialogModule` chat thread, `CivilianRemotes.Talking`).
+- `ServerScriptService.Civilians.CivilianService` (ModuleScript): the one brain; `CivilianRunner` (Script) calls `start()`. Live civilians are under `Workspace.Civilians`, tagged `Civilian`, attributes `CivName`, `Mode`, `Scared`, `Calling`, `Grudge` (`,userId,` list).
+- `ServerScriptService.Civilians.AvatarPool`: 240 user ids (any body, dressed, at least one worn item with a Robux price or limited: MarketplaceService `PriceInRobux`, `IsLimited`, `IsLimitedUnique`, `CollectibleItemId`).
+- `ServerStorage.CivilianProps` (Tray, Bag, Suitcase: script-free models, pivot X thin, Y up, Z along) and the runtime `Workspace` seat folder (invisible Seats, CanTouch off, built on the landmark chairs).
+- `StarterPlayer.StarterPlayerScripts.CivilianClient`: the E talk (`TalkPrompt` on the root, `DialogModule` chat thread, `CivilianRemotes.Talking`); a grudge sets the dialog's `blocked`.
 - Shared hooks: `PolicePatrols.walkway / playerRoots / seenByAny`, `PoliceBrain.hasGun / canSee`, `Wanted.Sight`, `ShotResolver`'s `Shot` BindableEvent, `Admin.Hooks.cashDrop` (CashService), `PoliceClient` (bubbles; reports a gun on a civilian as `AimedAt`), `NpcFaces` (civilian faces), `canDamageHumanoid` (no NPC stray-shot damage), `DeathGrunt`, `RagdollController` (Corpse tag).
 - Collision group `Civilians`, registered in the place: off with Civilians, Corpse, Ragdoll, CarrierLedge; on with Default.
 - Test: `ServerStorage.UnitTest.Cases.Civilians_Test` (pool, no dash in lines, clip ids, queues).
 
 ## How it works
-- **Spawn:** up to `MAX_CIVILIANS` 20 within `NEAR` 230 of a player; a footpath point 70 to 190 studs out and out of every player's sight; gone past `DESPAWN` 320 from all players. Templates are built ahead (40, one every 2 s) because avatar lookups are throttled. The look comes from `GetHumanoidDescriptionFromUserIdAsync` with the head made classic and the scale evened out. The username is never shown; a first name from a list is.
+- **Spawn (round 2):** `MAX_CIVILIANS` 40 over the city's footpaths, none within `SPACING` 40 of another, at least `NEAR_MIN` 10 within `NEAR` 230 of each player (those spawn 70 to 220 studs out, out of every player's sight). A full crowd frees its furthest unseen civilian for a player who is short; stuck and unseen ones go. No distance despawn. Beyond `ACTIVE` 260 from every player a civilian only stands (no pathfinding). A quarter carry a suitcase (`SUITCASE_SHARE`). Templates are built ahead (40, one every 2 s) because avatar lookups are throttled. The look comes from `GetHumanoidDescriptionFromUserIdAsync` with the head made classic and the scale evened out. The username is never shown; a first name from a list is.
 - **Modes:** normal (street legs 30 to 90 studs at walk 7, ambient clip at the leg's end, chat 15 %, landmark visit 30 % within 320), listen, talk, cower, duck, handsUp, flee, avoid, call, leave. Movement is pathfinding with the patrols' costs (`OpenLot` 3, `GangTurf` 40).
-- **Visits:** `LANDMARKS` (SlowFoods, Bank, Gas2Go, NewsStation; the SlowFoods manager is skipped). A queue per staff member, 3.2 studs apart. Civilians walk to the last place and join on arrival; leaving moves the rest up. At the counter: the landmark's `counter` clips and its staff line. After: a spot 3 to 6 studs back and 4 to 7 aside (either side, played only once standing there), the landmark's `after` clips for 6 to 14 s, then out through the entrance.
-- **Robbery:** on `LocationState` Active, civilians indoors (a roof within 30 studs above and staff within 45 studs) cower; calm ones within 70 of the entrance flee. On Cooldown, cowering ones leave.
+- **Visits (round 2):** `LANDMARKS[loc].steps`, run in order, a `?` step half the time, in at the entrance and out again: `queue` (a queue per staff member, 3.2 studs apart, joined on arrival; wait clip; at the counter the pay clip, the staff line, `take` handed over), `seat` (a free chair: sit, face the table; with a tray it goes on the table and the eat layer plays), `browse` (a spot facing the nearest shelf or wall), `look` (a spot inside; another idle visitor may come and chat), `machine` (a free slot machine or jackpot: the press clip 2 to 4 times, a cheer now and then). SlowFoods: queue, seat (Tray). Bank: seat?, queue, look? (suitcase). Gas2Go: browse, browse?, queue (Bag). NewsStation: look, seat?, queue. Casino: machine, look?, machine? (suitcase, no staff). Chairs: every "Table And Chairs" set (biggest part = table) and the chair models in `chairs`; the stand point is behind and beside the chair, the chair itself excluded from the clearance box.
+- **Props:** `giveProp` clones from `CivilianProps`, welds at `part * grip`, plays the hold clip as a second layer (Action2): Tray on the UpperTorso (refitted to the hands 0.6 s later, per avatar), Bag and Suitcase in the right hand. Frightened: dropped (falls, gone shortly). A prop still held when the civilian leaves goes once nobody sees it.
+- **Robbery:** on `LocationState` Active, civilians indoors (a roof within 30 studs above and staff or machines near) cower: `deskScared` (the heist civilians' clip, braced against the counter) only at a counter or machine, `getDown` elsewhere; calm ones within 70 of the entrance flee. On Cooldown, cowering ones leave.
+- **Grudge:** hurt, aimed at, shot near or frightened by a player: that player's id goes into `Grudge` for good (the prompt is hidden from them; `onTalking` refuses too; within `BACK_RANGE` 14 the civilian backs off), and the civilian is nervous for `NERVOUS_MIN..MAX` 60 to 120 s (talks to nobody).
 - **Aimed at** (`PoliceClient` reports AimedAt): within 20 studs, hands up, and after 1.6 s a hold-up (cash 15 to 45 drops), then a phone call once the gun is off them; within 60 studs, duck, then flee 2.5 s after the aim is gone.
 - **Shots and kills:** `Shot` within 80 studs makes civilians flee; one who saw a player's crime calls (6 s, +0.5 heat, cooldown 25 s) unless killed or held up first.
 - **Fear:** 2 stars within 22 studs means walk off (avoid); 4 stars within 45 studs means run. Again after 15 s.
 - **Lines:** `LINES` per mood and per landmark (and `staff<Landmark>` for the staff's answers), at most one bubble per civilian every 3 s, seen within 140 studs. Player-facing: no " - " (test).
-- **Clips:** `CLIPS` (asset ids). Reactions (`scared`, `getDown`, `handsUp`, `phone`) play at Action2, the rest at Action; wave, point, cheer and laugh are one-shots. Locomotion is the player's own idle, walk, run and jump.
+- **Clips:** `CLIPS` (asset ids): Roblox's default Animate ids (wave, point, cheer, laugh, lookAround, sit) and the group's Route C clips (scared, getDown, handsUp, phone, wait, talk, pay, browse, tray, carry, eat; ids in the batch note). `REACTION` and `HOLD` clips play at Action2 (`HOLD` = tray, carry, eat: a second layer over the walk or the sit), the rest at Action; wave, point, cheer and laugh are one-shots. Locomotion is the player's own idle, walk, run and jump.
 
 ## Extend it
 - A new landmark: a row in `LANDMARKS` (exit marker, staff to skip, `counter` and `after` clip keys) plus `LINES[loc]` and `LINES["staff" .. loc]`; the test checks the clips exist.
-- New clips: add the id to `CLIPS`. The four reactions are interim until the Route C clips are approved: upload with `python3 Blender/_pipeline/upload_anims.py 4998611 --prefix Player_Civ` (the `.rbxmx` are built) and change only those four ids.
-- More avatars: screen more ids in Studio (blocky parts, dressed) and append to `AvatarPool`.
+- A new visit step: a function in `STEPS` (returns false once interrupted) and its name in a landmark's `steps`.
+- A new prop: a script-free model in `ServerStorage.CivilianProps`, a row in `PROPS` (part, grip, hold clip), and `take` on the landmark.
+- New clips: a spec in `Blender/_skill/CrimeLife/Civilians/civ_clips.py`, `civ_clips.make(name)`, export, a row in `Weapons/make_ks.py` (`arms` / `rarm` / `upper` for layers), `upload_anims.py 4998611 --prefix Player_Civ` (skips uploaded names), then the id in `CLIPS`.
+- More avatars: screen more ids in Studio (dressed, one Robux or limited item) and append to `AvatarPool`.
 
 ## Watch out
 - `require` from the Studio MCP gets its own module copy: count civilians in `Workspace.Civilians`, not through the module. [[Luau and Scripting Traps]]
@@ -44,6 +49,11 @@ About 20 civilians live around the players. They have blocky avatars borrowed fr
 - `LocationState` has no `<Loc>State` attribute until a location changes: read a missing one as Idle (the city map does). [[Luau and Scripting Traps]]
 - The bubbles are always on top: Studio captures don't draw them; read the bubble's text instead. [[Billboard and World GUI Traps]]
 - A queue place must be taken on arrival (one held from far away stalls everyone behind an empty counter).
+- The chairs have no Seat parts and a stand box beside a chair meets the table's bounding box: see [[Physics and Character Traps]].
+- `DialogModule` re-enables NPC prompts a few times a second: hide one through the dialog's `blocked`, not `Enabled`. [[Luau and Scripting Traps]]
+- The Casino's machines are underground under the street: a box check catches pedestrians above.
+- Blocky R15 forearms can't cross the belly: hold clips keep the arms beside the body. [[Physics and Character Traps]]
 
 ## History
 - 2026-12-03: built. [[2026-12-03 Eight Bug Fixes and Street Civilians]]
+- 2026-12-03 night: round 2: clips, seats, structured visits, props, desk-only scared, any avatar with a Robux item, 40 over the city, the grudge. [[2026-12-03 Civilians Round 2 Weapons Cars]]

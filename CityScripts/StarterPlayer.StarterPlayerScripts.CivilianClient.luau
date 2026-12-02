@@ -108,6 +108,16 @@ local function attach(model: Instance)
 	local name = model:GetAttribute("CivName")
 	local talk = DialogModule.new(if type(name) == "string" then name else "Local", model, prompt)
 	talks[model] = talk
+	-- the grudge (2026-12-03 round 2, developer: "You can't talk to a npc that was scared or hit by you"): a civilian
+	-- that holds one against this player (attribute Grudge ",id,id,") never offers them a talk again. Through the
+	-- dialog's `blocked` (DialogModule's prompt check sets Enabled a few times a second and would undo it here)
+	local mine = "," .. tostring(player.UserId) .. ","
+	local function grudge()
+		local list = model:GetAttribute("Grudge")
+		talk.blocked = type(list) == "string" and string.find(list, mine, 1, true) ~= nil
+	end
+	model:GetAttributeChangedSignal("Grudge"):Connect(grudge)
+	grudge()
 	local turned = false
 	prompt.Triggered:Connect(function()
 		local stars = player:GetAttribute("WantedStars")

@@ -171,3 +171,9 @@ On a held ProximityPrompt the server gets `PromptButtonHoldBegan`, then at the e
 
 ## Avatar lookups are throttled (2026-12-03)
 `GetHumanoidDescriptionFromUserIdAsync` started failing above about 3 calls a second while screening avatars: screen in a slow loop, and build civilians' looks ahead of need (`WARM_TEMPLATES`). [[2026-12-03 Eight Bug Fixes and Street Civilians]]
+
+## Type annotations on a multiple local go after each name (2026-12-03)
+`local a, b: T?, T? = nil, nil` fails to parse ("Expected identifier ... got '?'") and the whole script stops loading. Annotate each name: `local a: T?, b: T? = nil, nil`. [[2026-12-03 Civilians Round 2 Weapons Cars]]
+
+## DialogModule turns NPC prompts back on (2026-12-03)
+`DialogModule` sets `prompt.Enabled` a few times a second from its facing check, so a script that hides one NPC's talk prompt by `Enabled = false` is undone within 0.15 s. Set the dialog's `blocked` flag instead (the check respects it). [[2026-12-03 Civilians Round 2 Weapons Cars]]

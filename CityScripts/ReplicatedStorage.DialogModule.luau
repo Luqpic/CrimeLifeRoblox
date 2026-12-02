@@ -302,7 +302,8 @@ local function refreshPrompts()
 		end
 		seen[prompt] = true
 		local self = registry[prompt]
-		local want = current == nil and (self == nil or inFront(self))
+		-- `blocked`: the owner turned this NPC's talk off (a civilian holding a grudge against you)
+		local want = current == nil and (self == nil or (not self.blocked and inFront(self)))
 		if prompt.Enabled ~= want then
 			prompt.Enabled = want
 		end

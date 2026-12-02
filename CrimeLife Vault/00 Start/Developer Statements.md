@@ -169,6 +169,19 @@ The full wording of each request is in [[Original Prompts]]; every picker answer
 - Overheads: "I can't see the text o fthe health left number"; "Sometimes the health GUI of teh enemies woudl go sideways".
 - Civilians: "these civilians will walk around the city, usually by the roadside, or just at random locations. They would also go to the robbery landmarks to interact with teh NPCs in the building there"; "each landmarks have its own sets of animation"; "reuse the normal walk and jump animation"; "add an additional scared and get down animation for them whenever they're in a place of being robbed or when you point a weapon at them"; "their own sets of random lines just like teh polices too"; "reuse random players across the roblox IDs as long as they have a blocky avatar"; "come up with more ideas that we can add and polish". New clips: GIFs first, upload after approval (picker). [[2026-12-03 Eight Bug Fixes and Street Civilians]]
 
+## Civilians round 2, weapons, cars (2026-12-03 night)
+- Clips: "isntead of reusing from OBT, how about find from creator store, tehre's usually dummies with alot of saved animations ... other animation like sitting or waiting/queuing, calling on phone and others, can use our skill to create the aniamtion" (picker "Upload all, review after").
+- Seats: "The NPCs aren't even sitting on teh chair, they're sitting on the ground."
+- Inside vs outside: "When NPCs are outside, they can walk randomly anywhere, but when they are inside of the robbery buildings, tehy must follow the structure moevment inside of the buildings such as queuing, looking around, sitting a seat, conversing with each other".
+- Props: "when the civilian orders and holds a tray of food, give him the tray of food. Same goes for people who do shopping in the gas2go or carrying suitcases in bank or casino".
+- Scared clip: "that reused scared aniamtion is only for NPCs taht's infront of desk because teh animtion makes them against teh desk".
+- Weapons: "check if all weapons are welded properly, some of them are not facing front and in teh viewmodel, tehy disappear such as the classic rifle. Do check with other weapons too".
+- Avatars: "teh NPCs doesn't necessarily have ot be blocky, it can be anyone but they must have atleast one robux item in their avatars".
+- Crowd: "tehy're all clustered in one area rather than across teh map, thsi makes teh city feel shallow and small-minded" (picker "Whole city, ~40 spread").
+- Grudge: "You can't talk to a npc that was scared or hit by you for atleast some time" (picker "Remembers you until gone").
+- Cars: "it won't let me spawn a car past teh grass terain"; "when you spawn a car while havinga spawned car adn decline, you can't get ot your old car"; "Car's crash sensitivity hitbox is too high" (picker "Hitbox reaches too far").
+- "Do more rounds to polish up and fix bugs of the NPC". [[2026-12-03 Civilians Round 2 Weapons Cars]]
+
 ## Player text and content
 - No dash as punctuation in player text (OBT rule, 2026-10-25, carried over). [[Player-Facing Text]]
 - Keep blood non-realistic; ask before anything that could raise the maturity label. [[Content Maturity Rules]]

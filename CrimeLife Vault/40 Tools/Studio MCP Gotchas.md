@@ -1,7 +1,7 @@
 ---
 type: tool
 tags: [tools, mcp, testing, gotchas]
-updated: 2026-12-02
+updated: 2026-12-03
 sources: ["docs/superpowers/plans/2026-09-23-persistence-phase-3.md (The medium)", "70 Batches/FPS System/FPS-Skins-Card-Detached-And-Palette-Expansion.md", "70 Batches/FPS System/Notification-Card-Fix-And-Weapon-HUD-Move.md", "70 Batches/FPS System/FPS-Hotbar-Icon-Clash-And-Drag-Drop-Feel.md", "70 Batches/FPS System/FPS-Quest-Givers-Law-Enforcement-Outfits.md", "70 Batches/FPS System/FPS-Skins-Card-Sticky-Fix-Responsive-Scale-Budget.md", ".superpowers/sdd/uploaded-asset-ids.md", "OBT Vault/40 Tools/Studio MCP Gotchas.md (generic parts)"]
 ---
 
@@ -106,3 +106,9 @@ The crash checks need a car tagged `PlayerCar` with attribute `Owner` = the test
 
 ## A camera change during an execute_luau is undone (2026-12-02)
 When the client's `CameraType` changes while an `execute_luau` call is still running (a remote fired from inside it starts a scripted camera), Studio's assistant puts it back to `Custom` when the call ends. Fire the remote from a `task.delay` and return at once; sample with a spawned loop into `_G` and read it in a later call. Capture timing is loose (a capture lands 0.5 to 1.5 s after the call): freeze the tracks client-side (`AdjustSpeed(0)` on the local copies) to capture a given frame. [[2026-12-02 Crates Thug Facing Guard Baton Finishers]]
+
+## A sleeping display stalls screen_capture (2026-12-03)
+Once the Mac's display slept (04:03 at night), every `screen_capture` hung past 120 s. `caffeinate -u` woke the display, but captures still hung, likely behind the lock screen, which Claude can't undo. When the developer is away, start `caffeinate -d` early in the batch, or switch to numeric checks (positions, playing tracks, property read-back) and list the missing screenshots under Not verified. [[2026-12-03 Civilians Round 2 Weapons Cars]]
+
+## Run the heist suite in Play, not Edit (2026-12-03)
+From Edit, WorldSpec fails "cashiers: expected 3, got 0": `SlowFoodsServer` tags the Cashier rigs at runtime. Run `Heist.Tests.RunAll` from `execute_luau` in the Server context during Play (784 / 0). [[2026-12-03 Civilians Round 2 Weapons Cars]]

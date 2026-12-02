@@ -1,5 +1,6 @@
--- Civilians (2026-12-03): the stored avatar pool, the lines (player-facing: no " - "), the clip ids, and the counter
--- queues (join in order, a full queue refuses, leaving moves everyone behind up). Pure: no civilian is spawned.
+-- Civilians (2026-12-03): the stored avatar pool, the lines (player-facing: no " - "), the clip ids, the landmarks'
+-- steps and props, the spawn spacing, and the counter queues (join in order, a full queue refuses, leaving moves
+-- everyone behind up). Pure: no civilian is spawned.
 return function(t)
 	local ServerScriptService = game:GetService("ServerScriptService")
 	local AvatarPool = require(ServerScriptService.Civilians.AvatarPool)
@@ -25,18 +26,34 @@ return function(t)
 		end
 	end)
 
-	t.test("every clip is an asset id and every landmark clip exists", function()
-		for _, id in CivilianService.CLIPS do
-			expect.equal(string.match(id, "^%d+$") ~= nil, true)
+	t.test("every clip is an asset id, and every landmark's steps, lines and props exist", function()
+		for key, id in CivilianService.CLIPS do
+			expect.equal(string.match(id, "^%d+$") ~= nil and id ~= "0", true)
 		end
+		for _, spec in CivilianService.PROPS do
+			expect.equal(CivilianService.CLIPS[spec.clip] ~= nil, true)
+		end
+		local steps = { queue = true, seat = true, browse = true, look = true, machine = true }
 		for loc, lm in CivilianService.LANDMARKS do
-			expect.equal(CivilianService.LINES[loc] ~= nil and CivilianService.LINES["staff" .. loc] ~= nil, true)
-			for _, list in { lm.counter, lm.after } do
-				for _, key in list do
-					expect.equal(CivilianService.CLIPS[key] ~= nil, true)
-				end
+			expect.equal(CivilianService.LINES[loc] ~= nil, true)
+			expect.equal(lm.noStaff == true or CivilianService.LINES["staff" .. loc] ~= nil, true)
+			expect.equal(lm.take == nil or CivilianService.PROPS[lm.take] ~= nil, true)
+			for _, step in lm.steps do
+				expect.equal(steps[string.match(step, "^(%a+)%??$") or ""] == true, true)
 			end
 		end
+	end)
+
+	t.test("spawns keep their distance", function()
+		local civs = CivilianService.civs
+		local fake = { dead = false, root = { Position = Vector3.new(0, 0, 0) } }
+		table.insert(civs, fake)
+		local ok, err = pcall(function()
+			expect.equal(CivilianService._spaced(10, 10), false)
+			expect.equal(CivilianService._spaced(100, 0), true)
+		end)
+		table.remove(civs, table.find(civs, fake))
+		assert(ok, err)
 	end)
 
 	t.test("a queue fills in order, refuses when full, and moves up", function()

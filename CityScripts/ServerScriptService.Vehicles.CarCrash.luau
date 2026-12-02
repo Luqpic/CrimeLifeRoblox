@@ -143,7 +143,9 @@ local function ram(car: Model, chassis: BasePart, driver: Player)
 	local frac = math.clamp(speed / top, 0.3, 1)
 	local seen: { [Humanoid]: boolean } = {}
 	local hits = 0
-	for _, part in workspace:GetPartBoundsInBox(cf, size + Vector3.new(3, 0, 3), overlap) do
+	-- the body itself (2026-12-03, developer: "Car's crash sensitivity hitbox is too high"; picked "Hitbox reaches too
+	-- far"): it was 1.5 studs wider on every side
+	for _, part in workspace:GetPartBoundsInBox(cf, size, overlap) do
 		local model = part:FindFirstAncestorOfClass("Model")
 		local humanoid = model and model:FindFirstChildOfClass("Humanoid")
 		if not humanoid or seen[humanoid] then

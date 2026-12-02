@@ -1,7 +1,7 @@
 ---
 type: trap
 tags: [trap, camera, input, prompts, mouse]
-updated: 2026-12-02
+updated: 2026-12-03
 sources: ["CLAUDE.md (Known traps)", "70 Batches/FPS System/Enemy-Spread-Spawn-Rate-And-Slot-Click-Equip.md", "70 Batches/FPS System/Enemies-Climbing-Each-Other-And-Nameplate-Gap.md", "70 Batches/FPS System/FPS-Hotbar-Icon-Clash-And-Drag-Drop-Feel.md", "70 Batches/FPS System/FPS-Landing-Jolt-Root-Cause.md", "70 Batches/FPS System/FPS-Dialogue-Responses-Clickable-Fix.md", "OBT Vault/50 Engine Traps/Camera and Input Traps.md (generic traps)", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-3-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/progress.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -101,3 +101,6 @@ A look-direction check alone let a late server reply open a talk from the spawn,
 
 ## A server equip starts the weapon's own camera (2026-12-02)
 `Humanoid:EquipTool` on a Blaster weapon starts its client side: the shoulder camera, the crosshair, `MouseBehavior` lock and, for a player who picked first person, `LockFirstPerson` and the viewmodel arms, which would sit in front of a scripted cinematic camera. For a cutscene with a weapon in the hand, weld a copy of the tool's parts (C0 = RightGripAttachment.CFrame, C1 = tool.Grip: the engine's own grip) and unequip the real one. [[2026-12-02 Crates Thug Facing Guard Baton Finishers]]
+
+## Invisible road slabs catch cursor rays (2026-12-03)
+The roads carry invisible, non-colliding light slabs (`SurfaceLightRoad`) about 12 studs up. Tree canopies and zones are also non-colliding. A cursor raycast stopped on them, and the ground test under that point found nothing, so a car could not be placed on grass beside a road. Cast placement and ground rays with `RespectCanCollide = true` (or filter by CanQuery). [[2026-12-03 Civilians Round 2 Weapons Cars]]

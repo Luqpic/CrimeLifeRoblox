@@ -237,7 +237,7 @@ local function spawnCar(player: Player, state: State, at: unknown, yaw: unknown)
 	if now - (lastSpawn[player] or -math.huge) < Catalog.SPAWN_COOLDOWN then
 		return false, `Wait {math.ceil(Catalog.SPAWN_COOLDOWN - (now - (lastSpawn[player] or 0)))} s.`
 	end
-	local ok, pivot, why = Placement.check(key, at :: Vector3, yaw :: number, root.Position, nil, spawned[player])
+	local ok, pivot, why, lift = Placement.check(key, at :: Vector3, yaw :: number, root.Position, nil, spawned[player])
 	if not ok or not pivot then
 		return false, why or "Can't spawn there."
 	end
@@ -255,7 +255,7 @@ local function spawnCar(player: Player, state: State, at: unknown, yaw: unknown)
 	CarHealth.setup(car) -- full health, the smoke and fire it shows when hurt
 	car:PivotTo(pivot)
 	local chassis = car:FindFirstChild("Chassis") :: BasePart
-	chassis.Anchored = true -- parked until its owner gets in
+	chassis.Anchored = lift < 0.05 -- parked until its owner gets in; set on a kerb, it settles first (parks once still)
 	car.ModelStreamingMode = Enum.ModelStreamingMode.PersistentPerPlayer
 	car.Parent = carsFolder
 	car:AddPersistentPlayer(player)

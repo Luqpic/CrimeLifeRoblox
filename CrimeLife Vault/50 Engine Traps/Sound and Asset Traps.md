@@ -1,7 +1,7 @@
 ---
 type: trap
 tags: [trap, sound, assets, animation, images]
-updated: 2026-11-30
+updated: 2026-12-03
 sources: ["CLAUDE.md (Known traps)", "70 Batches/FPS System/FPS-Fall-Animation-Dead-Asset.md", "70 Batches/FPS System/FPS-Figma-1to1-Image-Export-And-Font-Fix.md", "70 Batches/FPS System/FPS-Skins-Card-Preview-Hover-Feedback-Vip-On-Hold.md", "70 Batches/FPS System/FPS-Viewmodel-KeyframeSequence-Export.md", "70 Batches/Robbery System/Slice-Transparency-And-Anchor-Fixes.md", "70 Batches/FPS System/FPS-Weapon-Icon-Decals.md", "CrimeLifeRoblox/FPSSystem/ViewmodelAnimations/README.md", "OBT Vault/50 Engine Traps/Sound and Asset Traps.md (generic traps)", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-3-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/progress.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -84,3 +84,6 @@ Related: [[Engine Traps MOC]] · [[Studio MCP Gotchas]] (`upload_image` takes UR
 A MeshPart with a TextureID shows the texture, not its Color (Color only shows through transparent texels), so a paint job is a new texture. `AssetService:CreateEditableImageAsync` only opens images associated with the experience's creator, so a store texture cannot be recoloured at runtime: recolour offline and upload. In Edit it opened fine, which hides the problem. [[2026-12-01 Big Batch Cinematic Crates Cars Puzzles Optimisation]]
 
 - **A clip loaded for the first time at the moment it should play shows nothing for about a second** (2026-12-02): a gun's Hold played under its 0.6 s draw on later equips but was missing for the first 0.84 s of the first one. Preload new clips at spawn (`ContentProvider:PreloadAsync` with Animation objects; `BackHolsterClient` does it for `Blaster.CategoryClips`). [[2026-12-02 Weapon Clips Per Category and Sprint Remake]]
+
+## Creator Store models bundle scripts and GUIs (2026-12-03)
+The food tray and shopping bag models came with scripts and GUIs inside. Take the geometry only: copy the parts into a script-free model in `ServerStorage`, and never parent a free model's scripts into the game. [[2026-12-03 Civilians Round 2 Weapons Cars]]

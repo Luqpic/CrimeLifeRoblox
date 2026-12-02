@@ -10,7 +10,21 @@ sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs 
 **Read this first after a context compaction.** It holds the request in progress, every answer the developer gave, what is done and what is next. Update it after each step. When a part is finished, it moves to a batch note in `70 Batches/` and the line here says so.
 
 
-## NEWEST request (2026-12-03): eight bugs, then civilians. DONE except the clip upload (waits for the developer's GIF review), see [[2026-12-03 Eight Bug Fixes and Street Civilians]]
+## NEWEST request (2026-12-03 night, developer asleep: no questions): civilians round 2, weapons, cars. DONE, see [[2026-12-03 Civilians Round 2 Weapons Cars]]
+Prompt and picks: [[2026-12-03 Civilians Round 2 Weapons Cars]]. Saved to the local file; never published. Commit "Batch: Civilians round 2, weapons, cars" (not pushed).
+**Next when the developer is back:** the morning review in [[Open Items]] (eleven GIFs, all already in the game; the civilians by eye, since screenshots stalled after the display slept; what "decline" meant for the car bug; whether the Classic Rifle still vanishes and where).
+- [x] 1. The four round 1 clips uploaded and in `CivilianService.CLIPS`; the heist Scared clip (`deskScared`) only at a counter or machine, `getDown` elsewhere.
+- [x] 2. Avatars: 240 of 366 kept (any body, dressed, one Robux or limited item).
+- [x] 3. Crowd: 40 over the city (1,960 by 2,200 studs, about 100 studs apart), 10 near each player; far ones only stand.
+- [x] 4. Grudge: never talks to that player again (dialog `blocked`), backs off within 14 studs, nervous 60 to 120 s.
+- [x] 5. Landmark steps: queue and pay, seats (36 chairs with invisible Seats), shelves, a look round with chats, Casino machines; random footpath legs outside.
+- [x] 6. Clips: Roblox default Animate ids plus seven new Route C clips (wait, talk, pay, browse, tray, carry, eat), audited, uploaded, GIFs built.
+- [x] 7. Props: tray (fitted to each avatar's hands), bag, suitcase.
+- [x] 8. Weapons: all welded; previews face front (`UI.WeaponPose`); the Classic Rifle stays visible in first person (the disappearance was not reproduced).
+- [x] 9. Cars: grass beside roads; crash box to the body; the decline bug not reproduced.
+- [x] 10. Polish rounds in Play (seat stand points, the grudge prompt, the tray height); city 432 / 432, heist 784 / 0; saved; camera home; vault.
+
+## Earlier request (2026-12-03): eight bugs, then civilians. DONE except the clip upload (waits for the developer's GIF review), see [[2026-12-03 Eight Bug Fixes and Street Civilians]]
 Prompt and picks: [[2026-12-03 Eight Bugs and Civilians]]. Saving: the local file; never publish. Studio: `Crimelife city.rbxl` (newest copy).
 **Next when the developer approves the GIFs** (`Blender/_skill/CrimeLife/Civilians/gif/`): `python3 Blender/_pipeline/upload_anims.py 4998611 --prefix Player_Civ` (the four `.rbxmx` are built), then swap `CivilianService.CLIPS` scared / getDown / handsUp / phone to the new ids (mirror, push, Play check, save). If they want changes: `civ_clips.py` specs, `civ_clips.make(name)` in `Civilians_work.blend`, re-render, re-export.
 - [x] 1. Bugs, fixed and checked in Play (mirrors pushed, Adler-32 12 / 12): (a) one prompt per player (E without the key, F with it, by ShowIf / HideIfPlayerAttribute in PromptUiController); (b) RagdollController tags dead bodies Corpse, CorpseClient puts them in the Corpse collision group on each screen (ran through one: rise 0, vertical speed 0); (c) Crowbar metal pipe hit, Bat wood whoosh + 2x4 body hit, Fire Axe heavy whoosh + axe hit, Machete sword swish + machete slash (Thug's crowbar too); (d) the crash was the finisher's last blow (weapon hit doubled at half speed): plain hit now, plus Enemy.Scripts.DeathGrunt on every enemy death; (e) Finishers' takingDown adds an invisible ForceField FinisherShield while TakingDown is set; (f) the pocket copy was cloned a step late, when the server's out-of-step part update had moved the bat's Body 5 studs off the Handle: cloned at ChildRemoved now (worst gap 5.44 -> 0.98); (g) the kit padded the 10 px health number 4 + 4 px (2 px text): own UIPadding, bar 0.25 -> 0.36 (text 2 -> 9 px at 24 studs); (h) a low fill shrank the kit's pill art into an upright capsule: the fill keeps the track's width in a clipping Healthbar (enemy and player plates). HealthManager event driven.

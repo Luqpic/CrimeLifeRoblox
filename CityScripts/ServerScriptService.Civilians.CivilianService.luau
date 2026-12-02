@@ -4,26 +4,32 @@
 -- teh NPCs in the building there ..."; pickers: a stored pool of about 200 blocky avatars, about 20 near players,
 -- police-style lines plus a short talk, reused clips plus new ones from the skill, all four crime ideas (witnesses call
 -- the police, hold-ups, panic scatter, fear by reputation) and three city ideas (ambient life, landmark queues,
--- bystanders leave after)).
+-- bystanders leave after)). Round 2 the same night (2026-12-03 Civilians Round 2 Weapons Cars): clips from the
+-- skill and Roblox's own set, structured visits with seats and props, about 40 over the whole city, the grudge.
 --
 -- One brain for every civilian, on the server. A civilian is a model built from a stored player's look (AvatarPool:
--- blocky user ids; the username is never shown, the head is the classic one, the scale evened out), tagged Civilian,
--- walking with the player's own idle, walk, run and jump clips. Each runs one thread through modes:
+-- any body with a Robux item on; the username is never shown, the head is the classic one, the scale evened out),
+-- tagged Civilian, walking with the player's own idle, walk, run and jump clips; a quarter carry a suitcase. Each runs
+-- one thread through modes:
 --   normal   street legs along the footpaths (PolicePatrols.walkway), something to do where a leg ends (a look round, a
 --            phone, a wave at a passing player), sometimes a chat with another civilian ("listen" is the other side),
---            sometimes a visit to an open robbery landmark: a queue at a staff member's counter, the landmark's own
---            clips and lines (the staff answer), out again
+--            sometimes a visit to an open robbery landmark, in at its door and through its steps (LANDMARKS: the queue
+--            and paying at a counter, a chair (a meal with a tray at SlowFoods), the shelves, a look round with a chat
+--            between visitors, the Casino's slot machines), with what it hands over (a tray, a bag), out at its door
 --   talk     a player opened the E talk (CivilianClient): stands still facing them
---   cower    their landmark is being robbed: down until it is over, then "leave" (bystanders leave after)
+--   cower    their landmark is being robbed: down until it is over (braced against the counter when at one), then
+--            "leave" (bystanders leave after)
 --   duck     a gun on them from further off: down, scared; flees once the gun is off them
 --   handsUp  a gun on them from close: hands up; held HOLDUP_SECONDS it is a hold-up, cash drops (CashService) and
 --            once the gun is off them they phone the police
---   flee     gunfire, a kill, a feared player: runs away, scared ("avoid" walks off quickly, from a wanted player)
+--   flee     gunfire, a kill, a feared player: runs away, scared, dropping what it held ("avoid" walks off quickly,
+--            from a wanted player or one it holds a grudge against)
 --   call     a witness of a player's crime: off a little way, then phones the police; CALL_TIME later that player's heat
 --            rises, unless the caller was stopped first (killed or held up)
--- About MAX_CIVILIANS stand round the players: each appears out of every player's sight on a footpath and is gone once
--- DESPAWN studs from them all. Their lines go over their heads through PoliceRemotes.Callout (PoliceClient's bubble);
--- PoliceClient also reports a gun on them (AimedAt). CivilianRunner calls start().
+-- A fright makes it nervous (no talk with anyone) for a minute or two and holds a grudge against the player for good
+-- (upset). About MAX_CIVILIANS live over the whole city, SPACING apart, at least NEAR_MIN round every player, each
+-- appearing out of every player's sight on a footpath. Their lines go over their heads through PoliceRemotes.Callout
+-- (PoliceClient's bubble); PoliceClient also reports a gun on them (AimedAt). CivilianRunner calls start().
 local CollectionService = game:GetService("CollectionService")
 local PathfindingService = game:GetService("PathfindingService")
 local PhysicsService = game:GetService("PhysicsService")
@@ -43,11 +49,22 @@ local locomotionAnimations = require(ReplicatedStorage.Movement.Scripts.locomoti
 local CivilianService = {}
 
 CivilianService.TAG = "Civilian"
-local MAX_CIVILIANS = 20
+-- The crowd (2026-12-03 round 2, developer: "they're all clustered in one area rather than across the map"; picked
+-- "Whole city, ~40 spread"): MAX_CIVILIANS over the whole city, none spawned within SPACING studs of another, and at
+-- least NEAR_MIN round every player (spawned SPAWN_MIN..SPAWN_MAX out, out of sight); further than ACTIVE from every
+-- player a civilian only stands (no pathfinding: nobody is there to see it walk).
+local MAX_CIVILIANS = 40
 local NEAR = 230 -- studs: a civilian counts as round a player inside this
-local SPAWN_MIN, SPAWN_MAX, SPAWN_TRIES = 70, 190, 8
-local DESPAWN = 320
+local NEAR_MIN = 10
+local SPACING = 40
+local ACTIVE = 260
+local SPAWN_MIN, SPAWN_MAX, SPAWN_TRIES = 70, 220, 12
 local WALK_SPEED, HURRY_SPEED, RUN_SPEED = 7, 11, 19
+-- The grudge (developer: "You can't talk to a npc that was scared or hit by you for at least some time"; picked
+-- "Remembers you until gone"): a civilian hurt, aimed at, shot near or frightened by a player never talks to that
+-- player again and backs off when they come within BACK_RANGE; for NERVOUS_MIN..MAX s it talks to nobody.
+local NERVOUS_MIN, NERVOUS_MAX, BACK_RANGE, BACK_AGAIN = 60, 120, 14, 4
+local SUITCASE_SHARE = 0.25 -- of the civilians carry a suitcase (and prefer the Bank and the Casino)
 local LEG_MIN, LEG_MAX = 30, 90
 local VISIT_RANGE, VISIT_CHANCE, CHAT_CHANCE = 320, 0.3, 0.15
 local QUEUE_GAP = 3.2
@@ -64,47 +81,73 @@ local WARM_TEMPLATES = 40 -- avatars built ahead (variety), one every WARM_EVERY
 local WARM_EVERY = 2
 local GROUP = "Civilians"
 
--- Clip ids. The four reactions borrow the heist civilians' Scared clip (NPCReactionAnimator) and the phone a standing
--- idle, until the new scared, get down, hands up and phone clips (animate-roblox-characters, GIFs to the developer
--- first) are approved and uploaded: then only these ids change.
+-- Clip ids (2026-12-03 round 2, developer: "The NPC animations is off, instead of reusing from OBT, how about find from
+-- creator store ... other animation like sitting or waiting/queuing, calling on phone and others, can use our skill").
+-- The OBT NPC_ clips are gone (the "eating" one sat them on the floor beside the chairs). The Creator Store's animation
+-- dummies held fights, dances and R6 clips; the one R15 everyday set ("R15 Roblox Animations") is Roblox's own
+-- default Animate, whose ids play in any game: those are used as they are. The rest are the group's Route C clips
+-- (animate-roblox-characters; GIFs in Blender/_skill/CrimeLife/Civilians/gif; ids in Blender/_enemies/ids.json).
 CivilianService.CLIPS = {
-	scared = "88601399527319",
-	getDown = "88601399527319",
-	handsUp = "88601399527319",
-	phone = "129488829548739",
-	-- Roblox's own emotes (the default Animate's), one-shot
+	scared = "95444455430597",
+	getDown = "86697036814931",
+	handsUp = "114053985703924",
+	phone = "127977691958193",
+	-- the heist civilians' Scared clip, braced against a counter: only for one standing at a counter (developer: "that
+	-- reused scared animation is only for NPCs that's in front of desk because the animation makes them against the desk")
+	deskScared = "88601399527319",
+	-- Roblox's own (the default Animate's)
 	wave = "507770239",
 	point = "507770453",
 	cheer = "507770677",
 	laugh = "507770818",
-	-- the group's NPC_ clips (Blender/_enemies/ids.json)
-	standing = "125576514332579",
-	visitor = "129488829548739",
-	gleeful = "129879953968084",
-	lean = "86495719209131",
-	counter = "106087945191011",
-	typing = "122644710814420",
-	eating = "134880429217990",
-	inspecting = "120429127306159",
-	lecturing = "96133229516977",
-	alert = "132060873466258",
+	lookAround = "507766666",
+	sit = "2506281703",
+	-- Route C, round 2 (Blender/_skill/CrimeLife/Civilians/civ_clips.py; GIFs in Civilians/gif)
+	wait = "136136651335781", -- a queue: weight shifting, a look along the line, a look at the watch
+	talk = "120206816934674",
+	pay = "77609993550387", -- a card tapped on the reader, twice
+	browse = "85352700280223", -- reading a shelf, reaching up to one
+	tray = "103694171041945", -- both arms only: forearms level under a tray (over the walk), Action2
+	carry = "93241589040779", -- the right arm only: a bag or a suitcase by its handle (over the walk), Action2
+	eat = "104741776523278", -- waist, neck and arms, seated at a table (over the sit), Action2
 }
 local CLIPS = CivilianService.CLIPS
 local ONE_SHOT = { wave = true, point = true, cheer = true, laugh = true }
-local REACTION = { scared = true, getDown = true, handsUp = true, phone = true }
-local AMBIENT = { "standing", "visitor", "phone", "point", "laugh", "gleeful", "inspecting", "standing" }
+local REACTION = { scared = true, getDown = true, handsUp = true, phone = true, deskScared = true }
+local HOLD = { tray = true, carry = true, eat = true } -- a second layer over the activity (civ.hold)
+local AMBIENT = { "lookAround", "wait", "phone", "point", "laugh", "lookAround", "wait" }
 
--- The robbery landmarks with staff to visit: the entrance (its exit marker), staff to skip (the SlowFoods manager stands
--- behind the counter), the clips at the counter and after it.
+-- What a civilian carries (ServerStorage.CivilianProps.<name>: script-free models, pivot space X thin, Y up, Z along;
+-- the Tray and the Bag are the geometry of Creator Store models 82490557002716 and 130031098634830 (their bundled
+-- scripts and GUIs left out), the Suitcase is built from parts; the pivot goes to `part` * `grip` and the PrimaryPart is
+-- welded there; developer: "give them props ... when the civilian orders and holds a tray of food, give him the tray of food.
+-- Same goes for people who do shopping in the gas2go or carrying suitcases in bank or casino").
+CivilianService.PROPS = {
+	Tray = { part = "UpperTorso", grip = CFrame.new(0, 0.4, -1.39), clip = "tray" }, -- on the level forearms, clear of the chest
+	Bag = { part = "RightHand", grip = CFrame.new(0, -0.95, 0), clip = "carry" },
+	Suitcase = { part = "RightHand", grip = CFrame.new(0, -0.86, 0), clip = "carry" },
+}
+local PROPS = CivilianService.PROPS
+
+-- The robbery landmarks (developer: "when they are inside of the robbery buildings, they must follow the structure
+-- movement inside of the buildings such as queuing, looking around, sitting a seat, conversing with each other"): the
+-- entrance (its exit marker), staff to skip (the SlowFoods manager stands behind the counter), and the visit's steps:
+--   queue    the line at a staff member's counter, then pay there (the staff answer); `take` is handed over
+--   seat     a free chair (a Table And Chairs set, or a chair model in `chairs`); with a tray it is a meal
+--   browse   the shelves: a spot inside facing the nearest shelf or wall
+--   look     a spot inside, looking round; another visitor idle there may come and chat
+--   machine  a slot machine or an ATM (tags in `machines`), pressed for a while
 CivilianService.LANDMARKS = {
 	SlowFoods = { marker = { "SlowFoodsMarkers", "SlowFoodsExitSpawn" }, skip = { Manager = true },
-		counter = { "lean", "counter" }, after = { "eating", "visitor", "laugh" } },
-	Bank = { marker = { "HeistMarkers", "ExitSpawn" }, skip = {},
-		counter = { "lean", "typing" }, after = { "visitor", "standing", "typing" } },
+		steps = { "queue", "seat" }, take = "Tray" },
+	Bank = { marker = { "HeistMarkers", "ExitSpawn" }, skip = {}, chairs = "Chairs",
+		steps = { "seat?", "queue", "look?" }, suitcase = true },
 	Gas2Go = { marker = { "Gas2GoMarkers", "Gas2GoExitSpawn" }, skip = {},
-		counter = { "counter", "lean" }, after = { "inspecting", "visitor" } },
+		steps = { "browse", "browse?", "queue" }, take = "Bag" },
 	NewsStation = { marker = { "NewsStationMarkers", "NewsStationExitSpawn" }, skip = {},
-		counter = { "lecturing", "alert" }, after = { "gleeful", "visitor", "cheer" } },
+		steps = { "look", "seat?", "queue" } },
+	Casino = { marker = { "CasinoMarkers", "CasinoExitSpawn" }, skip = {}, machines = { "CasinoSlot", "CasinoJackpot" },
+		steps = { "machine", "look?", "machine?" }, suitcase = true, noStaff = true },
 }
 local LANDMARKS = CivilianService.LANDMARKS
 
@@ -119,6 +162,8 @@ CivilianService.LINES = {
 	Bank = { "I'd like to make a deposit.", "Just checking my balance.", "Can I cash this check?", "Is my loan approved?" },
 	Gas2Go = { "Pump four, please.", "And a pack of gum.", "Just the snacks today.", "Do you sell ice?" },
 	NewsStation = { "Am I on TV?", "I have a story for you!", "Is this live?", "Can I say hi to my mom?" },
+	Casino = { "Come on, lucky seven!", "Just one more spin.", "Jackpot, please!", "I can feel it this time.", "Ugh, so close!" },
+	SlowFoodsSeat = { "Mmm, so good.", "These fries are perfect.", "Best burger in town.", "I needed this." },
 	staffSlowFoods = { "Coming right up!", "Anything else?", "That's twelve bucks." },
 	staffBank = { "One moment, please.", "Sign here.", "All done. Have a nice day." },
 	staffGas2Go = { "That all?", "Have a good one.", "Cash or card?" },
@@ -133,6 +178,8 @@ CivilianService.LINES = {
 	called = { "They're on their way!", "The cops are coming!", "Police are coming for you!" },
 	fear = { "That's the one from the news!", "Stay away from me!", "Don't look at them...", "Keep walking, keep walking." },
 	hurt = { "Ow!", "What was that for?!", "Help!" },
+	grudge = { "Stay away from me!", "Don't come any closer!", "Leave me alone!", "I know what you did!" },
+	nervous = { "Not now, please.", "I just want to go home.", "Please, keep your distance.", "I'm still shaking..." },
 }
 local LINES = CivilianService.LINES
 
@@ -305,25 +352,241 @@ local function staffOf(loc: string): { Model }
 	return list
 end
 
--- An open landmark near `civ` with room at a counter: (loc, queue), or nil.
-local function landmarkFor(civ: any): (string?, Queue?)
+-- A queue with room at one of `loc`'s counters, or nil.
+local function queueAt(loc: string): Queue?
 	local options = {}
-	for loc in LANDMARKS do
-		local entrance = entranceOf(loc)
-		if entrance and isOpen(loc) and (entrance - civ.root.Position).Magnitude <= VISIT_RANGE then
-			for _, staff in staffOf(loc) do
-				local q = queueFor(loc, staff)
-				if q and #q.members < #q.spots then
-					table.insert(options, { loc, q })
+	for _, staff in staffOf(loc) do
+		local q = queueFor(loc, staff)
+		if q and #q.members < #q.spots then
+			table.insert(options, q)
+		end
+	end
+	return if #options > 0 then pick(options) else nil
+end
+
+-- The machines of `loc` (its `machines` tags within 150 studs of its entrance): { model, stand, look, taken }, built once.
+local machineSpots: { [string]: { any } } = {}
+local function machinesOf(loc: string): { any }
+	local cached = machineSpots[loc]
+	if cached then
+		return cached
+	end
+	local list = {}
+	local entrance = entranceOf(loc)
+	for _, tag in LANDMARKS[loc].machines or {} do
+		for _, m in CollectionService:GetTagged(tag) do
+			local pivot = if m:IsA("Model") then m:GetPivot() elseif m:IsA("BasePart") then m.CFrame else nil
+			if pivot and entrance and (pivot.Position - entrance).Magnitude < 150 then
+				-- its front: the pivot's look side when there is floor and room there, else the back
+				local exclude = characters()
+				table.insert(exclude, m)
+				for _, side in { 1, -1 } do
+					local look = flat(pivot.LookVector) * side
+					local stand = standAt(pivot.Position + look * 3.2, exclude)
+					if stand then
+						table.insert(list, { model = m, stand = stand, look = -look, taken = nil })
+						break
+					end
 				end
 			end
 		end
 	end
-	if #options == 0 then
-		return nil, nil
+	machineSpots[loc] = list
+	return list
+end
+
+local function freeMachine(loc: string): any?
+	local free = {}
+	for _, spot in machinesOf(loc) do
+		if not spot.taken and spot.model.Parent then
+			table.insert(free, spot)
+		end
 	end
-	local choice = pick(options)
-	return choice[1], choice[2]
+	return if #free > 0 then pick(free) else nil
+end
+
+-- The chairs of `loc` a civilian can sit on: every Table And Chairs set (the biggest part is the table, the rest its
+-- chairs, each facing it) and the chair models in its `chairs` model (each facing away from its highest part, the
+-- back). { seat (an invisible Seat, CanTouch off: only CivilianService sits anyone on it), stand, table (where a tray
+-- goes, or nil), taken }. Built once.
+local seatSpots: { [string]: { any } } = {}
+local seatFolder: Folder? = nil
+local seatRay = RaycastParams.new()
+seatRay.FilterType = Enum.RaycastFilterType.Include
+
+local function makeSeat(loc: string, top: Vector3, facing: Vector3, chair: Instance, tablePart: BasePart?): any?
+	-- back and beside the chair: straight beside it the stand box meets the table's bounding box (5.3 wide), and the
+	-- chair's own box is left out (2026-12-03, every SlowFoods chair was refused)
+	local exclude = characters()
+	table.insert(exclude, chair)
+	local right = facing:Cross(Vector3.yAxis)
+	local stand = nil
+	for _, offset in { right * 2.2 - facing * 1.6, -right * 2.2 - facing * 1.6, -facing * 2.6 } do
+		stand = standAt(top + offset, exclude)
+		if stand then
+			break
+		end
+	end
+	if not stand then
+		return nil
+	end
+	local seat = Instance.new("Seat")
+	seat.Name = loc .. "Seat"
+	seat.Size = Vector3.new(2, 0.2, 2)
+	seat.Transparency = 1
+	seat.Anchored = true
+	seat.CanCollide, seat.CanTouch, seat.CanQuery = false, false, false
+	seat.CFrame = CFrame.lookAt(top - Vector3.new(0, 0.1, 0), top - Vector3.new(0, 0.1, 0) + facing)
+	seat.Parent = seatFolder
+	local tableTop = nil
+	if tablePart then
+		seatRay.FilterDescendantsInstances = { tablePart }
+		local probe = top + facing * 2.1
+		local hit = Workspace:Raycast(Vector3.new(probe.X, tablePart.Position.Y + tablePart.Size.Y, probe.Z), Vector3.new(0, -tablePart.Size.Y * 2, 0), seatRay)
+		tableTop = hit and hit.Position
+	end
+	return { seat = seat, stand = stand, table = tableTop, facing = facing, taken = nil, chair = chair }
+end
+
+local function seatsOf(loc: string): { any }
+	local cached = seatSpots[loc]
+	if cached then
+		return cached
+	end
+	local list = {}
+	seatSpots[loc] = list
+	local model = Workspace:FindFirstChild(loc)
+	if not (model and seatFolder) then
+		return list
+	end
+	local function seatTop(chair: Instance, at: Vector3, height: number): Vector3?
+		seatRay.FilterDescendantsInstances = { chair }
+		local hit = Workspace:Raycast(at + Vector3.new(0, height, 0), Vector3.new(0, -height * 2, 0), seatRay)
+		return hit and hit.Position
+	end
+	for _, set in model:GetDescendants() do
+		if set:IsA("Model") and string.lower(set.Name) == "table and chairs" then
+			local parts = {}
+			for _, p in set:GetChildren() do
+				if p:IsA("BasePart") then
+					table.insert(parts, p)
+				end
+			end
+			table.sort(parts, function(a, b)
+				return a.Size.X * a.Size.Z > b.Size.X * b.Size.Z
+			end)
+			local tablePart = parts[1]
+			for i = 2, #parts do
+				local chair = parts[i]
+				local to = flat(tablePart.Position - chair.Position)
+				if to.Magnitude > 0.5 then
+					local facing = to.Unit
+					local top = seatTop(chair, chair.Position + facing * 0.35, chair.Size.Y)
+					local spot = top and makeSeat(loc, top, facing, chair, tablePart)
+					if spot then
+						table.insert(list, spot)
+					end
+				end
+			end
+		end
+	end
+	local chairs = LANDMARKS[loc].chairs and model:FindFirstChild(LANDMARKS[loc].chairs, true)
+	if chairs then
+		for _, chair in chairs:GetChildren() do
+			if chair:IsA("Model") then
+				local cf = chair:GetBoundingBox()
+				local highest: BasePart? = nil
+				for _, p in chair:GetDescendants() do
+					if p:IsA("BasePart") and (not highest or p.Position.Y > highest.Position.Y) then
+						highest = p
+					end
+				end
+				local away = highest and flat(cf.Position - highest.Position)
+				if away and away.Magnitude > 0.2 then
+					local facing = away.Unit
+					local top = seatTop(chair, cf.Position + facing * 0.3, 6)
+					local spot = top and makeSeat(loc, top, facing, chair, nil)
+					if spot then
+						table.insert(list, spot)
+					end
+				end
+			end
+		end
+	end
+	return list
+end
+
+local function freeSeat(loc: string, near: Vector3): any?
+	local best, bestD = nil, math.huge
+	for _, spot in seatsOf(loc) do
+		local d = (spot.stand - near).Magnitude + math.random() * 12 -- the nearest few, not always the same one
+		if not spot.taken and d < bestD then
+			best, bestD = spot, d
+		end
+	end
+	return best
+end
+
+-- Where `loc`'s inside is: in front of its counters (its staff), or among its machines.
+local function interiorOf(loc: string): Vector3?
+	local sum, n = Vector3.zero, 0
+	for _, staff in staffOf(loc) do
+		local root = staff:FindFirstChild("HumanoidRootPart") :: BasePart?
+		if root then
+			sum += root.Position + flat(root.CFrame.LookVector) * 9
+			n += 1
+		end
+	end
+	if n == 0 then
+		for _, spot in machinesOf(loc) do
+			sum += spot.stand
+			n += 1
+		end
+	end
+	return if n > 0 then sum / n else nil
+end
+
+local roofRay = RaycastParams.new()
+roofRay.FilterType = Enum.RaycastFilterType.Exclude
+roofRay.RespectCanCollide = true
+
+-- Is `p` inside landmark `loc`: a roof over it and its staff or machines near? (The landmark model's box is no use: it
+-- also holds the lot outside, trees and parking, 177 by 233 studs at SlowFoods; the Casino's is under the Map.)
+local function indoorsAt(loc: string, p: Vector3): boolean
+	roofRay.FilterDescendantsInstances = characters()
+	if not Workspace:Raycast(p, Vector3.new(0, 30, 0), roofRay) then
+		return false
+	end
+	for _, staff in staffOf(loc) do
+		local root = staff:FindFirstChild("HumanoidRootPart") :: BasePart?
+		if root and (root.Position - p).Magnitude < 45 then
+			return true
+		end
+	end
+	for _, spot in machinesOf(loc) do
+		if (spot.stand - p).Magnitude < 45 then
+			return true
+		end
+	end
+	return false
+end
+
+-- An open landmark near `civ` it can visit (room in a queue, or a free machine): its name, or nil. A suitcase
+-- prefers the Bank and the Casino, the rest the others.
+local function landmarkFor(civ: any): string?
+	local options = {}
+	for loc, lm in LANDMARKS do
+		local entrance = entranceOf(loc)
+		if entrance and isOpen(loc) and (entrance - civ.root.Position).Magnitude <= VISIT_RANGE
+			and (if lm.noStaff then freeMachine(loc) ~= nil else queueAt(loc) ~= nil)
+		then
+			local weight = if (civ.propName == "Suitcase") == (lm.suitcase == true) then 3 else 1
+			for _ = 1, weight do
+				table.insert(options, loc)
+			end
+		end
+	end
+	return if #options > 0 then pick(options) else nil
 end
 
 ------------------------------------------------------------------------------------------------ speech
@@ -368,9 +631,133 @@ local function track(civ: any, key: string): AnimationTrack?
 	if not ok then
 		return nil
 	end
-	result.Priority = if REACTION[key] then Enum.AnimationPriority.Action2 else Enum.AnimationPriority.Action
+	result.Priority = if REACTION[key] or HOLD[key] then Enum.AnimationPriority.Action2 else Enum.AnimationPriority.Action
 	civ.tracks[key] = result
 	return result
+end
+
+-- The second layer (a HOLD clip over the activity: a tray, a bag, eating); nil stops it.
+local function hold(civ: any, key: string?)
+	local current = civ.hold
+	if current and current.IsPlaying then
+		current:Stop(0.25)
+	end
+	civ.hold = nil
+	if not key or civ.dead then
+		return
+	end
+	local t = track(civ, key)
+	if t then
+		t.Looped = true
+		t:Play(0.25)
+		civ.hold = t
+	end
+end
+
+------------------------------------------------------------------------------------------------ props
+local propsFolder: Instance? = nil
+
+-- Hands `civ` the prop `name` (PROPS), welded where it is held, and plays its hold clip.
+local function giveProp(civ: any, name: string)
+	local spec = PROPS[name]
+	local template = propsFolder and propsFolder:FindFirstChild(name)
+	local part = spec and civ.model:FindFirstChild(spec.part) :: BasePart?
+	if not (spec and template and part) or civ.dead then
+		return
+	end
+	if civ.prop then
+		civ.prop:Destroy()
+	end
+	local prop = (template :: Model):Clone()
+	for _, p in prop:GetDescendants() do
+		if p:IsA("BasePart") then
+			p.Anchored = false
+			p.Massless = true
+			p.CanCollide, p.CanQuery, p.CanTouch = false, false, false
+			p.CollisionGroup = GROUP
+		end
+	end
+	prop:PivotTo(part.CFrame * spec.grip)
+	local weld = Instance.new("WeldConstraint")
+	weld.Part0 = part
+	weld.Part1 = prop.PrimaryPart
+	weld.Parent = prop
+	prop.Parent = civ.model
+	civ.prop, civ.propName = prop, name
+	hold(civ, spec.clip)
+	if name == "Tray" then
+		-- arm lengths differ per avatar: once the tray clip has faded in, lift or lower the tray so it rests on the
+		-- hands (2026-12-03, the fixed grip sank 0.2 to 0.5 into them on real avatars)
+		task.delay(0.6, function()
+			local right, left = civ.model:FindFirstChild("RightHand"), civ.model:FindFirstChild("LeftHand")
+			if civ.prop ~= prop or not prop.Parent or not (right and left and right:IsA("BasePart") and left:IsA("BasePart")) then
+				return
+			end
+			local function top(p: BasePart): number
+				local h, best = p.Size / 2, -math.huge
+				for _, c in { Vector3.new(1, 1, 1), Vector3.new(-1, 1, 1), Vector3.new(1, 1, -1), Vector3.new(-1, 1, -1),
+					Vector3.new(1, -1, 1), Vector3.new(-1, -1, 1), Vector3.new(1, -1, -1), Vector3.new(-1, -1, -1) } do
+					best = math.max(best, p.CFrame:PointToWorldSpace(h * c).Y)
+				end
+				return best
+			end
+			local box, size = prop:GetBoundingBox()
+			local lift = math.max(top(right), top(left)) - (box.Position.Y - size.Y / 2)
+			if math.abs(lift) > 0.03 and math.abs(lift) < 1.5 then
+				weld:Destroy()
+				prop:PivotTo(prop:GetPivot() + Vector3.new(0, lift, 0))
+				local again = Instance.new("WeldConstraint")
+				again.Part0 = part
+				again.Part1 = prop.PrimaryPart
+				again.Parent = prop
+			end
+		end)
+	end
+end
+
+-- Takes the prop away; `drop` lets it fall where they stand (frightened), gone a few seconds later.
+local function dropProp(civ: any, drop: boolean?)
+	local prop = civ.prop
+	civ.prop, civ.propName = nil, nil
+	hold(civ, nil)
+	if not prop then
+		return
+	end
+	if drop and prop.Parent and folder then
+		for _, d in prop:GetDescendants() do
+			if d:IsA("WeldConstraint") then
+				d:Destroy()
+			elseif d:IsA("BasePart") then
+				d.CanCollide = true
+			end
+		end
+		prop.Parent = folder
+		task.delay(8, function()
+			prop:Destroy()
+		end)
+	else
+		prop:Destroy()
+	end
+end
+
+-- Off the seat they sit on, standing beside it.
+local function unsit(civ: any)
+	local spot = civ.seatSpot
+	if not spot then
+		return
+	end
+	civ.seatSpot = nil
+	if spot.taken == civ then
+		spot.taken = nil
+	end
+	local weld = spot.seat:FindFirstChild("SeatWeld")
+	if weld then
+		weld:Destroy()
+	end
+	civ.humanoid.Sit = false
+	if not civ.dead then
+		civ.root.CFrame = CFrame.lookAt(spot.stand, spot.stand + spot.facing)
+	end
 end
 
 -- Plays the activity `key` (looped unless it is an emote), stopping the one before; nil just stops.
@@ -415,19 +802,53 @@ local function updateLocomotion(civ: any)
 end
 
 ------------------------------------------------------------------------------------------------ modes
+-- The talk prompt: only calm (normal, or already talking) and not nervous. A grudge hides it from that player alone
+-- (CivilianClient reads the Grudge attribute; onTalking refuses it too).
+local function refreshPrompt(civ: any)
+	local calm = (civ.mode == "normal" or civ.mode == "talk") and os.clock() >= civ.nervousUntil
+	civ.prompt.MaxActivationDistance = if calm then TALK_DISTANCE else 0
+	civ.model:SetAttribute("Scared", SCARED_MODE[civ.mode] == true or os.clock() < civ.nervousUntil)
+end
+
+-- Frightened by `player` (nil: by an NPC): nervous with everyone for a while, and with that player for good.
+local function upset(civ: any, player: Player?)
+	if civ.dead then
+		return
+	end
+	civ.nervousUntil = math.max(civ.nervousUntil, os.clock() + NERVOUS_MIN + math.random() * (NERVOUS_MAX - NERVOUS_MIN))
+	if player and not civ.grudge[player] then
+		civ.grudge[player] = true
+		local ids = {}
+		for p in civ.grudge do
+			table.insert(ids, tostring(p.UserId))
+		end
+		civ.model:SetAttribute("Grudge", "," .. table.concat(ids, ",") .. ",")
+	end
+	refreshPrompt(civ)
+end
+CivilianService.upset = upset
+
 local function setMode(civ: any, mode: string, data: any?)
 	if civ.dead then
 		return
 	end
 	leaveQueue(civ)
+	unsit(civ)
+	if civ.machine then
+		civ.machine.taken = nil
+		civ.machine = nil
+	end
+	if SCARED_MODE[mode] then
+		dropProp(civ, true) -- a fright: whatever they held falls
+	end
+	civ.idleAt = nil
 	civ.mode, civ.data = mode, data or {}
 	civ.token += 1
 	play(civ, nil)
 	civ.humanoid:MoveTo(civ.root.Position)
-	civ.model:SetAttribute("Scared", SCARED_MODE[mode] == true)
 	civ.model:SetAttribute("Calling", false)
 	civ.model:SetAttribute("Mode", mode)
-	civ.prompt.MaxActivationDistance = if mode == "normal" or mode == "talk" then TALK_DISTANCE else 0
+	refreshPrompt(civ)
 end
 CivilianService.setMode = setMode
 
@@ -517,10 +938,10 @@ local function nearestPlayer(position: Vector3, range: number): (Player?, BasePa
 	return best, bestRoot
 end
 
--- Something to do where a leg ends: wave at a player passing close, or one of the AMBIENT clips.
+-- Something to do where a leg ends: wave at a player passing close (not one they are afraid of), or an AMBIENT clip.
 local function idle(civ: any, token: number)
 	local player, theirs = nearestPlayer(civ.root.Position, WAVE_RANGE)
-	if player and theirs and math.random() < 0.5 then
+	if player and theirs and not civ.grudge[player] and os.clock() >= civ.nervousUntil and math.random() < 0.5 then
 		face(civ, theirs.Position)
 		play(civ, "wave")
 		say(civ, "greet")
@@ -530,7 +951,7 @@ local function idle(civ: any, token: number)
 	end
 	play(civ, pick(AMBIENT))
 	if math.random() < 0.3 then
-		say(civ, "street")
+		say(civ, if os.clock() < civ.nervousUntil then "nervous" else "street")
 	end
 	pause(civ, token, 3 + math.random() * 5)
 	play(civ, nil)
@@ -538,85 +959,13 @@ end
 
 local MODES: { [string]: (any, number) -> () } = {}
 
--- A visit: the queue at a counter, the landmark's clip and line there (the staff answer), its after clip a step back,
--- out at the entrance. False when no landmark near is open with room.
-local function visit(civ: any, token: number): boolean
-	local loc, q = landmarkFor(civ)
-	if not (loc and q) then
-		return false
-	end
-	-- walk up first and take a place on arrival: a place taken from across the city kept those already waiting behind
-	-- an empty counter (measured 2026-12-03 at Gas2Go)
-	if not walkTo(civ, token, q.spots[#q.spots], WALK_SPEED) or not CivilianService._joinQueue(q, civ) then
-		return true
-	end
-	local lm = LANDMARKS[loc]
-	while true do
-		local i = table.find(q.members, civ)
-		if not i or not still(civ, token) then
-			return true
-		end
-		local spot = q.spots[i]
-		if flat(spot - civ.root.Position).Magnitude > 1.5 and not walkTo(civ, token, spot, WALK_SPEED) then
-			leaveQueue(civ)
-			return true
-		end
-		local staffRoot = q.staff:FindFirstChild("HumanoidRootPart") :: BasePart?
-		if staffRoot then
-			face(civ, staffRoot.Position)
-		end
-		if table.find(q.members, civ) == 1 then
-			break
-		end
-		if not civ.activity then
-			play(civ, "visitor")
-		end
-		if not pause(civ, token, 1) then
-			return true
-		end
-	end
-	-- at the counter
-	play(civ, pick(lm.counter))
-	say(civ, loc, true)
-	local staff = q.staff
-	task.delay(1.6, function()
-		local humanoid = staff:FindFirstChildOfClass("Humanoid")
-		if staff.Parent and humanoid and humanoid.Health > 0 and civ.mode == "normal" and not civ.dead then
-			sayText(staff, pick(LINES["staff" .. loc]), "civ")
-		end
-	end)
-	if not pause(civ, token, 6 + math.random() * 5) then
-		return true
-	end
-	local counterSpot = q.spots[1]
-	leaveQueue(civ)
-	-- a few steps back from the counter and aside (clear of the queue), the landmark's after clip; only once there, or
-	-- it played on the counter place under the next customer (civilians pass through each other)
-	local aside = q.look:Cross(Vector3.yAxis) * (if math.random() < 0.5 then -1 else 1) * (4 + math.random() * 3)
-	local back = counterSpot + q.look * (3 + math.random() * 3)
-	local after = standAt(back + aside, characters()) or standAt(back - aside, characters())
-	if after and walkTo(civ, token, after, WALK_SPEED) then
-		play(civ, pick(lm.after))
-		if not pause(civ, token, 6 + math.random() * 8) then
-			return true
-		end
-		play(civ, nil)
-	end
-	if not still(civ, token) then
-		return true
-	end
-	local entrance = entranceOf(loc)
-	if entrance then
-		walkTo(civ, token, entrance, WALK_SPEED)
-	end
-	return true
-end
-
--- A chat: another calm civilian near stops ("listen"), this one walks up, they trade lines.
-local function chat(civ: any, token: number): boolean
+-- A chat: another calm civilian near stops ("listen"), this one walks up, they trade lines. Inside a landmark (`loc`)
+-- only with a visitor standing idle there (civ.idleAt), who goes on out afterwards; outside only with one who is not.
+local function chat(civ: any, token: number, loc: string?): boolean
+	civ.idleAt = nil
 	local partner = nil
 	for _, other in civs do
-		if other ~= civ and not other.dead and other.mode == "normal"
+		if other ~= civ and not other.dead and other.mode == "normal" and other.idleAt == loc
 			and (other.root.Position - civ.root.Position).Magnitude < 30
 		then
 			partner = other
@@ -629,7 +978,11 @@ local function chat(civ: any, token: number): boolean
 	setMode(partner, "listen", { with = civ, untilTime = os.clock() + 25 })
 	local function release()
 		if partner.mode == "listen" and partner.data.with == civ then
-			setMode(partner, "normal")
+			if loc then
+				setMode(partner, "leave", { loc = loc, quiet = true })
+			else
+				setMode(partner, "normal")
+			end
 		end
 	end
 	local away = flat(civ.root.Position - partner.root.Position)
@@ -640,46 +993,310 @@ local function chat(civ: any, token: number): boolean
 	end
 	face(civ, partner.root.Position)
 	face(partner, civ.root.Position)
-	play(partner, "standing")
-	for _ = 1, 2 do
+	for _ = 1, math.random(2, 3) do
 		if partner.mode ~= "listen" then
 			break
 		end
-		play(civ, "lecturing")
+		play(civ, "talk")
+		play(partner, nil)
 		say(civ, "chatAsk", true)
-		if not pause(civ, token, 2.6) then
+		if not pause(civ, token, 2.8) then
 			release()
 			return true
 		end
-		play(civ, "standing")
+		play(civ, nil)
 		if partner.mode == "listen" then
-			play(partner, pick({ "laugh", "standing", "gleeful" }))
+			play(partner, pick({ "talk", "laugh", "talk" }))
 			say(partner, "chatAnswer", true)
 		end
-		if not pause(civ, token, 2.6) then
+		if not pause(civ, token, 2.8) then
 			release()
 			return true
 		end
 	end
+	play(partner, nil)
 	play(civ, "wave")
 	release()
 	pause(civ, token, 1.5)
 	return true
 end
 
+-- A spot to stand at inside `loc` (round its counters or machines, under its roof, free of others), or nil.
+local function insideSpot(loc: string): Vector3?
+	local center = interiorOf(loc)
+	if not center then
+		return nil
+	end
+	local exclude = characters()
+	for _ = 1, 14 do
+		local angle, r = math.random() * 2 * math.pi, 3 + math.random() * 14
+		local p = standAt(center + Vector3.new(math.cos(angle) * r, 0, math.sin(angle) * r), exclude)
+		if p and indoorsAt(loc, p) then
+			return p
+		end
+	end
+	return nil
+end
+
+-- The steps of a visit (LANDMARKS steps): each returns false once the civilian was interrupted.
+local STEPS: { [string]: (any, number, string) -> boolean } = {}
+
+-- The line at a counter, then paying there (the staff answer); the landmark's `take` is handed over, and they step
+-- aside so the next one comes up.
+STEPS.queue = function(civ: any, token: number, loc: string): boolean
+	local q = queueAt(loc)
+	if not q then
+		return true
+	end
+	-- walk up first and take a place on arrival: a place taken from across the city kept those already waiting behind
+	-- an empty counter (measured 2026-12-03 at Gas2Go)
+	if not walkTo(civ, token, q.spots[#q.spots], WALK_SPEED) or not CivilianService._joinQueue(q, civ) then
+		return still(civ, token)
+	end
+	while true do
+		local i = table.find(q.members, civ)
+		if not i or not still(civ, token) then
+			return still(civ, token)
+		end
+		local spot = q.spots[i]
+		if flat(spot - civ.root.Position).Magnitude > 1.5 and not walkTo(civ, token, spot, WALK_SPEED) then
+			leaveQueue(civ)
+			return still(civ, token)
+		end
+		local staffRoot = q.staff:FindFirstChild("HumanoidRootPart") :: BasePart?
+		if staffRoot then
+			face(civ, staffRoot.Position)
+		end
+		if i == 1 then
+			break
+		end
+		if not civ.activity then
+			play(civ, "wait")
+		end
+		if not pause(civ, token, 1) then
+			return false
+		end
+	end
+	play(civ, "pay")
+	say(civ, loc, true)
+	local staff = q.staff
+	task.delay(1.6, function()
+		local humanoid = staff:FindFirstChildOfClass("Humanoid")
+		if staff.Parent and humanoid and humanoid.Health > 0 and civ.mode == "normal" and not civ.dead then
+			sayText(staff, pick(LINES["staff" .. loc]), "civ")
+		end
+	end)
+	if not pause(civ, token, 5 + math.random() * 4) then
+		return false
+	end
+	local take = LANDMARKS[loc].take
+	if take then
+		play(civ, "wait") -- the order comes a moment later
+		if not pause(civ, token, 1 + math.random() * 2) then
+			return false
+		end
+		giveProp(civ, take)
+	end
+	play(civ, nil)
+	leaveQueue(civ)
+	local aside = q.look:Cross(Vector3.yAxis) * (if math.random() < 0.5 then -1 else 1) * (4 + math.random() * 2)
+	local out = standAt(q.spots[1] + q.look * 3 + aside, characters())
+	if out then
+		walkTo(civ, token, out, WALK_SPEED)
+	end
+	return still(civ, token)
+end
+
+-- A free chair: sat on for a while; with a tray it goes on the table and they eat.
+STEPS.seat = function(civ: any, token: number, loc: string): boolean
+	local spot = freeSeat(loc, civ.root.Position)
+	if not spot then
+		return true
+	end
+	spot.taken = civ
+	if not walkTo(civ, token, spot.stand, WALK_SPEED) then
+		if spot.taken == civ then
+			spot.taken = nil
+		end
+		return still(civ, token)
+	end
+	civ.seatSpot = spot
+	play(civ, "sit")
+	;(spot.seat :: Seat):Sit(civ.humanoid)
+	local meal = civ.propName == "Tray" and spot.table ~= nil
+	if meal then
+		local prop = civ.prop
+		for _, d in prop:GetDescendants() do
+			if d:IsA("WeldConstraint") then
+				d:Destroy()
+			elseif d:IsA("BasePart") then
+				d.Anchored = true
+			end
+		end
+		prop:PivotTo(CFrame.lookAt(spot.table, spot.table - spot.facing))
+		hold(civ, "eat")
+	end
+	local ok = pause(civ, token, if meal then 10 + math.random() * 6 else 5 + math.random() * 5)
+	if ok and meal then
+		say(civ, "SlowFoodsSeat")
+		ok = pause(civ, token, 8 + math.random() * 8)
+	elseif ok then
+		ok = pause(civ, token, 4 + math.random() * 6)
+	end
+	if ok then
+		if meal then
+			dropProp(civ) -- the tray stays behind for the staff (cleared)
+		end
+		hold(civ, nil)
+		play(civ, nil)
+		unsit(civ)
+	end
+	return ok
+end
+
+-- The shelves: a spot inside, up to the nearest shelf or wall, a look at what is there.
+local browseRay = RaycastParams.new()
+browseRay.FilterType = Enum.RaycastFilterType.Exclude
+browseRay.RespectCanCollide = true
+STEPS.browse = function(civ: any, token: number, loc: string): boolean
+	local p = insideSpot(loc)
+	if not p or not walkTo(civ, token, p, WALK_SPEED) then
+		return still(civ, token)
+	end
+	browseRay.FilterDescendantsInstances = characters()
+	local best, bestDir, bestD = nil, nil, 6
+	for k = 0, 7 do
+		local dir = CFrame.Angles(0, k * math.pi / 4, 0).LookVector
+		local hit = Workspace:Raycast(civ.root.Position, dir * 6, browseRay)
+		if hit and hit.Distance < bestD then
+			best, bestDir, bestD = hit.Position, dir, hit.Distance
+		end
+	end
+	if best and bestDir then
+		if bestD > 2.6 then
+			civ.humanoid:MoveTo(civ.root.Position + bestDir * (bestD - 2.2))
+			if not pause(civ, token, 1) then
+				return false
+			end
+		end
+		face(civ, best)
+	end
+	play(civ, if best then "browse" else "lookAround")
+	local ok = pause(civ, token, 5 + math.random() * 5)
+	play(civ, nil)
+	return ok
+end
+
+-- A spot inside, looking round; another visitor idle there may come and chat (or this one goes to them).
+STEPS.look = function(civ: any, token: number, loc: string): boolean
+	local p = insideSpot(loc)
+	if not p or not walkTo(civ, token, p, WALK_SPEED) then
+		return still(civ, token)
+	end
+	if math.random() < 0.45 and chat(civ, token, loc) then
+		return still(civ, token)
+	end
+	civ.idleAt = loc
+	play(civ, "lookAround")
+	local ok = pause(civ, token, 5 + math.random() * 5)
+	civ.idleAt = nil
+	play(civ, nil)
+	return ok
+end
+
+-- A slot machine (or an ATM): pressed a few times, a cheer now and then.
+STEPS.machine = function(civ: any, token: number, loc: string): boolean
+	local spot = freeMachine(loc)
+	if not spot then
+		return true
+	end
+	spot.taken = civ
+	civ.machine = spot
+	local ok = walkTo(civ, token, spot.stand, WALK_SPEED)
+	if ok then
+		face(civ, spot.stand + spot.look)
+		for _ = 1, math.random(2, 4) do
+			play(civ, "pay")
+			if math.random() < 0.4 then
+				say(civ, loc)
+			end
+			ok = pause(civ, token, 3.5 + math.random() * 2.5)
+			if ok and math.random() < 0.3 then
+				play(civ, pick({ "cheer", "laugh" }))
+				ok = pause(civ, token, 2)
+			end
+			if not ok then
+				break
+			end
+		end
+	end
+	if civ.machine == spot then
+		spot.taken = nil
+		civ.machine = nil
+	end
+	play(civ, nil)
+	return ok and still(civ, token)
+end
+
+-- A visit: in at the door, the landmark's steps (a "?" step half the time), out at the door. False when no landmark
+-- near is open with room.
+local function visit(civ: any, token: number): boolean
+	local loc = landmarkFor(civ)
+	if not loc then
+		return false
+	end
+	local entrance = entranceOf(loc)
+	if entrance and not walkTo(civ, token, entrance, WALK_SPEED) then
+		return true
+	end
+	for _, step in LANDMARKS[loc].steps do
+		local name, optional = string.match(step, "^(%a+)(%??)$")
+		if name and STEPS[name] and (optional == "" or math.random() < 0.5) then
+			if not STEPS[name](civ, token, loc) or not still(civ, token) then
+				return true
+			end
+		end
+	end
+	if entrance and still(civ, token) then
+		walkTo(civ, token, entrance, WALK_SPEED)
+	end
+	civ.carryUntil = os.clock() + 30 -- a bag goes home with them (put away out of sight later)
+	return true
+end
+CivilianService._visit = visit
+
 MODES.normal = function(civ: any, token: number)
+	local roots = PolicePatrols.playerRoots()
+	local here = civ.root.Position
+	local near = false
+	for _, r in roots do
+		if (r.Position - here).Magnitude < ACTIVE then
+			near = true
+			break
+		end
+	end
+	-- a bag or a tray they still hold (a visit cut short, a bag taken home) goes once nobody sees it go
+	if civ.prop and civ.propName ~= "Suitcase" and os.clock() > (civ.carryUntil or 0)
+		and not PolicePatrols.seenByAny(here, roots)
+	then
+		dropProp(civ)
+	end
+	if not near then
+		pause(civ, token, 3) -- nobody near: it stands (no pathfinding) until someone comes
+		return
+	end
 	local roll = math.random()
 	if roll < VISIT_CHANCE and visit(civ, token) then
 		return
 	end
-	if roll < VISIT_CHANCE + CHAT_CHANCE and chat(civ, token) then
+	if roll < VISIT_CHANCE + CHAT_CHANCE and os.clock() >= civ.nervousUntil and chat(civ, token, nil) then
 		return
 	end
 	local goal = legFrom(civ.root.Position)
 	if not still(civ, token) then
 		return
 	end
-	if goal and walkTo(civ, token, goal, WALK_SPEED) then
+	if goal and walkTo(civ, token, goal, if os.clock() < civ.nervousUntil then HURRY_SPEED else WALK_SPEED) then
 		idle(civ, token)
 	else
 		pause(civ, token, 1 + math.random())
@@ -693,7 +1310,7 @@ MODES.listen = function(civ: any, token: number)
 end
 
 MODES.talk = function(civ: any, token: number)
-	play(civ, "standing")
+	play(civ, nil)
 	local player = civ.data.player
 	while still(civ, token) and os.clock() < civ.data.untilTime do
 		local theirs = rootOf(player)
@@ -706,7 +1323,8 @@ MODES.talk = function(civ: any, token: number)
 end
 
 MODES.cower = function(civ: any, token: number)
-	play(civ, "getDown")
+	-- at a counter or a machine, braced against it (the heist civilians' clip); anywhere else, down on their knees
+	play(civ, if civ.data.desk then "deskScared" else "getDown")
 	if math.random() < 0.6 then
 		say(civ, "robbery", true)
 	end
@@ -821,14 +1439,18 @@ MODES.call = function(civ: any, token: number)
 end
 
 MODES.leave = function(civ: any, token: number)
-	say(civ, "after", true)
+	local quiet = civ.data.quiet -- (a visitor done chatting inside, not a bystander of a robbery)
+	local speed = if quiet then WALK_SPEED else HURRY_SPEED
+	if not quiet then
+		say(civ, "after", true)
+	end
 	local entrance = civ.data.loc and entranceOf(civ.data.loc)
-	if entrance and not walkTo(civ, token, entrance, HURRY_SPEED) then
+	if entrance and not walkTo(civ, token, entrance, speed) then
 		return
 	end
 	local goal = legFrom(civ.root.Position, 50, 100)
 	if goal and still(civ, token) then
-		walkTo(civ, token, goal, HURRY_SPEED)
+		walkTo(civ, token, goal, speed)
 	end
 end
 
@@ -854,8 +1476,11 @@ local lastCall: { [Player]: number } = {}
 -- within CALL_RANGE phones the police (one call a player per CALL_COOLDOWN s).
 function CivilianService.crime(player: Player?, at: Vector3, range: number)
 	for _, civ in civs do
-		if not civ.dead and (CALM_MODE[civ.mode] or civ.mode == "talk") and (civ.root.Position - at).Magnitude <= range then
-			setMode(civ, "flee", { from = at, say = if math.random() < 0.35 then "panic" else nil })
+		if not civ.dead and (civ.root.Position - at).Magnitude <= range then
+			upset(civ, player)
+			if CALM_MODE[civ.mode] or civ.mode == "talk" then
+				setMode(civ, "flee", { from = at, say = if math.random() < 0.35 then "panic" else nil })
+			end
 		end
 	end
 	if not player or os.clock() - (lastCall[player] or -math.huge) < CALL_COOLDOWN then
@@ -891,6 +1516,9 @@ local function onAimed(player: Player, model: unknown)
 	end
 	local d = (theirs.Position - civ.root.Position).Magnitude
 	local now = os.clock()
+	if d <= AIM_SCARE_RANGE then
+		upset(civ, player)
+	end
 	if d <= HOLDUP_RANGE then
 		if civ.mode == "handsUp" and civ.data.player == player then
 			civ.data.last = now
@@ -918,6 +1546,10 @@ local function onTalking(player: Player, model: unknown, on: unknown)
 	end
 	if on then
 		local theirs = rootOf(player)
+		if civ.grudge[player] or os.clock() < civ.nervousUntil then
+			say(civ, if civ.grudge[player] then "grudge" else "nervous", true) -- (the client hides the prompt; a stale press)
+			return
+		end
 		if (civ.mode == "normal" or civ.mode == "listen") and theirs and (theirs.Position - civ.root.Position).Magnitude <= TALK_LEAVE then
 			setMode(civ, "talk", { player = player, untilTime = os.clock() + 60 })
 		end
@@ -927,55 +1559,52 @@ local function onTalking(player: Player, model: unknown, on: unknown)
 end
 
 -- Fear by reputation: a wanted player (FEAR_STARS) makes calm civilians close by walk off; a most wanted one
--- (DREAD_STARS) makes them run from further.
+-- (DREAD_STARS) makes them run from further. And the grudge: a calm civilian backs off from a player it fears (or,
+-- while nervous, from anyone) within BACK_RANGE. Also ends the nervous look once it is over.
 local function fearStep(now: number)
 	for _, player in Players:GetPlayers() do
 		local stars = player:GetAttribute("WantedStars")
 		local theirs = rootOf(player)
-		if typeof(stars) == "number" and stars >= FEAR_STARS and theirs then
-			local range = if stars >= DREAD_STARS then DREAD_RANGE else FEAR_RANGE
-			for _, civ in civs do
-				if not civ.dead and CALM_MODE[civ.mode] and (civ.root.Position - theirs.Position).Magnitude <= range
-					and now - (civ.fearedAt[player] or -math.huge) >= FEAR_AGAIN
-				then
-					civ.fearedAt[player] = now
-					setMode(civ, if stars >= DREAD_STARS then "flee" else "avoid", { from = theirs.Position, say = "fear" })
-				end
+		if not theirs then
+			continue
+		end
+		local wanted = typeof(stars) == "number" and stars >= FEAR_STARS
+		local range = if wanted and stars >= DREAD_STARS then DREAD_RANGE elseif wanted then FEAR_RANGE else 0
+		for _, civ in civs do
+			if civ.dead or not CALM_MODE[civ.mode] or civ.mode == "avoid" then
+				continue
+			end
+			local d = (civ.root.Position - theirs.Position).Magnitude
+			if d <= range and now - (civ.fearedAt[player] or -math.huge) >= FEAR_AGAIN then
+				civ.fearedAt[player] = now
+				upset(civ, player)
+				setMode(civ, if stars >= DREAD_STARS then "flee" else "avoid", { from = theirs.Position, say = "fear" })
+			elseif d <= BACK_RANGE and (civ.grudge[player] or now < civ.nervousUntil)
+				and now - (civ.backedAt or -math.huge) >= BACK_AGAIN and not civ.seatSpot
+			then
+				civ.backedAt = now
+				setMode(civ, "avoid", { from = theirs.Position, say = if civ.grudge[player] then "grudge" else "nervous" })
 			end
 		end
 	end
-end
-
-local roofRay = RaycastParams.new()
-roofRay.FilterType = Enum.RaycastFilterType.Include
-
--- Is `p` indoors at landmark `loc`: under its roof and near its staff? (The landmark model's box is no use: it also
--- holds the lot outside, trees and parking, 177 by 233 studs at SlowFoods.)
-local function indoorsAt(loc: string, model: Instance, p: Vector3): boolean
-	roofRay.FilterDescendantsInstances = { model }
-	if not Workspace:Raycast(p, Vector3.new(0, 30, 0), roofRay) then
-		return false
-	end
-	for _, staff in staffOf(loc) do
-		local root = staff:FindFirstChild("HumanoidRootPart") :: BasePart?
-		if root and (root.Position - p).Magnitude < 45 then
-			return true
+	for _, civ in civs do
+		if not civ.dead and civ.model:GetAttribute("Scared") and not SCARED_MODE[civ.mode] and now >= civ.nervousUntil then
+			refreshPrompt(civ)
 		end
 	end
-	return false
 end
 
 -- A landmark's robbery: civilians inside get down, those outside near its door scatter; when it ends, they leave.
 local function onLocationState(loc: string, state: unknown)
-	local model = Workspace:FindFirstChild(loc)
 	local entrance = entranceOf(loc)
-	if state == "Active" and model then
+	if state == "Active" then
 		for _, civ in civs do
 			if civ.dead then
 				continue
 			end
-			if indoorsAt(loc, model, civ.root.Position) then
-				setMode(civ, "cower", { loc = loc })
+			if indoorsAt(loc, civ.root.Position) then
+				local desk = (civ.queue ~= nil and civ.queue.members[1] == civ) or civ.machine ~= nil
+				setMode(civ, "cower", { loc = loc, desk = desk })
 			elseif entrance and CALM_MODE[civ.mode] and (civ.root.Position - entrance).Magnitude < 70 then
 				setMode(civ, "flee", { from = entrance, say = "panic" })
 			end
@@ -1062,10 +1691,19 @@ local function warm()
 end
 
 ------------------------------------------------------------------------------------------------ spawning
+local function release(civ: any)
+	leaveQueue(civ)
+	unsit(civ)
+	if civ.machine then
+		civ.machine.taken = nil
+		civ.machine = nil
+	end
+end
+
 local function remove(civ: any)
 	civ.dead = true
 	civ.token += 1
-	leaveQueue(civ)
+	release(civ)
 	local i = table.find(civs, civ)
 	if i then
 		table.remove(civs, i)
@@ -1115,6 +1753,8 @@ function CivilianService.spawnAt(point: Vector3): any?
 		path = PathfindingService:CreatePath(agent),
 		mode = "normal", data = {}, token = 0, fails = 0, lastSaid = -math.huge, fearedAt = {},
 		tracks = {}, locoTracks = {}, activity = nil, loco = nil, locoRate = nil, queue = nil, robbed = false, dead = false,
+		grudge = {}, nervousUntil = 0, backedAt = nil, hold = nil, prop = nil, propName = nil, carryUntil = 0,
+		seatSpot = nil, machine = nil, idleAt = nil,
 	}
 	for _, set in { "idle", "walk", "run", "jump" } do
 		local animation = locomotionAnimations.get(set)
@@ -1139,7 +1779,8 @@ function CivilianService.spawnAt(point: Vector3): any?
 		end
 		civ.dead = true
 		civ.token += 1
-		leaveQueue(civ)
+		release(civ)
+		dropProp(civ, true)
 		for _, t in animator:GetPlayingAnimationTracks() do
 			t:Stop(0)
 		end
@@ -1151,6 +1792,9 @@ function CivilianService.spawnAt(point: Vector3): any?
 	table.insert(civs, civ)
 	byModel[model] = civ
 	model:SetAttribute("Mode", "normal")
+	if math.random() < SUITCASE_SHARE then
+		giveProp(civ, "Suitcase") -- (spawned out of sight: no pop)
+	end
 	task.spawn(live, civ)
 	return civ
 end
@@ -1170,29 +1814,73 @@ function CivilianService._seen(point: Vector3, roots: { BasePart }): boolean
 	return false
 end
 
--- One step of the crowd: the far (or stuck and unseen) ones go, and the player with the fewest civilians round them
--- gets one more, out of everyone's sight.
+-- The city's footpath extent (x, z), for spawns anywhere.
+local cityLow: Vector3?, cityHigh: Vector3? = nil, nil
+local function cityBounds(): (Vector3, Vector3)
+	if not (cityLow and cityHigh) then
+		local low, high = Vector3.one * math.huge, -Vector3.one * math.huge
+		for _, part in Workspace.Map.City.FootPaths:GetDescendants() do
+			if part:IsA("BasePart") then
+				low, high = low:Min(part.Position), high:Max(part.Position)
+			end
+		end
+		cityLow, cityHigh = low, high
+	end
+	return cityLow :: Vector3, cityHigh :: Vector3
+end
+
+-- No living civilian within SPACING studs of (x, z)?
+function CivilianService._spaced(x: number, z: number): boolean
+	for _, civ in civs do
+		if not civ.dead and Vector2.new(civ.root.Position.X - x, civ.root.Position.Z - z).Magnitude < SPACING then
+			return false
+		end
+	end
+	return true
+end
+local spaced = CivilianService._spaced
+
+-- A footpath point for a new civilian: SPAWN_MIN..SPAWN_MAX from `around` (or anywhere in the city), SPACING from
+-- every other civilian, out of every player's sight. nil when none was found this step.
+local function spawnPoint(around: Vector3?, roots: { BasePart }): Vector3?
+	local low, high = cityBounds()
+	for _ = 1, SPAWN_TRIES do
+		local point = PolicePatrols.walkway(function()
+			for _ = 1, 25 do
+				local x, z
+				if around then
+					local angle, d = math.random() * 2 * math.pi, SPAWN_MIN + math.random() * (SPAWN_MAX - SPAWN_MIN)
+					x, z = around.X + math.cos(angle) * d, around.Z + math.sin(angle) * d
+				else
+					x, z = low.X + math.random() * (high.X - low.X), low.Z + math.random() * (high.Z - low.Z)
+				end
+				if spaced(x, z) then
+					return x, z
+				end
+			end
+			return around and around.X or low.X, around and around.Z or low.Z
+		end, true)
+		if point and spaced(point.X, point.Z) and not CivilianService._seen(point, roots) then
+			return point
+		end
+	end
+	return nil
+end
+
+-- One step of the crowd: the stuck and unseen go; a player with fewer than NEAR_MIN round them gets one (the city's
+-- furthest unseen civilian makes room when the crowd is full); otherwise one more anywhere in the city.
 local function populate()
 	local roots = PolicePatrols.playerRoots()
 	for i = #civs, 1, -1 do
 		local civ = civs[i]
-		if not civ.dead then
-			local near = false
-			for _, r in roots do
-				if (r.Position - civ.root.Position).Magnitude < DESPAWN then
-					near = true
-					break
-				end
-			end
-			if not near or (civ.fails >= 3 and CALM_MODE[civ.mode] and not PolicePatrols.seenByAny(civ.root.Position, roots)) then
-				remove(civ)
-			end
+		if not civ.dead and civ.fails >= 3 and CALM_MODE[civ.mode] and not PolicePatrols.seenByAny(civ.root.Position, roots) then
+			remove(civ)
 		end
 	end
-	if #civs >= MAX_CIVILIANS or #roots == 0 or #templates == 0 then
+	if #roots == 0 or #templates == 0 then
 		return
 	end
-	local target, fewest = nil, math.huge
+	local target, fewest = nil, NEAR_MIN
 	for _, r in roots do
 		local count = 0
 		for _, civ in civs do
@@ -1204,16 +1892,30 @@ local function populate()
 			target, fewest = r, count
 		end
 	end
-	if not target then
-		return
-	end
-	-- up to SPAWN_TRIES footpath points a step: the first nobody can see (out of their line of sight, or behind them)
-	for _ = 1, SPAWN_TRIES do
-		local point = legFrom(target.Position, SPAWN_MIN, SPAWN_MAX)
-		if point and not CivilianService._seen(point, roots) then
-			CivilianService.spawnAt(point)
+	if target and #civs >= MAX_CIVILIANS then
+		local far, farD = nil, NEAR + 60
+		for _, civ in civs do
+			if civ.dead or not CALM_MODE[civ.mode] then
+				continue
+			end
+			local d = math.huge
+			for _, r in roots do
+				d = math.min(d, (r.Position - civ.root.Position).Magnitude)
+			end
+			if d > farD then
+				far, farD = civ, d
+			end
+		end
+		if not far then
 			return
 		end
+		remove(far)
+	elseif #civs >= MAX_CIVILIANS then
+		return
+	end
+	local point = spawnPoint(if target then target.Position else nil, roots)
+	if point then
+		CivilianService.spawnAt(point)
 	end
 end
 
@@ -1223,6 +1925,11 @@ function CivilianService.start()
 	f.Name = "Civilians"
 	f.Parent = Workspace
 	folder = f :: Folder
+	local seats = Instance.new("Folder")
+	seats.Name = "CivilianSeats"
+	seats.Parent = Workspace
+	seatFolder = seats
+	propsFolder = game:GetService("ServerStorage"):FindFirstChild("CivilianProps")
 	if not PhysicsService:IsCollisionGroupRegistered(GROUP) then
 		PhysicsService:RegisterCollisionGroup(GROUP)
 	end
@@ -1261,6 +1968,7 @@ function CivilianService.start()
 		local civ = byModel[(humanoid :: Instance).Parent :: Instance]
 		if civ and not civ.dead then
 			local theirs = rootOf(attacker)
+			upset(civ, attacker)
 			setMode(civ, "flee", { from = if theirs then theirs.Position else civ.root.Position, say = "hurt" })
 		end
 		local theirs = rootOf(attacker)

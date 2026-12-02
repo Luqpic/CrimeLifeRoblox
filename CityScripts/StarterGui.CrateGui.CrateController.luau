@@ -25,6 +25,7 @@ local Panels = require(ReplicatedStorage.UI.Panels)
 local Sounds = require(ReplicatedStorage.UI.Sounds)
 local UITheme = require(ReplicatedStorage.SharedSystems.UITheme)
 local Kit = require(ReplicatedStorage.UI.Kit)
+local WeaponPose = require(ReplicatedStorage.UI.WeaponPose)
 local UiParticles = require(ReplicatedStorage.UI.UiParticles)
 local CrateStage = require(ReplicatedStorage.Gacha:WaitForChild("CrateStage"))
 -- diagonal (2026-12-01, developer: "make all the weapon images diagonal")
@@ -131,43 +132,12 @@ end
 -- The catalog icon when the weapon has one; otherwise its Blaster model in a ViewportFrame, laid along its longest
 -- axis with the thinnest toward the camera (the weapon panel's detail view derives its pose the same way).
 local function frameModel(view: ViewportFrame, model: Model, entry: Instance, aspect: number)
-	local visible = 0
-	for _, d in model:GetDescendants() do
-		if d:IsA("BasePart") and d.Transparency < 1 then
-			visible += 1
-		end
-	end
-	if visible > 0 then
-		for _, d in model:GetDescendants() do
-			if d:IsA("BasePart") and d.Transparency >= 1 then
-				d:Destroy()
-			end
-		end
-	end
-	local box = model:GetBoundingBox()
-	model:PivotTo(CFrame.new(-box.Position) * model:GetPivot())
-	local oriented, size = model:GetBoundingBox() -- pivot-oriented: its axes are the model's own
-	local axes = {
-		{ v = oriented.RightVector, len = size.X },
-		{ v = oriented.UpVector, len = size.Y },
-		{ v = -oriented.LookVector, len = size.Z },
-	}
-	table.sort(axes, function(a, b)
-		return a.len > b.len
-	end)
-	local long, mid = axes[1].v, axes[2].v
-	local thin = long:Cross(mid).Unit
-	mid = thin:Cross(long).Unit
-	model:PivotTo(CFrame.fromMatrix(Vector3.zero, long, mid, thin):Inverse() * model:GetPivot())
-	local flipFix = entry:GetAttribute("ShopViewRotation") :: Vector3?
-	if flipFix then
-		model:PivotTo(CFrame.Angles(math.rad(flipFix.X), math.rad(flipFix.Y), math.rad(flipFix.Z)) * model:GetPivot())
-	end
+	local longLen, midLen, thinLen = WeaponPose.lay(model, entry, true) -- muzzle to the right and up
 	-- Long axis now across the screen, the middle one up, the thin one toward the camera.
 	local camera = Instance.new("Camera")
 	camera.FieldOfView = 30
 	local tanHalf = math.tan(math.rad(camera.FieldOfView / 2))
-	local distance = math.max(axes[2].len / 2 / tanHalf, axes[1].len / 2 / (tanHalf * aspect)) * 1.12 + axes[3].len / 2
+	local distance = math.max(midLen / 2 / tanHalf, longLen / 2 / (tanHalf * aspect)) * 1.12 + thinLen / 2
 	camera.CFrame = CFrame.new(Vector3.new(0, 0, distance), Vector3.zero)
 	camera.Parent = view
 	view.CurrentCamera = camera

@@ -167,3 +167,9 @@ The robbery landmark models also hold their lots, trees and parking (SlowFoods: 
 
 ## The R15 arm cannot fold onto its own head: the ear is aimed at, not reached (2026-12-03)
 With the elbow's 78-degree crease the wrist comes no closer than about 1.3 studs to the shoulder, so a hand at the ear (a phone) or on the crown sits inside the shortest reach and an IK target there clamps. Aim it: put the wrist on the shoulder-to-target line at the reach of a chosen bend (`civ.py`'s `flex`). [[Animation Skill and Blender MCP]] [[2026-12-03 Eight Bug Fixes and Street Civilians]]
+
+## The landmark chairs are meshes, and a stand box beside one meets the table (2026-12-03)
+The SlowFoods and Bank chairs are meshes inside "Table And Chairs" models, with no Seat parts, so an NPC "sitting" by clip alone sat on the floor beside the chair. Give each chair an invisible `Seat` (CanTouch off; seat the NPC with `Seat:Sit`). Finding a free stand point with `GetPartBoundsInBox` fails straight beside a chair: the query uses bounding boxes, and the table's box (5.3 wide) and the chair's own box fill that space. Stand behind and beside it, and exclude the chair itself. [[2026-12-03 Civilians Round 2 Weapons Cars]]
+
+## A fixed prop grip doesn't fit every avatar (2026-12-03)
+A tray welded to the UpperTorso at one offset sank 0.2 to 0.5 studs into the hands on real avatars: arm lengths and scales differ. Once the hold clip has faded in, measure the hands' tops and move the prop onto them, per avatar. The same goes for anything that rests on the hands. Blocky R15 forearms also can't cross the belly without clipping (see the R15 arms trap above), so hold clips keep the arms beside the body. [[2026-12-03 Civilians Round 2 Weapons Cars]]

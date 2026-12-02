@@ -1,7 +1,7 @@
 ---
 type: trap
 tags: [trap, render, tween, viewport, mesh]
-updated: 2026-12-02
+updated: 2026-12-03
 sources: ["CLAUDE.md (Known traps)", "70 Batches/FPS System/FPS-Skins-Card-Detached-And-Palette-Expansion.md", "70 Batches/FPS System/FPS-Spraypaint-Phase-2.md", "70 Batches/FPS System/FPS-Weaponary-Persistence-Sorting-Sounds-3D-Display.md", "70 Batches/FPS System/FPS-Monetization-Cosmetics-Spec.md", "OBT Vault/50 Engine Traps/Tween and Render Traps.md (generic traps)", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -74,3 +74,6 @@ A fade made of one tween per element and an `onDone` on the last tween's `Comple
 `UI.Transitions` switches a closed ScreenGui back on to play its exit fade (0.15 to 0.24 s). Anything that snapshots `Enabled` in that window (DeathScreen did, to restore at respawn) records "on" and later switches the closed GUI back on: the puzzles came back after death. Read the logical state, `Transitions.shown(gui)`, which is false from the moment of the close. [[2026-12-02 Puzzle Death Slot Reels Glued Overheads Combat Feel]]
 
 - **`LocalTransparencyModifier` on a newly added Tool does not stick** (2026-12-02). Roblox's camera transparency controller rewrites it on the character's new parts at its next update (a hip-drawn gun set to 1 read 0 by 0.06 s). To hide a held tool for a moment on one screen, set `Transparency` locally (a client write does not replicate) and give back only values still at 1. `BackHolsterClient.hideUntilGrab`. [[2026-12-02 Weapon Clips Per Category and Sprint Remake]]
+
+## A ViewportFrame shows only plain parts until meshes load (2026-12-03)
+In a grid of every weapon preview, six guns showed empty tiles and one showed a single piece: only their plain Parts rendered. The meshes were still loading. Shown again a little later, all rendered. A `PreloadAsync` test on mesh ids is no proof either way (it reports failures for meshes that render). Wait, or check the weapon in game, before calling a model broken. [[2026-12-03 Civilians Round 2 Weapons Cars]]

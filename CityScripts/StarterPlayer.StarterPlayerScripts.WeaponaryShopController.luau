@@ -219,6 +219,7 @@ local statHex = StatHex.build(statsContainer)
 -- 2026-12-01 (developer: "Let me drag and rotate the cars and weapons in their preview"): drag the stage to turn and
 -- tilt the weapon; a hint under it until the first drag
 local DragSpin = require(ReplicatedStorage:WaitForChild("UI"):WaitForChild("DragSpin"))
+local WeaponPose = require(ReplicatedStorage.UI.WeaponPose)
 local previewDrag = DragSpin.new(detailViewport, { pitch = 0.5 })
 local dragHint = detailPanel:FindFirstChild("HeroStage") and detailPanel.HeroStage:FindFirstChild("DragHint") :: GuiObject?
 local priceLabel = detailPanel:WaitForChild("PriceLabel")
@@ -761,76 +762,8 @@ function showDetail(weaponName: string)
 		local isMelee = entry:GetAttribute("Category") == "Melee"
 		local rotationSpeed = if isMelee then MELEE_ROTATION_SPEED else GUN_ROTATION_SPEED
 
-		-- Invisible parts are dropped before anything measures this model. Every calculation below --
-		-- the centring, the orientation derivation and the camera distance -- works off the bounding
-		-- box, and a weapon whose rig hub is an invisible shaft (the Knife's Body is 3.32 studs of
-		-- nothing) has a box far larger than what a player can see. The result is a model shoved to
-		-- one side of the frame and shrunk to fit geometry that is not there.
-		--
-		-- Guarded so a weapon that is somehow all-transparent keeps its parts rather than vanishing.
-		local visibleCount = 0
-		for _, descendant in displayModel:GetDescendants() do
-			if descendant:IsA("BasePart") and descendant.Transparency < 1 then
-				visibleCount += 1
-			end
-		end
-		if visibleCount > 0 then
-			for _, descendant in displayModel:GetDescendants() do
-				if descendant:IsA("BasePart") and descendant.Transparency >= 1 then
-					descendant:Destroy()
-				end
-			end
-		end
-
-		-- Centred on the origin first, so every rotation below turns about the model's own centre
-		-- rather than about wherever its pivot happened to be authored.
-		local boundsCFrame = displayModel:GetBoundingBox()
-		displayModel:PivotTo(CFrame.new(-boundsCFrame.Position) * displayModel:GetPivot())
-
-		-- Stand the model up side-on. A single fixed rotation cannot do this: these meshes were
-		-- authored with at least three different "up" conventions. Measured across all 17 weapons,
-		-- a fixed 90 degree correction about X framed 12 correctly and left every pistol and melee
-		-- weapon wrong. Deriving the orientation per model from its own bounding box instead --
-		-- longest extent across the screen, thinnest toward the camera, middle vertical -- frames
-		-- 17 of 17, and needs no per-weapon override attribute to do it.
-		local oriented, orientedSize = displayModel:GetBoundingBox()
-		local axes = {
-			{ v = oriented.RightVector, len = orientedSize.X },
-			{ v = oriented.UpVector, len = orientedSize.Y },
-			{ v = -oriented.LookVector, len = orientedSize.Z },
-		}
-		table.sort(axes, function(a, b)
-			return a.len > b.len
-		end)
-		local longAxis, midAxis = axes[1].v, axes[2].v
-		-- rebuilt via cross products so the basis is guaranteed right-handed
-		local thinAxis = longAxis:Cross(midAxis).Unit
-		midAxis = thinAxis:Cross(longAxis).Unit
-		if isMelee then
-			-- Melee stands UP: its longest extent goes to the screen's vertical rather than across it.
-			-- A gun reads best lying along its barrel, but a blade or a bar laid flat wastes the tall
-			-- viewport and reads as a stick. Z is negated because swapping two axes of a right-handed
-			-- basis flips its handedness, and a left-handed basis mirrors the model.
-			displayModel:PivotTo(CFrame.fromMatrix(Vector3.zero, midAxis, longAxis, -thinAxis):Inverse() * displayModel:GetPivot())
-		else
-			displayModel:PivotTo(CFrame.fromMatrix(Vector3.zero, longAxis, midAxis, thinAxis):Inverse() * displayModel:GetPivot())
-		end
-
-		-- Per-weapon escape hatch (XYZ Euler degrees), applied ON TOP of the derivation above rather
-		-- than instead of it. The derivation picks which axis faces the camera, but a bounding box is
-		-- symmetric -- it cannot tell which of the two 180-degree rolls about that axis is "up", so a
-		-- model can still come out flipped. This corrects that one residual case. Absent on a weapon
-		-- (which is every weapon unless someone sets it) = exactly the pure derived result.
-		local rotationOverride = entry:GetAttribute("ShopViewRotation") :: Vector3?
-		if rotationOverride then
-			displayModel:PivotTo(
-				CFrame.Angles(
-					math.rad(rotationOverride.X),
-					math.rad(rotationOverride.Y),
-					math.rad(rotationOverride.Z)
-				) * displayModel:GetPivot()
-			)
-		end
+		-- Invisible parts out, centred, side-on, muzzle to the right and up (UI.WeaponPose, shared with the crate cards).
+		WeaponPose.lay(displayModel, entry)
 
 		_ = rotationSpeed
 		-- 2026-12-01 (developer: "I don't like the weapons being compressed or stretched out, I suggest make all the
