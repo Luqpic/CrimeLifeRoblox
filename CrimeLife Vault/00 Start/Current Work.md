@@ -10,6 +10,17 @@ sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs 
 **Read this first after a context compaction.** It holds the request in progress, every answer the developer gave, what is done and what is next. Update it after each step. When a part is finished, it moves to a batch note in `70 Batches/` and the line here says so.
 
 
+## NEWEST request (2026-12-02, late afternoon): rework the finisher and dazed clips with the animate-roblox-characters skill. BUILT, WAITING FOR REVIEW, see [[2026-12-02 Finisher and Dazed Rework With Animation Skill]]
+Prompt and picks: [[2026-12-02 Rework Finisher and Dazed With Animation Skill]]. Developer (mid-task): "work on all 7 animations, then I'll review then you can export it into the game" (away; build to GIFs, no upload or wiring before the review).
+Picks: same 3 moves redone; Dazed = stumbling dizzy; GIF previews first, new ids; Blender add-on updated to Cautioned v3.1.3 (SHA-256 83b4d296...7a9f2f = GitHub digest; skill archive audit ok); the developer logged in to Roblox in Blender (OAuth legacy-asset:manage, token in Blender's config folder) to fetch meshes.
+Working files: `Documents/Roblox/Blender/_skill/CrimeLife/Finishers/` (Finishers_work.blend, rigs.rbxm, cl_anim.py, clipspec.py, dazed.py, finish1.py, review/). Rigs: Offender clones `__CL_Enemy_Armature` (origin, faces +Y) and `__CL_Player_Armature` (bat welded by the game's grip, faces -Y), authentic_ready (meta `armature` key set: v3 names its collection "<rig>.model Rig", not "RIG:"). 1 Blender unit = 1 stud (root 3.19 in both).
+- [x] Dazed (CrimeDazed, 120 f loop): final audit ok, drift 2e-5, no hand overlaps, worst step 28.9 deg/frame.
+- [x] Finish1 / Finished1 (skull crack, gap 4.0, Impact 22, player 70 f, enemy 96 f, Kill ~92): restaged: the enemy drops to its knees first (a level blow on a standing head would put the fist at the player's face with the game's square grip); rolled fist, 38 deg in from the right; prone fall to the enemy's right; ends on the opening ready hold. Audits ok, no contacts on any frame, impact gap 0.013.
+- [x] Finish2 / Finished2 (gap 3.3, Impacts 13 and 46) and Finish3 / Finished3 (gap 3.4, Impact 24): audits ok, no contacts on any frame.
+- [x] .rbxanim exports (Studio pose check: exact), GIFs in `gif/`, vault batch note, commit.
+- [ ] The developer reviews the GIFs; after: KeyframeSequences, upload (new ids), Combat.Clips ids + Finishers.MOVES (gap, impacts, length, kill).
+Learned: the bat is square to the forearm (unrolled: 90 deg ahead of the forearm; rolled fist: 90 deg behind); R15 arm 1.73 studs to the wrist; side-lying props on the arm block (use prone); check every frame (pair_checks), not only keys; Studio `AnimRigs_Export` folder is a temporary helper (remove at the end).
+
 ## NEWEST request (2026-12-02, morning to afternoon): crates gone, thug facing, upload radius, guard baton, baton slow, finishers, dazed, criminal hit reactions. DONE, see [[2026-12-02 Crates Thug Facing Guard Baton Finishers]]
 Prompt and 7 picks (and the later messages): [[2026-12-02 Crates Gone Thug Facing Upload Radius Guard Baton Finishers Dazed]].
 Picks: Studio shows crates, restricted live players free rolls only; upload ring 12; guard baton reaches too far; E with a gun swaps to melee for the finisher; daze 40 %, 6 s; finisher previews before upload; seen by all, +50 % bonus; weapons menu: button glow on hover.

@@ -2,7 +2,7 @@
 type: tool
 tags: [tool, skills, animation, blender, mcp]
 updated: 2026-12-02
-sources: [".claude/skills/animate-roblox-characters/SKILL.md and references/*.md (github.com/dillydog580/animate-roblox-characters, commit 9f73625)", ".mcp.json", "OBT Vault/40 Tools/Animation Skill and Blender MCP.md (same setup)", "70 Batches/2026-12-02 Animation Skill and Blender MCP.md"]
+sources: ["70 Batches/2026-12-02 Finisher and Dazed Rework With Animation Skill.md", ".claude/skills/animate-roblox-characters/SKILL.md and references/*.md (github.com/dillydog580/animate-roblox-characters, commit 9f73625)", ".mcp.json", "OBT Vault/40 Tools/Animation Skill and Blender MCP.md (same setup)", "70 Batches/2026-12-02 Animation Skill and Blender MCP.md"]
 ---
 
 # Animation Skill and Blender MCP
@@ -28,14 +28,16 @@ Shared with OBT: one install in `Documents/Roblox`, reached from this repo throu
 - **Blender add-on:** `addon.py` (blender-mcp repo commit `3ab8925`, byte-identical `server.py` to the 1.6.4 release), enabled in Blender 5.2.2 LTS. Its socket server binds `localhost` only and starts by itself when Blender opens with a window; under `-b` it refuses to start, so headless runs are unaffected. Keep telemetry consent and the Poly Haven, Hyper3D, Sketchfab and Hunyuan boxes off.
 - **Pillow** (GIF encoder) is not installed: run the skill's Python as `uv run --no-project --with "Pillow>=10,<13" python -I <skill>/scripts/build_animation_preview.py ...`.
 - **Not fetched:** the R6 IK + FK V2.22 rig. CrimeLife's characters are R15.
+- **Cautioned add-on v3.1.3** installed as a Blender extension on 2026-12-02 (see step 5 below); the skill's bundled v2.6.3 is no longer registered.
 
 ## Each session on Route C
 
 1. Claude Code started in `Documents/Roblox`, with the `blender` server approved (first time only).
 2. The developer opens Blender (GUI); the BlenderMCP tab in the N sidebar shows the server running.
 3. Load the skill and follow its phases with the CrimeLife rules below. Working files go to `Blender/_skill/CrimeLife/<Clip>/`, apart from OBT's folders ([[Blender Pipeline]]).
-4. Studio side: the **RBXMonkey - Blender Animations** plugin by CAUTlONED (lowercase L; renamed from "Blender Animations (ultimate edition)", so searching the old name finds nothing). Open it by id: `create.roblox.com/store/asset/16708835782`. It transfers the rig and imports the `.rbxanim` back as a KeyframeSequence. Installing it is the developer's click.
-5. From the KeyframeSequence to an id is **not walked yet**, and the owning group for CrimeLife clips is not settled (the 2026-11-20 group upload got a 403). Ask before the first upload; group clips play only in the group-owned cloud place ([[Which Project This Is]]).
+4. Studio side: the **RBXMonkey - Blender Animations** plugin by CAUTlONED (installed 2026-12-02). It now exports rigs only as `.rbxm` (Rigging tab, **Export Rig (RBXM)**, or right-click the model, **Save to File**), which needs add-on v3+. Select a clone of the city's own character; clear any Tool you do not want imported. Several rigs can go in one `.rbxm` (a folder of models).
+5. Blender: the add-on is **Cautioned v3.1.3** (extension `bl_ext.user_default.roblox_animations_importer_exporter`, SHA-256 `83b4d296...7a9f2f`, GitHub's digest; skill archive audit passed). Importing an `.rbxm` downloads the body meshes, so it needs Blender's **Allow Online Access** and **Log In to Roblox** in the RBXMonkey tab (OAuth `legacy-asset:manage`, token in Blender's config folder): the developer's clicks. Then `bpy.ops.object.rbxanims_import_rbxm(filepath=...)`. Do not call the skill's `enable_bundled_addon()` (it would register the pinned v2.6.3 over v3); pass around it in `export_rbxanim` only.
+6. From the `.rbxanim` to an id is still **not walked**: the file is zlib JSON (`kfs`: per frame `t` and `kf` = joint name to `[12 CFrame numbers, easing, direction]`); its CFrames are Roblox Motor6D transforms (checked 2026-12-02: a frame played on a Studio clone matched Blender to three decimals). Keep only the 15 body joints when building the KeyframeSequence (the file also carries face and accessory bones). Ask the developer before the first upload (group 4998611).
 
 ## Where CrimeLife differs from the skill
 
@@ -49,5 +51,14 @@ CrimeLife's rules win ([[Roblox Skills]]).
 | Questions | One confirmation after the plan and key poses | Route picker up front ([[Ask First Then Build]]); the plan confirmation is the developer's OK before keys |
 | Saving and publishing | Asks for publish permission when needed | Never publish; the developer saves ([[Save and Publish Rules]]) |
 | Phones | Not covered | Clips that drive touch-visible actions are checked on the emulator like any batch ([[Phone Testing]]) |
+
+## Learned on the first run (2026-12-02)
+
+- **Authenticity:** v3 puts each rig's `__<Name>Meta` empty in a collection named `<rig>.model Rig`; the skill only looks in `RIG:` collections. Set `meta["armature"] = "<armature name>"` (the skill's explicit association); v3 never reads that key. Body parts follow their bones by CHILD_OF constraints, which the skill's `_driven_meshes` misses (its renders framed only the head): patch it at runtime to `authentic_rig._mesh_uses_armature`.
+- **City NPC rigs have no Motor6Ds in Edit** (only rig attachments; joints are made at spawn). For a Studio playback check, make the 15 Motor6Ds on a throwaway clone from its `*RigAttachment`s (C0 and C1 = the two attachments).
+- **The game's bat grip:** the weapon is square to the forearm. Unrolled (the rest grip) it points 90 degrees ahead of the forearm; with the fist turned over, 90 degrees behind. A level blow lands only up to about 3.8 studs high unrolled; higher needs the turned-over fist, and a standing head puts that fist at the player's own face, so finishers hit low heads (kneeling) or come in on a diagonal. The R15 arm reaches 1.73 studs shoulder to wrist (0.92 + 0.81).
+- **Floors:** a side-lying R15 rests on its arm block about 0.9 studs off the floor; lie bodies face down or on their back.
+- **Check every frame, not only keys:** most overlaps (bat through the player's own head, arms brushing) appeared in between keys or when the fist rolled; the working folder's `pair_checks` sweeps a whole clip in about 15 s.
+- **Working folder:** `Documents/Roblox/Blender/_skill/CrimeLife/Finishers/`: `cl_anim.py` (frame-relative posing, IK, bat aim, checks), `clipspec.py` (specs to keys, bake, audits, renders), `pairmove.py` (paired-move pipeline), one file per clip, `export/` and `gif/`.
 
 Related: [[Animation Pipeline]] · [[Roblox Skills]] · [[Tools MOC]]

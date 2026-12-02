@@ -11,6 +11,7 @@ Calls from 2026-11-20 ([[2026-11-20 Admin Animations Third Person]]). The reques
 
 ## Animation route per clip (developer, 2026-12-02)
 - **Ask which route makes each new clip.** After the `animate-roblox-characters` skill and the Blender MCP were installed, the developer answered the role picker with "Next time, can ask the user to choose which route/pipeline when making animation." No route is the default: every animation task opens with a picker (Route A code, Route B `_pipeline` scripts, Route C the skill). [[Animation Skill and Blender MCP]] [[2026-12-02 Animation Skill and Blender MCP]]
+- **Route C runs on Cautioned's Blender add-on v3.1.3 (2026-12-02, pickers).** The skill pins v2.6.3, which cannot read the .rbxm rigs today's RBXMonkey exports; importing a rig needs the developer's Roblox login in Blender. [[2026-12-02 Finisher and Dazed Rework With Animation Skill]]
 
 ## The eight picker answers (developer, 2026-11-20), binding
 1. **Animations unblock.** The developer publishes the city privately into SolarArc Studios (File > Publish to Roblox As > group > a new place, kept private); Claude adds a Roblox-default fallback for any clip that fails to load. Done the same day: the cloud place "Crimelife Tycoon" (placeId 128488619644399) ([[Which Project This Is]]).
