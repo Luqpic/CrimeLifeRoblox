@@ -254,6 +254,7 @@ local function applyLaserDamage(player, source)
 	local character = player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	if humanoid and humanoid.Health > 0 then
+		require(ServerScriptService.Wanted.DeathCause).note(humanoid, "laser") -- described deaths (2026-12-03)
 		humanoid:TakeDamage(humanoid.MaxHealth * Config.LaserDamageFraction)
 	end
 end
@@ -518,6 +519,7 @@ for _, volume in ipairs(byTag[T.HeistDeathVolume] or {}) do
 			-- Open items pass 2026-11-18: a kill from full health reads as a self-reset to WantedService
 			-- (the stars would carry); the pit marks the robber hurt first, so it clears heat like any death.
 			require(ServerScriptService.Wanted.WantedService).markHurt(player)
+			require(ServerScriptService.Wanted.DeathCause).note(humanoid, "pit") -- described deaths (2026-12-03)
 			humanoid.Health = 0
 		end
 	end

@@ -7,8 +7,9 @@
 -- bystanders leave after)). Round 2 the same night (2026-12-03 Civilians Round 2 Weapons Cars): clips from the
 -- skill and Roblox's own set, structured visits with seats and props, about 40 over the whole city, the grudge.
 --
--- One brain for every civilian, on the server. A civilian is a model built from a stored player's look (AvatarPool:
--- any body with a Robux item on; the username is never shown, the head is the classic one, the scale evened out),
+-- One brain for every civilian, on the server. A civilian is a model built from a look in AvatarPool (a screened
+-- player's avatar in a classic shirt and pants, or a catalog outfit; the username is never shown, the head is the
+-- classic one, the scale evened out), no two live ones in the same look or hair, each with its own full name and mood,
 -- tagged Civilian, walking with the player's own idle, walk, run and jump clips; a quarter carry a suitcase. Each runs
 -- one thread through modes:
 --   normal   street legs along the footpaths (PolicePatrols.walkway), something to do where a leg ends (a look round, a
@@ -66,6 +67,7 @@ local WALK_SPEED, HURRY_SPEED, RUN_SPEED = 7, 11, 19
 local NERVOUS_MIN, NERVOUS_MAX, BACK_RANGE, BACK_AGAIN = 60, 120, 14, 4
 local SUITCASE_SHARE = 0.25 -- of the civilians carry a suitcase (and prefer the Bank and the Casino)
 local LEG_MIN, LEG_MAX = 30, 90
+local IDLE_CHANCE = 0.25 -- of the street legs end in a stop with an emote; the rest walk straight on
 local VISIT_RANGE, VISIT_CHANCE, CHAT_CHANCE = 320, 0.3, 0.15
 local QUEUE_GAP = 3.2
 local TALK_DISTANCE, TALK_LEAVE = 8, 18
@@ -77,8 +79,8 @@ local WAVE_RANGE = 14
 local CORPSE_TIME = 20
 local SAY_RANGE, SAY_EVERY = 140, 3
 local CASH_MIN, CASH_MAX = 15, 45
-local WARM_TEMPLATES = 40 -- avatars built ahead (variety), one every WARM_EVERY s
-local WARM_EVERY = 2
+local WARM_TEMPLATES = 60 -- looks built ahead, one every WARM_EVERY s (more than MAX_CIVILIANS: no two alike)
+local WARM_EVERY = 1
 local GROUP = "Civilians"
 
 -- Clip ids (2026-12-03 round 2, developer: "The NPC animations is off, instead of reusing from OBT, how about find from
@@ -183,9 +185,33 @@ CivilianService.LINES = {
 }
 local LINES = CivilianService.LINES
 
-local NAMES = { "Alex", "Sam", "Jordan", "Taylor", "Casey", "Riley", "Jamie", "Morgan", "Avery", "Quinn", "Maya", "Leo",
-	"Nina", "Omar", "Priya", "Kenji", "Lucia", "Marco", "Zoe", "Eli", "Hana", "Theo", "Ivy", "Ravi", "Sofia", "Ben",
-	"Aisha", "Diego", "Mei", "Noah" }
+-- A civilian's full name (2026-12-03, developer: "Each civilian also has a name (only appear when you talk to them)"):
+-- a first and a last name, never one a live civilian already has; shown only as the talk's name tag (the prompt
+-- reads just "Talk").
+-- First names by the look's style (AvatarPool outfits are "f" or "m", now and then a name that fits either; a stored
+-- player's avatar always takes one that fits either).
+CivilianService.FIRST = {
+	f = { "Maya", "Nina", "Priya", "Lucia", "Zoe", "Hana", "Ivy", "Sofia", "Aisha", "Mei", "Grace", "Amara", "Rosa",
+		"Yuki", "Layla", "Chloe", "Elena", "Nadia", "Freya", "Ingrid", "Clara", "Lena", "Sara", "Mira", "Rina", "Hazel",
+		"Talia", "Esme", "Bianca", "June", "Nora", "Lila", "Ada", "Fatima", "Keiko", "Olga", "Daniela", "Imani" },
+	m = { "Leo", "Omar", "Kenji", "Marco", "Eli", "Theo", "Ravi", "Ben", "Diego", "Noah", "Lucas", "Felix", "Hugo",
+		"Isaac", "Mateo", "Tariq", "Owen", "Jonah", "Malik", "Arjun", "Kofi", "Dmitri", "Ethan", "Caleb", "Victor",
+		"Andre", "Simon", "Raj", "Gus", "Pablo", "Idris", "Tomas", "Dante", "Ruben", "Jamal", "Hiro", "Sven", "Carlos" },
+	n = { "Alex", "Sam", "Jordan", "Taylor", "Casey", "Riley", "Jamie", "Morgan", "Avery", "Quinn", "Wren", "Robin",
+		"Charlie", "Remy", "Sasha", "Kai", "Rowan", "Jessie", "Drew", "Sky", "Ari", "Noor", "Eden", "Parker" },
+}
+CivilianService.LAST = { "Carter", "Nguyen", "Okafor", "Silva", "Kowalski", "Patel", "Haddad", "Moreno", "Kim",
+	"Jensen", "Rossi", "Tanaka", "Murphy", "Ibrahim", "Novak", "Fischer", "Reyes", "Chen", "Walsh", "Mensah", "Ortiz",
+	"Larsen", "Bianchi", "Sato", "Price", "Romero", "Hughes", "Abara", "Petrov", "Lopez", "Brooks", "Dubois", "Khan",
+	"Ward", "Yamada", "Costa", "Bennett", "Varga", "Ali", "Hayes", "Lindqvist", "Morales", "Doyle", "Amari", "Weber",
+	"Santos", "Fraser", "Castillo", "Park", "Quinn", "Mbeki", "Ferreira", "Holt", "Rahman", "Stone", "Vidal", "Grant",
+	"Ito", "Mendes", "Byrne" }
+-- How a civilian talks (CivilianClient picks its greeting and goodbye by it): set at spawn as the attribute CivMood.
+CivilianService.MOODS = { "friendly", "grumpy", "shy", "chatty", "friendly", "chatty" }
+-- The skin tones of a catalog outfit (AvatarPool.outfits[i].skin, 0-based).
+local SKIN = { Color3.fromRGB(255, 224, 196), Color3.fromRGB(241, 194, 160), Color3.fromRGB(234, 184, 146),
+	Color3.fromRGB(214, 161, 120), Color3.fromRGB(198, 140, 104), Color3.fromRGB(175, 118, 82),
+	Color3.fromRGB(150, 98, 66), Color3.fromRGB(124, 80, 52), Color3.fromRGB(98, 62, 42), Color3.fromRGB(72, 46, 32) }
 
 local SCARED_MODE = { cower = true, duck = true, handsUp = true, flee = true, call = true }
 local CALM_MODE = { normal = true, listen = true, leave = true, avoid = true }
@@ -876,8 +902,9 @@ local function face(civ: any, at: Vector3)
 	end
 end
 
--- Walks a path to `goal` at `speed`; false when there is none, it got stuck or the civilian was interrupted.
-local function walkTo(civ: any, token: number, goal: Vector3, speed: number): boolean
+-- Walks a path to `goal` at `speed`; false when there is none, it got stuck or the civilian was interrupted. `onward`:
+-- done 4 studs short of the goal while still walking, so the caller's next leg starts without a stop (2026-12-03).
+local function walkTo(civ: any, token: number, goal: Vector3, speed: number, onward: boolean?): boolean
 	civ.humanoid.WalkSpeed = speed
 	local ok = pcall(function()
 		civ.path:ComputeAsync(civ.root.Position, goal)
@@ -897,7 +924,7 @@ local function walkTo(civ: any, token: number, goal: Vector3, speed: number): bo
 		end
 		civ.humanoid:MoveTo(wp.Position)
 		local started = os.clock()
-		local near = if i == #waypoints then 1.5 else 2.5
+		local near = if i < #waypoints then 2.5 elseif onward then 4 else 1.5
 		while flat(wp.Position - civ.root.Position).Magnitude > near do
 			if not still(civ, token) then
 				return false
@@ -914,11 +941,15 @@ local function walkTo(civ: any, token: number, goal: Vector3, speed: number): bo
 	return true
 end
 
--- A footpath point LEG_MIN..LEG_MAX studs from `from` (any walkway clear of the buildings).
-local function legFrom(from: Vector3, min: number?, max: number?): Vector3?
+-- A footpath point LEG_MIN..LEG_MAX studs from `from` (any walkway clear of the buildings); with `heading`, within 80
+-- degrees of it (walking on, not turning back at every leg's end).
+local function legFrom(from: Vector3, min: number?, max: number?, heading: Vector3?): Vector3?
 	local lo, hi = min or LEG_MIN, max or LEG_MAX
+	local ahead = if heading and Vector3.new(heading.X, 0, heading.Z).Magnitude > 0.1
+		then math.atan2(heading.Z, heading.X)
+		else nil
 	return PolicePatrols.walkway(function()
-		local angle = math.random() * 2 * math.pi
+		local angle = if ahead then ahead + (math.random() * 2 - 1) * math.rad(80) else math.random() * 2 * math.pi
 		local d = lo + math.random() * (hi - lo)
 		return from.X + math.cos(angle) * d, from.Z + math.sin(angle) * d
 	end, true)
@@ -1292,12 +1323,19 @@ MODES.normal = function(civ: any, token: number)
 	if roll < VISIT_CHANCE + CHAT_CHANCE and os.clock() >= civ.nervousUntil and chat(civ, token, nil) then
 		return
 	end
-	local goal = legFrom(civ.root.Position)
+	-- straight on along the footpaths (2026-12-03, developer: "I want them to move continuously, they only stop to
+	-- emote"; measured 2.8 stops a minute, 3 s each): IDLE_CHANCE of the legs end in a stop with an emote, the rest
+	-- run into the next leg, ahead of the last one
+	local goal = legFrom(civ.root.Position, nil, nil, civ.root.CFrame.LookVector)
+		or legFrom(civ.root.Position)
 	if not still(civ, token) then
 		return
 	end
-	if goal and walkTo(civ, token, goal, if os.clock() < civ.nervousUntil then HURRY_SPEED else WALK_SPEED) then
-		idle(civ, token)
+	local stop = math.random() < IDLE_CHANCE
+	if goal and walkTo(civ, token, goal, if os.clock() < civ.nervousUntil then HURRY_SPEED else WALK_SPEED, not stop) then
+		if stop then
+			idle(civ, token)
+		end
 	else
 		pause(civ, token, 1 + math.random())
 	end
@@ -1619,14 +1657,40 @@ local function onLocationState(loc: string, state: unknown)
 end
 
 ------------------------------------------------------------------------------------------------ avatars
-local templates: { Model } = {}
-local tried: { [number]: boolean } = {}
+-- A built look: `key` names its pool entry, `hairs` the meshes of its hair (a style in another colour is the same
+-- hair; no two live civilians share a look or a hair), `style` its outfit's "f" or "m" (nil: a stored player),
+-- `usedAt` when it last walked out (the least recently seen look goes first).
+type Look = { model: Model, key: string, hairs: { string }, style: string?, usedAt: number }
+local templates: { Look } = {}
 
--- The look of the player `userId` as a civilian body: classic head, no animation pack or emotes, the scale evened out
--- (a little height spread), the scripts out, no name or health bar over it. nil when it could not be built.
-function CivilianService._build(userId: number): Model?
+local ACCESSORY_SLOTS = { hat = "HatAccessory", face = "FaceAccessory", neck = "NeckAccessory", back = "BackAccessory",
+	waist = "WaistAccessory" }
+
+-- The HumanoidDescription of a pool entry: a stored player's look (a user id) or a catalog outfit (a classic shirt and
+-- pants, a hair, its accessories, a skin tone; the default blocky body).
+local function describe(entry: any): HumanoidDescription
+	if type(entry) == "number" then
+		return Players:GetHumanoidDescriptionFromUserIdAsync(entry)
+	end
+	local d = Instance.new("HumanoidDescription")
+	d.Shirt, d.Pants, d.HairAccessory = entry.s, entry.p, tostring(entry.h)
+	for key, prop in ACCESSORY_SLOTS do
+		if entry[key] then
+			(d :: any)[prop] = tostring(entry[key])
+		end
+	end
+	local skin = SKIN[(entry.skin or 0) % #SKIN + 1]
+	d.HeadColor, d.TorsoColor, d.LeftArmColor, d.RightArmColor, d.LeftLegColor, d.RightLegColor =
+		skin, skin, skin, skin, skin, skin
+	return d
+end
+
+-- The look of pool entry `entry` as a civilian body: classic head, no animation pack or emotes, the scale evened out
+-- (a little height spread), the scripts out, no name or health bar over it. Returns the model and its hair meshes;
+-- nil when it could not be built.
+function CivilianService._build(entry: any): (Model?, { string }?)
 	local ok, model, ownFace = pcall(function()
-		local d = Players:GetHumanoidDescriptionFromUserIdAsync(userId)
+		local d = describe(entry)
 		local hasFace = d.Face ~= 0
 		d.Head = 0
 		for _, prop in { "IdleAnimation", "WalkAnimation", "RunAnimation", "JumpAnimation", "FallAnimation",
@@ -1668,26 +1732,93 @@ function CivilianService._build(userId: number): Model?
 		head:SetAttribute("RandomFace", true)
 	end
 	model.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
-	return model
+	local hairs = {}
+	for _, accessory in model:GetChildren() do
+		if accessory:IsA("Accessory") and accessory.AccessoryType == Enum.AccessoryType.Hair then
+			local handle = accessory:FindFirstChild("Handle")
+			local mesh = handle and (if handle:IsA("MeshPart") then handle.MeshId
+				else (handle:FindFirstChildOfClass("SpecialMesh") or {} :: any).MeshId)
+			table.insert(hairs, if type(mesh) == "string" and mesh ~= "" then mesh else accessory.Name)
+		end
+	end
+	return model, hairs
 end
 
--- Builds avatars from the pool in the background: WARM_TEMPLATES of them, then one more now and then.
+-- Every pool entry with its key: the stored players ("u<id>") and the catalog outfits ("o<index>").
+function CivilianService._entries(): { { key: string, entry: any } }
+	local list = {}
+	for _, id in AvatarPool.users do
+		table.insert(list, { key = "u" .. id, entry = id })
+	end
+	for i, outfit in AvatarPool.outfits do
+		table.insert(list, { key = "o" .. i, entry = outfit })
+	end
+	return list
+end
+
+-- Builds the looks in a shuffled order in the background: WARM_TEMPLATES of them, then one more now and then.
 local function warm()
-	local order = table.clone(AvatarPool)
+	local order = CivilianService._entries()
 	for i = #order, 2, -1 do
 		local j = math.random(i)
 		order[i], order[j] = order[j], order[i]
 	end
-	for _, id in order do
-		if not tried[id] then
-			tried[id] = true
-			local model = CivilianService._build(id)
-			if model then
-				table.insert(templates, model)
-			end
+	for _, item in order do
+		local model, hairs = CivilianService._build(item.entry)
+		if model then
+			local style = if type(item.entry) == "table" then item.entry.style else nil
+			table.insert(templates, { model = model, key = item.key, hairs = hairs or {}, style = style, usedAt = -math.huge })
 		end
 		task.wait(if #templates < WARM_TEMPLATES then WARM_EVERY else 30)
 	end
+end
+
+-- The look for a new civilian (2026-12-03, developer: "I don't like that I keep seeing repetitive civilians and they
+-- looks similar (sahre teh same hair) ... each civilian being a unique individual"): none a live civilian wears, no
+-- hair a live civilian has, the least recently seen first. nil when every built look is out (no clone, no double).
+function CivilianService._pickLook(looks: { Look }, live: { any }): Look?
+	local keys, hairs = {}, {}
+	for _, civ in live do
+		if civ.look then
+			keys[civ.look.key] = true
+			for _, hair in civ.look.hairs do
+				hairs[hair] = true
+			end
+		end
+	end
+	local best: Look? = nil
+	for _, look in looks do
+		local free = not keys[look.key]
+		for _, hair in look.hairs do
+			free = free and not hairs[hair]
+		end
+		if free and (not best or look.usedAt < best.usedAt or (look.usedAt == best.usedAt and math.random() < 0.5)) then
+			best = look
+		end
+	end
+	return best
+end
+
+-- A full name that fits `style` ("f", "m", or nil for either) and no live civilian has.
+function CivilianService._pickName(live: { any }, style: string?): string
+	local taken = {}
+	for _, civ in live do
+		if civ.name then
+			taken[civ.name] = true
+		end
+	end
+	local firsts = CivilianService.FIRST
+	local function one(): string
+		local list = if (style == "f" or style == "m") and math.random() < 0.85 then firsts[style] else firsts.n
+		return pick(list) .. " " .. pick(CivilianService.LAST)
+	end
+	for _ = 1, 50 do
+		local name = one()
+		if not taken[name] then
+			return name
+		end
+	end
+	return one()
 end
 
 ------------------------------------------------------------------------------------------------ spawning
@@ -1716,14 +1847,17 @@ local agent = { AgentRadius = 1.5, AgentHeight = 5, AgentCanJump = true, Waypoin
 	Costs = { OpenLot = 3, GangTurf = 40 } }
 
 function CivilianService.spawnAt(point: Vector3): any?
-	if #templates == 0 or not folder then
+	local look = if folder then CivilianService._pickLook(templates, civs) else nil
+	if not look then
 		return nil
 	end
-	local model = pick(templates):Clone()
+	look.usedAt = os.clock()
+	local model = look.model:Clone()
 	local humanoid = model:FindFirstChildOfClass("Humanoid") :: Humanoid
 	local root = model:FindFirstChild("HumanoidRootPart") :: BasePart
-	local name = pick(NAMES)
+	local name = CivilianService._pickName(civs, look.style)
 	model:SetAttribute("CivName", name)
+	model:SetAttribute("CivMood", pick(CivilianService.MOODS))
 	CollectionService:AddTag(model, CivilianService.TAG)
 	humanoid.MaxHealth, humanoid.Health = 100, 100
 	humanoid.WalkSpeed = WALK_SPEED
@@ -1735,7 +1869,7 @@ function CivilianService.spawnAt(point: Vector3): any?
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.Name = "TalkPrompt"
 	prompt.ActionText = "Talk"
-	prompt.ObjectText = name
+	prompt.ObjectText = "" -- the name shows only in the talk
 	prompt.KeyboardKeyCode = Enum.KeyCode.E
 	prompt.HoldDuration = 0
 	prompt.MaxActivationDistance = TALK_DISTANCE
@@ -1749,7 +1883,7 @@ function CivilianService.spawnAt(point: Vector3): any?
 	local animator = humanoid:FindFirstChildOfClass("Animator") or Instance.new("Animator")
 	animator.Parent = humanoid
 	local civ = {
-		model = model, humanoid = humanoid, root = root, animator = animator, prompt = prompt,
+		model = model, humanoid = humanoid, root = root, animator = animator, prompt = prompt, look = look, name = name,
 		path = PathfindingService:CreatePath(agent),
 		mode = "normal", data = {}, token = 0, fails = 0, lastSaid = -math.huge, fearedAt = {},
 		tracks = {}, locoTracks = {}, activity = nil, loco = nil, locoRate = nil, queue = nil, robbed = false, dead = false,

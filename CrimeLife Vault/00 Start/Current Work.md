@@ -10,7 +10,19 @@ sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs 
 **Read this first after a context compaction.** It holds the request in progress, every answer the developer gave, what is done and what is next. Update it after each step. When a part is finished, it moves to a batch note in `70 Batches/` and the line here says so.
 
 
-## NEWEST request (2026-12-03 night, developer asleep: no questions): civilians round 2, weapons, cars. DONE, see [[2026-12-03 Civilians Round 2 Weapons Cars]]
+## NEWEST request (2026-12-03): arrests, death causes, unique civilians, smooth NPC walking, grey hands, slot icons. DONE, see [[70 Batches/2026-12-03 Arrests Death Causes Unique Civilians|the batch note]]
+Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-03 Arrests Death Causes Unique Civilians|2026-12-03 Arrests Death Causes Unique Civilians]]. Saved to the local file; never published. Commit "Batch: Arrests, death causes, unique civilians" (not pushed).
+**Next when the developer is back:** the checks in [[Open Items]] (seven GIFs, a phone or the emulator, two players, far civilians standing).
+- [x] 1. Slot machine icons (7 transparent PNGs) uploaded and in `CasinoClient.SYMBOL_IMAGES`.
+- [x] 2. Viewmodel hands sometimes grey.
+- [x] 3. NPC walking without pauses (civilians, police, criminals); stop only for emotes, talks, queues, fights.
+- [x] 4. Civilian pool: full classic shirt and pants, accessories, a Robux item; no two alike alive (avatar, hair); a unique name shown only in the talk; varied dialogue.
+- [x] 5. Civilian hits: 3 hit and 2 flinch clips (Route C), one at random.
+- [x] 6. Death causes on the death screen (police, player, criminals, car crash, reset, pit); camera pans up slowly on the ragdoll; fade in, then black.
+- [x] 7. Arrests: 1 to 2 stars officers come with Creator Store cuffs; cuffed pose; E at the hands after 2 s; escape puzzle; fail = BUSTED screen (death rules + 5 % cash per star), fade to black, respawn; success = free, officers dazed 3 s. Clips: officer cuffing, player cuffed.
+- [x] 8. Play checks on PC (phone path by code only: needs the emulator), suites, save, camera home, vault, commit.
+
+## Earlier request (2026-12-03 night, developer asleep: no questions): civilians round 2, weapons, cars. DONE, see [[2026-12-03 Civilians Round 2 Weapons Cars]]
 Prompt and picks: [[2026-12-03 Civilians Round 2 Weapons Cars]]. Saved to the local file; never published. Commit "Batch: Civilians round 2, weapons, cars" (not pushed).
 **Next when the developer is back:** the morning review in [[Open Items]] (eleven GIFs, all already in the game; the civilians by eye, since screenshots stalled after the display slept; what "decline" meant for the car bug; whether the Classic Rifle still vanishes and where).
 - [x] 1. The four round 1 clips uploaded and in `CivilianService.CLIPS`; the heist Scared clip (`deskScared`) only at a counter or machine, `getDown` elsewhere.

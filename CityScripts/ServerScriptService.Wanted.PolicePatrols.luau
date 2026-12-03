@@ -148,6 +148,16 @@ local function newLeg(slot, now: number): boolean
 	ai.spawnPosition = point
 	ai.patrolRadius = 6
 	ai:_clearPath()
+	-- the next leg straight from the AI on arrival (2026-12-03, developer: police "would run and stop and run and stop"):
+	-- it picks and paths it while still walking, instead of standing until this loop's next tick (up to 2 s)
+	ai.nextPatrolPoint = function(self)
+		local nextPoint = besideBuilding(self.rootPart.Position)
+		if nextPoint then
+			slot.leg, slot.legSince = nextPoint, os.clock()
+			self.spawnPosition = nextPoint
+		end
+		return nextPoint
+	end
 	return true
 end
 
@@ -203,8 +213,8 @@ local function step(now: number)
 			ai:investigate(respond)
 			slot.leg = nil
 		elseif ai.state == "Patrol" then
-			local arrived = slot.leg ~= nil and Vector3.new(slot.leg.X - position.X, 0, slot.leg.Z - position.Z).Magnitude < 12
-			if slot.leg == nil or arrived or now - slot.legSince > Constants.PATROL_LEG_TIMEOUT then
+			-- arrival is the AI's (nextPatrolPoint); this only starts a patrol and unsticks one
+			if slot.leg == nil or now - slot.legSince > Constants.PATROL_LEG_TIMEOUT then
 				newLeg(slot, now)
 			end
 		end

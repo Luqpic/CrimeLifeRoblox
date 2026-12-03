@@ -104,4 +104,13 @@ return {
 
 	-- Security guards
 	NEWSSTATION_GUARDS = 3,
+
+	-- Arrests (2026-12-03, Wanted.Arrests and ArrestClient): the E prompt shows ARREST_PROMPT_AFTER s after the cuffs go
+	-- on and waits ARREST_PROMPT_SECONDS; the cuffs puzzle runs ARREST_PUZZLE_SECONDS on the client. Route C clips
+	-- (Blender, group 4998611): the officer putting the cuffs on, and the cuffed suspect (looped, ArrestClient).
+	ARREST_PROMPT_AFTER = 2,
+	ARREST_PROMPT_SECONDS = 10,
+	ARREST_PUZZLE_SECONDS = 9,
+	CUFFING_ANIMATION = "rbxassetid://111557688699725", -- Player_CopCuff: a lean in, both hands at the wrists, a click
+	CUFFED_ANIMATION = "rbxassetid://85175879336618", -- Player_Cuffed: hands behind the back, head down, glancing round
 }

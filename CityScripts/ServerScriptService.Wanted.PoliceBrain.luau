@@ -58,6 +58,10 @@ local LINES: { [string]: { string } } = {
 	calm = { "Easy. Keep it down.", "Smart choice." },
 	hurt = { "Agh!", "I'm hit!", "Ugh!" },
 	search = { "Checking over here.", "They went this way.", "Spread out, find them!" },
+	-- arrests (2026-12-03, Wanted.Arrests)
+	cuffsOut = { "Stop right there!", "You're coming with me!", "Hold it, you're under arrest!" },
+	arrest = { "You're under arrest!", "Hands behind your back!", "Don't resist!" },
+	escaped = { "Hey! Get back here!", "They slipped the cuffs!", "Ugh, my head!" },
 }
 PoliceBrain.LINES = LINES
 

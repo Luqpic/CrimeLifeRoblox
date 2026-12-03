@@ -177,3 +177,9 @@ On a held ProximityPrompt the server gets `PromptButtonHoldBegan`, then at the e
 
 ## DialogModule turns NPC prompts back on (2026-12-03)
 `DialogModule` sets `prompt.Enabled` a few times a second from its facing check, so a script that hides one NPC's talk prompt by `Enabled = false` is undone within 0.15 s. Set the dialog's `blocked` flag instead (the check respects it). [[2026-12-03 Civilians Round 2 Weapons Cars]]
+
+## A local function called above its declaration is a nil global (2026-12-03)
+In `HitReaction`, `react` (earlier in the file) called `playCivilian`, a `local function` declared below it: inside `react` the name is a global, nil, so every civilian hit raised "attempt to call a nil value" while the file loaded fine and the suites passed. Declare locals above their first caller (or forward-declare `local f` and assign later), and test the path that calls it. [[70 Batches/2026-12-03 Arrests Death Causes Unique Civilians|2026-12-03 Arrests Death Causes Unique Civilians]]
+
+## A client parse error silently stops the whole LocalScript (2026-12-03)
+`DeathScreen` (`(string, string)?`) and `CasinoClient` (a doubled `} = {`) failed to parse after a push: no death screen and no casino client at all, with the error only in the client's output. After pushing a LocalScript, check the client console (or that its GUI reacts) before moving on. [[70 Batches/2026-12-03 Arrests Death Causes Unique Civilians|2026-12-03 Arrests Death Causes Unique Civilians]]

@@ -28,6 +28,12 @@ Clips.ids = {
 	CrimeFinished2 = "rbxassetid://73254531248627", -- staggers, then falls onto its back
 	CrimeFinish3 = "rbxassetid://99266728375343", -- a one-handed called-shot home run, a high finish, feet planted
 	CrimeFinished3 = "rbxassetid://117321896435983", -- launched back and spun, a step, onto its back
+	-- Civilians' own reactions (Route C, 2026-12-03, Blender/_skill/CrimeLife/Civilians/arrest_clips.py), upper body:
+	CivHitBack = "rbxassetid://140167554675583", -- thrown back, arms up, recovering
+	CivHitSpin = "rbxassetid://105498019780427", -- the shoulders spun away, an arm flung
+	CivHitGut = "rbxassetid://86654085487809", -- doubled over, hands to the belly
+	CivFlinchDuck = "rbxassetid://102169056844314", -- a duck behind raised hands
+	CivFlinchTurn = "rbxassetid://83221896138120", -- a turn away behind a raised arm
 } :: { [string]: string }
 
 Clips.uses = {
@@ -46,6 +52,11 @@ Clips.uses = {
 	Finished1 = { "CrimeFinished1" }, -- and the enemy's
 	Finished2 = { "CrimeFinished2" },
 	Finished3 = { "CrimeFinished3" },
+	CivHit1 = { "CivHitBack" }, -- a civilian's hit (HitReaction picks one at random)
+	CivHit2 = { "CivHitSpin" },
+	CivHit3 = { "CivHitGut" },
+	CivFlinch1 = { "CivFlinchDuck" }, -- and its flinch
+	CivFlinch2 = { "CivFlinchTurn" },
 }
 
 -- The asset id for a use, or nil when none of its clips is uploaded yet.

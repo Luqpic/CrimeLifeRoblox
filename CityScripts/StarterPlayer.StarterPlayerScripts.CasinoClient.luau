@@ -81,16 +81,16 @@ local Effects = require(UI:WaitForChild("Effects"))
 local Sounds = require(UI:WaitForChild("Sounds"))
 local Config = require(shared:WaitForChild("Config"))
 
--- Stand-in pictures (tools/guikit/slots/symbols.py, picker "Flow prompts, stand-ins until then"): swap an id here when
--- the developer's Google Flow picture arrives. The 7 has no picture: it is drawn as a number.
+-- The symbol pictures: the developer's Google Flow symbols (2026-12-03, transparent, 256 px; they replaced the
+-- tools/guikit/slots stand-ins). The 7 has no picture: it is drawn as a number.
 local SYMBOL_IMAGES: { [string]: string } = {
-	BAR = "rbxassetid://86919454312747",
-	CHERRY = "rbxassetid://131599014849104",
-	BELL = "rbxassetid://80424564437952",
-	LEMON = "rbxassetid://127140683661832",
-	STAR = "rbxassetid://99580085421725",
-	GRAPE = "rbxassetid://133690364933644",
-	DIAMOND = "rbxassetid://132496251112336",
+	BAR = "rbxassetid://97292584909248",
+	CHERRY = "rbxassetid://134002458853282",
+	BELL = "rbxassetid://133149359125640",
+	LEMON = "rbxassetid://80413336462869",
+	STAR = "rbxassetid://109811298705594",
+	GRAPE = "rbxassetid://103341595573452",
+	DIAMOND = "rbxassetid://81192081407455",
 }
 local CELL = 62 -- px per symbol; the window shows three (above, payline, below)
 local WINDOW_W = 112

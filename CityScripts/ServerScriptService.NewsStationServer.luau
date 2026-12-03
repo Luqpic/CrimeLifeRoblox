@@ -141,6 +141,7 @@ local function applyLaserDamage(player, source)
 	local character = player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	if humanoid and humanoid.Health > 0 then
+		require(ServerScriptService.Wanted.DeathCause).note(humanoid, "laser") -- described deaths (2026-12-03)
 		humanoid:TakeDamage(humanoid.MaxHealth * HeistConfig.LaserDamageFraction)
 	end
 end

@@ -72,3 +72,6 @@ Related: [[Engine Traps MOC]] · [[Two-Player Test]] · [[Physics and Character 
 
 ## The server's part update can run a step behind an unequip (2026-12-03)
 Cloning the back / pocket copy of a melee tool one step after the unequip read the bat's Body 5 studs off its Handle (the server's out-of-step update had moved it): the copy floated. Clone at `ChildRemoved`, while the parts are still where the hand had them. [[2026-12-03 Eight Bug Fixes and Street Civilians]]
+
+## A death's stamp can reach the client late (2026-12-03)
+The server's cause attributes usually arrived 56 ms after the client's `Died`, but once a busy server put the stamp outside a "within 1 s of the death" window and the screen fell back to YOU DIED. Key freshness to something that can't race (the life's spawn time: a stamp from this life is this death's), not to a narrow window round the event. [[70 Batches/2026-12-03 Arrests Death Causes Unique Civilians|2026-12-03 Arrests Death Causes Unique Civilians]]

@@ -93,6 +93,7 @@ local function applyLaserDamage(player, source)
 	perPlayer[source] = nowClock
 	local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
 	if humanoid and humanoid.Health > 0 then
+		require(ServerScriptService.Wanted.DeathCause).note(humanoid, "laser") -- described deaths (2026-12-03)
 		humanoid:TakeDamage(humanoid.MaxHealth * Config.LaserDamageFraction)
 	end
 end
@@ -159,6 +160,7 @@ location = LocationServer.new({
 			if humanoid and root and humanoid.Health > 0 and inUnderground(root.Position) then
 				if root.Position.Y < Config.PitY then
 					WantedService.markHurt(player)
+					require(ServerScriptService.Wanted.DeathCause).note(humanoid, "pit") -- described deaths (2026-12-03)
 					humanoid.Health = 0
 				elseif humanoid.FloorMaterial ~= Enum.Material.Air and root.Position.Y > Config.PitY + 8 then
 					lastGround[player] = root.Position

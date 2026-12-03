@@ -5,6 +5,7 @@
 -- back up by itself) and stuns it while it is down. Once per shot per enemy (ShotResolver), with cooldowns so a fast
 -- gun cannot stun-lock. No animation clips: the engine's own states and a Highlight.
 local Clips = require(game:GetService("ReplicatedStorage").Combat.Clips)
+local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 
 -- What players near it see (2026-12-02, developer: "have them have impacts on hits just like OBT (the current one doesn't
@@ -173,6 +174,39 @@ local function push(root: BasePart, from: Vector3, speed: number)
 	end)
 end
 
+-- The stagger clip (Combat.Clips "Stagger", 2026-11-20: a stun with nothing to see read as a freeze).
+local function playStagger(humanoid: Humanoid)
+	local animator = humanoid:FindFirstChildOfClass("Animator")
+	local cache = staggerTracks[humanoid] or {}
+	staggerTracks[humanoid] = cache
+	local track = animator and Clips.track(animator, "Stagger", cache)
+	if track then
+		track.Looped = false
+		track:Play(0.05)
+	end
+end
+
+-- Civilians' own reactions (2026-12-03, developer: "Civilians also share teh same getting hit and flinch animation";
+-- picker "Own set, several, random"): a civilian (tag Civilian) plays one of three hits (a stagger or a knockdown) or
+-- one of two flinches at random, over the joint springs; never the enemies' stagger.
+local CIV_HITS = { "CivHit1", "CivHit2", "CivHit3" }
+local CIV_FLINCHES = { "CivFlinch1", "CivFlinch2" }
+local civTracks: { [Humanoid]: { [string]: AnimationTrack } } = setmetatable({}, { __mode = "k" }) :: any
+local function playCivilian(humanoid: Humanoid, kind: string)
+	local animator = humanoid:FindFirstChildOfClass("Animator")
+	if not animator then
+		return
+	end
+	local cache = civTracks[humanoid] or {}
+	civTracks[humanoid] = cache
+	local list = if kind == "flinch" then CIV_FLINCHES else CIV_HITS
+	local track = Clips.track(animator, list[math.random(#list)], cache)
+	if track then
+		track.Looped = false
+		track:Play(0.05)
+	end
+end
+
 -- One reaction of an NPC `humanoid` to a player's shot from `from` with `weapon`.
 function HitReaction.react(humanoid: Humanoid, from: Vector3, weapon: Instance?, isHeadshot: boolean, part: Instance?, point: Vector3?)
 	local character = humanoid.Parent
@@ -184,6 +218,10 @@ function HitReaction.react(humanoid: Humanoid, from: Vector3, weapon: Instance?,
 	local kind = HitReaction.kind(isHeadshot, weapon and weapon:GetAttribute("Category"), (root.Position - from).Magnitude)
 	flash(character)
 	tell(character, part, from, if kind == "knockdown" then 2 elseif kind == "stagger" then 1 else 0, point)
+	local civilian = CollectionService:HasTag(character, "Civilian")
+	if civilian then
+		playCivilian(humanoid, kind)
+	end
 	if kind == "knockdown" and now - (lastKnockdown[humanoid] or -math.huge) >= HitReaction.KNOCKDOWN_COOLDOWN then
 		lastKnockdown[humanoid] = now
 		root:SetAttribute("StunnedUntil", math.max(root:GetAttribute("StunnedUntil") or 0, now + HitReaction.KNOCKDOWN_SECONDS))
@@ -194,17 +232,22 @@ function HitReaction.react(humanoid: Humanoid, from: Vector3, weapon: Instance?,
 	if kind ~= "flinch" and now - (lastStagger[humanoid] or -math.huge) >= HitReaction.STAGGER_COOLDOWN then
 		lastStagger[humanoid] = now
 		root:SetAttribute("StunnedUntil", math.max(root:GetAttribute("StunnedUntil") or 0, now + HitReaction.STAGGER_SECONDS))
-		-- The stagger clip (Combat.Clips "Stagger", 2026-11-20: a stun with nothing to see read as a freeze).
-		local animator = humanoid:FindFirstChildOfClass("Animator")
-		local cache = staggerTracks[humanoid] or {}
-		staggerTracks[humanoid] = cache
-		local track = animator and Clips.track(animator, "Stagger", cache)
-		if track then
-			track.Looped = false
-			track:Play(0.05)
+		if not civilian then
+			playStagger(humanoid)
 		end
 	end
 	push(root, from, HitReaction.PUSH_SPEED)
+end
+
+-- Dazed (2026-12-03, a suspect who broke free of the cuffs, Wanted.Arrests): the stun EnemyAI obeys for `seconds`,
+-- with the stagger clip.
+function HitReaction.daze(humanoid: Humanoid, seconds: number)
+	local root = humanoid.RootPart
+	if not root or humanoid.Health <= 0 then
+		return
+	end
+	root:SetAttribute("StunnedUntil", math.max(root:GetAttribute("StunnedUntil") or 0, os.clock() + seconds))
+	playStagger(humanoid)
 end
 
 return HitReaction

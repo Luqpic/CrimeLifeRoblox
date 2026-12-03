@@ -173,3 +173,12 @@ The SlowFoods and Bank chairs are meshes inside "Table And Chairs" models, with 
 
 ## A fixed prop grip doesn't fit every avatar (2026-12-03)
 A tray welded to the UpperTorso at one offset sank 0.2 to 0.5 studs into the hands on real avatars: arm lengths and scales differ. Once the hold clip has faded in, measure the hands' tops and move the prop onto them, per avatar. The same goes for anything that rests on the hands. Blocky R15 forearms also can't cross the belly without clipping (see the R15 arms trap above), so hold clips keep the arms beside the body. [[2026-12-03 Civilians Round 2 Weapons Cars]]
+
+## Out of the world with RequiresNeck off, the player never respawns (2026-12-03)
+Below `Workspace.FallenPartsDestroyHeight` the engine destroys the body's parts, but a Humanoid with `RequiresNeck = false` (the ragdoll setup) keeps its health with no body: no `Died`, no respawn, the player stuck on a black void. Kill it yourself when the root leaves the world while the character is still in it (`DeathCause.watch`: `root.AncestryChanged`). [[70 Batches/2026-12-03 Arrests Death Causes Unique Civilians|2026-12-03 Arrests Death Causes Unique Civilians]]
+
+## R15 hands can't meet cleanly behind the back (2026-12-03)
+Every hand target searched for a cuffed pose leaves about 0.1 stud of forearm and upper arm inside the back block (rest-relative); an 18° forward lean hides it best. Keep cuffs and other behind-the-back poses to that lean. [[70 Batches/2026-12-03 Arrests Death Causes Unique Civilians|2026-12-03 Arrests Death Causes Unique Civilians]]
+
+## The avatar's colours load after the tools (2026-12-03)
+Tools (and so the viewmodel) are built at spawn, often before `HumanoidDescription` has coloured the body: a one-time read of the arm colour gets the default grey and keeps it. Re-read while in use (the viewmodel re-dresses once a second). [[70 Batches/2026-12-03 Arrests Death Causes Unique Civilians|2026-12-03 Arrests Death Causes Unique Civilians]]

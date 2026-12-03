@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, ui, death]
-updated: 2026-12-02
+updated: 2026-12-03
 sources: ["CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Death-Screen-Leveling-Tween-LevelUp-VFX.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Death-Screen-Stuck-Crowbar-Desync-Lean-Turning-Errors.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Death-Screen-Text-Stuck-Fix-V2.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Death-Screen-You-Died-And-Alignment.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Figma-UI-Bugfix-Pass.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Figma-UI-Bugfix-Pass-2.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Figma-UI-Bugfix-Pass-4.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Nameplate-Scaling-And-Death-Hud-Hide.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Upgrade-Button-Sounds-Recoil-Respawn-Hotbar-PFP-Landing.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Rifle-Enemy-Balance-Death-Camera-Cleanup.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-4-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-4-review.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/progress.md"]
 ---
 
@@ -40,6 +40,7 @@ On the local player's death: every other GUI hides, a red "YOU DIED" banner, a r
 - A fast manual respawn can race the sequence's baseline capture; keep the capture synchronous.
 
 ## History
+- 2026-12-03: described deaths (`Wanted.DeathCause`), busted, out of the world kills, camera behind the character after respawn. [[70 Batches/2026-12-03 Arrests Death Causes Unique Civilians|2026-12-03 Arrests Death Causes Unique Civilians]]
 - 2026-12-01: the banner reads YOU DIED (KitMap ribbonTitle; the old art had the words baked in). [[2026-12-01 Gacha Fix Store Weapon HUD Holster GUI Audit]]
 - 2026-11-18: `DeathScreenGui` renumbered (`TextContainer` ZIndex 5 to 2) and switched to Sibling: Global and Sibling lists equal, drawn order unchanged. [[2026-11-18 Open Items Pass]]
 - 2026-09-19: "YOU DIED", centred as one block (0.00px horizontal spread); fade measured, not rebuilt. Appearance not eyeballed. [[FPS-Death-Screen-You-Died-And-Alignment]]
@@ -60,3 +61,6 @@ See [[Batch Log]].
 
 ## Death closes the open panel (2026-12-02)
 `UI.Panels.closeCurrent()` closes the open panel through its own closer; `UI.Transitions.shown(root)` is a bound GUI's logical state (false from a close, while its fade-out still shows it). `DeathScreen` calls the first and records the second, so nothing closed at death comes back on at respawn. [[2026-12-02 Puzzle Death Slot Reels Glued Overheads Combat Feel]]
+
+## Described deaths, the rise and the black (2026-12-03)
+The server names every death (`ServerScriptService.Wanted.DeathCause`, started by `WantedRunner`): damage paths call `DeathCause.note(humanoid, kind, who?, line?)` right before their damage (`ShotResolver`: shot, melee, blast, bleed, ram, wreck, carblast; the Casino, Bank and News Station pits and lasers; `Arrests`: busted), and on `Died` a note from the last `FRESH_SECONDS` 1 picks `TEXT[kind]` (banner word, sentence with the killer's name, without one, your own doing); none is GAVE UP (a reset). It publishes the player attributes `DeathTitle`, `DeathLine`, then `DeathAt` (server time). A living character whose root leaves the world dies as FELL ("void": with `RequiresNeck` off a body under `FallenPartsDestroyHeight` kept a live Humanoid and never respawned). `DeathScreen` waits up to `CAUSE_WAIT` 1.5 s for a stamp from this life (`DeathAt` at least the spawn's server time less 2 s; keyed to the spawn because a busy server can stamp later than a second after the client's `Died`), else YOU DIED. The camera rises over the body, the banner fades in at `GUI_DELAY` 0.8 s, then into black; `stopPan` puts the camera behind the character before handing it back. Test: `Arrests_Test`. [[70 Batches/2026-12-03 Arrests Death Causes Unique Civilians|2026-12-03 Arrests Death Causes Unique Civilians]]

@@ -87,3 +87,9 @@ A MeshPart with a TextureID shows the texture, not its Color (Color only shows t
 
 ## Creator Store models bundle scripts and GUIs (2026-12-03)
 The food tray and shopping bag models came with scripts and GUIs inside. Take the geometry only: copy the parts into a script-free model in `ServerStorage`, and never parent a free model's scripts into the game. [[2026-12-03 Civilians Round 2 Weapons Cars]]
+
+## A hair in another colour is the same mesh (2026-12-03)
+Catalog hairs come in colour variants that share `MeshId` and `TextureID` (the colour sits in a SurfaceAppearance), so "different hair ids" still look like the same hair. Compare hairs by mesh (`MeshPart.MeshId`, a SpecialMesh's `MeshId`), not by asset id. [[70 Batches/2026-12-03 Arrests Death Causes Unique Civilians|2026-12-03 Arrests Death Causes Unique Civilians]]
+
+## Catalog search: v2 with assetTypeIds; details in Studio (2026-12-03)
+The catalog v1 search with `Category` / `Subcategory` answered 400; v2 with `assetTypeIds` works. The batch item-details POST answered 429 again and again: read prices in Studio with `MarketplaceService:GetProductInfoAsync` instead. [[70 Batches/2026-12-03 Arrests Death Causes Unique Civilians|2026-12-03 Arrests Death Causes Unique Civilians]]

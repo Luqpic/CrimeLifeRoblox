@@ -37,6 +37,8 @@ local validateTag = require(script.validateTag)
 local RagdollController = require(ReplicatedStorage.Modules.RagdollController)
 -- Cars take gunfire (2026-12-02): a ray that ends on a car's body hurts the car (CarHealth requires this module lazily)
 local CarHealth = require(ServerScriptService.Vehicles.CarHealth)
+-- Described deaths (2026-12-03): each damage path notes what is about to hit a body, for the death screen
+local DeathCause = require(ServerScriptService.Wanted.DeathCause)
 
 local remotes = ReplicatedStorage.Blaster.Remotes
 local replicateShotRemote = remotes.ReplicateShot
@@ -387,6 +389,7 @@ local function applyBleed(shooter: Player | Model, taggedHumanoid: Humanoid, dur
 				break
 			end
 
+			DeathCause.note(taggedHumanoid, "bleed", shooter)
 			taggedHumanoid:TakeDamage(damagePerSecond)
 			taggedEvent:Fire(shooter, taggedHumanoid, damagePerSecond)
 			-- Each tick shows the same floating number a direct hit does, so the player can see the
@@ -562,6 +565,7 @@ local function explode(shooter: Player | Model, weapon: Tool, position: Vector3,
 		local offset = root.Position - position
 		local falloff = math.clamp(offset.Magnitude / radius, 0, 1)
 		local dealt = damage * (1 - (1 - edgeDamage) * falloff)
+		DeathCause.note(humanoid, "blast", shooter)
 		humanoid:TakeDamage(dealt)
 		taggedEvent:Fire(shooter, humanoid, dealt)
 		if shooterIsPlayer then
@@ -594,6 +598,7 @@ function ShotResolver.hurt(attacker: (Player | Model)?, humanoid: Humanoid, amou
 	if humanoid.Health <= 0 then
 		return
 	end
+	DeathCause.note(humanoid, if cause == "Car" then "ram" elseif cause ~= "CarExplosion" then "blast" elseif lethal then "wreck" else "carblast", attacker)
 	local dealt = if lethal then humanoid.Health else amount
 	if lethal then
 		humanoid.Health = 0
@@ -751,6 +756,7 @@ function ShotResolver.resolveShot(request: ShotRequest): ShotResult
 		-- Apply damage and fire any relevant events. The attacker passed to Tagged/Eliminated is a
 		-- Player or an enemy character Model -- listeners must not assume Player.
 		healthAtShot[taggedHumanoid] = healthAtShot[taggedHumanoid] or taggedHumanoid.Health
+		DeathCause.note(taggedHumanoid, if isMeleeHit then "melee" else "shot", shooter)
 		taggedHumanoid:TakeDamage(appliedDamage)
 		taggedEvent:Fire(shooter, taggedHumanoid, appliedDamage)
 		-- Enemy hit reactions (combat, 2026-11-20): a player's hit on an NPC flashes and pushes it, a headshot staggers

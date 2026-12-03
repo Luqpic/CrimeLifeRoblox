@@ -7,13 +7,54 @@ return function(t)
 	local CivilianService = require(ServerScriptService.Civilians.CivilianService)
 	local expect = t.expect
 
-	t.test("the pool holds about 200 distinct user ids", function()
-		expect.equal(#AvatarPool >= 150, true)
+	t.test("the pool holds distinct screened players and unique catalog outfits", function()
 		local seen = {}
-		for _, id in AvatarPool do
+		for _, id in AvatarPool.users do
 			expect.equal(type(id) == "number" and id > 0 and id % 1 == 0, true)
 			expect.equal(seen[id], nil)
 			seen[id] = true
+		end
+		local shirts, pants = {}, {}
+		for _, o in AvatarPool.outfits do
+			-- a full classic outfit: a shirt, pants and a hair, every shirt and pants worn by one outfit only
+			for _, key in { "s", "p", "h" } do
+				expect.equal(type(o[key]) == "number" and o[key] > 0, true)
+			end
+			expect.equal(o.style == "f" or o.style == "m", true)
+			expect.equal(shirts[o.s], nil)
+			expect.equal(pants[o.p], nil)
+			shirts[o.s], pants[o.p] = true, true
+		end
+		expect.equal(#AvatarPool.users + #AvatarPool.outfits >= 150, true)
+		expect.equal(#CivilianService._entries(), #AvatarPool.users + #AvatarPool.outfits)
+	end)
+
+	t.test("a new civilian never wears a live look or hair, the least recently seen first", function()
+		local a = { key = "o1", hairs = { "mesh10" }, usedAt = 5 }
+		local b = { key = "o2", hairs = { "mesh10" }, usedAt = 1 } -- the same style as a, in another colour
+		local c = { key = "u3", hairs = { "mesh20", "mesh30" }, usedAt = 9 }
+		local d = { key = "o4", hairs = {}, usedAt = 2 }
+		local looks = { a, b, c, d } :: any
+		expect.equal(CivilianService._pickLook(looks, {}), b) -- oldest
+		expect.equal(CivilianService._pickLook(looks, { { look = b } }), d) -- a shares b's hair
+		expect.equal(CivilianService._pickLook(looks, { { look = b }, { look = d } }), c)
+		expect.equal(CivilianService._pickLook(looks, { { look = a }, { look = c }, { look = d } }), nil)
+	end)
+
+	t.test("names are full, unique among the live and fit the look", function()
+		local live = {}
+		for i = 1, 60 do
+			local style = ({ "f", "m", nil :: any })[i % 3 + 1]
+			local name = CivilianService._pickName(live, style)
+			local first = string.match(name, "^%a+")
+			local fits = table.find(CivilianService.FIRST.n, first) ~= nil
+				or (style ~= nil and table.find(CivilianService.FIRST[style], first) ~= nil)
+			expect.equal(fits, true)
+			expect.equal(string.match(name, "^%a+ %a+$") ~= nil, true)
+			for _, civ in live do
+				expect.equal(civ.name ~= name, true)
+			end
+			table.insert(live, { name = name })
 		end
 	end)
 
@@ -69,5 +110,45 @@ return function(t)
 		expect.equal(table.find(q.members, c), 2)
 		expect.equal((a :: any).queue, nil)
 		expect.equal(CivilianService._joinQueue(q :: any, d), 3)
+	end)
+
+	-- 2026-12-03: react called playCivilian before its local was declared (a nil call on every civilian hit, found in Play)
+	t.test("a hit civilian plays one of its own hit or flinch clips, never the stagger", function()
+		local CollectionService = game:GetService("CollectionService")
+		local HitReaction = require(game:GetService("ServerScriptService").Enemy.Scripts.HitReaction)
+		local Clips = require(game:GetService("ReplicatedStorage").Combat.Clips)
+		local own = {}
+		for _, use in { "CivHit1", "CivHit2", "CivHit3", "CivFlinch1", "CivFlinch2" } do
+			own[Clips.id(use) :: string] = true
+		end
+		local model = Instance.new("Model")
+		model.Name = "_CivHitTest"
+		local root = Instance.new("Part")
+		root.Name = "HumanoidRootPart"
+		root.Anchored = true
+		root.CanCollide = false
+		root.Transparency = 1
+		root.Position = Vector3.new(0, -400, 0)
+		root.Parent = model
+		local humanoid = Instance.new("Humanoid")
+		humanoid.Parent = model
+		Instance.new("Animator").Parent = humanoid
+		model.PrimaryPart = root
+		CollectionService:AddTag(model, "Civilian")
+		model.Parent = workspace
+		for _, headshot in { false, true } do
+			HitReaction.react(humanoid, root.Position + Vector3.new(0, 0, 30), nil, headshot, nil, nil)
+		end
+		local mine, other = 0, 0
+		for _, track in humanoid.Animator:GetPlayingAnimationTracks() do
+			if own[track.Animation.AnimationId] then
+				mine += 1
+			else
+				other += 1
+			end
+		end
+		model:Destroy()
+		expect.equal(mine >= 1, true)
+		expect.equal(other, 0)
 	end)
 end

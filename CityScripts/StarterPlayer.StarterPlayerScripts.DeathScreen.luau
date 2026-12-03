@@ -1,6 +1,9 @@
--- Plays only for the local player's own death. Sequence: blur + a random ragebait phrase fade in
--- together, hold for 2s (with a live countdown), then a black screen covers the actual respawn
--- moment, then fades back out.
+-- Plays only for the local player's own death. Sequence (2026-12-03, developer: "when you ragdoll, your screen camera
+-- would slowly pan up like cinematic and your death screen GUI fades in then fades out in black"): the camera rises
+-- slowly over the body (CAMERA PAN below), the blur and the banner fade in after GUI_DELAY, holding until shortly
+-- before the respawn (with a live countdown), then the banner fades into a black screen that covers the actual
+-- respawn moment, then the black fades back out. The banner word and the sentence say how you died (server
+-- Wanted.DeathCause: player attributes DeathTitle, DeathLine, DeathAt); an arrest's BUSTED is one of them.
 --
 -- Respawn detection: a plain counter, incremented once per real CharacterAdded, captured
 -- SYNCHRONOUSLY inside the Died handler itself (not inside the task.spawn'd sequence) -- a fast
@@ -15,40 +18,22 @@
 local Lighting = game:GetService("Lighting")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
+local Workspace = game:GetService("Workspace")
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
 local Panels = require(ReplicatedStorage:WaitForChild("UI"):WaitForChild("Panels"))
 local Transitions = require(ReplicatedStorage.UI:WaitForChild("Transitions"))
 
--- Ragebait phrases -- edit freely, this is content, not logic.
-local PHRASES = {
-	"Are you really a criminal?",
-	"Better luck next time!",
-	"Skill issue.",
-	"That was embarrassing.",
-	"Maybe try aiming next time?",
-	"You call that a fight?",
-	"The floor is a nice place, isn't it?",
-	"Get good.",
-	"Even the AI could've dodged that.",
-	"Was that your best?",
-	"Someone call the police... oh wait.",
-	"You blinked. That's on you.",
-	"Free real estate.",
-	"Have you considered a new hobby?",
-	"Wow. Just... wow.",
-	"That's a rookie mistake.",
-	"Down bad.",
-	"Rest in pieces.",
-	"L + ratio.",
-	"Was worth it though, right?",
-}
-
-local FADE_IN_TIME = 0.5
-local HOLD_TIME = 5
-local BLACK_FADE_TIME = 0.4
+local GUI_DELAY = 0.8 -- the camera rises alone first
+local FADE_IN_TIME = 0.8
+local BLACK_FADE_TIME = 0.9
+local BLACK_LEAD = 0.4 -- the black is full this long before the respawn (Players.RespawnTime after the death)
+local CAUSE_WAIT = 1.5 -- the longest the banner waits for the server's cause before saying "YOU DIED"
+local PAN_TIME, PAN_RISE, PAN_BACK = 6, 16, 6 -- the camera climbs PAN_RISE and backs off PAN_BACK in PAN_TIME
+local PAN_BIND = "DeathCameraPan"
 local DEATH_FAR_INTENSITY = 1
 local DEATH_IN_FOCUS_RADIUS = 2
 local MAX_RESPAWN_WAIT = 10 -- hard upper bound; never block longer than this no matter what
@@ -69,6 +54,7 @@ local blackOverlay = root:WaitForChild("BlackOverlay") :: Frame
 local textContainer = root:WaitForChild("TextContainer") :: CanvasGroup
 local phraseLabel = textContainer:WaitForChild("Phrase") :: TextLabel
 local countdownLabel = textContainer:WaitForChild("Countdown") :: TextLabel
+local bannerPlate = textContainer:WaitForChild("BannerPlate") :: GuiObject
 
 textContainer.Visible = false
 
@@ -112,13 +98,85 @@ local function setOtherGuisHidden(hidden: boolean)
 	end
 end
 
-local function runDeathSequence(respawnCountAtDeath: number)
+-- CAMERA PAN: from where the camera was at the death, it climbs and backs away from the body on an eased curve,
+-- always looking at it (the ragdoll moves, so the aim follows the body smoothly). Bound after the camera scripts.
+local function startPan(character: Model)
+	local camera = Workspace.CurrentCamera
+	local body = (character:FindFirstChild("UpperTorso") or character:FindFirstChild("Torso")
+		or character:FindFirstChild("HumanoidRootPart")) :: BasePart?
+	if not (camera and body) then
+		return
+	end
+	local from = camera.CFrame.Position
+	local away = (from - body.Position) * Vector3.new(1, 0, 1)
+	if away.Magnitude < 1 then
+		away = -camera.CFrame.LookVector * Vector3.new(1, 0, 1)
+	end
+	away = if away.Magnitude > 1e-3 then away.Unit else Vector3.zAxis
+	local aim = body.Position
+	local began = os.clock()
+	camera.CameraType = Enum.CameraType.Scriptable
+	RunService:BindToRenderStep(PAN_BIND, Enum.RenderPriority.Camera.Value + 10, function(dt)
+		local t = math.clamp((os.clock() - began) / PAN_TIME, 0, 1)
+		local eased = TweenService:GetValue(t, Enum.EasingStyle.Sine, Enum.EasingDirection.Out)
+		if body.Parent then
+			aim = aim:Lerp(body.Position, 1 - math.exp(-6 * dt))
+		end
+		local at = from + Vector3.new(0, PAN_RISE * eased, 0) + away * (PAN_BACK * eased)
+		camera.CFrame = CFrame.lookAt(at, aim)
+	end)
+end
+
+local function stopPan()
+	RunService:UnbindFromRenderStep(PAN_BIND)
+	local camera = Workspace.CurrentCamera
+	if camera and camera.CameraType == Enum.CameraType.Scriptable then
+		-- the follow camera takes its angle from where the pan left it (high, looking straight down): start it behind
+		-- the new body at eye level instead
+		local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+		if root then
+			local look = root.CFrame.LookVector
+			camera.CFrame = CFrame.lookAt(root.Position - look * 12 + Vector3.new(0, 4, 0), root.Position + Vector3.new(0, 1.5, 0))
+		end
+		camera.CameraType = Enum.CameraType.Custom
+		local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+		if humanoid then
+			camera.CameraSubject = humanoid
+		end
+	end
+end
+
+-- The server's cause for this death: fresh means stamped during this life. Keyed to the spawn, not the death moment:
+-- a busy server can deliver Died and the stamp seconds after the blow, and the last death is RespawnTime earlier.
+local function causeOf(spawnedAtServer: number): (string?, string?)
+	local at = player:GetAttribute("DeathAt")
+	local title, line = player:GetAttribute("DeathTitle"), player:GetAttribute("DeathLine")
+	if typeof(at) == "number" and at >= spawnedAtServer - 2 and type(title) == "string" and type(line) == "string" then
+		return title, line
+	end
+	return nil, nil
+end
+
+local function runDeathSequence(respawnCountAtDeath: number, character: Model, diedAt: number, spawnedAtServer: number)
+	startPan(character)
+	setOtherGuisHidden(true)
+	local respawnAt = diedAt + Players.RespawnTime
+	while (os.clock() < diedAt + GUI_DELAY or (not causeOf(spawnedAtServer) and os.clock() < diedAt + CAUSE_WAIT))
+		and respawnCount <= respawnCountAtDeath do
+		task.wait()
+	end
+	if respawnCount > respawnCountAtDeath then
+		return
+	end
+	local title, line = causeOf(spawnedAtServer)
+	local banner = bannerPlate:FindFirstChild("KitTitle") :: TextLabel?
+	if banner then
+		banner.Text = title or "YOU DIED"
+	end
+	phraseLabel.Text = line or "You died."
+	countdownLabel.Text = `Respawning in {math.max(0, math.ceil(respawnAt - os.clock()))}`
 	textContainer.Visible = true
 	depthOfField.Enabled = true
-	setOtherGuisHidden(true)
-
-	phraseLabel.Text = PHRASES[math.random(1, #PHRASES)]
-	countdownLabel.Text = `Respawning in {math.ceil(HOLD_TIME)}`
 
 	local fadeInTweenInfo = TweenInfo.new(FADE_IN_TIME, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 	TweenService:Create(textContainer, fadeInTweenInfo, { GroupTransparency = 0 }):Play()
@@ -137,9 +195,9 @@ local function runDeathSequence(respawnCountAtDeath: number)
 	-- phrase, countdown and blur still on screen. That fixed duration, not any miscount, is what
 	-- the "text still up while alive" reports actually were; measured 2.13/2.17/2.19s before this
 	-- guard versus ~0.4s on the automatic path.
-	local holdDeadline = os.clock() + HOLD_TIME
+	local holdDeadline = math.max(os.clock() + FADE_IN_TIME, respawnAt - BLACK_LEAD - BLACK_FADE_TIME)
 	while os.clock() < holdDeadline and respawnCount <= respawnCountAtDeath do
-		local remaining = math.max(0, math.ceil(holdDeadline - os.clock()))
+		local remaining = math.max(0, math.ceil(respawnAt - os.clock()))
 		countdownLabel.Text = `Respawning in {remaining}`
 		task.wait(0.2)
 	end
@@ -150,11 +208,10 @@ local function runDeathSequence(respawnCountAtDeath: number)
 		return
 	end
 
-	TweenService:Create(
-		blackOverlay,
-		TweenInfo.new(BLACK_FADE_TIME, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
-		{ BackgroundTransparency = 0 }
-	):Play()
+	-- the banner fades out into the black
+	local fadeOut = TweenInfo.new(BLACK_FADE_TIME, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut)
+	TweenService:Create(blackOverlay, fadeOut, { BackgroundTransparency = 0 }):Play()
+	TweenService:Create(textContainer, fadeOut, { GroupTransparency = 1 }):Play()
 	task.wait(BLACK_FADE_TIME)
 
 	-- Bounded poll for the real respawn -- see the file header for why this is a poll with a
@@ -165,13 +222,14 @@ local function runDeathSequence(respawnCountAtDeath: number)
 	end
 end
 
-local function playDeathSequence(respawnCountAtDeath: number)
-	local ok, err = pcall(runDeathSequence, respawnCountAtDeath)
+local function playDeathSequence(respawnCountAtDeath: number, character: Model, diedAt: number, spawnedAtServer: number)
+	local ok, err = pcall(runDeathSequence, respawnCountAtDeath, character, diedAt, spawnedAtServer)
 	if not ok then
 		warn("DeathScreen: sequence failed, forcing reset:", err)
 	end
 
 	-- Guaranteed, whether the sequence above completed normally, errored, or hit the timeout.
+	stopPan()
 	-- Visible = false on top of GroupTransparency = 1: fully removed from rendering between deaths,
 	-- not just faded, so nothing can be left showing regardless of how it got here.
 	textContainer.GroupTransparency = 1
@@ -191,11 +249,12 @@ local function playDeathSequence(respawnCountAtDeath: number)
 end
 
 local function onCharacterAdded(character: Model)
+	local spawnedAtServer = Workspace:GetServerTimeNow()
 	local humanoid = character:WaitForChild("Humanoid") :: Humanoid
 	humanoid.Died:Connect(function()
 		-- Captured HERE, synchronously in the Died handler, not inside the task.spawn'd sequence.
 		local respawnCountAtDeath = respawnCount
-		task.spawn(playDeathSequence, respawnCountAtDeath)
+		task.spawn(playDeathSequence, respawnCountAtDeath, character, os.clock(), spawnedAtServer)
 	end)
 	respawnCount += 1
 end

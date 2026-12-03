@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, weapons, animation, viewmodel]
-updated: 2026-12-01
+updated: 2026-12-03
 sources: ["CrimeLifeRoblox/FPSSystem/ViewmodelAnimations/README.md", "CrimeLifeRoblox/FPSSystem/ViewmodelAnimations/*.luau", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Viewmodel-*.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Melee-Viewmodel-Swing.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Baton-Viewmodel-Real-Mesh-Fix.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-AK47-Display-Fix-11-New-Guns-Integration.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -46,6 +46,7 @@ Third person is now the shoulder camera ([[Weapons and Blaster]]), and the chara
 - Sounds with inaccessible assets throw authorization errors in Studio.
 
 ## History
+- 2026-12-03: grey hands fixed (sleeves re-read the avatar while held). [[70 Batches/2026-12-03 Arrests Death Causes Unique Civilians|2026-12-03 Arrests Death Causes Unique Civilians]]
 - 2026-11-20: third person = shoulder camera; hold clips load in the cloud place; legs layer under a held tool. [[2026-11-20 Admin Animations Third Person]]
 - 2026-09-25: RPG `launcher` reload, rocket on `RoundJoint`. [[FPS-RPG-Reload-Hand-Carries-Rocket]]
 - 2026-09-24: `PumpJoint` racks fore-ends; pistol magazines move. [[FPS-New-Guns-Magazines-And-Pump-Forends]]
@@ -64,3 +65,6 @@ Third person is now the shoulder camera ([[Weapons and Blaster]]), and the chara
 `ViewModelController.disable` defers the mouse lock clear, the shoulder exit, CameraMode Classic and the zoom glide, and skips them when `equippedCount` says another weapon is out; `enable` keeps LockFirstPerson on a first person swap. Measured: MAC-10 to MP5, the camera's offset from the character identical every frame. [[2026-12-01 Inner Frames Cash Icons Rarity Radar NPC Bars Gun Swap]]
 
 See [[Batch Log]].
+
+## Sleeves follow the avatar (2026-12-03)
+`ViewModelController.applyArmsClothing` colours the sleeves with the character's arm colour and textures them with its shirt on build, on every `enable` and once a second while held (`dressedAt`): tools are given at spawn, often before the avatar's appearance loads, and the old one-time read left the hands grey all life. Measured: a late colour change reached the sleeves in 0.26 s. The viewmodel model is `Workspace.<WeaponName>` on the client. [[70 Batches/2026-12-03 Arrests Death Causes Unique Civilians|2026-12-03 Arrests Death Causes Unique Civilians]]

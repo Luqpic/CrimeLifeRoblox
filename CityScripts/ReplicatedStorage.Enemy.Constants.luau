@@ -80,8 +80,11 @@ local Constants = {
 	-- Enemies wander to random reachable points around their spawn point rather than following
 	-- authored waypoint chains -- see EnemyAI.md for why this was chosen for this map.
 	PATROL_RADIUS = 70,
-	-- Pause at a patrol destination before picking the next one.
-	PATROL_DWELL_DURATION = 2,
+	-- At a patrol destination it walks straight on to the next one (2026-12-03, developer: "they only stop to emote");
+	-- PATROL_DWELL_CHANCE of the time it stops for PATROL_DWELL_DURATION s and emotes (police radio, or the look round).
+	PATROL_DWELL_CHANCE = 0.2,
+	PATROL_DWELL_DURATION = 4,
+	PATROL_LOOK_ANIMATION = "rbxassetid://507766666", -- Roblox's default idle look round (head turns to 56 degrees)
 
 	-- === Scheduling ===
 	-- The AI "thinks" (detection raycasts, path recomputes, firing decisions) on this interval, not

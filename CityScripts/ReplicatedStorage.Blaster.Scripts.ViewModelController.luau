@@ -44,7 +44,7 @@ local R15_ARM_NAMES = {
 local SLEEVE_MESH_ID = "rbxassetid://488154609"
 local SLEEVE_MESH_SCALE = Vector3.new(0.006, 0.02, 0.006)
 
-local function createSleeve(name: string, armPart: BasePart, character: Model, shirtTemplate: string?): BasePart
+local function createSleeve(name: string, armPart: BasePart): BasePart
 	local sleeve = Instance.new("Part")
 	sleeve.Name = name
 	sleeve.Size = armPart.Size
@@ -55,10 +55,7 @@ local function createSleeve(name: string, armPart: BasePart, character: Model, s
 	sleeve.Massless = true
 	sleeve.CastShadow = false
 	sleeve.Material = Enum.Material.SmoothPlastic
-
-	-- Fall back to the character's real arm color (skin tone) when there's no shirt to texture with.
-	local referencePart = character:FindFirstChild(R15_ARM_NAMES[armPart.Name] or armPart.Name)
-	sleeve.Color = (referencePart and referencePart:IsA("BasePart")) and referencePart.Color or armPart.Color
+	sleeve.Color = armPart.Color
 	sleeve.CFrame = armPart.CFrame * CFrame.Angles(math.rad(90), 0, 0)
 	sleeve.Parent = armPart.Parent
 
@@ -72,18 +69,12 @@ local function createSleeve(name: string, armPart: BasePart, character: Model, s
 	weld.Part0 = armPart
 	weld.Part1 = sleeve
 	weld.Parent = armPart
-
-	if shirtTemplate then
-		local decal = Instance.new("Decal")
-		decal.Name = "SleeveDecal"
-		decal.Texture = shirtTemplate
-		decal.Face = Enum.NormalId.Back
-		decal.Parent = sleeve
-	end
-
 	return sleeve
 end
 
+-- Colours the sleeves with the character's arm colour (skin tone) and textures them with its shirt. Run at build, on
+-- every equip and every second while held (2026-12-03, developer: "sometimes my hands are grey"): the tools are given
+-- at spawn, often before the avatar's appearance has loaded, and a colour read then stayed the default grey all life.
 local function applyArmsClothing(viewModel: Model)
 	local character = Players.LocalPlayer.Character
 	if not character then
@@ -91,15 +82,38 @@ local function applyArmsClothing(viewModel: Model)
 	end
 
 	local shirt = character:FindFirstChildOfClass("Shirt")
-	local shirtTemplate = shirt and shirt.ShirtTemplate
+	local shirtTemplate = if shirt and shirt.ShirtTemplate ~= "" then shirt.ShirtTemplate else nil
 
 	for _, armName in ARM_NAMES do
 		local armPart = viewModel:FindFirstChild(armName, true)
-		if not armPart then
+		if not (armPart and armPart:IsA("BasePart") and armPart.Parent) then
 			continue
 		end
 		armPart.Transparency = 1
-		createSleeve(armName .. "Sleeve", armPart, character, shirtTemplate)
+		local sleeve = armPart.Parent:FindFirstChild(armName .. "Sleeve") :: BasePart?
+		if not sleeve then
+			sleeve = createSleeve(armName .. "Sleeve", armPart)
+		end
+		local referencePart = character:FindFirstChild(R15_ARM_NAMES[armName] or armName)
+		if referencePart and referencePart:IsA("BasePart") and sleeve.Color ~= referencePart.Color then
+			sleeve.Color = referencePart.Color
+		end
+		local decal = sleeve:FindFirstChild("SleeveDecal") :: Decal?
+		if shirtTemplate and not decal then
+			decal = Instance.new("Decal")
+			decal.Name = "SleeveDecal"
+			decal.Face = Enum.NormalId.Back
+			decal.Parent = sleeve
+		end
+		if decal then
+			if shirtTemplate then
+				if decal.Texture ~= shirtTemplate then
+					decal.Texture = shirtTemplate
+				end
+			else
+				decal:Destroy()
+			end
+		end
 	end
 end
 
@@ -201,6 +215,12 @@ function ViewModelController:update(deltaTime: number)
 	local humanoidRootPart = character and character:FindFirstChild("HumanoidRootPart")
 	if not humanoidRootPart or not character:FindFirstChild("Head") then
 		return
+	end
+
+	-- the avatar may still be loading its colours or shirt: catch up once a second while held
+	if os.clock() - (self.dressedAt or 0) > 1 then
+		self.dressedAt = os.clock()
+		applyArmsClothing(self.model)
 	end
 
 	-- Gliding into first person after an equip (2026-11-21): still drawn as third person until the camera arrives.
@@ -392,6 +412,8 @@ function ViewModelController:enable()
 	end
 	self.enabled = true
 	equippedCount += 1
+	applyArmsClothing(self.model)
+	self.dressedAt = os.clock()
 
 	-- A fresh equip starts in the view the player last picked with V this session: third person by default
 	-- (developer, 2026-11-20; ShoulderCamera keeps the choice). CameraMode is forced either way, never inferred:

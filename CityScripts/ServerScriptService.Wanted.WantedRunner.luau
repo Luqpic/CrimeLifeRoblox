@@ -8,6 +8,9 @@ WantedService.start()
 require(script.Parent.PoliceDispatcher).start()
 -- Road patrols (2026-11-20).
 require(script.Parent.PolicePatrols).start()
+-- Described deaths for the death screen, and arrests at low stars (2026-12-03).
+require(script.Parent.DeathCause).start()
+require(script.Parent.Arrests).start()
 
 while true do
 	task.wait(1 / Constants.SEEN_CHECK_HZ)

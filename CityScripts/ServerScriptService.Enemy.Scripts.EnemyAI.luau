@@ -38,6 +38,7 @@ local Stealth = require(ServerScriptService.Movement.Scripts.Stealth)
 local Tactics = require(ServerScriptService.Enemy.Scripts.Tactics)
 local EnemyMoves = require(ServerScriptService.Enemy.Scripts.EnemyMoves)
 local PoliceBrain = require(ServerScriptService.Wanted.PoliceBrain)
+local Arrests = require(ServerScriptService.Wanted.Arrests)
 
 local taggedEvent = ServerScriptService.Blaster.Events.Tagged
 
@@ -1337,56 +1338,21 @@ function EnemyAI:_thinkPatrol(now: number)
 	if now < self.patrolDwellUntil then
 		self:_stopMoving()
 		-- Waiting is looking (2026-12-02, developer: "Often I would see them randomly facing walls"): it turns to the
-		-- most open view on arrival, then glances somewhere new every so often; police now and then check their radio
-		-- (the earpiece clip) as they wait.
+		-- most open view on arrival, then glances somewhere new every so often, over the stop's emote (_patrolEmote).
 		if now >= (self.glanceAt or 0) then
 			self.glanceAt = now + 1.4 + math.random() * 1.6
 			self:_faceOpen(if self.glanced then self.rootPart.CFrame.LookVector else nil)
 			self.glanced = true
-		end
-		if self:_faction() == POLICE_FACTION and now >= (self.radioCheckAt or 0) then
-			self.radioCheckAt = now + 25 + math.random() * 35
-			if math.random() < 0.5 then
-				local animator = self.humanoid:FindFirstChildOfClass("Animator")
-				if animator then
-					local anim = Instance.new("Animation")
-					anim.AnimationId = PoliceBrain.RADIO_ANIMATION
-					local ok, track = pcall(animator.LoadAnimation, animator, anim)
-					if ok and track then
-						track.Priority = Enum.AnimationPriority.Action
-						track.Looped = false
-						track:Play(0.2)
-					end
-				end
-				self.character:SetAttribute("Radio", workspace:GetServerTimeNow())
-			end
 		end
 		return
 	end
 	self.glanced = false
 	self:_releaseFacing()
 
-	-- Wander to a reachable point near the spawn point, chosen for open ground (2026-12-02: a random point next to a wall
-	-- left them staring at it): of a few candidates, the one with the most free space round it. If it turns out to be
-	-- unreachable the path simply fails and a different point is tried on the next replan.
 	if not self.pathDestination then
-		local bestPoint, bestScore = nil, -math.huge
-		for _ = 1, 5 do
-			local angle = math.random() * math.pi * 2
-			local distance = 12 + math.random() * math.max((self.patrolRadius or Constants.PATROL_RADIUS) - 12, 1)
-			local point = self.spawnPosition + Vector3.new(math.cos(angle) * distance, 0, math.sin(angle) * distance)
-			local eye = point + Vector3.new(0, 2.5, 0)
-			local score = 0
-			for k = 0, 3 do
-				local a = k * math.pi / 2
-				score += self:_openness(eye, Vector3.new(math.cos(a), 0, math.sin(a)), 15)
-			end
-			if score > bestScore then
-				bestPoint, bestScore = point, score
-			end
-		end
-		if bestPoint then
-			self:_computePath(bestPoint, now)
+		local point = self:_patrolPoint()
+		if point then
+			self:_computePath(point, now)
 		end
 		if not self.pathDestination then
 			return
@@ -1399,7 +1365,75 @@ function EnemyAI:_thinkPatrol(now: number)
 	local offset = destination - self.rootPart.Position
 	if Vector3.new(offset.X, 0, offset.Z).Magnitude < 6 then
 		self:_clearPath()
-		self.patrolDwellUntil = now + Constants.PATROL_DWELL_DURATION
+		-- Walk on without a stop (2026-12-03, developer: police and criminals "would run and stop and run and stop. I want
+		-- them to move continuously, they only stop to emote"; measured 10 to 15 stops a minute): the next point is picked
+		-- and its path computed now, while it still walks its last few studs; only now and then it stops, and then for an
+		-- emote (the radio or a look round).
+		if math.random() < Constants.PATROL_DWELL_CHANCE then
+			self.patrolDwellUntil = now + Constants.PATROL_DWELL_DURATION
+			self:_patrolEmote(now)
+		else
+			local point = self:_patrolPoint()
+			if point and self:_computePath(point, now) then
+				self:_followPath(point, self.config.walkSpeed, now)
+			end
+		end
+	end
+end
+
+-- The next point to walk to on patrol: the owner's `nextPatrolPoint` (Wanted.PolicePatrols' road legs), or a reachable
+-- point near the spawn point chosen for open ground (2026-12-02: a random point next to a wall left them staring at it)
+-- and ahead rather than back the way it came (2026-12-03: no turning round on the spot between legs). If it turns out to
+-- be unreachable the path simply fails and a different point is tried on the next think.
+function EnemyAI:_patrolPoint(): Vector3?
+	if self.nextPatrolPoint then
+		return self.nextPatrolPoint(self)
+	end
+	local here = self.rootPart.Position
+	local heading = self.rootPart.CFrame.LookVector
+	heading = Vector3.new(heading.X, 0, heading.Z)
+	heading = if heading.Magnitude > 0.1 then heading.Unit else Vector3.zAxis
+	local bestPoint, bestScore = nil, -math.huge
+	for _ = 1, 6 do
+		local angle = math.random() * math.pi * 2
+		local distance = 12 + math.random() * math.max((self.patrolRadius or Constants.PATROL_RADIUS) - 12, 1)
+		local point = self.spawnPosition + Vector3.new(math.cos(angle) * distance, 0, math.sin(angle) * distance)
+		local way = Vector3.new(point.X - here.X, 0, point.Z - here.Z)
+		if way.Magnitude >= 15 then
+			local eye = point + Vector3.new(0, 2.5, 0)
+			local score = 0
+			for k = 0, 3 do
+				local a = k * math.pi / 2
+				score += self:_openness(eye, Vector3.new(math.cos(a), 0, math.sin(a)), 15)
+			end
+			score += 12 * heading:Dot(way.Unit)
+			if score > bestScore then
+				bestPoint, bestScore = point, score
+			end
+		end
+	end
+	return bestPoint
+end
+
+-- A patrol stop is an emote: police check the radio (the earpiece clip, everyone hears the squelch) or look round,
+-- the rest look round (Roblox's own idle look, 507766666).
+function EnemyAI:_patrolEmote(now: number)
+	local animator = self.humanoid:FindFirstChildOfClass("Animator")
+	if not animator then
+		return
+	end
+	local radio = self:_faction() == POLICE_FACTION and now >= (self.radioCheckAt or 0) and math.random() < 0.6
+	local anim = Instance.new("Animation")
+	anim.AnimationId = if radio then PoliceBrain.RADIO_ANIMATION else Constants.PATROL_LOOK_ANIMATION
+	local ok, track = pcall(animator.LoadAnimation, animator, anim)
+	if ok and track then
+		track.Priority = Enum.AnimationPriority.Action
+		track.Looped = false
+		track:Play(0.2)
+	end
+	if radio then
+		self.radioCheckAt = now + 25 + math.random() * 35
+		self.character:SetAttribute("Radio", workspace:GetServerTimeNow())
 	end
 end
 
@@ -1493,6 +1527,10 @@ function EnemyAI:_thinkAttack(now: number)
 	self:_noteSight(now, true)
 	self.lastKnownPosition = aimPosition
 	self:_extendLeash(aimPosition)
+	if self.cuffsOut then
+		self:_thinkArrest(now, targetHumanoid)
+		return
+	end
 	local distance = (aimPosition - eyePosition).Magnitude
 	local engageRange = self:_engageRange()
 
@@ -1591,6 +1629,28 @@ function EnemyAI:_thinkAttack(now: number)
 	else
 		self:_setTactic(nil)
 		self:_stopMoving()
+	end
+end
+
+-- Arrests (2026-12-03): walk up to the suspect without firing; within reach, stand and cuff them (Wanted.Arrests).
+-- A suspect someone already cuffed is watched from beside them.
+function EnemyAI:_thinkArrest(now: number, targetHumanoid: Humanoid)
+	self:_stopFiring()
+	self:_setTactic("Arrest")
+	local target = targetHumanoid.RootPart
+	if not target then
+		return
+	end
+	local offset = target.Position - self.rootPart.Position
+	local flat = Vector3.new(offset.X, 0, offset.Z).Magnitude
+	local player = self.target
+	if flat <= Arrests.REACH or (flat <= Arrests.REACH + 3 and Arrests.isCuffed(player)) then
+		self:_stopMoving()
+		self:_faceTowards(target.Position)
+		Arrests.tryCuff(self, player)
+	else
+		self:_releaseFacing()
+		self:_followPath(target.Position, self.config.chaseSpeed, now)
 	end
 end
 
@@ -1693,6 +1753,12 @@ function EnemyAI:think(now: number)
 	end
 	if EnemyMoves.checkJump(self, now) or (self.state ~= STATE.Patrol and EnemyMoves.checkStuck(self, now)) then
 		return
+	end
+
+	-- Arrests (2026-12-03, Wanted.Arrests): an officer after an unprovoked suspect at 1 to 2 stars has the cuffs out and
+	-- its gun away (Attack then walks up and cuffs them: _thinkArrest).
+	if self:_faction() == POLICE_FACTION then
+		Arrests.holdCuffs(self, (self.state == STATE.Chase or self.state == STATE.Attack) and Arrests.wants(self, self.target))
 	end
 
 	if self.state == STATE.Patrol then

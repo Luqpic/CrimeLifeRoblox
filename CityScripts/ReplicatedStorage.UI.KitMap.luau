@@ -541,6 +541,23 @@ return {
 		{ "dialogResponses.*.Num", "RoundLime" },
 	},
 
+	-- Arrests (2026-12-03, ArrestClient): the cuffs puzzle (a pin tumbler) and the E at the cuffed hands (a BillboardGui
+	-- in PlayerGui)
+	ArrestGui = {
+		{ "Fit.Panel", "Panel" },
+		{ "Fit.Panel.Lock", "Well" },
+		{ "Fit.Panel.Lock.Slot*", "SlotWhite", { tint = true } },
+		{ "Fit.Panel.Timer", "BarTrack" },
+		{ "Fit.Panel.Timer.Fill", "FillLime" },
+		{ "Fit.Panel.Pick", "ButtonLime" },
+	},
+	ArrestPrompt = {
+		{ "Key", "RoundLime" },
+		{ "Label", "PillNavy" },
+		{ "Timer", "BarTrack" },
+		{ "Timer.Fill", "FillGold" },
+	},
+
 	-- Overheads: BillboardGuis in the world, keyed "Billboard:<name>" (KitSkinner watches Workspace).
 	-- Every text on every world BillboardGui is styled too; SurfaceGuis (signs, screens) are left as art.
 	["Billboard:gui"] = { -- quest givers
