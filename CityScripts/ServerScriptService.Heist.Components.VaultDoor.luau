@@ -59,6 +59,8 @@ local function makePrompt(part: BasePart)
 	prompt.HoldDuration = HOLD_DURATION
 	prompt.MaxActivationDistance = MAX_ACTIVATION_DISTANCE
 	prompt.RequiresLineOfSight = true --I changed this purposely
+	-- 2026-12-03: the face shows SCAN FINGERPRINT / CLOSE THE VAULT beside the key (UI.PromptUI), not a bare E.
+	prompt:SetAttribute("PromptLabel", true)
 	prompt.Parent = part
 	return prompt
 end
@@ -194,8 +196,9 @@ end
 
 -- The fingerprint lock (2026-11-30, picker "Bank and casino, fixed"): with deps.fingerprint(player, part, done) the
 -- shut door first asks for a fingerprint match (a short press opens the puzzle, HeistPuzzles "BankVault"); once a
--- robber matches it this robbery, done() unlocks it and the prompts roll the door as before (HOLD_DURATION). Toggle
--- itself is unchanged (VaultDoorSpec drives it directly).
+-- robber matches it this robbery, done() unlocks it and rolls the door open at once (2026-12-03, developer: "Thsi bank
+-- vault door doesn't work when I crack the code": after the match the door still wanted a silent 10 s hold of the same
+-- E). Closing it again is the HOLD_DURATION hold as before. Toggle itself is unchanged (VaultDoorSpec drives it directly).
 function VaultDoor:_locked(): boolean
 	return self.fingerprint ~= nil and not self._scanned and not self.isOpen
 end
@@ -206,6 +209,7 @@ function VaultDoor:_onTriggered(player, part: BasePart)
 		self.fingerprint(player, part, function()
 			self._scanned = true
 			self:_updateLabels()
+			self:Toggle()
 		end)
 		return
 	end

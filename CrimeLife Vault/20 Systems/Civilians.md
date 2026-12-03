@@ -56,8 +56,11 @@ About 40 civilians live over the whole city, at least 10 round each player. No t
 - `DialogModule` re-enables NPC prompts a few times a second: hide one through the dialog's `blocked`, not `Enabled`. [[Luau and Scripting Traps]]
 - The Casino's machines are underground under the street: a box check catches pedestrians above.
 - Blocky R15 forearms can't cross the belly: hold clips keep the arms beside the body. [[Physics and Character Traps]]
+- A weld into a civilian's assembly (a prop in the hand, `Seat:Sit`) puts it back on automatic network ownership: the main loop re-claims it every 0.15 s; without that a nearby client runs it and runs stutter at every waypoint. [[Physics and Character Traps]]
+- The nav mesh threads gaps a body can't pass (Gas2Go's freezer aisle): `walkTo` gives up on no progress; never lengthen `STALL_SECONDS` back to the 5 s waypoint timeout. [[Physics and Character Traps]]
 
 ## History
+- 2026-12-03 (round 4): one place each, stuck walks give up, Gas2Go shelves, busy landmarks, gunfire, run from the wanted, server ownership re-claimed, public tables and Bank chairs. [[70 Batches/2026-12-03 Vault Door Death Lines Lively Civilians Glitch Hunt|2026-12-03 Vault Door Death Lines Lively Civilians Glitch Hunt]]
 - 2026-12-03 (later): walkers keep off a player's talk; surrender (hands up) instead of lying prone. [[70 Batches/2026-12-03 Busted Cuffs Civilian Talks Melee Sounds|2026-12-03 Busted Cuffs Civilian Talks Melee Sounds]]
 - 2026-12-03: built. [[2026-12-03 Eight Bug Fixes and Street Civilians]]
 - 2026-12-03 night: round 2: clips, seats, structured visits, props, desk-only scared, any avatar with a Robux item, 40 over the city, the grudge. [[2026-12-03 Civilians Round 2 Weapons Cars]]
@@ -68,3 +71,12 @@ A calm walker whose next leg runs within `TALK_CLEAR` of a player's talk stops t
 
 ## Melee scare, one surrender clip (2026-12-03, round 3)
 `meleeStep` (4 a second, from the main loop): a player holding a melee weapon (`PoliceBrain.hasMelee`) within `MELEE_SCARE_RANGE` 12 studs and in sight puts calm civilians (`_scaredByMelee`: not cowering, fleeing, calling or talking) in duck with a `LINES.melee` line; while held it refreshes `data.last`, 2.5 s after it goes they flee. No witness call without a hit. `deskScared` is gone: cower and duck both play `handsUp` 114053985703924, the one surrender clip (also the counter staff's Scared). Live: Crowbar at 7 studs, the clip played; put away, it hurried 15 studs at speed 19. Test: `Civilians_Test` "a melee weapon out close by scares calm civilians". [[70 Batches/2026-12-03 Cinematic Lights Casino Staff Cuff Puzzle|2026-12-03 Cinematic Lights Casino Staff Cuff Puzzle]]
+
+## Busy places, gunfire, running, ownership (2026-12-03, round 4)
+- **One place each:** nobody stops within `CROWD` 2.2 studs of another (free spots, shelf and inside spots skip crowded ones; a line waits behind whoever stands in a place; `walkTo` stops short of an occupied goal; `separate()` 1 Hz). `walkTo` gives up after `STALL_SECONDS` 1.5 s without 0.5 studs of progress, or at once when slow beside another; a shelf spot whose walk stalled rests `SHELF_REST` 120 s.
+- **Shelves:** a landmark's `shelves` (Gas2Go: `Cans1`, `IceCreams`) give one stand per open side of each model (`shelvesOf`); Gas2Go's steps are browse, browse, browse?, queue.
+- **Busy landmarks:** `seed(roots)` (first in `populate`) keeps an open landmark within `ACTIVE` 260 of a player at 2 to 4 visitors (`SEED_MIN`/`SEED_MAX`), spawned inside out of sight with `spawnAt(point, seedLoc)`; `civ.visiting` counts them; a full crowd frees the furthest calm civilian (`removeFarthest`).
+- **Gunfire:** the Blaster's `Shot(shooter, origin, impacts)`; `crime(player, at, range, impacts)` sends calm civilians to flee with `flinch` (within `SHOT_NEAR` 40: face it, scared clip) or `impact` (within `IMPACT_RANGE` 8 of a landing: 6 studs back, scared clip 0.7 s, a `dodge` line), then `runFrom`.
+- **Running from the wanted:** `fearStep` sets flee or avoid with `run` (`RUN_SPEED` 19) every second while a 2+ star player is within range; the line and the grudge once per `FEAR_AGAIN`. Clips: run above `RUN_FROM` 14, walk below `RUN_UNTIL` 12. `walkTo` aims at the next waypoint 2.5 + 0.05 x speed studs out, checking every 0.03 s above walking pace. The loop re-claims server ownership (24 of 40 were client-owned: the cause of the stutter and the clip flips).
+- **Seats:** `seatsOf("Public")` is every "Table And Chairs" set under `Workspace.Map` except the Casino's (17 seats); `sitOut` (`SIT_CHANCE` 0.2 of legs, within `SIT_RANGE` 100); two at one table chat (`seatedChat`). The Bank's `chairs = "Chairs"` (18 seats), steps seat, queue, look?.
+Live numbers in the batch note. [[70 Batches/2026-12-03 Vault Door Death Lines Lively Civilians Glitch Hunt|2026-12-03 Vault Door Death Lines Lively Civilians Glitch Hunt]]

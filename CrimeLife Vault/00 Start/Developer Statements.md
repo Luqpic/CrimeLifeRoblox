@@ -212,6 +212,13 @@ The full wording of each request is in [[Original Prompts]]; every picker answer
 - Busted: "When I got busted, I got a GUi that says my character got logged out".
 - Puzzle: "I actually don't know how to play that minigame fo rthe cuff, when I try to click when teh moving box lands on my glowing line, it becomes red. please provide instruction in the puzzle so players know how to play it" (picker "Pins stop on the line"). [[70 Batches/2026-12-03 Cinematic Lights Casino Staff Cuff Puzzle|2026-12-03 Cinematic Lights Casino Staff Cuff Puzzle]]
 
+## Vault door, death lines, lively civilians, glitch hunt (2026-12-03, round 4)
+- Vault: "Thsi bank vault door doesn't work when I crack the code".
+- Death screen: "For teh death screen, I meant write teh cause of death in teh yellow banner and the ragebait lines below it" (picker "Playful roasts"); "When you run while dying, the death screen doesn't show teh blur"; "During the death screen, hide all teh overhead GUIs as well".
+- Duffel button: "change this to + icon".
+- Civilians: "I don't want civilians to collide with each other like this"; "Make the civilians come to the shelf area in the gas2go more often"; "I prefer so that when you visit a landmark, there's already civilians inside of that place, this makes teh environment more lively" (picker "2 to 4 per place"); "Make the civilians react to surrounding gunshots and also where the bullet hits" (picker "Flinch, duck, flee"); "The civilians have this hard time switching between running and walking back and forth especially when they are near you when you have stars, They need to only run from you"; "Utilise civilians interactions in small areas like these to0"; "You can use the chairs here for teh civlians to sit".
+- Glitches: "Glitch where when I talk to teh illegal suplier during the dialog mode, I died while carrying the item, this caused a broken GUI glitch, please run more glitch tests". [[70 Batches/2026-12-03 Vault Door Death Lines Lively Civilians Glitch Hunt|2026-12-03 Vault Door Death Lines Lively Civilians Glitch Hunt]]
+
 ## Player text and content
 - No dash as punctuation in player text (OBT rule, 2026-10-25, carried over). [[Player-Facing Text]]
 - Keep blood non-realistic; ask before anything that could raise the maturity label. [[Content Maturity Rules]]
@@ -220,6 +227,7 @@ The full wording of each request is in [[Original Prompts]]; every picker answer
 - **2026-12-02: crates vanished in every Studio test** (PolicyService restricts paid random items in Studio; the crate gate hid them): test the game as a player sees it after any monetisation or policy change. [[2026-12-02 Crates Thug Facing Guard Baton Finishers]]
 | Date | What went wrong | The developer's words |
 |---|---|---|
+| 2026-12-03 | The death cause went in the sentence under the banner, the banner stayed a word, no roast lines | "I meant write teh cause of death in teh yellow banner and the ragebait lines below it" |
 | 2026-12-03 | The arrests batch shipped officers firing at a cuffed suspect, police on a starless player and a puzzle with 0.05 to 0.09 s windows | "The surrounding police still try to shoot at me while I am handcuffed" / "I feel like the cuff minigame was undoable" |
 | 2026-11-30 | New ATMs, registers, chip stacks, obby pads and glow markers added to the casino instead of wiring what was there | "WHY DO YOU HAVE TO ADD NEW ATMS WHEN THERES ALREADY AN ATM, STOP CREATING NEW OBJECST OMG I AM GETTING FRUSTRATED" |
 | 2026-11-30 | Self-made or realistic gun meshes instead of low-poly Creator Store ones | "I said find low poly guns from the creator store, not create your own or find realistic mesh" |

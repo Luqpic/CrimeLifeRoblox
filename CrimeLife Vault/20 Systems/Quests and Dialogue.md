@@ -114,3 +114,6 @@ See [[Batch Log]].
 
 ## Civilians talk through the chat thread (2026-12-03)
 `DialogModule` gained `ended` (fires whenever a conversation with that NPC closes: a reply, LEAVE, a death, walking off) and `destroy()` (for NPCs that come and go: closes its talk, forgets its prompt). `CivilianClient` builds each civilian's talk from these (greeting, robbery tip, police tip, goodbye). [[Civilians]] [[2026-12-03 Eight Bug Fixes and Street Civilians]]
+
+## A close during the death screen waits (2026-12-03, round 4)
+`DialogModule.endTalk`: while PlayerGui's `DeathScreenUp` is set, one waiter per talk (`_closeAfterDeath`) polls every 0.2 s (30 s at most) and then closes at once; `endOnDeath` just calls `endTalk`. The supplier's late answer closed the talk under the death screen and the restore brought its LEAVE Q back over the new life (image #17). [[70 Batches/2026-12-03 Vault Door Death Lines Lively Civilians Glitch Hunt|2026-12-03 Vault Door Death Lines Lively Civilians Glitch Hunt]]

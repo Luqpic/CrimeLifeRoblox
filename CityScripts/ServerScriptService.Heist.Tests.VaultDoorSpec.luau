@@ -336,6 +336,30 @@ return function()
 		release(model)
 	end)
 
+	suite:test("a fingerprint match rolls the locked door open at once, no second hold", function(expect)
+		local t = 1000
+		local model = tempVaultDoorModel()
+		local done
+		local door = VaultDoor.new(model, {
+			bank = activeBank(function() return t end),
+			now = function() return t end,
+			fingerprint = function(_player, _part, d) done = d end,
+		})
+		expect.equal(door.handlePrompt.ActionText, "Scan Fingerprint", "locked: scan first")
+		expect.truthy(door.handlePrompt:GetAttribute("PromptLabel"), "the face shows the action text")
+		door:_onTriggered("robber", door.handle)
+		expect.truthy(done, "the scan asked for the fingerprint puzzle")
+		expect.falsy(door._steps, "no roll before the match")
+		done()
+		expect.truthy(door._steps, "the match starts the roll")
+		expect.falsy(door.handlePrompt.Enabled, "prompts off while it rolls")
+		t = 1000 + OPEN_TOTAL + 0.05
+		door:Update()
+		expect.truthy(door.isOpen, "open")
+		expect.equal(door.handlePrompt.ActionText, "Close the Vault", "then the close hold")
+		release(model)
+	end)
+
 	suite:test("Destroy disconnects both prompts without error", function(expect)
 		local door, model = newDoor()
 		local ok = pcall(function() door:Destroy() end)

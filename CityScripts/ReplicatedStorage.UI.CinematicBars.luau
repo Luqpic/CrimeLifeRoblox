@@ -5,7 +5,8 @@
 --   CinematicBars.set("NpcTalk", true) ... CinematicBars.set("NpcTalk", false)
 --   CinematicBars.bottom() -> the bottom bar, for a SKIP or a caption inside it
 --   CinematicBars.hideOthers("NpcTalk", true, keep?) ... (.., false): every other GUI off the screen meanwhile
---   CinematicBars.hiding() -> whether one holds that now
+--   CinematicBars.hideOverheads("Death", true) ... (.., false): only the world badges off (they read hiding())
+--   CinematicBars.hiding() -> whether one holds either now
 local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local StarterGui = game:GetService("StarterGui")
@@ -118,10 +119,17 @@ function CinematicBars.hideOthers(owner: string, on: boolean, keep: { [string]: 
 	end
 end
 
--- True while a moment holds hideOthers. World badges read it too (HeistClient's robbery overheads, 2026-12-03,
--- developer: "Hide the landmarks overheadGUIs when in dialog mode").
+-- World badges only, nothing else hidden (the death screen, 2026-12-03, developer: "During the death screen, hide all
+-- teh overhead GUIs as well").
+local overheadHiders: { [string]: boolean } = {}
+function CinematicBars.hideOverheads(owner: string, on: boolean)
+	overheadHiders[owner] = if on then true else nil
+end
+
+-- True while a moment holds hideOthers or hideOverheads. World badges read it (HeistClient's robbery overheads,
+-- 2026-12-03, developer: "Hide the landmarks overheadGUIs when in dialog mode").
 function CinematicBars.hiding(): boolean
-	return next(hiders) ~= nil
+	return next(hiders) ~= nil or next(overheadHiders) ~= nil
 end
 
 return CinematicBars

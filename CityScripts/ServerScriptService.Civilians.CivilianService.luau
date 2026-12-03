@@ -86,6 +86,26 @@ local CASH_MIN, CASH_MAX = 15, 45
 local WARM_TEMPLATES = 60 -- looks built ahead, one every WARM_EVERY s (more than MAX_CIVILIANS: no two alike)
 local WARM_EVERY = 1
 local GROUP = "Civilians"
+-- Gunfire (2026-12-03, developer: "Make the civilians react to surrounding gunshots and also where the bullet hits";
+-- picker "Flinch, duck, flee"): a shot within SHOT_NEAR studs makes calm civilians flinch and duck, then run from the
+-- shooter; a bullet landing within IMPACT_RANGE studs makes them jump back from it with a scared line, then run.
+local SHOT_NEAR, IMPACT_RANGE = 40, 8
+-- No two in one spot (2026-12-03, developer: "I don't want civilians to collide with each other like this", a second one
+-- inside a talking one at the Gas2Go counter): they still pass through each other on the move (no jams on a footpath),
+-- but never stop within CROWD studs of another: free spots, a place in a line, and a step aside for two standing together.
+local CROWD = 2.2
+-- a walk with no progress for STALL_SECONDS gives up; a shelf spot it was heading for rests SHELF_REST seconds
+local STALL_SECONDS, SHELF_REST = 1.5, 120
+-- Busy landmarks (2026-12-03, developer: "when you visit a landmark, there's already civilians inside of that place";
+-- picker "2 to 4 per place"): an open landmark within ACTIVE studs of a player keeps SEED_MIN..SEED_MAX visitors
+-- inside (drawn once per approach); one missing appears inside out of every player's sight, mid-visit, taking the city's
+-- furthest unseen civilian's place when the crowd is full.
+local SEED_MIN, SEED_MAX = 2, 4
+-- Public tables (2026-12-03, developer: "Utilise civilians interactions in small areas like these too", the plaza's
+-- tables under the string lights): the city's Table And Chairs sets outside the robbery places, sat at for a while
+-- (SIT_CHANCE of the legs, one within SIT_RANGE); two at one table trade a few lines.
+local PUBLIC = "Public"
+local SIT_CHANCE, SIT_RANGE = 0.2, 100
 
 -- Clip ids (2026-12-03 round 2, developer: "The NPC animations is off, instead of reusing from OBT, how about find from
 -- creator store ... other animation like sitting or waiting/queuing, calling on phone and others, can use our skill").
@@ -136,16 +156,19 @@ local PROPS = CivilianService.PROPS
 -- entrance (its exit marker), staff to skip (the SlowFoods manager stands behind the counter), and the visit's steps:
 --   queue    the line at a staff member's counter, then pay there (the staff answer); `take` is handed over
 --   seat     a free chair (a Table And Chairs set, or a chair model in `chairs`); with a tray it is a meal
---   browse   the shelves: a spot inside facing the nearest shelf or wall
+--   browse   the shelves: in front of a stocked shelf (`shelves`: its product models), else a spot inside facing the
+--            nearest shelf or wall
 --   look     a spot inside, looking round; another visitor idle there may come and chat
 --   machine  a slot machine or an ATM (tags in `machines`), pressed for a while
 CivilianService.LANDMARKS = {
 	SlowFoods = { marker = { "SlowFoodsMarkers", "SlowFoodsExitSpawn" }, skip = { Manager = true },
 		steps = { "queue", "seat" }, take = "Tray" },
+	-- the lobby's waiting chairs first (2026-12-03, developer: "You can use the chairs here for teh civlians to sit")
 	Bank = { marker = { "HeistMarkers", "ExitSpawn" }, skip = {}, chairs = "Chairs",
-		steps = { "seat?", "queue", "look?" }, suitcase = true },
-	Gas2Go = { marker = { "Gas2GoMarkers", "Gas2GoExitSpawn" }, skip = {},
-		steps = { "browse", "browse?", "queue" }, take = "Bag" },
+		steps = { "seat", "queue", "look?" }, suitcase = true },
+	-- the aisles' stock (2026-12-03, developer: "Make the civilians come to the shelf area in the gas2go more often")
+	Gas2Go = { marker = { "Gas2GoMarkers", "Gas2GoExitSpawn" }, skip = {}, shelves = { "Cans1", "IceCreams" },
+		steps = { "browse", "browse", "browse?", "queue" }, take = "Bag" },
 	NewsStation = { marker = { "NewsStationMarkers", "NewsStationExitSpawn" }, skip = {},
 		steps = { "look", "seat?", "queue" } },
 	Casino = { marker = { "CasinoMarkers", "CasinoExitSpawn" }, skip = {}, machines = { "CasinoSlot", "CasinoJackpot" },
@@ -173,6 +196,7 @@ CivilianService.LINES = {
 	robbery = { "Please don't hurt me!", "I just came for lunch!", "Oh no, oh no...", "I have kids!", "Somebody help!" },
 	after = { "Is it over?", "I'm getting out of here.", "Never coming back here.", "My heart's still racing." },
 	panic = { "Run!", "Gunshots!", "Get down!", "Somebody help!", "Ahh!" },
+	dodge = { "Whoa! That almost hit me!", "Ahh! Watch it!", "That was way too close!", "Hey! I'm walking here!" },
 	aimed = { "Whoa, put that away!", "Don't shoot!", "Easy, easy!", "Please, no!" },
 	melee = { "Whoa, easy with that!", "Put it down, please!", "Okay, okay, I'm going!", "Hey, back off!" },
 	holdup = { "Don't shoot! Don't shoot!", "Okay, okay!", "Please, I have a family!" },
@@ -303,6 +327,19 @@ local function characters(): { Instance }
 	end
 	return list
 end
+
+-- Another living civilian (not `except`) standing within CROWD studs of `p`?
+local function crowded(p: Vector3, except: any?): boolean
+	for _, other in civs do
+		if other ~= except and not other.dead and math.abs(other.root.Position.Y - p.Y) < 4
+			and flat(other.root.Position - p).Magnitude < CROWD
+		then
+			return true
+		end
+	end
+	return false
+end
+CivilianService._crowded = crowded
 
 -- The queue at `staff`'s counter (built once per standing place): the first free spot 5 to 10 studs in front of them,
 -- then up to two more behind it.
@@ -472,7 +509,7 @@ local function makeSeat(loc: string, top: Vector3, facing: Vector3, chair: Insta
 		local hit = Workspace:Raycast(Vector3.new(probe.X, tablePart.Position.Y + tablePart.Size.Y, probe.Z), Vector3.new(0, -tablePart.Size.Y * 2, 0), seatRay)
 		tableTop = hit and hit.Position
 	end
-	return { seat = seat, stand = stand, table = tableTop, facing = facing, taken = nil, chair = chair }
+	return { seat = seat, stand = stand, table = tableTop, facing = facing, taken = nil, chair = chair, set = tablePart }
 end
 
 local function seatsOf(loc: string): { any }
@@ -482,7 +519,9 @@ local function seatsOf(loc: string): { any }
 	end
 	local list = {}
 	seatSpots[loc] = list
-	local model = Workspace:FindFirstChild(loc)
+	local map = Workspace:FindFirstChild("Map")
+	local model = if loc == PUBLIC then map else Workspace:FindFirstChild(loc)
+	local robbery = if loc == PUBLIC and map then map:FindFirstChild("Robbery") else nil -- (the Casino's own)
 	if not (model and seatFolder) then
 		return list
 	end
@@ -492,7 +531,7 @@ local function seatsOf(loc: string): { any }
 		return hit and hit.Position
 	end
 	for _, set in model:GetDescendants() do
-		if set:IsA("Model") and string.lower(set.Name) == "table and chairs" then
+		if set:IsA("Model") and string.lower(set.Name) == "table and chairs" and not (robbery and set:IsDescendantOf(robbery)) then
 			local parts = {}
 			for _, p in set:GetChildren() do
 				if p:IsA("BasePart") then
@@ -517,7 +556,8 @@ local function seatsOf(loc: string): { any }
 			end
 		end
 	end
-	local chairs = LANDMARKS[loc].chairs and model:FindFirstChild(LANDMARKS[loc].chairs, true)
+	local lm = LANDMARKS[loc]
+	local chairs = lm and lm.chairs and model:FindFirstChild(lm.chairs, true)
 	if chairs then
 		for _, chair in chairs:GetChildren() do
 			if chair:IsA("Model") then
@@ -554,8 +594,51 @@ local function freeSeat(loc: string, near: Vector3): any?
 	return best
 end
 
+-- The shelves of `loc` (its `shelves`: the product models on them): a place to stand in front of each, facing it, one per
+-- spot (the stock on three boards of one shelf is one place). Built once.
+local shelfSpots: { [string]: { any } } = {}
+local interiorOf: (string) -> Vector3?
+local function shelvesOf(loc: string): { any }
+	local cached = shelfSpots[loc]
+	if cached then
+		return cached
+	end
+	local list = {}
+	local names = LANDMARKS[loc].shelves
+	local model = Workspace:FindFirstChild(loc)
+	local center = interiorOf(loc)
+	if not (names and model and center) then
+		return list -- (not cached: the staff may not have spawned yet)
+	end
+	shelfSpots[loc] = list
+	for _, m in model:GetDescendants() do
+		if m:IsA("Model") and table.find(names, m.Name) then
+			local cf, size = m:GetBoundingBox()
+			-- the thin side faces the aisle
+			local across = flat(if size.X < size.Z then cf.RightVector else cf.LookVector)
+			if across.Magnitude > 0.1 then
+				for _, side in { 1, -1 } do
+					local dir = across.Unit * side
+					local at = Vector3.new(cf.X, center.Y, cf.Z) + dir * (math.min(size.X, size.Z) / 2 + 2.2)
+					local stand = standAt(at, characters())
+					local clear = stand ~= nil
+					for _, other in list do
+						if stand and flat(other.stand - stand).Magnitude < 2.5 then
+							clear = false
+						end
+					end
+					if stand and clear then
+						table.insert(list, { stand = stand, look = Vector3.new(cf.X, stand.Y, cf.Z), taken = nil })
+					end
+				end
+			end
+		end
+	end
+	return list
+end
+
 -- Where `loc`'s inside is: in front of its counters (its staff), or among its machines.
-local function interiorOf(loc: string): Vector3?
+function interiorOf(loc: string): Vector3?
 	local sum, n = Vector3.zero, 0
 	for _, staff in staffOf(loc) do
 		local root = staff:FindFirstChild("HumanoidRootPart") :: BasePart?
@@ -806,9 +889,14 @@ local function play(civ: any, key: string?)
 end
 
 -- Locomotion from how fast each civilian really moves (EnemyAI's rule: the walk clip at speed / 14.5).
+local RUN_FROM, RUN_UNTIL = 14, 12
 local function updateLocomotion(civ: any)
 	local speed = flat(civ.root.AssemblyLinearVelocity).Magnitude
-	local set = if speed < 0.6 then "idle" elseif speed > WALK_SPEED + 4 then "run" else "walk"
+	-- the run above RUN_FROM, the walk again below RUN_UNTIL: one line (it was 11, HURRY_SPEED) flipped the clip every
+	-- step for a speed on it (2026-12-03, developer: "hard time switching between running and walking back and forth")
+	local set = if speed < 0.6 then "idle"
+		elseif speed > RUN_FROM or (civ.loco == "run" and speed > RUN_UNTIL) then "run"
+		else "walk"
 	if set ~= civ.loco then
 		local old = civ.loco and civ.locoTracks[civ.loco]
 		if old then
@@ -946,10 +1034,33 @@ local function walkTo(civ: any, token: number, goal: Vector3, speed: number, onw
 		end
 		civ.humanoid:MoveTo(wp.Position)
 		local started = os.clock()
-		local near = if i < #waypoints then 2.5 elseif onward then 4 else 1.5
+		-- the next waypoint before this one is reached: at RUN_SPEED a 0.1 s look covered the 2.5 studs, so a runner stopped
+		-- dead at every waypoint and its clips flipped run, idle, run (measured 2026-12-03, 19 -> 1 -> 19 studs/s)
+		local near = if i < #waypoints then 2.5 + speed * 0.05 elseif onward then 4 else 1.5
+		local poll = if speed > WALK_SPEED then 0.03 else 0.1
+		local lastAt, lastMoved = civ.root.Position, started
 		while flat(wp.Position - civ.root.Position).Magnitude > near do
 			if not still(civ, token) then
 				return false
+			end
+			-- stuck (the nav mesh's 4-stud voxels miss small parts a body can't pass, e.g. Gas2Go's freezer aisle): give up
+			-- (STALL_SECONDS, or at once beside another civilian) before the next one stands inside them (measured 2026-12-03)
+			if flat(civ.root.Position - lastAt).Magnitude > 0.5 then
+				lastAt, lastMoved = civ.root.Position, os.clock()
+			end
+			local slow = os.clock() - lastMoved > 0.3 and flat(civ.root.AssemblyLinearVelocity).Magnitude < 1
+			if os.clock() - lastMoved > STALL_SECONDS or (slow and crowded(civ.root.Position, civ)) then
+				civ.fails += 1
+				civ.humanoid:MoveTo(civ.root.Position)
+				return false
+			end
+			if i == #waypoints and not onward and flat(wp.Position - civ.root.Position).Magnitude < 4
+				and crowded(wp.Position, civ)
+			then
+				-- someone already stands on the goal (civilians pass through each other): stop short, never inside them
+				-- (developer 2026-12-03: "I don't want civilians to collide with each other like this")
+				civ.humanoid:MoveTo(civ.root.Position)
+				break
 			end
 			if os.clock() - started > 5 then
 				civ.fails += 1
@@ -964,7 +1075,7 @@ local function walkTo(civ: any, token: number, goal: Vector3, speed: number, onw
 					return false
 				end
 			end
-			task.wait(0.1)
+			task.wait(poll)
 		end
 	end
 	civ.fails = 0
@@ -1092,7 +1203,7 @@ local function insideSpot(loc: string): Vector3?
 	for _ = 1, 14 do
 		local angle, r = math.random() * 2 * math.pi, 3 + math.random() * 14
 		local p = standAt(center + Vector3.new(math.cos(angle) * r, 0, math.sin(angle) * r), exclude)
-		if p and indoorsAt(loc, p) then
+		if p and indoorsAt(loc, p) and not crowded(p) then
 			return p
 		end
 	end
@@ -1120,7 +1231,18 @@ STEPS.queue = function(civ: any, token: number, loc: string): boolean
 			return still(civ, token)
 		end
 		local spot = q.spots[i]
-		if flat(spot - civ.root.Position).Magnitude > 1.5 and not walkTo(civ, token, spot, WALK_SPEED) then
+		local away = flat(spot - civ.root.Position).Magnitude > 1.5
+		if away and crowded(spot, civ) then
+			-- someone stands in that place (a talk with a player, a passer-by): wait behind them, never step into them
+			if not civ.activity then
+				play(civ, "wait")
+			end
+			if not pause(civ, token, 1) then
+				return false
+			end
+			continue
+		end
+		if away and not walkTo(civ, token, spot, WALK_SPEED) then
 			leaveQueue(civ)
 			return still(civ, token)
 		end
@@ -1168,6 +1290,41 @@ STEPS.queue = function(civ: any, token: number, loc: string): boolean
 	return still(civ, token)
 end
 
+-- Two at one table trade a few lines: the one who sat down last asks, a neighbour at the same table answers. False when
+-- interrupted.
+local function seatedChat(civ: any, token: number, spot: any): boolean
+	if not spot.set or civ.seatChat or os.clock() < civ.nervousUntil then
+		return true
+	end
+	local mate = nil
+	for _, other in civs do
+		if other ~= civ and not other.dead and not other.seatChat and other.seatSpot and other.seatSpot.set == spot.set
+			and os.clock() >= other.nervousUntil
+		then
+			mate = other
+			break
+		end
+	end
+	if not mate then
+		return true
+	end
+	civ.seatChat, mate.seatChat = true, true
+	local ok = true
+	for _ = 1, math.random(2, 3) do
+		say(civ, "chatAsk", true)
+		ok = pause(civ, token, 3)
+		if ok and mate.seatSpot and mate.seatSpot.set == spot.set and not mate.dead then
+			say(mate, "chatAnswer", true)
+		end
+		ok = ok and pause(civ, token, 3)
+		if not ok then
+			break
+		end
+	end
+	civ.seatChat, mate.seatChat = nil, nil
+	return ok
+end
+
 -- A free chair: sat on for a while; with a tray it goes on the table and they eat.
 STEPS.seat = function(civ: any, token: number, loc: string): boolean
 	local spot = freeSeat(loc, civ.root.Position)
@@ -1202,7 +1359,7 @@ STEPS.seat = function(civ: any, token: number, loc: string): boolean
 		say(civ, "SlowFoodsSeat")
 		ok = pause(civ, token, 8 + math.random() * 8)
 	elseif ok then
-		ok = pause(civ, token, 4 + math.random() * 6)
+		ok = seatedChat(civ, token, spot) and pause(civ, token, 4 + math.random() * 6)
 	end
 	if ok then
 		if meal then
@@ -1220,6 +1377,30 @@ local browseRay = RaycastParams.new()
 browseRay.FilterType = Enum.RaycastFilterType.Exclude
 browseRay.RespectCanCollide = true
 STEPS.browse = function(civ: any, token: number, loc: string): boolean
+	local free = {}
+	for _, spot in shelvesOf(loc) do
+		if not spot.taken and os.clock() >= (spot.restUntil or 0) and not crowded(spot.stand, civ) then
+			table.insert(free, spot)
+		end
+	end
+	if #free > 0 then
+		local spot = pick(free)
+		spot.taken = civ
+		local ok = walkTo(civ, token, spot.stand, WALK_SPEED)
+		if ok then
+			face(civ, spot.look)
+			play(civ, "browse")
+			ok = pause(civ, token, 5 + math.random() * 6)
+			play(civ, nil)
+		elseif still(civ, token) then
+			spot.restUntil = os.clock() + SHELF_REST -- unreachable from here (a tight aisle): others skip it a while
+			ok = true
+		end
+		if spot.taken == civ then
+			spot.taken = nil
+		end
+		return ok and still(civ, token)
+	end
 	local p = insideSpot(loc)
 	if not p or not walkTo(civ, token, p, WALK_SPEED) then
 		return still(civ, token)
@@ -1234,8 +1415,9 @@ STEPS.browse = function(civ: any, token: number, loc: string): boolean
 		end
 	end
 	if best and bestDir then
-		if bestD > 2.6 then
-			civ.humanoid:MoveTo(civ.root.Position + bestDir * (bestD - 2.2))
+		local up = civ.root.Position + bestDir * (bestD - 2.2)
+		if bestD > 2.6 and not crowded(up, civ) then
+			civ.humanoid:MoveTo(up)
 			if not pause(civ, token, 1) then
 				return false
 			end
@@ -1299,28 +1481,47 @@ STEPS.machine = function(civ: any, token: number, loc: string): boolean
 	return ok and still(civ, token)
 end
 
--- A visit: in at the door, the landmark's steps (a "?" step half the time), out at the door. False when no landmark
--- near is open with room.
-local function visit(civ: any, token: number): boolean
-	local loc = landmarkFor(civ)
-	if not loc then
+-- A public table near: sat at for a while (and a chat with a neighbour). False when none is free within SIT_RANGE.
+local function sitOut(civ: any, token: number): boolean
+	local spot = freeSeat(PUBLIC, civ.root.Position)
+	if not spot or (spot.stand - civ.root.Position).Magnitude > SIT_RANGE then
 		return false
 	end
+	STEPS.seat(civ, token, PUBLIC)
+	return true
+end
+
+-- A visit: in at the door, the landmark's steps (a "?" step half the time), out at the door. False when no landmark
+-- near is open with room. One seeded inside (civ.seedLoc) starts there, with no walk in. civ.visiting names the
+-- landmark meanwhile (the seeding counts it).
+local function visitSteps(civ: any, token: number, loc: string, inside: boolean)
 	local entrance = entranceOf(loc)
-	if entrance and not walkTo(civ, token, entrance, WALK_SPEED) then
-		return true
+	if entrance and not inside and not walkTo(civ, token, entrance, WALK_SPEED) then
+		return
 	end
 	for _, step in LANDMARKS[loc].steps do
 		local name, optional = string.match(step, "^(%a+)(%??)$")
 		if name and STEPS[name] and (optional == "" or math.random() < 0.5) then
 			if not STEPS[name](civ, token, loc) or not still(civ, token) then
-				return true
+				return
 			end
 		end
 	end
 	if entrance and still(civ, token) then
 		walkTo(civ, token, entrance, WALK_SPEED)
 	end
+end
+local function visit(civ: any, token: number): boolean
+	local seeded = civ.seedLoc
+	civ.seedLoc = nil
+	local loc = seeded or landmarkFor(civ)
+	if not loc then
+		civ.visiting = nil
+		return false
+	end
+	civ.visiting = loc
+	visitSteps(civ, token, loc, seeded ~= nil)
+	civ.visiting = nil
 	civ.carryUntil = os.clock() + 30 -- a bag goes home with them (put away out of sight later)
 	return true
 end
@@ -1346,11 +1547,17 @@ MODES.normal = function(civ: any, token: number)
 		pause(civ, token, 3) -- nobody near: it stands (no pathfinding) until someone comes
 		return
 	end
+	if civ.seedLoc and visit(civ, token) then
+		return
+	end
 	local roll = math.random()
 	if roll < VISIT_CHANCE and visit(civ, token) then
 		return
 	end
 	if roll < VISIT_CHANCE + CHAT_CHANCE and os.clock() >= civ.nervousUntil and chat(civ, token, nil) then
+		return
+	end
+	if roll < VISIT_CHANCE + CHAT_CHANCE + SIT_CHANCE and sitOut(civ, token) then
 		return
 	end
 	-- straight on along the footpaths (2026-12-03, developer: "I want them to move continuously, they only stop to
@@ -1413,6 +1620,32 @@ local function runFrom(civ: any, token: number, speed: number, scared: boolean)
 	if civ.data.say then
 		say(civ, civ.data.say, true)
 	end
+	local impact: Vector3? = civ.data.impact
+	if impact then
+		-- a bullet landed by them: a jump back from it first
+		local back = flat(civ.root.Position - impact)
+		if back.Magnitude < 0.1 then
+			back = flat(civ.root.Position - from)
+		end
+		civ.humanoid.WalkSpeed = RUN_SPEED
+		civ.humanoid.Jump = true
+		if back.Magnitude > 0.1 then
+			civ.humanoid:MoveTo(civ.root.Position + back.Unit * 6)
+		end
+		play(civ, "scared")
+		if not pause(civ, token, 0.7) then
+			return
+		end
+		play(civ, nil)
+	elseif civ.data.flinch then
+		-- a shot close by: a flinch and a duck, facing it, then away
+		face(civ, from)
+		play(civ, "scared")
+		if not pause(civ, token, 0.5 + math.random() * 0.4) then
+			return
+		end
+		play(civ, nil)
+	end
 	local away = flat(civ.root.Position - from)
 	away = if away.Magnitude > 0.1 then away.Unit else Vector3.new(math.random() - 0.5, 0, math.random() - 0.5).Unit
 	for attempt = 0, 3 do
@@ -1433,7 +1666,7 @@ MODES.flee = function(civ: any, token: number)
 end
 
 MODES.avoid = function(civ: any, token: number)
-	runFrom(civ, token, HURRY_SPEED, false)
+	runFrom(civ, token, if civ.data.run then RUN_SPEED else HURRY_SPEED, false)
 end
 
 -- A gun on them: hands up while it stays on them (from close, `holdUp`: held HOLDUP_SECONDS it is a hold-up); off them
@@ -1547,12 +1780,26 @@ local lastCall: { [Player]: number } = {}
 
 -- A crime by `player` (nil: an NPC's gunfire) at `at`: calm civilians within `range` scatter, and one in sight of it
 -- within CALL_RANGE phones the police (one call a player per CALL_COOLDOWN s).
-function CivilianService.crime(player: Player?, at: Vector3, range: number)
+-- A gunshot passes `impacts` (where its bullets landed, maybe none): within SHOT_NEAR of it they flinch first, one within
+-- IMPACT_RANGE of a landing jumps back from it, wherever the shooter is.
+function CivilianService.crime(player: Player?, at: Vector3, range: number, impacts: { Vector3 }?)
 	for _, civ in civs do
-		if not civ.dead and (civ.root.Position - at).Magnitude <= range then
+		if civ.dead then
+			continue
+		end
+		local d = (civ.root.Position - at).Magnitude
+		local hit = nil
+		for _, p in impacts or {} do
+			if (civ.root.Position - p).Magnitude <= IMPACT_RANGE then
+				hit = p
+				break
+			end
+		end
+		if d <= range or hit then
 			upset(civ, player)
 			if CALM_MODE[civ.mode] or civ.mode == "talk" then
-				setMode(civ, "flee", { from = at, say = if math.random() < 0.35 then "panic" else nil })
+				setMode(civ, "flee", { from = at, impact = hit, flinch = impacts ~= nil and d <= SHOT_NEAR,
+					say = if hit then "dodge" elseif math.random() < 0.35 then "panic" else nil })
 			end
 		end
 	end
@@ -1679,10 +1926,17 @@ local function fearStep(now: number)
 				continue
 			end
 			local d = (civ.root.Position - theirs.Position).Magnitude
-			if d <= range and now - (civ.fearedAt[player] or -math.huge) >= FEAR_AGAIN then
-				civ.fearedAt[player] = now
-				upset(civ, player)
-				setMode(civ, if stars >= DREAD_STARS then "flee" else "avoid", { from = theirs.Position, say = "fear" })
+			if d <= range then
+				-- a wanted player near: they run from them, every time, for as long as they stay near (2026-12-03,
+				-- developer: "They need to only run from you"; they walked off at HURRY_SPEED, on the clip's walk and run
+				-- line, and walked back between the 15 s fears); the line and the grudge once every FEAR_AGAIN s
+				local again = now - (civ.fearedAt[player] or -math.huge) >= FEAR_AGAIN
+				if again then
+					civ.fearedAt[player] = now
+					upset(civ, player)
+				end
+				setMode(civ, if stars >= DREAD_STARS then "flee" else "avoid",
+					{ from = theirs.Position, say = if again then "fear" else nil, run = true })
 			elseif d <= BACK_RANGE and (civ.grudge[player] or now < civ.nervousUntil)
 				and now - (civ.backedAt or -math.huge) >= BACK_AGAIN and not civ.seatSpot
 			then
@@ -1697,6 +1951,34 @@ local function fearStep(now: number)
 		end
 	end
 end
+
+-- Two civilians standing in one spot (a leg's end, a look round): the one free to move steps aside (CROWD).
+local STEP_ASIDE = { normal = true, listen = true, leave = true, avoid = true }
+local function separate()
+	for i, a in civs do
+		for j = i + 1, #civs do
+			local b = civs[j]
+			if a.dead or b.dead or math.abs(a.root.Position.Y - b.root.Position.Y) > 4 then
+				continue
+			end
+			local apart = flat(a.root.Position - b.root.Position)
+			if apart.Magnitude < CROWD * 0.75 and flat(a.root.AssemblyLinearVelocity).Magnitude < 0.6
+				and flat(b.root.AssemblyLinearVelocity).Magnitude < 0.6
+			then
+				local function free(c: any): boolean
+					return STEP_ASIDE[c.mode] == true and not c.seatSpot and not c.queue and not c.machine
+				end
+				local mover, other = if free(a) then a else b, if free(a) then b else a
+				if free(mover) then
+					local away = flat(mover.root.Position - other.root.Position)
+					away = if away.Magnitude > 0.05 then away.Unit else Vector3.xAxis
+					mover.humanoid:MoveTo(mover.root.Position + away * CROWD * 1.2)
+				end
+			end
+		end
+	end
+end
+CivilianService._separate = separate
 
 -- A landmark's robbery: civilians inside get down, those outside near its door scatter; when it ends, they leave.
 local function onLocationState(loc: string, state: unknown)
@@ -1912,7 +2194,8 @@ end
 local agent = { AgentRadius = 1.5, AgentHeight = 5, AgentCanJump = true, WaypointSpacing = 4,
 	Costs = { OpenLot = 3, GangTurf = 40 } }
 
-function CivilianService.spawnAt(point: Vector3): any?
+-- `seedLoc`: a busy landmark's visitor, spawned inside it (its visit starts there).
+function CivilianService.spawnAt(point: Vector3, seedLoc: string?): any?
 	local look = if folder then CivilianService._pickLook(templates, civs) else nil
 	if not look then
 		return nil
@@ -1954,7 +2237,7 @@ function CivilianService.spawnAt(point: Vector3): any?
 		mode = "normal", data = {}, token = 0, fails = 0, lastSaid = -math.huge, fearedAt = {},
 		tracks = {}, locoTracks = {}, activity = nil, loco = nil, locoRate = nil, queue = nil, robbed = false, dead = false,
 		grudge = {}, nervousUntil = 0, backedAt = nil, hold = nil, prop = nil, propName = nil, carryUntil = 0,
-		seatSpot = nil, machine = nil, idleAt = nil,
+		seatSpot = nil, machine = nil, idleAt = nil, seedLoc = seedLoc, visiting = seedLoc, seatChat = nil,
 	}
 	for _, set in { "idle", "walk", "run", "jump" } do
 		local animation = locomotionAnimations.get(set)
@@ -2067,8 +2350,70 @@ local function spawnPoint(around: Vector3?, roots: { BasePart }): Vector3?
 	return nil
 end
 
--- One step of the crowd: the stuck and unseen go; a player with fewer than NEAR_MIN round them gets one (the city's
--- furthest unseen civilian makes room when the crowd is full); otherwise one more anywhere in the city.
+-- Makes room in a full crowd: the city's furthest calm civilian over NEAR + 60 from every player goes. False if none.
+local function removeFarthest(roots: { BasePart }): boolean
+	local far, farD = nil, NEAR + 60
+	for _, civ in civs do
+		if civ.dead or not CALM_MODE[civ.mode] or civ.visiting then
+			continue
+		end
+		local d = math.huge
+		for _, r in roots do
+			d = math.min(d, (r.Position - civ.root.Position).Magnitude)
+		end
+		if d > farD then
+			far, farD = civ, d
+		end
+	end
+	if far then
+		remove(far)
+	end
+	return far ~= nil
+end
+
+-- Busy landmarks: one open landmark within ACTIVE of a player and short of its seedTarget gets a visitor inside (out of
+-- sight). True when one was added.
+local seedTarget: { [string]: number } = {}
+local function seed(roots: { BasePart }): boolean
+	for loc in LANDMARKS do
+		local entrance = entranceOf(loc)
+		local near = false
+		if entrance and isOpen(loc) then
+			for _, r in roots do
+				if (r.Position - entrance).Magnitude < ACTIVE then
+					near = true
+					break
+				end
+			end
+		end
+		if not near then
+			seedTarget[loc] = nil
+			continue
+		end
+		local target = seedTarget[loc] or math.random(SEED_MIN, SEED_MAX)
+		seedTarget[loc] = target
+		local inside = 0
+		for _, civ in civs do
+			if not civ.dead and civ.visiting == loc then
+				inside += 1
+			end
+		end
+		if inside < target then
+			local p = insideSpot(loc)
+			if p and not CivilianService._seen(p, roots) and (#civs < MAX_CIVILIANS or removeFarthest(roots)) then
+				if CivilianService.spawnAt(p, loc) then
+					return true
+				end
+			end
+		end
+	end
+	return false
+end
+CivilianService._seed = seed
+
+-- One step of the crowd: the stuck and unseen go; a landmark near a player short of visitors gets one inside (seed); a
+-- player with fewer than NEAR_MIN round them gets one (the city's furthest unseen civilian makes room when the crowd is
+-- full); otherwise one more anywhere in the city.
 local function populate()
 	local roots = PolicePatrols.playerRoots()
 	for i = #civs, 1, -1 do
@@ -2077,7 +2422,7 @@ local function populate()
 			remove(civ)
 		end
 	end
-	if #roots == 0 or #templates == 0 then
+	if #roots == 0 or #templates == 0 or seed(roots) then
 		return
 	end
 	local target, fewest = nil, NEAR_MIN
@@ -2093,23 +2438,9 @@ local function populate()
 		end
 	end
 	if target and #civs >= MAX_CIVILIANS then
-		local far, farD = nil, NEAR + 60
-		for _, civ in civs do
-			if civ.dead or not CALM_MODE[civ.mode] then
-				continue
-			end
-			local d = math.huge
-			for _, r in roots do
-				d = math.min(d, (r.Position - civ.root.Position).Magnitude)
-			end
-			if d > farD then
-				far, farD = civ, d
-			end
-		end
-		if not far then
+		if not removeFarthest(roots) then
 			return
 		end
-		remove(far)
 	elseif #civs >= MAX_CIVILIANS then
 		return
 	end
@@ -2154,10 +2485,18 @@ function CivilianService.start()
 	local events = ServerScriptService.Blaster.Events
 	local shot = events:FindFirstChild("Shot")
 	if shot then
-		(shot :: BindableEvent).Event:Connect(function(shooter: unknown, origin: unknown)
+		(shot :: BindableEvent).Event:Connect(function(shooter: unknown, origin: unknown, impacts: unknown)
 			if typeof(origin) == "Vector3" then
 				local player = if typeof(shooter) == "Instance" and shooter:IsA("Player") then shooter else nil
-				CivilianService.crime(player, origin, PANIC_RANGE)
+				local landed = {}
+				if type(impacts) == "table" then
+					for _, p in impacts :: { any } do
+						if typeof(p) == "Vector3" then
+							table.insert(landed, p)
+						end
+					end
+				end
+				CivilianService.crime(player, origin, PANIC_RANGE, landed)
 			end
 		end)
 	end
@@ -2201,6 +2540,13 @@ function CivilianService.start()
 			local dt = task.wait(0.15)
 			for _, civ in civs do
 				if not civ.dead then
+					-- a weld (a prop in the hand, a seat) hands the body back to auto ownership, and a nearby player's client
+					-- then ran it: the server's MoveTo stuttered at every waypoint and the jittery replicated speed flipped
+					-- the walk and run clips (measured 2026-12-03: 24 of 40 client-owned, 19 -> 0 -> 19 studs/s)
+					local ok, auto = pcall(civ.root.GetNetworkOwnershipAuto, civ.root)
+					if ok and auto then
+						pcall(civ.root.SetNetworkOwner, civ.root, nil)
+					end
 					updateLocomotion(civ)
 				end
 			end
@@ -2213,6 +2559,7 @@ function CivilianService.start()
 			if acc >= 1 then
 				acc = 0
 				fearStep(os.clock())
+				separate()
 				populate()
 			end
 		end

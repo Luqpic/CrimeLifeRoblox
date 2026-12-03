@@ -6,7 +6,7 @@
 -- melee, blasts, bleed, cars), the pits and lasers of the Casino, the Bank and the News Station (an arrest is no death
 -- since 2026-12-03: Arrests' BUSTED screen). When a player's character dies, a note from the last FRESH_SECONDS names the killing
 -- blow; none is a reset ("gave up on life": a reset reaches the server as a plain drop to 0, measured 2026-11-18).
--- The result is published as the player attributes DeathTitle (the banner word) and DeathLine (the sentence), then
+-- The result is published as the player attributes DeathTitle (the banner) and DeathLine (the roast), then
 -- DeathAt (server time) last, which the client DeathScreen waits for. Player text never uses " - " as punctuation.
 --
 -- Out of the world: a body below Workspace.FallenPartsDestroyHeight loses its parts, but with RequiresNeck off (the
@@ -22,20 +22,69 @@ local DeathCause = {}
 -- The killing note is made in the same frame as the damage; a bleed tick or a staggered hit can land a moment later.
 DeathCause.FRESH_SECONDS = 1
 
--- kind = { banner word, sentence with the killer, sentence without one, sentence when it was your own doing }
+-- 2026-12-03 (developer: "write teh cause of death in teh yellow banner and the ragebait lines below it"; picker
+-- "Playful roasts"): the banner names the cause and the killer ("SHOT BY THE POLICE"); the line under it is a cheeky,
+-- kid-safe roast picked at random for that cause. kind = { banner, banner with the killer (%s), banner when it was your
+-- own doing, roasts }.
 DeathCause.TEXT = {
-	shot = { "SHOT DOWN", "You were shot by %s.", "You were shot." },
-	melee = { "BEATEN", "You were beaten down by %s.", "You were beaten down." },
-	blast = { "BLOWN UP", "You were blown up by %s.", "You were blown up.", "You blew yourself up." },
-	bleed = { "BLED OUT", "You bled out after a hit from %s.", "You bled out." },
-	ram = { "RUN OVER", "You were run over by %s.", "You were hit by a car." },
-	wreck = { "CAR CRASH", "%s wrecked the car you were in.", "You crashed and your car went up in flames." },
-	carblast = { "BLOWN UP", "You were caught in a car explosion.", "You were caught in a car explosion." },
-	pit = { "FELL", "You fell into a pit.", "You fell into a pit." },
-	void = { "FELL", "You fell off the edge of the city.", "You fell off the edge of the city." },
-	laser = { "FRIED", "You walked into a security laser.", "You walked into a security laser." },
-	reset = { "GAVE UP", "You gave up on life.", "You gave up on life." },
-}
+	shot = { "SHOT DOWN", "SHOT BY %s", nil, {
+		"Maybe don't bring a crowbar to a gunfight next time.",
+		"Cover exists. Just saying.",
+		"You were the target practice today.",
+		"Bullets 1, you 0.",
+	} },
+	melee = { "BEATEN DOWN", "BEATEN BY %s", nil, {
+		"Next time, try swinging first.",
+		"That was a very close conversation.",
+		"Your dodge button must be on vacation.",
+	} },
+	blast = { "BLOWN UP", "BLOWN UP BY %s", "BLEW YOURSELF UP", {
+		"Explosions look better from far away.",
+		"You went out with a bang.",
+		"Boom. That was you.",
+	}, {
+		"Pro tip: aim it AWAY from yourself.",
+		"Your own worst enemy, as usual.",
+	} },
+	bleed = { "BLED OUT", "CUT DOWN BY %s", nil, {
+		"It was only a scratch. A lot of scratches.",
+		"A bandage would have been a great idea.",
+		"Should have walked it off faster.",
+	} },
+	ram = { "HIT BY A CAR", "RUN OVER BY %s", nil, {
+		"Look both ways next time.",
+		"The road is for cars, not for you.",
+		"That car did not even slow down.",
+	} },
+	wreck = { "CAR CRASH", "WRECKED BY %s", nil, {
+		"Your driving test is not going well.",
+		"Maybe let someone else take the wheel.",
+		"The brakes are the other pedal.",
+	} },
+	carblast = { "CAR EXPLOSION", "CAR EXPLOSION", nil, {
+		"Cars really don't like being shot.",
+		"Wrong place, very hot time.",
+	} },
+	pit = { "FELL INTO A PIT", "FELL INTO A PIT", nil, {
+		"The floor ended before you did.",
+		"Watch your step next time.",
+		"Gravity wins again.",
+	} },
+	void = { "FELL OFF THE CITY", "FELL OFF THE CITY", nil, {
+		"The city has edges. You found one.",
+		"That was a long way down.",
+	} },
+	laser = { "FRIED BY A LASER", "FRIED BY A LASER", nil, {
+		"Red lasers are not decorations.",
+		"Those lasers were very easy to see.",
+		"Extra crispy.",
+	} },
+	reset = { "GAVE UP ON LIFE", "GAVE UP ON LIFE", nil, {
+		"Even the respawn button felt sorry for you.",
+		"A tiny rage quit. We saw it.",
+		"Giving up is also a strategy. A bad one.",
+	} },
+} :: { [string]: { any } }
 
 -- An enemy's template (ServerStorage.EnemyTemplates) as the sentence names it.
 local ENEMY_NAMES = {
@@ -77,18 +126,20 @@ function DeathCause.nameOf(who: Instance?): string?
 	return nil
 end
 
--- The banner word and the sentence for `player` whose body `humanoid` just died.
+DeathCause._deps.random = Random.new()
+
+-- The banner and the roast for `player` whose body `humanoid` just died.
 function DeathCause.describe(player: Player, humanoid: Humanoid): (string, string)
 	local note = notes[humanoid]
 	notes[humanoid] = nil
 	local kind = if note and DeathCause._deps.now() - note.at <= DeathCause.FRESH_SECONDS then note.kind else "reset"
 	local text = DeathCause.TEXT[kind] or DeathCause.TEXT.reset
 	local who = note and note.who
-	if who == player then
-		return text[1], text[4] or text[3]
-	end
-	local name = DeathCause.nameOf(who)
-	return text[1], if name then string.format(text[2], name) else text[3]
+	local own = who == player
+	local name = if own then nil else DeathCause.nameOf(who)
+	local banner = if own and text[3] then text[3] elseif name then string.format(text[2], string.upper(name)) else text[1]
+	local roasts = if own and text[5] then text[5] else text[4]
+	return banner, roasts[DeathCause._deps.random:NextInteger(1, #roasts)]
 end
 
 local function watch(player: Player, character: Model)

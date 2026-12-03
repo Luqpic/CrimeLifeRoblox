@@ -472,6 +472,24 @@ local function endTalk(self, instant: boolean?)
 	if current ~= self then
 		return
 	end
+	-- 2026-12-03 (developer: "when I talk to teh illegal suplier during the dialog mode, I died while carrying the item,
+	-- this caused a broken GUI glitch"): the death screen puts back at respawn every GUI that was on when you died, so a
+	-- talk closed while it was up (the sale's late answer, any hideGui) came back as its LEAVE button over the new life.
+	-- Every close waits for the death screen to finish, then closes at once.
+	if playerGui:GetAttribute("DeathScreenUp") then
+		if not self._closeAfterDeath then
+			self._closeAfterDeath = true
+			task.spawn(function()
+				local since = os.clock()
+				while playerGui:GetAttribute("DeathScreenUp") and os.clock() - since < 30 do
+					task.wait(0.2)
+				end
+				self._closeAfterDeath = nil
+				endTalk(self, true)
+			end)
+		end
+		return
+	end
 	current = nil
 	RunService:UnbindFromRenderStep(CAMERA_STEP)
 	CameraAuthority.FieldOfView:Clear(FOV_SOURCE)
@@ -647,13 +665,9 @@ local function endOnDeath()
 		self.active = false
 		clearReplies()
 		task.spawn(function()
-			-- the death screen hides every GUI and later puts back what was on when you died: the talk is closed after
-			-- that, or its replies and bars come back on with the restore and the HUD stays off (2026-12-01)
-			local since = os.clock()
+			-- the death screen raises DeathScreenUp from its own Died handler; endTalk then waits for it to finish
+			-- (2026-12-01: closed under it, the replies and bars came back with the restore and the HUD stayed off)
 			task.wait(0.1)
-			while playerGui:GetAttribute("DeathScreenUp") and os.clock() - since < 30 do
-				task.wait(0.2)
-			end
 			endTalk(self, true)
 		end)
 	end

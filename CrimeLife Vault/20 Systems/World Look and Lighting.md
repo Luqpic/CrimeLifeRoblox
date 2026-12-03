@@ -35,3 +35,6 @@ The city's fixed golden hour, the film grade, the soft far blur and the interior
 ## History
 - 2026-12-02 night: the fixed golden hour, bloom, sun rays, haze, the grade. [[2026-12-02 Police Squad AI Golden Hour Robbery Triggers]]
 - 2026-12-03: interior lights (a mood per place), the stronger grade (teal shade), the soft far blur. [[70 Batches/2026-12-03 Cinematic Lights Casino Staff Cuff Puzzle|2026-12-03 Cinematic Lights Casino Staff Cuff Puzzle]]
+
+## The death blur's focus (2026-12-03, round 4)
+`DeathScreen` now also tweens `DepthOfField.FocusDistance` (80 in Edit) to 0 and restores it; with the focus left at 80 a death after a run was not blurred. [[70 Batches/2026-12-03 Vault Door Death Lines Lively Civilians Glitch Hunt|2026-12-03 Vault Door Death Lines Lively Civilians Glitch Hunt]]

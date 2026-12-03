@@ -194,3 +194,13 @@ One ray down from a zone's top stops on the roof, so "the floor below" is the ro
 
 ## A shapecast over 1024 studs throws, and float maths can make 1024 into 1024.000122 (2026-12-03)
 `Spherecast` / `Blockcast` refuse a direction longer than 1024 studs. A length clamped to 1024 and rebuilt from a unit vector can come out 1024.000122 and throw; clamp to 1023. [[70 Batches/2026-12-03 Cinematic Lights Casino Staff Cuff Puzzle|2026-12-03 Cinematic Lights Casino Staff Cuff Puzzle]]
+
+## A weld into an NPC hands it back to automatic ownership (2026-12-03)
+`SetNetworkOwner(nil)` at spawn did not hold for civilians: a prop welded to the hand or `Seat:Sit` changes the assembly and its ownership goes back to automatic, so the nearest player's client ran 24 of 40. Symptoms: the server's `MoveTo` stuttered at every waypoint (19 to 0 to 19 studs/s, `MoveDirection` 0 for a frame with the goal 7 studs ahead) and the server's `AssemblyLinearVelocity` (replicated) jittered, so clips picked from it flipped. Re-claim in the NPC loop: `if root:GetNetworkOwnershipAuto() then root:SetNetworkOwner(nil) end` (pcall both). Check with `GetNetworkOwner()` on the server. Same family: unanchoring (above) and ragdolls ([[Streaming and Replication Traps]]). [[70 Batches/2026-12-03 Vault Door Death Lines Lively Civilians Glitch Hunt|2026-12-03 Vault Door Death Lines Lively Civilians Glitch Hunt]]
+
+## The nav mesh threads gaps a body can't pass (2026-12-03)
+`ComputeAsync` (4-stud voxels, `AgentRadius` 1.5) routed civilians through Gas2Go's freezer aisle, where low trim parts stop a humanoid; each stood there until the 5 s waypoint timeout and the next walked into it, three on one point. Give up on no progress (1.5 s without 0.5 studs) instead of a long timeout, and rest the goal a while. [[70 Batches/2026-12-03 Vault Door Death Lines Lively Civilians Glitch Hunt|2026-12-03 Vault Door Death Lines Lively Civilians Glitch Hunt]]
+
+## A `MoveTo` per waypoint polled at 0.1 s stops a runner at each one (2026-12-03)
+At 19 studs/s a humanoid covers the 2.5-stud "near enough" in 0.13 s, reaches the waypoint and stops before a 0.1 s poll issues the next `MoveTo`. Aim at the next waypoint from further out (2.5 + 0.05 x speed) and poll faster (0.03 s) above walking pace. [[70 Batches/2026-12-03 Vault Door Death Lines Lively Civilians Glitch Hunt|2026-12-03 Vault Door Death Lines Lively Civilians Glitch Hunt]]
+

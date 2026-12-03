@@ -10,7 +10,25 @@ sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs 
 **Read this first after a context compaction.** It holds the request in progress, every answer the developer gave, what is done and what is next. Update it after each step. When a part is finished, it moves to a batch note in `70 Batches/` and the line here says so.
 
 
-## NEWEST request (2026-12-03, round 3): cinematic lights, casino staff, cuff puzzle. DONE, see [[70 Batches/2026-12-03 Cinematic Lights Casino Staff Cuff Puzzle|2026-12-03 Cinematic Lights Casino Staff Cuff Puzzle]]
+## NEWEST request (2026-12-03, round 4): vault door, death lines, lively civilians, glitch hunt. DONE, see [[70 Batches/2026-12-03 Vault Door Death Lines Lively Civilians Glitch Hunt|2026-12-03 Vault Door Death Lines Lively Civilians Glitch Hunt]]
+Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-03 Vault Door Death Lines Lively Civilians Glitch Hunt|2026-12-03 Vault Door Death Lines Lively Civilians Glitch Hunt]]. Saved to the local file; never published. Commit "Batch: Vault Door Death Lines Lively Civilians Glitch Hunt" (not pushed).
+**Next when the developer is back:** the checks in [[Open Items]] (crack the vault by hand, a phone, the glitch deaths not walked, image #15's tables, the civilians by eye).
+- [x] 1. Vault rolls after the fingerprint match.
+- [x] 2. Banner = cause and killer, a random kid-safe roast under it.
+- [x] 3. Civilians never inside each other; stuck walks give up.
+- [x] 4. Gas2Go shelf browsing.
+- [x] 5. 2 to 4 already inside a landmark you approach.
+- [x] 6. Death blur when running (focus 0).
+- [x] 7. A plain + on the duffel button.
+- [x] 8. Overheads off on the death screen.
+- [x] 9. Gunfire flinch, jump back from a landing, flee.
+- [x] 10. Run, never walk, from a wanted player (server ownership re-claimed).
+- [x] 11. Public table sets and the Bank's chairs.
+- [x] 12. Supplier talk death; glitch deaths in a puzzle and a civilian talk.
+- [x] 13. Suites (441 / 441, 786 / 0), Play checks on PC, save, camera home, vault, commit.
+
+
+## Earlier request (2026-12-03, round 3): cinematic lights, casino staff, cuff puzzle. DONE, see [[70 Batches/2026-12-03 Cinematic Lights Casino Staff Cuff Puzzle|2026-12-03 Cinematic Lights Casino Staff Cuff Puzzle]]
 Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-03 Cinematic Lights Casino Staff Cuff Puzzle|2026-12-03 Cinematic Lights Casino Staff Cuff Puzzle]]. Saved to the local file; never published. Commit "Batch: Cinematic Lights Casino Staff Cuff Puzzle" (not pushed).
 **Next when the developer is back:** the checks in [[Open Items]] (the puzzle live, a robbery bust toast, the interiors by eye, the grade strength, the casino cashiers in a robbery, a phone).
 - [x] 1. Busted toast in a robbery ("Busted. Bag lost.").

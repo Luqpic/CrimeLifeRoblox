@@ -63,26 +63,39 @@ return function(t)
 		cop:SetAttribute("EnemyTemplate", "Police")
 		local me = Instance.new("Model") -- stands in for the dying player
 
-		expect.equal(select(2, DeathCause.describe(me :: any, humanoid)), "You gave up on life.")
-		DeathCause.note(humanoid, "shot", cop)
+		local function isRoast(kind, line, own)
+			return table.find(DeathCause.TEXT[kind][if own then 5 else 4], line) ~= nil
+		end
 		local title, line = DeathCause.describe(me :: any, humanoid)
-		expect.equal(title, "SHOT DOWN")
-		expect.equal(line, "You were shot by the Police.")
+		expect.equal(title, "GAVE UP ON LIFE")
+		expect.equal(isRoast("reset", line), true)
+		DeathCause.note(humanoid, "shot", cop)
+		title, line = DeathCause.describe(me :: any, humanoid)
+		expect.equal(title, "SHOT BY THE POLICE")
+		expect.equal(isRoast("shot", line), true)
 
 		DeathCause.note(humanoid, "pit")
 		clock += DeathCause.FRESH_SECONDS + 0.5 -- too old to be the killing blow
-		expect.equal((DeathCause.describe(me :: any, humanoid)), "GAVE UP")
+		expect.equal((DeathCause.describe(me :: any, humanoid)), "GAVE UP ON LIFE")
 
 		DeathCause.note(humanoid, "blast", me)
-		expect.equal(select(2, DeathCause.describe(me :: any, humanoid)), "You blew yourself up.")
+		title, line = DeathCause.describe(me :: any, humanoid)
+		expect.equal(title, "BLEW YOURSELF UP")
+		expect.equal(isRoast("blast", line, true), true)
 		expect.equal(DeathCause.TEXT.busted, nil)
 		expect.equal(Arrests.BUSTED_HOLD > 0, true)
 		DeathCause.note(humanoid, "wreck")
-		expect.equal(select(2, DeathCause.describe(me :: any, humanoid)), "You crashed and your car went up in flames.")
+		expect.equal((DeathCause.describe(me :: any, humanoid)), "CAR CRASH")
 
-		for kind, text in DeathCause.TEXT do
-			for _, s in text do
-				expect.equal(string.find(s, " - ", 1, true), nil)
+		for _, text in DeathCause.TEXT do
+			for i = 1, 3 do
+				-- uppercase apart from the killer slot (%s)
+				expect.equal(text[i] == nil or (string.find(text[i], " - ", 1, true) == nil and string.find((string.gsub(text[i], "%%s", "")), "%l") == nil), true)
+			end
+			for i = 4, 5 do
+				for _, s in text[i] or {} do
+					expect.equal(string.find(s, " - ", 1, true), nil)
+				end
 			end
 		end
 		DeathCause._deps.now = saved

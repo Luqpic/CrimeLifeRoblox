@@ -152,3 +152,6 @@ Play check (local file): all 30 clips load; draws, holds, Aim, Fire / FirePump (
 
 ## Shapecast length (2026-12-03, round 3)
 `castRays.MAX_SHAPECAST_DISTANCE` 1023 (was 1024): a 1024-stud shapecast built from floats came out 1024.000122 and threw. [[70 Batches/2026-12-03 Cinematic Lights Casino Staff Cuff Puzzle|2026-12-03 Cinematic Lights Casino Staff Cuff Puzzle]]
+
+## Shot carries the impacts (2026-12-03, round 4)
+`ShotResolver` fires `Shot(shooter, origin, impacts)` with the first 8 ray end positions; civilians jump back from a landing within 8 studs. [[70 Batches/2026-12-03 Vault Door Death Lines Lively Civilians Glitch Hunt|2026-12-03 Vault Door Death Lines Lively Civilians Glitch Hunt]]

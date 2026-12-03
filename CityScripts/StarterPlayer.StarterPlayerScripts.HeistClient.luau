@@ -353,22 +353,23 @@ local function duffelWidget(name: string)
 	cross.Size = UDim2.fromOffset(14, 14)
 	cross.ZIndex = 3
 	cross.Parent = plus
-	for _, size in { UDim2.fromOffset(14, 4), UDim2.fromOffset(4, 14) } do
-		local bar = Instance.new("Frame")
-		bar.AnchorPoint = Vector2.new(0.5, 0.5)
-		bar.Position = UDim2.fromScale(0.5, 0.5)
-		bar.Size = size
-		bar.BackgroundColor3 = Color3.new(1, 1, 1)
-		bar.BorderSizePixel = 0
-		bar.ZIndex = 3
-		local corner = Instance.new("UICorner")
-		corner.CornerRadius = UDim.new(1, 0)
-		corner.Parent = bar
-		local stroke = Instance.new("UIStroke")
-		stroke.Color = Kit.OUTLINE
-		stroke.Thickness = 1.5
-		stroke.Parent = bar
-		bar.Parent = cross
+	-- 2026-12-03 (developer: "change this to + icon"): one outline for the whole cross, not one per bar (the two
+	-- strokes crossed in the middle and read as a lumpy four-lobed shape): an outline-coloured cross 2 px larger under
+	-- the white one.
+	for _, layer in { { Kit.OUTLINE, 18, 7, 3 }, { Color3.new(1, 1, 1), 14, 3.5, 4 } } do
+		for _, vertical in { false, true } do
+			local bar = Instance.new("Frame")
+			bar.AnchorPoint = Vector2.new(0.5, 0.5)
+			bar.Position = UDim2.fromScale(0.5, 0.5)
+			bar.Size = if vertical then UDim2.fromOffset(layer[3], layer[2]) else UDim2.fromOffset(layer[2], layer[3])
+			bar.BackgroundColor3 = layer[1]
+			bar.BorderSizePixel = 0
+			bar.ZIndex = layer[4]
+			local corner = Instance.new("UICorner")
+			corner.CornerRadius = UDim.new(0, 1)
+			corner.Parent = bar
+			bar.Parent = cross
+		end
 	end
 
 	local caption = rowCaption(root, "HAUL", 30)

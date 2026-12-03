@@ -30,6 +30,7 @@ local playerGui = player:WaitForChild("PlayerGui")
 local Panels = require(ReplicatedStorage:WaitForChild("UI"):WaitForChild("Panels"))
 local WantedConstants = require(ReplicatedStorage:WaitForChild("Wanted"):WaitForChild("Constants"))
 local Transitions = require(ReplicatedStorage.UI:WaitForChild("Transitions"))
+local CinematicBars = require(ReplicatedStorage.UI:WaitForChild("CinematicBars"))
 
 local GUI_DELAY = 0.8 -- the camera rises alone first
 local FADE_IN_TIME = 0.8
@@ -40,6 +41,10 @@ local PAN_TIME, PAN_RISE, PAN_BACK = 6, 16, 6 -- the camera climbs PAN_RISE and 
 local PAN_BIND = "DeathCameraPan"
 local DEATH_FAR_INTENSITY = 1
 local DEATH_IN_FOCUS_RADIUS = 2
+-- 2026-12-03 (developer: "When you run while dying, the death screen doesn't show teh blur"): the city's soft far blur
+-- focuses at 80 studs (World Look and Lighting), so with only the far side turned up nothing nearer than about 78 studs
+-- blurred. The death blur focuses on the lens instead.
+local DEATH_FOCUS_DISTANCE = 0
 local MAX_RESPAWN_WAIT = 10 -- hard upper bound; never block longer than this no matter what
 
 local gui = Instance.new("ScreenGui")
@@ -66,6 +71,7 @@ local depthOfField = Lighting:WaitForChild("DepthOfField") :: DepthOfFieldEffect
 local originalDoFEnabled = depthOfField.Enabled
 local originalFarIntensity = depthOfField.FarIntensity
 local originalInFocusRadius = depthOfField.InFocusRadius
+local originalFocusDistance = depthOfField.FocusDistance
 
 local respawnCount = 0
 
@@ -99,6 +105,65 @@ local function setOtherGuisHidden(hidden: boolean)
 			end
 		end
 		table.clear(previousEnabled)
+	end
+end
+
+-- Overheads (2026-12-03, developer: "During the death screen, hide all teh overhead GUIs as well"): every BillboardGui in
+-- the world goes off for the sequence (the ones in PlayerGui go with the GUIs above) and comes back as its owner last
+-- wanted it; one switched on meanwhile is held off; one added meanwhile starts off. The robbery badges also read
+-- CinematicBars.hiding(). The sweep runs one top-level child per frame (the map is about 16k instances).
+local heldOverheads: { [BillboardGui]: { want: boolean, conn: RBXScriptConnection } } = {}
+local overheadsHidden = false
+local addedConn: RBXScriptConnection? = nil
+
+local function holdOverhead(d: Instance)
+	if not overheadsHidden or not d:IsA("BillboardGui") or heldOverheads[d] then
+		return
+	end
+	local billboard = d :: BillboardGui
+	local entry = { want = billboard.Enabled, conn = (nil :: any) :: RBXScriptConnection }
+	heldOverheads[billboard] = entry
+	billboard.Enabled = false
+	entry.conn = billboard:GetPropertyChangedSignal("Enabled"):Connect(function()
+		if billboard.Enabled and overheadsHidden then
+			entry.want = true
+			billboard.Enabled = false
+		end
+	end)
+end
+
+local function setOverheadsHidden(hidden: boolean)
+	if hidden == overheadsHidden then
+		return
+	end
+	overheadsHidden = hidden
+	CinematicBars.hideOverheads("DeathScreen", hidden)
+	if hidden then
+		addedConn = Workspace.DescendantAdded:Connect(holdOverhead)
+		task.spawn(function()
+			for _, top in Workspace:GetChildren() do
+				if not overheadsHidden then
+					return
+				end
+				holdOverhead(top)
+				for _, d in top:GetDescendants() do
+					holdOverhead(d)
+				end
+				task.wait()
+			end
+		end)
+	else
+		if addedConn then
+			addedConn:Disconnect()
+			addedConn = nil
+		end
+		for billboard, entry in heldOverheads do
+			entry.conn:Disconnect()
+			if billboard.Parent then
+				billboard.Enabled = entry.want
+			end
+		end
+		table.clear(heldOverheads)
 	end
 end
 
@@ -167,6 +232,7 @@ type Run = { textOf: () -> (string?, string?), textWait: number, countdown: stri
 local function runDeathSequence(respawnCountAtDeath: number, character: Model, diedAt: number, respawnAt: number, run: Run)
 	startPan(character)
 	setOtherGuisHidden(true)
+	setOverheadsHidden(true)
 	while (os.clock() < diedAt + GUI_DELAY or (not run.textOf() and os.clock() < diedAt + run.textWait))
 		and respawnCount <= respawnCountAtDeath do
 		task.wait()
@@ -193,6 +259,7 @@ local function runDeathSequence(respawnCountAtDeath: number, character: Model, d
 	TweenService:Create(depthOfField, fadeInTweenInfo, {
 		FarIntensity = DEATH_FAR_INTENSITY,
 		InFocusRadius = DEATH_IN_FOCUS_RADIUS,
+		FocusDistance = DEATH_FOCUS_DISTANCE,
 	}):Play()
 
 	-- The hold ends early if the respawn has ALREADY happened. The in-game ESC menu's Respawn
@@ -249,8 +316,10 @@ local function playDeathSequence(respawnCountAtDeath: number, character: Model, 
 	-- In the guaranteed-cleanup block, so the HUD comes back whether the sequence finished, errored
 	-- or timed out. Leaving the player alive with no HUD would be far worse than the original bug.
 	setOtherGuisHidden(false)
+	setOverheadsHidden(false)
 	depthOfField.FarIntensity = originalFarIntensity
 	depthOfField.InFocusRadius = originalInFocusRadius
+	depthOfField.FocusDistance = originalFocusDistance
 	depthOfField.Enabled = originalDoFEnabled
 
 	TweenService:Create(

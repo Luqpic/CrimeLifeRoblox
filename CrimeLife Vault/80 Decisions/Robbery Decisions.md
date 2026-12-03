@@ -1,7 +1,7 @@
 ---
 type: decision
 tags: [decision, robbery]
-updated: 2026-12-02
+updated: 2026-12-03
 sources: ["CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Getaway-Distance-Replaces-Claim-Zone.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Supplier-Dialogue-On-Shared-Billboard-Engine.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Prompt-Circle-Liquid-And-Glow.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Post-Move-Fixes-And-GUI-Polish.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Performance-Optimization-And-Unification.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/NewsStation-Hacking-Randomize-Word-Button.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Shared-UI-Effects-FOV-Blur-And-Sounds.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Close-Button-Unified-With-FPS.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Timer-Hourglass-And-Duffel-Upgrade-GUI.md"]
 ---
 
@@ -10,6 +10,7 @@ sources: ["CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Getaway-Dis
 Calls about the **Robbery System** place. The code is in [[Robbery Heists and Getaway]], [[Robbery Puzzles]] and [[Robbery Prompts]]. Never edit that place unless it is named explicitly.
 
 ## Newest first
+- **2026-12-03: a fingerprint match opens the vault at once** (developer: "Thsi bank vault door doesn't work when I crack the code"); closing it is still the hold. [[70 Batches/2026-12-03 Vault Door Death Lines Lively Civilians Glitch Hunt|2026-12-03 Vault Door Death Lines Lively Civilians Glitch Hunt]]
 - **2026-12-02: the casino upload ring is 12 studs** (picker "12 studs", back to the original; it was 18 since the morning). [[2026-12-02 Crates Thug Facing Guard Baton Finishers]]
 - **2026-12-02: a melee guard swings only with the player within 4 studs, measured flat between the roots** (picker "Baton hits me from too far"). [[2026-12-02 Crates Thug Facing Guard Baton Finishers]]
 - **2026-12-02 night: shooting the staff or a guard starts the robbery, from anywhere.** Developer: "another way we should trigger the robbery is when you already shoot one of the NPCs inside". A hit on an NPC standing in the location's zone counts, unless it already runs or cools down. Carried objects that despawn come back at their first spot with their first prompt (developer: "Make the objects appear in the initial spot if they despawn"); a supplier's object hides and waits to be handed out again (Claude). The casino seals its entrance on cooldown like the others. A zone counts a player by their root inside its box plus half a body (Claude, for the optimisation pass). [[2026-12-02 Police Squad AI Golden Hour Robbery Triggers]]
