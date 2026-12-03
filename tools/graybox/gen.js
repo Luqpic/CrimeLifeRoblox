@@ -101,7 +101,9 @@ SH.forEach(s=>{const L=LV[s.id];const doors=s.doors||[];
 // Gallery railing on the yard edge (F2) and roof parapets
 const rail=(lv,m,poly,y,h,c)=>{for(let i=0;i<poly.length;i++){const A=poly[i],B=poly[(i+1)%poly.length];const dx=B[0]-A[0],dz=B[1]-A[1],Ln=Math.hypot(dx,dz);rwall(lv,m,'Railing',(A[0]+B[0])/2,y+h/2,(A[1]+B[1])/2,Ln,h,0.5,Math.atan2(dz,dx)*180/Math.PI,c)}};
 rail('F2 Upper','Gallery',OCT,20,3.5,COL.rail);
-rail('Roof','Parapet',BLD,40,4,COL.core);rail('Roof','Parapet',OCT,40,4,COL.core);
+rail('Roof','Parapet',BLD,40,4,COL.core);
+// the roof is open over the whole gallery ring (x 56-216, z 80-228): parapet on that edge, roof-slab side
+[[55.5,79.5,216.5,80],[216,79.5,216.5,228.5],[55.5,228,216.5,228.5],[55.5,79.5,56,228.5]].forEach(q=>box('Roof','Parapet','Railing',q[0],40,q[1],q[2],44,q[3],COL.core));
 // Perimeter wall with the south gate gap (x 268-300)
 const pw=[[0,0,W,2],[0,0,2,H],[W-2,0,W,H],[0,H-2,268,H],[300,H-2,W,H]];
 pw.forEach(q=>box('Site','Perimeter wall','Wall',q[0],0,q[1],q[2],16,q[3],COL.tower));
