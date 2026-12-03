@@ -1,6 +1,6 @@
 -- Civilians (2026-12-03): the stored avatar pool, the lines (player-facing: no " - "), the clip ids, the landmarks'
--- steps and props, the spawn spacing, and the counter queues (join in order, a full queue refuses, leaving moves
--- everyone behind up). Pure: no civilian is spawned.
+-- steps and props, the spawn spacing, the counter queues (join in order, a full queue refuses, leaving moves
+-- everyone behind up), and a player's talk kept clear of walkers. Pure: no civilian is spawned.
 return function(t)
 	local ServerScriptService = game:GetService("ServerScriptService")
 	local AvatarPool = require(ServerScriptService.Civilians.AvatarPool)
@@ -150,5 +150,22 @@ return function(t)
 		model:Destroy()
 		expect.equal(mine >= 1, true)
 		expect.equal(other, 0)
+	end)
+
+	t.test("a walker stops short of a player's talk ahead of it, never one behind or far off", function()
+		local civs = CivilianService.civs
+		local talker = { root = { Position = Vector3.new(0, 0, 0) }, mode = "talk", dead = false, data = { player = {} } }
+		local walker = { root = { Position = Vector3.new(6, 0, 0) }, mode = "normal", dead = false, data = {} }
+		table.insert(civs, talker)
+		table.insert(civs, walker)
+		expect.equal(CivilianService._talkInWay(walker, Vector3.new(-20, 0, 0)), Vector3.new(0, 0, 0)) -- heading into it
+		expect.equal(CivilianService._talkInWay(walker, Vector3.new(30, 0, 0)), nil) -- walking away from it
+		walker.root = { Position = Vector3.new(15, 0, 0) }
+		expect.equal(CivilianService._talkInWay(walker, Vector3.new(-20, 0, 0)), nil) -- not near yet
+		talker.mode = "normal"
+		walker.root = { Position = Vector3.new(6, 0, 0) }
+		expect.equal(CivilianService._talkInWay(walker, Vector3.new(-20, 0, 0)), nil) -- no talk, no detour
+		table.remove(civs, table.find(civs, walker))
+		table.remove(civs, table.find(civs, talker))
 	end)
 end

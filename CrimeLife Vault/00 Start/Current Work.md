@@ -10,7 +10,21 @@ sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs 
 **Read this first after a context compaction.** It holds the request in progress, every answer the developer gave, what is done and what is next. Update it after each step. When a part is finished, it moves to a batch note in `70 Batches/` and the line here says so.
 
 
-## NEWEST request (2026-12-03): arrests, death causes, unique civilians, smooth NPC walking, grey hands, slot icons. DONE, see [[70 Batches/2026-12-03 Arrests Death Causes Unique Civilians|the batch note]]
+## NEWEST request (2026-12-03, later): nine bugs after the arrests batch, then the arrest crowd. DONE, see [[70 Batches/2026-12-03 Busted Cuffs Civilian Talks Melee Sounds|the batch note]]
+Prompt, picks and the follow-up: [[90 Reference/Original Prompts/Tycoon/2026-12-03 Busted Cuffs Civilian Talks Melee Sounds|2026-12-03 Busted Cuffs Civilian Talks Melee Sounds]]. Saved to the local file; never published. Commit "Batch: Busted Cuffs Civilian Talks Melee Sounds" (not pushed).
+**Next when the developer is back:** the checks in [[Open Items]] (the puzzle with the 1 s miss cost, the ring, the melee sound, busted landing on the plot, a phone).
+- [x] 1. Overheads hide in a dialog.
+- [x] 2. Walkers keep off a player's civilian talk.
+- [x] 3. No fire at a cuffed suspect.
+- [x] 4. BUSTED is no death: the screen, then a fresh body; officers walk off (backups too, the open way).
+- [x] 5. Police engage wanted players only (provoke memory cleared at 0 heat; backups no longer provoked).
+- [x] 6. Civilians surrender instead of lying prone.
+- [x] 7. Melee: one clean weapon hit, louder; no body thud.
+- [x] 8. The cuff puzzle made fair (slower pins, gold band, glow, hint); round 2: a miss costs 1 s.
+- [x] 9. Round 2: one officer walks up, the rest on a ring 14 / 19 studs out.
+- [x] 10. Play checks on PC, suites (440 / 440, 784 / 0), save, camera home, vault, commit.
+
+## Earlier request (2026-12-03): arrests, death causes, unique civilians, smooth NPC walking, grey hands, slot icons. DONE, see [[70 Batches/2026-12-03 Arrests Death Causes Unique Civilians|the batch note]]
 Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-03 Arrests Death Causes Unique Civilians|2026-12-03 Arrests Death Causes Unique Civilians]]. Saved to the local file; never published. Commit "Batch: Arrests, death causes, unique civilians" (not pushed).
 **Next when the developer is back:** the checks in [[Open Items]] (seven GIFs, a phone or the emulator, two players, far civilians standing).
 - [x] 1. Slot machine icons (7 transparent PNGs) uploaded and in `CasinoClient.SYMBOL_IMAGES`.

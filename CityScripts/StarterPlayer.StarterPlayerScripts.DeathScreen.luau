@@ -3,7 +3,10 @@
 -- slowly over the body (CAMERA PAN below), the blur and the banner fade in after GUI_DELAY, holding until shortly
 -- before the respawn (with a live countdown), then the banner fades into a black screen that covers the actual
 -- respawn moment, then the black fades back out. The banner word and the sentence say how you died (server
--- Wanted.DeathCause: player attributes DeathTitle, DeathLine, DeathAt); an arrest's BUSTED is one of them.
+-- Wanted.DeathCause: player attributes DeathTitle, DeathLine, DeathAt).
+-- BUSTED (2026-12-03, developer: "don't make me die, just give the busted GUI and teleport me"): the same sequence over
+-- the living, cuffed body when the server sets BustedAt (with BustedLine), its fresh body at the spawn BUSTED_HOLD s
+-- later (Wanted.Arrests) being the respawn the black covers. One sequence at a time.
 --
 -- Respawn detection: a plain counter, incremented once per real CharacterAdded, captured
 -- SYNCHRONOUSLY inside the Died handler itself (not inside the task.spawn'd sequence) -- a fast
@@ -25,6 +28,7 @@ local Workspace = game:GetService("Workspace")
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
 local Panels = require(ReplicatedStorage:WaitForChild("UI"):WaitForChild("Panels"))
+local WantedConstants = require(ReplicatedStorage:WaitForChild("Wanted"):WaitForChild("Constants"))
 local Transitions = require(ReplicatedStorage.UI:WaitForChild("Transitions"))
 
 local GUI_DELAY = 0.8 -- the camera rises alone first
@@ -157,24 +161,26 @@ local function causeOf(spawnedAtServer: number): (string?, string?)
 	return nil, nil
 end
 
-local function runDeathSequence(respawnCountAtDeath: number, character: Model, diedAt: number, spawnedAtServer: number)
+-- One run: a death (textOf: the server's cause, waited for up to CAUSE_WAIT) or a bust (the text known at once).
+type Run = { textOf: () -> (string?, string?), textWait: number, countdown: string }
+
+local function runDeathSequence(respawnCountAtDeath: number, character: Model, diedAt: number, respawnAt: number, run: Run)
 	startPan(character)
 	setOtherGuisHidden(true)
-	local respawnAt = diedAt + Players.RespawnTime
-	while (os.clock() < diedAt + GUI_DELAY or (not causeOf(spawnedAtServer) and os.clock() < diedAt + CAUSE_WAIT))
+	while (os.clock() < diedAt + GUI_DELAY or (not run.textOf() and os.clock() < diedAt + run.textWait))
 		and respawnCount <= respawnCountAtDeath do
 		task.wait()
 	end
 	if respawnCount > respawnCountAtDeath then
 		return
 	end
-	local title, line = causeOf(spawnedAtServer)
+	local title, line = run.textOf()
 	local banner = bannerPlate:FindFirstChild("KitTitle") :: TextLabel?
 	if banner then
 		banner.Text = title or "YOU DIED"
 	end
 	phraseLabel.Text = line or "You died."
-	countdownLabel.Text = `Respawning in {math.max(0, math.ceil(respawnAt - os.clock()))}`
+	countdownLabel.Text = `{run.countdown} {math.max(0, math.ceil(respawnAt - os.clock()))}`
 	textContainer.Visible = true
 	depthOfField.Enabled = true
 
@@ -198,7 +204,7 @@ local function runDeathSequence(respawnCountAtDeath: number, character: Model, d
 	local holdDeadline = math.max(os.clock() + FADE_IN_TIME, respawnAt - BLACK_LEAD - BLACK_FADE_TIME)
 	while os.clock() < holdDeadline and respawnCount <= respawnCountAtDeath do
 		local remaining = math.max(0, math.ceil(respawnAt - os.clock()))
-		countdownLabel.Text = `Respawning in {remaining}`
+		countdownLabel.Text = `{run.countdown} {remaining}`
 		task.wait(0.2)
 	end
 
@@ -222,8 +228,14 @@ local function runDeathSequence(respawnCountAtDeath: number, character: Model, d
 	end
 end
 
-local function playDeathSequence(respawnCountAtDeath: number, character: Model, diedAt: number, spawnedAtServer: number)
-	local ok, err = pcall(runDeathSequence, respawnCountAtDeath, character, diedAt, spawnedAtServer)
+local running = false
+
+local function playDeathSequence(respawnCountAtDeath: number, character: Model, diedAt: number, respawnAt: number, run: Run)
+	if running then
+		return -- killed under the BUSTED screen: that sequence already covers this respawn
+	end
+	running = true
+	local ok, err = pcall(runDeathSequence, respawnCountAtDeath, character, diedAt, respawnAt, run)
 	if not ok then
 		warn("DeathScreen: sequence failed, forcing reset:", err)
 	end
@@ -246,6 +258,7 @@ local function playDeathSequence(respawnCountAtDeath: number, character: Model, 
 		TweenInfo.new(BLACK_FADE_TIME, Enum.EasingStyle.Quad, Enum.EasingDirection.In),
 		{ BackgroundTransparency = 1 }
 	):Play()
+	running = false
 end
 
 local function onCharacterAdded(character: Model)
@@ -254,7 +267,14 @@ local function onCharacterAdded(character: Model)
 	humanoid.Died:Connect(function()
 		-- Captured HERE, synchronously in the Died handler, not inside the task.spawn'd sequence.
 		local respawnCountAtDeath = respawnCount
-		task.spawn(playDeathSequence, respawnCountAtDeath, character, os.clock(), spawnedAtServer)
+		local diedAt = os.clock()
+		task.spawn(playDeathSequence, respawnCountAtDeath, character, diedAt, diedAt + Players.RespawnTime, {
+			textOf = function()
+				return causeOf(spawnedAtServer)
+			end,
+			textWait = CAUSE_WAIT,
+			countdown = "Respawning in",
+		})
 	end)
 	respawnCount += 1
 end
@@ -263,3 +283,26 @@ if player.Character then
 	task.spawn(onCharacterAdded, player.Character)
 end
 player.CharacterAdded:Connect(onCharacterAdded)
+
+player:GetAttributeChangedSignal("BustedAt"):Connect(function()
+	local at = player:GetAttribute("BustedAt")
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if typeof(at) ~= "number" or not (character and humanoid) or humanoid.Health <= 0 then
+		return
+	end
+	local left = WantedConstants.BUSTED_HOLD - (Workspace:GetServerTimeNow() - at)
+	if left <= 0 then
+		return -- a stale stamp (a late join or a replay)
+	end
+	local line = player:GetAttribute("BustedLine")
+	local respawnCountAtBust = respawnCount
+	local now = os.clock()
+	task.spawn(playDeathSequence, respawnCountAtBust, character, now, now + left, {
+		textOf = function()
+			return "BUSTED!", if type(line) == "string" then line else "You got busted!"
+		end,
+		textWait = 0,
+		countdown = "Released in",
+	})
+end)

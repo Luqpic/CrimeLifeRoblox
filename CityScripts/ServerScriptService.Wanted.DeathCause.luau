@@ -3,8 +3,8 @@
 -- by the Police, Player, car crash, gave up in life (restarted character), you fell into a pit").
 --
 -- Every server damage source notes what is about to hit a body (note), right before its damage: ShotResolver (shots,
--- melee, blasts, bleed, cars), the pits and lasers of the Casino, the Bank and the News Station, and an arrest
--- (Arrests, "busted"). When a player's character dies, a note from the last FRESH_SECONDS names the killing
+-- melee, blasts, bleed, cars), the pits and lasers of the Casino, the Bank and the News Station (an arrest is no death
+-- since 2026-12-03: Arrests' BUSTED screen). When a player's character dies, a note from the last FRESH_SECONDS names the killing
 -- blow; none is a reset ("gave up on life": a reset reaches the server as a plain drop to 0, measured 2026-11-18).
 -- The result is published as the player attributes DeathTitle (the banner word) and DeathLine (the sentence), then
 -- DeathAt (server time) last, which the client DeathScreen waits for. Player text never uses " - " as punctuation.
@@ -34,7 +34,6 @@ DeathCause.TEXT = {
 	pit = { "FELL", "You fell into a pit.", "You fell into a pit." },
 	void = { "FELL", "You fell off the edge of the city.", "You fell off the edge of the city." },
 	laser = { "FRIED", "You walked into a security laser.", "You walked into a security laser." },
-	busted = { "BUSTED!", "You got busted!", "You got busted!" },
 	reset = { "GAVE UP", "You gave up on life.", "You gave up on life." },
 }
 
@@ -51,18 +50,16 @@ local ENEMY_NAMES = {
 	Smuggler = "a smuggler",
 }
 
-type Note = { kind: string, who: Instance?, line: string?, at: number }
+type Note = { kind: string, who: Instance?, at: number }
 local notes: { [Humanoid]: Note } = setmetatable({}, { __mode = "k" }) :: any
 
 DeathCause._deps = { now = os.clock }
 
--- `who`: the Player or enemy Model behind it (nil: nobody, a car that crashed on its own). `line` replaces the
--- sentence (an arrest's fine).
-function DeathCause.note(humanoid: Humanoid, kind: string, who: any?, line: string?)
+-- `who`: the Player or enemy Model behind it (nil: nobody, a car that crashed on its own).
+function DeathCause.note(humanoid: Humanoid, kind: string, who: any?)
 	notes[humanoid] = {
 		kind = kind,
 		who = if typeof(who) == "Instance" then who else nil,
-		line = line,
 		at = DeathCause._deps.now(),
 	}
 end
@@ -86,9 +83,6 @@ function DeathCause.describe(player: Player, humanoid: Humanoid): (string, strin
 	notes[humanoid] = nil
 	local kind = if note and DeathCause._deps.now() - note.at <= DeathCause.FRESH_SECONDS then note.kind else "reset"
 	local text = DeathCause.TEXT[kind] or DeathCause.TEXT.reset
-	if kind ~= "reset" and note and note.line then
-		return text[1], note.line
-	end
 	local who = note and note.who
 	if who == player then
 		return text[1], text[4] or text[3]

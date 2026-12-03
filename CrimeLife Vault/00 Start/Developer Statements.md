@@ -191,6 +191,17 @@ The full wording of each request is in [[Original Prompts]]; every picker answer
 - Clips: picker "Skill, upload, GIFs after" (Route C, uploaded and wired, GIFs for review afterwards).
 - Slot icons: "In case if I haven't, here are the icons: '/Users/luqpic/Downloads/Dec 02 - 19_54/Transparent' for teh slot machine". [[70 Batches/2026-12-03 Arrests Death Causes Unique Civilians|2026-12-03 Arrests Death Causes Unique Civilians]]
 
+## Busted, cuffs, civilian talks, melee sounds (2026-12-03, later)
+- Overheads: "Hide the landmarks overheadGUIs when in dialog mode".
+- Talks: "Civilians tried to crash on us and walk to us while I am having a conversation with another civilian".
+- Cuffed: "The surrounding police still try to shoot at me while I am handcuffed".
+- Busted: "I died while being busted, don't make me die, just give the busted GUI and teleport me. Also don't immediately remove the police when I am dead or busted menu, make them walk away so it looks realistic" (picker "City spawn").
+- No stars: "Police still target me even when I have no stars".
+- Surrender: "Make the civilians use the surrender aniamtion we created from earlier," (picker "Everywhere they lie down").
+- Melee: "There's no melee hit impact sound when you hit police or civilian"; "There's liek this loud shotgun like sound when I hit civilians" (picker "One clean weapon hit").
+- Puzzle: "I feel like the cuff minigame was undoable, I tried hitting teh bars when it reaches teh line but I still fail. Idk if its because I don't udnerstand teh game or it's bugged" (picker "Fix the pins"; round 2 "A miss costs 1 s").
+- Crowd: "I am not a big fan of all them surrounding me in such a small clustered space, it looks unrealistic" (pickers "Police at an arrest", "Loose ring 12-20 studs"). [[70 Batches/2026-12-03 Busted Cuffs Civilian Talks Melee Sounds|2026-12-03 Busted Cuffs Civilian Talks Melee Sounds]]
+
 ## Player text and content
 - No dash as punctuation in player text (OBT rule, 2026-10-25, carried over). [[Player-Facing Text]]
 - Keep blood non-realistic; ask before anything that could raise the maturity label. [[Content Maturity Rules]]
@@ -199,6 +210,7 @@ The full wording of each request is in [[Original Prompts]]; every picker answer
 - **2026-12-02: crates vanished in every Studio test** (PolicyService restricts paid random items in Studio; the crate gate hid them): test the game as a player sees it after any monetisation or policy change. [[2026-12-02 Crates Thug Facing Guard Baton Finishers]]
 | Date | What went wrong | The developer's words |
 |---|---|---|
+| 2026-12-03 | The arrests batch shipped officers firing at a cuffed suspect, police on a starless player and a puzzle with 0.05 to 0.09 s windows | "The surrounding police still try to shoot at me while I am handcuffed" / "I feel like the cuff minigame was undoable" |
 | 2026-11-30 | New ATMs, registers, chip stacks, obby pads and glow markers added to the casino instead of wiring what was there | "WHY DO YOU HAVE TO ADD NEW ATMS WHEN THERES ALREADY AN ATM, STOP CREATING NEW OBJECST OMG I AM GETTING FRUSTRATED" |
 | 2026-11-30 | Self-made or realistic gun meshes instead of low-poly Creator Store ones | "I said find low poly guns from the creator store, not create your own or find realistic mesh" |
 | 2026-11-30 | Objects laid over objects | "please don't overlay objects with objecys" |

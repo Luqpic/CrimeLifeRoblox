@@ -59,6 +59,7 @@ New melee: clone the Baton / Crowbar Tool and viewmodel, keep `Body` as the invi
 - Not verified by eye: Knife blade roll and third-person hold, the bleed damage number, `MeleeImpact` look in motion, the procedural swing from a real click.
 
 ## History
+- 2026-12-03 (later): one clean weapon hit on people (no body thud), hit volumes raised. [[70 Batches/2026-12-03 Busted Cuffs Civilian Talks Melee Sounds|2026-12-03 Busted Cuffs Civilian Talks Melee Sounds]]
 - 2026-11-20: combo, heavy, block and parry; OBT sword clips on the character; touch BLOCK. [[2026-11-20 Melee Combos and Block]]
 - 2026-11-18: the melee shot is stamped at the press, not at contact; third-person melee aims from the head at the crosshair; Crowbar, Knife and Baton `swingDelay` read as 0.2 in Studio; `Security.Baton` has none. [[2026-11-18 Open Items Pass]]
 - 2026-09-24: Knife backstab ×2. [[FPS-Kill-Toast-Title-Buy-To-Equip-Knife-Backstab]]
@@ -88,3 +89,6 @@ The three finishers show the player's melee weapon (in hand, else the first in t
 
 ## Own sounds per weapon; shield while finishing (2026-12-03)
 Each melee weapon has its own swing and hit on its `Sounds` (Crowbar metal pipe hit; Baseball Bat wood whoosh, 2x4 body hit; Fire Axe heavy whoosh, the axe hit; Machete sword swish, machete slash; the Thug's crowbar as the player's; ids in the batch note). A finisher's last blow plays a plain hit (it played the weapon hit twice at half speed: the "crash"). While `TakingDown` is set the player wears an invisible ForceField `FinisherShield` (developer: "Enemies can't hurt you when you are performing a finish off mode"). [[2026-12-03 Eight Bug Fixes and Street Civilians]]
+
+## One clean hit (2026-12-03, later)
+A melee hit on a person plays only the weapon's own `Sounds.Hit`; the body thud stays for bullets (`HitReaction` sends `melee`, `NpcHitReact` skips the thud). Hit volumes raised: Crowbar 0.7, Baseball Bat 0.7, Fire Axe 0.5, Machete 0.65, Baton 0.45, Knife 0.45 (`ServerStorage.Weapons`). The developer's "loud shotgun like sound" is taken to be the thud stacked on the hit (not heard by me). [[70 Batches/2026-12-03 Busted Cuffs Civilian Talks Melee Sounds|2026-12-03 Busted Cuffs Civilian Talks Melee Sounds]]

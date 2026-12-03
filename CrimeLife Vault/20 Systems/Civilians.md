@@ -58,6 +58,10 @@ About 40 civilians live over the whole city, at least 10 round each player. No t
 - Blocky R15 forearms can't cross the belly: hold clips keep the arms beside the body. [[Physics and Character Traps]]
 
 ## History
+- 2026-12-03 (later): walkers keep off a player's talk; surrender (hands up) instead of lying prone. [[70 Batches/2026-12-03 Busted Cuffs Civilian Talks Melee Sounds|2026-12-03 Busted Cuffs Civilian Talks Melee Sounds]]
 - 2026-12-03: built. [[2026-12-03 Eight Bug Fixes and Street Civilians]]
 - 2026-12-03 night: round 2: clips, seats, structured visits, props, desk-only scared, any avatar with a Robux item, 40 over the city, the grudge. [[2026-12-03 Civilians Round 2 Weapons Cars]]
 - 2026-12-03: round 3: unique looks (players + catalog outfits), names and moods, varied talk, own hits and flinches, walking leg into leg. [[70 Batches/2026-12-03 Arrests Death Causes Unique Civilians|2026-12-03 Arrests Death Causes Unique Civilians]]
+
+## Talks kept clear, surrender (2026-12-03, later)
+A calm walker whose next leg runs within `TALK_CLEAR` of a player's talk stops there and turns off (`CivilianService._talkInWay`, `civ.avoidFrom`, tested). `MODES.cower` (their landmark is robbed) and `heldAt` (duck, handsUp) play `handsUp`, the surrender clip 114053985703924, instead of the prone get-down; at a counter or a machine they keep `deskScared`. Live: a gun on a civilian from 32 studs put it in duck with 114053985703924 playing. [[70 Batches/2026-12-03 Busted Cuffs Civilian Talks Melee Sounds|2026-12-03 Busted Cuffs Civilian Talks Melee Sounds]]

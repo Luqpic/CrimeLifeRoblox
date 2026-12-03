@@ -17,10 +17,10 @@
 --            sometimes a visit to an open robbery landmark, in at its door and through its steps (LANDMARKS: the queue
 --            and paying at a counter, a chair (a meal with a tray at SlowFoods), the shelves, a look round with a chat
 --            between visitors, the Casino's slot machines), with what it hands over (a tray, a bag), out at its door
---   talk     a player opened the E talk (CivilianClient): stands still facing them
---   cower    their landmark is being robbed: down until it is over (braced against the counter when at one), then
+--   talk     a player opened the E talk (CivilianClient): stands still facing them; walkers keep TALK_CLEAR off the pair
+--   cower    their landmark is being robbed: hands up until it is over (braced against the counter when at one), then
 --            "leave" (bystanders leave after)
---   duck     a gun on them from further off: down, scared; flees once the gun is off them
+--   duck     a gun on them from further off: hands up, scared; flees once the gun is off them (no hold-up from there)
 --   handsUp  a gun on them from close: hands up; held HOLDUP_SECONDS it is a hold-up, cash drops (CashService) and
 --            once the gun is off them they phone the police
 --   flee     gunfire, a kill, a feared player: runs away, scared, dropping what it held ("avoid" walks off quickly,
@@ -91,7 +91,6 @@ local GROUP = "Civilians"
 -- (animate-roblox-characters; GIFs in Blender/_skill/CrimeLife/Civilians/gif; ids in Blender/_enemies/ids.json).
 CivilianService.CLIPS = {
 	scared = "95444455430597",
-	getDown = "86697036814931",
 	handsUp = "114053985703924",
 	phone = "127977691958193",
 	-- the heist civilians' Scared clip, braced against a counter: only for one standing at a counter (developer: "that
@@ -115,7 +114,7 @@ CivilianService.CLIPS = {
 }
 local CLIPS = CivilianService.CLIPS
 local ONE_SHOT = { wave = true, point = true, cheer = true, laugh = true }
-local REACTION = { scared = true, getDown = true, handsUp = true, phone = true, deskScared = true }
+local REACTION = { scared = true, handsUp = true, phone = true, deskScared = true }
 local HOLD = { tray = true, carry = true, eat = true } -- a second layer over the activity (civ.hold)
 local AMBIENT = { "lookAround", "wait", "phone", "point", "laugh", "lookAround", "wait" }
 
@@ -902,8 +901,29 @@ local function face(civ: any, at: Vector3)
 	end
 end
 
+-- A player's talk with a civilian keeps the footpath round it clear (2026-12-03, developer: "Civilians tried to crash on
+-- us and walk to us while I am having a conversation with another civilian"): the spot between the pair, when it is
+-- within TALK_CLEAR studs of `civ` and ahead of it on the way to `toward`.
+local TALK_CLEAR = 10
+local function talkInWay(civ: any, toward: Vector3): Vector3?
+	local here = civ.root.Position
+	for _, other in civs do
+		if other ~= civ and other.mode == "talk" and not other.dead then
+			local theirs = rootOf(other.data.player)
+			local spot = if theirs then (other.root.Position + theirs.Position) / 2 else other.root.Position
+			local to = flat(spot - here)
+			if to.Magnitude < TALK_CLEAR and to:Dot(flat(toward - here)) > 0 then
+				return spot
+			end
+		end
+	end
+	return nil
+end
+CivilianService._talkInWay = talkInWay
+
 -- Walks a path to `goal` at `speed`; false when there is none, it got stuck or the civilian was interrupted. `onward`:
 -- done 4 studs short of the goal while still walking, so the caller's next leg starts without a stop (2026-12-03).
+-- A calm walker about to walk into a talk stops there and turns off (civ.avoidFrom: MODES.normal's next leg heads away).
 local function walkTo(civ: any, token: number, goal: Vector3, speed: number, onward: boolean?): boolean
 	civ.humanoid.WalkSpeed = speed
 	local ok = pcall(function()
@@ -933,6 +953,14 @@ local function walkTo(civ: any, token: number, goal: Vector3, speed: number, onw
 				civ.fails += 1
 				civ.humanoid:MoveTo(civ.root.Position)
 				return false
+			end
+			if civ.mode == "normal" then
+				local spot = talkInWay(civ, wp.Position)
+				if spot then
+					civ.avoidFrom = spot
+					civ.humanoid:MoveTo(civ.root.Position)
+					return false
+				end
 			end
 			task.wait(0.1)
 		end
@@ -1326,7 +1354,9 @@ MODES.normal = function(civ: any, token: number)
 	-- straight on along the footpaths (2026-12-03, developer: "I want them to move continuously, they only stop to
 	-- emote"; measured 2.8 stops a minute, 3 s each): IDLE_CHANCE of the legs end in a stop with an emote, the rest
 	-- run into the next leg, ahead of the last one
-	local goal = legFrom(civ.root.Position, nil, nil, civ.root.CFrame.LookVector)
+	local heading = if civ.avoidFrom then civ.root.Position - civ.avoidFrom else civ.root.CFrame.LookVector
+	civ.avoidFrom = nil
+	local goal = legFrom(civ.root.Position, nil, nil, heading)
 		or legFrom(civ.root.Position)
 	if not still(civ, token) then
 		return
@@ -1361,8 +1391,9 @@ MODES.talk = function(civ: any, token: number)
 end
 
 MODES.cower = function(civ: any, token: number)
-	-- at a counter or a machine, braced against it (the heist civilians' clip); anywhere else, down on their knees
-	play(civ, if civ.data.desk then "deskScared" else "getDown")
+	-- at a counter or a machine, braced against it (the heist civilians' clip); anywhere else, hands up (the surrender
+	-- clip, 2026-12-03, developer: "Make the civilians use the surrender aniamtion"; it replaced lying prone)
+	play(civ, if civ.data.desk then "deskScared" else "handsUp")
 	if math.random() < 0.6 then
 		say(civ, "robbery", true)
 	end
@@ -1402,9 +1433,10 @@ MODES.avoid = function(civ: any, token: number)
 	runFrom(civ, token, HURRY_SPEED, false)
 end
 
--- A gun on them: down (duck) or hands up (handsUp) while it stays on them; off them for 2.5 s, they move on.
-local function heldAt(civ: any, token: number, clip: string): boolean
-	play(civ, clip)
+-- A gun on them: hands up while it stays on them (from close, `holdUp`: held HOLDUP_SECONDS it is a hold-up); off them
+-- for 2.5 s, they move on.
+local function heldAt(civ: any, token: number, holdUp: boolean): boolean
+	play(civ, "handsUp")
 	local data = civ.data
 	while still(civ, token) do
 		local now = os.clock()
@@ -1412,7 +1444,7 @@ local function heldAt(civ: any, token: number, clip: string): boolean
 		if theirs then
 			face(civ, theirs.Position)
 		end
-		if clip == "handsUp" and not civ.robbed and now - data.since >= HOLDUP_SECONDS then
+		if holdUp and not civ.robbed and now - data.since >= HOLDUP_SECONDS then
 			civ.robbed = true
 			say(civ, "robbed", true)
 			local drop = (require(ServerScriptService.Admin.Hooks) :: any).cashDrop
@@ -1429,14 +1461,14 @@ local function heldAt(civ: any, token: number, clip: string): boolean
 end
 
 MODES.duck = function(civ: any, token: number)
-	if heldAt(civ, token, "getDown") then
+	if heldAt(civ, token, false) then
 		local theirs = rootOf(civ.data.player)
 		setMode(civ, "flee", { from = if theirs then theirs.Position else civ.root.Position })
 	end
 end
 
 MODES.handsUp = function(civ: any, token: number)
-	if heldAt(civ, token, "handsUp") then
+	if heldAt(civ, token, true) then
 		local player = civ.data.player
 		if civ.robbed then
 			setMode(civ, "call", { player = player })

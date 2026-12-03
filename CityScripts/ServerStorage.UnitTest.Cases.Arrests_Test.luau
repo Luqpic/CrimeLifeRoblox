@@ -1,7 +1,8 @@
 -- Arrests and death causes (2026-12-03): the busted fine (5 % of cash per star, whole dollars, capped at five stars
 -- and at the cash), its money text, and the death screen's banner and sentence for each cause (a fresh note names the
--- killer, a stale or missing one is a reset, an arrest's line wins, your own blast is your own doing). Pure: the
--- clock is injected through DeathCause._deps and restored.
+-- killer, a stale or missing one is a reset, your own blast is your own doing; a bust is no death since round 2, so
+-- there is no busted cause), and the arrest ring (one officer walks up, the rest stand spread round). Pure: the clock is
+-- injected through DeathCause._deps and restored.
 return function(t)
 	local ServerScriptService = game:GetService("ServerScriptService")
 	local Arrests = require(ServerScriptService.Wanted.Arrests)
@@ -18,6 +19,39 @@ return function(t)
 		expect.equal(Arrests._money(1234567), "$1,234,567")
 		expect.equal(Arrests._money(999), "$999")
 		expect.equal(Arrests.wants({}, workspace), false) -- only players are arrested
+	end)
+
+	-- Round 2 (developer: "I am not a big fan of all them surrounding me in such a small clustered space"). Up in the
+	-- empty sky, so no wall cuts a slot short.
+	t.test("one officer walks up, the rest spread round on the ring", function()
+		local at = Vector3.new(0, 4000, 0)
+		local suspect = {}
+		local function officer(offset: Vector3): any
+			return {
+				cuffsOut = true,
+				target = suspect,
+				character = { Parent = workspace },
+				humanoid = { Health = 100 },
+				rootPart = { Position = at + offset },
+			}
+		end
+		local far, near, closest = officer(Vector3.new(40, 0, 0)), officer(Vector3.new(0, 0, 36)), officer(Vector3.new(-10, 0, 0))
+		expect.equal(Arrests.isArrester(far, suspect, at), true) -- first in
+		expect.equal(Arrests.isArrester(near, suspect, at), false) -- only 4 studs nearer: inside CLAIM_MARGIN
+		expect.equal(Arrests.isArrester(closest, suspect, at), true) -- 30 nearer takes over
+		expect.equal(Arrests.isArrester(far, suspect, at), false)
+		local spots = {}
+		for _, ai in { far, near } do
+			local spot = Arrests.ringSpot(ai, suspect, at)
+			local d = (spot - at).Magnitude
+			expect.equal(d >= 12 and d <= 20, true)
+			table.insert(spots, spot)
+		end
+		expect.equal((spots[1] - (at + Vector3.new(Arrests.RING_NEAR, 0, 0))).Magnitude < 0.01, true) -- the slot on its own bearing
+		expect.equal((spots[1] - spots[2]).Magnitude > 8, true) -- spread, not stacked
+		expect.equal(Arrests.ringSpot(far, suspect, at), spots[1]) -- keeps its slot
+		closest.humanoid.Health = 0 -- the arrester goes down: the next one in claims the walk-up
+		expect.equal(Arrests.isArrester(near, suspect, at), true)
 	end)
 
 	t.test("the death screen names the cause", function()
@@ -41,10 +75,8 @@ return function(t)
 
 		DeathCause.note(humanoid, "blast", me)
 		expect.equal(select(2, DeathCause.describe(me :: any, humanoid)), "You blew yourself up.")
-		DeathCause.note(humanoid, "busted", nil, "You got busted! The police fined you $50.")
-		title, line = DeathCause.describe(me :: any, humanoid)
-		expect.equal(title, "BUSTED!")
-		expect.equal(line, "You got busted! The police fined you $50.")
+		expect.equal(DeathCause.TEXT.busted, nil)
+		expect.equal(Arrests.BUSTED_HOLD > 0, true)
 		DeathCause.note(humanoid, "wreck")
 		expect.equal(select(2, DeathCause.describe(me :: any, humanoid)), "You crashed and your car went up in flames.")
 

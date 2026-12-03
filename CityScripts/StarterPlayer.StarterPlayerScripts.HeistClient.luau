@@ -29,6 +29,7 @@ local promptGamepassRemote = ReplicatedStorage:WaitForChild("Monetization"):Wait
 -- opened over a puzzle closes it through the puzzle's own close path), the HUD and the star meter out
 -- of the way, toasts held until it closes.
 local Panels = require(ReplicatedStorage:WaitForChild("UI"):WaitForChild("Panels"))
+local CinematicBars = require(ReplicatedStorage:WaitForChild("UI"):WaitForChild("CinematicBars"))
 -- Heavy carries get the getaway widget (developer decision 2026-11-18): CarryState names the carried
 -- object's location in this character attribute while it is carried.
 local CARRY_GETAWAY_ATTRIBUTE = require(shared:WaitForChild("Config")).CarryGetawayAttribute
@@ -636,7 +637,9 @@ for _, anchor in locationAnchors do
 	end
 end
 -- Inside a robbery building, the other buildings' far badges hide (2026-12-02: the Gas2Go pump badge sat over a casino
--- upload label, "NO WEIRD OVERLAPS"): they are behind walls there anyway. Inside = this player's root in any zone box
+-- upload label, "NO WEIRD OVERLAPS"): they are behind walls there anyway. Every badge hides while a talk or another
+-- cinematic moment hides the GUIs (UI.CinematicBars.hiding, 2026-12-03, developer: "Hide the landmarks overheadGUIs when
+-- in dialog mode"). Inside = this player's root in any zone box
 -- (the workspace folders named "...Zones"), checked four times a second.
 local zoneBoxes: { BasePart } = {}
 for _, folder in workspace:GetChildren() do
@@ -673,9 +676,10 @@ RunService.RenderStepped:Connect(function()
 		insideBuilding = checkInside()
 	end
 	local eye = camera.CFrame.Position
+	local cinematic = CinematicBars.hiding()
 	for anchor, gui in overheads do
 		local far = (eye - anchor.Position).Magnitude > OVERHEAD_NEAR
-		local show = not (insideBuilding and far)
+		local show = not (insideBuilding and far) and not cinematic
 		if gui.Enabled ~= show then
 			gui.Enabled = show
 		end

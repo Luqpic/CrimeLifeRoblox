@@ -182,3 +182,6 @@ Every hand target searched for a cuffed pose leaves about 0.1 stud of forearm an
 
 ## The avatar's colours load after the tools (2026-12-03)
 Tools (and so the viewmodel) are built at spawn, often before `HumanoidDescription` has coloured the body: a one-time read of the arm colour gets the default grey and keeps it. Re-read while in use (the viewmodel re-dresses once a second). [[70 Batches/2026-12-03 Arrests Death Causes Unique Civilians|2026-12-03 Arrests Death Causes Unique Civilians]]
+
+## A walk-off point behind a building stalls the officer (2026-12-03)
+Leaving officers were sent `LEAVE_DISTANCE` straight away from the player. Two that had cuffed a suspect against a wall got a point inside the building; pathfinding found no path, so they stood beside the suspect until `LEAVE_TIMEOUT` (60 s). Pick the goal by raycast: the most open of 8 bearings, short of what it hits (`PoliceDispatcher._leavePoint`). Any NPC goal picked by distance alone needs the same check. [[70 Batches/2026-12-03 Busted Cuffs Civilian Talks Melee Sounds|2026-12-03 Busted Cuffs Civilian Talks Melee Sounds]]

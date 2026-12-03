@@ -112,3 +112,8 @@ Once the Mac's display slept (04:03 at night), every `screen_capture` hung past 
 
 ## Run the heist suite in Play, not Edit (2026-12-03)
 From Edit, WorldSpec fails "cashiers: expected 3, got 0": `SlowFoodsServer` tags the Cashier rigs at runtime. Run `Heist.Tests.RunAll` from `execute_luau` in the Server context during Play (784 / 0). [[2026-12-03 Civilians Round 2 Weapons Cars]]
+
+## Keys arrive late; the CAS can't be pressed from code (2026-12-03)
+- `user_keyboard_input` keys reached the game 15 to 23 s after the call, then about 0.2 to 0.27 s apart. To time a real key test (the cuff puzzle), plant a LocalScript (in a `ResetOnSpawn = false` ScreenGui) that fires a test RemoteEvent on the first key, and let the server start the timed part from that remote.
+- `ContextActionService:CallFunction` needs the RobloxScript capability: it fails from game scripts and from `execute_luau` after a yield, so a bot cannot press CAS-bound keys. Use real keys.
+- The heist suite: `TestRunner.freshRequire(ServerScriptService.Heist.Tests.RunAll)()` from `ReplicatedStorage.HeistShared.TestRunner` (the module returns a function to call), in Server during Play, gives 784 / 0. [[70 Batches/2026-12-03 Busted Cuffs Civilian Talks Melee Sounds|2026-12-03 Busted Cuffs Civilian Talks Melee Sounds]]

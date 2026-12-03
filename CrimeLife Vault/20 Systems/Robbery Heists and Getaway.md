@@ -152,6 +152,7 @@ Details: [[2026-11-20 Walking Bank Guards and Edit Rigs]].
 `HeistClient` sizes every `StatusBillboard` by camera distance: 100 px to 120 studs, down to 44 px at 700, then fixed; `MaxDistance` infinite (also in Edit). DROP SUPPLIES: text, duffel icon, BACKSPACE, 300 px, above the XP bar. [[2026-12-01 Drag Previews NPC Chat Thread Puzzle Fixes Red Errors]]
 
 ## History
+- 2026-12-03 (later): the overheads hide while a dialog or another cinematic moment holds `CinematicBars.hideOthers`. [[70 Batches/2026-12-03 Busted Cuffs Civilian Talks Melee Sounds|2026-12-03 Busted Cuffs Civilian Talks Melee Sounds]]
 - 2026-12-02 (night): shot from outside starts it, upload rings, casino barrier, despawn back, zones by box math. [[2026-12-02 Police Squad AI Golden Hour Robbery Triggers]]
 - 2026-12-01 (night): overheads map-wide. [[2026-12-01 Drag Previews NPC Chat Thread Puzzle Fixes Red Errors]]
 - 2026-11-21: the Bank's gold room plan (`Config.HeistPoliceGold`: 3 + 2 / 60 s, cap 6, from the vault opening at `HeistMarkers.HeistPoliceGoldSpawn1..3`); guards publish `Aware` and can be taken down; the Bank underground is sealed by `Map.UndergroundShells.BankVault`. [[2026-11-21 Vault Police Realistic Heat Quest HUD Patrols Sneak Camera Cleanup Underground]]
@@ -194,3 +195,6 @@ A player hit (`Blaster.Events.Tagged`) on a non-player NPC whose root is inside 
 
 ## Slot symbols (2026-12-03)
 `CasinoClient.SYMBOL_IMAGES` holds the developer's seven Google Flow pictures (transparent, 256 px; BAR 97292584909248, CHERRY 134002458853282, BELL 133149359125640, LEMON 80413336462869, STAR 109811298705594, GRAPE 103341595573452, DIAMOND 81192081407455), all loading; the stand-ins are retired. Pits and lasers in the Casino, Bank and News Station now note the death cause (FELL, FRIED) for the death screen ([[Death Screen]]). [[70 Batches/2026-12-03 Arrests Death Causes Unique Civilians|2026-12-03 Arrests Death Causes Unique Civilians]]
+
+## Overheads hide in a dialog (2026-12-03, later)
+`HeistClient`'s overhead loop hides every `StatusBillboard` while `UI.CinematicBars.hiding()` is true (any `hideOthers` holder: `DialogModule`'s talks, the finisher). Live: 5 of 5 shown, 0 of 5 while held, 5 of 5 after. [[70 Batches/2026-12-03 Busted Cuffs Civilian Talks Melee Sounds|2026-12-03 Busted Cuffs Civilian Talks Melee Sounds]]

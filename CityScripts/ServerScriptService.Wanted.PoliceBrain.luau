@@ -202,7 +202,11 @@ local function nearCaller(caller: Vector3, suspect: Player, budget): Vector3?
 	return nil
 end
 
--- 1 or 2 officers stand up out of sight near the caller and come for the suspect (PoliceDispatcher's loose officers).
+-- 1 or 2 officers stand up out of sight near the caller and come for the suspect (PoliceDispatcher.spawnBackup: outside
+-- the squad, but they walk off with it once the suspect is no longer wanted).
+-- Like any officer they engage wanted players only and cuff a 1 to 2 star suspect who never attacked them (2026-12-03:
+-- they came provoked and accepting the suspect at any stars, so they shot at a suspect with no stars, the developer's
+-- "Police still target me even when I have no stars", and never cuffed one).
 local function callBackup(ai: any, suspect: Player)
 	local caller = ai.rootPart :: BasePart?
 	local target = rootOf(suspect)
@@ -224,11 +228,8 @@ local function callBackup(ai: any, suspect: Player)
 		end
 		if okFind and spot then
 			local template = if math.random() < 0.5 then "Armed Police" else "Police"
-			local okSpawn, model, newAi = pcall(Disp.spawnLoose, template, spot, function(p)
-				return p == suspect or (p:GetAttribute("WantedStars") or 0) >= 1
-			end)
+			local okSpawn, model, newAi = pcall(Disp.spawnBackup, template, spot, suspect)
 			if okSpawn and newAi then
-				newAi:provoke(suspect, PoliceBrain.PROVOKE_SECONDS)
 				newAi:investigate(target.Position)
 				task.delay(1, PoliceBrain.say, newAi, "backup", true)
 				if model then

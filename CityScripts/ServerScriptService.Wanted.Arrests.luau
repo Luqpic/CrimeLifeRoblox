@@ -6,13 +6,14 @@
 -- "5% of cash per star", "Free, officers dazed 3s").
 --
 -- At 1 to MAX_STARS stars an officer the suspect has not attacked or threatened (EnemyAI provokedBy) walks up with the
--- cuffs out and its gun away (EnemyAI:_thinkArrest, wants, holdCuffs) and cuffs them within REACH (tryCuff): the suspect
+-- cuffs out and its gun away (EnemyAI:_thinkArrest, wants, holdCuffs) and cuffs them within REACH (tryCuff); only one
+-- officer walks up (isArrester), the rest stand spread round the suspect RING_NEAR to RING_FAR out (ringSpot). The suspect
 -- is held still (root anchored, tools put away), cuffs on the wrists, player attributes Cuffed and CuffedAt (server
 -- time). PROMPT_AFTER s later the client (ArrestClient) shows an E at the hands for PROMPT_SECONDS; E opens the cuffs
 -- puzzle (remote PoliceRemotes.Arrest "pick"), whose result comes back as ("result", won). Won: the cuffs snap off, the
 -- officers within DAZE_RADIUS are dazed DAZE_SECONDS, the stars stay, and nobody cuffs them again for COOLDOWN s. Lost,
--- or no answer in time: BUSTED, a death (the haul goes and the stars clear, WantedService.markHurt) with a fine of
--- FINE_PER_STAR of the cash for each star, which the death screen names (DeathCause "busted").
+-- or no answer in time: BUSTED (bust). No officer fires at a cuffed suspect (wants; 2026-12-03, developer: "The
+-- surrounding police still try to shoot at me while I am handcuffed").
 -- The puzzle runs on the client; the server takes one answer per arrest, no sooner than MIN_PUZZLE s after the pick
 -- and no later than PUZZLE_SECONDS. ponytail: a forged "won" only frees a 1 to 2 star suspect; a server-run puzzle is
 -- the upgrade if that is ever abused.
@@ -26,8 +27,8 @@ local Workspace = game:GetService("Workspace")
 
 local Constants = require(ReplicatedStorage.Wanted.Constants)
 local PoliceBrain = require(script.Parent.PoliceBrain)
-local DeathCause = require(script.Parent.DeathCause)
 local RagdollController = require(ReplicatedStorage.Modules.RagdollController)
+local Sight = require(script.Parent.Sight)
 
 local Arrests = {}
 Arrests.MAX_STARS = 2
@@ -38,15 +39,19 @@ Arrests.PUZZLE_SECONDS = Constants.ARREST_PUZZLE_SECONDS + 2
 Arrests.MIN_PUZZLE = 0.8
 Arrests.GRACE = 1 -- latency allowance on the deadlines
 Arrests.DAZE_SECONDS = 3
-Arrests.DAZE_RADIUS = 16
+Arrests.RING_NEAR = 14 -- studs from the suspect, the first eight watching officers
+Arrests.RING_FAR = 19 -- the next eight, between them
+Arrests.CLAIM_MARGIN = 6
+Arrests.DAZE_RADIUS = Arrests.RING_FAR + 3 -- slipping the cuffs dazes the whole ring
 Arrests.COOLDOWN = 8
 Arrests.FINE_PER_STAR = 0.05
+Arrests.BUSTED_HOLD = Constants.BUSTED_HOLD
 -- Where the cuffs sit: on the officer's right hand, dangling, and round the suspect's wrists (the Root's X axis runs
 -- from cuff to cuff).
 Arrests.HOLD_OFFSET = CFrame.new(0, -0.45, -0.1) * CFrame.Angles(0, 0, math.rad(90))
 Arrests.WRIST_OFFSET = CFrame.new(-0.5, -0.25, 0)
 
-type Cuff = { officer: any, at: number, picked: number?, model: Model?, conn: RBXScriptConnection? }
+type Cuff = { officer: any, at: number, picked: number?, busted: boolean?, model: Model?, conn: RBXScriptConnection? }
 local cuffs: { [Player]: Cuff } = {}
 local freedAt: { [Player]: number } = {}
 
@@ -104,9 +109,13 @@ local function play(humanoid: Humanoid, id: string): AnimationTrack?
 end
 
 -- A police AI on a player at 1 to MAX_STARS stars who has not attacked or threatened it: it arrests instead of shooting.
+-- A cuffed suspect, whatever the stars or the provoking: every officer holds its fire and watches (EnemyAI:_thinkArrest).
 function Arrests.wants(ai: any, player: any): boolean
 	if typeof(player) ~= "Instance" or not player:IsA("Player") then
 		return false
+	end
+	if cuffs[player] then
+		return true
 	end
 	local stars = player:GetAttribute("WantedStars")
 	if typeof(stars) ~= "number" or stars < 1 or stars > Arrests.MAX_STARS then
@@ -118,6 +127,94 @@ end
 
 function Arrests.isCuffed(player: Player): boolean
 	return cuffs[player] ~= nil
+end
+
+-- One officer walks up, the rest keep their distance (2026-12-03, developer: "I am not a big fan of all them surrounding
+-- me in such a small clustered space, it looks unrealistic"; picker "Loose ring 12-20 studs"). The arrester is the
+-- cuffing officer once the cuffs are on, before that the nearest officer with its cuffs out (another takes over only
+-- when CLAIM_MARGIN studs nearer). Every other officer on the suspect holds a RING slot: 8 bearings 45 degrees apart
+-- RING_NEAR out, then 8 between them RING_FAR out, each taking the free slot nearest its own bearing (no walking round).
+local arresters: { [any]: any } = setmetatable({}, { __mode = "k" }) :: any -- [player] = ai
+local rings: { [any]: { [any]: number } } = setmetatable({}, { __mode = "k" }) :: any -- [player] = { [ai] = slot }
+local RING: { Vector3 } = {}
+for i = 0, 15 do
+	local far = i >= 8
+	local angle = math.rad(i * 45 + (if far then 22.5 else 0))
+	RING[i + 1] = Vector3.new(math.cos(angle), 0, math.sin(angle)) * (if far then Arrests.RING_FAR else Arrests.RING_NEAR)
+end
+
+local function onSuspect(ai: any, player: any): boolean
+	return ai.cuffsOut ~= nil and ai.target == player and ai.character ~= nil and ai.character.Parent ~= nil
+		and ai.humanoid ~= nil and ai.humanoid.Health > 0 and ai.rootPart ~= nil
+end
+
+local function flatDistance(a: Vector3, b: Vector3): number
+	return Vector3.new(a.X - b.X, 0, a.Z - b.Z).Magnitude
+end
+
+-- Is `ai` the one officer to walk up to `player` (standing at `at`) and cuff them?
+function Arrests.isArrester(ai: any, player: any, at: Vector3): boolean
+	local cuff = cuffs[player]
+	if cuff then
+		return cuff.officer == ai
+	end
+	local current = arresters[player]
+	if current ~= ai and current and onSuspect(current, player)
+		and flatDistance(current.rootPart.Position, at) <= flatDistance(ai.rootPart.Position, at) + Arrests.CLAIM_MARGIN then
+		return false
+	end
+	arresters[player] = ai
+	local ring = rings[player]
+	if ring then
+		ring[ai] = nil
+	end
+	return true
+end
+
+-- A slot's point from `at`, pulled in 2 studs short of a wall (never nearer than 4), and how far out it is.
+local function ringPoint(at: Vector3, offset: Vector3, params: RaycastParams): (Vector3, number)
+	local hit = Workspace:Raycast(at, offset, params)
+	local reach = if hit then math.max(4, hit.Distance - 2) else offset.Magnitude
+	return at + offset.Unit * reach, reach
+end
+
+-- Where `ai`, not the arrester, stands round `player` (at `at`): its ring slot. Slots a wall cuts short of 8 studs
+-- are taken last.
+function Arrests.ringSpot(ai: any, player: any, at: Vector3): Vector3
+	local params = Sight.params()
+	local ring = rings[player]
+	if not ring then
+		ring = {}
+		rings[player] = ring
+	end
+	local slot = ring[ai]
+	if not slot then
+		local arrester = if cuffs[player] then cuffs[player].officer else arresters[player]
+		local taken = {}
+		for other, s in ring do
+			if onSuspect(other, player) and other ~= arrester then
+				taken[s] = true
+			else
+				ring[other] = nil -- gone, retargeted or now the arrester
+			end
+		end
+		local bearing = Vector3.new(ai.rootPart.Position.X - at.X, 0, ai.rootPart.Position.Z - at.Z)
+		bearing = if bearing.Magnitude > 0.1 then bearing.Unit else Vector3.xAxis
+		local best, bestScore = 1, -math.huge
+		for i, offset in RING do
+			if not taken[i] then
+				local _, reach = ringPoint(at, offset, params)
+				-- the near ring fills first, walled-in slots last
+				local score = offset.Unit:Dot(bearing) - (if i > 8 then 2 else 0) - (if reach < 8 then 4 else 0)
+				if score > bestScore then
+					best, bestScore = i, score
+				end
+			end
+		end
+		slot = best -- ponytail: past 16 officers the extras share slot 1; the squad cap keeps it far off
+		ring[ai] = slot
+	end
+	return (ringPoint(at, RING[slot], params))
 end
 
 -- The officer's gun away and the cuffs in its right hand (on), or back (off). Safe to call every think.
@@ -173,15 +270,22 @@ local function release(player: Player, cuff: Cuff)
 	player:SetAttribute("CuffedAt", nil)
 end
 
+-- BUSTED (2026-12-03, developer: "I died while being busted, don't make me die, just give the busted GUI and teleport
+-- me"): the fine (FINE_PER_STAR of the cash per star) goes and the stars clear at once, so the officers walk off
+-- (PoliceDispatcher); the suspect stays cuffed under the BUSTED screen (player attributes BustedLine, then BustedAt:
+-- DeathScreen) for BUSTED_HOLD s, then gets a fresh body at their spawn (their plot, PlotService) under the black. A character removed without dying
+-- forfeits a carried haul like a death (HeistServer, LocationServer), so a bust is never a free getaway to the spawn.
 local function bust(player: Player, cuff: Cuff)
-	if cuffs[player] ~= cuff then
+	if cuffs[player] ~= cuff or cuff.busted then
 		return
 	end
-	release(player, cuff)
-	local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	if not humanoid or humanoid.Health <= 0 then
+		release(player, cuff)
 		return
 	end
+	cuff.busted = true
 	local leaderstats = player:FindFirstChild("leaderstats")
 	local cash = leaderstats and leaderstats:FindFirstChild("Cash")
 	local stars = player:GetAttribute("WantedStars")
@@ -191,10 +295,19 @@ local function bust(player: Player, cuff: Cuff)
 		(cash :: any).Value -= fine
 	end
 	PoliceBrain.say(cuff.officer, "suspectDown", true)
-	DeathCause.note(humanoid, "busted", nil,
+	require(script.Parent.WantedService).clear(player)
+	player:SetAttribute("BustedLine",
 		if fine > 0 then `You got busted! The police fined you {money(fine)}.` else "You got busted!")
-	require(script.Parent.WantedService).markHurt(player)
-	humanoid.Health = 0
+	player:SetAttribute("BustedAt", Workspace:GetServerTimeNow())
+	task.delay(Arrests.BUSTED_HOLD, function()
+		release(player, cuff)
+		if player.Parent == Players and player.Character == character and humanoid.Health > 0 then
+			local ok, err = pcall(player.LoadCharacterAsync, player)
+			if not ok then
+				warn("[Arrests] busted respawn failed: " .. tostring(err))
+			end
+		end
+	end)
 end
 
 local function free(player: Player, cuff: Cuff)
@@ -268,7 +381,7 @@ end
 
 function Arrests._onRemote(player: Player, action: unknown, won: unknown)
 	local cuff = cuffs[player]
-	if not cuff then
+	if not cuff or cuff.busted then
 		return
 	end
 	local now = os.clock()

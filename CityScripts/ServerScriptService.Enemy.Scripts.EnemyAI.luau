@@ -528,9 +528,14 @@ function EnemyAI:_accepts(player): boolean
 		return self:_hostileTo(player) -- an NPC: by faction, not by the player filter
 	end
 	-- Remembers who attacked it or held a gun on it (2026-12-02, developer: "not target me despite me shooting at them"):
-	-- hits on police raise no heat, so a filter of wanted players alone let a shooter go unanswered.
+	-- hits on police raise no heat, so a filter of wanted players alone let a shooter go unanswered. Only while they are
+	-- wanted (2026-12-03, developer: "Police still target me even when I have no stars"): every provoke raises them to a
+	-- star (PoliceBrain), so a starless player is one the law let go: a death, a bust, the stars run out, or a backup
+	-- officer spawned provoked after that.
 	local provoked = self.provokedBy and self.provokedBy[player]
-	if provoked and os.clock() < provoked then
+	if provoked and os.clock() < provoked
+		and (typeof(player) ~= "Instance" or ((player :: any):GetAttribute("WantedStars") or 0) >= 1)
+	then
 		return true
 	end
 	local filter = self.config.targetFilter
@@ -1466,6 +1471,16 @@ function EnemyAI:_thinkChase(now: number)
 		return
 	end
 
+	-- On an arrest and not the one walking up: keep to the ring spot even while another officer's body hides the
+	-- suspect (measured 2026-12-03: an officer chasing a hidden suspect crept in to 1.7 studs).
+	local targetRoot = targetHumanoid.RootPart
+	if self.cuffsOut and targetRoot and (targetRoot.Position - self.rootPart.Position).Magnitude <= Arrests.RING_FAR + 10
+		and not Arrests.isArrester(self, self.target, targetRoot.Position)
+	then
+		self:_holdRing(now, targetRoot)
+		return
+	end
+
 	local visible = ShotResolver.hasLineOfSight(self.character, eyePosition, targetHumanoid)
 	self:_noteSight(now, visible)
 	if visible then
@@ -1632,8 +1647,27 @@ function EnemyAI:_thinkAttack(now: number)
 	end
 end
 
--- Arrests (2026-12-03): walk up to the suspect without firing; within reach, stand and cuff them (Wanted.Arrests).
--- A suspect someone already cuffed is watched from beside them.
+-- Arrests (2026-12-03): the one arrester (Arrests.isArrester) walks up without firing and, within reach, stands and
+-- cuffs the suspect (Wanted.Arrests); every other officer on them walks to its ring slot 14 to 19 studs out
+-- (Arrests.ringSpot) and watches (developer: "I am not a big fan of all them surrounding me in such a small clustered
+-- space").
+local RING_REACHED = 2.5
+function EnemyAI:_holdRing(now: number, target: BasePart)
+	self:_stopFiring()
+	self:_setTactic("Arrest")
+	local spot = Arrests.ringSpot(self, self.target, target.Position)
+	local away = spot - self.rootPart.Position
+	local gap = Vector3.new(away.X, 0, away.Z).Magnitude
+	if gap > RING_REACHED then
+		self:_releaseFacing()
+		-- runs to catch up with a suspect on the move, walks the last few studs into place
+		self:_followPath(spot, if gap > 12 then self.config.chaseSpeed else self.config.walkSpeed, now)
+	else
+		self:_stopMoving()
+		self:_faceTowards(target.Position)
+	end
+end
+
 function EnemyAI:_thinkArrest(now: number, targetHumanoid: Humanoid)
 	self:_stopFiring()
 	self:_setTactic("Arrest")
@@ -1641,9 +1675,13 @@ function EnemyAI:_thinkArrest(now: number, targetHumanoid: Humanoid)
 	if not target then
 		return
 	end
+	local player = self.target
+	if not Arrests.isArrester(self, player, target.Position) then
+		self:_holdRing(now, target)
+		return
+	end
 	local offset = target.Position - self.rootPart.Position
 	local flat = Vector3.new(offset.X, 0, offset.Z).Magnitude
-	local player = self.target
 	if flat <= Arrests.REACH or (flat <= Arrests.REACH + 3 and Arrests.isCuffed(player)) then
 		self:_stopMoving()
 		self:_faceTowards(target.Position)

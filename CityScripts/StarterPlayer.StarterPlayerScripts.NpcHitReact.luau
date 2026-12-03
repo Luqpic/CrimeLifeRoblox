@@ -2,8 +2,10 @@
 -- NPC hits as each player sees and hears them (2026-12-02, developer: "have them have impacts on hits just like OBT";
 -- picker "Hit sparks and dust, no blood" and "Add more SFX on top"). The body's kick (OBT's joint springs) runs on the
 -- server, in Enemy.Scripts.HitReaction, which also sends each hit here (Enemy.NpcHit: model, part hit, shot direction,
--- tier 0 flinch / 1 stagger / 2 knockdown, point): sparks and a puff of dust at the point (no blood), a body thud and
--- a grunt now and then, within RANGE of the camera.
+-- tier 0 flinch / 1 stagger / 2 knockdown, point, melee): sparks and a puff of dust at the point (no blood), a body thud
+-- and a grunt now and then, within RANGE of the camera. No thud on a melee hit (2026-12-03, developer: "There's liek this
+-- loud shotgun like sound when I hit civilians"; picker "One clean weapon hit"): the weapon's own Hit sound is the
+-- impact there (Blaster.Effects.impactEffect), and the thud 60 ms after it doubled it into a blast.
 local Debris = game:GetService("Debris")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -70,7 +72,7 @@ local function sound(id: string, at: Vector3, volume: number)
 	Debris:AddItem(a, 3)
 end
 
-NpcHit.OnClientEvent:Connect(function(model: Model, partName: string, dir: Vector3, tier: number, point: Vector3)
+NpcHit.OnClientEvent:Connect(function(model: Model, partName: string, dir: Vector3, tier: number, point: Vector3, melee: boolean?)
 	if typeof(model) ~= "Instance" or not model:IsA("Model") or typeof(dir) ~= "Vector3" then
 		return
 	end
@@ -88,7 +90,9 @@ NpcHit.OnClientEvent:Connect(function(model: Model, partName: string, dir: Vecto
 	a.WorldCFrame = CFrame.lookAt(at, at + away) * CFrame.Angles(-math.pi / 2, 0, 0) -- emit back toward the shooter
 	;(a:FindFirstChild("Sparks") :: ParticleEmitter):Emit(6 + t * 5)
 	;(a:FindFirstChild("Dust") :: ParticleEmitter):Emit(3 + t * 2)
-	sound(SOUNDS.thud, at, 0.45 + 0.2 * t)
+	if melee ~= true then
+		sound(SOUNDS.thud, at, 0.45 + 0.2 * t)
+	end
 	local now = os.clock()
 	if (t >= 1 or math.random() < 0.45) and now - (lastGrunt[model] or -math.huge) >= GRUNT_EVERY then
 		lastGrunt[model] = now

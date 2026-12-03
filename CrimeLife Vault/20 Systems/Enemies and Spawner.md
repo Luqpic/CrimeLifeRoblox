@@ -102,6 +102,7 @@ Details: [[2026-11-20 Combat Feel]].
 `EnemyAI._extendLeash`: each think that sees the target stretches a melee member's leash (`config.leashRadius`, 70) by `Tactics.MELEE_CHASE_SLACK` 60 for `MELEE_CHASE_MEMORY` 6 s, unless the target is further out than that (`Tactics.mayChaseOut`); then it walks back to its circle's edge and searches. Gun members keep the circle. Measured: out to 88 studs from home to attack; with the target at 200, chased to 116 then back. [[2026-11-30 Arrow Crates Crouch Guards Transitions Puzzles]]
 
 ## History
+- 2026-12-03 (later): the arrest ring (`_holdRing`); melee hits flagged so the client skips the body thud. [[70 Batches/2026-12-03 Busted Cuffs Civilian Talks Melee Sounds|2026-12-03 Busted Cuffs Civilian Talks Melee Sounds]]
 - 2026-12-03: no more run-and-stop on patrol; arrests; daze; civilians' own hit clips. [[70 Batches/2026-12-03 Arrests Death Causes Unique Civilians|2026-12-03 Arrests Death Causes Unique Civilians]]
 - 2026-12-02 (night): police glance at open space, hit springs on the server. [[2026-12-02 Police Squad AI Golden Hour Robbery Triggers]]
 - 2026-11-30: melee gang members chase up to 60 studs past their area. [[2026-11-30 Arrow Crates Crouch Guards Transitions Puzzles]]
@@ -154,3 +155,6 @@ See [[Batch Log]].
 
 ## Walking on, arrests, civilians' hits (2026-12-03)
 Patrols pick and path the next point while still walking the last studs (`nextPatrolPoint` from `PolicePatrols` for police, ahead not back); `PATROL_DWELL_CHANCE` 0.2 of arrivals stop `PATROL_DWELL_DURATION` 4 s with an emote (police radio or `PATROL_LOOK_ANIMATION` 507766666). Measured over 40 s: criminals 15.3 to 10.7 stops a minute, median 1.2 s to 0.2 s, pauses of 0.5 s or more 3.0 a minute; police 9.9 to 5.7, 1.2 s to 0.1 s, 0.8. Police at 1 to 2 stars arrest instead of shooting ([[Police and Wanted]]). `HitReaction.daze(humanoid, s)` is the stun plus the stagger clip. `HitReaction.react` plays a civilian's own clip (`CivHit1..3`, `CivFlinch1..2` in `Combat.Clips`) instead of the stagger. [[70 Batches/2026-12-03 Arrests Death Causes Unique Civilians|2026-12-03 Arrests Death Causes Unique Civilians]]
+
+## Ring hold and melee hits (2026-12-03, later)
+`EnemyAI:_holdRing(now, target)`: an officer on an arrest that is not the arrester walks (runs past 12 studs) to `Arrests.ringSpot` and, within `RING_REACHED` 2.5, stands facing the suspect, no fire; called from `_thinkArrest` and from `_thinkChase` within `RING_FAR + 10` of a suspect another officer is cuffing. `HitReaction.react` sends `melee` on `Enemy.NpcHit` (the weapon has the Blaster's meleeHitEffect); `NpcHitReact` plays the thud (9113568338) only when it is false. [[70 Batches/2026-12-03 Busted Cuffs Civilian Talks Melee Sounds|2026-12-03 Busted Cuffs Civilian Talks Melee Sounds]]

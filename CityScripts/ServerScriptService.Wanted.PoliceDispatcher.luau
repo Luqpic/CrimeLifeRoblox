@@ -9,9 +9,12 @@
 -- active robbery (the robbery's entrance when the player is inside it), else the spot an officer or guard
 -- last saw them, also in the search window (no live tracking, 2026-11-18); their own chase takes over on
 -- sight, and each prefers its squad's player. An officer whose player is cleared, dead or gone takes another
--- wanted player it can see, or walks away and despawns once no player sees it (LEAVE_TIMEOUT at most); a
--- leaving officer sees nobody for "seen". When stars fall, officers above the new squad target leave the same
--- way, Armed Police first. A squad keeps its player through a respawn that kept the stars (2026-11-18).
+-- wanted player it can see, or walks away and despawns once no player sees it (LEAVE_MIN at least, so it is seen
+-- walking off past a death or a bust; LEAVE_TIMEOUT at most); a leaving officer sees nobody for "seen". A player whose
+-- heat reaches 0 is forgotten by every AI's provoke memory too (2026-12-03, developer: "Police still target me even when
+-- I have no stars": EnemyAI provokedBy outlived a death and a bust). When stars fall, officers above the new squad target leave the same
+-- way, Armed Police first. A squad keeps its player through a respawn that kept the stars (2026-11-18). Radio backups
+-- (spawnBackup, 2026-12-03) stay outside the squad but walk off the same way once their suspect is no longer wanted.
 --
 -- Also installs WantedService's seen provider: a wanted player is seen while a live officer within
 -- SEEN_RANGE can see them, or a live guard within SEEN_RANGE has them in sight (Witnesses.guardSees, Task 3).
@@ -359,6 +362,20 @@ function PoliceDispatcher.spawnLoose(templateName: string, position: Vector3, ta
 	return spawnOfficer(templateName, position, nil, false, targetFilter)
 end
 
+-- Radio backup for `suspect` (PoliceBrain.callBackup, 2026-12-03): outside the squad, which would shed it as surplus at
+-- once, but it leaves like a squad officer: once `suspect` is no longer wanted and it sees no other wanted player, it
+-- walks off (tick, startLeaving). Loose, backups stayed in the city for good and searched round a busted suspect
+-- (measured: eight of them closing to 1 to 8 studs under the BUSTED screen; developer: "don't immediately remove the
+-- police when I am dead or busted menu, make them walk away so it looks realistic").
+local backups = {} -- [record] = suspect
+function PoliceDispatcher.spawnBackup(templateName: string, position: Vector3, suspect: Player): (Model?, any)
+	local character, ai = spawnOfficer(templateName, position, nil, false)
+	if ai then
+		backups[{ ai = ai }] = suspect
+	end
+	return character, ai
+end
+
 -- Heist police (2026-11-20): how many more police may be alive under POLICE_CAP (squads, loose and leaving count).
 function PoliceDispatcher.room(): number
 	return Constants.POLICE_CAP - countLive()
@@ -521,9 +538,28 @@ local function startLeaving(record, now: number)
 		if away.Magnitude < 1e-3 then
 			away = Vector3.new(1, 0, 0)
 		end
-		ai.spawnPosition = ai.rootPart.Position + away.Unit * Constants.LEAVE_DISTANCE
+		ai.spawnPosition = PoliceDispatcher._leavePoint(ai.rootPart.Position, away.Unit)
 		ai:_clearPath()
 	end
+end
+
+-- Where a leaving officer heads: of 8 bearings, the most open one, leaning away from the player, and short of what
+-- it runs into (2026-12-03: two officers who cuffed a suspect against a wall were sent through the building, found no
+-- path to any point there and stood beside the suspect until LEAVE_TIMEOUT).
+function PoliceDispatcher._leavePoint(from: Vector3, away: Vector3): Vector3
+	local params = worldParams()
+	local reach = Constants.LEAVE_DISTANCE
+	local best, bestScore = from + away * reach, -math.huge
+	for i = 0, 7 do
+		local direction = CFrame.Angles(0, math.rad(i * 45), 0):VectorToWorldSpace(away)
+		local hit = Workspace:Raycast(from, direction * reach, params)
+		local open = if hit then hit.Distance else reach
+		local score = open / reach + 0.5 * direction:Dot(away)
+		if score > bestScore then
+			best, bestScore = from + direction * (if hit then math.max(open - 10, 0) else reach), score
+		end
+	end
+	return best
 end
 
 -- Stars fell (final review 2026-11-17): officers above SquadPlan.target leave by the leave path, per kind,
@@ -628,10 +664,18 @@ local function tick(now: number)
 		squads[record.owner] = squads[record.owner] or {}
 		squads[record.owner][record] = true
 	end
+	for record, suspect in backups do
+		if not isLive(record) then
+			backups[record] = nil
+		elseif not (suspect.Parent == Players and isWanted(suspect)) and not visibleWanted(record.ai) then
+			backups[record] = nil
+			startLeaving(record, now)
+		end
+	end
 	for record, since in leaving do
 		if not isLive(record) then
 			leaving[record] = nil
-		elseif now - since >= Constants.LEAVE_TIMEOUT or not seenByAnyPlayer(record.ai) then
+		elseif now - since >= Constants.LEAVE_TIMEOUT or (now - since >= Constants.LEAVE_MIN and not seenByAnyPlayer(record.ai)) then
 			leaving[record] = nil
 			record.ai:destroy()
 		end
@@ -682,6 +726,11 @@ function PoliceDispatcher.start()
 	local function forgetPlayer(player)
 		alarmAnchor[player] = nil
 		lastSeen[player] = nil
+		for _, ai in EnemyAI.getLive() do
+			if ai.provokedBy then
+				ai.provokedBy[player] = nil
+			end
+		end
 	end
 	WantedService.Changed:Connect(function(player, heat)
 		if heat <= 0 then

@@ -4,10 +4,14 @@
 -- Cuffed is set the controls are off and the cuffed clip plays; ARREST_PROMPT_AFTER s after CuffedAt the E prompt
 -- (StarterGui.ArrestPrompt, a BillboardGui on the right hand, shown by its Adornee so the death screen's restore never
 -- brings it back) counts down ARREST_PROMPT_SECONDS. E, the gamepad's X or a tap on it opens the cuffs puzzle
--- (StarterGui.ArrestGui), a pin tumbler: four pins bob in their slots, each faster than the last; PICK (a tap, E, Space,
--- the gamepad's A) while the active pin's top is on the gold shear line sets it, a miss drops the last set pin. All four
--- within ARREST_PUZZLE_SECONDS slips the cuffs; the clock running out is BUSTED. The server decides both (remote
--- PoliceRemotes.Arrest "pick" and "result").
+-- (StarterGui.ArrestGui), a pin tumbler: four pins bob in their slots, each a little faster than the last; PICK (a tap,
+-- E, Space, the gamepad's A) while the active pin's top is in the gold band sets it, and the pin glows gold exactly
+-- then; a miss shakes the lock and costs MISS_COST s of the clock (2026-12-03 round 2, picker "A miss costs 1 s":
+-- free misses let a mash of E win in about 2 s, measured). All four within ARREST_PUZZLE_SECONDS slips the cuffs; the clock running out is
+-- BUSTED. The server decides both (remote PoliceRemotes.Arrest "pick" and "result"). Made fair 2026-12-03 (developer: "I
+-- feel like the cuff minigame was undoable"; picker "Fix the pins"): the windows were 0.09 s for the first pin and 0.05 s
+-- for the last, behind a 6 px line the tall pins covered half the time, and a miss dropped the last set pin; now they are
+-- about 0.3 s down to 0.2 s, in a see-through 28 px band, with the glow. BustedAt (the server's BUSTED) closes both.
 local ContextActionService = game:GetService("ContextActionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -44,9 +48,11 @@ missSound.Parent = SoundService
 local PINS = 4
 local SHEAR = 41 -- a pin's top (px in its slot) on the gold line
 local LOW, HIGH = 8, 76 -- a pin top's travel
-local TOLERANCE = 9 -- px either side of the line that still sets the pin
-local SPEEDS = { 0.9, 1.2, 1.5, 1.85 } -- bobs a second, pin by pin
+local TOLERANCE = 14 -- px either side of the line that still sets the pin (the GUI's Shear band is 2 x this tall)
+local MISS_COST = 1 -- s off the puzzle clock per miss
+local SPEEDS = { 0.45, 0.55, 0.65, 0.75 } -- bobs a second, pin by pin
 local IDLE = Color3.fromRGB(200, 205, 220)
+local READY = Color3.fromRGB(255, 200, 60) -- the active pin while a PICK would set it
 local SET = Color3.fromRGB(120, 220, 80)
 local MISS = Color3.fromRGB(235, 80, 70)
 local PANEL_NAME = "ArrestPuzzle"
@@ -72,11 +78,23 @@ local function device(): string
 end
 
 ------------------------------------------------------------------------------------------------ the puzzle
-type Puzzle = { active: number, phases: { number }, began: number, lastPress: number, done: boolean }
+type Puzzle = {
+	active: number,
+	phases: { number },
+	began: number,
+	lastPress: number,
+	missUntil: number,
+	lost: number, -- s of the clock the misses cost
+	done: boolean,
+}
 local puzzle: Puzzle? = nil
 
 local function pinTop(i: number, t: number, phases: { number }): number
 	return LOW + (HIGH - LOW) * (0.5 + 0.5 * math.sin(2 * math.pi * SPEEDS[i] * t + phases[i]))
+end
+
+local function settable(top: number): boolean
+	return math.abs(top - SHEAR) <= TOLERANCE
 end
 
 local function closePuzzle()
@@ -121,7 +139,7 @@ local function press()
 	p.lastPress = now
 	local i = p.active
 	local top = pinTop(i, now - p.began, p.phases)
-	if math.abs(top - SHEAR) <= TOLERANCE then
+	if settable(top) then
 		pins[i].Position = UDim2.new(0.5, 0, 0, SHEAR)
 		pins[i].BackgroundColor3 = SET
 		hitSound:Play()
@@ -132,17 +150,8 @@ local function press()
 	else
 		missSound:Play()
 		shake()
-		local flash = pins[i]
-		flash.BackgroundColor3 = MISS
-		task.delay(0.25, function()
-			if puzzle == p and p.active <= i then
-				flash.BackgroundColor3 = IDLE
-			end
-		end)
-		if i > 1 then -- the last set pin drops back
-			p.active -= 1
-			pins[i - 1].BackgroundColor3 = IDLE
-		end
+		p.missUntil = now + 0.25 -- the render step shows the red, then the pin's own colour again
+		p.lost += MISS_COST
 	end
 end
 
@@ -159,7 +168,7 @@ local function openPuzzle()
 		phases[i] = math.random() * 2 * math.pi
 		pins[i].BackgroundColor3 = IDLE
 	end
-	local p: Puzzle = { active = 1, phases = phases, began = os.clock(), lastPress = 0, done = false }
+	local p: Puzzle = { active = 1, phases = phases, began = os.clock(), lastPress = 0, missUntil = 0, lost = 0, done = false }
 	puzzle = p
 	local kind = device()
 	keysLabel.Text = if kind == "pad" then "Press A" elseif kind == "keys" then "Press E or Space" else "Tap PICK"
@@ -177,11 +186,17 @@ local function openPuzzle()
 		if puzzle ~= p or p.done then
 			return
 		end
-		local t = os.clock() - p.began
+		local now = os.clock()
+		local t = now - p.began
 		for i = p.active, PINS do
-			pins[i].Position = UDim2.new(0.5, 0, 0, pinTop(i, t, p.phases))
+			local top = pinTop(i, t, p.phases)
+			pins[i].Position = UDim2.new(0.5, 0, 0, top)
+			pins[i].BackgroundColor3 = if i ~= p.active then IDLE
+				elseif now < p.missUntil then MISS
+				elseif settable(top) then READY
+				else IDLE
 		end
-		local left = math.max(0, 1 - t / Constants.ARREST_PUZZLE_SECONDS)
+		local left = math.max(0, 1 - (t + p.lost) / Constants.ARREST_PUZZLE_SECONDS)
 		timerFill.Size = UDim2.fromScale(left, 1)
 		if left <= 0 then
 			finish(false)
@@ -287,3 +302,8 @@ end)
 if player:GetAttribute("Cuffed") then
 	task.spawn(setCuffed, true)
 end
+-- BUSTED: the prompt and the puzzle go at once (the cuffs stay on under the BUSTED screen, DeathScreen).
+player:GetAttributeChangedSignal("BustedAt"):Connect(function()
+	hidePrompt()
+	closePuzzle()
+end)

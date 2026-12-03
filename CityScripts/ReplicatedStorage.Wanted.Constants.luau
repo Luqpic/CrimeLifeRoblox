@@ -70,6 +70,9 @@ return {
 	-- from the nearest player, and despawns once no player has line of sight to it, or after LEAVE_TIMEOUT.
 	LEAVE_DISTANCE = 200,
 	LEAVE_TIMEOUT = 60, -- review fix round 1: 30 s could remove an officer a player was looking at
+	-- ...but never before LEAVE_MIN (2026-12-03, developer: "don't immediately remove the police when I am dead or busted
+	-- menu, make them walk away so it looks realistic"): a dead player sees nobody, so they vanished at once.
+	LEAVE_MIN = 10,
 	DISPATCH_TICK = 1, -- orphans and leavers are handled every tick; top-ups every TOPUP_INTERVAL
 
 	-- Heist police (2026-11-20, Heist.Services.HeistPolice): the waves and steering act once a HEIST_POLICE_TICK; an
@@ -111,6 +114,9 @@ return {
 	ARREST_PROMPT_AFTER = 2,
 	ARREST_PROMPT_SECONDS = 10,
 	ARREST_PUZZLE_SECONDS = 9,
+	-- Busted (2026-12-03, developer: "don't make me die, just give the busted GUI and teleport me"): the BUSTED screen
+	-- holds this long over the cuffed player, then a fresh body at the spawn under the black (Arrests, DeathScreen).
+	BUSTED_HOLD = 5,
 	CUFFING_ANIMATION = "rbxassetid://111557688699725", -- Player_CopCuff: a lean in, both hands at the wrists, a click
 	CUFFED_ANIMATION = "rbxassetid://85175879336618", -- Player_Cuffed: hands behind the back, head down, glancing round
 }

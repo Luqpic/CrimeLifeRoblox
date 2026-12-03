@@ -163,4 +163,20 @@ return function(t)
 		expect.equal(results.inSight[1], 0)
 		expect.equal(results.inSight[2], 0)
 	end)
+
+	-- A leaving officer heads the open way (2026-12-03: two sent through a building stood still till the timeout).
+	-- Up in the empty sky, with one wall put in the way.
+	t.test("a leaving officer walks away the open way", function()
+		local from = Vector3.new(0, 4000, 0)
+		local reach = Constants.LEAVE_DISTANCE
+		expect.equal((PoliceDispatcher._leavePoint(from, Vector3.xAxis) - (from + Vector3.xAxis * reach)).Magnitude < 0.01, true)
+		local wall = Instance.new("Part")
+		wall.Anchored, wall.Size, wall.Position = true, Vector3.new(2, 40, 60), from + Vector3.new(15, 0, 0)
+		wall.Parent = Workspace
+		local point = PoliceDispatcher._leavePoint(from, Vector3.xAxis)
+		wall:Destroy()
+		local went = (point - from) * Vector3.new(1, 0, 1)
+		expect.equal(went.Magnitude > 100, true) -- a long open way, not into the wall
+		expect.equal(went.Unit:Dot(Vector3.xAxis) > -0.01, true) -- still not back towards the player
+	end)
 end

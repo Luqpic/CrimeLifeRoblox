@@ -10,9 +10,11 @@ local Players = game:GetService("Players")
 
 -- What players near it see (2026-12-02, developer: "have them have impacts on hits just like OBT (the current one doesn't
 -- feel that immersive)"; picker "Hit sparks and dust, no blood"): every hit is sent to the players within SEE_RANGE
--- (Enemy.NpcHit: model, the part hit, the shot's direction, tier 0 flinch / 1 stagger / 2 knockdown, the point) and each
--- client kicks the body's joints by where it was hit (OBT's HitReact), with sparks, dust and a thud (NpcHitReact).
+-- (Enemy.NpcHit: model, the part hit, the shot's direction, tier 0 flinch / 1 stagger / 2 knockdown, the point, melee)
+-- and each client kicks the body's joints by where it was hit (OBT's HitReact), with sparks, dust and a thud
+-- (NpcHitReact); a melee hit (a weapon with the Blaster's meleeHitEffect, whose own Hit sound plays) gets no thud.
 local SEE_RANGE = 150
+local MELEE_HIT_EFFECT = require(game:GetService("ReplicatedStorage").Blaster.Constants).MELEE_HIT_EFFECT_ATTRIBUTE
 local enemyFolder = game:GetService("ReplicatedStorage"):WaitForChild("Enemy")
 local npcHit = enemyFolder:FindFirstChild("NpcHit") or Instance.new("RemoteEvent")
 npcHit.Name = "NpcHit"
@@ -98,7 +100,7 @@ RunService.PreSimulation:Connect(function(dt)
 	end
 end)
 
-local function tell(character: Model, part: Instance?, from: Vector3, tier: number, point: Vector3?)
+local function tell(character: Model, part: Instance?, from: Vector3, tier: number, point: Vector3?, melee: boolean)
 	local root = character:FindFirstChild("HumanoidRootPart") :: BasePart?
 	if not root then
 		return
@@ -110,7 +112,7 @@ local function tell(character: Model, part: Instance?, from: Vector3, tier: numb
 	for _, player in Players:GetPlayers() do
 		local theirs = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
 		if theirs and (theirs.Position - root.Position).Magnitude <= SEE_RANGE then
-			npcHit:FireClient(player, character, name, dir, tier, point or root.Position)
+			npcHit:FireClient(player, character, name, dir, tier, point or root.Position, melee)
 		end
 	end
 end
@@ -217,7 +219,8 @@ function HitReaction.react(humanoid: Humanoid, from: Vector3, weapon: Instance?,
 	local now = os.clock()
 	local kind = HitReaction.kind(isHeadshot, weapon and weapon:GetAttribute("Category"), (root.Position - from).Magnitude)
 	flash(character)
-	tell(character, part, from, if kind == "knockdown" then 2 elseif kind == "stagger" then 1 else 0, point)
+	local melee = weapon ~= nil and weapon:GetAttribute(MELEE_HIT_EFFECT) ~= nil
+	tell(character, part, from, if kind == "knockdown" then 2 elseif kind == "stagger" then 1 else 0, point, melee)
 	local civilian = CollectionService:HasTag(character, "Civilian")
 	if civilian then
 		playCivilian(humanoid, kind)
