@@ -21,6 +21,7 @@ The drawing set the developer's hired builder works from for the CrimeLife tycoo
 
 - **Plot 361 × 300** (the whole base plate). Origin at the NW corner, +X east, +Z south. Levels: B1 −24 to 0, G 0 to 20, F2 20 to 40, roof terrace at 40 with a parapet to 44.
 - **Building** x 4–268, z 36–280, with the SE corner cut on a diagonal (268,232)→(220,280). Rooms ring an **open Yard** (an octagon, x 72–200, z 96–212) that holds the player spawn pad and a 36 × 36 fight pit. A 16-wide covered deck (G) and gallery (F2) wrap the yard.
+- **Perimeter:** 2 thick, 16 tall, with a 32-wide vehicle gate at X 268–300 and a 24-wide walk-in entrance at X 118–142 (added 2026-12-03), both on the south wall. [[2026-12-03 Compound Graybox]]
 - **East side:** a 32-wide drive lane (x 268–300) from the south gate to the north service lane. The garage bays open onto it. A skybridge at F2 (z 54–66) crosses the lane to the Watchtower (x 300–356, z 44–104, 60 tall). Parking, gatehouse, and corner towers T1–T3.
 - **Ground:** Bar + Stage, Dispatch, Scrap Foundry, Warehouse, Core, Tailor, Weapon Shop, Reception (main glass entrance on the south), Display Armory, Chop Shop, Garage Bays 1–2, Showroom + Bay 3.
 - **Upper:** Counterfeit Printers, Cash Counting, Boss Penthouse, Exec Hall, Lounge, Meeting Office, Shooting Range, Weapon Workshop, Upper lobby, and one **spare slot** (x 4–56, z 80–150) left free.

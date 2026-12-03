@@ -105,7 +105,9 @@ rail('Roof','Parapet',BLD,40,4,COL.core);
 // the roof is open over the whole gallery ring (x 56-216, z 80-228): parapet on that edge, roof-slab side
 [[55.5,79.5,216.5,80],[216,79.5,216.5,228.5],[55.5,228,216.5,228.5],[55.5,79.5,56,228.5]].forEach(q=>box('Roof','Parapet','Railing',q[0],40,q[1],q[2],44,q[3],COL.core));
 // Perimeter wall with the south gate gap (x 268-300)
-const pw=[[0,0,W,2],[0,0,2,H],[W-2,0,W,H],[0,H-2,268,H],[300,H-2,W,H]];
+// south wall: walk-in entrance x 118-142 (in line with Reception) and the vehicle gate x 268-300
+const pw=[[0,0,W,2],[0,0,2,H],[W-2,0,W,H],[0,H-2,118,H],[142,H-2,268,H],[300,H-2,W,H]];
+box('Site','Perimeter wall','Entrance',118,-0.2,H-2,142,0.1,H,COL.outdoor);
 pw.forEach(q=>box('Site','Perimeter wall','Wall',q[0],0,q[1],q[2],16,q[3],COL.tower));
 attr('Site','Perimeter wall','tower','Site',[0,0,W,H]);
 

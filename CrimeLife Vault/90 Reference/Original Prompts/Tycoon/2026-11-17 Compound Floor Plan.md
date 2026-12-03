@@ -31,3 +31,5 @@ Follow-up (2026-12-02), relaying the builder: "Image references would be helpful
 Follow-up (2026-12-02), relaying the builder: "Do I need to copy the measurement or no"
 
 Follow-up (2026-12-03): "Connect to my place1, build the graybox following the exact same measurement according to the artifact of the floor plan of the building. Ensure to color code all of them"
+
+Follow-up (2026-12-03), with a screenshot of the south perimeter wall in front of Reception: "Make an entrance infront of the front walk, thsi makes it easier for players to leave too"

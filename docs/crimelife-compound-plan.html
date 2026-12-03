@@ -263,7 +263,7 @@ const SHEETS=[
   R('Service lane',r(2,2,268,36),'road','Scrap intake bay: neat steel bins and a covered skip next to the Foundry intake door. Joins the east drive lane.'),
   R('East drive lane',r(268,2,300,298),'road','32-wide road from the gate to the service lane. Garage bays, Chop Shop and Showroom open onto it. Cars pass under the skybridge (20 clear).',{lz:250}),
   R('East lot',r(300,2,359,298),'outdoor','',{hide:1,nolabel:1}),
-  R('Front walk',r(2,280,268,298),'outdoor','Footpath from the gate to the glass entrance. Lit pylon sign "Southside Logistics" by the gate. Concrete planters and slim lamp posts.'),
+  R('Front walk',r(2,280,268,298),'outdoor','Footpath from the walk-in entrance (X 118–142) and the gate to the glass entrance. Lit pylon sign "Southside Logistics" by the gate. Concrete planters and slim lamp posts.'),
   R('HQ building',BLD,'core','Ground + F2 + roof terrace + bunker. See S-01 to S-04.',{lz:62,lx:136}),
   R('Yard',OCT,'outdoor','Open to the sky. See S-01.'),
   R('Watchtower',r(300,44,356,104),'tower','Main tower, 60 tall. Guard post on the ground, skybridge landing at F2, top deck at Y 56 with a searchlight and a guard NPC.'),
@@ -275,9 +275,9 @@ const SHEETS=[
  ],
  fx:[F('Scrap bins',196,8,236,30),F('Bins',150,8,170,22),F('Bay',306,124,330,140),F('Bay',306,142,330,158),F('Bay',306,160,330,176),F('Bay',332,124,354,140),F('Bay',332,142,354,158),F('Bay',332,160,354,176),F('Sign',250,284,262,292)],
  ghost:[r(268,54,300,66)],ghostLabel:[[284,51,'Skybridge (F2)']],
- perimeter:{gate:[268,300]},
+ perimeter:{gate:[268,300],walk:[118,142]},
  doors:[D(240,36,264,36,'roll'),D(118,280,142,280),D(268,92,268,116,'roll'),D(268,131,268,155,'roll'),D(268,175,268,199,'roll'),D(268,204,268,228,'roll')],
- extra:[['Perimeter wall','0–361','0–300','361 × 300','2 thick, 16 tall concrete with barbed wire on top. 32-wide sliding gate at X 268–300 on the south wall.']]},
+ extra:[['Perimeter wall','0–361','0–300','361 × 300','2 thick, 16 tall concrete with barbed wire on top. 32-wide sliding gate at X 268–300 on the south wall, and a 24-wide walk-in entrance at X 118–142 in line with the Reception doors, so players can walk straight in and out.']]},
 
 {id:'S01',title:'Ground floor',lv:'Y 0 → 20',
  intro:'This is the public business. The bar, shop, reception and garage all open onto a covered wooden deck that rings the yard, so the yard works as the hub of the base. The upper floor\'s gallery roofs the deck. The core sits in the same place on every level.',
@@ -391,7 +391,7 @@ const STAGES=[
  ['5','Garage','Chop Shop (money line 3), Bays 1–2 and Showroom with Bay 3.'],
  ['6','Executive suite','Exec Hall, Lounge, Meeting Office and Boss Penthouse.'],
  ['7','Bunker','Gold Refinery (money line 4), Vault, Blast Corridor, Weapon Cache, cells, Interrogation and Generator Room.'],
- ['8','Compound and roof','Fight pit, Roof Terrace, Watchtower and skybridge, perimeter wall with gate and gatehouse, corner towers T1–T3.'],
+ ['8','Compound and roof','Fight pit, Roof Terrace, Watchtower and skybridge, perimeter wall with gate, walk-in entrance and gatehouse, corner towers T1–T3.'],
 ];
 
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -433,9 +433,11 @@ function svgFor(s){
  (s.pads||[]).forEach(p=>{const[a,b,c,d]=bbox(p);o+=`<rect class="pad" x="${a}" y="${b}" width="${c-a}" height="${d-b}" stroke-width=".3"/>`});
  if(s.padLabel)o+=`<text x="${s.padLabel[0]}" y="${s.padLabel[1]+10}" font-size="2.6" text-anchor="middle" style="fill:var(--accent-ink)">${s.padLabel[2]}</text>`;
  (s.conv||[]).forEach(c=>o+=`<polyline class="conv" points="${pts(c)}" stroke-width="1.1"/>`);
- if(s.perimeter){const[g0,g1]=s.perimeter.gate;
-  o+=`<polyline class="wall" points="${g0},${H} 0,${H} 0,0 ${W},0 ${W},${H} ${g1},${H}" stroke-width="1.6"/>`;
-  o+=`<text x="${(g0+g1)/2}" y="${H+6}" font-size="3" text-anchor="middle">GATE</text>`}
+ if(s.perimeter){const[g0,g1]=s.perimeter.gate,[w0,w1]=s.perimeter.walk;
+  o+=`<polyline class="wall" points="${w0},${H} 0,${H} 0,0 ${W},0 ${W},${H} ${g1},${H}" stroke-width="1.6"/>`;
+  o+=`<polyline class="wall" points="${w1},${H} ${g0},${H}" stroke-width="1.6"/>`;
+  o+=`<text x="${(g0+g1)/2}" y="${H+6}" font-size="3" text-anchor="middle">GATE</text>`;
+  o+=`<text x="${(w0+w1)/2}" y="${H+6}" font-size="3" text-anchor="middle">ENTRANCE</text>`}
  (s.doors||[]).forEach(d=>{o+=`<line class="gap" x1="${d.x0}" y1="${d.z0}" x2="${d.x1}" y2="${d.z1}" stroke-width="1.8"/>`;
   o+=`<line class="${d.t=='roll'?'roll':'dr'}" x1="${d.x0}" y1="${d.z0}" x2="${d.x1}" y2="${d.z1}" stroke-width="${d.t=='roll'?.9:.35}"/>`});
  (s.ghostLabel||[]).forEach(([x,z,t])=>o+=`<text x="${x}" y="${z}" font-size="2.6" text-anchor="middle" class="rd">${t}</text>`);
@@ -504,7 +506,7 @@ document.getElementById('sheets').innerHTML=SHEETS.map((s,i)=>`
  });
  // Perimeter wall with the gate gap on the south side
  const wall=(p)=>{const[grp,m]=prism(p,0,16,css('--k-tower'),1);m.userData={n:'Perimeter wall',lv:'Site',dim:'2 thick · 16 tall'};pick.push(m);groups.S00.add(grp)};
- wall(r(0,0,W,2));wall(r(0,0,2,H));wall(r(W-2,0,W,H));wall(r(0,H-2,268,H));wall(r(300,H-2,W,H));
+ wall(r(0,0,W,2));wall(r(0,0,2,H));wall(r(W-2,0,W,H));wall(r(0,H-2,118,H));wall(r(142,H-2,268,H));wall(r(300,H-2,W,H));
  const cone=new THREE.Mesh(new THREE.ConeGeometry(5,14,16),new THREE.MeshLambertMaterial({color:css('--accent')}));cone.rotation.x=-Math.PI/2;cone.position.set(0,2,-CZ-24);scene.add(cone);
  const grid=new THREE.GridHelper(400,40,css('--grid2'),css('--grid1'));grid.position.y=-.05;scene.add(grid);
  // Controls
