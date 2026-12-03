@@ -23,3 +23,11 @@ Follow-up (2026-11-18): "I want a prompt of images, for better reference in goog
 Follow-up (2026-11-18): "I just want the top view now, also I want the building to look more "Modern" and industrial, not scrappy. Update the PDF and the prompt"
 
 Follow-up (2026-11-18), with a Flow top-view render attached: "Okay I want to follow this, get me the south view following from this screenshot"
+
+Follow-up (2026-12-02), relaying the builder: "How would I decorate the interior as well? is there like a floor plan for it. 40 rooms, am i able to fit 40 rooms in that build" / "I want him to use his own creativity but I need ot guide him"
+
+Follow-up (2026-12-02), relaying the builder: "Image references would be helpful! So, 10 rooms only? Also, can you list me the rooms needed so I can label it in the gray box" and "I'll probably create most of the furnitures to match your style ... mainly built by parts and blocky style". The developer: "give me prompt and I will produce in google flow, give me in isometric view for each enclosed room so there's a reference"
+
+Follow-up (2026-12-02), relaying the builder: "Do I need to copy the measurement or no"
+
+Follow-up (2026-12-03): "Connect to my place1, build the graybox following the exact same measurement according to the artifact of the floor plan of the building. Ensure to color code all of them"
