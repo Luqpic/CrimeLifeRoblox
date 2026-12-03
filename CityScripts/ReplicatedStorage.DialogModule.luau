@@ -415,6 +415,14 @@ local function talkCamera(dt: number)
 	-- you turn to face the NPC
 	local face = CFrame.lookAt(myRoot.Position, myRoot.Position + dir)
 	myRoot.CFrame = myRoot.CFrame:Lerp(face, 1 - math.exp(-10 * dt))
+	-- your body shows in the shot (2026-12-03, developer: "if you are in first person and you talk, your character
+	-- becomes invisible"): first person fades it and Roblox's camera stops updating that once the camera is Scriptable;
+	-- back in first person after the talk, the camera fades it again
+	for _, d in (player.Character :: Model):GetDescendants() do
+		if (d:IsA("BasePart") or d:IsA("Decal")) and d.LocalTransparencyModifier ~= 0 then
+			d.LocalTransparencyModifier = 0
+		end
+	end
 end
 
 -- Everything else steps off the screen while you talk (2026-12-01, developer: "hide other GUIs and add cinematic bars"):

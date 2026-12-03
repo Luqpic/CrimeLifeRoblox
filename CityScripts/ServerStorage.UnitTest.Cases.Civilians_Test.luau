@@ -74,15 +74,30 @@ return function(t)
 		for _, spec in CivilianService.PROPS do
 			expect.equal(CivilianService.CLIPS[spec.clip] ~= nil, true)
 		end
-		local steps = { queue = true, seat = true, browse = true, look = true, machine = true }
+		local steps = { queue = true, seat = true, browse = true, look = true, machine = true, pump = true }
 		for loc, lm in CivilianService.LANDMARKS do
 			expect.equal(CivilianService.LINES[loc] ~= nil, true)
 			expect.equal(lm.noStaff == true or CivilianService.LINES["staff" .. loc] ~= nil, true)
 			expect.equal(lm.take == nil or CivilianService.PROPS[lm.take] ~= nil, true)
 			for _, step in lm.steps do
-				expect.equal(steps[string.match(step, "^(%a+)%??$") or ""] == true, true)
+				local names = string.match(step, "^([%a|]+)%??$") or "" -- "a|b": one of them
+				for _, name in string.split(names, "|") do
+					expect.equal(steps[name] == true, true)
+				end
 			end
+			expect.equal(not table.find(lm.steps, "browse") or lm.racks ~= nil, true) -- browsing needs racks
+			expect.equal(not table.find(lm.steps, "pump?") or lm.pumps ~= nil, true)
 		end
+		-- about half the Casino's visitors start on a couch (developer, 2026-12-03: picker "About half lounge")
+		expect.equal(CivilianService.LANDMARKS.Casino.steps[1], "seat|machine")
+	end)
+
+	-- 2026-12-03: the nav mesh routed walk-ins to the casino's south lounges along its divider walls' tops (walkers never
+	-- jump); only a walk on foot counts. The north lounge's couch end is reachable, the south lounge's table is not.
+	t.test("a walk that climbs the furniture is not on foot", function()
+		local foyer = Vector3.new(-715, 4, 2798)
+		expect.equal(CivilianService._reachable(foyer, Vector3.new(-763, 4, 2791)), true)
+		expect.equal(CivilianService._reachable(foyer, Vector3.new(-757, 4, 2768)), false)
 	end)
 
 	t.test("spawns keep their distance", function()

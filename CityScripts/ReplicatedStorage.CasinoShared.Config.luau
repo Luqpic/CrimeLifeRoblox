@@ -87,7 +87,10 @@ Config.UpstairsGuards = 10
 Config.UnderGuards = 4
 -- Police into the casino from the robbery's start (as the Bank), and into the underground from the door's opening
 -- (as the Bank's vault, HeistPolice's vault plan).
-Config.HeistPolice = table.freeze({ template = "Police", first = 150, count = 3, every = 90, more = 2, cap = 8 })
+-- callCap (2026-12-03): the computers' called police (HackPolice) may take the plan up to 12 alive; its own waves stop at 8.
+Config.HeistPolice = table.freeze({ template = "Police", first = 150, count = 3, every = 90, more = 2, cap = 8, callCap = 12 })
+-- Police called as each computer's upload starts, in order (picker "Escalate 2, 3, then 4"), toward that computer.
+Config.HackPolice = table.freeze({ 2, 3, 4 })
 Config.HeistPoliceVault = table.freeze({ template = "Armed Police", first = 20, count = 3, every = 60, more = 2, cap = 6, patrolRadius = 12 })
 
 Config.Debug = { FastLifecycle = false }

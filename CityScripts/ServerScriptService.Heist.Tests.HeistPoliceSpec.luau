@@ -80,7 +80,7 @@ return function()
 		f.marker.Position = Vector3.new(100, 5000, 0)
 		f.police = HeistPolice.new({
 			bank = f.bank,
-			plan = BankConfig.HeistPolice,
+			plan = opts.plan or BankConfig.HeistPolice,
 			vaultPlan = if opts.vault then BankConfig.HeistPoliceVault else nil,
 			markers = { f.marker },
 			innerMarkers = opts.inner,
@@ -146,6 +146,31 @@ return function()
 		expect.equal(f.count("Police"), 0, "a new session starts the schedule over")
 		f.at(f.clock + 1)
 		expect.equal(f.count("Police"), 3, "its first wave")
+		robber.Character:Destroy()
+	end)
+
+	suite:test("called police (the casino's computers): n now, toward the goal, up to callCap with the waves, only in a robbery", function(expect)
+		local CasinoConfig = require(game.ReplicatedStorage.CasinoShared.Config)
+		expect.equal(table.concat(CasinoConfig.HackPolice, ","), "2,3,4", "2, then 3, then 4")
+		local robber = standIn(4)
+		local f = fixture({ players = { robber }, plan = CasinoConfig.HeistPolice })
+		local goal = Vector3.new(10, 5000, 10)
+		f.police:Call(2, goal)
+		expect.equal(#f.spawned, 0, "no robbery: nobody")
+		f.bank:TryStart(robber)
+		f.inside[robber] = true
+		f.police:Call(2, goal)
+		expect.equal(f.count("Police"), 2, "the first upload: 2")
+		expect.equal(f.spawned[1].went, goal, "they head for the computer")
+		f.police:Call(3, goal)
+		f.police:Call(4, goal)
+		expect.equal(f.count("Police"), 9, "2 + 3 + 4")
+		f.at(1150)
+		expect.equal(f.count("Police"), 9, "the plan's own first wave stops at its cap of 8")
+		f.police:Call(4, goal)
+		expect.equal(f.count("Police"), 12, "calls stop at callCap 12")
+		f.bank:_seal("timer_expired")
+		expect.equal(f.count("Police"), 0, "Seal removes the called ones too")
 		robber.Character:Destroy()
 	end)
 

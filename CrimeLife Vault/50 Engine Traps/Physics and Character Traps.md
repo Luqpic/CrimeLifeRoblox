@@ -204,3 +204,11 @@ One ray down from a zone's top stops on the roof, so "the floor below" is the ro
 ## A `MoveTo` per waypoint polled at 0.1 s stops a runner at each one (2026-12-03)
 At 19 studs/s a humanoid covers the 2.5-stud "near enough" in 0.13 s, reaches the waypoint and stops before a 0.1 s poll issues the next `MoveTo`. Aim at the next waypoint from further out (2.5 + 0.05 x speed) and poll faster (0.03 s) above walking pace. [[70 Batches/2026-12-03 Vault Door Death Lines Lively Civilians Glitch Hunt|2026-12-03 Vault Door Death Lines Lively Civilians Glitch Hunt]]
 
+## A jump at a Jump waypoint throws a walker off a step (2026-12-03)
+`ComputeAsync` marks a Jump waypoint at the Bank's 2-stud steps; `Humanoid.Jump` there threw walkers back to the bottom (13 walk-ins in 30 s, none got in). Walk Jump waypoints: a humanoid steps up 2 studs by itself (6.9 s up, no stall). [[70 Batches/2026-12-03 Seated Talks Stuck Police Casino Lounge Crew Plan|2026-12-03 Seated Talks Stuck Police Casino Lounge Crew Plan]]
+
+## The nav mesh plans climbs onto furniture and along wall tops (2026-12-03)
+With `AgentCanJump` on, the casino's paths to its south lounges jumped onto couches (2.5 studs) and ran along the tops of 11-stud divider walls (waypoints at Y 15 over a floor at 4). With it off the Bank's route fails (its steps plan as 1.5 to 2.3-stud jumps). Keep jumping on and reject a path whose waypoints rise more than 1.5 studs over both its ends. A `PathfindingModifier` region placed during Play did not change these paths within 6 s (cause not found). [[70 Batches/2026-12-03 Seated Talks Stuck Police Casino Lounge Crew Plan|2026-12-03 Seated Talks Stuck Police Casino Lounge Crew Plan]]
+
+## Random points round a post land past a balcony edge (2026-12-03)
+A beat point within 8 to 14 studs of an upstairs post can be in the air over the floor below; the path goes down there and the guard stays below for good. Ray down from the point (floor within a few studs) and keep the path within a band of the post's height. [[70 Batches/2026-12-03 Seated Talks Stuck Police Casino Lounge Crew Plan|2026-12-03 Seated Talks Stuck Police Casino Lounge Crew Plan]]

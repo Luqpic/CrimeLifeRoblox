@@ -556,6 +556,8 @@ return function()
 
 	suite:test("a guard pays only during a robbery; it walks a beat round its post outside one, and in one with no robber in sight", function(expect)
 		local marker = tempMarker(Vector3.new(0, 4000, 0))
+		local floor = tempMarker(Vector3.new(0, 3999, 0))
+		floor.Size = Vector3.new(40, 1, 40) -- a beat point needs the post's floor under it
 		local state = "Idle"
 		local noCover = table.clone(Config)
 		noCover.Tags = {} -- the walk back to the post, not the world's cover points
@@ -575,6 +577,24 @@ return function()
 		local beat = post._walkGoal or post._walkDone
 		expect.truthy(beat ~= nil and (beat - marker.Position).Magnitude <= 14 + 1e-6, "no robber in sight: still a beat round the post")
 		expect.equal(post._humanoid.WalkSpeed, post._walkSpeed, "at its own speed")
+		post:Destroy()
+		marker:Destroy()
+		floor:Destroy()
+	end)
+
+	-- 2026-12-03: the casino's upstairs guards walked off the balcony after a beat point over the lounge.
+	suite:test("a beat point with no floor under it (a balcony edge, the pit) is skipped", function(expect)
+		local marker = tempMarker(Vector3.new(0, 4000, 0))
+		marker.Size = Vector3.new(0.2, 0.2, 0.2) -- no floor at all round the post
+		local post = GuardPost.new(marker, { config = Config, now = function() return 100 end,
+			bank = { GetState = function() return "Idle" end },
+			spawnGuard = function() return rig(false) end })
+		post._candidates = function() return {} end
+		for _ = 1, 5 do
+			post._patrolNextAt = -math.huge
+			post:Update()
+		end
+		expect.equal(post._walkGoal or post._walkDone, nil, "no leg over thin air")
 		post:Destroy()
 		marker:Destroy()
 	end)

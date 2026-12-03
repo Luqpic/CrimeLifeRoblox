@@ -1,7 +1,7 @@
 ---
 type: reference
 tags: [reference, plan, genre-study, roadmap]
-updated: 2026-11-30
+updated: 2026-12-03
 sources: ["[[CrimeLife Gap List]]", "[[Genre Study 2026-11]]", "[[Developer Statements]]", "The developer's picker answers, 2026-11-30: [[2026-11-30 Genre Study and Training Workflow]]", "CrimeLifeRoblox/.claude/skills/roblox-analytics-liveops, roblox-game-systems"]
 ---
 
@@ -53,6 +53,9 @@ sources: ["[[CrimeLife Gap List]]", "[[Genre Study 2026-11]]", "[[Developer Stat
 | **4.1 Two-player steps** in the big heists (two terminals held together at the Casino; two keys at the Bank) | Jailbreak museum and tomb | New optional components on the existing heist engine; solo still possible on a slower route | Group robberies share |
 | **4.2 Downed, then revived by a friend or finished** | EH, Da Hood | Extends [[Ragdoll]] and [[Death Screen]]; enemies and police finish downed players | Revives per session |
 | **4.3 Crews**: invite, shared payout, no friendly fire, crewmates on the map | Criminality teams, Jailbreak crews | A crew service (server state, no chat needed: pings and invites) | Co-play sessions |
+
+## Restructure proposed: the crew (2026-12-03)
+The developer's restructure: the selling point becomes **hiring and upgrading your own criminal crew** (up to 5 slots, a second gacha with 25 characters across the rarities, training at the tycoon, the crew using the rolled weapons, a loadout menu over the base, fights with police and other players' crews). Plan and brainstorm only, nothing built: [[Crew Roster Plan]]. When it starts it reshapes Phase 5 (the base becomes the crew's home) and Phase 4 (crew vs crew).
 
 ## Phase 5: the base (after the city loop)
 Criminal Tycoon's model mapped onto the calls already on record: income per second collected at the base, upgrades through OBT's BUILD menu, a loot drop-off at your base that pays more, passive income paused during and just after a robbery (so robbing always beats idling), rebirths as the long ladder. Plan written when the developer un-parks it.

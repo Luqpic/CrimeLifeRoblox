@@ -10,6 +10,7 @@ sources: ["CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Getaway-Dis
 Calls about the **Robbery System** place. The code is in [[Robbery Heists and Getaway]], [[Robbery Puzzles]] and [[Robbery Prompts]]. Never edit that place unless it is named explicitly.
 
 ## Newest first
+- **2026-12-03: each casino computer's upload calls police, 2 then 3 then 4** (developer: "I suggest that when I rob teh casino, more polices show up as I hack the computers"; picker "Escalate 2, 3, then 4"), toward that computer; the casino plan may then hold 12 alive (its own waves stop at 8). [[70 Batches/2026-12-03 Seated Talks Stuck Police Casino Lounge Crew Plan|2026-12-03 Seated Talks Stuck Police Casino Lounge Crew Plan]]
 - **2026-12-03: a fingerprint match opens the vault at once** (developer: "Thsi bank vault door doesn't work when I crack the code"); closing it is still the hold. [[70 Batches/2026-12-03 Vault Door Death Lines Lively Civilians Glitch Hunt|2026-12-03 Vault Door Death Lines Lively Civilians Glitch Hunt]]
 - **2026-12-02: the casino upload ring is 12 studs** (picker "12 studs", back to the original; it was 18 since the morning). [[2026-12-02 Crates Thug Facing Guard Baton Finishers]]
 - **2026-12-02: a melee guard swings only with the player within 4 studs, measured flat between the roots** (picker "Baton hits me from too far"). [[2026-12-02 Crates Thug Facing Guard Baton Finishers]]

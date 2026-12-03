@@ -26,6 +26,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local Constants = require(ReplicatedStorage.Wanted.Constants)
+local CALL_SEARCH = 25 -- seconds a called officer searches toward its goal (Call)
 local EditRig = require(ServerScriptService.Heist.EditRig)
 local STATE = require(ServerScriptService.Enemy.Scripts.EnemyAI).State
 
@@ -217,8 +218,12 @@ function HeistPolice:_alive(entry): number
 	return #officers
 end
 
-function HeistPolice:_sendWave(entry, index: number)
-	local n = HeistPolice.waveSize(entry.plan, index, self:_alive(entry), self.room())
+-- A wave of the plan (index: its wave number), or a call (`size` officers up to `cap` alive, heading for `goal`).
+function HeistPolice:_sendWave(entry, index: number?, size: number?, cap: number?, goal: Vector3?)
+	cap = cap or entry.plan.cap
+	local n = if size
+		then math.max(0, math.min(size, (cap :: number) - self:_alive(entry), self.room()))
+		else HeistPolice.waveSize(entry.plan, index :: number, self:_alive(entry), self.room())
 	if n <= 0 then
 		return
 	end
@@ -227,7 +232,7 @@ function HeistPolice:_sendWave(entry, index: number)
 		for _ = 1, n do
 			-- Re-checked per officer: a squad or the other plan may have taken the room since, or the session may have
 			-- been cleared while this wave waited a frame (review minor 4).
-			if self._session ~= session or self.bank:GetState() ~= "Active" or self.room() <= 0 or self:_alive(entry) >= entry.plan.cap then
+			if self._session ~= session or self.bank:GetState() ~= "Active" or self.room() <= 0 or self:_alive(entry) >= cap then
 				break
 			end
 			entry.next = entry.next % #entry.markers + 1
@@ -246,10 +251,27 @@ function HeistPolice:_sendWave(entry, index: number)
 					-- Store police (2026-11-20): this officer closes in to this share of its engage range (its own config).
 					ai.config.preferredRangeFraction = entry.plan.preferredRangeFraction
 				end
+				if goal then
+					ai:investigate(goal)
+					-- long enough to get there: the 5 s default search ran out halfway across the casino floor and they
+					-- went back to patrolling their door (measured 2026-12-03: 100 -> 40 studs, then Patrol)
+					ai.searchUntil = os.clock() + CALL_SEARCH
+				end
 			end
 			self.wait() -- one officer a frame
 		end
 	end)
+end
+
+-- Called police (2026-12-03, developer: "when I rob teh casino, more polices show up as I hack the computers"; picker
+-- "Escalate 2, 3, then 4"): `n` more of the timed plan, now, at its markers, heading for `goal`; the timed plan's
+-- callCap (else its cap) bounds them with its waves, and POLICE_CAP's room as ever. Only during the robbery.
+function HeistPolice:Call(n: number, goal: Vector3?)
+	if self.bank:GetState() ~= "Active" then
+		return
+	end
+	local plan = self._timed.plan
+	self:_sendWave(self._timed, nil, n, plan.callCap or plan.cap, goal)
 end
 
 -- Officers with no target head for the robber nearest their side's first marker, when a path from that marker leads

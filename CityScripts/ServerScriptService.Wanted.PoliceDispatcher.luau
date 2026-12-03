@@ -21,6 +21,8 @@
 -- Heist police (2026-11-20): spawnLoose takes a target filter and returns the officer's EnemyAI (Heist.Services.
 -- HeistPolice sends officers into a robbed building through it), room() is the free POLICE_CAP room, and
 -- addSquadHold lets a robbery hold a participant's squad until its first wave.
+-- Out of a finished robbery (evict, 2026-12-03): officers left inside a building whose robbery ended come out at its
+-- ExitSpawn after the robbers and search where they are now.
 -- start() is called by WantedRunner.
 local CollectionService = game:GetService("CollectionService")
 local PathfindingService = game:GetService("PathfindingService")
@@ -721,8 +723,123 @@ function PoliceDispatcher.isSeen(player: Player, except: Instance?): boolean
 	return false
 end
 
+-- ===== out of a finished robbery =====
+
+-- 2026-12-03 (developer: "If you have a gun fight inside of the robbery places and the building automatically finishes,
+-- you will be teleported out but teh police you fought with is stuck inside"; picker "Come out after you"): a robbery
+-- ends (its LocationState leaves Active, after its timer's eject has put the robbers at the ExitSpawn) and EVICT_DELAY s
+-- later every live officer still in the building's zones stands up round the ExitSpawn (EVICT_MIN to EVICT_MAX out, on
+-- the ground there, never back inside) and searches where the nearest wanted player now stands; squads believe it too.
+-- Guards (not the Police faction) keep their posts; an officer whose target is still inside stays on them.
+local EVICT_DELAY, EVICT_MIN, EVICT_MAX, EVICT_NEAR = 1.5, 8, 14, 60
+local ZONE_FOLDER = { Bank = "HeistZones", SlowFoods = "SlowFoodsZones", Gas2Go = "Gas2GoZones",
+	NewsStation = "NewsStationZones", Casino = "CasinoZones" }
+
+local function exitOf(loc: string): Vector3?
+	local markers = Workspace:FindFirstChild(MARKERS[loc] or "")
+	for _, child in markers and markers:GetChildren() or {} do
+		if child:IsA("BasePart") and string.sub(child.Name, -9) == "ExitSpawn" then
+			return child.Position
+		end
+	end
+	return nil
+end
+
+-- Returns how many officers came out.
+function PoliceDispatcher.evict(loc: string): number
+	local zones = {}
+	local folder = Workspace:FindFirstChild(ZONE_FOLDER[loc] or "")
+	for _, zone in folder and folder:GetChildren() or {} do
+		if zone:IsA("BasePart") then
+			table.insert(zones, partBox(zone))
+		end
+	end
+	local exit = exitOf(loc)
+	if #zones == 0 or not exit then
+		return 0
+	end
+	local function inside(position: Vector3): boolean
+		for _, box in zones do
+			if inBox(box, position, false) then
+				return true
+			end
+		end
+		return false
+	end
+	local wanted = {}
+	for _, player in Players:GetPlayers() do
+		local root = isWanted(player) and rootOf(player)
+		if root and not inside(root.Position) and (root.Position - exit).Magnitude <= EVICT_NEAR then
+			table.insert(wanted, root)
+			lastSeen[player] = root.Position -- the squads' believed spot: out here now, not where it was in there
+		end
+	end
+	local moved = 0
+	for _, ai in EnemyAI.getLive() do
+		local root = ai.rootPart
+		local target = typeof(ai.target) == "Instance" and ai.target:IsA("Player") and rootOf(ai.target)
+		if ai.config.faction ~= FACTION or not (root and root.Parent) or not inside(root.Position)
+			or (target and inside(target.Position))
+		then
+			continue
+		end
+		local spot = nil
+		for _ = 1, 16 do
+			local angle = math.random() * 2 * math.pi
+			local radius = EVICT_MIN + math.random() * (EVICT_MAX - EVICT_MIN)
+			local top = exit + Vector3.new(math.cos(angle) * radius, 6, math.sin(angle) * radius)
+			local hit = Workspace:Raycast(top, Vector3.new(0, -14, 0), worldParams())
+			if hit and math.abs(hit.Position.Y - exit.Y) < 4 and not inside(hit.Position) then
+				spot = hit.Position + Vector3.new(0, Constants.SPAWN_HEIGHT, 0)
+				break
+			end
+		end
+		spot = spot or exit + Vector3.new(0, Constants.SPAWN_HEIGHT, 0)
+		ai:_clearPath()
+		ai.character:PivotTo(CFrame.lookAt(spot, Vector3.new(exit.X, spot.Y, exit.Z)))
+		ai.spawnPosition = spot
+		local chased, best = nil, math.huge
+		for _, theirs in wanted do
+			local d = (theirs.Position - spot).Magnitude
+			if d < best then
+				chased, best = theirs, d
+			end
+		end
+		if chased then
+			ai:investigate(chased.Position)
+			ai.lastKnownPosition = chased.Position
+		end
+		moved += 1
+	end
+	return moved
+end
+
 function PoliceDispatcher.start()
 	WantedService.setSeenProvider(PoliceDispatcher.isSeen)
+	task.spawn(function()
+		local shared = ReplicatedStorage:WaitForChild("HeistShared", 30)
+		local states = shared and shared:WaitForChild("LocationState", 30)
+		if not states then
+			warn("[PoliceDispatcher] no HeistShared.LocationState: police are not moved out of finished robberies")
+			return
+		end
+		for loc in MARKERS do
+			local attribute = loc .. "State"
+			local last = states:GetAttribute(attribute)
+			states:GetAttributeChangedSignal(attribute):Connect(function()
+				local now = states:GetAttribute(attribute)
+				if last == "Active" and now ~= "Active" then
+					task.delay(EVICT_DELAY, function()
+						local ok, err = pcall(PoliceDispatcher.evict, loc)
+						if not ok then
+							warn("[PoliceDispatcher] evict " .. loc .. ": " .. tostring(err))
+						end
+					end)
+				end
+				last = now
+			end)
+		end
+	end)
 	local function forgetPlayer(player)
 		alarmAnchor[player] = nil
 		lastSeen[player] = nil

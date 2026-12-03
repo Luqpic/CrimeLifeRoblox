@@ -104,6 +104,8 @@ local updateUploadRings: () -> () = function() end -- (set below with the comput
 local heistPolice, jewel, jewelGetaway, location
 local hackedFlags = {} -- [computer index] = true once its upload finished this robbery
 local hackedCount = 0
+local uploadCalled = {} -- [computer index] = true once its upload called police this robbery (Config.HackPolice)
+local uploadsStarted = 0
 local doorOpen = false
 
 local function participantsToast(text: string)
@@ -328,6 +330,8 @@ end
 local function resetDoor()
 	table.clear(hackedFlags)
 	hackedCount = 0
+	table.clear(uploadCalled)
+	uploadsStarted = 0
 	for i = 1, #lamps do setLamp(i, false) end
 	buttonPrompt.Enabled = false
 	setDoor(false)
@@ -465,7 +469,17 @@ for i, model in ipairs(computerModels) do
 		onRefused = function(player, reason)
 			if reason == "not_participant" or reason == "carrying_supplies" then notifyRefused(player, reason) end
 		end,
-		onLive = function(player) net:Toast(player, "Upload started. Hold the computer.") end,
+		onLive = function(player)
+			net:Toast(player, "Upload started. Hold the computer.")
+			-- 2026-12-03 (developer: "more polices show up as I hack the computers"; picker "Escalate 2, 3, then 4"):
+			-- each computer's first upload this robbery calls police through the doors toward it, more each time
+			if not uploadCalled[i] and heistPolice then
+				uploadCalled[i] = true
+				uploadsStarted += 1
+				local sizes = Config.HackPolice
+				heistPolice:Call(sizes[math.min(uploadsStarted, #sizes)], model:GetPivot().Position)
+			end
+		end,
 		onComplete = function()
 			if hackedFlags[i] then return end
 			hackedFlags[i] = true

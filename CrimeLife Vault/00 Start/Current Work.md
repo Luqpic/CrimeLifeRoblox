@@ -10,6 +10,17 @@ sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs 
 **Read this first after a context compaction.** It holds the request in progress, every answer the developer gave, what is done and what is next. Update it after each step. When a part is finished, it moves to a batch note in `70 Batches/` and the line here says so.
 
 
+## NEWEST request (2026-12-03, round 5): seated talks, stuck police, Gas2Go spread, casino lounge, hack police, crew plan. DONE, see [[70 Batches/2026-12-03 Seated Talks Stuck Police Casino Lounge Crew Plan|2026-12-03 Seated Talks Stuck Police Casino Lounge Crew Plan]]
+Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-03 Seated Talks Stuck Police Casino Lounge Crew Plan|2026-12-03 Seated Talks Stuck Police Casino Lounge Crew Plan]]. Saved to the local file; never published. Commit "Batch: Seated Talks Stuck Police Casino Lounge Crew Plan" (not pushed).
+**Next when the developer is back:** the checks in [[Open Items]] (which lounge Image #19 is, the casino by eye, a phone, two players) and the crew plan's questions.
+- [x] 1. Seated customer stays seated in a talk; body shows in a first-person talk.
+- [x] 2. Police inside a closing place come out after you.
+- [x] 3. Gas2Go visitors use every rack and the pumps.
+- [~] 4. Casino couches: north lounge only (south lounges walled in).
+- [x] 5. 2, 3, then 4 officers per computer upload (cap 12).
+- [x] 6. Crew restructure planned ([[Crew Roster Plan]]), not built.
+- [x] Extras: walkers never jump (Bank steps), guards keep their floor.
+
 ## NEWEST request (2026-12-03, round 4): vault door, death lines, lively civilians, glitch hunt. DONE, see [[70 Batches/2026-12-03 Vault Door Death Lines Lively Civilians Glitch Hunt|2026-12-03 Vault Door Death Lines Lively Civilians Glitch Hunt]]
 Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-03 Vault Door Death Lines Lively Civilians Glitch Hunt|2026-12-03 Vault Door Death Lines Lively Civilians Glitch Hunt]]. Saved to the local file; never published. Commit "Batch: Vault Door Death Lines Lively Civilians Glitch Hunt" (not pushed).
 **Next when the developer is back:** the checks in [[Open Items]] (crack the vault by hand, a phone, the glitch deaths not walked, image #15's tables, the civilians by eye).

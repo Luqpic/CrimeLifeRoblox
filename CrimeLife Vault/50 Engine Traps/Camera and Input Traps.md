@@ -107,3 +107,6 @@ The roads carry invisible, non-colliding light slabs (`SurfaceLightRoad`) about 
 
 ## Activated fires on the release (2026-12-03)
 `GuiButton.Activated` fires when the click or tap is released, so a timing game read the press late (the developer saw a red miss after clicking on the line). For a timed press, count `InputBegan` (MouseButton1 or Touch) on the button. [[70 Batches/2026-12-03 Cinematic Lights Casino Staff Cuff Puzzle|2026-12-03 Cinematic Lights Casino Staff Cuff Puzzle]]
+
+## First person hides the body under a Scriptable camera (2026-12-03)
+In first person the PlayerModule sets every body part's `LocalTransparencyModifier` to 1; switching to a Scriptable talk camera does not reset it, so the player's body stayed invisible in the talk shot. Set the modifier to 0 for the camera's run (and leave it to the PlayerModule after). [[70 Batches/2026-12-03 Seated Talks Stuck Police Casino Lounge Crew Plan|2026-12-03 Seated Talks Stuck Police Casino Lounge Crew Plan]]

@@ -94,6 +94,8 @@ local SHOT_NEAR, IMPACT_RANGE = 40, 8
 -- inside a talking one at the Gas2Go counter): they still pass through each other on the move (no jams on a footpath),
 -- but never stop within CROWD studs of another: free spots, a place in a line, and a step aside for two standing together.
 local CROWD = 2.2
+local agent = { AgentRadius = 1.5, AgentHeight = 5, AgentCanJump = true, WaypointSpacing = 4,
+	Costs = { OpenLot = 3, GangTurf = 40 } }
 -- a walk with no progress for STALL_SECONDS gives up; a shelf spot it was heading for rests SHELF_REST seconds
 local STALL_SECONDS, SHELF_REST = 1.5, 120
 -- Busy landmarks (2026-12-03, developer: "when you visit a landmark, there's already civilians inside of that place";
@@ -166,13 +168,20 @@ CivilianService.LANDMARKS = {
 	-- the lobby's waiting chairs first (2026-12-03, developer: "You can use the chairs here for teh civlians to sit")
 	Bank = { marker = { "HeistMarkers", "ExitSpawn" }, skip = {}, chairs = "Chairs",
 		steps = { "seat", "queue", "look?" }, suitcase = true },
-	-- the aisles' stock (2026-12-03, developer: "Make the civilians come to the shelf area in the gas2go more often")
-	Gas2Go = { marker = { "Gas2GoMarkers", "Gas2GoExitSpawn" }, skip = {}, shelves = { "Cans1", "IceCreams" },
-		steps = { "browse", "browse", "browse?", "queue" }, take = "Bag" },
+	-- the aisles (2026-12-03, developer: "Make the civilians come to the shelf area in the gas2go more often"; then "have
+	-- more NPCs go the shelves on the other side (near the storage room) ... scatter them around teh station", picker
+	-- "All racks + pumps"): every rack, fridge and freezer the door reaches, and the pumps outside
+	Gas2Go = { marker = { "Gas2GoMarkers", "Gas2GoExitSpawn" }, skip = {},
+		racks = { folder = "BuildingGasStation", skip = { Locker = true, Computer = true } },
+		pumps = { folder = "Gas Station (Outside)", size = Vector3.new(6.2, 6.8, 2) },
+		steps = { "pump?", "browse", "browse", "browse?", "queue" }, take = "Bag" },
 	NewsStation = { marker = { "NewsStationMarkers", "NewsStationExitSpawn" }, skip = {},
 		steps = { "look", "seat?", "queue" } },
+	-- the lounge couches (2026-12-03, developer: "I also want them chilling and sitting at these couches too while
+	-- chatting"; picker "About half lounge"): "seat|machine" is one of the two
 	Casino = { marker = { "CasinoMarkers", "CasinoExitSpawn" }, skip = {}, machines = { "CasinoSlot", "CasinoJackpot" },
-		steps = { "machine", "look?", "machine?" }, suitcase = true, noStaff = true },
+		couches = { root = "Map.Robbery.CasinoMain", name = "Couch", staffTag = "CasinoCashier" },
+		steps = { "seat|machine", "machine?", "look?" }, suitcase = true, noStaff = true },
 }
 local LANDMARKS = CivilianService.LANDMARKS
 
@@ -311,6 +320,31 @@ local function standAt(p: Vector3, exclude: { Instance }): Vector3?
 	end
 	return stand
 end
+
+-- A walk from `from` to `to` on foot: a path that never rises more than CLIMB_MAX studs over both its ends. Walkers never
+-- jump (walkTo), and the nav mesh plans jumps up onto the casino's couches and along the tops of its 11-stud divider walls
+-- (measured 2026-12-03: the south lounges' paths ran 15 studs up; walk-ins climbed, stalled and never sat).
+local CLIMB_MAX = 1.5
+local reachPath: Path? = nil
+local function reachable(from: Vector3, to: Vector3): boolean
+	local path = reachPath or PathfindingService:CreatePath(agent)
+	reachPath = path
+	local ok = pcall(function()
+		path:ComputeAsync(from, to)
+	end)
+	if not ok or path.Status ~= Enum.PathStatus.Success then
+		return false
+	end
+	local waypoints = path:GetWaypoints()
+	local top = math.max(waypoints[1].Position.Y, waypoints[#waypoints].Position.Y) + CLIMB_MAX
+	for _, wp in waypoints do
+		if wp.Position.Y > top then
+			return false
+		end
+	end
+	return true
+end
+CivilianService._reachable = reachable
 
 local function characters(): { Instance }
 	local list: { Instance } = {}
@@ -478,16 +512,18 @@ local seatFolder: Folder? = nil
 local seatRay = RaycastParams.new()
 seatRay.FilterType = Enum.RaycastFilterType.Include
 
-local function makeSeat(loc: string, top: Vector3, facing: Vector3, chair: Instance, tablePart: BasePart?): any?
+local function makeSeat(loc: string, top: Vector3, facing: Vector3, chair: Instance, tablePart: BasePart?, offsets: { Vector3 }?, from: Vector3?): any?
 	-- back and beside the chair: straight beside it the stand box meets the table's bounding box (5.3 wide), and the
-	-- chair's own box is left out (2026-12-03, every SlowFoods chair was refused)
+	-- chair's own box is left out (2026-12-03, every SlowFoods chair was refused). `from`: the stand must be reachable on
+	-- foot from there (the casino's couches)
 	local exclude = characters()
 	table.insert(exclude, chair)
 	local right = facing:Cross(Vector3.yAxis)
 	local stand = nil
-	for _, offset in { right * 2.2 - facing * 1.6, -right * 2.2 - facing * 1.6, -facing * 2.6 } do
-		stand = standAt(top + offset, exclude)
-		if stand then
+	for _, offset in offsets or { right * 2.2 - facing * 1.6, -right * 2.2 - facing * 1.6, -facing * 2.6 } do
+		local at = standAt(top + offset, exclude)
+		if at and (not from or reachable(from, at)) then
+			stand = at
 			break
 		end
 	end
@@ -522,13 +558,98 @@ local function seatsOf(loc: string): { any }
 	local map = Workspace:FindFirstChild("Map")
 	local model = if loc == PUBLIC then map else Workspace:FindFirstChild(loc)
 	local robbery = if loc == PUBLIC and map then map:FindFirstChild("Robbery") else nil -- (the Casino's own)
-	if not (model and seatFolder) then
-		return list
-	end
 	local function seatTop(chair: Instance, at: Vector3, height: number): Vector3?
 		seatRay.FilterDescendantsInstances = { chair }
 		local hit = Workspace:Raycast(at + Vector3.new(0, height, 0), Vector3.new(0, -height * 2, 0), seatRay)
 		return hit and hit.Position
+	end
+	local lm = LANDMARKS[loc]
+	-- Couches (the Casino's lounges): three seats along each, facing away from its back (its highest part); the couches
+	-- round one table are one set, so two sitting there chat (seatedChat).
+	local couches = lm and lm.couches
+	local root: Instance? = if couches then Workspace else nil
+	for name in string.gmatch(couches and couches.root or "", "[^%.]+") do
+		root = root and root:FindFirstChild(name)
+	end
+	if root and seatFolder then
+		-- not the staff's: the two couches behind the casino's front desk (its cashiers' spots, `staffTag`, 6 studs off)
+		local staff = {}
+		for _, mark in CollectionService:GetTagged(couches.staffTag or "") do
+			if mark:IsA("BasePart") then
+				table.insert(staff, mark.Position)
+			elseif mark:IsA("Model") then
+				table.insert(staff, mark:GetPivot().Position)
+			end
+		end
+		local found = {}
+		local entrance = entranceOf(loc)
+		for _, couch in root:GetChildren() do
+			if couch:IsA("Model") and couch.Name == couches.name then
+				local cf, size = couch:GetBoundingBox()
+				local staffs = false
+				for _, at in staff do
+					staffs = staffs or flat(at - cf.Position).Magnitude < 12
+				end
+				if not staffs then
+					table.insert(found, { couch = couch, cf = cf, size = size, set = nil })
+				end
+			end
+		end
+		-- one set per lounge: a couch within 16 studs of another shares its set (spread until nothing changes)
+		for i, c in found do
+			c.set = i
+		end
+		local changed = true
+		while changed do
+			changed = false
+			for _, a in found do
+				for _, b in found do
+					if a.set ~= b.set and flat(a.cf.Position - b.cf.Position).Magnitude < 16 then
+						a.set, b.set = math.min(a.set, b.set), math.min(a.set, b.set)
+						changed = true
+					end
+				end
+			end
+		end
+		local sets = {}
+		for _, c in found do
+			sets[c.set] = sets[c.set] or {}
+			local cf, size = c.cf, c.size
+			local alongX = size.X > size.Z
+			local along = flat(if alongX then cf.RightVector else cf.LookVector).Unit
+			local facing = flat(if alongX then cf.LookVector else cf.RightVector).Unit
+			local back: BasePart? = nil
+			for _, part in c.couch:GetDescendants() do
+				if part:IsA("BasePart") and (not back or part.Position.Y + part.Size.Y / 2 > back.Position.Y + back.Size.Y / 2) then
+					back = part
+				end
+			end
+			if back and flat(back.Position - cf.Position):Dot(facing) > 0 then
+				facing = -facing
+			end
+			local half = math.max(size.X, size.Z) / 2
+			local third = half * 2 / 3
+			for _, t in { -third, 0, third } do
+				local top = seatTop(c.couch, cf.Position + along * t + facing * 0.4, 6)
+				-- stood at from outside: behind the couch, else beside its nearer end, never in front. Round the casino's
+				-- tables the couches and the corner plant pots close the ring in front, and the nav mesh misses the pots'
+				-- thin walls: every walk in stalled in a corner (measured 2026-12-03, 8 of 10 couch seats). The sit and the
+				-- stand up are a short step over. Only a stand reachable on foot from the door (`reachable`): the two south
+				-- lounges are walled in by the divider walls and couches (24 of the 36 seats, measured 2026-12-03).
+				local nearEnd, farEnd = along * (half - t + 1.8), -along * (half + t + 1.8)
+				if t < 0 then
+					nearEnd, farEnd = farEnd, nearEnd
+				end
+				local spot = top and entrance and makeSeat(loc, top, facing, c.couch, nil, { -facing * 3.4, nearEnd, farEnd }, entrance)
+				if spot then
+					spot.set = sets[c.set]
+					table.insert(list, spot)
+				end
+			end
+		end
+	end
+	if not (model and seatFolder) then
+		return list
 	end
 	for _, set in model:GetDescendants() do
 		if set:IsA("Model") and string.lower(set.Name) == "table and chairs" and not (robbery and set:IsDescendantOf(robbery)) then
@@ -556,7 +677,6 @@ local function seatsOf(loc: string): { any }
 			end
 		end
 	end
-	local lm = LANDMARKS[loc]
 	local chairs = lm and lm.chairs and model:FindFirstChild(lm.chairs, true)
 	if chairs then
 		for _, chair in chairs:GetChildren() do
@@ -587,54 +707,154 @@ local function freeSeat(loc: string, near: Vector3): any?
 	local best, bestD = nil, math.huge
 	for _, spot in seatsOf(loc) do
 		local d = (spot.stand - near).Magnitude + math.random() * 12 -- the nearest few, not always the same one
-		if not spot.taken and d < bestD then
+		if not spot.taken and os.clock() >= (spot.restUntil or 0) and d < bestD then
 			best, bestD = spot, d
 		end
 	end
 	return best
 end
 
--- The shelves of `loc` (its `shelves`: the product models on them): a place to stand in front of each, facing it, one per
--- spot (the stock on three boards of one shelf is one place). Built once.
-local shelfSpots: { [string]: { any } } = {}
+-- Places to stand at `loc`'s fixtures, facing each (one per side, and one every FIXTURE_STEP studs along a long one), the
+-- ones a body fits at, the door reaches (a path from the entrance: not the locked storage room) and no staff stands by
+-- (the counter). Built once per kind.
+local FIXTURE_STEP = 5
+local fixtureSpots: { [string]: { any } } = {}
 local interiorOf: (string) -> Vector3?
-local function shelvesOf(loc: string): { any }
-	local cached = shelfSpots[loc]
-	if cached then
-		return cached
-	end
+local function spotsAt(key: string, loc: string, fixtures: { Model }, floorY: number): { any }
 	local list = {}
-	local names = LANDMARKS[loc].shelves
-	local model = Workspace:FindFirstChild(loc)
-	local center = interiorOf(loc)
-	if not (names and model and center) then
-		return list -- (not cached: the staff may not have spawned yet)
+	fixtureSpots[key] = list
+	local entrance = entranceOf(loc)
+	local staff = {}
+	for _, member in staffOf(loc) do
+		local root = member:FindFirstChild("HumanoidRootPart") :: BasePart?
+		if root then
+			table.insert(staff, root.Position)
+		end
 	end
-	shelfSpots[loc] = list
-	for _, m in model:GetDescendants() do
-		if m:IsA("Model") and table.find(names, m.Name) then
-			local cf, size = m:GetBoundingBox()
-			-- the thin side faces the aisle
-			local across = flat(if size.X < size.Z then cf.RightVector else cf.LookVector)
-			if across.Magnitude > 0.1 then
-				for _, side in { 1, -1 } do
-					local dir = across.Unit * side
-					local at = Vector3.new(cf.X, center.Y, cf.Z) + dir * (math.min(size.X, size.Z) / 2 + 2.2)
-					local stand = standAt(at, characters())
-					local clear = stand ~= nil
-					for _, other in list do
-						if stand and flat(other.stand - stand).Magnitude < 2.5 then
-							clear = false
-						end
+	for _, m in fixtures do
+		local cf, size = m:GetBoundingBox()
+		local nearStaff = false
+		for _, at in staff do
+			local o = cf:PointToObjectSpace(at)
+			local out = Vector3.new(math.max(math.abs(o.X) - size.X / 2, 0), 0, math.max(math.abs(o.Z) - size.Z / 2, 0))
+			nearStaff = nearStaff or out.Magnitude < 5
+		end
+		local thinX = size.X < size.Z
+		local across = flat(if thinX then cf.RightVector else cf.LookVector)
+		local along = flat(if thinX then cf.LookVector else cf.RightVector)
+		local long, thin = math.max(size.X, size.Z), math.min(size.X, size.Z)
+		local offsets = { 0 }
+		if long >= 2 * FIXTURE_STEP then
+			offsets = {}
+			for t = -long / 2 + FIXTURE_STEP / 2, long / 2 - FIXTURE_STEP / 2 + 0.01, FIXTURE_STEP do
+				table.insert(offsets, t)
+			end
+		end
+		if nearStaff or across.Magnitude < 0.1 then
+			continue
+		end
+		for _, side in { 1, -1 } do
+			for _, t in offsets do
+				local front = Vector3.new(cf.X, floorY, cf.Z) + along.Unit * t
+				local stand = standAt(front + across.Unit * side * (thin / 2 + 2.2), characters())
+				local clear = stand ~= nil
+				for _, other in list do
+					if stand and flat(other.stand - stand).Magnitude < 2.5 then
+						clear = false
 					end
-					if stand and clear then
-						table.insert(list, { stand = stand, look = Vector3.new(cf.X, stand.Y, cf.Z), taken = nil })
-					end
+				end
+				if stand and clear and entrance then
+					clear = reachable(entrance, stand)
+				end
+				if stand and clear then
+					table.insert(list, { stand = stand, look = Vector3.new(front.X, stand.Y, front.Z), taken = nil })
 				end
 			end
 		end
 	end
 	return list
+end
+
+-- The racks of `loc` (its `racks`: the floor-standing furniture in that folder, 2.5 to 9.5 studs tall).
+-- Not goods (2026-12-03): the staff room's couch behind the Gas2Go counter (Fabric) and the potted plants (Grass) stand
+-- among the racks, all named Model; visitors browsed them
+local NOT_RACK = { [Enum.Material.Fabric] = true, [Enum.Material.Grass] = true }
+local function shelvesOf(loc: string): { any }
+	local cached = fixtureSpots[loc .. "Racks"]
+	if cached then
+		return cached
+	end
+	local spec = LANDMARKS[loc].racks
+	local model = Workspace:FindFirstChild(loc)
+	local folder = spec and model and model:FindFirstChild(spec.folder, true)
+	local center = interiorOf(loc)
+	if not (folder and center) then
+		return {} -- (not cached: the staff may not have spawned yet)
+	end
+	local fixtures = {}
+	for _, m in folder:GetChildren() do
+		if m:IsA("Model") and not spec.skip[m.Name] then
+			local _, size = m:GetBoundingBox()
+			local furniture = false
+			for _, d in m:GetDescendants() do
+				furniture = furniture or (d:IsA("BasePart") and NOT_RACK[d.Material] == true)
+			end
+			if size.Y >= 2.5 and size.Y <= 9.5 and math.min(size.X, size.Z) >= 1.5 and not furniture then
+				table.insert(fixtures, m)
+			end
+		end
+	end
+	return spotsAt(loc .. "Racks", loc, fixtures, center.Y)
+end
+
+-- The pumps of `loc` (its `pumps`: the models of that size in that folder), stood at on their outer side.
+local function pumpsOf(loc: string): { any }
+	local cached = fixtureSpots[loc .. "Pumps"]
+	if cached then
+		return cached
+	end
+	local spec = LANDMARKS[loc].pumps
+	local model = Workspace:FindFirstChild(loc)
+	local folder = spec and model and model:FindFirstChild(spec.folder, true)
+	local entrance = entranceOf(loc)
+	if not (folder and entrance) then
+		return {}
+	end
+	local fixtures = {}
+	for _, m in folder:GetChildren() do
+		if m:IsA("Model") then
+			local _, size = m:GetBoundingBox()
+			local want = spec.size
+			if math.abs(size.Y - want.Y) < 0.3 and math.abs(math.max(size.X, size.Z) - want.X) < 0.3
+				and math.abs(math.min(size.X, size.Z) - want.Z) < 0.3
+			then
+				table.insert(fixtures, m)
+			end
+		end
+	end
+	return spotsAt(loc .. "Pumps", loc, fixtures, entrance.Y)
+end
+
+-- The free spot of `spots` furthest from every other civilian (beyond SPREAD studs all alike, a little random), or nil
+-- (2026-12-03, developer: "they're all so clumped in one spot, scatter them around teh station").
+local SPREAD = 20
+local function spreadSpot(spots: { any }, civ: any): any?
+	local best, bestScore = nil, -math.huge
+	for _, spot in spots do
+		if not spot.taken and os.clock() >= (spot.restUntil or 0) and not crowded(spot.stand, civ) then
+			local near = SPREAD
+			for _, other in civs do
+				if other ~= civ and not other.dead then
+					near = math.min(near, flat(other.root.Position - spot.stand).Magnitude)
+				end
+			end
+			local score = near + math.random() * 6
+			if score > bestScore then
+				best, bestScore = spot, score
+			end
+		end
+	end
+	return best
 end
 
 -- Where `loc`'s inside is: in front of its counters (its staff), or among its machines.
@@ -948,7 +1168,12 @@ local function setMode(civ: any, mode: string, data: any?)
 		return
 	end
 	leaveQueue(civ)
-	unsit(civ)
+	-- a seated civilian talks from the seat (2026-12-03, developer: "If you talk to a customer that's sitting, they break
+	-- off animation"): standing them up beside the chair under the talk camera broke the pose
+	local keepSeat = mode == "talk" and civ.seatSpot ~= nil
+	if not keepSeat then
+		unsit(civ)
+	end
 	if civ.machine then
 		civ.machine.taken = nil
 		civ.machine = nil
@@ -959,7 +1184,9 @@ local function setMode(civ: any, mode: string, data: any?)
 	civ.idleAt = nil
 	civ.mode, civ.data = mode, data or {}
 	civ.token += 1
-	play(civ, nil)
+	if not keepSeat then
+		play(civ, nil) -- (a seated talk keeps the sit clip)
+	end
 	civ.humanoid:MoveTo(civ.root.Position)
 	civ.model:SetAttribute("Calling", false)
 	civ.model:SetAttribute("Mode", mode)
@@ -1029,9 +1256,9 @@ local function walkTo(civ: any, token: number, goal: Vector3, speed: number, onw
 	local waypoints = civ.path:GetWaypoints()
 	for i = 2, #waypoints do
 		local wp = waypoints[i]
-		if wp.Action == Enum.PathWaypointAction.Jump then
-			civ.humanoid.Jump = true
-		end
+		-- a Jump waypoint is walked, never jumped: a walker steps up the city's 2-stud steps on its own, and a jump threw it
+		-- back off them (the Bank's front steps, measured 2026-12-03: walking in 6.9 s with no stall, jumping 11.5 s with 3
+		-- stalls; 13 walk-ins bounced at the bottom in 30 s and none sat down)
 		civ.humanoid:MoveTo(wp.Position)
 		local started = os.clock()
 		-- the next waypoint before this one is reached: at RUN_SPEED a 0.1 s look covered the 2.5 studs, so a runner stopped
@@ -1336,6 +1563,11 @@ STEPS.seat = function(civ: any, token: number, loc: string): boolean
 		if spot.taken == civ then
 			spot.taken = nil
 		end
+		if still(civ, token) then
+			-- unreachable from here (a path that climbs the furniture, or someone in the way): the others skip it a while,
+			-- as a rack spot
+			spot.restUntil = os.clock() + SHELF_REST
+		end
 		return still(civ, token)
 	end
 	civ.seatSpot = spot
@@ -1376,30 +1608,35 @@ end
 local browseRay = RaycastParams.new()
 browseRay.FilterType = Enum.RaycastFilterType.Exclude
 browseRay.RespectCanCollide = true
-STEPS.browse = function(civ: any, token: number, loc: string): boolean
-	local free = {}
-	for _, spot in shelvesOf(loc) do
-		if not spot.taken and os.clock() >= (spot.restUntil or 0) and not crowded(spot.stand, civ) then
-			table.insert(free, spot)
-		end
+-- At a fixture spot for `seconds` with `clip`, facing it. A walk that stalls rests the spot (a tight aisle).
+local function useSpot(civ: any, token: number, spot: any, clip: string, seconds: number): boolean
+	spot.taken = civ
+	local ok = walkTo(civ, token, spot.stand, WALK_SPEED)
+	if ok then
+		face(civ, spot.look)
+		play(civ, clip)
+		ok = pause(civ, token, seconds)
+		play(civ, nil)
+	elseif still(civ, token) then
+		spot.restUntil = os.clock() + SHELF_REST -- unreachable from here: others skip it a while
+		ok = true
 	end
-	if #free > 0 then
-		local spot = pick(free)
-		spot.taken = civ
-		local ok = walkTo(civ, token, spot.stand, WALK_SPEED)
-		if ok then
-			face(civ, spot.look)
-			play(civ, "browse")
-			ok = pause(civ, token, 5 + math.random() * 6)
-			play(civ, nil)
-		elseif still(civ, token) then
-			spot.restUntil = os.clock() + SHELF_REST -- unreachable from here (a tight aisle): others skip it a while
-			ok = true
-		end
-		if spot.taken == civ then
-			spot.taken = nil
-		end
-		return ok and still(civ, token)
+	if spot.taken == civ then
+		spot.taken = nil
+	end
+	return ok and still(civ, token)
+end
+
+-- A pump outside: waiting for the tank to fill.
+STEPS.pump = function(civ: any, token: number, loc: string): boolean
+	local spot = spreadSpot(pumpsOf(loc), civ)
+	return if spot then useSpot(civ, token, spot, "wait", 8 + math.random() * 6) else true
+end
+
+STEPS.browse = function(civ: any, token: number, loc: string): boolean
+	local spot = spreadSpot(shelvesOf(loc), civ)
+	if spot then
+		return useSpot(civ, token, spot, "browse", 5 + math.random() * 6)
 	end
 	local p = insideSpot(loc)
 	if not p or not walkTo(civ, token, p, WALK_SPEED) then
@@ -1500,7 +1737,8 @@ local function visitSteps(civ: any, token: number, loc: string, inside: boolean)
 		return
 	end
 	for _, step in LANDMARKS[loc].steps do
-		local name, optional = string.match(step, "^(%a+)(%??)$")
+		local names, optional = string.match(step, "^([%a|]+)(%??)$")
+		local name = names and pick(string.split(names, "|")) -- "a|b": one of them
 		if name and STEPS[name] and (optional == "" or math.random() < 0.5) then
 			if not STEPS[name](civ, token, loc) or not still(civ, token) then
 				return
@@ -1587,14 +1825,19 @@ MODES.listen = function(civ: any, token: number)
 end
 
 MODES.talk = function(civ: any, token: number)
-	play(civ, nil)
+	local seated = civ.seatSpot ~= nil -- (kept sitting: the sit clip plays on, no turning on the seat)
+	if not seated then
+		play(civ, nil)
+	end
 	local player = civ.data.player
 	while still(civ, token) and os.clock() < civ.data.untilTime do
 		local theirs = rootOf(player)
 		if not theirs or (theirs.Position - civ.root.Position).Magnitude > TALK_LEAVE then
 			break
 		end
-		face(civ, theirs.Position)
+		if not seated then
+			face(civ, theirs.Position)
+		end
 		task.wait(0.3)
 	end
 end
@@ -2190,9 +2433,6 @@ local function remove(civ: any)
 	byModel[civ.model] = nil
 	civ.model:Destroy()
 end
-
-local agent = { AgentRadius = 1.5, AgentHeight = 5, AgentCanJump = true, WaypointSpacing = 4,
-	Costs = { OpenLot = 3, GangTurf = 40 } }
 
 -- `seedLoc`: a busy landmark's visitor, spawned inside it (its visit starts there).
 function CivilianService.spawnAt(point: Vector3, seedLoc: string?): any?

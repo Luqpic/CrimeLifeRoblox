@@ -35,6 +35,12 @@ local PATH_AGENT = { AgentRadius = 2, AgentHeight = 5, AgentCanJump = true }
 local PATROL_RADIUS = 8
 local PATROL_WALK_SPEED = 6
 local PATROL_DWELL_MIN, PATROL_DWELL_MAX = 3, 6
+-- A beat point needs floor within BEAT_FLOOR_DROP studs under the post's height, else it is skipped (a balcony edge, the pit).
+local BEAT_FLOOR_DROP = 6
+-- ...and its path keeps within BEAT_LEVEL studs of the post's height (waypoints run about 0.8 over the floor).
+local BEAT_LEVEL = 2.5
+local floorParams = RaycastParams.new()
+floorParams.RespectCanCollide = true
 -- A melee guard (Security's Baton) has no use for cover: it goes for its target anywhere within the location's
 -- GuardSightRange of its post (its building), and having lost sight of it goes where it was last seen for MELEE_MEMORY
 -- seconds before its beat (developer, 2026-11-30: the guard "keep s backing away from me despite them havig a melee
@@ -504,6 +510,17 @@ function GuardPost:_walkTo(goal: Vector3, straight: boolean)
 		local path = PathfindingService:CreatePath(PATH_AGENT)
 		local ok = pcall(function() path:ComputeAsync(root.Position, goal) end)
 		if self._walkGoal ~= goal then return end -- a newer walk since
+		if ok and path.Status == Enum.PathStatus.Success and not straight then
+			-- a beat stays on its post's floor (2026-12-03): the nav mesh ran the casino guards' beats over the couches, the
+			-- plant pots and the divider walls' tops, and off the balcony to the lounge below, where they stood for good
+			local y = self.marker.Position.Y
+			for _, waypoint in path:GetWaypoints() do
+				if math.abs(waypoint.Position.Y - y) > BEAT_LEVEL then
+					self:_endWalk()
+					return
+				end
+			end
+		end
 		if ok and path.Status == Enum.PathStatus.Success then
 			self._waypoints, self._waypointIndex = path:GetWaypoints(), 2
 		elseif straight then
@@ -565,7 +582,12 @@ function GuardPost:_patrol(now: number, radius: number?, speed: number?)
 	if now < self._patrolNextAt then return end
 	self._patrolNextAt = now + PATROL_DWELL_MAX -- the wait when this leg's path fails
 	local angle, distance = math.random() * 2 * math.pi, (radius or PATROL_RADIUS) * math.sqrt(math.random())
-	self:_walkTo(self.marker.Position + Vector3.new(math.cos(angle) * distance, 0, math.sin(angle) * distance), false)
+	local point = self.marker.Position + Vector3.new(math.cos(angle) * distance, 0, math.sin(angle) * distance)
+	-- the post's own floor only (2026-12-03): a point past a balcony edge pathed the casino's upstairs guards down to the
+	-- lounge, where they stood under their post for good and blocked the visitors' only way to the south couches
+	floorParams.FilterDescendantsInstances = { self._guard }
+	if not workspace:Raycast(point + Vector3.new(0, 3, 0), Vector3.new(0, -3 - BEAT_FLOOR_DROP, 0), floorParams) then return end
+	self:_walkTo(point, false)
 end
 
 -- A melee guard goes straight for its target (in sight) while the target stays within its sight range of the post

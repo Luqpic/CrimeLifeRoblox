@@ -204,3 +204,9 @@ A player hit (`Blaster.Events.Tagged`) on a non-player NPC whose root is inside 
 
 ## Vault rolls after the match, a plain + (2026-12-03, round 4)
 `VaultDoor`: the fingerprint match's `done` sets `_scanned`, relabels and calls `Toggle()`: the door rolls at once (it waited for a second silent `HOLD_DURATION` hold). Closing is still the hold. Live: open in 8.3 s, then "Close the Vault". Test: `VaultDoorSpec`. The duffel card's `UpgradeButton` (`HeistClient`) draws its + as two bar crosses (outline 18 x 7 under white 14 x 3), no stroke. [[70 Batches/2026-12-03 Vault Door Death Lines Lively Civilians Glitch Hunt|2026-12-03 Vault Door Death Lines Lively Civilians Glitch Hunt]]
+
+## Uploads call police (2026-12-03, round 5)
+`CasinoServer`: each computer's first upload this robbery (`uploadCalled[i]`, cleared in `resetDoor`) calls `heistPolice:Call(Config.HackPolice[k], computer)` (k = uploads started: 2, 3, 4) after the "Upload started" toast. Config: `HackPolice`, `HeistPolice.callCap` 12. When the robbery ends, police still inside come out after the robber ([[Police and Wanted]], `evict`). [[70 Batches/2026-12-03 Seated Talks Stuck Police Casino Lounge Crew Plan|2026-12-03 Seated Talks Stuck Police Casino Lounge Crew Plan]]
+
+## Guards keep their floor (2026-12-03, round 5)
+`GuardPost:_patrol`: a beat point needs floor within `BEAT_FLOOR_DROP` 6 under it (a ray, the guard excluded); `_walkTo` for a beat (not straight) ends at once if a waypoint is more than `BEAT_LEVEL` 2.5 from the post's height. The casino's balcony guards had walked off the edge to the lounge and stood there for good; ground guards' beats climbed couches and the divider walls. Every location's guards. [[70 Batches/2026-12-03 Seated Talks Stuck Police Casino Lounge Crew Plan|2026-12-03 Seated Talks Stuck Police Casino Lounge Crew Plan]]

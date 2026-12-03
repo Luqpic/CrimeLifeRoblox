@@ -117,3 +117,6 @@ See [[Batch Log]].
 
 ## A close during the death screen waits (2026-12-03, round 4)
 `DialogModule.endTalk`: while PlayerGui's `DeathScreenUp` is set, one waiter per talk (`_closeAfterDeath`) polls every 0.2 s (30 s at most) and then closes at once; `endOnDeath` just calls `endTalk`. The supplier's late answer closed the talk under the death screen and the restore brought its LEAVE Q back over the new life (image #17). [[70 Batches/2026-12-03 Vault Door Death Lines Lively Civilians Glitch Hunt|2026-12-03 Vault Door Death Lines Lively Civilians Glitch Hunt]]
+
+## Seated talks, first person (2026-12-03, round 5)
+A seated civilian stays seated in a talk (`CivilianService.setMode`: `keepSeat` skips `unsit` and the clip stop; `MODES.talk` turns only a standing one to face you). `DialogModule.talkCamera` ends by setting `LocalTransparencyModifier` 0 on the player's parts and decals: in first person the camera script had faded them to 1 and stops updating once the camera is Scriptable, so the player was invisible in the talk shot. Live: head 1.00 before, 0 of 28 parts faded during; a Bank sitter stayed on its `BankSeat` with the sit clip for the whole talk and walked on after LEAVE. [[70 Batches/2026-12-03 Seated Talks Stuck Police Casino Lounge Crew Plan|2026-12-03 Seated Talks Stuck Police Casino Lounge Crew Plan]]
