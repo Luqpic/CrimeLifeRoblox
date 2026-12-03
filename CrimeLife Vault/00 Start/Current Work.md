@@ -12,11 +12,11 @@ sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs 
 
 ## NEWEST request (2026-12-03, round 5): seated talks, stuck police, Gas2Go spread, casino lounge, hack police, crew plan. DONE, see [[70 Batches/2026-12-03 Seated Talks Stuck Police Casino Lounge Crew Plan|2026-12-03 Seated Talks Stuck Police Casino Lounge Crew Plan]]
 Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-03 Seated Talks Stuck Police Casino Lounge Crew Plan|2026-12-03 Seated Talks Stuck Police Casino Lounge Crew Plan]]. Saved to the local file; never published. Commit "Batch: Seated Talks Stuck Police Casino Lounge Crew Plan" (not pushed).
-**Next when the developer is back:** the checks in [[Open Items]] (which lounge Image #19 is, the casino by eye, a phone, two players) and the crew plan's questions.
+**Next when the developer is back:** the checks in [[Open Items]] (the moved divider wall, the casino by eye, a phone, two players) and the crew plan's questions.
 - [x] 1. Seated customer stays seated in a talk; body shows in a first-person talk.
 - [x] 2. Police inside a closing place come out after you.
 - [x] 3. Gas2Go visitors use every rack and the pumps.
-- [~] 4. Casino couches: north lounge only (south lounges walled in).
+- [x] 4. Casino couches: all three lounges after the follow-up (the divider wall moved 2 studs, 14 seats on foot).
 - [x] 5. 2, 3, then 4 officers per computer upload (cap 12).
 - [x] 6. Crew restructure planned ([[Crew Roster Plan]]), not built.
 - [x] Extras: walkers never jump (Bank steps), guards keep their floor.

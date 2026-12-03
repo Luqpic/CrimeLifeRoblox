@@ -27,6 +27,7 @@ Picker answers: "Come out after you", "Escalate 2, 3, then 4", "All racks + pump
 - **Walkers never jump** (`CivilianService.walkTo`): a Jump waypoint is walked. Jumping threw walkers back off the Bank's front steps (13 walk-ins bounced, none sat); walking up them takes 6.9 s with no stall.
 - **Guards keep their floor** (`GuardPost`): a beat point needs floor within 6 studs under it, and a beat path must stay within 2.5 studs of the post's height. The casino's balcony guards took points past the edge, dropped to the lounge and stood in its corner for good; the ground guards' beats climbed couches, pots and the wall tops.
 - **Tests:** `GuardSpec` (a beat point over thin air is skipped; the beat test stands on a floor), `Civilians_Test` (a walk that climbs the furniture is not on foot; pump step, `a|b` steps, racks and pumps), `HeistPoliceSpec` (called police).
+- **Follow-up (picker "Open a gap"): the south lounges opened.** The blocker was not a couch or a pot: the lounge wing's south half is reached only through the corridor between the north-south divider wall (`Map.Robbery.CasinoMain.Model`, 17.5 x 11.5 x 2, yaw 106) and the wing's outer wall, 4.2 studs at its narrowest, under the walkers' path width. That divider wall moved 2 studs west, (-729.2, 2753.2) to (-731.2, 2753.2), so the corridor is about 6 wide. It carries the attribute `MovedFor`; undo = move it 2 studs east. World edit only, in the local `.rbxl`; no script change.
 - **Crew plan** (not built): [[90 Reference/Genre Study/Crew Roster Plan|Crew Roster Plan]] and a "Restructure proposed: the crew" section in [[CrimeLife Game Plan]].
 
 ## Decisions
@@ -46,7 +47,7 @@ World only: the casino's existing couches, Gas2Go's racks and pumps. No new part
 - "if you are in first person and you talk, your character becomes invisible": met (body shown, read back).
 - "the police you fought with is stuck inside": met (3 inside to 0, the 3 at the exit by the player).
 - "more NPCs go the shelves on the other side ... scatter them around the station": met (west 11, centre 36, east 57, pumps 23 visits across 19 spots).
-- "I also want them chilling and sitting at these couches too while chatting": partly met. The north lounge has 5 to 7 reachable seats; peak 2 sitting, 2 sitters in 100 s. The two south lounges (24 seats) are walled in. If Image #19 is a south lounge, it is not met yet.
+- "I also want them chilling and sitting at these couches too while chatting": met after the follow-up. 14 couch seats are reachable on foot (north 5, middle lounge 6, south lounge 3; before 5 to 7, north only); over 100 s a mean of 0.52 sat (was 0.24), peak 2, 4 different sitters (one in the middle lounge). The other 22 seats still need a climb (inside the couch rings or against the walls).
 - "more polices show up as I hack the computers": met (waves 2, 5, 9 alive, cap 12, heading to the computer; the 25 s search not re-watched).
 - "just plan out and brainstorm": met, plan only.
 - [[Developer Statements]] "Common sense completeness": the guard and stair fixes are the extras.
@@ -55,7 +56,7 @@ World only: the casino's existing couches, Gas2Go's racks and pumps. No new part
 
 - Live (Play, server reads): the Bank walk-ins (lobby mean 5, up to 4 seated); seated talk keeps the seat; the first-person body; police eviction; casino waves; Gas2Go spread; casino couch sitters (peak 2, 100 s); casino guards 14 / 14 on their floor and beat at 30, 60 and 90 s (before: one in the lounge corner within 60 s).
 - Paths measured: the south lounge seats reach only with climbs of 4.8 studs; with `AgentCanJump` off the Bank route needs 1.5 to 2.3 studs and fails, so jumping stays planned and the height check filters.
-- Suites: city 442 / 442, heist 788 passed, 0 failed.
+- Suites: city 442 / 442, heist 788 passed, 0 failed. After the follow-up: the civilian cases 11 / 11; no walker seen up on furniture in 100 s.
 
 ## Not verified
 
@@ -66,7 +67,7 @@ World only: the casino's existing couches, Gas2Go's racks and pumps. No new part
 
 ## Left open
 
-- Open the south lounges if wanted: move one couch or plant pot about 2 studs to leave a gap, or say which lounge Image #19 is.
+- Closed by the follow-up: the south lounges are open (see What changed). Image #19's lounge was not named; both south lounges now get stands.
 - The crew plan's 8 questions (pickers when building starts).
 
 ## Links
