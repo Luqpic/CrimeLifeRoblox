@@ -14,7 +14,9 @@ local RagdollController = require((game:GetService("ReplicatedStorage") :: any).
 local ANIMATION_IDS = {
 	Idle = "125474693216077",
 	Surprised = "102739588935526",
-	Scared = "88601399527319",
+	-- the one surrender clip, hands up (Route C CivHandsUp; 2026-12-03, developer: "Let's just stick with one surrender
+	-- animation, use the one you created via teh skill"); was the braced desk clip 88601399527319
+	Scared = "114053985703924",
 }
 
 -- How long a ragdoll is left physics-simulated before being frozen in place

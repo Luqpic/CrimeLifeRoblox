@@ -46,7 +46,8 @@ return function()
 		-- NewsWorker NPCSpawner placeholders (this file has 2 live rigs, not 3
 		-- like elsewhere -- confirmed live at conversion time).
 		-- Heist layers 2026-11-17: + 1 SlowFoods Manager.
-		expect.equal(#spawners, 10, "total spawners (2 Bank Clerk + 3 SlowFoods Cashier + 1 SlowFoods Manager + 2 Gas2Go Cashier + 2 NewsWorker)")
+		-- 2026-12-03: + 2 CasinoCashier behind the casino's front desk ("Add staff members to the casino").
+		expect.equal(#spawners, 12, "total spawners (2 Bank Clerk + 3 SlowFoods Cashier + 1 SlowFoods Manager + 2 Gas2Go Cashier + 2 NewsWorker + 2 CasinoCashier)")
 		local counts = {}
 		for _, spawner in ipairs(spawners) do
 			local value = spawner:GetAttribute("NPCTemplate")
@@ -57,6 +58,7 @@ return function()
 		expect.equal(counts.Cashier, 3, "three SlowFoods Cashier spawners")
 		expect.equal(counts.Manager, 1, "one SlowFoods Manager spawner")
 		expect.equal(counts.Gas2GoCashier, 2, "two Gas2Go Cashier spawners")
+		expect.equal(counts.CasinoCashier, 2, "two Casino Cashier spawners")
 	end)
 
 	suite:test("each NPCSpawner lives under the correct location for its NPCTemplate", function(expect)
@@ -68,6 +70,8 @@ return function()
 				expect.truthy(spawner:IsDescendantOf(workspace.SlowFoods), spawner:GetFullName() .. " under Workspace.SlowFoods")
 			elseif value == "Gas2GoCashier" then
 				expect.truthy(spawner:IsDescendantOf(workspace.Gas2Go), spawner:GetFullName() .. " under Workspace.Gas2Go")
+			elseif value == "CasinoCashier" then
+				expect.truthy(spawner:IsDescendantOf(workspace.Map.Robbery.CasinoMain), spawner:GetFullName() .. " under the casino")
 			end
 		end
 	end)

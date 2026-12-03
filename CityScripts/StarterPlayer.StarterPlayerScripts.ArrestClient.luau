@@ -12,6 +12,12 @@
 -- feel like the cuff minigame was undoable"; picker "Fix the pins"): the windows were 0.09 s for the first pin and 0.05 s
 -- for the last, behind a 6 px line the tall pins covered half the time, and a miss dropped the last set pin; now they are
 -- about 0.3 s down to 0.2 s, in a see-through 28 px band, with the glow. BustedAt (the server's BUSTED) closes both.
+-- Round 3 (2026-12-03, developer: "when I try to click when teh moving box lands on my glowing line, it becomes red.
+-- please provide instruction in the puzzle"; picker "Pins stop on the line"): the line sat where a bobbing pin moved
+-- fastest, so a click made on seeing it arrive landed after it had passed. Now each pin rests low, rises, holds on the
+-- gold line (glowing) for HOLDS[i] s and drops (pinTop); PICK sets it any time it glows (window about 0.85 s down to
+-- 0.6 s). The how-to sits under the title (Hint), the pins wait READY s before the clock starts
+-- (Constants.ARREST_PUZZLE_READY), and a click or tap counts when pressed, not on release (Activated fires on release).
 local ContextActionService = game:GetService("ContextActionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -36,6 +42,8 @@ local lock = panel:WaitForChild("Lock") :: Frame
 local timerFill = panel:WaitForChild("Timer"):WaitForChild("Fill") :: Frame
 local pickButton = panel:WaitForChild("Pick") :: TextButton
 local keysLabel = panel:WaitForChild("Keys") :: TextLabel
+local hintLabel = panel:WaitForChild("Hint") :: TextLabel
+local readyLabel = lock:WaitForChild("Ready") :: TextLabel
 local promptKey = prompt:WaitForChild("Key") :: TextButton
 local promptFill = prompt:WaitForChild("Timer"):WaitForChild("Fill") :: Frame
 
@@ -46,11 +54,14 @@ local missSound = templates:WaitForChild("LockpickFailSound"):Clone()
 missSound.Parent = SoundService
 
 local PINS = 4
-local SHEAR = 41 -- a pin's top (px in its slot) on the gold line
-local LOW, HIGH = 8, 76 -- a pin top's travel
-local TOLERANCE = 14 -- px either side of the line that still sets the pin (the GUI's Shear band is 2 x this tall)
+local SHEAR = 41 -- a pin's top (px in its slot) on the gold line, where it holds
+local REST = 76 -- a pin top's resting place, low in the slot
+local TOLERANCE = 6 -- px off the line that still sets the pin (the hold, plus the end of the rise and start of the drop)
 local MISS_COST = 1 -- s off the puzzle clock per miss
-local SPEEDS = { 0.45, 0.55, 0.65, 0.75 } -- bobs a second, pin by pin
+local RISE, DROP, WAIT = 0.35, 0.3, 0.45 -- s up to the line, back down, resting low
+local HOLDS = { 0.6, 0.5, 0.42, 0.35 } -- s each pin holds on the line, pin by pin
+local READY_TIME = Constants.ARREST_PUZZLE_READY -- s the pins wait before the clock starts
+local HOW_TO = "When a pin stops on the gold line and glows, PICK it.\nSet all 4 before time runs out. A miss costs 1 s."
 local IDLE = Color3.fromRGB(200, 205, 220)
 local READY = Color3.fromRGB(255, 200, 60) -- the active pin while a PICK would set it
 local SET = Color3.fromRGB(120, 220, 80)
@@ -89,8 +100,25 @@ type Puzzle = {
 }
 local puzzle: Puzzle? = nil
 
+-- Where pin i's top is `t` s into the puzzle: resting low, rising (easing out), holding on the line, dropping (easing
+-- in), resting again; `phases[i]` (0..1) staggers the pins.
 local function pinTop(i: number, t: number, phases: { number }): number
-	return LOW + (HIGH - LOW) * (0.5 + 0.5 * math.sin(2 * math.pi * SPEEDS[i] * t + phases[i]))
+	local hold = HOLDS[i]
+	local cycle = RISE + hold + DROP + WAIT
+	local u = ((t / cycle + phases[i]) % 1) * cycle
+	local up -- 0 resting, 1 on the line
+	if u < RISE then
+		local k = u / RISE
+		up = 1 - (1 - k) * (1 - k)
+	elseif u < RISE + hold then
+		up = 1
+	elseif u < RISE + hold + DROP then
+		local k = (u - RISE - hold) / DROP
+		up = 1 - k * k
+	else
+		up = 0
+	end
+	return REST + (SHEAR - REST) * up
 end
 
 local function settable(top: number): boolean
@@ -133,8 +161,8 @@ local function press()
 		return
 	end
 	local now = os.clock()
-	if now - p.lastPress < 0.12 then
-		return -- no mashing
+	if now < p.began or now - p.lastPress < 0.12 then
+		return -- READY, or mashing
 	end
 	p.lastPress = now
 	local i = p.active
@@ -165,13 +193,17 @@ end
 local function openPuzzle()
 	local phases = {}
 	for i = 1, PINS do
-		phases[i] = math.random() * 2 * math.pi
+		phases[i] = math.random()
 		pins[i].BackgroundColor3 = IDLE
+		pins[i].Position = UDim2.new(0.5, 0, 0, REST)
 	end
-	local p: Puzzle = { active = 1, phases = phases, began = os.clock(), lastPress = 0, missUntil = 0, lost = 0, done = false }
+	-- `began` is when the clock starts: the pins rest READY_TIME s first, with "READY" over the lock
+	local p: Puzzle = { active = 1, phases = phases, began = os.clock() + READY_TIME, lastPress = 0, missUntil = 0, lost = 0, done = false }
 	puzzle = p
 	local kind = device()
-	keysLabel.Text = if kind == "pad" then "Press A" elseif kind == "keys" then "Press E or Space" else "Tap PICK"
+	keysLabel.Text = if kind == "pad" then "Press A" elseif kind == "keys" then "Press E, Space or click PICK" else "Tap PICK"
+	hintLabel.Text = HOW_TO
+	readyLabel.Visible = true
 	fitToScreen()
 	fit.Position = UDim2.fromScale(0.5, 0.5)
 	Panels.opened(PANEL_NAME, closePuzzle)
@@ -188,6 +220,10 @@ local function openPuzzle()
 		end
 		local now = os.clock()
 		local t = now - p.began
+		if t < 0 then
+			return -- READY: the pins rest, the clock is full
+		end
+		readyLabel.Visible = false
 		for i = p.active, PINS do
 			local top = pinTop(i, t, p.phases)
 			pins[i].Position = UDim2.new(0.5, 0, 0, top)
@@ -204,7 +240,16 @@ local function openPuzzle()
 	end)
 end
 
-pickButton.Activated:Connect(press)
+-- A click or tap counts on the press (Activated waits for the release); a click on the lock counts too.
+local function pressOn(guiObject: GuiObject)
+	guiObject.InputBegan:Connect(function(input: InputObject)
+		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+			press()
+		end
+	end)
+end
+pressOn(pickButton)
+pressOn(lock)
 
 ------------------------------------------------------------------------------------------------ cuffed
 local cuffedTrack: AnimationTrack? = nil

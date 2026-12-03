@@ -168,4 +168,29 @@ return function(t)
 		table.remove(civs, table.find(civs, walker))
 		table.remove(civs, table.find(civs, talker))
 	end)
+
+	-- 2026-12-03 (developer: "holding a melee weapon around civilians also make them scared"): a melee weapon out
+	-- (a tool with the Blaster's damage and meleeHitEffect) within 12 studs puts calm civilians' hands up; one already
+	-- fleeing, cowering, calling or talking keeps what it does. A gun is not a melee weapon.
+	t.test("a melee weapon out close by scares calm civilians", function()
+		local PoliceBrain = require(game:GetService("ServerScriptService").Wanted.PoliceBrain)
+		expect.equal(CivilianService._scaredByMelee("normal", 8), true)
+		expect.equal(CivilianService._scaredByMelee("duck", 12), true) -- refreshed while it lasts
+		expect.equal(CivilianService._scaredByMelee("normal", 12.5), false) -- too far
+		for _, busy in { "cower", "flee", "call", "talk" } do
+			expect.equal(CivilianService._scaredByMelee(busy, 4), false)
+		end
+		local character = Instance.new("Model")
+		local tool = Instance.new("Tool")
+		tool:SetAttribute("damage", 20)
+		tool.Parent = character
+		local player = { Character = character }
+		expect.equal(PoliceBrain.hasMelee(player :: any), false) -- a gun
+		tool:SetAttribute("meleeHitEffect", "Slash")
+		expect.equal(PoliceBrain.hasMelee(player :: any), true)
+		tool.Parent = nil
+		expect.equal(PoliceBrain.hasMelee(player :: any), false) -- put away
+		character:Destroy()
+		tool:Destroy()
+	end)
 end

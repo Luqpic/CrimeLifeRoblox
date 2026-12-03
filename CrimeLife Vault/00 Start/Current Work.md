@@ -10,7 +10,20 @@ sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs 
 **Read this first after a context compaction.** It holds the request in progress, every answer the developer gave, what is done and what is next. Update it after each step. When a part is finished, it moves to a batch note in `70 Batches/` and the line here says so.
 
 
-## NEWEST request (2026-12-03, later): nine bugs after the arrests batch, then the arrest crowd. DONE, see [[70 Batches/2026-12-03 Busted Cuffs Civilian Talks Melee Sounds|the batch note]]
+## NEWEST request (2026-12-03, round 3): cinematic lights, casino staff, cuff puzzle. DONE, see [[70 Batches/2026-12-03 Cinematic Lights Casino Staff Cuff Puzzle|2026-12-03 Cinematic Lights Casino Staff Cuff Puzzle]]
+Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-03 Cinematic Lights Casino Staff Cuff Puzzle|2026-12-03 Cinematic Lights Casino Staff Cuff Puzzle]]. Saved to the local file; never published. Commit "Batch: Cinematic Lights Casino Staff Cuff Puzzle" (not pushed).
+**Next when the developer is back:** the checks in [[Open Items]] (the puzzle live, a robbery bust toast, the interiors by eye, the grade strength, the casino cashiers in a robbery, a phone).
+- [x] 1. Busted toast in a robbery ("Busted. Bag lost.").
+- [x] 2. Cuff pins stop and glow on the line; how-to; READY; press counts on press.
+- [x] 3. Melee scares civilians (hands up, then away).
+- [x] 4. One surrender clip everywhere.
+- [x] 5. Stars fill like a loading bar.
+- [x] 6. Casino cashiers behind the front desk.
+- [x] 7. Interior lights, a mood per place (179).
+- [x] 8. Grade, soft far blur; camera feel already present.
+- [x] 9. Suites (441 / 441, 785 / 0), Play checks on PC, save, camera home, vault, commit.
+
+## Earlier request (2026-12-03, later): nine bugs after the arrests batch, then the arrest crowd. DONE, see [[70 Batches/2026-12-03 Busted Cuffs Civilian Talks Melee Sounds|the batch note]]
 Prompt, picks and the follow-up: [[90 Reference/Original Prompts/Tycoon/2026-12-03 Busted Cuffs Civilian Talks Melee Sounds|2026-12-03 Busted Cuffs Civilian Talks Melee Sounds]]. Saved to the local file; never published. Commit "Batch: Busted Cuffs Civilian Talks Melee Sounds" (not pushed).
 **Next when the developer is back:** the checks in [[Open Items]] (the puzzle with the 1 s miss cost, the ring, the melee sound, busted landing on the plot, a phone).
 - [x] 1. Overheads hide in a dialog.

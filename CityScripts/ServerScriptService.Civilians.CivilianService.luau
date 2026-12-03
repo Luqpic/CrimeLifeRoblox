@@ -20,7 +20,8 @@
 --   talk     a player opened the E talk (CivilianClient): stands still facing them; walkers keep TALK_CLEAR off the pair
 --   cower    their landmark is being robbed: hands up until it is over (braced against the counter when at one), then
 --            "leave" (bystanders leave after)
---   duck     a gun on them from further off: hands up, scared; flees once the gun is off them (no hold-up from there)
+--   duck     a gun on them from further off, or a melee weapon out within MELEE_SCARE_RANGE (meleeStep): hands up,
+--            scared; flees once it is off them (no hold-up from there)
 --   handsUp  a gun on them from close: hands up; held HOLDUP_SECONDS it is a hold-up, cash drops (CashService) and
 --            once the gun is off them they phone the police
 --   flee     gunfire, a kill, a feared player: runs away, scared, dropping what it held ("avoid" walks off quickly,
@@ -73,6 +74,9 @@ local QUEUE_GAP = 3.2
 local TALK_DISTANCE, TALK_LEAVE = 8, 18
 local PANIC_RANGE = 80
 local HOLDUP_RANGE, AIM_SCARE_RANGE, HOLDUP_SECONDS = 20, 60, 1.6
+-- A melee weapon out within this many studs, in sight: hands up until it goes or they get away (2026-12-03, developer:
+-- "holding a melee weapon around civilians also make them scared"; picker "Hands up, then back off"). No heat, no call.
+local MELEE_SCARE_RANGE = 12
 local CALL_RANGE, CALL_TIME, CALL_HEAT, CALL_COOLDOWN = 100, 6, 0.5, 25
 local FEAR_STARS, FEAR_RANGE, DREAD_STARS, DREAD_RANGE, FEAR_AGAIN = 2, 22, 4, 45, 15
 local WAVE_RANGE = 14
@@ -93,9 +97,6 @@ CivilianService.CLIPS = {
 	scared = "95444455430597",
 	handsUp = "114053985703924",
 	phone = "127977691958193",
-	-- the heist civilians' Scared clip, braced against a counter: only for one standing at a counter (developer: "that
-	-- reused scared animation is only for NPCs that's in front of desk because the animation makes them against the desk")
-	deskScared = "88601399527319",
 	-- Roblox's own (the default Animate's)
 	wave = "507770239",
 	point = "507770453",
@@ -114,7 +115,7 @@ CivilianService.CLIPS = {
 }
 local CLIPS = CivilianService.CLIPS
 local ONE_SHOT = { wave = true, point = true, cheer = true, laugh = true }
-local REACTION = { scared = true, handsUp = true, phone = true, deskScared = true }
+local REACTION = { scared = true, handsUp = true, phone = true }
 local HOLD = { tray = true, carry = true, eat = true } -- a second layer over the activity (civ.hold)
 local AMBIENT = { "lookAround", "wait", "phone", "point", "laugh", "lookAround", "wait" }
 
@@ -173,6 +174,7 @@ CivilianService.LINES = {
 	after = { "Is it over?", "I'm getting out of here.", "Never coming back here.", "My heart's still racing." },
 	panic = { "Run!", "Gunshots!", "Get down!", "Somebody help!", "Ahh!" },
 	aimed = { "Whoa, put that away!", "Don't shoot!", "Easy, easy!", "Please, no!" },
+	melee = { "Whoa, easy with that!", "Put it down, please!", "Okay, okay, I'm going!", "Hey, back off!" },
 	holdup = { "Don't shoot! Don't shoot!", "Okay, okay!", "Please, I have a family!" },
 	robbed = { "Take it! Just take it!", "That's all I have!", "Here, here, take it!" },
 	call = { "Police? Someone's shooting!", "Hello, 911? Send help!", "Police! There's a criminal here!", "Yes, hurry, please!" },
@@ -1391,9 +1393,10 @@ MODES.talk = function(civ: any, token: number)
 end
 
 MODES.cower = function(civ: any, token: number)
-	-- at a counter or a machine, braced against it (the heist civilians' clip); anywhere else, hands up (the surrender
-	-- clip, 2026-12-03, developer: "Make the civilians use the surrender aniamtion"; it replaced lying prone)
-	play(civ, if civ.data.desk then "deskScared" else "handsUp")
+	-- hands up, the one surrender clip, at a counter too (2026-12-03, developer: "Make the civilians use the surrender
+	-- aniamtion"; then "Let's just stick with one surrender animation, use the one you created via teh skill": the
+	-- heist's braced desk clip is gone everywhere, staff included)
+	play(civ, "handsUp")
 	if math.random() < 0.6 then
 		say(civ, "robbery", true)
 	end
@@ -1602,6 +1605,37 @@ local function onAimed(player: Player, model: unknown)
 		elseif civ.mode ~= "flee" and civ.mode ~= "call" then
 			setMode(civ, "duck", { player = player, since = now, last = now })
 			say(civ, "aimed", true)
+		end
+	end
+end
+
+-- Does a civilian in `mode`, `d` studs from a player with a melee weapon out, put its hands up? Not one already fleeing,
+-- phoning the police, cowering in a robbery or in a talk with a player.
+function CivilianService._scaredByMelee(mode: string, d: number): boolean
+	return d <= MELEE_SCARE_RANGE and mode ~= "cower" and mode ~= "flee" and mode ~= "call" and mode ~= "talk"
+end
+
+-- A melee weapon out near civilians (4 a second): those in sight within MELEE_SCARE_RANGE go to duck (hands up, facing
+-- the player); put away or walked off for 2.5 s, they hurry away (heldAt, then flee). Server side: the tool in the
+-- character is the truth, no client report needed.
+local function meleeStep()
+	local now = os.clock()
+	for _, player in Players:GetPlayers() do
+		local theirs = rootOf(player)
+		if theirs and PoliceBrain.hasMelee(player) then
+			for _, civ in civs do
+				if not civ.dead and civ.root then
+					local d = (civ.root.Position - theirs.Position).Magnitude
+					if CivilianService._scaredByMelee(civ.mode, d) and PoliceBrain.canSee(player, civ.model) then
+						if (civ.mode == "duck" or civ.mode == "handsUp") and civ.data.player == player then
+							civ.data.last = now
+						else
+							setMode(civ, "duck", { player = player, since = now, last = now })
+							say(civ, "melee", true)
+						end
+					end
+				end
+			end
 		end
 	end
 end
@@ -2162,13 +2196,18 @@ function CivilianService.start()
 
 	task.spawn(warm)
 	task.spawn(function()
-		local acc = 0
+		local acc, meleeAcc = 0, 0
 		while true do
 			local dt = task.wait(0.15)
 			for _, civ in civs do
 				if not civ.dead then
 					updateLocomotion(civ)
 				end
+			end
+			meleeAcc += dt
+			if meleeAcc >= 0.25 then
+				meleeAcc = 0
+				meleeStep()
 			end
 			acc += dt
 			if acc >= 1 then

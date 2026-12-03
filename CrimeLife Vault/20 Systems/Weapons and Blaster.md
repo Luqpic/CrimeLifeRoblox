@@ -149,3 +149,6 @@ Play check (local file): all 30 clips load; draws, holds, Aim, Fire / FirePump (
 
 ## Shot event, streaming guard, holster timing (2026-12-03)
 `ShotResolver` fires the BindableEvent `ServerScriptService.Blaster.Events.Shot(shooter, origin)` for every resolved gunshot (never a melee swing); civilians scatter from it ([[Civilians]]). `ShotReplication` checks for the Handle and Sounds: a far shooter's Tool can stream in before its Handle. `BackHolsterClient` clones the back and pocket copies at `ChildRemoved`: a step later the server's out-of-step part update had moved the bat's Body 5 studs off its Handle and the copy floated (developer: "the bat would be in teh air"). [[2026-12-03 Eight Bug Fixes and Street Civilians]]
+
+## Shapecast length (2026-12-03, round 3)
+`castRays.MAX_SHAPECAST_DISTANCE` 1023 (was 1024): a 1024-stud shapecast built from floats came out 1024.000122 and threw. [[70 Batches/2026-12-03 Cinematic Lights Casino Staff Cuff Puzzle|2026-12-03 Cinematic Lights Casino Staff Cuff Puzzle]]

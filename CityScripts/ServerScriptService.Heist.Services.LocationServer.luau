@@ -160,6 +160,7 @@ function LocationServer.new(cfg)
 			local messages = {
 				died = "You died before banking. Bag lost.",
 				removed = "Your character was removed. Bag lost.",
+				busted = "Busted. Bag lost.",
 			}
 			self.net:Toast(player, messages[cause] or "Run failed. Bag lost.")
 		end,
@@ -397,7 +398,7 @@ end
 -- the player is already off the roster, so the CharacterRemoving that follows does nothing.
 function LocationServer:_onCharacterRemoving(player)
 	if self.bank:GetState() == "Active" and self.bank:IsParticipant(player) then
-		self.forfeit:Die(self.bank, player, "removed")
+		self.forfeit:Die(self.bank, player, Forfeit.removalCause(player))
 	end
 end
 

@@ -41,7 +41,7 @@ Config.CounterBarrierTweenTime = 0.5
 Config.BankClerkAnimations = {
 	Idle = "125474693216077",
 	Surprised = "102739588935526",
-	Scared = "88601399527319",
+	Scared = "114053985703924", -- the one surrender clip (2026-12-03; was 88601399527319)
 }
 
 -- Laser defaults; per-instance attributes override these. Restored to known-

@@ -185,3 +185,12 @@ Tools (and so the viewmodel) are built at spawn, often before `HumanoidDescripti
 
 ## A walk-off point behind a building stalls the officer (2026-12-03)
 Leaving officers were sent `LEAVE_DISTANCE` straight away from the player. Two that had cuffed a suspect against a wall got a point inside the building; pathfinding found no path, so they stood beside the suspect until `LEAVE_TIMEOUT` (60 s). Pick the goal by raycast: the most open of 8 bearings, short of what it hits (`PoliceDispatcher._leavePoint`). Any NPC goal picked by distance alone needs the same check. [[70 Batches/2026-12-03 Busted Cuffs Civilian Talks Melee Sounds|2026-12-03 Busted Cuffs Civilian Talks Melee Sounds]]
+
+## A mesh's bounding box covers its whole interior (2026-12-03)
+`GetPartBoundsInRadius` / `GetPartBoundsInBox` test bounding boxes: inside a building made of one mesh or union, every point is "inside" it. To ask whether a point is inside a solid, use `GetPartsInPart` with a small ball (exact geometry). The first light pass flagged every casino light as inside a wall. [[70 Batches/2026-12-03 Cinematic Lights Casino Staff Cuff Puzzle|2026-12-03 Cinematic Lights Casino Staff Cuff Puzzle]]
+
+## A ray down from above a building hits the roof (2026-12-03)
+One ray down from a zone's top stops on the roof, so "the floor below" is the roof's top. Walk down through every surface (cast again from just under each hit) and treat a surface as a floor only when the first visible surface above it is 6+ studs up. Skip invisible blockers (`Transparency` 0.95+) on both rays. [[70 Batches/2026-12-03 Cinematic Lights Casino Staff Cuff Puzzle|2026-12-03 Cinematic Lights Casino Staff Cuff Puzzle]]
+
+## A shapecast over 1024 studs throws, and float maths can make 1024 into 1024.000122 (2026-12-03)
+`Spherecast` / `Blockcast` refuse a direction longer than 1024 studs. A length clamped to 1024 and rebuilt from a unit vector can come out 1024.000122 and throw; clamp to 1023. [[70 Batches/2026-12-03 Cinematic Lights Casino Staff Cuff Puzzle|2026-12-03 Cinematic Lights Casino Staff Cuff Puzzle]]

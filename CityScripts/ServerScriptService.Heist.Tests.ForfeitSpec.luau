@@ -259,5 +259,17 @@ return function()
 		expect.equal(#credited, 0, "no payout")
 	end)
 
+	-- 2026-12-03 (developer: "When I got busted, I got a GUi that says my character got logged out"): a character
+	-- removed within BUSTED_WITHIN of the player's BustedAt is a bust, not a removal.
+	suite:test("removalCause: busted just now, removed otherwise", function(expect)
+		local player = Instance.new("Folder")
+		expect.equal(Forfeit.removalCause(player, 500), "removed", "never busted")
+		player:SetAttribute("BustedAt", 495)
+		expect.equal(Forfeit.removalCause(player, 500), "busted", "busted 5 s ago")
+		expect.equal(Forfeit.removalCause(player, 495 + Forfeit.BUSTED_WITHIN), "removed", "an old bust")
+		expect.equal(Forfeit.removalCause(player, 490), "removed", "a bust from the future is ignored")
+		player:Destroy()
+	end)
+
 	return suite:run()
 end

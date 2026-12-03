@@ -1,7 +1,8 @@
 -- WantedHud: the star meter (police and wanted, Task 4, 2026-11-17).
 --
 -- Five stars on a UITheme plate: one filled per whole star, the next filled by the fraction (a left-to-right
--- clip over the glyph's ink, not its whole box). While the server says WantedSeen the plate's stroke pulses red; while WantedDraining the next star to
+-- clip over the glyph's ink, not its whole box). The fill slides there like a loading bar (FILL_TIME, 2026-12-03,
+-- developer: "The stars tween like a loading bar inside of teh stars"; picker "Smooth fill"), star by star in order. While the server says WantedSeen the plate's stroke pulses red; while WantedDraining the next star to
 -- go blinks. Hidden at 0 and while a full-screen panel is open (UI.Panels, like the rest of the HUD).
 -- Reads only the server's player attributes WantedHeat, WantedSeen, WantedDraining.
 -- Placed top centre beside the heist column (timer, duffel, getaway, toast: within 150 px of centre): to its
@@ -22,6 +23,7 @@ local player = Players.LocalPlayer
 local C = UITheme.Color
 
 local STAR, GAP, PAD = 24, 4, 6
+local FILL_TIME = 0.45 -- s for one whole star to fill or empty
 
 local gui = Instance.new("ScreenGui")
 gui.Name = "WantedHud"
@@ -118,14 +120,44 @@ local function clipWidth(fraction: number): number
 	return math.round((STAR - ink) / 2 + fraction * ink) -- an Offset truncates; round instead
 end
 
+-- Each star's clip slides to its width; a star that has to wait for the one before it (rising: the lower star first;
+-- falling: the higher first) starts after it, so the bar runs through the stars in order.
+local shownHeat = 0
+local fillTweens: { Tween? } = {}
+local function slideTo(heat: number)
+	local rising = heat > shownHeat
+	local delay = 0
+	for step = 1, MAX do
+		local i = if rising then step else MAX + 1 - step
+		local from = math.clamp(shownHeat - (i - 1), 0, 1)
+		local to = math.clamp(heat - (i - 1), 0, 1)
+		local tween = fillTweens[i]
+		if tween then
+			tween:Cancel()
+		end
+		local width = UDim2.new(0, clipWidth(to), 1, 0)
+		if from == to then
+			clips[i].Size = width
+		else
+			local time = math.max(0.08, FILL_TIME * math.abs(to - from))
+			tween = TweenService:Create(clips[i], TweenInfo.new(time, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, 0, false, delay), { Size = width })
+			fillTweens[i] = tween
+			tween:Play()
+			delay += time
+		end
+	end
+	shownHeat = heat
+end
+
 local panelOpen = false
 local function render()
 	local heat = math.clamp(tonumber(player:GetAttribute("WantedHeat")) or 0, 0, MAX)
 	local shown = heat > 0 -- a panel's open hides it with the whole HUD (UI.Panels, 2026-12-01)
-	plate.Visible = shown
-	for i = 1, MAX do
-		clips[i].Size = UDim2.new(0, clipWidth(heat - (i - 1)), 1, 0)
+	if shown and not plate.Visible then
+		shownHeat = 0 -- appearing: fill up from empty
 	end
+	plate.Visible = shown
+	slideTo(heat)
 	-- The next star to go is the highest lit one (whole or partial): a drain step drops to the integer below.
 	setBlink(if shown and player:GetAttribute("WantedDraining") == true then fills[math.ceil(heat)] else nil)
 	setPulse(shown and player:GetAttribute("WantedSeen") == true)

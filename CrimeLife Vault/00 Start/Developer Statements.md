@@ -202,6 +202,16 @@ The full wording of each request is in [[Original Prompts]]; every picker answer
 - Puzzle: "I feel like the cuff minigame was undoable, I tried hitting teh bars when it reaches teh line but I still fail. Idk if its because I don't udnerstand teh game or it's bugged" (picker "Fix the pins"; round 2 "A miss costs 1 s").
 - Crowd: "I am not a big fan of all them surrounding me in such a small clustered space, it looks unrealistic" (pickers "Police at an arrest", "Loose ring 12-20 studs"). [[70 Batches/2026-12-03 Busted Cuffs Civilian Talks Melee Sounds|2026-12-03 Busted Cuffs Civilian Talks Melee Sounds]]
 
+## Cinematic lights, casino staff, cuff puzzle (2026-12-03, round 3)
+- Melee: "holding a melee weapon around civilians also make them scared" (picker "Hands up, then back off").
+- Stars: "The stars tween like a loading bar inside of teh stars" (picker "Smooth fill").
+- Interiors: "I think the interiors look dark, add lights in every interior of a building. Keep it optimised, I was thinking more of a nice ambient cinematic lighting" (picker "A mood per place").
+- Casino: "Add staff members to the casino just like how other robbery places have their staff at teh counter" (picker "here", the front desk).
+- Surrender: "Let's just stick with one surrender animation, use the one you created via teh skill".
+- Look: "Make the game look more cinematic" (pickers "Stronger film grade", "Soft depth of field", "Camera feel"; not the vignette).
+- Busted: "When I got busted, I got a GUi that says my character got logged out".
+- Puzzle: "I actually don't know how to play that minigame fo rthe cuff, when I try to click when teh moving box lands on my glowing line, it becomes red. please provide instruction in the puzzle so players know how to play it" (picker "Pins stop on the line"). [[70 Batches/2026-12-03 Cinematic Lights Casino Staff Cuff Puzzle|2026-12-03 Cinematic Lights Casino Staff Cuff Puzzle]]
+
 ## Player text and content
 - No dash as punctuation in player text (OBT rule, 2026-10-25, carried over). [[Player-Facing Text]]
 - Keep blood non-realistic; ask before anything that could raise the maturity label. [[Content Maturity Rules]]

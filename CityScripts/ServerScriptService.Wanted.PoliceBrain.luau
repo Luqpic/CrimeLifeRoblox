@@ -342,6 +342,16 @@ local function canSee(player: Player, model: Model): boolean
 end
 -- (Civilians.CivilianService reads a gun on a civilian the same way, 2026-12-03)
 PoliceBrain.hasGun = hasGun
+-- A melee weapon out (the Blaster's meleeHitEffect): civilians near it put their hands up (CivilianService, 2026-12-03).
+function PoliceBrain.hasMelee(player: Player): boolean
+	local character = player.Character
+	local tool = character and character:FindFirstChildOfClass("Tool")
+	if not tool then
+		return false
+	end
+	local BC = require(ReplicatedStorage.Blaster.Constants) :: any
+	return tool:GetAttribute(BC.DAMAGE_ATTRIBUTE) ~= nil and tool:GetAttribute(BC.MELEE_HIT_EFFECT_ATTRIBUTE) ~= nil
+end
 PoliceBrain.canSee = canSee
 
 local GuardPost = nil

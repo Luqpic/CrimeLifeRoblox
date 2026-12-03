@@ -110,6 +110,7 @@ Config.Tags = table.freeze({
 	CasinoCamera = "CasinoCamera",
 	CasinoGuardPost = "CasinoGuardPost",
 	CasinoAccessBarrier = "CasinoAccessBarrier", -- (2026-12-02) the red entrance barrier while it cools down
+	CasinoCashier = "CasinoCashier", -- (2026-12-03) the front desk's staff (NPCSpawner placeholders, NPCTemplate CasinoCashier)
 	CasinoLaser = "CasinoLaser",
 	CasinoTile = "CasinoTile",
 	CasinoPlatform = "CasinoPlatform",

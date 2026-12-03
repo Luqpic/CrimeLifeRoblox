@@ -1,0 +1,37 @@
+---
+type: system
+tags: [system, lighting, world, cinematic]
+updated: 2026-12-03
+sources: ["70 Batches/2026-12-02 Police Squad AI Golden Hour Robbery Triggers.md", "70 Batches/2026-12-03 Cinematic Lights Casino Staff Cuff Puzzle.md", "CityMerge/builds/2026-12-03-interior-lights.luau"]
+---
+
+# World Look and Lighting
+
+**Skills:** `roblox-world-building`, `roblox-performance` (load these for work here)
+
+## What it does
+The city's fixed golden hour, the film grade, the soft far blur and the interior lights of the robbery places. All of it lives in Edit (no script sets the look at runtime).
+
+## Where it lives
+- `Lighting`: `LightingStyle` Realistic, `ClockTime` 12 at latitude -48 (the low warm sun toward the Honey Sun Sky's painted sun), `Brightness` 3.4, `ColorShift_Top` (1, 0.839, 0.627), `ColorShift_Bottom` (0.14, 0.2, 0.25), `OutdoorAmbient` (0.5, 0.48, 0.49), `Ambient` (0.204, 0.180, 0.204), `ExposureCompensation` 0.1, `ShadowSoftness` 0.18.
+- Effects: `SunRays` 0.14; `Atmosphere` density 0.27, haze 1.05; `Bloom` 0.55 / size 30 / threshold 1.15; `CinematicGrade` (ColorCorrection) contrast 0.22, saturation 0.04, brightness 0.01, tint (1, 0.949, 0.886); `DepthOfField` on: far 0.1, near 0, focus 80, in-focus radius 150; `MenuBlur` (made by `MenuFovBlur`, off unless a menu is up).
+- Interior lights: `InteriorLights_<Zone>` models under each place (`SlowFoods`, `Gas2Go`, `Bank`, `BankVault`, `NewsStation`, `Map.Robbery.CasinoMain`, `CasinoUnderground`, the Warehouse), built by `CityMerge/builds/2026-12-03-interior-lights.luau`.
+
+## How it works
+- Teal and orange: the sun side keeps the warm `ColorShift_Top`; shade (`ColorShift_Bottom`) and sky fill (`OutdoorAmbient`) lean cool; the grade adds contrast and calms the colour.
+- The depth of field keeps about 230 studs sharp (fights, streets) and softens only the far city. `DeathScreen` borrows it for the death blur and restores `Enabled`, `FarIntensity` and `InFocusRadius` from what it read at start.
+- Interior lights: one tiny invisible part (0.2 studs, no collide, query or touch, no shadow) per PointLight so each streams in with its room (`StreamingEnabled`, target 512). A grid of columns over each place's zone (28 to 40 studs); down each column every visible top surface is a candidate floor, the first visible surface above it its ceiling (6+ studs up, else it is furniture); overlapping spans merge, so each storey under a roof gets one light at min(ceiling - 1.5, floor + 11), range spacing + 4, brightness 0.8 to 1.1, shadows off. Colours per place: SlowFoods warm diner, Gas2Go clean, Bank cool marble, vaults cooler, News Station bright studio, Casino gold and purple, Warehouse dim amber. 179 lights.
+- Camera feel (not lighting, listed for the look): `StarterGui.Bobbing Camera` sways on walk, strafe and mouse; Sprint claims FOV + 15 through [[Camera Authority]].
+
+## Extend it
+- A new interior: add a row to `PLAN` in the build script (zone or bounding box, home, colours, brightness, spacing, `maxFloor` for floors players never reach), run it in Edit; it clears every `InteriorLights_*` model first.
+- Grade knobs: `CinematicGrade.Contrast` and `Saturation`, `ColorShift_Bottom`, `OutdoorAmbient`. Far blur: `DepthOfField.FarIntensity`.
+
+## Watch out
+- A column whose top is under open sky skips its first surface (the roof's top), or lights land on roofs. Places whose zone top sits inside the building (the Bank, the vaults, the underground) must not skip it, or their floor is lost.
+- A building mesh's bounding box covers its whole interior: use `GetPartsInPart` (exact), not `GetPartBoundsIn*`, to test "inside a wall". [[Physics and Character Traps]]
+- The depth of field shows in the Edit viewport too (an aerial view is soft).
+
+## History
+- 2026-12-02 night: the fixed golden hour, bloom, sun rays, haze, the grade. [[2026-12-02 Police Squad AI Golden Hour Robbery Triggers]]
+- 2026-12-03: interior lights (a mood per place), the stronger grade (teal shade), the soft far blur. [[70 Batches/2026-12-03 Cinematic Lights Casino Staff Cuff Puzzle|2026-12-03 Cinematic Lights Casino Staff Cuff Puzzle]]

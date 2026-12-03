@@ -16,7 +16,9 @@ export type RayResult = {
 -- Roblox refuses any single shapecast longer than this ('Attempt to shapecast with distance N. The
 -- maximum distance is 1024.'), and it throws rather than clamping -- so a weapon whose range
 -- exceeded it used to error on every shot and resolve zero hits.
-local MAX_SHAPECAST_DISTANCE = 1024
+-- 1023, not the engine's 1024 (2026-12-03): `unit * 1024` comes out a hair long in floats ("Attempt to shapecast with
+-- distance 1024.000122", seen in the News Station's guard tick), so a full segment stays a stud short of the cap.
+local MAX_SHAPECAST_DISTANCE = 1023
 
 -- Spherecast of unlimited length: walks the ray in <=1024-stud segments and returns the first hit.
 -- For the common case (every weapon at or under the cap) this is a single Spherecast, identical to

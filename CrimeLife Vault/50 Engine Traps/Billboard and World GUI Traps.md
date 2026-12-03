@@ -1,7 +1,7 @@
 ---
 type: trap
 tags: [trap, ui, billboard, surfacegui, prompts]
-updated: 2026-12-02
+updated: 2026-12-03
 sources: ["CLAUDE.md (Known traps)", "70 Batches/FPS System/FPS-Dialogue-Responses-Clickable-Fix.md", "70 Batches/FPS System/FPS-Billboard-Scale-And-Cash-Drop-System.md", "70 Batches/Robbery System/Prompt-Closes-When-Disabled.md", "OBT Vault/50 Engine Traps/Billboard and World GUI Traps.md (generic traps)"]
 ---
 
@@ -60,3 +60,6 @@ The FINISH THEM pill (a BillboardGui in PlayerGui, `AlwaysOnTop = true`) read as
 
 ## A UIScale under a BillboardGui scales Offset only (2026-12-02)
 Parented to the BillboardGui itself, a UIScale 0.5 halved an Offset-sized child (50 x 20 to 25 x 10) but left a Scale-sized frame at the full 170 x 40 canvas. To scale a whole plate, put the UIScale on its root element, anchored at its centre (it then scales about that centre; 0.5 gave 85 x 20 at 42.5, 10). Stud sizes (Size's Scale) alone do not keep a kit plate in proportion either: the kit's padding is pixels and ate the text (11 x 4 px of text in a 99 px plate at 16 studs). [[2026-12-02 Puzzle Death Slot Reels Glued Overheads Combat Feel]]
+
+## The MCP mouse tool does not press a BillboardGui button (2026-12-03)
+`user_mouse_input` clicks at the billboard's projected screen point (by coordinates or `instance_path`) did not fire the cuff prompt's button (five tries), and `user_keyboard_input` lands 15 to 23 s late. A flow behind a world-space button cannot be walked by the tools; test its pure parts (the pin maths) and ask the developer for the live run. [[70 Batches/2026-12-03 Cinematic Lights Casino Staff Cuff Puzzle|2026-12-03 Cinematic Lights Casino Staff Cuff Puzzle]]

@@ -176,6 +176,7 @@ local forfeit = Forfeit.new({
 			-- death surfaces here as "died" instead (see the Humanoid.Died handler).
 			death_pit = "You fell. Bag lost.",
 			died = "You died before banking. Bag lost.",
+			busted = "Busted. Bag lost.",
 		}
 		net:Toast(player, messages[cause] or "Run failed. Bag lost.")
 	end,
@@ -1146,7 +1147,8 @@ require(ReplicatedStorage.Utility.safePlayerAdded)(function(player)
 	-- is already off the roster, so the CharacterRemoving that follows does nothing.
 	player.CharacterRemoving:Connect(function()
 		if bank:GetState() == "Active" and bank:IsParticipant(player) then
-			forfeit:Die(bank, player, "died")
+			-- a bust replaces the character too (2026-12-03): "busted", not "died"
+			forfeit:Die(bank, player, if Forfeit.removalCause(player) == "busted" then "busted" else "died")
 		end
 	end)
 end)

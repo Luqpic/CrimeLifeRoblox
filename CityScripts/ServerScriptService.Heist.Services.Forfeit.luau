@@ -80,6 +80,16 @@ function Forfeit:Die(instance, player, cause: string): boolean
 	return self:_forfeit(instance, player, cause)
 end
 
+-- Why a character went without dying (2026-12-03, developer: "When I got busted, I got a GUi that says my character got
+-- logged out"): a bust (Wanted.Arrests stamps BustedAt in server time, then replaces the character BUSTED_HOLD s later)
+-- reads "busted", anything else "removed". `now` defaults to the server clock.
+Forfeit.BUSTED_WITHIN = 15
+function Forfeit.removalCause(player: Instance, now: number?): string
+	local at = if typeof(player) == "Instance" then player:GetAttribute("BustedAt") else nil -- specs pass plain tables
+	local t = now or workspace:GetServerTimeNow()
+	return if type(at) == "number" and t - at >= 0 and t - at < Forfeit.BUSTED_WITHIN then "busted" else "removed"
+end
+
 function Forfeit:Forget(player)
 	self._appliedRun[player] = nil
 end

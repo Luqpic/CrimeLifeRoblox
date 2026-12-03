@@ -114,6 +114,8 @@ return {
 	ARREST_PROMPT_AFTER = 2,
 	ARREST_PROMPT_SECONDS = 10,
 	ARREST_PUZZLE_SECONDS = 9,
+	-- the cuffs puzzle's pins rest this long under READY before its clock starts (2026-12-03 round 3)
+	ARREST_PUZZLE_READY = 1,
 	-- Busted (2026-12-03, developer: "don't make me die, just give the busted GUI and teleport me"): the BUSTED screen
 	-- holds this long over the cuffed player, then a fresh body at the spawn under the black (Arrests, DeathScreen).
 	BUSTED_HOLD = 5,

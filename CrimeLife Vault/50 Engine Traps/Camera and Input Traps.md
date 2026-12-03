@@ -104,3 +104,6 @@ A look-direction check alone let a late server reply open a talk from the spawn,
 
 ## Invisible road slabs catch cursor rays (2026-12-03)
 The roads carry invisible, non-colliding light slabs (`SurfaceLightRoad`) about 12 studs up. Tree canopies and zones are also non-colliding. A cursor raycast stopped on them, and the ground test under that point found nothing, so a car could not be placed on grass beside a road. Cast placement and ground rays with `RespectCanCollide = true` (or filter by CanQuery). [[2026-12-03 Civilians Round 2 Weapons Cars]]
+
+## Activated fires on the release (2026-12-03)
+`GuiButton.Activated` fires when the click or tap is released, so a timing game read the press late (the developer saw a red miss after clicking on the line). For a timed press, count `InputBegan` (MouseButton1 or Touch) on the button. [[70 Batches/2026-12-03 Cinematic Lights Casino Staff Cuff Puzzle|2026-12-03 Cinematic Lights Casino Staff Cuff Puzzle]]

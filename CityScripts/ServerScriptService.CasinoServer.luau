@@ -193,6 +193,20 @@ location = LocationServer.new({
 	end,
 })
 local bank = location.bank
+
+-- The front desk's staff (2026-12-03, developer: "Add staff members to the casino just like how other robbery places have
+-- their staff at teh counter", at the desk with "The Big Casino" on it): two cashiers in the Bank clerks' suits
+-- (CasinoMain.NPCSpawners, each with its Edit rig), recloned every cooldown end like every location's staff; they put
+-- their hands up when the casino is robbed (NPCReactionAnimator).
+local NPCSpawnManager = require(ReplicatedStorage.SharedSystems.NPCSpawnManager)
+local NPCReactionAnimator = require(ReplicatedStorage.SharedSystems.NPCReactionAnimator)
+bank:RegisterComponent(NPCSpawnManager.new({
+	template = ReplicatedStorage.HeistShared.ModelTemplates.BankClerk,
+	npcTag = T.CasinoCashier,
+	spawnerTemplateValue = "CasinoCashier",
+	npcParent = casino,
+	controllerClass = NPCReactionAnimator,
+}))
 local net = location.net
 local notifyRefused = location.notifyRefused
 pcall(function() require(ServerScriptService.Admin.Hooks).heists.Casino = bank end)

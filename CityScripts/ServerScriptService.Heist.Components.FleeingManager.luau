@@ -17,7 +17,7 @@ local RagdollController = require((game:GetService("ReplicatedStorage") :: any).
 local FleeingManager = {}
 FleeingManager.__index = FleeingManager
 
-local SCARED_ANIMATION_ID = "rbxassetid://88601399527319" -- NPCReactionAnimator's Scared
+local SCARED_ANIMATION_ID = "rbxassetid://114053985703924" -- NPCReactionAnimator's Scared (the one surrender clip, 2026-12-03)
 local ARRIVE_TOLERANCE = 4 -- studs, horizontal
 local HOLD_TOLERANCE = 0.15 -- seconds of network jitter allowed under the hold
 local MOVE_STEP_TIMEOUT = 2 -- seconds per waypoint before re-pathing
