@@ -32,6 +32,9 @@ local RagdollController = {}
 
 -- Marks a character as already ragdolled, so a second Died signal or a double call is a no-op.
 local RAGDOLLED_ATTRIBUTE = "IsRagdolled"
+-- Set while a non-player character plays its get-up clip (see getUp below).
+local GETTING_UP_ATTRIBUTE = "GettingUp"
+RagdollController.GETTING_UP_ATTRIBUTE = GETTING_UP_ATTRIBUTE
 local WALK_BASELINE = require(game:GetService("ReplicatedStorage"):WaitForChild("Movement"):WaitForChild("Constants")).WALK_SPEED_BASELINE
 -- The part the HumanoidRootPart is welded to; see the note about the Root joint above.
 local STRUCTURAL_PART_NAME = "LowerTorso"
@@ -93,6 +96,8 @@ export type RagdollOptions = {
 	-- and handing it back a second later rubber-banded the player at every baton hit (developer: "Player glitches
 	-- and walkspeed becomes slow when you get flinched by the baton from the security").
 	keepOwner: boolean?,
+	-- A stumble or a landing (2026-12-04): keep the body's own motion instead of zeroing it (it trips forward).
+	keepMomentum: boolean?,
 }
 
 -- Call this while the character is still ALIVE (on spawn).
@@ -171,6 +176,11 @@ function RagdollController.ragdoll(character: Model, options: RagdollOptions?)
 	humanoid.RequiresNeck = false
 
 	local rootPart = humanoid.RootPart
+	-- killed mid get-up (its root is held still for the clip): let it fall like any body
+	if rootPart and character:GetAttribute(GETTING_UP_ATTRIBUTE) then
+		rootPart.Anchored = false
+		character:SetAttribute(GETTING_UP_ATTRIBUTE, nil)
+	end
 
 	-- 1. Weld the HumanoidRootPart to the torso before anything else, so the body cannot come apart
 	-- at the one joint that has no BallSocketConstraint behind it.
@@ -249,8 +259,10 @@ function RagdollController.ragdoll(character: Model, options: RagdollOptions?)
 			-- 5. Drop whatever the character was carrying into the ragdoll. A body that was sprinting
 			-- at 38 studs/s, or that was mid-animation, would otherwise start its ragdoll with that
 			-- momentum and spin, which compounds with anything else pushing on it.
-			descendant.AssemblyLinearVelocity = Vector3.zero
-			descendant.AssemblyAngularVelocity = Vector3.zero
+			if not (options and options.keepMomentum) then
+				descendant.AssemblyLinearVelocity = Vector3.zero
+				descendant.AssemblyAngularVelocity = Vector3.zero
+			end
 
 			-- 6. Server-owned physics, so every client sees the same ragdoll rather than each
 			-- simulating its own. Consistent with how enemy network ownership is already pinned
@@ -301,6 +313,152 @@ local function captureForRecovery(character: Model, humanoid: Humanoid)
 	}
 end
 
+-- Getting up (2026-12-04, developer: Criminal Life's ragdoll civilians; picker "Animation skill, GIF first" for the
+-- clip). A non-player body stands up through a clip instead of snapping upright: Combat.Clips GetUpBack (lying on its
+-- back, feet toward the root's front) or GetUpFront (on its belly, head toward the front), picked from how the chest
+-- lies. The root is set upright where the hips lie, facing along the body, and held still (anchored) for the clip:
+-- whatever drives the NPC (CivilianService, EnemyAI) cannot walk it off mid-clip. Attribute GettingUp is set meanwhile.
+-- Players too since 2026-12-05 (developer: "cars can also ram you over and ragdoll you"): their root is handed back to
+-- them once the clip is done.
+local GETUP_FALLBACK = 1.2 -- s held when a clip is missing or fails to load
+-- A clip cannot move the root, and both end on the rest pose over it: at their first frame the LowerTorso part lies
+-- this far behind the root (studs along the facing, measured in Studio on the clips; Blender's joint offsets were 1.3
+-- and 0.95), so the root goes that far ahead of it.
+local GETUP_HIPS_BEHIND = { GetUpBack = 1.5, GetUpFront = 0.75 }
+-- and this high above the floor (measured the same way): the root's height comes from where the hips really lie, within
+-- GETUP_FLOOR_SLACK of the floor under them (a body on a kerb or a bench dropped 1.1 studs when the clip took over)
+local GETUP_HIPS_UP = { GetUpBack = 0.46, GetUpFront = 0.77 }
+local GETUP_FLOOR_SLACK = 0.8
+local getUpTracks: { [Humanoid]: { [string]: AnimationTrack } } = setmetatable({}, { __mode = "k" }) :: any
+local function flatten(v: Vector3): Vector3
+	return Vector3.new(v.X, 0, v.Z)
+end
+
+-- Each clip's first pose as joint Transforms (by AnimationConstraint name), read once per server off a hidden copy of
+-- the first body that gets up. The animator writes only enabled joints and switched-on joints keep their last target
+-- for a frame, so the body flashed its standing pose (the hips 2 studs up and back) unless the joints already hold the
+-- clip's first pose when they come back on.
+local firstPose: { [string]: { [string]: CFrame } } = {}
+local function readFirstPose(character: Model, use: string, animationId: string): { [string]: CFrame }?
+	if firstPose[use] then
+		return firstPose[use]
+	end
+	local was = character.Archivable
+	character.Archivable = true
+	local ok, probe = pcall(function()
+		return character:Clone()
+	end)
+	character.Archivable = was
+	if not ok or not probe then
+		return nil
+	end
+	for _, d in probe:GetDescendants() do
+		if d:IsA("BaseScript") or d:IsA("ProximityPrompt") or d:IsA("Sound") then
+			d:Destroy()
+		elseif d:IsA("BasePart") then
+			d.Transparency, d.CanCollide, d.CanQuery, d.CanTouch = 1, false, false, false
+		elseif d:IsA("Decal") then
+			d.Transparency = 1
+		end
+	end
+	CollectionService:RemoveTag(probe, RagdollController.CORPSE_TAG)
+	for _, tag in CollectionService:GetTags(probe) do
+		CollectionService:RemoveTag(probe, tag)
+	end
+	local pose: { [string]: CFrame } = {}
+	local okRun = pcall(function()
+		local probeRoot = probe:FindFirstChild("HumanoidRootPart") :: BasePart
+		probeRoot.Anchored = true
+		for _, d in probe:GetDescendants() do
+			if d:IsA("AnimationConstraint") then
+				d.Enabled = true
+			end
+		end
+		probe:PivotTo(CFrame.new(0, 2000, 0)) -- (high up: below the map the fall-out kill would take it)
+		probe.Parent = workspace
+		local animator = (probe:FindFirstChildOfClass("Humanoid") :: Humanoid):FindFirstChildOfClass("Animator") :: Animator
+		local animation = Instance.new("Animation")
+		animation.AnimationId = animationId
+		local track = animator:LoadAnimation(animation)
+		track.Priority = Enum.AnimationPriority.Action4
+		track:Play(0)
+		track:AdjustSpeed(0)
+		local t0 = os.clock()
+		while track.Length <= 0 and os.clock() - t0 < 2 do
+			RunService.Heartbeat:Wait()
+		end
+		RunService.Heartbeat:Wait()
+		RunService.Heartbeat:Wait()
+		for _, d in probe:GetDescendants() do
+			if d:IsA("AnimationConstraint") then
+				pose[d.Name] = d.Transform
+			end
+		end
+	end)
+	probe:Destroy()
+	if not okRun or next(pose) == nil then
+		return nil
+	end
+	firstPose[use] = pose
+	return pose
+end
+
+-- Before the constraints are back on: plays the clip from its lying pose and returns how long to hold the root, and the
+-- clip's first pose for the joints.
+local function startGetUp(character: Model, humanoid: Humanoid, rootPart: BasePart): (number, { [string]: CFrame }?)
+	local lower = character:FindFirstChild("LowerTorso") :: BasePart?
+	local upper = character:FindFirstChild("UpperTorso") :: BasePart?
+	local head = character:FindFirstChild("Head") :: BasePart?
+	if not (lower and upper and head) then
+		return 0
+	end
+	local onFront = upper.CFrame.LookVector.Y < 0 -- the chest faces the ground
+	local along = flatten(head.Position - lower.Position)
+	if along.Magnitude < 0.2 then
+		along = flatten(upper.CFrame.UpVector)
+	end
+	if along.Magnitude < 0.05 then
+		along = Vector3.new(0, 0, -1)
+	end
+	local facing = if onFront then along.Unit else -along.Unit
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = { character }
+	params.RespectCanCollide = true
+	local use = if onFront then "GetUpFront" else "GetUpBack"
+	local hit = workspace:Raycast(lower.Position + Vector3.new(0, 2, 0), Vector3.new(0, -12, 0), params)
+	local groundY = lower.Position.Y - GETUP_HIPS_UP[use]
+	if hit then
+		groundY = math.clamp(groundY, hit.Position.Y - GETUP_FLOOR_SLACK, hit.Position.Y + GETUP_FLOOR_SLACK)
+	end
+	local at = Vector3.new(lower.Position.X, groundY + humanoid.HipHeight + rootPart.Size.Y / 2, lower.Position.Z)
+		+ facing * GETUP_HIPS_BEHIND[use]
+	local animator = humanoid:FindFirstChildOfClass("Animator")
+	local ok, Clips = pcall(function()
+		return require(game:GetService("ReplicatedStorage"):WaitForChild("Combat"):WaitForChild("Clips")) :: any
+	end)
+	local cache = getUpTracks[humanoid] or {}
+	getUpTracks[humanoid] = cache
+	local track = if ok and animator then Clips.track(animator, use, cache) else nil
+	local pose = if track then readFirstPose(character, use, Clips.id(use)) else nil
+	if not track or not pose then
+		return 0, nil -- no clip: up the old way (the GettingUp state)
+	end
+	rootPart.Anchored = true
+	rootPart.CFrame = CFrame.lookAt(at, at + facing)
+	character:SetAttribute(GETTING_UP_ATTRIBUTE, true)
+	track.Priority = Enum.AnimationPriority.Action4
+	track.Looped = false
+	local started = os.clock()
+	track:Play(0)
+	while track.Length <= 0 and os.clock() - started < 1 do
+		task.wait()
+	end
+	local length = track.Length
+	-- held for what is left of the clip (the wait for it to load used to come on top: 1.3 to 2.3 s held)
+	return if length > 0 then math.max(length - (os.clock() - started), 0.05) else GETUP_FALLBACK, pose
+end
+
 -- Stands a staggered character back up. Returns false if there was nothing to recover, or if the
 -- character died while it was down -- death owns the body from that point and the corpse stays
 -- where it fell.
@@ -323,12 +481,28 @@ function RagdollController.recover(character: Model): boolean
 	if weld then
 		weld:Destroy()
 	end
+	local isPlayer = Players:GetPlayerFromCharacter(character) ~= nil
+	local hold, pose = 0, nil
+	if rootPart then
+		hold, pose = startGetUp(character, humanoid, rootPart)
+	end
 
 	-- Re-enabling the AnimationConstraints is what hands the pose back to animation; everything
 	-- else here is undoing the physics setup around that.
+	-- With a get-up clip, each joint takes the clip's first pose before it comes back on (see readFirstPose), just before
+	-- a physics step: a switched-on joint rebuilds the body from its rest pose until a step applies its Transform, so
+	-- switched on after a step the body stood for that frame.
+	if pose then
+		RunService.PreSimulation:Wait()
+	end
 	for _, entry in snapshot.constraints do
-		if entry.constraint.Parent then
-			entry.constraint.Enabled = entry.enabled
+		local c = entry.constraint
+		if c.Parent then
+			local first = pose and pose[c.Name]
+			if first then
+				c.Transform = first
+			end
+			c.Enabled = entry.enabled
 		end
 	end
 	for _, entry in snapshot.parts do
@@ -342,14 +516,30 @@ function RagdollController.recover(character: Model): boolean
 	humanoid.AutoRotate = snapshot.autoRotate
 	-- A player's client drives WalkSpeed; the server's copy can be stale and low (a landing clamp), and writing it back
 	-- slowed the player after a stun (2026-12-02). Never below the walk speed: the client eases it to its own target.
-	local isPlayer = Players:GetPlayerFromCharacter(character) ~= nil
 	humanoid.WalkSpeed = if isPlayer then math.max(snapshot.walkSpeed, WALK_BASELINE) else snapshot.walkSpeed
 	humanoid.JumpPower = snapshot.jumpPower
-	pcall(function()
-		humanoid:ChangeState(Enum.HumanoidStateType.GettingUp)
-	end)
+	if hold <= 0 then
+		pcall(function()
+			humanoid:ChangeState(Enum.HumanoidStateType.GettingUp)
+		end)
+	end
 
 	character:SetAttribute(RAGDOLLED_ATTRIBUTE, nil)
+	if hold > 0 and rootPart then
+		task.delay(hold, function()
+			if character:GetAttribute(GETTING_UP_ATTRIBUTE) and humanoid.Health > 0 then
+				rootPart.Anchored = false
+				-- out of the ragdoll's Physics state, or the humanoid does not balance (the root tipped flat after a clip)
+				pcall(function()
+					humanoid:ChangeState(Enum.HumanoidStateType.GettingUp)
+				end)
+				character:SetAttribute(GETTING_UP_ATTRIBUTE, nil)
+				pcall(function()
+					rootPart:SetNetworkOwner(Players:GetPlayerFromCharacter(character))
+				end)
+			end
+		end)
+	end
 
 	-- ragdoll() pins every part to the server. A player has to drive their own character again;
 	-- an enemy was server-owned before the stagger and stays that way.
@@ -363,10 +553,32 @@ function RagdollController.recover(character: Model): boolean
 	return true
 end
 
--- Drops the character for `duration` seconds, then stands it back up. A no-op on a character that is
--- already down (dead, or mid-stagger) so a second hit cannot stack two recoveries.
-function RagdollController.stagger(character: Model, duration: number): boolean
-	if RagdollController.isRagdolled(character) then
+-- A body thrown through the air (a car, a blast) stood up mid-flight after the stagger's time: it now stays down
+-- until it is nearly still (under SETTLE_SPEED for SETTLE_FOR s), SETTLE_MAX s more at most.
+local SETTLE_SPEED, SETTLE_FOR, SETTLE_MAX = 3, 0.3, 4
+local function waitSettled(character: Model)
+	local lower = character:FindFirstChild("LowerTorso") :: BasePart?
+	if not lower then
+		return
+	end
+	local t0, still = os.clock(), 0
+	while os.clock() - t0 < SETTLE_MAX and still < SETTLE_FOR and lower.Parent do
+		local dt = task.wait(0.1)
+		still = if lower.AssemblyLinearVelocity.Magnitude < SETTLE_SPEED then still + dt else 0
+	end
+end
+
+export type StaggerOptions = {
+	-- trip forward with the body's own motion instead of dropping where it stands
+	keepMomentum: boolean?,
+	-- a velocity (studs/s) given to every body part once it is limp: a shove, a throw
+	push: Vector3?,
+}
+
+-- Drops the character for `duration` seconds (and until it has come to rest), then stands it back up. A no-op on a
+-- character that is already down (dead, or mid-stagger) so a second hit cannot stack two recoveries.
+function RagdollController.stagger(character: Model, duration: number, options: StaggerOptions?): boolean
+	if RagdollController.isRagdolled(character) or character:GetAttribute(GETTING_UP_ATTRIBUTE) then
 		return false
 	end
 	local humanoid = character:FindFirstChildOfClass("Humanoid")
@@ -375,8 +587,21 @@ function RagdollController.stagger(character: Model, duration: number): boolean
 	end
 
 	staggerSnapshots[character] = captureForRecovery(character, humanoid)
-	RagdollController.ragdoll(character, if Players:GetPlayerFromCharacter(character) then { keepOwner = true } else nil)
+	local keepMomentum = options ~= nil and options.keepMomentum == true
+	RagdollController.ragdoll(character, {
+		keepOwner = Players:GetPlayerFromCharacter(character) ~= nil,
+		keepMomentum = keepMomentum,
+	})
+	local push = options and options.push
+	if push then
+		for _, part in character:GetDescendants() do
+			if part:IsA("BasePart") and not part:FindFirstAncestorOfClass("Tool") then
+				part.AssemblyLinearVelocity = push
+			end
+		end
+	end
 	task.delay(duration, function()
+		waitSettled(character)
 		RagdollController.recover(character)
 	end)
 	return true

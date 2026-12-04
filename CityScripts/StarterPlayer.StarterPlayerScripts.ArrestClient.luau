@@ -29,6 +29,8 @@ local Workspace = game:GetService("Workspace")
 
 local Constants = require(ReplicatedStorage:WaitForChild("Wanted"):WaitForChild("Constants"))
 local Panels = require(ReplicatedStorage:WaitForChild("UI"):WaitForChild("Panels"))
+local CinematicBars = require(ReplicatedStorage.UI:WaitForChild("CinematicBars"))
+local CameraAuthority = require(ReplicatedStorage:WaitForChild("Modules"):WaitForChild("CameraAuthority"))
 local Arrest = ReplicatedStorage:WaitForChild("PoliceRemotes"):WaitForChild("Arrest") :: RemoteEvent
 
 local player = Players.LocalPlayer
@@ -301,10 +303,50 @@ local function showPrompt(cuffedAt: number)
 	end
 end
 
+-- The cuffed view (2026-12-05 night, developer: "break out of any GUI or menu when you are in handcuffed mode" and
+-- "hide all of your GUIs, zoom in teh camera slightly"; picker "Only the break-free puzzle"): any open menu or puzzle
+-- closes (Panels), every other GUI is off (CinematicBars.hideOthers, ArrestGui kept; the E prompt is a billboard), the
+-- view narrows to CUFFED_FOV and the camera glides in to CUFFED_ZOOM studs. All back when the cuffs come off, after the
+-- BUSTED screen if one is up (it restores the HUD itself).
+local CUFFED_FOV, CUFFED_ZOOM = 56, 9
+local viewToken = 0
+local zoomBefore: number? = nil
+local function cuffedView(on: boolean)
+	viewToken += 1
+	local token = viewToken
+	local camera = Workspace.CurrentCamera
+	if on then
+		Panels.closeCurrent()
+		CinematicBars.hideOthers("Cuffed", true, { ArrestGui = true })
+		CameraAuthority.FieldOfView:Set("Cuffed", CUFFED_FOV)
+		local zoom = (camera.CFrame.Position - camera.Focus.Position).Magnitude
+		if zoom > CUFFED_ZOOM + 1 then
+			zoomBefore = zoomBefore or zoom
+			CameraAuthority.glideZoom(CUFFED_ZOOM)
+		end
+		return
+	end
+	task.spawn(function()
+		while playerGui:GetAttribute("DeathScreenUp") and token == viewToken do
+			task.wait(0.1)
+		end
+		if token ~= viewToken then
+			return
+		end
+		CinematicBars.hideOthers("Cuffed", false)
+		CameraAuthority.FieldOfView:Clear("Cuffed")
+		if zoomBefore then
+			CameraAuthority.glideZoom(zoomBefore)
+			zoomBefore = nil
+		end
+	end)
+end
+
 local function setCuffed(on: boolean)
 	local character = player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	local control = controls()
+	cuffedView(on)
 	if on then
 		if control then
 			control:Disable()

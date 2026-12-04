@@ -104,3 +104,7 @@ Developer: Criminal Life's ragdoll civilians (pickers: thrown by cars, knocked d
 - `hurt` has 8 lines, `beg` 11; every hit still says one (the flee it starts forces it).
 - Hits: 1.6 times an enemy's joint kick (`HitReaction.CIV_KICK`), a headshot drops it as a ragdoll (0.9 s, 14 studs/s back).
 - A civilian killed by a player bursts 2 or 3 bills of $3 to $12 (`CashService`, `Remotes.CashBurst` for the "$" labels). [[70 Batches/2026-12-05 Car Reactions Driving Death Screen Civilian Hits Police Chaos|2026-12-05 Car Reactions Driving Death Screen Civilian Hits Police Chaos]]
+
+## Crawling when downed, eight props (2026-12-05 night)
+- MODES.downed now crawls (`Enemy.Scripts.Downed`) after any fall ends, begging; up after 8 s and running. A downed or down civilian is stompable (`Finishers`).
+- Props: Phone (arm clip `phoneEar` 135264942525369), Coffee, Bag, Backpack (Accessory, worn: never dropped, not over an avatar's own back accessory), HandbagBeige, HandbagBlue, Umbrella, Newspaper, Suitcase; `CivilianService.CARRY` shares (about 0.63). [[70 Batches/2026-12-05 Night Bugs Crawl Stomp Armed Police Civilian Props|2026-12-05 Night Bugs Crawl Stomp Armed Police Civilian Props]]

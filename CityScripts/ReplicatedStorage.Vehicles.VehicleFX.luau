@@ -1,0 +1,231 @@
+--!strict
+-- VehicleFX (2026-12-04, developer: the driving feel of Criminal Life, picker "Handling feel": arcade drifting, a boost,
+-- engine and tyre sounds). A car's client-side effects, ported from OBT (studio-mirror ReplicatedStorage/Vehicles/
+-- VehicleFX) and cut down: one set per car, made once when VehicleClient starts watching it (cars within its VIEW),
+-- afterwards only switched on and off, so a nearby car costs a few emitters and three sounds (phones first).
+--   dust    a ParticleEmitter at each rear tyre: on while the car slides sideways or brakes hard at speed
+--   skids   a Trail at each rear tyre: draws while sliding (none on the lowest graphics levels); the marks stay on the
+--           road SKID_LIFE s and fade over the last quarter (2026-12-05, picker "Skid marks that stay")
+--   flames  blue exhaust flames at the rear while it boosts
+--   wind    faint white trails off the roof corners while boosting fast
+--   engine  a looped engine (OBT's) whose pitch follows the revs, on while someone drives it
+--   skid    a looped tyre screech whose volume follows the slide
+--   whoosh  once as a boost kicks in
+--   lights  a police car's light bar (PoliceCars: LightBar.Red / .Blue) flashes red and blue while attribute Siren is set
+-- (OBT's damage smoke is not ported: CarHealth already smokes and burns a hurt car on the server.)
+--
+-- VehicleFX.new(car) -> fx;  fx:update(state);  fx:destroy()
+--   state = { slip = studs/s sideways, hardBrake = bool, boost = bool, speed = studs/s, rpm = 0..1, driven = bool }
+local VehicleFX = {}
+VehicleFX.__index = VehicleFX
+
+local SLIDE = 14 -- studs/s sideways before the tyres smoke and screech
+local SKID_LIFE = 20
+local DUST_RATE = 40
+local WIND_SPEED = 30
+local ENGINE_ID = "rbxassetid://358130654" -- OBT's engine loop
+local SKID_ID = "rbxassetid://73429750798250" -- Creator Store "Tire skid/screech sound"
+local WHOOSH_ID = "rbxassetid://95621752377347" -- Creator Store "long whoosh"
+
+local function lowGraphics(): boolean
+	local ok, level = pcall(function()
+		return UserSettings().GameSettings.SavedQualityLevel.Value
+	 end)
+	return ok and level ~= 0 and level <= 3 -- (0 = Automatic)
+end
+
+local function sound(id: string, volume: number, looped: boolean, parent: Instance): Sound
+	local s = Instance.new("Sound")
+	s.SoundId = id
+	s.Volume = volume
+	s.Looped = looped
+	s.RollOffMinDistance = 12
+	s.RollOffMaxDistance = 160
+	s.Parent = parent
+	return s
+end
+
+local function dustEmitter(): ParticleEmitter
+	local e = Instance.new("ParticleEmitter")
+	e.Texture = "rbxasset://textures/particles/smoke_main.dds"
+	e.Color = ColorSequence.new(Color3.fromRGB(205, 200, 195))
+	e.Lifetime, e.Speed, e.SpreadAngle = NumberRange.new(0.6, 1.1), NumberRange.new(2, 5), Vector2.new(35, 35)
+	e.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1.2), NumberSequenceKeypoint.new(1, 3.4) })
+	e.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.45), NumberSequenceKeypoint.new(1, 1) })
+	e.Acceleration, e.Drag = Vector3.new(0, 2, 0), 2
+	e.EmissionDirection = Enum.NormalId.Back
+	e.Rate = DUST_RATE
+	e.Enabled = false
+	return e
+end
+
+local function flameEmitter(): ParticleEmitter
+	local e = Instance.new("ParticleEmitter")
+	e.Texture = "rbxasset://textures/particles/fire_main.dds"
+	e.Color = ColorSequence.new(Color3.fromRGB(120, 200, 255), Color3.fromRGB(30, 80, 255))
+	e.LightEmission, e.Lifetime, e.Rate, e.Speed = 1, NumberRange.new(0.12, 0.22), 60, NumberRange.new(10, 14)
+	e.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.7), NumberSequenceKeypoint.new(1, 0.1) })
+	e.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.1), NumberSequenceKeypoint.new(1, 1) })
+	e.EmissionDirection = Enum.NormalId.Back
+	e.Enabled = false
+	return e
+end
+
+-- grounded: false while its wheels are off the road (a car in the air or tumbling slid there too: its skid marks hung
+-- in mid-air, seen 2026-12-05)
+export type State = { slip: number, hardBrake: boolean?, boost: boolean?, speed: number, rpm: number?, driven: boolean?, grounded: boolean? }
+
+function VehicleFX.new(car: Model)
+	local root = car:WaitForChild("Chassis") :: BasePart
+	local self = setmetatable({
+		car = car, root = root, made = {} :: { Instance }, dust = {} :: { ParticleEmitter }, skids = {} :: { Trail },
+		flames = {} :: { ParticleEmitter }, wind = {} :: { Trail }, boostOn = false, windOn = false, slideOn = false,
+	}, VehicleFX)
+	local radius = car:GetAttribute("WheelRadius") or 1.6
+	local rest = car:GetAttribute("RestLength") or 1.6
+	local low = lowGraphics()
+	local function attach(name: string, at: Vector3): Attachment
+		local a = Instance.new("Attachment")
+		a.Name = name
+		a.Position = at
+		a.Parent = root
+		table.insert(self.made, a)
+		return a
+	end
+	for _, n in { "RL", "RR" } do
+		local mount = root:FindFirstChild(n) :: Attachment?
+		if not mount then
+			continue
+		end
+		local ground = mount.Position - Vector3.new(0, rest * 0.7 + radius * 0.9, 0)
+		local e = dustEmitter()
+		e.Parent = attach("Dust" .. n, ground)
+		table.insert(self.dust, e)
+		if not low then
+			local t = Instance.new("Trail")
+			t.Attachment0 = attach("Skid0" .. n, ground + Vector3.new(-0.4, -0.08, 0))
+			t.Attachment1 = attach("Skid1" .. n, ground + Vector3.new(0.4, -0.08, 0))
+			t.Color = ColorSequence.new(Color3.fromRGB(25, 25, 25))
+			t.Transparency = NumberSequence.new({
+				NumberSequenceKeypoint.new(0, 0.3), NumberSequenceKeypoint.new(0.75, 0.45), NumberSequenceKeypoint.new(1, 1),
+			})
+			t.Lifetime, t.MinLength, t.FaceCamera, t.LightInfluence = SKID_LIFE, 0.4, false, 1
+			t.Enabled = false
+			t.Parent = root
+			table.insert(self.made, t)
+			table.insert(self.skids, t)
+		end
+	end
+	-- the car's box in chassis space (front = -Z): exhausts at the rear bottom, wind off the roof's front corners
+	local bcf, bsize = car:GetBoundingBox()
+	local lo, hi = Vector3.one * math.huge, -Vector3.one * math.huge
+	for _, x in { -0.5, 0.5 } do
+		for _, y in { -0.5, 0.5 } do
+			for _, z in { -0.5, 0.5 } do
+				local p = root.CFrame:PointToObjectSpace(bcf:PointToWorldSpace(bsize * Vector3.new(x, y, z)))
+				lo, hi = lo:Min(p), hi:Max(p)
+			end
+		end
+	end
+	for _, side in { -1, 1 } do
+		local e = flameEmitter()
+		e.Parent = attach("Exhaust", Vector3.new(side * (hi.X - lo.X) * 0.25, lo.Y + 1.1, hi.Z - 0.2))
+		table.insert(self.flames, e)
+		if not low then
+			local at = Vector3.new(if side < 0 then lo.X + 0.4 else hi.X - 0.4, hi.Y - 0.6, lo.Z + 0.25 * (hi.Z - lo.Z))
+			local t = Instance.new("Trail")
+			t.Attachment0 = attach("Wind0", at)
+			t.Attachment1 = attach("Wind1", at + Vector3.new(0, 0.2, 0))
+			t.Color = ColorSequence.new(Color3.new(1, 1, 1))
+			t.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.45), NumberSequenceKeypoint.new(1, 1) })
+			t.WidthScale = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(1, 0.2) })
+			t.Lifetime, t.LightEmission, t.FaceCamera, t.MinLength = 0.55, 0.6, true, 0.05
+			t.Enabled = false
+			t.Parent = root
+			table.insert(self.made, t)
+			table.insert(self.wind, t)
+		end
+	end
+	local bar = car:FindFirstChild("LightBar")
+	self.red = bar and bar:FindFirstChild("Red") :: BasePart?
+	self.blue = bar and bar:FindFirstChild("Blue") :: BasePart?
+	self.engine = sound(ENGINE_ID, 0.3, true, root)
+	self.skid = sound(SKID_ID, 0, true, root)
+	self.whoosh = sound(WHOOSH_ID, 0.5, false, root)
+	table.insert(self.made, self.engine)
+	table.insert(self.made, self.skid)
+	table.insert(self.made, self.whoosh)
+	return self
+end
+
+function VehicleFX:update(state: State)
+	local sliding = (state.slip > SLIDE or state.hardBrake == true) and state.grounded ~= false
+	if self.slideOn ~= sliding then
+		self.slideOn = sliding
+		for _, e in self.dust do
+			e.Enabled = sliding
+		end
+		for _, t in self.skids do
+			t.Enabled = sliding
+		end
+	end
+	-- the screech swells with the slide, never above 0.55, and only while it is moving
+	local screech = if sliding and state.speed > 12 then math.clamp((state.slip - SLIDE) / 30 + 0.2, 0.15, 0.55) else 0
+	local skid: Sound = self.skid
+	skid.Volume += (screech - skid.Volume) * 0.25
+	if skid.Volume > 0.02 and not skid.Playing then
+		skid:Play()
+	elseif skid.Volume <= 0.02 and skid.Playing then
+		skid:Stop()
+	end
+	local boost = state.boost == true
+	if self.boostOn ~= boost then
+		self.boostOn = boost
+		for _, e in self.flames do
+			e.Enabled = boost
+		end
+		if boost then
+			self.whoosh:Play()
+		end
+	end
+	local windy = boost and state.speed > WIND_SPEED
+	if self.windOn ~= windy then
+		self.windOn = windy
+		for _, t in self.wind do
+			t.Enabled = windy
+		end
+	end
+	if self.red and self.blue then
+		local on = self.car:GetAttribute("Siren") == true
+		local phase = math.floor(os.clock() * 5) % 2 == 0
+		for part, lit in { [self.red] = on and phase, [self.blue] = on and not phase } do
+			part.Transparency = if lit then 0 else 0.6
+			local light = part:FindFirstChildOfClass("PointLight")
+			if light then
+				light.Enabled = lit
+			end
+		end
+	end
+	local engine: Sound = self.engine
+	local driven = state.driven ~= false
+	if engine.Playing ~= driven then
+		if driven then
+			engine:Play()
+		else
+			engine:Stop()
+		end
+	end
+	if driven then
+		engine.PlaybackSpeed = 0.7 + (state.rpm or 0.3) * 0.9 + (if boost then 0.25 else 0)
+		engine.Volume = 0.22 + math.min(state.speed / 200, 0.3)
+	end
+end
+
+function VehicleFX:destroy()
+	for _, i in self.made do
+		i:Destroy()
+	end
+	table.clear(self.made)
+end
+
+return VehicleFX

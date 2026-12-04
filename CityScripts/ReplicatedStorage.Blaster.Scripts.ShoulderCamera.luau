@@ -41,7 +41,8 @@ local SWAP_TIME = 0.15
 -- Into and out of the shoulder view, and aiming in it, glide over 0.2 s (2026-11-21, developer: "I want the camera to
 -- glide when you aim, change 3rd person to 1st person"; picker "Quick 0.2 s"; the blend was 0.35, aiming jumped).
 local BLEND_TIME = 0.2
-local AIM_TIME = 0.2
+-- (0.35 since 2026-12-05 night, with CameraAuthority's slower aim zoom: "the camera would not glide")
+local AIM_TIME = 0.35
 local FIRST_PERSON_ZOOM = 0.5
 local SEND_STEP = math.rad(2)
 

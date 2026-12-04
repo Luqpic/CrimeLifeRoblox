@@ -72,8 +72,19 @@ return function(t)
 			expect.equal(string.match(id, "^%d+$") ~= nil and id ~= "0", true)
 		end
 		for _, spec in CivilianService.PROPS do
-			expect.equal(CivilianService.CLIPS[spec.clip] ~= nil, true)
+			-- (a worn prop, the backpack, has no hold clip: 2026-12-05 night)
+			expect.equal(if spec.clip == nil then spec.worn == true else CivilianService.CLIPS[spec.clip] ~= nil, true)
 		end
+		local props = game:GetService("ServerStorage"):FindFirstChild("CivilianProps")
+		for name in CivilianService.PROPS do
+			expect.equal(props ~= nil and props:FindFirstChild(name) ~= nil, true) -- its template exists
+		end
+		local share = 0
+		for _, entry in CivilianService.CARRY do
+			expect.equal(CivilianService.PROPS[entry[1]] ~= nil, true)
+			share += entry[2]
+		end
+		expect.equal(share > 0.3 and share < 0.9, true) -- most, not all, carry something
 		local steps = { queue = true, seat = true, browse = true, look = true, machine = true, pump = true }
 		for loc, lm in CivilianService.LANDMARKS do
 			expect.equal(CivilianService.LINES[loc] ~= nil, true)

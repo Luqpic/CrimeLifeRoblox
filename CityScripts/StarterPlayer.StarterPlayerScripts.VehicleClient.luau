@@ -9,6 +9,7 @@
 --   Spawning: a ghost of the car follows the pointer, green where it can park, red (with the reason) where not; a
 --     click parks it there (the server re-checks with the same Vehicles.Placement test).
 --   Driving: in your own car's DriveSeat, OBT's Chassis runs here on your client (you own the car's physics).
+local CollectionService = game:GetService("CollectionService")
 local ContextActionService = game:GetService("ContextActionService")
 local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
@@ -924,16 +925,104 @@ if inventory then
 end
 
 ------------------------------------------------------------------------------------------------- driving
+-- (2026-12-04, developer: Criminal Life's driving; pickers "Handling feel", "Space drift, Shift boost, F out", "Nitro bar
+-- that refills"). Keys, above every other binding while you sit in a car (Space no longer gets the driver out):
+--   SPACE / pad X / DRIFT    the handbrake drift (Chassis: the rear lets go, the tail swings out, it counter-steers)
+--   SHIFT / pad R1 / BOOST   boost while the nitro lasts: NITRO_MAX s of it, full again NITRO_REFILL s after
+--   F / pad B / OUT          out of any car seat (the jump button on phones still works too)
+--   H / pad DPadUp           horn (VehicleService plays it on the car for everyone)
+--   S / pad L2               brake, then reverse (the VehicleSeat's throttle)
+local VehicleFX = require(Vehicles:WaitForChild("VehicleFX"))
+local CarState = Vehicles:WaitForChild("Remotes"):WaitForChild("CarState") :: RemoteEvent
 local driving: { car: Model, sim: any, seat: VehicleSeat }? = nil
-local braking = false
+local drift, boostHeld, boosting, sentBoost = false, false, false, false
+local NITRO_MAX, NITRO_REFILL, NITRO_RESTART = 4, 8, 0.5 -- s of boost; s to refill from empty; s it needs after running dry
+local nitro, nitroDry = NITRO_MAX, false
+local fovBase: number? = nil
+local PRIORITY = Enum.ContextActionPriority.High.Value
 
-ContextActionService:BindAction("CarHandbrake", function(_, inputState)
+local function seatedHumanoid(): Humanoid?
+	local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+	local seat = humanoid and humanoid.SeatPart
+	local car = seat and seat.Parent
+	return if car and car:IsA("Model") and car:FindFirstChild("Chassis") then humanoid else nil
+end
+local function getOut()
+	local humanoid = seatedHumanoid()
+	if humanoid then
+		humanoid.Sit = false
+		humanoid.Jump = true
+	end
+end
+ContextActionService:BindActionAtPriority("CarDrift", function(_, inputState)
+	if not driving then
+		drift = false
+		return Enum.ContextActionResult.Pass
+	end
+	drift = inputState == Enum.UserInputState.Begin
+	return Enum.ContextActionResult.Sink
+end, false, PRIORITY, Enum.KeyCode.Space, Enum.KeyCode.ButtonX)
+ContextActionService:BindActionAtPriority("CarBoost", function(_, inputState)
+	if not driving then
+		boostHeld = false
+		return Enum.ContextActionResult.Pass
+	end
+	boostHeld = inputState == Enum.UserInputState.Begin
+	return Enum.ContextActionResult.Sink
+end, false, PRIORITY, Enum.KeyCode.LeftShift, Enum.KeyCode.ButtonR1)
+ContextActionService:BindActionAtPriority("CarOut", function(_, inputState)
+	if not seatedHumanoid() then
+		return Enum.ContextActionResult.Pass
+	end
+	if inputState == Enum.UserInputState.Begin then
+		getOut()
+	end
+	return Enum.ContextActionResult.Sink
+end, false, PRIORITY, Enum.KeyCode.F, Enum.KeyCode.ButtonB)
+ContextActionService:BindActionAtPriority("CarHorn", function(_, inputState)
 	if not driving then
 		return Enum.ContextActionResult.Pass
 	end
-	braking = inputState == Enum.UserInputState.Begin
-	return Enum.ContextActionResult.Pass
-end, false, Enum.KeyCode.LeftShift, Enum.KeyCode.ButtonL2)
+	if inputState == Enum.UserInputState.Begin or inputState == Enum.UserInputState.End then
+		CarState:FireServer("horn", inputState == Enum.UserInputState.Begin)
+	end
+	return Enum.ContextActionResult.Sink
+end, false, PRIORITY, Enum.KeyCode.H, Enum.KeyCode.DPadUp)
+
+-- Phones and tablets: GarageGui.DriveTouch (BOOST and DRIFT held, OUT tapped), shown while you sit in a car; the
+-- drive HUD moves to the top, left of the wanted stars, and drops the key hint.
+local driveTouch = gui:WaitForChild("DriveTouch") :: Frame
+local function holdButton(button: GuiButton, set: (boolean) -> ())
+	button.InputBegan:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
+			set(true)
+		end
+	end)
+	button.InputEnded:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
+			set(false)
+		end
+	end)
+end
+holdButton(driveTouch:WaitForChild("Drift") :: GuiButton, function(on)
+	drift = on and driving ~= nil
+end)
+holdButton(driveTouch:WaitForChild("Boost") :: GuiButton, function(on)
+	boostHeld = on and driving ~= nil
+end);
+(driveTouch:WaitForChild("Out") :: GuiButton).Activated:Connect(getOut)
+local HUD_PC = { anchor = driveHud.AnchorPoint, position = driveHud.Position }
+local function layoutTouch()
+	local touch = UserInputService.PreferredInput == Enum.PreferredInput.Touch
+	local seated = seatedHumanoid() ~= nil
+	driveTouch.Visible = touch and seated;
+	(driveTouch:WaitForChild("Boost") :: GuiObject).Visible = driving ~= nil;
+	(driveTouch:WaitForChild("Drift") :: GuiObject).Visible = driving ~= nil;
+	(driveHud:WaitForChild("Hint") :: GuiObject).Visible = not touch
+	driveHud.AnchorPoint = if touch then Vector2.new(1, 0) else HUD_PC.anchor
+	driveHud.Position = if touch then UDim2.new(0.5, 150, 0, 6) else HUD_PC.position
+end
+UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(layoutTouch)
 
 -- Car health (2026-12-02, developer: "create a health bar in side of the car HUD"): the DriveHud's bar follows the
 -- car's Health / MaxHealth (ServerScriptService.Vehicles.CarHealth): lime, gold under 60 %, red under 30 %, and the
@@ -971,11 +1060,27 @@ local function showHealth(car: Model?)
 	update()
 end
 
+-- the nitro row: the bar empties while boosting and refills off it; blue, grey while it has run dry
+local nitroRow = driveHud:WaitForChild("Nitro") :: Frame
+local nitroFill = nitroRow:WaitForChild("Track"):WaitForChild("Fill") :: Frame
+local nitroValue = nitroRow:WaitForChild("Value") :: TextLabel
+local NITRO_BLUE, NITRO_DRY = Color3.fromRGB(70, 170, 255), Color3.fromRGB(120, 130, 150)
+
 local function stopDriving()
 	local d = driving
 	driving = nil
 	driveHud.Visible = false
 	showHealth(nil)
+	drift, boostHeld, boosting = false, false, false
+	if sentBoost then
+		sentBoost = false
+		CarState:FireServer("boost", false)
+	end
+	if fovBase then
+		TweenService:Create(workspace.CurrentCamera, TweenInfo.new(0.4), { FieldOfView = fovBase }):Play()
+		fovBase = nil
+	end
+	layoutTouch()
 	if not d then
 		return
 	end
@@ -996,7 +1101,22 @@ local function stopDriving()
 	end)
 end
 
+-- (2026-12-05) Through people while it moves, solid to them when slow: the switch CarCrash.fastGroup makes on the
+-- server, made here at once on the car you drive (your machine simulates it).
+local FAST_ON, FAST_OFF = 12, 8 -- studs/s (as CarCrash)
+local function fastGroup(chassis: BasePart)
+	local speed = chassis.AssemblyLinearVelocity.Magnitude
+	local want = if speed < FAST_OFF then "Car" elseif speed > FAST_ON then "CarFast" else chassis.CollisionGroup
+	if chassis.CollisionGroup ~= want then
+		chassis.CollisionGroup = want
+	end
+end
+
+local stepLoose: ((dt: number) -> ())? = nil
 RunService.Heartbeat:Connect(function(dt)
+	if stepLoose then
+		stepLoose(dt)
+	end
 	local d = driving
 	if not d then
 		return
@@ -1005,13 +1125,156 @@ RunService.Heartbeat:Connect(function(dt)
 		stopDriving()
 		return
 	end
-	d.sim:step(dt, d.seat.ThrottleFloat, d.seat.SteerFloat, braking, false)
+	local chassis = d.car:FindFirstChild("Chassis") :: BasePart?
+	if chassis then
+		fastGroup(chassis)
+	end
+	local throttle = d.seat.ThrottleFloat
+	if nitro <= 0 then
+		nitroDry = true
+	elseif nitroDry and nitro >= NITRO_RESTART then
+		nitroDry = false
+	end
+	boosting = boostHeld and throttle > 0 and not nitroDry
+	nitro = math.clamp(nitro + (if boosting then -dt else dt * NITRO_MAX / NITRO_REFILL), 0, NITRO_MAX)
+	d.sim:step(dt, throttle, d.seat.SteerFloat, drift, boosting)
+	if boosting ~= sentBoost then
+		sentBoost = boosting
+		CarState:FireServer("boost", boosting)
+	end
 end)
+
+-- Every car near the camera (yours, other players', the police's): engine, tyre and boost effects (VehicleFX), and the
+-- wheels posed from fresh rays for the ones someone else drives (they stood still on other screens before).
+local VIEW = 150
+local PROBE_EVERY = 1 / 20
+local CAR_TAGS = { "PlayerCar", "NpcCar" }
+type Watched = { fx: any, sim: any, probeT: number, parked: boolean?, stepped: boolean? }
+local watched: { [Model]: Watched } = {}
+-- (2026-12-05) An NPC car knocked loose near you is simulated on your machine (CarDriver.handTo, attribute PhysicsBy):
+-- its suspension is stepped here, as the server does for one nobody drives near, so it rolls on its wheels instead of
+-- dropping on its belly. From the hit on (CarCrashClient lets its movers go here at once): waiting for the server's
+-- Loose left it on its belly for a second and its springs then threw it 6 studs up (measured).
+stepLoose = function(dt: number)
+	for car, w in watched do
+		local chassis = car:FindFirstChild("Chassis") :: BasePart?
+		local align = chassis and chassis:FindFirstChild("DriveAlign") :: AlignPosition?
+		w.stepped = chassis ~= nil and not chassis.Anchored and car:GetAttribute("PhysicsBy") == player.UserId
+			and (car:GetAttribute("Loose") == true or (align ~= nil and not align.Enabled)) and not car:GetAttribute("Wrecked")
+		if w.stepped then
+			w.sim.freeRoll = true -- (rolls and slides when pushed: Chassis)
+			w.sim:step(dt, 0, 0, false, false)
+		end
+	end
+end
+local scanT = 0
+local function unwatch(car: Model)
+	local w = watched[car]
+	watched[car] = nil
+	if w then
+		w.fx:destroy()
+		w.sim:destroy()
+	end
+end
+local function scan()
+	local at = workspace.CurrentCamera.CFrame.Position
+	local near: { [Model]: boolean } = {}
+	for _, tag in CAR_TAGS do
+		for _, car in CollectionService:GetTagged(tag) do
+			local chassis = car:IsA("Model") and car:FindFirstChild("Chassis")
+			if chassis and chassis:IsA("BasePart") and car:IsDescendantOf(workspace) and not car:GetAttribute("Wrecked")
+				and (chassis.Position - at).Magnitude < VIEW then
+				near[car] = true
+			end
+		end
+	end
+	for car in watched do
+		if not near[car] then
+			unwatch(car)
+		end
+	end
+	for car in near do
+		local chassis = car:FindFirstChild("Chassis")
+		if not watched[car] and chassis and chassis:FindFirstChild("Force") and chassis:FindFirstChild("Turn") then
+			local ok, fx, sim = pcall(function()
+				return VehicleFX.new(car), Chassis.new(car)
+			end)
+			if ok then
+				watched[car] = { fx = fx, sim = sim, probeT = 0 }
+			end
+		end
+	end
+end
+
 RunService.RenderStepped:Connect(function(dt)
 	local d = driving
 	if d then
 		d.sim:pose(dt);
 		(driveHud:FindFirstChild("Speed") :: TextLabel).Text = tostring(math.floor(math.abs(d.sim.speed or 0)))
+		nitroFill.Size = UDim2.fromScale(nitro / NITRO_MAX, 1)
+		nitroFill.BackgroundColor3 = if nitroDry then NITRO_DRY else NITRO_BLUE
+		nitroValue.Text = string.format("%.1f", nitro)
+		-- speed feel: a wider view with speed and boost
+		local camera = workspace.CurrentCamera
+		fovBase = fovBase or camera.FieldOfView
+		local frac = math.clamp(math.abs(d.sim.speed or 0) / math.max(d.sim.top or 80, 1), 0, 1)
+		local fov = (fovBase :: number) + frac * 10 + (if boosting then 8 else 0)
+		camera.FieldOfView += (fov - camera.FieldOfView) * math.min(dt * 5, 1)
+	end
+	scanT -= dt
+	if scanT <= 0 then
+		scanT = 0.25
+		scan()
+	end
+	for car, w in watched do
+		if not car.Parent or car:GetAttribute("Wrecked") then
+			unwatch(car)
+			continue
+		end
+		local chassis = car:FindFirstChild("Chassis") :: BasePart?
+		if not chassis then
+			continue
+		end
+		if d and d.car == car then
+			local sim = d.sim
+			w.fx:update({
+				slip = sim.slip or 0, hardBrake = sim.hardBrake, boost = boosting, speed = math.abs(sim.speed or 0), rpm = sim.rpm,
+				driven = true, grounded = (sim.grounded or 0) >= 2,
+			})
+			continue
+		end
+		-- a parked car is anchored and still: its wheels posed and its effects off once, then skipped
+		if chassis.Anchored then
+			if car:GetAttribute("Siren") then
+				w.fx:update({ slip = 0, speed = 0, driven = false }) -- (a parked police car keeps flashing)
+			end
+			if not w.parked then
+				w.parked = true
+				w.sim:observe(PROBE_EVERY)
+				w.sim:pose(0)
+				w.fx:update({ slip = 0, speed = 0, driven = false })
+			end
+			continue
+		end
+		w.parked = false
+		w.probeT -= dt
+		if w.probeT <= 0 and not w.stepped then
+			w.probeT = PROBE_EVERY
+			w.sim:observe(PROBE_EVERY)
+		end
+		w.sim:pose(dt)
+		local v = chassis.AssemblyLinearVelocity
+		local speed = math.abs(w.sim.speed or 0)
+		local s = speed / math.max(w.sim.top or 80, 1) * 5
+		local seat = car:FindFirstChild("DriveSeat") :: VehicleSeat?
+		w.fx:update({
+			slip = math.abs(v:Dot(chassis.CFrame.RightVector)),
+			boost = car:GetAttribute("Boost") == true,
+			speed = speed,
+			rpm = 0.25 + (s - math.floor(s)) * 0.75,
+			driven = (seat ~= nil and seat.Occupant ~= nil) or car:GetAttribute("Driven") == true,
+			grounded = (w.sim.grounded or 0) >= 2,
+		})
 	end
 end)
 
@@ -1070,11 +1333,15 @@ local function watchCharacter(character: Model)
 				return
 			end
 			driving = { car = car, sim = Chassis.new(car), seat = seat }
-			braking = false
+			drift, boostHeld, boosting = false, false, false
+			nitro, nitroDry = NITRO_MAX, false
 			driveHud.Visible = true
 			showHealth(car)
 			stopPlacing()
-		elseif not active then
+			layoutTouch()
+		elseif active then
+			layoutTouch() -- a passenger: OUT only
+		else
 			stopDriving()
 		end
 	end)

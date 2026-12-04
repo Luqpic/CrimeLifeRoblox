@@ -43,7 +43,7 @@ local function kickJoint(body: Body, joint: string, v: Vector3)
 	end
 	spring.speed += v
 end
-local function kickBody(character: Model, root: BasePart, partName: string, dir: Vector3, tier: number)
+local function kickBody(character: Model, root: BasePart, partName: string, dir: Vector3, tier: number, scale: number)
 	local body = bodies[character]
 	if not body then
 		local joints = {}
@@ -58,7 +58,7 @@ local function kickBody(character: Model, root: BasePart, partName: string, dir:
 	local b = body :: Body
 	b.since = os.clock()
 	local d = root.CFrame:VectorToObjectSpace(dir) -- the shot's direction in the body's frame (front is -Z)
-	local k = KICK[tier] * 9
+	local k = KICK[tier] * 9 * scale
 	if partName == "Head" then
 		kickJoint(b, "Neck", Vector3.new(d.Z, -d.X * 0.6, -d.X) * k * 1.3)
 	elseif string.find(partName, "Arm") or string.find(partName, "Hand") then
@@ -100,7 +100,7 @@ RunService.PreSimulation:Connect(function(dt)
 	end
 end)
 
-local function tell(character: Model, part: Instance?, from: Vector3, tier: number, point: Vector3?, melee: boolean)
+local function tell(character: Model, part: Instance?, from: Vector3, tier: number, point: Vector3?, melee: boolean, scale: number)
 	local root = character:FindFirstChild("HumanoidRootPart") :: BasePart?
 	if not root then
 		return
@@ -108,7 +108,7 @@ local function tell(character: Model, part: Instance?, from: Vector3, tier: numb
 	local dir = root.Position - from
 	dir = if dir.Magnitude > 0.01 then dir.Unit else Vector3.zAxis
 	local name = if part and part:IsA("BasePart") and part:IsDescendantOf(character) then part.Name else "UpperTorso"
-	kickBody(character, root, name, dir, tier)
+	kickBody(character, root, name, dir, tier, scale)
 	for _, player in Players:GetPlayers() do
 		local theirs = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
 		if theirs and (theirs.Position - root.Position).Magnitude <= SEE_RANGE then
@@ -209,6 +209,32 @@ local function playCivilian(humanoid: Humanoid, kind: string)
 	end
 end
 
+-- Civilians fall as ragdolls (2026-12-04, developer: Criminal Life's ragdoll civilians; pickers "Knocked down by hits"
+-- and "Stumble and fall"): a melee hit or a close shotgun blast knocks one down, thrown away from the attacker; a shot
+-- while it runs trips it over its own momentum. Up again through RagdollController's get-up clip, while
+-- CivilianService's down mode waits. True when it fell (no hit clip then).
+local RagdollController = require(game:GetService("ReplicatedStorage").Modules.RagdollController)
+local CIV_KNOCK_TIME, CIV_KNOCK_PUSH, CIV_KNOCK_UP = 1.2, 26, 10 -- s down at least, studs/s away, studs/s up
+local CIV_STUMBLE_SPEED, CIV_STUMBLE_TIME = 12, 0.9 -- studs/s that counts as running, s down at least
+-- More ragdoll-like (2026-12-05, developer, with picker "Every hit reacts": "Make them more ragdoll-like"): a
+-- civilian's body takes CIV_KICK times the joint kick of an enemy's, and a headshot drops it as a ragdoll, knocked back.
+local CIV_KICK = 1.6
+local CIV_HEAD_TIME, CIV_HEAD_PUSH = 0.9, 14
+local function civilianFall(character: Model, root: BasePart, from: Vector3, melee: boolean, kind: string): boolean
+	local away = (root.Position - from) * Vector3.new(1, 0, 1)
+	away = if away.Magnitude > 0.1 then away.Unit else -root.CFrame.LookVector
+	local vel = root.AssemblyLinearVelocity * Vector3.new(1, 0, 1)
+	if melee or kind == "knockdown" then
+		return RagdollController.stagger(character, CIV_KNOCK_TIME, { push = away * CIV_KNOCK_PUSH + Vector3.new(0, CIV_KNOCK_UP, 0) })
+	elseif kind == "stagger" then
+		return RagdollController.stagger(character, CIV_HEAD_TIME, { push = away * CIV_HEAD_PUSH + Vector3.new(0, 6, 0) })
+	elseif vel.Magnitude >= CIV_STUMBLE_SPEED then
+		return RagdollController.stagger(character, CIV_STUMBLE_TIME, { keepMomentum = true, push = vel * 1.05 + Vector3.new(0, 6, 0) })
+	end
+	return false
+end
+HitReaction._civilianFall = civilianFall
+
 -- One reaction of an NPC `humanoid` to a player's shot from `from` with `weapon`.
 function HitReaction.react(humanoid: Humanoid, from: Vector3, weapon: Instance?, isHeadshot: boolean, part: Instance?, point: Vector3?)
 	local character = humanoid.Parent
@@ -220,9 +246,13 @@ function HitReaction.react(humanoid: Humanoid, from: Vector3, weapon: Instance?,
 	local kind = HitReaction.kind(isHeadshot, weapon and weapon:GetAttribute("Category"), (root.Position - from).Magnitude)
 	flash(character)
 	local melee = weapon ~= nil and weapon:GetAttribute(MELEE_HIT_EFFECT) ~= nil
-	tell(character, part, from, if kind == "knockdown" then 2 elseif kind == "stagger" then 1 else 0, point, melee)
 	local civilian = CollectionService:HasTag(character, "Civilian")
+	tell(character, part, from, if kind == "knockdown" then 2 elseif kind == "stagger" then 1 else 0, point, melee,
+		if civilian then CIV_KICK else 1)
 	if civilian then
+		if civilianFall(character, root, from, melee, kind) then
+			return
+		end
 		playCivilian(humanoid, kind)
 	end
 	if kind == "knockdown" and now - (lastKnockdown[humanoid] or -math.huge) >= HitReaction.KNOCKDOWN_COOLDOWN then

@@ -4,6 +4,11 @@
 -- before the respawn (with a live countdown), then the banner fades into a black screen that covers the actual
 -- respawn moment, then the black fades back out. The banner word and the sentence say how you died (server
 -- Wanted.DeathCause: player attributes DeathTitle, DeathLine, DeathAt).
+-- The look (2026-12-05, developer: "the death screen is nicer" in Criminal Life; picker "Slanted ribbon, cause as
+-- title"): a slanted red ribbon across the middle slides in with the cause as its big title ("SHOT BY THE POLICE"),
+-- "BACK ON YOUR FEET IN 5" under it and a red cross badge on its left; the roast sits small below it; the world goes
+-- dark and grey (a ColorCorrection, DeathGrade) over the body the camera rises above. All in GuiTemplates.DeathScreen
+-- (TextContainer.Ribbon.Content: Badge, Title, Sub; Phrase), scale-sized with a height floor for phones.
 -- BUSTED (2026-12-03, developer: "don't make me die, just give the busted GUI and teleport me"): the same sequence over
 -- the living, cuffed body when the server sets BustedAt (with BustedLine), its fresh body at the spawn BUSTED_HOLD s
 -- later (Wanted.Arrests) being the respawn the black covers. One sequence at a time.
@@ -62,10 +67,23 @@ root.Parent = gui
 local blackOverlay = root:WaitForChild("BlackOverlay") :: Frame
 local textContainer = root:WaitForChild("TextContainer") :: CanvasGroup
 local phraseLabel = textContainer:WaitForChild("Phrase") :: TextLabel
-local countdownLabel = textContainer:WaitForChild("Countdown") :: TextLabel
-local bannerPlate = textContainer:WaitForChild("BannerPlate") :: GuiObject
+local ribbon = textContainer:WaitForChild("Ribbon") :: Frame
+local ribbonContent = ribbon:WaitForChild("Content")
+local titleLabel = ribbonContent:WaitForChild("Title") :: TextLabel
+local countdownLabel = ribbonContent:WaitForChild("Sub") :: TextLabel
+local badge = ribbonContent:WaitForChild("Badge") :: Frame
+local titlePop = titleLabel:WaitForChild("Pop") :: UIScale
+local RIBBON_AT = ribbon.Position
 
 textContainer.Visible = false
+
+-- the dark grey world under the ribbon
+local grade = Instance.new("ColorCorrectionEffect")
+grade.Name = "DeathGrade"
+grade.Enabled = false
+grade.Parent = Lighting
+local GRADE_ON = { Saturation = -0.9, Brightness = -0.12, Contrast = 0.12 }
+local GRADE_OFF = { Saturation = 0, Brightness = 0, Contrast = 0 }
 
 local depthOfField = Lighting:WaitForChild("DepthOfField") :: DepthOfFieldEffect
 local originalDoFEnabled = depthOfField.Enabled
@@ -94,7 +112,8 @@ local function setOtherGuisHidden(hidden: boolean)
 			if child:IsA("LayerCollector") and child ~= gui and previousEnabled[child] == nil then
 				-- the logical state where UI.Transitions drives it: a GUI closed a moment ago is still on screen for its
 				-- fade-out and must be recorded as off
-				previousEnabled[child] = child.Enabled and Transitions.shown(child) ~= false
+				-- (one hideOthers holds off, the cuffed view, counts as on: it comes back after)
+				previousEnabled[child] = (child.Enabled or CinematicBars.heldOff(child)) and Transitions.shown(child) ~= false
 				child.Enabled = false
 			end
 		end
@@ -241,10 +260,7 @@ local function runDeathSequence(respawnCountAtDeath: number, character: Model, d
 		return
 	end
 	local title, line = run.textOf()
-	local banner = bannerPlate:FindFirstChild("KitTitle") :: TextLabel?
-	if banner then
-		banner.Text = title or "YOU DIED"
-	end
+	titleLabel.Text = title or "KNOCKED OUT"
 	phraseLabel.Text = line or "You died."
 	countdownLabel.Text = `{run.countdown} {math.max(0, math.ceil(respawnAt - os.clock()))}`
 	textContainer.Visible = true
@@ -252,6 +268,15 @@ local function runDeathSequence(respawnCountAtDeath: number, character: Model, d
 
 	local fadeInTweenInfo = TweenInfo.new(FADE_IN_TIME, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 	TweenService:Create(textContainer, fadeInTweenInfo, { GroupTransparency = 0 }):Play()
+	-- the ribbon slides in from the left, the title lands with a pop, the badge spins in
+	ribbon.Position = RIBBON_AT - UDim2.fromScale(1.4, 0)
+	TweenService:Create(ribbon, TweenInfo.new(0.5, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Position = RIBBON_AT }):Play()
+	titlePop.Scale = 1.5
+	TweenService:Create(titlePop, TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out, 0, false, 0.3), { Scale = 1 }):Play()
+	badge.Rotation = -200
+	TweenService:Create(badge, TweenInfo.new(0.6, Enum.EasingStyle.Back, Enum.EasingDirection.Out, 0, false, 0.15), { Rotation = 0 }):Play()
+	grade.Enabled = true
+	TweenService:Create(grade, fadeInTweenInfo, GRADE_ON):Play()
 	-- No scrim behind the plate. The Figma frame has one, but in game it dimmed the whole HUD --
 	-- cash readout, hotbar, button column -- for the entire death sequence, which read as a fault
 	-- rather than as atmosphere. blackOverlay is still used further down for the black curtain that
@@ -313,6 +338,10 @@ local function playDeathSequence(respawnCountAtDeath: number, character: Model, 
 	-- not just faded, so nothing can be left showing regardless of how it got here.
 	textContainer.GroupTransparency = 1
 	textContainer.Visible = false
+	for key, value in GRADE_OFF do
+		(grade :: any)[key] = value
+	end
+	grade.Enabled = false
 	-- In the guaranteed-cleanup block, so the HUD comes back whether the sequence finished, errored
 	-- or timed out. Leaving the player alive with no HUD would be far worse than the original bug.
 	setOtherGuisHidden(false)
@@ -342,7 +371,7 @@ local function onCharacterAdded(character: Model)
 				return causeOf(spawnedAtServer)
 			end,
 			textWait = CAUSE_WAIT,
-			countdown = "Respawning in",
+			countdown = "BACK ON YOUR FEET IN",
 		})
 	end)
 	respawnCount += 1
@@ -372,6 +401,6 @@ player:GetAttributeChangedSignal("BustedAt"):Connect(function()
 			return "BUSTED!", if type(line) == "string" then line else "You got busted!"
 		end,
 		textWait = 0,
-		countdown = "Released in",
+		countdown = "RELEASED IN",
 	})
 end)

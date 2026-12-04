@@ -34,6 +34,12 @@ Clips.ids = {
 	CivHitGut = "rbxassetid://86654085487809", -- doubled over, hands to the belly
 	CivFlinchDuck = "rbxassetid://102169056844314", -- a duck behind raised hands
 	CivFlinchTurn = "rbxassetid://83221896138120", -- a turn away behind a raised arm
+	-- (2026-12-04, Blender/_skill/CrimeLife/Civilians/getup_clips.py) out of a ragdoll, ending on the idle's pose
+	GetUpBack = "rbxassetid://77697685320693", -- on the back: sit-up on the hands, sit, roll forward, crouch, stand
+	GetUpFront = "rbxassetid://111525987826309", -- face down: push-up, hands and knees, one knee, stand
+	-- (2026-12-05 night, Blender/_skill/CrimeLife/Civilians/crawl_clips.py)
+	CivCrawl = "rbxassetid://106404834402258", -- a wounded crawl on the belly, in place, 1.2 s loop (Enemy.Scripts.Downed)
+	CivStomp = "rbxassetid://104787083803484", -- the stomp finisher, the player's side: the heel lands at 0.43 s
 } :: { [string]: string }
 
 Clips.uses = {
@@ -57,6 +63,12 @@ Clips.uses = {
 	CivHit3 = { "CivHitGut" },
 	CivFlinch1 = { "CivFlinchDuck" }, -- and its flinch
 	CivFlinch2 = { "CivFlinchTurn" },
+	-- (2026-12-04) getting up from a ragdoll, any NPC (RagdollController): from the back, feet toward the root's front;
+	-- from the belly, head toward the front
+	GetUpBack = { "GetUpBack" },
+	GetUpFront = { "GetUpFront" },
+	Crawl = { "CivCrawl" }, -- (2026-12-05 night) downed and crawling away: civilians, police and gangs
+	Stomp = { "CivStomp" }, -- the stomp on someone on the ground (Enemy.Scripts.Finishers)
 }
 
 -- The asset id for a use, or nil when none of its clips is uploaded yet.

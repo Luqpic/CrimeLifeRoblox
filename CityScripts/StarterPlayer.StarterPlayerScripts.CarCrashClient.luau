@@ -13,6 +13,8 @@
 --                place streams, so objects are watched as they stream in; one that arrives down stays hidden.
 --   Remotes.CarFx  "crash" (a hard crash: the crash sound and chips by how hard, a kick for whoever rides it) and
 --                "ram" (someone run down: a thud)
+--   bumps        (2026-12-05) every hit of the car you drive, at once: sparks, a crunch and a camera kick by how hard;
+--                an NPC car hit is reported (Remotes.CarHit) and, run on your machine, spins off at once
 local CollectionService = game:GetService("CollectionService")
 local Debris = game:GetService("Debris")
 local Players = game:GetService("Players")
@@ -344,18 +346,147 @@ local function knockableOf(part: BasePart): Instance?
 	return found
 end
 
+------------------------------------------------------------------------------------------------ bumps
+-- (2026-12-05, developer: "Add more reactions to cars"; picker "Bump feedback": sparks, a crunch and a camera kick by
+-- how hard.) Every hit of the car you drive, read off the engine's collision summaries of its Chassis (its only solid
+-- part) here, where it is simulated: from BUMP_MIN studs/s of closing speed. People never count (the ram throws them).
+-- An NPC car hit at REPORT_MIN or more is reported (Remotes.CarHit: CarDriver knocks it loose, hurts it and shows the
+-- crash to everyone else); one your machine runs (attribute PhysicsBy, CarDriver.handTo) lets go here at once and
+-- spins off by the hit, before the server's word arrives. A chasing police car keeps its line (attribute Hardy,
+-- CarDriver's hardy); a roadblock's does not.
+local CarHit = Remotes:WaitForChild("CarHit") :: RemoteEvent
+local BUMP_MIN, REPORT_MIN, LOOSE_MIN = 10, 18, 20 -- studs/s (CarDriver lets go at 20)
+local BUMP_GAP = 0.25 -- s between two bump effects
+local SPARK = Color3.fromRGB(255, 190, 90)
+local bumpConn: RBXScriptConnection?, bumpCar: Model? = nil, nil
+local bumpAt = 0
+local reportedAt: { [Model]: number } = setmetatable({}, { __mode = "k" }) :: any
+
+local function carModelOf(part: Instance?): Model?
+	local m = part and part:FindFirstAncestorOfClass("Model")
+	while m and not CollectionService:HasTag(m, "NpcCar") and not CollectionService:HasTag(m, "PlayerCar") do
+		m = m:FindFirstAncestorOfClass("Model")
+	end
+	return m
+end
+
+local function onBumps(car: Model, summaries: { any }, driven: boolean)
+	local best, bestSpeed = nil, 0
+	for _, hit in summaries do
+		local other = hit.Part1 :: BasePart?
+		local body = other and other:FindFirstAncestorOfClass("Model")
+		if not other or (body and body:FindFirstChildOfClass("Humanoid")) then
+			continue
+		end
+		local speed = math.abs((hit.RelativeVelocity :: Vector3):Dot(hit.Normal :: Vector3))
+		if speed > bestSpeed then
+			best, bestSpeed = hit, speed
+		end
+	end
+	if not best or bestSpeed < BUMP_MIN then
+		return
+	end
+	local now = os.clock()
+	local point = best.Point :: Vector3
+	local other = carModelOf(best.Part1)
+	if other and other ~= car and CollectionService:HasTag(other, "NpcCar") and bestSpeed >= REPORT_MIN
+		and now - (reportedAt[other] or 0) > 0.4 then
+		reportedAt[other] = now
+		CarHit:FireServer(other, bestSpeed, point)
+		local oc = other:FindFirstChild("Chassis") :: BasePart?
+		if oc and bestSpeed >= LOOSE_MIN and other:GetAttribute("PhysicsBy") == player.UserId and not other:GetAttribute("Hardy") then
+			for _, name in { "DriveAlign", "DriveTurn" } do
+				local c = oc:FindFirstChild(name)
+				if c then
+					(c :: any).Enabled = false
+				end
+			end
+			local torque = ((point - oc.Position):Cross(best.Normal :: Vector3)).Y
+			oc.AssemblyAngularVelocity += Vector3.yAxis * math.sign(torque) * math.clamp(bestSpeed / 20, 0.6, 3.5)
+		end
+	end
+	if now - bumpAt < BUMP_GAP then
+		return
+	end
+	bumpAt = now
+	local a = math.clamp((bestSpeed - BUMP_MIN) / 60, 0, 1)
+	sound(SOUNDS.metal, point, 0.35 + 0.4 * a)
+	if bestSpeed >= 25 then
+		sound(SOUNDS.crash, point, 0.3 + 0.6 * a)
+	end
+	chips(point, SPARK, Enum.Material.Neon, math.floor(3 + 9 * a), 0.25, 6 + 8 * a)
+	if driven then
+		shake(0.15 + 0.9 * a)
+	end
+end
+
+local function bindBumps(car: Model?)
+	if car == bumpCar then
+		return
+	end
+	if bumpConn then
+		bumpConn:Disconnect()
+		bumpConn = nil
+	end
+	bumpCar = car
+	local chassis = car and car:FindFirstChild("Chassis") :: BasePart?
+	if car and chassis then
+		bumpConn = chassis:BindToCollisionSummaries(function(summaries: { any })
+			onBumps(car, summaries, true)
+		end)
+	end
+end
+
+-- Pile-ups: an NPC car knocked loose and run on this machine (PhysicsBy) reports what it hits in turn, the same way.
+local looseBound: { [Model]: RBXScriptConnection } = {}
+local pileT = 0
+local function pileUps(dt: number)
+	pileT -= dt
+	if pileT > 0 then
+		return
+	end
+	pileT = 0.25
+	for car, conn in looseBound do
+		if not car.Parent or car:GetAttribute("PhysicsBy") ~= player.UserId then
+			conn:Disconnect()
+			looseBound[car] = nil
+		end
+	end
+	for _, car in CollectionService:GetTagged("NpcCar") do
+		local chassis = car:FindFirstChild("Chassis")
+		if not looseBound[car] and chassis and chassis:IsA("BasePart") and car:GetAttribute("PhysicsBy") == player.UserId
+			and car:GetAttribute("Loose") then
+			looseBound[car] = chassis:BindToCollisionSummaries(function(summaries: { any })
+				onBumps(car, summaries, false)
+			end)
+		end
+	end
+end
+
 local overlap = OverlapParams.new()
 overlap.FilterType = Enum.RaycastFilterType.Exclude
+-- The look-ahead box tests real shapes (2026-12-05 night, developer: "even when I believe the car hasn't collided yet, it
+-- has collided with the objects especially when I am driving in narrow areas like behind the SlowFoods"): a bounding
+-- box query reads a rotated trunk or prop by its axis box, and it knocked trees up to 9 studs early (1.7 on average),
+-- props 5.5, bushes 2.5 (measured round SlowFoods). This invisible part, posed as the box, asks GetPartsInPart.
+local probe = Instance.new("Part")
+probe.Name = "CarKnockProbe"
+probe.Anchored, probe.CanCollide, probe.CanQuery, probe.CanTouch = true, false, false, false
+probe.Transparency = 1
+probe.Parent = workspace.CurrentCamera
 local pending: { [Instance]: boolean } = setmetatable({}, { __mode = "k" }) :: any
 local extents: { [Model]: Vector3 } = setmetatable({}, { __mode = "k" }) :: any
 
-RunService.Heartbeat:Connect(function()
+RunService.Heartbeat:Connect(function(dt)
+	pileUps(dt)
 	local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
 	local seat = humanoid and humanoid.SeatPart
 	local car = seat and seat.Name == "DriveSeat" and seat.Parent
 	if not (car and car:IsA("Model") and car:GetAttribute("Owner") == player.UserId and not car:GetAttribute("Wrecked")) then
+		bindBumps(nil)
 		return
 	end
+	bindBumps(car)
 	local root = car:FindFirstChild("Chassis") :: BasePart?
 	if not root or root.Anchored then
 		return
@@ -373,7 +504,12 @@ RunService.Heartbeat:Connect(function()
 	local heading = vel.Unit
 	local box = CFrame.lookAt(root.Position, root.Position + heading) * CFrame.new(0, 0, -(ext.Z / 2 + ahead / 2 - 1))
 	overlap.FilterDescendantsInstances = { car, player.Character :: Instance }
-	for _, part in workspace:GetPartBoundsInBox(box, Vector3.new(ext.X, ext.Y, ahead), overlap) do
+	probe.Size = Vector3.new(ext.X, ext.Y, ahead)
+	probe.CFrame = box
+	if probe.Parent ~= workspace.CurrentCamera then
+		probe.Parent = workspace.CurrentCamera
+	end
+	for _, part in workspace:GetPartsInPart(probe, overlap) do
 		local obj = knockableOf(part)
 		if not obj or pending[obj] or obj:GetAttribute("KnockAt") then
 			continue
@@ -423,6 +559,9 @@ CarFx.OnClientEvent:Connect(function(kind: string, position: Vector3, amount: nu
 		return
 	end
 	local a = if type(amount) == "number" then math.clamp(amount, 0, 1) else 0.5
+	if kind == "crash" and mine and os.clock() - bumpAt < 0.6 then
+		return -- the bump played it here already
+	end
 	if kind == "crash" then
 		sound(SOUNDS.crash, position, 0.5 + 0.7 * a)
 		chips(position, Color3.fromRGB(70, 70, 76), Enum.Material.Metal, math.floor(4 + 8 * a), 0.5, 10)

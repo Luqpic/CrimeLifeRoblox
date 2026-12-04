@@ -151,3 +151,6 @@ At 3 / 4 / 5 stars a wanted player in a car gets 2 / 3 / 4 police cars (cap 8): 
 
 ## Police cars from 2 stars, gunners, roadblocks (2026-12-05)
 Cars chase a driving player from 2 stars (1 / 3 / 4 / 6 at 2 / 3 / 4 / 5); the side cars' gunners lean out and fire from 3 stars; roadblocks from 4. Details in [[Traffic and Police Cars]]. [[70 Batches/2026-12-05 Car Reactions Driving Death Screen Civilian Hits Police Chaos|2026-12-05 Car Reactions Driving Death Screen Civilian Hits Police Chaos]]
+
+## Armed Police from 4 stars, rolls for the armed only (2026-12-05 night)
+`SQUAD_BY_STARS`: 1 = 2, 2 = 4, 3 = 6 police; 4 = 4 + 4 armed; 5 = 4 + 6 armed (`ARMED_FROM_STARS` 4). Radio backup is half armed from 4 stars only (`PoliceBrain`). `EnemyMoves.rollTo` refuses the Police template. Police hit to 30 % go down and crawl ([[Enemies and Spawner]]). The cuffed view: [[Death Screen]] / `ArrestClient`. [[70 Batches/2026-12-05 Night Bugs Crawl Stomp Armed Police Civilian Props|2026-12-05 Night Bugs Crawl Stomp Armed Police Civilian Props]]

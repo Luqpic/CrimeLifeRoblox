@@ -10,7 +10,22 @@ sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs 
 **Read this first after a context compaction.** It holds the request in progress, every answer the developer gave, what is done and what is next. Update it after each step. When a part is finished, it moves to a batch note in `70 Batches/` and the line here says so.
 
 
-## NEWEST request (2026-12-05): car reactions, driving through people and cars, death screen, civilian hits, police chaos. DONE, see [[70 Batches/2026-12-05 Car Reactions Driving Death Screen Civilian Hits Police Chaos|2026-12-05 Car Reactions Driving Death Screen Civilian Hits Police Chaos]]
+## NEWEST request (2026-12-05 night): bugs, crawl and stomp, armed police, civilian props, bug hunt. DONE, see [[70 Batches/2026-12-05 Night Bugs Crawl Stomp Armed Police Civilian Props|2026-12-05 Night Bugs Crawl Stomp Armed Police Civilian Props]]
+Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-05 Night Bugs Crawl Stomp Armed Police Civilian Props|2026-12-05 Night Bugs Crawl Stomp Armed Police Civilian Props]]. Save the local file at the end (allowed), then the mirrors; never publish.
+- [x] 1. Cuffed: close menus, hide the HUD but the break-free puzzle, camera in a little.
+- [x] 2. Own car takes half of the damage it deals to a car; running people over costs it little.
+- [x] 3. Car too sensitive to objects in narrow places (behind SlowFoods): measure the collider against the body, fix.
+- [x] 4. Aim zoom glides on the first right click after equipping.
+- [x] 5. A car you crash into "bugs": find out what (handoff jitter?) and fix.
+- [x] 6. Stay in the car when a car next to you explodes (no ejection).
+- [x] 7. Bank vault: police spawn outside the vault; vault prompt 15 s to 5 s.
+- [x] 8. Floating police cars (suspect: ground rays hitting the invisible road light panel at y 14).
+- [x] 9. Armed Police only from 4 stars (a mix); only Armed Police roll.
+- [x] 10. Civilian props: phone, coffee, shopping bags, backpack, handbag, umbrella, newspaper.
+- [x] 11. Crawl loop and stomp clip (Route C, Blender), GIFs; downed civilians / police / gangs crawl away, get up after ~8 s; stomp finisher prompt on bodies on the ground.
+- [x] 12. Bug hunt (fun and vision check), suites, camera home, save, mirrors, vault, commit.
+
+## Earlier request (2026-12-05): car reactions, driving through people and cars, death screen, civilian hits, police chaos. DONE, see [[70 Batches/2026-12-05 Car Reactions Driving Death Screen Civilian Hits Police Chaos|2026-12-05 Car Reactions Driving Death Screen Civilian Hits Police Chaos]]
 Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-05 Car Reactions Driving Death Screen Civilian Hits Police Chaos|the prompt]]. Local file; not saved by Claude; never publish.
 - [x] 1. Driving stability: collision groups (moving cars pass through people), NPC cars simulated by the nearest driver with checked hit reports; measured before and after.
 - [x] 2. Car reactions: drivers bail and swerve, spin-outs, pile-up reports, bump sparks / crunch / kick, skid marks 20 s; NPC cars run players over, players get up with the clip.

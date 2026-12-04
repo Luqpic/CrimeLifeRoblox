@@ -119,6 +119,12 @@ function CinematicBars.hideOthers(owner: string, on: boolean, keep: { [string]: 
 	end
 end
 
+-- Is `g` off only because a holder of hideOthers turned it off? (2026-12-05 night: the death screen records it as on, so
+-- a BUSTED screen over the cuffed view does not leave the HUD off for good.)
+function CinematicBars.heldOff(g: Instance): boolean
+	return table.find(hidden.guis, g :: any) ~= nil
+end
+
 -- World badges only, nothing else hidden (the death screen, 2026-12-03, developer: "During the death screen, hide all
 -- teh overhead GUIs as well").
 local overheadHiders: { [string]: boolean } = {}

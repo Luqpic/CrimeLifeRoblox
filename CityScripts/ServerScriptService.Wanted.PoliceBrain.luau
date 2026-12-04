@@ -20,6 +20,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local ServerScriptService = game:GetService("ServerScriptService")
 
+local Constants = require(ReplicatedStorage:WaitForChild("Wanted"):WaitForChild("Constants"))
+
 local PoliceBrain = {}
 PoliceBrain.PROVOKE_SECONDS = 45
 PoliceBrain.ALERT_RADIUS = 90
@@ -227,7 +229,9 @@ local function callBackup(ai: any, suspect: Player)
 			okFind, spot = pcall(nearCaller, caller.Position, suspect, { paths = 6 })
 		end
 		if okFind and spot then
-			local template = if math.random() < 0.5 then "Armed Police" else "Police"
+			-- (Armed Police only for a suspect at 4 stars or more, 2026-12-05 night: Wanted.Constants.ARMED_FROM_STARS)
+			local stars = suspect:GetAttribute("WantedStars") or 0
+			local template = if stars >= Constants.ARMED_FROM_STARS and math.random() < 0.5 then "Armed Police" else "Police"
 			local okSpawn, model, newAi = pcall(Disp.spawnBackup, template, spot, suspect)
 			if okSpawn and newAi then
 				newAi:investigate(target.Position)

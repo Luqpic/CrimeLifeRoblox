@@ -224,6 +224,10 @@ function EnemyMoves.rollTo(ai: any, target: Vector3): boolean
 	if busy(ai, now) then
 		return false
 	end
+	-- (2026-12-05 night, developer: "Police can't do roll, only the armed one can"; gangs and guards still roll)
+	if ai.character and ai.character:GetAttribute("EnemyTemplate") == "Police" then
+		return false
+	end
 	local root: BasePart = ai.rootPart
 	local flat = Vector3.new(target.X - root.Position.X, 0, target.Z - root.Position.Z)
 	if flat.Magnitude < 1 then

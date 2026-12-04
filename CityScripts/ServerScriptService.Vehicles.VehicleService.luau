@@ -28,6 +28,130 @@ local request = remotes:FindFirstChild("Garage") or Instance.new("RemoteFunction
 request.Name = "Garage"
 request.Parent = remotes
 
+-- Boost and horn (2026-12-04, picker "Handling feel"): the driver's client says when it boosts (the flames and the
+-- whoosh on everyone's screen, VehicleFX) and honks (H). Checked here: only a car's driver, at most 10 a second; shown
+-- as the car attribute Boost and the Chassis' Horn sound, played by the server so everyone hears it.
+local HORN_ID = "rbxassetid://587945238" -- OBT's horn
+local carState = remotes:FindFirstChild("CarState") or Instance.new("RemoteEvent")
+carState.Name = "CarState"
+carState.Parent = remotes
+local stateBudget: { [Player]: { n: number, t: number } } = {}
+local function horn(car: Model, on: boolean)
+	local chassis = car:FindFirstChild("Chassis")
+	if not chassis then
+		return
+	end
+	local sound = chassis:FindFirstChild("Horn") :: Sound?
+	if not sound then
+		if not on then
+			return
+		end
+		local s = Instance.new("Sound")
+		s.Name = "Horn"
+		s.SoundId = HORN_ID
+		s.Looped = true
+		s.Volume = 0.6
+		s.RollOffMaxDistance = 220
+		s.Parent = chassis
+		sound = s
+	end
+	if on then
+		(sound :: Sound):Play()
+	else
+		(sound :: Sound):Stop()
+	end
+end
+carState.OnServerEvent:Connect(function(player: Player, what: unknown, on: unknown)
+	if (what ~= "boost" and what ~= "horn") or typeof(on) ~= "boolean" then
+		return
+	end
+	local now = os.clock()
+	local budget = stateBudget[player]
+	if not budget or now - budget.t > 1 then
+		budget = { n = 0, t = now }
+		stateBudget[player] = budget
+	end
+	budget.n += 1
+	if budget.n > 10 then
+		return
+	end
+	local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+	local seat = humanoid and humanoid.SeatPart
+	local car = seat and seat.Name == "DriveSeat" and seat.Parent
+	if not (car and car:IsA("Model") and car:FindFirstChild("Chassis")) then
+		return
+	end
+	if what == "boost" then
+		car:SetAttribute("Boost", if on then true else nil)
+	else
+		horn(car, on :: boolean)
+	end
+end)
+
+-- Collision groups for cars (2026-12-05, developer: "the crimelife car is very unstable and bugs alot especially when
+-- hitting civilians and cars"). A car bounced off the bodies it ran into: at 62 studs/s into three people it was thrown
+-- 68 to 89 studs/s up and tipped to 0.41 upright. Now people are run over by CarCrash's ram (thrown and hurt), and the
+-- car itself only meets the world:
+--   Car       a car at rest or slow: solid for everyone, but never ragdolls or corpses (a body under the wheels)
+--   CarFast   a moving car (its Chassis, every car: CarCrash.fastGroup by speed; a driver's client switches its own
+--             at once, VehicleClient): off with every character too: players, civilians, police and gangs
+--   Players   players' characters (they were Default, the map's group, which no group can be off with)
+-- Players get every pair Default has.
+local PhysicsService = game:GetService("PhysicsService")
+local function group(name: string)
+	if not PhysicsService:IsCollisionGroupRegistered(name) then
+		PhysicsService:RegisterCollisionGroup(name)
+	end
+end
+for _, g in { "Players", "Car", "CarFast" } do
+	group(g)
+end
+for _, g in PhysicsService:GetRegisteredCollisionGroups() do
+	PhysicsService:CollisionGroupSetCollidable("Players", g.name, PhysicsService:CollisionGroupsAreCollidable("Default", g.name))
+end
+PhysicsService:CollisionGroupSetCollidable("Players", "Players", PhysicsService:CollisionGroupsAreCollidable("Default", "Default"))
+for _, carGroup in { "Car", "CarFast" } do
+	for _, body in { "Ragdoll", "Corpse", "CarrierLedge" } do
+		if PhysicsService:IsCollisionGroupRegistered(body) then
+			PhysicsService:CollisionGroupSetCollidable(carGroup, body, false)
+		end
+	end
+end
+for _, person in { "Players", "Civilians", "EnemyCharacter" } do
+	if PhysicsService:IsCollisionGroupRegistered(person) then
+		PhysicsService:CollisionGroupSetCollidable("CarFast", person, false)
+	end
+end
+-- (the cars' own pair: both collide, so cars crash into each other)
+local function playerParts(character: Model)
+	local function set(part: Instance)
+		if part:IsA("BasePart") and part.CollisionGroup == "Default" then
+			part.CollisionGroup = "Players"
+		end
+	end
+	for _, d in character:GetDescendants() do
+		set(d)
+	end
+	character.DescendantAdded:Connect(set)
+end
+Players.PlayerAdded:Connect(function(player)
+	player.CharacterAdded:Connect(playerParts)
+end)
+for _, player in Players:GetPlayers() do
+	if player.Character then
+		playerParts(player.Character)
+	end
+	player.CharacterAdded:Connect(playerParts)
+end
+local function carParts(car: Model, name: string)
+	for _, d in car:GetDescendants() do
+		if d:IsA("BasePart") and not d:FindFirstAncestorOfClass("Model"):FindFirstChildOfClass("Humanoid") then
+			d.CollisionGroup = name
+		end
+	end
+end
+-- (TrafficService and PoliceCars put their cars' parts in Car themselves: CarDriver.new)
+
 local carsFolder = workspace:FindFirstChild("PlayerCars") or Instance.new("Folder")
 carsFolder.Name = "PlayerCars"
 carsFolder.Parent = workspace
@@ -179,6 +303,8 @@ local function watchSeat(player: Player, car: Model)
 	seat:GetPropertyChangedSignal("Occupant"):Connect(function()
 		local occupant = seat.Occupant
 		if not occupant then
+			car:SetAttribute("Boost", nil) -- (the driver left mid-boost or mid-honk)
+			horn(car, false)
 			return
 		end
 		local who = Players:GetPlayerFromCharacter(occupant.Parent)
@@ -252,6 +378,7 @@ local function spawnCar(player: Player, state: State, at: unknown, yaw: unknown)
 	car:SetAttribute("Owner", player.UserId)
 	car:SetAttribute("TopSpeed", Catalog.tune(key, state.mods[key] and state.mods[key].up).TopSpeed) -- (CarCrash's ram)
 	CarLook.apply(car, key, state.mods[key])
+	carParts(car, "Car") -- (CarFast while it moves: CarCrash.fastGroup)
 	CarHealth.setup(car) -- full health, the smoke and fire it shows when hurt
 	car:PivotTo(pivot)
 	local chassis = car:FindFirstChild("Chassis") :: BasePart
@@ -390,4 +517,5 @@ Players.PlayerRemoving:Connect(function(player)
 	states[player] = nil
 	lastSpawn[player] = nil
 	lastCall[player] = nil
+	stateBudget[player] = nil
 end)

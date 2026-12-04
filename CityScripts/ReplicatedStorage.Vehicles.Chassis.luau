@@ -42,6 +42,10 @@ local WHEEL_RATIO = 3 -- steering-wheel turn per degree of front-wheel steer (30
 -- flicking either side of it switched that wheel's whole spring off and on frame to frame - an idle car on a bumpy
 -- pad pumped itself 2.3 studs up (22.6 studs/s); faded, 0.16 studs and 5 studs/s.
 local WALL_NONE, WALL_FULL = 0.25, 0.7 -- n . up
+-- `freeRoll` (set on a sim by its owner, 2026-12-05 night: an NPC car knocked loose near a player): no hold-still at
+-- rest and FREE_GRIP of the tyres' grip, so a car pushed into it shoves it and spins it instead of stopping dead (with the
+-- hold-still a hit car froze in place and the player's car stuck against it, measured)
+local FREE_GRIP = 0.45
 local CLIMB = math.sin(math.rad(35)) -- the engine also beats gravity on slopes up to this (it stalled above ~13 deg)
 -- (2026-11-11, picker: "a little slower on steep climbs") the hill assist gives back CLIMB_ASSIST of the slope's pull: a 40 deg
 -- wall was climbed at 64 studs/s, nearly the flat's pace
@@ -106,6 +110,7 @@ function Chassis.new(car)
 		grounded = 0,
 		gear = 1,
 		rpm = 0,
+		drift = 0,
 	}, Chassis)
 	for _, n in Chassis.WHEELS do
 		local a = root:WaitForChild(n)
@@ -152,6 +157,8 @@ function Chassis:read()
 	self.lock = math.rad(attr(c, "SteerAngle", 30))
 	self.grip = attr(c, "Grip", 1.3)
 	self.split = attr(c, "DriveSplit", 0.5)
+	self.driftGrip = attr(c, "DriftGrip", 0.35)
+	self.driftAngle = math.rad(attr(c, "DriftAngle", 35))
 end
 
 -- one wheel-sized sphere sweep per wheel (a ray under the hub only saw a ramp once the body had hit its edge); a ray
@@ -179,7 +186,15 @@ function Chassis:probe()
 		w.weight = 1
 		if r then
 			w.weight = math.clamp((r.Normal:Dot(up) - WALL_NONE) / (WALL_FULL - WALL_NONE), 0, 1)
-			if w.weight <= 0 then r, len = nil, nil end
+			if w.weight <= 0 then
+				-- the sphere met a wall beside the wheel (within a wheel's radius of it: a narrow lane), not the road: the
+				-- ground under the hub by a thin ray (2026-12-05 night, developer: the car "collided" in narrow areas
+				-- before it touched; that wheel lost its spring and the corner sagged into the wall)
+				r = workspace:Raycast(origin, -up * (self.rest + self.radius), self.params)
+				len = r and math.max(r.Distance - self.radius, 0)
+				w.weight = if r then math.clamp((r.Normal:Dot(up) - WALL_NONE) / (WALL_FULL - WALL_NONE), 0, 1) else 0
+				if w.weight <= 0 then r, len = nil, nil end
+			end
 		end
 		w.result = r
 		w.hit = r ~= nil
@@ -191,6 +206,23 @@ end
 
 -- boost (round 2, turbo from the sprint bar): BOOST_ACCEL x acceleration and BOOST_TOP x top speed while held
 local BOOST_ACCEL, BOOST_TOP = 1.8, 1.25
+
+-- drift (CrimeLife 2026-12-04, developer: Criminal Life's driving, pickers "Handling feel" and "Space drift"): at speed
+-- the handbrake no longer locks the rear wheels to a stop (measured: 70 studs/s to 0 in 1.2 s, the slide 18.5). The rear
+-- tyres lose grip, the drive keeps pushing, the body swings toward the steer, and the grip comes back over DRIFT_OUT s
+-- after letting go. Under DRIFT_MIN the handbrake still holds the car (parking, the settle after the driver leaves).
+-- Per car (attributes, like the rest of the tune): DriftGrip (the rear tyres' grip share at full drift) and DriftAngle
+-- (degrees the tail swings out past the way the car is moving, at full steer). The swing is a spring on the body's yaw
+-- toward that angle (a yaw-rate target fought the tyres: they already turn the car faster than a drift should).
+local DRIFT_MIN = 15 -- studs/s
+local DRIFT_IN, DRIFT_OUT = 0.1, 0.35 -- s to slide out / to grip again
+local HANDBRAKE_DRAG = 0.25 -- share of a rear lock while drifting off the throttle
+local DRIFT_KP, DRIFT_KD = 45, 9 -- the swing's spring (1/s^2) and damping (1/s), x the body's yaw inertia
+-- on the throttle a drift keeps its pace: this share of the tyres' pull against the car's motion is taken back (the
+-- front tyres scrubbing sideways took 71 studs/s down to 19 in a 1.2 s drift)
+local DRIFT_KEEP = 0.85
+local DRIFT_STEER = math.rad(10) -- the front wheels point this far inside the motion at full steer while drifting
+local DRIFT_LOCK = math.rad(55) -- the most they counter-steer
 
 function Chassis:step(dt, throttle, steer, handbrake, boost)
 	dt = math.clamp(dt, 1 / 240, 1 / 15)
@@ -233,6 +265,24 @@ function Chassis:step(dt, throttle, steer, handbrake, boost)
 	end
 	self.braking = braking
 	self.reversing = throttle < 0 and speedF < 2
+	local wantDrift = handbrake and math.abs(speedF) > DRIFT_MIN
+	self.drift = math.clamp(self.drift + (if wantDrift then dt / DRIFT_IN else -dt / DRIFT_OUT), 0, 1)
+	-- the way the car moves (about world up), and the front wheels' angle: while drifting forward they counter-steer by
+	-- themselves, pointing along the motion plus DRIFT_STEER x steer (at full lock they kept swinging the tail round:
+	-- 117 degrees against a 35 degree target)
+	local flatV = Vector3.new(vel.X, 0, vel.Z)
+	local motionYaw = math.atan2(-flatV.X, -flatV.Z)
+	local bodyYaw = math.atan2(-fwd.X, -fwd.Z)
+	local motionRate = if self.lastMotionYaw then math.atan2(math.sin(motionYaw - self.lastMotionYaw), math.cos(motionYaw - self.lastMotionYaw)) / dt else 0
+	self.lastMotionYaw = if flatV.Magnitude > 5 then motionYaw else nil
+	local drifting = self.drift > 0 and speedF > DRIFT_MIN
+	local frontAngle = self.steerAngle
+	if drifting then
+		local rel = math.atan2(math.sin(motionYaw - bodyYaw), math.cos(motionYaw - bodyYaw))
+		local counter = math.clamp(rel - steer * DRIFT_STEER, -DRIFT_LOCK, DRIFT_LOCK)
+		frontAngle += (counter - frontAngle) * self.drift
+	end
+	self.wheelAngle = frontAngle
 
 	self:probe()
 	local frontShare = self.split / 2
@@ -272,7 +322,7 @@ function Chassis:step(dt, throttle, steer, handbrake, boost)
 			F += n * fs
 			T += (origin - com):Cross(n * fs)
 
-			local wf = if w.front then CFrame.fromAxisAngle(up, self.steerAngle):VectorToWorldSpace(fwd) else fwd
+			local wf = if w.front then CFrame.fromAxisAngle(up, frontAngle):VectorToWorldSpace(fwd) else fwd
 			wf = (wf - n * wf:Dot(n))
 			if wf.Magnitude < 1e-3 then continue end
 			wf = wf.Unit
@@ -280,11 +330,13 @@ function Chassis:step(dt, throttle, steer, handbrake, boost)
 			local at = r.Position + up * (self.radius * 0.9) -- tyre forces act near the hub: less roll-over leverage
 			local pv = vel + ang:Cross(at - com)
 			local vLat, vLong = pv:Dot(wr), pv:Dot(wf)
-			local gripMul = if handbrake and not w.front then 0.45 else 1
+			local gripMul = if self.freeRoll then FREE_GRIP elseif w.front then 1 else 1 - (1 - self.driftGrip) * self.drift
 			local fLat = -vLat * share / dt * 0.8
 			local fLong
-			if handbrake and not w.front then
-				fLong = -vLong * share / dt
+			if self.freeRoll and driving == 0 then
+				fLong = -vLong * share * 0.6 -- knocked loose: it rolls on, never held still (shoved by whoever pushes it)
+			elseif handbrake and not w.front and driving <= 0 then
+				fLong = -vLong * share / dt * (if math.abs(speedF) < DRIFT_MIN then 1 else HANDBRAKE_DRAG)
 			elseif braking then
 				fLong = -math.sign(vLong) * math.min(BRAKE * share, math.abs(vLong) * share / dt)
 			elseif driving ~= 0 then
@@ -303,6 +355,27 @@ function Chassis:step(dt, throttle, steer, handbrake, boost)
 			F += tf
 			local lever = at - com
 			T += (lever - up * lever:Dot(up)):Cross(wr * fLat) + lever:Cross(wf * fLong) -- (2026-11-11: side force at the CoM's height)
+		end
+	end
+	-- the drift's swing: the body's heading is sprung toward the way it moves, turned DriftAngle x steer to the inside
+	-- (the tail out); the damping is on the body's turn rate against the motion's
+	if drifting and self.grounded >= 2 then
+		local size = root.Size
+		local inertia = m * (size.X * size.X + size.Z * size.Z) / 12
+		-- half a stick's steer still slides (a thumbstick or a pad rarely sits at full lock): half the angle at a touch
+		local swing = if steer == 0 then 0 else math.sign(steer) * self.driftAngle * (0.5 + 0.5 * math.abs(steer))
+		local err = motionYaw - swing - bodyYaw
+		err = math.atan2(math.sin(err), math.cos(err))
+		local rate = ang:Dot(Vector3.yAxis) - motionRate
+		T += Vector3.yAxis * (DRIFT_KP * err - DRIFT_KD * rate) * inertia * self.drift
+	end
+	if self.drift > 0 and driving > 0 then
+		local flatVel = Vector3.new(vel.X, 0, vel.Z)
+		if flatVel.Magnitude > 5 then
+			local along = F:Dot(flatVel.Unit)
+			if along < 0 then
+				F -= flatVel.Unit * along * DRIFT_KEEP * self.drift
+			end
 		end
 	end
 	if self.grounded == 0 then
@@ -343,10 +416,11 @@ end
 function Chassis:pose(dt)
 	self:poseSteering()
 	local speedF = self.speed
+	local wheelAngle = self.wheelAngle or self.steerAngle
 	for _, w in self.wheels do
 		local hub = w.mount - Vector3.yAxis * w.len
 		w.spin = (w.spin - speedF / self.radius * dt) % (2 * math.pi)
-		local yaw = if w.front then CFrame.Angles(0, self.steerAngle, 0) else CFrame.identity
+		local yaw = if w.front then CFrame.Angles(0, wheelAngle, 0) else CFrame.identity
 		local base = CFrame.new(hub) * yaw * CFrame.Angles(w.spin, 0, 0)
 		place(w.tyre, base * w.tyreOff)
 		place(w.rim, base * w.rimOff)

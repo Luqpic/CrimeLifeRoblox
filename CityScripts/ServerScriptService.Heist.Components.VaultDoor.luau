@@ -13,7 +13,8 @@ VaultDoor.__index = VaultDoor
 local ROLL_ACTION_TEXT = "Roll the Vault"
 local CLOSE_ACTION_TEXT = "Close the Vault"
 local OBJECT_TEXT = "Vault Door"
-local HOLD_DURATION = 10
+-- (2026-12-05 night, developer: "change teh open and close vault prompt from 15 secs to 5 seconds"; was 10)
+local HOLD_DURATION = 5
 -- Matches this system's other prompts (AttachC4Prompt/GoToVaultPrompt: 12).
 local MAX_ACTIVATION_DISTANCE = 12
 -- Root-caused live, 2026-09-12: comparing elapsed time against a step's

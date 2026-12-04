@@ -1,6 +1,8 @@
 -- Wounded finishers and stealth takedowns (combat, 2026-11-20), the client side: shows "E  FINISH" or "E  TAKEDOWN"
 -- (StarterGui.CombatHint) when one is possible and sends it on E, gamepad X or a tap on the hint
 -- (ReplicatedStorage.Combat.Remotes.Finish). The server (Enemy.Scripts.Finishers) checks everything again.
+-- "E  STOMP" (2026-12-05 night): anyone on the ground alive within FINISH_RANGE (police, gangs and civilians: downed and
+-- crawling, attribute Downed, or knocked down, IsRagdolled), the nearest first.
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -27,6 +29,22 @@ local function pick(): (Model?, string?)
 	end
 	local crouched = root:GetAttribute("IsCrouching") == true
 	local best, bestKind, bestDistance = nil, nil, math.huge
+	for _, tag in { ENEMY_TAG, "Civilian" } do
+		for _, model in CollectionService:GetTagged(tag) do
+			local body = model:IsA("Model") and model.PrimaryPart
+			local humanoid = model:FindFirstChildOfClass("Humanoid")
+			if body and humanoid and humanoid.Health > 0 and model:GetAttribute("TakenDown") ~= true
+				and (model:GetAttribute("Downed") == true or model:GetAttribute("IsRagdolled") == true) then
+				local distance = (root.Position - body.Position).Magnitude
+				if distance <= FINISH_RANGE and distance < bestDistance then
+					best, bestKind, bestDistance = model, "Stomp", distance
+				end
+			end
+		end
+	end
+	if best then
+		return best, bestKind
+	end
 	for _, model in CollectionService:GetTagged(ENEMY_TAG) do
 		local enemyRoot = model:IsA("Model") and model.PrimaryPart
 		local humanoid = model:FindFirstChildOfClass("Humanoid")
@@ -52,7 +70,7 @@ end
 -- Finish: the hint and E / pad X / a tap on it. Takedown (developer picker 2026-11-20, "Prompt + chokehold"): a
 -- ProximityPrompt on the enemy's back, made here so only this player sees it (E / pad X / tap).
 local function act()
-	if current and currentKind == "Finish" then
+	if current and (currentKind == "Finish" or currentKind == "Stomp") then
 		finishRemote:FireServer(current, currentKind)
 	end
 end
@@ -75,13 +93,13 @@ end)
 task.spawn(function()
 	while true do
 		current, currentKind = pick()
-		hint.Visible = currentKind == "Finish"
+		hint.Visible = currentKind == "Finish" or currentKind == "Stomp"
 		local back = if currentKind == "Takedown" and current then current.PrimaryPart else nil
 		if takedownPrompt.Parent ~= back then
 			takedownPrompt.Parent = back
 		end
-		if currentKind == "Finish" then
-			local word = if currentKind == "Finish" then "FINISH" else "TAKEDOWN"
+		if currentKind == "Finish" or currentKind == "Stomp" then
+			local word = if currentKind == "Stomp" then "STOMP" else "FINISH"
 			hint.Text = if UserInputService.PreferredInput == Enum.PreferredInput.Touch then word else "E  " .. word
 		end
 		task.wait(0.1)

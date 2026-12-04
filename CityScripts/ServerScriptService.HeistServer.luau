@@ -1001,7 +1001,9 @@ local heistPolice = HeistPolice.new({
 	vaultFilter = function(player)
 		return zoneService:IsInside("Lobby", player)
 	end,
-	-- The gold room (2026-11-21): normal police just inside the vault door from its opening (Config.HeistPoliceGold).
+	-- The gold room (2026-11-21): normal police by the vault door from its opening (Config.HeistPoliceGold); since
+	-- 2026-12-05 night outside it, 15 studs out in the hall (developer: they "spawn right inside of the vault").
+
 	goldPlan = Config.HeistPoliceGold,
 	goldMarkers = HeistPolice.markersIn(heistMarkers, "HeistPoliceGoldSpawn"),
 	isInside = isInsideBank,

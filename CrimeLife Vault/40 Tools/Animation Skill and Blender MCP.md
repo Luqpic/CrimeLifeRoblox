@@ -1,7 +1,7 @@
 ---
 type: tool
 tags: [tool, skills, animation, blender, mcp]
-updated: 2026-12-03
+updated: 2026-12-05
 sources: ["70 Batches/2026-12-02 Finisher and Dazed Rework With Animation Skill.md", ".claude/skills/animate-roblox-characters/SKILL.md and references/*.md (github.com/dillydog580/animate-roblox-characters, commit 9f73625)", ".mcp.json", "OBT Vault/40 Tools/Animation Skill and Blender MCP.md (same setup)", "70 Batches/2026-12-02 Animation Skill and Blender MCP.md"]
 ---
 
@@ -103,3 +103,7 @@ Related: [[Animation Pipeline]] · [[Roblox Skills]] · [[Tools MOC]]
 - **A clip cannot move the root:** end on the rest pose and let the game place the root from the first frame's hip offset, measured on the clip in Studio (the part's centre, not Blender's joint: 1.5 vs 1.3 studs).
 - **Review cameras for a lying body:** `getup_clips.review` frames a wider orthographic view (scale 8.4) centred behind the root; `wa.cameras` is fixed for a standing body.
 - **Arms near a reclined or folded body:** keep hands planted wide of the shoulders (±1.8 studs) and route arms out and up between keys (an extra key with the arms out to the sides): swung forward low they cut the thighs, straight behind they graze the back. [[70 Batches/2026-12-04 Driving Feel Traffic Police Cars Ragdoll Civilians|2026-12-04 Driving Feel Traffic Police Cars Ragdoll Civilians]]
+
+## Learned on the crawl, stomp and phone clips (2026-12-05 night)
+- `crawl_clips.py` on `Crawl_work.blend` (a copy of Civilians_work.blend) reuses `getup_clips.derive` / `review`; export with the `enable_bundled_addon` bypass, `make_ks.py` entries (Crawl full / Action4 loop, Stomp full / Action4, PhoneEar `rarm` / Action2 loop), `upload_anims.py 4998611 --prefix Player_Civ...`.
+- A lying body's hands by IK in the character frame never got ahead of the head (the arm model's elbow range): the crawl's arms are joint angles (a forward raise of about 160 points along the floor when face down). [[70 Batches/2026-12-05 Night Bugs Crawl Stomp Armed Police Civilian Props|2026-12-05 Night Bugs Crawl Stomp Armed Police Civilian Props]]

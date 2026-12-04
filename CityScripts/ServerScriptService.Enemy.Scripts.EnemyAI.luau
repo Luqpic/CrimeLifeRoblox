@@ -1778,7 +1778,10 @@ function EnemyAI:think(now: number)
 			self.wasStunned = true
 		end
 		self:_releaseFacing()
-		self.humanoid.WalkSpeed = 0
+		-- (a Downed body crawls away while stunned: Enemy.Scripts.Downed sets its speed and its way, 2026-12-05 night)
+		if not self.character:GetAttribute("Downed") then
+			self.humanoid.WalkSpeed = 0
+		end
 		return
 	elseif self.wasStunned then
 		self.wasStunned = false -- the next Attack think starts a new burst

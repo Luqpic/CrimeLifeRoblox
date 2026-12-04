@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, enemies, npc-ai, fps]
-updated: 2026-12-03
+updated: 2026-12-05
 sources: ["70 Batches/2026-11-17 Known Issues Pass.md", "70 Batches/2026-11-17 Police and Wanted.md", "CLAUDE.md (Instance tree, Systems)", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Enemy-AI-6-Types.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Enemy-Roster-Rework-3-New-Recruits.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Miss-Tracers-And-Spawn-Cap.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/Enemy-Spread-Spawn-Rate-And-Slot-Click-Equip.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Clustered-Enemies-Stop-Attacking.md", "CrimeLifeRoblox/CrimeLife Vault/90 Reference/Original Prompts/FPSSystem/FPS-Enemy-AI-6-Types.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-1-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-1-review.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -158,3 +158,6 @@ Patrols pick and path the next point while still walking the last studs (`nextPa
 
 ## Ring hold and melee hits (2026-12-03, later)
 `EnemyAI:_holdRing(now, target)`: an officer on an arrest that is not the arrester walks (runs past 12 studs) to `Arrests.ringSpot` and, within `RING_REACHED` 2.5, stands facing the suspect, no fire; called from `_thinkArrest` and from `_thinkChase` within `RING_FAR + 10` of a suspect another officer is cuffing. `HitReaction.react` sends `melee` on `Enemy.NpcHit` (the weapon has the Blaster's meleeHitEffect); `NpcHitReact` plays the thud (9113568338) only when it is false. [[70 Batches/2026-12-03 Busted Cuffs Civilian Talks Melee Sounds|2026-12-03 Busted Cuffs Civilian Talks Melee Sounds]]
+
+## Downed and crawling, stomp (2026-12-05 night)
+`Enemy.Scripts.Downed` (listen() from Finishers.start): a player's hit that leaves an ENEMY_TAG body at 30 % or less, once a life and not Wounded: health to 5, Combat.Clips Crawl (Action4), crawls away at 2.6 studs/s for 8 s with StunnedUntil (EnemyAI keeps a Downed body's walk speed), then GetUpFront and back to the fight. Attribute Downed. Finishers' wound roll skips a downed body. [[70 Batches/2026-12-05 Night Bugs Crawl Stomp Armed Police Civilian Props|2026-12-05 Night Bugs Crawl Stomp Armed Police Civilian Props]]

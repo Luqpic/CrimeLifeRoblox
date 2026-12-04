@@ -15,6 +15,11 @@
 -- Aware) presses E for a silent kill (no stealth breaker fires).
 -- Both kills fire Blaster's Tagged and Eliminated with the player as the shooter, so XP, the cash drop and quest
 -- credit come as for any kill, plus BONUS of the kill's XP and cash (Admin.Hooks.killBonus / cashBonus).
+-- Stomp (2026-12-05 night, developer: "Add a stomp finisher (only happens when they are in the ground or crawling)";
+-- picker "Finisher prompt on bodies"): E on anyone on the ground (a civilian, police or a gang member: downed and
+-- crawling, Enemy.Scripts.Downed, or knocked down alive, IsRagdolled) within FINISH_RANGE: the player stands STOMP_REACH
+-- studs from its torso facing it and plays Combat.Clips Stomp; the heel lands at STOMP_HIT s and kills it, with the same
+-- reward and bonus as a finisher.
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -53,6 +58,11 @@ Finishers.MOVES = {
 	{ gap = 3.3, impacts = { 23 }, length = 76, kill = 67 }, -- the called-shot home run
 }
 Finishers.PROP_FALLBACK = "Baseball Bat" -- ServerStorage.Weapons: in the hand of a player who owns no melee weapon
+Finishers.STOMP_REACH = 1.55 -- studs ahead of the root the heel lands (crawl_clips.py: the plant at frame 13)
+Finishers.STOMP_HIT = 13 / 30
+Finishers.STOMP_LENGTH = 30 / 30
+local STOMP_SOUND = "rbxassetid://9113568338" -- Pro Sound Effects "Boxing Hits 9" (NpcHitReact's body thud)
+local Downed = require(script.Parent:WaitForChild("Downed")) :: any
 local MELEE_ATTRIBUTE = "meleeHitEffect" -- (Blaster.Constants.MELEE_HIT_EFFECT_ATTRIBUTE: set on every melee weapon)
 
 -- Has the enemy not noticed the player? An EnemyAI with no target, or searching (it lost sight; 2026-11-21, developer:
@@ -143,7 +153,8 @@ local function onTagged(attacker: any, humanoid: any)
 	if typeof(attacker) ~= "Instance" or not attacker:IsA("Player") or typeof(humanoid) ~= "Instance" or not humanoid:IsA("Humanoid") then
 		return
 	end
-	if rolled[humanoid] or humanoid.Health <= 0 or humanoid.Health > humanoid.MaxHealth * Finishers.WOUNDED_FRACTION then
+	if rolled[humanoid] or humanoid.Health <= 0 or humanoid.Health > humanoid.MaxHealth * Finishers.WOUNDED_FRACTION
+		or (humanoid.Parent and Downed.isDown(humanoid.Parent)) then
 		return
 	end
 	rolled[humanoid] = true
@@ -438,14 +449,62 @@ local function finisher(player: Player, humanoid: Humanoid, enemyRoot: BasePart,
 	return true
 end
 
--- E from CombatActions: kind "Finish" or "Takedown" on `model`. Checked here; true when it killed.
+-- On the ground and alive: downed (crawling) or knocked down (a ragdoll that will get up).
+function Finishers.onGround(model: Instance): boolean
+	local humanoid = model:FindFirstChildOfClass("Humanoid")
+	return humanoid ~= nil and humanoid.Health > 0 and (Downed.isDown(model) or model:GetAttribute("IsRagdolled") == true)
+end
+
+local function stomp(player: Player, humanoid: Humanoid, model: Model, root: BasePart, own: Humanoid): boolean
+	local character = root.Parent :: Model
+	local animator = own:FindFirstChildOfClass("Animator")
+	local track = animator and Clips.track(animator, "Stomp", {})
+	local body = (model:FindFirstChild("UpperTorso") or model.PrimaryPart) :: BasePart?
+	if not (track and body) then
+		return false
+	end
+	model:SetAttribute("TakenDown", true)
+	takingDown(character)
+	Downed.stop(model)
+	local flat = Vector3.new(body.Position.X - root.Position.X, 0, body.Position.Z - root.Position.Z)
+	local dir = if flat.Magnitude > 0.2 then flat.Unit else Vector3.new(root.CFrame.LookVector.X, 0, root.CFrame.LookVector.Z).Unit
+	local at = Vector3.new(body.Position.X, root.Position.Y, body.Position.Z) - dir * Finishers.STOMP_REACH
+	root.Anchored = true
+	root.CFrame = CFrame.lookAt(at, at + dir)
+	track.Priority = Enum.AnimationPriority.Action4
+	track.Looped = false
+	track:Play(0.1)
+	ReplicatedStorage.Combat.Remotes.FinishFx:FireClient(player, "Begin", model, Finishers.STOMP_HIT + 0.45)
+	task.delay(Finishers.STOMP_HIT, function()
+		if model.Parent then
+			ReplicatedStorage.Combat.Remotes.FinishFx:FireAllClients("Impact", model, true, STOMP_SOUND, player)
+		end
+		if humanoid.Health > 0 then
+			kill(player, humanoid, "Stomp")
+		end
+	end)
+	task.delay(Finishers.STOMP_LENGTH, function()
+		if root.Parent then
+			root.Anchored = false
+		end
+		model:SetAttribute("TakenDown", nil)
+		character:SetAttribute("TakingDown", nil)
+	end)
+	return true
+end
+
+-- E from CombatActions: kind "Finish", "Takedown" or "Stomp" on `model`. Checked here; true when it killed.
 function Finishers.request(player: Player, model: unknown, kind: unknown): boolean
 	local now = os.clock()
 	if now - (lastRequest[player] or -math.huge) < Finishers.REQUEST_GAP then
 		return false
 	end
 	lastRequest[player] = now
-	if typeof(model) ~= "Instance" or not model:IsA("Model") or not CollectionService:HasTag(model, EnemyConstants.ENEMY_TAG) then
+	if typeof(model) ~= "Instance" or not model:IsA("Model") then
+		return false
+	end
+	local civilian = CollectionService:HasTag(model, "Civilian")
+	if not CollectionService:HasTag(model, EnemyConstants.ENEMY_TAG) and not (civilian and kind == "Stomp") then
 		return false
 	end
 	local humanoid = model:FindFirstChildOfClass("Humanoid")
@@ -459,7 +518,12 @@ function Finishers.request(player: Player, model: unknown, kind: unknown): boole
 	if model:GetAttribute("TakenDown") == true or character:GetAttribute("TakingDown") == true then
 		return false -- one at a time
 	end
-	if kind == "Finish" then
+	if kind == "Stomp" then
+		if not Finishers.onGround(model) or (enemyRoot.Position - root.Position).Magnitude > Finishers.FINISH_RANGE then
+			return false
+		end
+		return stomp(player, humanoid, model, root, own)
+	elseif kind == "Finish" then
 		if model:GetAttribute("Wounded") ~= true or (enemyRoot.Position - root.Position).Magnitude > Finishers.FINISH_RANGE then
 			return false
 		end
@@ -493,6 +557,7 @@ function Finishers.start()
 		return
 	end
 	started = true
+	Downed.listen()
 	ServerScriptService.Blaster.Events.Tagged.Event:Connect(onTagged)
 	ReplicatedStorage.Combat.Remotes.Finish.OnServerEvent:Connect(function(player: Player, model: unknown, kind: unknown)
 		Finishers.request(player, model, kind)

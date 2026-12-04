@@ -6,7 +6,7 @@
 -- wants instead of stomping it.
 --
 -- Priority orders are deliberately explicit here (not inferred from connection order):
---   FieldOfView:           Menu > Dialogue > ADS > Sprint > Crouch
+--   FieldOfView:           Menu > Cuffed > Dialogue > ADS > Sprint > Crouch
 --   CameraOffset:          Shoulder > ADS > Crouch
 --   MinZoomDistance:       Glide > Shoulder > Blaster > BobbingCamera
 --   MaxZoomDistance:       Glide > Shoulder > Blaster > BobbingCamera
@@ -50,8 +50,11 @@ local CameraAuthority = {}
 -- Aiming glides like OBT's guns (2026-12-01, developer: "Reuse the aiming animation ... from OBT"; picker "OBT's aim
 -- glide"): into ADS the zoom takes OBT's AIM_TWEEN (0.8 s Quint out), the shoulder offset eases in over 0.35 s; out of
 -- ADS both glide home over OBT's RELEASE_TIME (0.3 s). Every other change keeps GLIDE_TIME.
-local AIM_IN_FOV = TweenInfo.new(0.8, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
-local AIM_IN_OFFSET = TweenInfo.new(0.35, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
+-- 2026-12-05 night (developer: "When I aim using my weapons, the camera would not glide"): the Quint out curve did half
+-- the zoom in 0.1 s (measured 72 to 64 in one frame): it read as a snap. Now an ease in and out over AIM_IN_TIME.
+local AIM_IN_TIME = 0.4
+local AIM_IN_FOV = TweenInfo.new(AIM_IN_TIME, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut)
+local AIM_IN_OFFSET = TweenInfo.new(AIM_IN_TIME * 0.9, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut)
 local AIM_OUT = TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 local function infoFor(source: string?, previous: string?, aimIn: TweenInfo): TweenInfo
 	if source == "ADS" then
@@ -70,7 +73,8 @@ local fovSource: string? = nil
 -- "Menu": values here are keyed by source name, so two systems sharing one would overwrite each
 -- other's value and, worse, either one's Clear would drop the other's contribution entirely.
 -- "Shoulder" (2026-12-02): the shoulder view's own slightly wider view, the lowest claim (Blaster.Constants.SHOULDER_FOV).
-CameraAuthority.FieldOfView = PropertyAuthority.new(camera.FieldOfView, { "Menu", "Dialogue", "ADS", "Sprint", "Crouch", "Shoulder" }, function(value: number, source: string?)
+-- "Cuffed" (2026-12-05 night, ArrestClient): the view closes in on you while you are being cuffed.
+CameraAuthority.FieldOfView = PropertyAuthority.new(camera.FieldOfView, { "Menu", "Cuffed", "Dialogue", "ADS", "Sprint", "Crouch", "Shoulder" }, function(value: number, source: string?)
 	if fovTween then
 		fovTween:Cancel()
 	end

@@ -88,7 +88,8 @@ end
 
 function CarHealth.carOf(part: Instance?): Model?
 	local car = part and part:FindFirstAncestorOfClass("Model")
-	while car and not CollectionService:HasTag(car, "PlayerCar") do
+	-- (2026-12-04) traffic and police cars too (tag NpcCar, TrafficService and PoliceCars)
+	while car and not CollectionService:HasTag(car, "PlayerCar") and not CollectionService:HasTag(car, "NpcCar") do
 		car = car:FindFirstAncestorOfClass("Model")
 	end
 	if car and not car:GetAttribute("Wrecked") then
@@ -102,7 +103,10 @@ function CarHealth.mayHurt(attacker: any, car: Model): boolean
 		return false
 	end
 	if not attacker:IsA("Player") then
-		return true -- an NPC's gun: police, gangs, guards
+		return car:GetAttribute("Owner") ~= nil -- an NPC's gun (police, gangs, guards) hurts players' cars only
+	end
+	if car:GetAttribute("Owner") == nil then
+		return true -- a traffic or police car: anyone's to shoot
 	end
 	local owner = Players:GetPlayerByUserId(car:GetAttribute("Owner") or 0)
 	if owner == attacker then

@@ -38,6 +38,14 @@ local PROMPT_MAX_DISTANCE = 8
 local COLLECT_SOUND_ID = "rbxassetid://127722178646940"
 local COLLECT_SOUND_LINGER = 2 -- seconds the sound may keep playing after the model is gone
 local DROPS_FOLDER_NAME = "CashDrops"
+-- A civilian's kill (2026-12-05, developer picker "Kill rewards pop"): CIV_BILLS small bills of CIV_BILL dollars each
+-- fly off the body (picked up as any drop), and the killer's KillPops shows each one's value (Remotes.CashBurst).
+local CIV_BILLS_MIN, CIV_BILLS_MAX = 2, 3
+local CIV_BILL_MIN, CIV_BILL_MAX = 3, 12
+local blasterRemotes = ReplicatedStorage:WaitForChild("Blaster"):WaitForChild("Remotes")
+local cashBurst = blasterRemotes:FindFirstChild("CashBurst") or Instance.new("RemoteEvent")
+cashBurst.Name = "CashBurst"
+cashBurst.Parent = blasterRemotes
 -- Open items pass 2026-11-18: set on a Cash this script creates at join (the value it started from) and
 -- cleared by hydrate, which adds any change made before the profile bound to the saved balance.
 local PRE_BIND_BASE_ATTRIBUTE = "PreBindBase"
@@ -198,7 +206,8 @@ local function playPickupSound(position: Vector3)
 	Debris:AddItem(anchor, COLLECT_SOUND_LINGER)
 end
 
-local function spawnCashDrop(position: Vector3, value: number)
+-- `fling`: a velocity to throw it with (a burst off a body).
+local function spawnCashDrop(position: Vector3, value: number, fling: Vector3?)
 	local cashModel = cashTemplate:Clone()
 	cashModel:PivotTo(CFrame.new(position))
 
@@ -247,6 +256,10 @@ local function spawnCashDrop(position: Vector3, value: number)
 
 	-- Under a folder rather than loose in Workspace, matching how Enemies are grouped.
 	cashModel.Parent = getDropsFolder()
+	if fling and cashModel.PrimaryPart then
+		cashModel.PrimaryPart.AssemblyLinearVelocity = fling
+		cashModel.PrimaryPart.AssemblyAngularVelocity = Vector3.new(math.random() - 0.5, math.random() - 0.5, math.random() - 0.5) * 12
+	end
 end
 -- A held-up civilian's cash (Civilians.CivilianService, 2026-12-03): the same pickup, through Admin.Hooks.
 require(ServerScriptService.Admin.Hooks).cashDrop = spawnCashDrop
@@ -260,8 +273,21 @@ eliminatedEvent.Event:Connect(function(shooter: Player | Model, humanoid: Humano
 		return
 	end
 
-	-- Only enemies drop cash, never another player, so this cannot be farmed via PvP.
 	local character = humanoid.Parent
+	if character and CollectionService:HasTag(character, "Civilian") then
+		local at = (character :: Model):GetPivot().Position + Vector3.new(0, 1.5, 0)
+		local values = {}
+		for _ = 1, math.random(CIV_BILLS_MIN, CIV_BILLS_MAX) do
+			local value = math.random(CIV_BILL_MIN, CIV_BILL_MAX)
+			table.insert(values, value)
+			local a = math.random() * math.pi * 2
+			local out = Vector3.new(math.cos(a), 0, math.sin(a))
+			spawnCashDrop(at + out * 1.2, value, out * 12 + Vector3.new(0, 24 + math.random() * 8, 0))
+		end
+		cashBurst:FireClient(shooter, at, values)
+		return
+	end
+	-- Only enemies drop cash, never another player, so this cannot be farmed via PvP.
 	if not (character and CollectionService:HasTag(character, Constants.ENEMY_TAG)) then
 		return
 	end

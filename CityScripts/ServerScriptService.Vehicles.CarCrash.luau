@@ -13,6 +13,9 @@
 --            and asks through Remotes.Knock(obj, dir); checked here, then for everyone its parts stop colliding and it
 --            gets attributes KnockAt (server time) and KnockDir; every client topples it (a bush bursts) and fades it
 --            out. BACK s later KnockAt clears, the clients fade it back in where it stood and it is solid again.
+--   npc rams (2026-12-05, developer: "cars can also ram you over and ragdoll you"): traffic and police cars (tag NpcCar)
+--            throw and hurt whoever is on foot in their way from RAM_NPC_MIN up (players too); a police car is its
+--            officer's doing ("RUN OVER BY THE POLICE") and passes other police, a traffic car is nobody's.
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -39,8 +42,11 @@ local KNOCK_MIN = { bush = 8, prop = 16, tree = 30 } -- studs/s (CarCrashClient 
 local KNOCK_SELF = { bush = 0, prop = 2, tree = 0 }
 local REACH, REACH_PER_SPEED = 22, 0.6 -- the request comes ~0.15 s early and the server sees the car a lag behind
 local RAM_MIN, RAM_EVERY, RAM_GAP = 18, 0.1, 1
+local RAM_NPC_MIN = 12 -- studs/s (traffic stops short of people it sees: TrafficService)
+local POLICE_TEMPLATES = require(ReplicatedStorage:WaitForChild("Wanted"):WaitForChild("Constants")).POLICE_TEMPLATES
 local RAM_NPC, RAM_PLAYER = 0.9, 0.3 -- of MaxHealth at top speed (OBT: 0.95 walkers, 0.3 players)
-local RAM_SELF = 3
+-- (2026-12-05 night, developer: running people over should cost the car "way lesser than objects"; was 3)
+local RAM_SELF = 1
 local LAUNCH_FWD, LAUNCH_GAIN = 0.6, 0.5 -- push: x the car's speed (+ gain x speed share)
 local CRASH_WINDOW, CRASH_MIN, CRASH_DV = 0.15, 30, 25 -- s, studs/s before, studs/s lost
 local CRASH_FREE, CRASH_RATE = 15, 0.6 -- health = (drop - CRASH_FREE) x CRASH_RATE
@@ -131,12 +137,14 @@ local function riders(car: Model): { Instance }
 	return list
 end
 
-local function ram(car: Model, chassis: BasePart, driver: Player)
+-- `driver`: the player at the wheel; nil for an NPC car, whose `officer` (a police car's) is credited, or nobody.
+local function ram(car: Model, chassis: BasePart, driver: Player?, officer: Model?)
 	local vel = chassis.AssemblyLinearVelocity
 	local speed = flat(vel).Magnitude
-	if speed < RAM_MIN then
+	if speed < (if driver then RAM_MIN else RAM_NPC_MIN) then
 		return
 	end
+	local police = car:GetAttribute("Police") == true
 	local cf, size = car:GetBoundingBox()
 	overlap.FilterDescendantsInstances = riders(car)
 	local top = math.max(car:GetAttribute("TopSpeed") or 90, RAM_MIN + 1)
@@ -159,18 +167,33 @@ local function ram(car: Model, chassis: BasePart, driver: Player)
 		if (root.Position - chassis.Position):Dot(vel) <= 0 then
 			continue -- behind the car's motion
 		end
-		if not canDamageHumanoid(driver, humanoid) then
+		local spared = if driver then not canDamageHumanoid(driver, humanoid)
+			else police and POLICE_TEMPLATES[(model :: Model):GetAttribute("EnemyTemplate")] == true
+		if spared then
 			continue
 		end
 		rammedAt[humanoid] = os.clock()
 		local isPlayer = Players:GetPlayerFromCharacter(model) ~= nil
 		local amount = humanoid.MaxHealth * (if isPlayer then RAM_PLAYER else RAM_NPC) * frac
-		ShotResolver.hurt(driver, humanoid, amount, flat(vel).Unit, speed * (LAUNCH_FWD + LAUNCH_GAIN * frac), "Car")
+		ShotResolver.hurt(driver or officer, humanoid, amount, flat(vel).Unit, speed * (LAUNCH_FWD + LAUNCH_GAIN * frac), "Car")
 		CarFx:FireAllClients("ram", root.Position, frac, car)
 		hits += 1
 	end
 	if hits > 0 then
 		CarHealth.hit(car, RAM_SELF * hits, nil)
+	end
+end
+
+-- (2026-12-05, developer: our car "bugs alot especially when hitting civilians") A moving car passes through people
+-- (VehicleService's CarFast group; the ram throws them): a body its client cannot push is a wall to it, and the car
+-- bucked (measured: thrown 68 to 89 studs/s up). A slow or parked one is solid to them (group Car). Every car, PlayerCar
+-- and NpcCar; its driver's client switches its own car the same way at once (VehicleClient).
+local FAST_ON, FAST_OFF = 12, 8 -- studs/s
+local function fastGroup(chassis: BasePart)
+	local speed = chassis.AssemblyLinearVelocity.Magnitude
+	local want = if chassis.Anchored or speed < FAST_OFF then "Car" elseif speed > FAST_ON then "CarFast" else chassis.CollisionGroup
+	if chassis.CollisionGroup ~= want then
+		chassis.CollisionGroup = want
 	end
 end
 
@@ -188,6 +211,10 @@ local function crashCheck(car: Model, chassis: BasePart, track: Track, now: numb
 	if now - track.crashAt < CRASH_GAP or now - old.t < CRASH_WINDOW * 0.5 then
 		return
 	end
+	-- (a car it hit is paid by CarDriver's CarHit, half of that car's loss: not twice)
+	if now - (car:GetAttribute("CarHitAt") or -math.huge) < 0.6 then
+		return
+	end
 	local before = old.v.Magnitude
 	local drop = before - v.Magnitude
 	if before >= CRASH_MIN and drop >= CRASH_DV and (old.v - v).Magnitude >= CRASH_DV then
@@ -195,6 +222,16 @@ local function crashCheck(car: Model, chassis: BasePart, track: Track, now: numb
 		table.clear(hist)
 		local amount = math.floor((drop - CRASH_FREE) * CRASH_RATE)
 		local front = chassis.Position + (if before > 0.1 then old.v.Unit else chassis.CFrame.LookVector) * (car:GetExtentsSize().Z / 2)
+		-- into an NPC car: its client's CarHit report pays it (half the other car's loss), whichever arrives first
+		for _, part in workspace:GetPartBoundsInRadius(front, 9) do
+			local other = part:FindFirstAncestorOfClass("Model")
+			while other and not CollectionService:HasTag(other, "NpcCar") do
+				other = other:FindFirstAncestorOfClass("Model")
+			end
+			if other then
+				return
+			end
+		end
 		CarFx:FireAllClients("crash", front, math.clamp(drop / 80, 0.2, 1), car)
 		CarHealth.hit(car, amount, nil)
 	end
@@ -207,6 +244,9 @@ RunService.Heartbeat:Connect(function(dt)
 		local chassis = car:FindFirstChild("Chassis") :: BasePart?
 		local occupant = seat and seat.Occupant
 		local driver = occupant and Players:GetPlayerFromCharacter(occupant.Parent)
+		if chassis then
+			fastGroup(chassis)
+		end
 		if not (chassis and driver) or chassis.Anchored or car:GetAttribute("Wrecked") then
 			tracks[car] = nil
 			continue
@@ -221,6 +261,27 @@ RunService.Heartbeat:Connect(function(dt)
 		if track.ramT <= 0 then
 			track.ramT = RAM_EVERY
 			ram(car, chassis, driver)
+		end
+	end
+	for _, car in CollectionService:GetTagged("NpcCar") do
+		local chassis = car:FindFirstChild("Chassis") :: BasePart?
+		if chassis then
+			fastGroup(chassis)
+		end
+		if not chassis or chassis.Anchored or car:GetAttribute("Wrecked") then
+			tracks[car] = nil
+			continue
+		end
+		local track = tracks[car]
+		if not track then
+			track = { hist = {}, ramT = math.random() * RAM_EVERY, crashAt = 0 }
+			tracks[car] = track
+		end
+		track.ramT -= dt
+		if track.ramT <= 0 then
+			track.ramT = RAM_EVERY
+			local officer = car:GetAttribute("Police") and car:FindFirstChild("Driver")
+			ram(car, chassis, nil, if officer and officer:IsA("Model") then officer else nil)
 		end
 	end
 end)

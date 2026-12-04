@@ -271,10 +271,14 @@ eliminatedEvent.Event:Connect(function(shooter: Player | Model, humanoid: Humano
 		return
 	end
 
-	killConfirmedRemote:FireClient(shooter, victimName(character :: Model))
 	-- A heist guard killed outside a robbery pays nothing (GuardPost sets NoKillReward; developer, 2026-11-20).
-	if not character:GetAttribute("NoKillReward") then
-		grantXp(shooter, LevelingConstants.XP_VALUES[getCharacterTier(character :: Model)])
+	local xp = if character:GetAttribute("NoKillReward") then 0 else LevelingConstants.XP_VALUES[getCharacterTier(character :: Model)]
+	-- (2026-12-05, picker "Kill rewards pop": with the XP and where the body fell, KillPops floats "+XP" off it and counts
+	-- the streak)
+	local at = (character :: Model):GetPivot().Position
+	killConfirmedRemote:FireClient(shooter, victimName(character :: Model), xp, at)
+	if xp > 0 then
+		grantXp(shooter, xp)
 	end
 end)
 

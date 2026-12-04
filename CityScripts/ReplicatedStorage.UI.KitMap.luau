@@ -462,10 +462,7 @@ return {
 		{ "Fingerprint.Pieces.*", "Slot", stateByRim("SlotSelected", "Slot") },
 		{ "Fingerprint.Check", "ButtonLime", stateByColor("ButtonLime", "ButtonGrey") },
 	},
-	DeathScreenGui = {
-		{ "DeathScreen.TextContainer.BannerPlate", "Ribbon", ribbonTitle("YOU DIED") }, -- the old art had the words baked in (2026-12-01)
-		{ "DeathScreen.TextContainer.Countdown", "PillNavy" },
-	},
+	-- (DeathScreenGui: its own slanted ribbon since 2026-12-05, built in GuiTemplates.DeathScreen; nothing to dress)
 	HeistModals = {
 		{ "SafeCodeEntry", "GadgetPlate" },
 		{ "SafeCodeEntry.Digit*", "ScreenPlain" },

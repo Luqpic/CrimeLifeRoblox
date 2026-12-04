@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, melee, combat]
-updated: 2026-12-03
+updated: 2026-12-05
 sources: ["CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Knife-Bleed-Melee.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Baton-Stun-Becomes-A-Stagger.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Melee-Shop-View-And-Bleed-Effect.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Melee-Hit-And-LevelUp-VFX.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Crowbar-*.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Weaponary-Melee-Display-Fixes-And-Baton.md", "CrimeLifeRoblox/FPSSystem/Blaster/ShotResolver.luau", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-3-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-3-review.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/progress.md"]
 ---
 
@@ -92,3 +92,6 @@ Each melee weapon has its own swing and hit on its `Sounds` (Crowbar metal pipe 
 
 ## One clean hit (2026-12-03, later)
 A melee hit on a person plays only the weapon's own `Sounds.Hit`; the body thud stays for bullets (`HitReaction` sends `melee`, `NpcHitReact` skips the thud). Hit volumes raised: Crowbar 0.7, Baseball Bat 0.7, Fire Axe 0.5, Machete 0.65, Baton 0.45, Knife 0.45 (`ServerStorage.Weapons`). The developer's "loud shotgun like sound" is taken to be the thud stacked on the hit (not heard by me). [[70 Batches/2026-12-03 Busted Cuffs Civilian Talks Melee Sounds|2026-12-03 Busted Cuffs Civilian Talks Melee Sounds]]
+
+## The stomp (2026-12-05 night)
+`Finishers.request(player, model, "Stomp")` (CombatActions shows "E  STOMP" for the nearest body on the ground within 8 studs: ENEMY_TAG or Civilian, Downed or IsRagdolled, alive): the player is anchored 1.55 studs from the torso, facing it, plays Combat.Clips Stomp (104787083803484); at 13/30 s an Impact (FinishFx, the body thud) and `kill` (reward and bonus as a finisher). [[70 Batches/2026-12-05 Night Bugs Crawl Stomp Armed Police Civilian Props|2026-12-05 Night Bugs Crawl Stomp Armed Police Civilian Props]]

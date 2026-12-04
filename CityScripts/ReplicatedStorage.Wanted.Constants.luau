@@ -32,14 +32,16 @@ return {
 
 	-- Police dispatch
 	POLICE_TEMPLATES = { Police = true, ["Armed Police"] = true }, -- victim attribute EnemyTemplate
+	-- (2026-12-05 night, developer: "Armed police comes once you are in 4 stars or above"; picker "A mix from 4 stars":
+	-- 3 stars was 4 police + 2 armed)
 	SQUAD_BY_STARS = {
 		[1] = { police = 2, armed = 0 },
 		[2] = { police = 4, armed = 0 },
-		[3] = { police = 4, armed = 2 },
+		[3] = { police = 6, armed = 0 },
 		[4] = { police = 4, armed = 4 },
 		[5] = { police = 4, armed = 6 },
 	},
-	ARMED_FROM_STARS = 3,
+	ARMED_FROM_STARS = 4,
 	ALARM_RING_MIN = 60,
 	ALARM_RING_MAX = 120,
 	TOPUP_RING_MIN = 90,

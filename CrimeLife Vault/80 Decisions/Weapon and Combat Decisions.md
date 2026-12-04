@@ -1,7 +1,7 @@
 ---
 type: decision
 tags: [decision, weapons, combat, melee]
-updated: 2026-12-03
+updated: 2026-12-05
 sources: ["CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Remove-Sniper.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Loadout-Melee-Shotgun-Sniper.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Loadout-Expansion-10-New-Guns.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Shotgun-Kill-Knockback.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Knife-Bleed-Melee.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Eight-New-Pistols-And-Shotguns.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Kill-Toast-Title-Buy-To-Equip-Knife-Backstab.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-RPG-Gamepass-Launcher.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Viewmodel-KeyframeSequence-Export.md", "CLAUDE.md (How to work in this project, rule 7)"]
 ---
 
@@ -47,3 +47,7 @@ Calls about guns, melee and how hits land. The code is in [[Weapons and Blaster]
 - **2026-09-11: the sniper (Snipex Alligator) and its per-weapon zoom are removed.** [[FPS-Remove-Sniper]]
 - **2026-09-11: the FN P-90 is left unbuilt** (no mesh). [[FPS-Loadout-Expansion]]
 - **2026-09-11: backpack and ammo HUD show weapon names, not icons**; a kill does not fling the corpse (reversed for shotguns on 2026-09-19). [[FPS-Loadout-Melee-Shotgun-Sniper]]
+
+## 2026-12-05 night: crawl and stomp
+- Picked: "Crawl away, then get up" (civilians, police, gangs; police and gangs hold fire; up after about 8 s), "Finisher prompt on bodies" (the stomp, same reward and bonus as a finisher), "Animation skill, GIFs after".
+- Claude's calls: a downed body sits at 5 health so any hit kills it through the normal damage path (credit, XP, cash, heat unchanged); police and gangs go down at 30 %, once a life, unless the wound roll took them; knocked-down bodies are stompable too; civilians can be stomped. Aim glide: ease in and out over 0.4 s (the earlier OBT Quint-out read as a snap). [[70 Batches/2026-12-05 Night Bugs Crawl Stomp Armed Police Civilian Props|2026-12-05 Night Bugs Crawl Stomp Armed Police Civilian Props]]

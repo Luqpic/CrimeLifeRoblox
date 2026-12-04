@@ -6,7 +6,7 @@ return function(t)
 	local expect = t.expect
 
 	t.test("target follows the spec table for 0 to 5 stars", function()
-		local want = { [0] = { 0, 0 }, { 2, 0 }, { 4, 0 }, { 4, 2 }, { 4, 4 }, { 4, 6 } }
+		local want = { [0] = { 0, 0 }, { 2, 0 }, { 4, 0 }, { 6, 0 }, { 4, 4 }, { 4, 6 } } -- (armed from 4 stars, 2026-12-05 night)
 		for stars = 0, 5 do
 			local police, armed = SquadPlan.target(stars)
 			expect.equal(police, want[stars][1])

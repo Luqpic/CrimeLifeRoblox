@@ -66,7 +66,6 @@ local WALK_SPEED, HURRY_SPEED, RUN_SPEED = 7, 11, 19
 -- "Remembers you until gone"): a civilian hurt, aimed at, shot near or frightened by a player never talks to that
 -- player again and backs off when they come within BACK_RANGE; for NERVOUS_MIN..MAX s it talks to nobody.
 local NERVOUS_MIN, NERVOUS_MAX, BACK_RANGE, BACK_AGAIN = 60, 120, 14, 4
-local SUITCASE_SHARE = 0.25 -- of the civilians carry a suitcase (and prefer the Bank and the Casino)
 local LEG_MIN, LEG_MAX = 30, 90
 local IDLE_CHANCE = 0.25 -- of the street legs end in a stop with an emote; the rest walk straight on
 local VISIT_RANGE, VISIT_CHANCE, CHAT_CHANCE = 320, 0.3, 0.15
@@ -133,6 +132,8 @@ CivilianService.CLIPS = {
 	browse = "85352700280223", -- reading a shelf, reaching up to one
 	tray = "103694171041945", -- both arms only: forearms level under a tray (over the walk), Action2
 	carry = "93241589040779", -- the right arm only: a bag or a suitcase by its handle (over the walk), Action2
+	-- (2026-12-05 night, Civilians/crawl_clips.py) the right hand at the ear on a call, arm only (over the walk), Action2
+	phoneEar = "135264942525369",
 	eat = "104741776523278", -- waist, neck and arms, seated at a table (over the sit), Action2
 }
 local CLIPS = CivilianService.CLIPS
@@ -150,6 +151,23 @@ CivilianService.PROPS = {
 	Tray = { part = "UpperTorso", grip = CFrame.new(0, 0.4, -1.39), clip = "tray" }, -- on the level forearms, clear of the chest
 	Bag = { part = "RightHand", grip = CFrame.new(0, -0.95, 0), clip = "carry" },
 	Suitcase = { part = "RightHand", grip = CFrame.new(0, -0.86, 0), clip = "carry" },
+	-- the street's own (2026-12-05 night, developer: "Add more props to civilians, than just suitcases"; picker: phone
+	-- and coffee, shopping bags, backpack and handbag, umbrella and newspaper). Phone and coffee are built from parts; the
+	-- rest are Creator Store geometry (Source attribute on each template). `worn`: on the body, never dropped in a fright.
+	-- held to the ear (the phoneEar clip lifts the hand there): along the hand, the screen to the cheek
+	Phone = { part = "RightHand", grip = CFrame.new(0, -0.3, -0.12) * CFrame.Angles(0, math.rad(90), 0), clip = "phoneEar" },
+	Coffee = { part = "RightHand", grip = CFrame.new(0, -0.22, -0.24), clip = "carry" },
+	HandbagBeige = { part = "RightHand", grip = CFrame.new(0, -0.78, 0), clip = "carry" },
+	HandbagBlue = { part = "RightHand", grip = CFrame.new(0, -0.78, 0), clip = "carry" },
+	Umbrella = { part = "RightHand", grip = CFrame.new(0, -1.18, 0), clip = "carry" },
+	Newspaper = { part = "RightHand", grip = CFrame.new(0, -0.58, 0) * CFrame.Angles(math.rad(90), 0, 0), clip = "carry" },
+	Backpack = { accessory = true, worn = true }, -- an Accessory: on the BodyBackAttachment
+}
+-- What a civilian carries from the street, each with its share (about 6 in 10 carry something; the Bank and the Casino
+-- still draw the suitcases, LANDMARKS)
+CivilianService.CARRY = {
+	{ "Suitcase", 0.1 }, { "Bag", 0.08 }, { "Phone", 0.1 }, { "Coffee", 0.08 }, { "Backpack", 0.1 },
+	{ "HandbagBeige", 0.04 }, { "HandbagBlue", 0.04 }, { "Umbrella", 0.04 }, { "Newspaper", 0.05 },
 }
 local PROPS = CivilianService.PROPS
 
@@ -213,7 +231,13 @@ CivilianService.LINES = {
 	call = { "Police? Someone's shooting!", "Hello, 911? Send help!", "Police! There's a criminal here!", "Yes, hurry, please!" },
 	called = { "They're on their way!", "The cops are coming!", "Police are coming for you!" },
 	fear = { "That's the one from the news!", "Stay away from me!", "Don't look at them...", "Keep walking, keep walking." },
-	hurt = { "Ow!", "What was that for?!", "Help!" },
+	hurt = { "Ow!", "What was that for?!", "Help!", "That stings!", "Stop shooting!", "My arm!", "Are you crazy?!",
+		"Not cool!" },
+	-- shot down and lying there (MODES.downed)
+	beg = { "Please, I have a family!", "I didn't see anything, I swear!", "Okay, okay, you win!", "Not the face, please!",
+		"Take my wallet, just stop!", "Everything hurts...", "I just wanted a burger...", "Somebody call an ambulance!",
+		"I'll be good, I promise!", "Why me?!", "Is it over? Please say it's over." },
+	down = { "Ow, my back...", "What just happened?!", "I'm okay. I think.", "Who drives like that?!", "That really hurt." },
 	grudge = { "Stay away from me!", "Don't come any closer!", "Leave me alone!", "I know what you did!" },
 	nervous = { "Not now, please.", "I just want to go home.", "Please, keep your distance.", "I'm still shaking..." },
 }
@@ -247,7 +271,7 @@ local SKIN = { Color3.fromRGB(255, 224, 196), Color3.fromRGB(241, 194, 160), Col
 	Color3.fromRGB(214, 161, 120), Color3.fromRGB(198, 140, 104), Color3.fromRGB(175, 118, 82),
 	Color3.fromRGB(150, 98, 66), Color3.fromRGB(124, 80, 52), Color3.fromRGB(98, 62, 42), Color3.fromRGB(72, 46, 32) }
 
-local SCARED_MODE = { cower = true, duck = true, handsUp = true, flee = true, call = true }
+local SCARED_MODE = { cower = true, duck = true, handsUp = true, flee = true, call = true, down = true, downed = true }
 local CALM_MODE = { normal = true, listen = true, leave = true, avoid = true }
 
 ------------------------------------------------------------------------------------------------ state
@@ -991,7 +1015,29 @@ local propsFolder: Instance? = nil
 local function giveProp(civ: any, name: string)
 	local spec = PROPS[name]
 	local template = propsFolder and propsFolder:FindFirstChild(name)
-	local part = spec and civ.model:FindFirstChild(spec.part) :: BasePart?
+	if spec and spec.accessory and template and template:IsA("Accessory") and not civ.dead then
+		-- (not over a back accessory the avatar already wears: two backpacks)
+		for _, a in civ.model:GetChildren() do
+			local handle = a:IsA("Accessory") and a:FindFirstChild("Handle")
+			if handle and handle:FindFirstChild("BodyBackAttachment") then
+				return
+			end
+		end
+		if civ.prop then
+			civ.prop:Destroy()
+		end
+		local accessory = template:Clone()
+		civ.humanoid:AddAccessory(accessory)
+		for _, p in accessory:GetDescendants() do
+			if p:IsA("BasePart") then
+				p.CollisionGroup = GROUP
+			end
+		end
+		civ.prop, civ.propName = accessory, name
+		hold(civ, nil)
+		return
+	end
+	local part = spec and spec.part and civ.model:FindFirstChild(spec.part) :: BasePart?
 	if not (spec and template and part) or civ.dead then
 		return
 	end
@@ -1047,6 +1093,10 @@ end
 
 -- Takes the prop away; `drop` lets it fall where they stand (frightened), gone a few seconds later.
 local function dropProp(civ: any, drop: boolean?)
+	local spec = civ.propName and PROPS[civ.propName]
+	if drop and spec and spec.worn then
+		return -- (worn on the body: stays on it in a fright and on the body after)
+	end
 	local prop = civ.prop
 	civ.prop, civ.propName = nil, nil
 	hold(civ, nil)
@@ -1165,6 +1215,12 @@ CivilianService.upset = upset
 
 local function setMode(civ: any, mode: string, data: any?)
 	if civ.dead then
+		return
+	end
+	-- down on the ground (MODES.down): a new fright waits until it is up again
+	if civ.mode == "down" and mode ~= "down" and mode ~= "downed"
+		and (civ.model:GetAttribute("IsRagdolled") or civ.model:GetAttribute("GettingUp")) then
+		civ.data.next = { mode = mode, data = data or {} }
 		return
 	end
 	leaveQueue(civ)
@@ -1987,6 +2043,67 @@ MODES.call = function(civ: any, token: number)
 	end
 end
 
+-- Knocked down (2026-12-04, developer: Criminal Life's ragdoll civilians; pickers "Thrown by cars", "Knocked down by
+-- hits", "Stumble and fall", "Fall from heights"): the body is a ragdoll (RagdollController: a car's ram, a blast, a
+-- melee hit, a trip while running, a hard landing) until it has come to rest and played its get-up clip; then the
+-- mode it was going into when it fell (a hurt one runs from whoever did it), else it runs from where it fell.
+local DOWN_MAX = 12 -- s at most, whatever happens to the body
+local FALL_KNOCK = 10 -- studs of fall that land as a ragdoll
+MODES.down = function(civ: any, token: number)
+	local t0 = os.clock()
+	while still(civ, token) and os.clock() - t0 < DOWN_MAX do
+		if not civ.model:GetAttribute("IsRagdolled") and not civ.model:GetAttribute("GettingUp") then
+			break
+		end
+		task.wait(0.15)
+	end
+	if not still(civ, token) then
+		return
+	end
+	say(civ, "down", true)
+	local nxt = civ.data.next
+	if nxt and SCARED_MODE[nxt.mode] and nxt.mode ~= "down" then -- (a chat or a walk it was in is over: it runs)
+		setMode(civ, nxt.mode, nxt.data)
+	else
+		setMode(civ, "flee", { from = civ.data.from or civ.root.Position })
+	end
+end
+
+-- Downed and begging (2026-12-05, developer: their hits on civilians are "more responsive"; picker "Downed and
+-- begging"): a player's hit that leaves a civilian at DOWNED_AT of its health or less drops it, begging, a line every
+-- BEG_EVERY s and one at every hit (the Damaged handler). Since 2026-12-05 night (picker "Crawl away, then get up") it
+-- crawls away on its belly (Enemy.Scripts.Downed: attribute Downed, the health bar over it from IndicatorClient, any hit
+-- or a stomp finishes it); left alone it gets up and runs from whoever downed it. Once per civilian: a second time, it
+-- just runs. (It waits for a fall it took first to end: Downed starts on a body that is up.)
+local DOWNED_AT, BEG_EVERY = 0.35, 2.6
+local Downed = require(ServerScriptService.Enemy.Scripts.Downed) :: any
+MODES.downed = function(civ: any, token: number)
+	local model = civ.model
+	local t0 = os.clock()
+	while still(civ, token) and (model:GetAttribute("IsRagdolled") or model:GetAttribute("GettingUp")) and os.clock() - t0 < DOWN_MAX do
+		task.wait(0.15)
+	end
+	local up = false
+	if not (still(civ, token) and Downed.start(model, civ.data.from, function()
+		up = true
+	end)) then
+		up = true
+	end
+	local begAt = os.clock() + 0.6
+	while still(civ, token) and not up do
+		if os.clock() >= begAt then
+			begAt = os.clock() + BEG_EVERY
+			say(civ, "beg", true)
+		end
+		task.wait(0.15)
+	end
+	if not still(civ, token) then
+		Downed.stop(model)
+		return
+	end
+	setMode(civ, "flee", { from = civ.data.from or civ.root.Position, say = "hurt" })
+end
+
 MODES.leave = function(civ: any, token: number)
 	local quiet = civ.data.quiet -- (a visitor done chatting inside, not a bystander of a robbery)
 	local speed = if quiet then WALK_SPEED else HURRY_SPEED
@@ -2053,8 +2170,9 @@ function CivilianService.crime(player: Player?, at: Vector3, range: number, impa
 	for _, civ in civs do
 		local head = civ.model:FindFirstChild("Head") :: BasePart?
 		local d = (civ.root.Position - at).Magnitude
+		-- (not one lying on the ground: a downed one stayed down begging, 2026-12-05, and was picked to phone)
 		if not civ.dead and head and d <= bestD and civ.mode ~= "handsUp" and civ.mode ~= "cower" and civ.mode ~= "call"
-			and civ.mode ~= "duck" and Sight.inSight(head.Position, at, folder) == true
+			and civ.mode ~= "duck" and civ.mode ~= "down" and civ.mode ~= "downed" and Sight.inSight(head.Position, at, folder) == true
 		then
 			best, bestD = civ, d
 		end
@@ -2072,6 +2190,9 @@ local function onAimed(player: Player, model: unknown)
 	local civ = byModel[model]
 	if not civ or civ.dead or civ.mode == "cower" or not PoliceBrain.hasGun(player) or not PoliceBrain.canSee(player, civ.model) then
 		return
+	end
+	if civ.mode == "down" or civ.mode == "downed" then
+		return -- on the ground: no hands up (a downed one keeps begging, MODES.downed)
 	end
 	local theirs = rootOf(player)
 	if not theirs then
@@ -2100,9 +2221,10 @@ local function onAimed(player: Player, model: unknown)
 end
 
 -- Does a civilian in `mode`, `d` studs from a player with a melee weapon out, put its hands up? Not one already fleeing,
--- phoning the police, cowering in a robbery or in a talk with a player.
+-- phoning the police, cowering in a robbery, in a talk with a player or lying on the ground (down, downed).
 function CivilianService._scaredByMelee(mode: string, d: number): boolean
 	return d <= MELEE_SCARE_RANGE and mode ~= "cower" and mode ~= "flee" and mode ~= "call" and mode ~= "talk"
+		and mode ~= "down" and mode ~= "downed"
 end
 
 -- A melee weapon out near civilians (4 a second): those in sight within MELEE_SCARE_RANGE go to duck (hands up, facing
@@ -2435,6 +2557,22 @@ local function remove(civ: any)
 end
 
 -- `seedLoc`: a busy landmark's visitor, spawned inside it (its visit starts there).
+-- A dressed body for a traffic car's driver (2026-12-04, TrafficService): a look no walker wears now when there is
+-- one; no prompt, no brain, not counted among the civilians.
+function CivilianService.driverModel(): Model?
+	if #templates == 0 then
+		return nil
+	end
+	local look = CivilianService._pickLook(templates, civs) or templates[math.random(#templates)]
+	look.usedAt = os.clock()
+	local model = look.model:Clone()
+	local humanoid = model:FindFirstChildOfClass("Humanoid")
+	if humanoid then
+		humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+	end
+	return model
+end
+
 function CivilianService.spawnAt(point: Vector3, seedLoc: string?): any?
 	local look = if folder then CivilianService._pickLook(templates, civs) else nil
 	if not look then
@@ -2495,6 +2633,24 @@ function CivilianService.spawnAt(point: Vector3, seedLoc: string?): any?
 		elseif jump and (new == Enum.HumanoidStateType.Landed or new == Enum.HumanoidStateType.Running) then
 			jump:Stop(0.15)
 		end
+		-- a fall from a height (pushed off a ledge, out of a car): FALL_KNOCK studs or more and it lands as a ragdoll
+		if new == Enum.HumanoidStateType.Freefall then
+			civ.fallFrom = root.Position.Y
+		elseif new == Enum.HumanoidStateType.Landed or new == Enum.HumanoidStateType.Running then
+			local from = civ.fallFrom
+			civ.fallFrom = nil
+			if from and from - root.Position.Y >= FALL_KNOCK and not civ.dead then
+				RagdollController.stagger(model, 0.8, { keepMomentum = true })
+			end
+		end
+	end)
+	-- any ragdoll it survives (a car, a blast, a hit, a trip, a fall) is the down mode until it is up again
+	model:GetAttributeChangedSignal("IsRagdolled"):Connect(function()
+		if model:GetAttribute("IsRagdolled") and not civ.dead and humanoid.Health > 0 and civ.mode ~= "down"
+			and civ.mode ~= "downed" then
+			local from = civ.data and civ.data.from
+			setMode(civ, "down", { next = { mode = civ.mode, data = civ.data }, from = from })
+		end
 	end)
 	humanoid.Died:Connect(function()
 		if civ.dead then
@@ -2515,8 +2671,14 @@ function CivilianService.spawnAt(point: Vector3, seedLoc: string?): any?
 	table.insert(civs, civ)
 	byModel[model] = civ
 	model:SetAttribute("Mode", "normal")
-	if math.random() < SUITCASE_SHARE then
-		giveProp(civ, "Suitcase") -- (spawned out of sight: no pop)
+	-- something to carry (CARRY: a suitcase prefers the Bank and the Casino), spawned out of sight: no pop
+	local roll = math.random()
+	for _, entry in CivilianService.CARRY do
+		roll -= entry[2]
+		if roll < 0 then
+			giveProp(civ, entry[1])
+			break
+		end
 	end
 	task.spawn(live, civ)
 	return civ
@@ -2747,8 +2909,18 @@ function CivilianService.start()
 		local civ = byModel[(humanoid :: Instance).Parent :: Instance]
 		if civ and not civ.dead then
 			local theirs = rootOf(attacker)
+			local from = if theirs then theirs.Position else civ.root.Position
 			upset(civ, attacker)
-			setMode(civ, "flee", { from = if theirs then theirs.Position else civ.root.Position, say = "hurt" })
+			local h = civ.humanoid :: Humanoid
+			if civ.mode == "downed" then
+				say(civ, "beg", true) -- (every hit on it: a plea)
+			elseif h.Health > 0 and h.Health <= h.MaxHealth * DOWNED_AT and not civ.wasDowned then
+				civ.wasDowned = true
+				say(civ, "hurt", true)
+				setMode(civ, "downed", { from = from })
+			else
+				setMode(civ, "flee", { from = from, say = "hurt" })
+			end
 		end
 		local theirs = rootOf(attacker)
 		if theirs then

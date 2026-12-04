@@ -122,7 +122,7 @@ return function()
 		for _, prompt in ipairs({ door.handlePrompt, door.buttonPrompt }) do
 			expect.equal(prompt.ActionText, "Roll the Vault", "starts on the closed label")
 			expect.equal(prompt.ObjectText, "Vault Door", "object text")
-			expect.equal(prompt.HoldDuration, 10, "10 second hold")
+			expect.equal(prompt.HoldDuration, 5, "5 second hold")
 			expect.equal(prompt.MaxActivationDistance, 12, "matches this system's other prompts")
 			-- Deliberately true here, unlike this system's other prompts (marked
 			-- intentional directly in VaultDoor.lua) -- the vault door specifically

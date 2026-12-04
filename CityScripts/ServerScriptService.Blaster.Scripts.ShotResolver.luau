@@ -583,7 +583,7 @@ local function explode(shooter: Player | Model, weapon: Tool, position: Vector3,
 		if humanoid.Health <= 0 then
 			flingRagdoll(humanoid, direction, flingSpeed)
 			eliminatedEvent:Fire(shooter, humanoid, dealt, weapon.Name)
-		else
+		elseif not humanoid.SeatPart then -- (seated: hurt, never thrown out of the seat; see hurt below)
 			RagdollController.stagger(character :: Model, EXPLOSION_STAGGER_TIME)
 			flingRagdoll(humanoid, direction, knockback)
 		end
@@ -618,6 +618,10 @@ function ShotResolver.hurt(attacker: (Player | Model)?, humanoid: Humanoid, amou
 		if attacker then
 			eliminatedEvent:Fire(attacker, humanoid, dealt, cause)
 		end
+	elseif humanoid.SeatPart then
+		-- in a seat (2026-12-05 night, developer: a car exploding beside yours threw you out; "the player must stay in
+		-- the car"): the damage lands, the body stays seated (the car takes the blast itself, CarHealth)
+		return
 	else
 		local character = humanoid.Parent
 		if character and character:IsA("Model") then
