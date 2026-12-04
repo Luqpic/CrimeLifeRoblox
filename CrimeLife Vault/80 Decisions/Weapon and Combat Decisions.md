@@ -48,6 +48,10 @@ Calls about guns, melee and how hits land. The code is in [[Weapons and Blaster]
 - **2026-09-11: the FN P-90 is left unbuilt** (no mesh). [[FPS-Loadout-Expansion]]
 - **2026-09-11: backpack and ammo HUD show weapon names, not icons**; a kill does not fling the corpse (reversed for shotguns on 2026-09-19). [[FPS-Loadout-Melee-Shotgun-Sniper]]
 
+## 2026-12-05 late: stomp only crawling, straight into the crawl, blows on the clip
+- Picked: "Only while crawling" (the stomp needs the crawl playing; reverses the night's "knocked-down bodies are stompable too"), "Free the left arm" (the pistol hold without the left arm, no new clip).
+- Claude's calls: a downing hit never knocks down first; a body already in the air lands into the crawl, the get-up clip is only for walking on; finisher blows follow each screen's own copy of the clip; no crawling in a seat. [[70 Batches/2026-12-05 Late Stomp Crawl Pose Finisher Sounds Pistol Walk|2026-12-05 Late Stomp Crawl Pose Finisher Sounds Pistol Walk]]
+
 ## 2026-12-05 night: crawl and stomp
 - Picked: "Crawl away, then get up" (civilians, police, gangs; police and gangs hold fire; up after about 8 s), "Finisher prompt on bodies" (the stomp, same reward and bonus as a finisher), "Animation skill, GIFs after".
 - Claude's calls: a downed body sits at 5 health so any hit kills it through the normal damage path (credit, XP, cash, heat unchanged); police and gangs go down at 30 %, once a life, unless the wound roll took them; knocked-down bodies are stompable too; civilians can be stomped. Aim glide: ease in and out over 0.4 s (the earlier OBT Quint-out read as a snap). [[70 Batches/2026-12-05 Night Bugs Crawl Stomp Armed Police Civilian Props|2026-12-05 Night Bugs Crawl Stomp Armed Police Civilian Props]]

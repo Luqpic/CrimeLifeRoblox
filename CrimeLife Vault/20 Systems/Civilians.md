@@ -107,4 +107,5 @@ Developer: Criminal Life's ragdoll civilians (pickers: thrown by cars, knocked d
 
 ## Crawling when downed, eight props (2026-12-05 night)
 - MODES.downed now crawls (`Enemy.Scripts.Downed`) after any fall ends, begging; up after 8 s and running. A downed or down civilian is stompable (`Finishers`).
+- 2026-12-05 late: MODES.downed starts the crawl at once (`Downed.willDown` at 35 %; `DOWNED_AT` gone, `BEG_EVERY` 2.6 s); a thrown civilian lands into the crawl; only a crawling one is stompable. [[70 Batches/2026-12-05 Late Stomp Crawl Pose Finisher Sounds Pistol Walk|2026-12-05 Late Stomp Crawl Pose Finisher Sounds Pistol Walk]]
 - Props: Phone (arm clip `phoneEar` 135264942525369), Coffee, Bag, Backpack (Accessory, worn: never dropped, not over an avatar's own back accessory), HandbagBeige, HandbagBlue, Umbrella, Newspaper, Suitcase; `CivilianService.CARRY` shares (about 0.63). [[70 Batches/2026-12-05 Night Bugs Crawl Stomp Armed Police Civilian Props|2026-12-05 Night Bugs Crawl Stomp Armed Police Civilian Props]]

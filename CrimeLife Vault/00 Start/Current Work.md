@@ -10,7 +10,16 @@ sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs 
 **Read this first after a context compaction.** It holds the request in progress, every answer the developer gave, what is done and what is next. Update it after each step. When a part is finished, it moves to a batch note in `70 Batches/` and the line here says so.
 
 
-## NEWEST request (2026-12-05 night): bugs, crawl and stomp, armed police, civilian props, bug hunt. DONE, see [[70 Batches/2026-12-05 Night Bugs Crawl Stomp Armed Police Civilian Props|2026-12-05 Night Bugs Crawl Stomp Armed Police Civilian Props]]
+## NEWEST request (2026-12-05 late): stomp only crawling, crawl pose under the stomp, straight into the crawl, finisher sounds, pistol walk, bug rounds. DONE, see [[70 Batches/2026-12-05 Late Stomp Crawl Pose Finisher Sounds Pistol Walk|2026-12-05 Late Stomp Crawl Pose Finisher Sounds Pistol Walk]]
+Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-05 Late Stomp Crawl Pose Finisher Sounds Pistol Walk|2026-12-05 Late Stomp Crawl Pose Finisher Sounds Pistol Walk]]. Never publish.
+- [x] 1. Stomp only while crawling (client hint and server check).
+- [x] 2. The stomped body keeps its crawl pose until the heel lands, then ragdolls.
+- [x] 3. A hit that downs: straight into the crawl (no fall, no get-up first); a body already ragdolled goes to the crawl without the get-up clip.
+- [x] 4. Finisher sounds in sync with the clips (all finishers and the stomp).
+- [x] 5. Pistol hold without the left arm (re-export, re-upload, rewire).
+- [x] 6. Bug rounds, suites, camera home, vault, commit.
+
+## Earlier request (2026-12-05 night): bugs, crawl and stomp, armed police, civilian props, bug hunt. DONE, see [[70 Batches/2026-12-05 Night Bugs Crawl Stomp Armed Police Civilian Props|2026-12-05 Night Bugs Crawl Stomp Armed Police Civilian Props]]
 Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-05 Night Bugs Crawl Stomp Armed Police Civilian Props|2026-12-05 Night Bugs Crawl Stomp Armed Police Civilian Props]]. Save the local file at the end (allowed), then the mirrors; never publish.
 - [x] 1. Cuffed: close menus, hide the HUD but the break-free puzzle, camera in a little.
 - [x] 2. Own car takes half of the damage it deals to a car; running people over costs it little.

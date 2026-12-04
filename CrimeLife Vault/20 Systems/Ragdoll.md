@@ -66,3 +66,6 @@ See [[Batch Log]].
 
 ## Players get up with the clip (2026-12-05)
 `RagdollController.recover` plays the get-up clip for players too (run over by a car: down, clip with the root held, then `SetNetworkOwner(player)`). Measured: ragdolled 3.2 s into the test, the clip at 4.7 s, back to the player in the Running state. Not seen on the player's own screen frame by frame. [[70 Batches/2026-12-05 Car Reactions Driving Death Screen Civilian Hits Police Chaos|2026-12-05 Car Reactions Driving Death Screen Civilian Hits Police Chaos]]
+
+## Recover into the crawl (2026-12-05 late)
+A character with attribute `CrawlNext` (set by `Enemy.Scripts.Downed` while it is still a ragdoll) is recovered into the Combat.Clips `Crawl` loop instead of a get-up clip: facing along the body, the hips `GETUP_HIPS_BEHIND.Crawl` 1.1 behind and `GETUP_HIPS_UP.Crawl` 0.5 up, the root let go after 0.05 s. `RagdollController.clipCache(humanoid)` shares the get-up tracks with `Downed` (one Crawl track per body). [[70 Batches/2026-12-05 Late Stomp Crawl Pose Finisher Sounds Pistol Walk|2026-12-05 Late Stomp Crawl Pose Finisher Sounds Pistol Walk]]

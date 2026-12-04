@@ -161,3 +161,6 @@ Patrols pick and path the next point while still walking the last studs (`nextPa
 
 ## Downed and crawling, stomp (2026-12-05 night)
 `Enemy.Scripts.Downed` (listen() from Finishers.start): a player's hit that leaves an ENEMY_TAG body at 30 % or less, once a life and not Wounded: health to 5, Combat.Clips Crawl (Action4), crawls away at 2.6 studs/s for 8 s with StunnedUntil (EnemyAI keeps a Downed body's walk speed), then GetUpFront and back to the fight. Attribute Downed. Finishers' wound roll skips a downed body. [[70 Batches/2026-12-05 Night Bugs Crawl Stomp Armed Police Civilian Props|2026-12-05 Night Bugs Crawl Stomp Armed Police Civilian Props]]
+
+## Straight into the crawl (2026-12-05 late)
+`Downed.willDown(model)` (civilians 35 %, ENEMY_TAG 30 %, once a life, not Wounded, not TakenDown, never a player, never seated) is asked by `HitReaction.react`: the downing hit plays no fall, stagger or push. `Downed.start` waits a frame, then a body still ragdolled gets `CrawlNext` and `RagdollController.recover` stands it into the crawl's first pose (no get-up clip); attribute `Crawling` while the crawl plays (the stomp's test), cleared at the get-up and at death. [[70 Batches/2026-12-05 Late Stomp Crawl Pose Finisher Sounds Pistol Walk|2026-12-05 Late Stomp Crawl Pose Finisher Sounds Pistol Walk]]

@@ -1,7 +1,7 @@
 ---
 type: trap
 tags: [trap, luau, scripting, signals]
-updated: 2026-12-03
+updated: 2026-12-05
 sources: [".superpowers/sdd/2026-11-17-police-and-wanted/task-1-report.md", ".superpowers/sdd/2026-11-17-police-and-wanted/task-2-report.md", ".superpowers/sdd/2026-11-17-police-and-wanted/task-4-report.md", "docs/superpowers/plans/2026-09-23-persistence-phase-3.md (The medium)", "70 Batches/FPS System/FPS-Spraypaint-Phase-2.md", "70 Batches/FPS System/FPS-Persistence-Phase-3.md", "70 Batches/FPS System/Notification-Queue-While-Panel-Open.md", "70 Batches/Robbery System/Puzzle-Prompt-Guard-Cash-Logo-And-GUI-Fades.md", "70 Batches/FPS System/FPS-Knife-Bleed-Melee.md", "70 Batches/FPS System/FPS-New-Guns-Missing-MuzzleAttachment-Fix.md", "70 Batches/FPS System/FPS-Enemy-Search-State-Spin-Fix.md", "70 Batches/Robbery System/Performance-Optimization-And-Unification.md", "OBT Vault/50 Engine Traps/Luau and Scripting Traps.md (generic traps)", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -180,7 +180,7 @@ On a held ProximityPrompt the server gets `PromptButtonHoldBegan`, then at the e
 `DialogModule` sets `prompt.Enabled` a few times a second from its facing check, so a script that hides one NPC's talk prompt by `Enabled = false` is undone within 0.15 s. Set the dialog's `blocked` flag instead (the check respects it). [[2026-12-03 Civilians Round 2 Weapons Cars]]
 
 ## A local function called above its declaration is a nil global (2026-12-03)
-In `HitReaction`, `react` (earlier in the file) called `playCivilian`, a `local function` declared below it: inside `react` the name is a global, nil, so every civilian hit raised "attempt to call a nil value" while the file loaded fine and the suites passed. Declare locals above their first caller (or forward-declare `local f` and assign later), and test the path that calls it. [[70 Batches/2026-12-03 Arrests Death Causes Unique Civilians|2026-12-03 Arrests Death Causes Unique Civilians]]
+In `HitReaction`, `react` (earlier in the file) called `playCivilian`, a `local function` declared below it: inside `react` the name is a global, nil, so every civilian hit raised "attempt to call a nil value" while the file loaded fine and the suites passed. Declare locals above their first caller (or forward-declare `local f` and assign later), and test the path that calls it. [[70 Batches/2026-12-03 Arrests Death Causes Unique Civilians|2026-12-03 Arrests Death Causes Unique Civilians]] **Bit again** 2026-12-05 late: `Finishers.loaded` below `finisher` crashed every finisher and left the player `TakingDown` (shielded) until respawn; caught only in Play. After edits, scan each script for a name used above its top-level `local` / `local function` line (a 20-line execute_luau check, in the batch note's run) as well as compiling. [[70 Batches/2026-12-05 Late Stomp Crawl Pose Finisher Sounds Pistol Walk|2026-12-05 Late Stomp Crawl Pose Finisher Sounds Pistol Walk]]
 
 ## A client parse error silently stops the whole LocalScript (2026-12-03)
 `DeathScreen` (`(string, string)?`) and `CasinoClient` (a doubled `} = {`) failed to parse after a push: no death screen and no casino client at all, with the error only in the client's output. After pushing a LocalScript, check the client console (or that its GUI reacts) before moving on. [[70 Batches/2026-12-03 Arrests Death Causes Unique Civilians|2026-12-03 Arrests Death Causes Unique Civilians]]
