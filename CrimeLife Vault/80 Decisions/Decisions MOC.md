@@ -32,3 +32,4 @@ Product decisions for CrimeLife, newest first in each note, each with its date a
 ## The vault
 
 - [[Vault and Documentation Decisions]]: 2026-11-14 move to this vault.
+- [[Vehicle and Traffic Decisions]]: another game's systems rebuilt from what they do, never copied; the 2026-12-04 car and civilian picks; how NPC cars move.

@@ -1,7 +1,7 @@
 ---
 type: reference
 tags: [start, developer, rules, statements]
-updated: 2026-12-03
+updated: 2026-12-04
 sources: ["90 Reference/Original Prompts/Tycoon/ (all 12 prompts, 2026-11-14 to 2026-11-30)", "80 Decisions/ (all nine decision notes)", "10 Rules/ (the quotes each rule cites)", "~/.claude/projects/-Users-luqpic-Documents-Roblox/memory/ (CrimeLife-relevant entries)"]
 ---
 
@@ -224,6 +224,10 @@ The full wording of each request is in [[Original Prompts]]; every picker answer
 - Police: "If you have a gun fight inside of the robbery places and the building automatically finishes, you will be teleported out but teh police you fought with is stuck inside" (picker "Come out after you"); "when I rob teh casino, more polices show up as I hack the computers" (picker "Escalate 2, 3, then 4").
 - Civilians: Gas2Go "have more NPCs go the shelves on the other side (near the storage room), they're all so clumped in one spot, scatter them around teh station" (picker "All racks + pumps"); casino "The civilians always goes to the casino machines, I also want them chilling and sitting at these couches too while chatting" (picker "About half lounge").
 - The game: "the main key selling point ... is that you hire and upgrade your own criminal crew" (5 slots, a crew gacha, 25 characters by rarity, trade-offs, training, loadout menu over the tycoon); "for this module, just plan out and brainstorm". [[Crew Roster Plan]] [[70 Batches/2026-12-03 Seated Talks Stuck Police Casino Lounge Crew Plan|2026-12-03 Seated Talks Stuck Police Casino Lounge Crew Plan]]
+
+## Cars and civilians like Criminal Life (2026-12-04)
+- "could you replicate the car system and the ragdoll civilians from this Roblox game https://www.roblox.com/games/116897693409327/Criminal-Life Using this skill https://github.com/morluto/rea (install under this folder)"; "What I want from this game is the driving/car system and teh civilians system". Then "Actually use this one: https://github.com/erkamyaman/rea-games.git" (installed in `Documents/Roblox/rea-games`). Built our own, never copied ([[Vehicle and Traffic Decisions]]).
+- Pickers: "You play, I build"; cars: NPC traffic, handling feel, police car chases (not stealing cars); ragdoll: thrown by cars, knocked down by hits, stumble and fall, fall from heights; "Space drift, Shift boost, F out"; "Nitro bar that refills"; get-up clip "Animation skill, GIF first"; police cars "Only at 3+ stars". [[70 Batches/2026-12-04 Driving Feel Traffic Police Cars Ragdoll Civilians|2026-12-04 Driving Feel Traffic Police Cars Ragdoll Civilians]]
 
 ## Player text and content
 - No dash as punctuation in player text (OBT rule, 2026-10-25, carried over). [[Player-Facing Text]]

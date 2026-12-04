@@ -1,7 +1,7 @@
 ---
 type: trap
 tags: [trap, physics, character, humanoid, raycast]
-updated: 2026-12-03
+updated: 2026-12-04
 sources: ["70 Batches/FPS System/FPS-Carried-Weapons-Absorbed-Hits.md", "70 Batches/FPS System/FPS-Clustered-Enemies-Stop-Attacking.md", "70 Batches/FPS System/Enemies-Climbing-Each-Other-And-Nameplate-Gap.md", "70 Batches/FPS System/FPS-Shotgun-Kill-Knockback.md", "70 Batches/FPS System/FPS-RPG-Gamepass-Launcher.md", "70 Batches/FPS System/FPS-Viewmodel-KeyframeSequence-Export.md", "70 Batches/FPS System/FPS-Knife-Bleed-Melee.md", "70 Batches/FPS System/FPS-Baton-Stun-Becomes-A-Stagger.md", "OBT Vault/50 Engine Traps/Physics and Character Traps.md (generic traps)", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-1-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-2-report.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -83,6 +83,12 @@ Humanoids, raycasts, collision groups, rigs and knockback. Systems: [[Weapons an
 
 ### The client owns its character (OBT)
 - A server `PivotTo` of a player does not stick. Move it from the Client.
+
+## Physics movers on NPC cars (2026-12-04)
+- **A server hitch drags a moving pull point ahead.** A mover target advanced by `speed x dt` jumps many studs in one long frame; a distance check then reads a knock (seven traffic cars went loose together). Cap the step (1/30 s). [[70 Batches/2026-12-04 Driving Feel Traffic Police Cars Ragdoll Civilians|2026-12-04 Driving Feel Traffic Police Cars Ragdoll Civilians]]
+- **Don't guess hits from the car's own motion.** The pull's lag (11 studs at 34 studs/s with responsiveness 35) and the path's small kinks read as knocks with nothing near, while a stiff pull swallowed a real side ram. `BasePart:BindToCollisionSummaries` on the server-owned Chassis tells who hit it and how hard. [[70 Batches/2026-12-04 Driving Feel Traffic Police Cars Ragdoll Civilians|2026-12-04 Driving Feel Traffic Police Cars Ragdoll Civilians]]
+- **A pull into something that will not give flings.** AlignPosition into a client-owned player car or another pulled car threw cars at 143 to 225 studs/s: set `MaxVelocity` (110). A wedged car's suspension springs (OBT's Chassis stepped on the server) threw a parked one at 367: stop and anchor past 120. [[70 Batches/2026-12-04 Driving Feel Traffic Police Cars Ragdoll Civilians|2026-12-04 Driving Feel Traffic Police Cars Ragdoll Civilians]]
+- **A road car's collider sits 1.7 studs over the road** (the rigs' Chassis box; wheels are visual): with its movers off and no suspension stepped, it drops onto its belly. [[70 Batches/2026-12-04 Driving Feel Traffic Police Cars Ragdoll Civilians|2026-12-04 Driving Feel Traffic Police Cars Ragdoll Civilians]]
 
 ## Rigs
 

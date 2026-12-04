@@ -1,13 +1,15 @@
 ---
 type: tool
 tags: [tool, skills, workflow]
-updated: 2026-12-02
+updated: 2026-12-04
 sources: ["Documents/Roblox/.claude/skills/roblox-*/SKILL.md (symlinked at CrimeLifeRoblox/.claude/skills)", "~/.claude/skills/roblox-blender-modelling", "Documents/Roblox/.claude/skills/animate-roblox-characters/SKILL.md", "CrimeLifeRoblox/FPSSystem/**/*.luau (grep counts, 2026-11-14)", "OBT Vault/40 Tools/Roblox Skills.md (shape)"]
 ---
 
 # Roblox Skills
 
 The project has 23 `roblox-*` skills in `Documents/Roblox/.claude/skills/` (also reachable as `CrimeLifeRoblox/.claude/skills`, a symlink to that folder) and one user-level `roblox-blender-modelling` in `~/.claude/skills/`, plus the project skill `animate-roblox-characters` in the same project folder (since 2026-12-02: one hand-keyed clip in a GUI Blender, [[Animation Skill and Blender MCP]]). They are **generic Roblox knowledge**: APIs, pitfalls, recipes. This note routes a CrimeLife task to the right ones.
+
+Since 2026-12-04 the developer named one more: **rea-games** (`Documents/Roblox/rea-games`, linked as `.claude/skills/rea-games`), a clean-room "rebuild a game from what it does" kit. Its record and verify loop needs a game it can run with a fake clock (web, Godot, Rust, Unity ports), so for Roblox use its GAME.md spec format only ([[Cars and Civilians Behavior Spec]]); never pull another game's scripts ([[Vehicle and Traffic Decisions]]). [[70 Batches/2026-12-04 Driving Feel Traffic Police Cars Ragdoll Civilians|2026-12-04 Driving Feel Traffic Police Cars Ragdoll Civilians]]
 
 ## How to use them
 

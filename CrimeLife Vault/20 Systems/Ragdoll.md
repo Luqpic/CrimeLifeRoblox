@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, combat, physics, ragdoll]
-updated: 2026-12-03
+updated: 2026-12-04
 sources: ["CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Baton-Stun-Becomes-A-Stagger.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Shotgun-Kill-Knockback.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-RPG-Gamepass-Launcher.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Upgrade-Button-Sounds-Recoil-Respawn-Hotbar-PFP-Landing.md", "CrimeLifeRoblox/CrimeLife Vault/90 Reference/Original Prompts/FPSSystem/FPS-Rifle-Enemy-Balance-Death-Camera-Cleanup.md", "CrimeLifeRoblox/CrimeLife Vault/90 Reference/Original Prompts/FPSSystem/FPS-Death-Screen-Stuck-Crowbar-Desync-Lean-Turning-Errors.md", "CrimeLifeRoblox/FPSSystem/Blaster/ShotResolver.luau"]
 ---
 
@@ -37,6 +37,7 @@ Any knock-down effect should call `RagdollController.stagger` (it restores captu
 - Settled distance varies with terrain (16.5 vs 41 studs at the same speed in one test).
 
 ## History
+- 2026-12-04: down until still, keepMomentum and push, the get-up clip for NPCs. [[70 Batches/2026-12-04 Driving Feel Traffic Police Cars Ragdoll Civilians|2026-12-04 Driving Feel Traffic Police Cars Ragdoll Civilians]]
 - 2026-11-21: the robbery civilians use it too (`NPCReactionAnimator._ragdoll`, `FleeingManager._die`): their root is anchored while alive and unanchored just before `RagdollController.ragdoll`, so the kill push (`ShotResolver.flingRagdoll`) throws them like anyone; settle-anchor after 4 s. [[2026-11-21 Serious Faces Killable Civilians Priority Gang Areas]]
 - 2026-09-24: RPG uses `flingRagdoll` for the killed and `stagger` (1.2 s) for survivors. [[FPS-RPG-Gamepass-Launcher]]
 - 2026-09-21: `stagger` / `recover`; onFinished moved above the guard. [[FPS-Baton-Stun-Becomes-A-Stagger]]
@@ -54,3 +55,8 @@ See [[Batch Log]].
 
 ## Bodies don't trip players (2026-12-03)
 `RagdollController` tags every dead body `Corpse` (`CORPSE_TAG`, `CORPSE_GROUP`); `CorpseClient` moves its parts into the `Corpse` collision group on each screen. The group is registered in the place (off with Default, Corpse, Ragdoll, CarrierLedge), so a player or a driven car passes through, the server keeps the bodies on the floor, and shots still hit them. Developer: "I would suddenly jump high (or fling idk) when I run top of their dead corpse". [[2026-12-03 Eight Bug Fixes and Street Civilians]]
+
+## Down until still, getting up with a clip (2026-12-04)
+- `stagger(character, duration, options?)`: `options.keepMomentum` (no zeroing: a trip carries on) and `options.push` (a velocity given to every body part once limp). After `duration` it waits until the LowerTorso is under 3 studs/s for 0.3 s (4 s more at most): bodies thrown by a car stood up mid-flight.
+- `recover` on a non-player: the root is set upright where the hips lie, facing along the body (feet forward when on its back, head forward on its belly), anchored, and `Combat.Clips` GetUpBack or GetUpFront plays from its lying pose before the constraints come back; attribute `GettingUp` until the clip ends, then the root is unanchored and server-owned again. Without a clip id (2026-12-04: not made yet, Blender was not connected) it gets up the old way (the GettingUp state). Players get up as before.
+- A body killed mid get-up is unanchored first. `ragdoll` options also take `keepMomentum`. [[70 Batches/2026-12-04 Driving Feel Traffic Police Cars Ragdoll Civilians|2026-12-04 Driving Feel Traffic Police Cars Ragdoll Civilians]]

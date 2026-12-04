@@ -1,7 +1,7 @@
 ---
 type: moc
 tags: [moc, system]
-updated: 2026-12-03
+updated: 2026-12-04
 sources: ["CLAUDE.md (Instance tree, Systems)", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Batch Log.md"]
 ---
 
@@ -21,7 +21,8 @@ What exists in CrimeLife and where it lives, one note per system. Each note has 
 
 - [[Economy and Cash]]: `CashService`, `leaderstats.Cash`, cash drops, the coin bursts.
 - [[Weapon Shop and Upgrades]]: the Weaponary, permanent ownership, loadout slots, damage upgrades; the crates and the 3D crate stage (2026-12-01).
-- [[Vehicles and Garage]]: cars bought with cash, the garage (paint, rims, underglow, upgrades), point-to-spawn, OBT's chassis (2026-12-01).
+- [[Vehicles and Garage]]: cars bought with cash, the garage (paint, rims, underglow, upgrades), point-to-spawn, OBT's chassis (2026-12-01); drift, boost, car effects (2026-12-04).
+- [[Traffic and Police Cars]]: NPC traffic on a road graph read from the map, police cars at 3+ stars (2026-12-04).
 - [[Leveling and Renown]]: kill XP, level cap 70, seven criminal ranks, max health +4 a level, level armor and regen (2026-11-20).
 - [[Spraypaint]]: the earned currency (once called Renown).
 - [[Cosmetics and Skins]]: tint palettes and the Skins card.

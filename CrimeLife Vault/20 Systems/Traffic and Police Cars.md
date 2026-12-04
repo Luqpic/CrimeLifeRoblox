@@ -1,0 +1,43 @@
+---
+type: system
+tags: [system, vehicles, traffic, police, npc-ai, physics]
+updated: 2026-12-04
+sources: ["70 Batches/2026-12-04 Driving Feel Traffic Police Cars Ragdoll Civilians.md", "Studio: ServerScriptService.Traffic.*"]
+---
+
+# Traffic and Police Cars
+
+**Skills:** `roblox-physics`, `roblox-npc-ai` (CrimeLife's way wins: [[Roblox Skills]])
+
+## What it does
+NPC cars on the city's roads: traffic with a driver in every car, and police cars that chase a wanted player who is driving (3+ stars). Built 2026-12-04 after Criminal Life's car system ([[2026-12-04 Driving Feel Traffic Police Cars Ragdoll Civilians]]); the behaviour is written down in [[Cars and Civilians Behavior Spec]].
+
+## Where it lives
+- `ServerScriptService.Traffic.RoadGraph` (ModuleScript): the road network, read from `Workspace.Map.City.Roads` at server start; `build`, `fromMap`, `pointAt`, `pointOn`, `nearestNode`, `distances`, `entryToward`, `route`.
+- `ServerScriptService.Traffic.CarDriver` (ModuleScript): moves one car rig along a path (`new`, `extend`, `setPath`, `step`, `blocked`, `letGo`, `trim`, `destroy`; field `hardy` for police).
+- `ServerScriptService.Traffic.TrafficService` (Script): traffic. Cars in `Workspace.Traffic` (attributes `KnockedLoose`, `RemovedFar`, `RemovedLoose` count events).
+- `ServerScriptService.Traffic.PoliceCars` (Script): police cars. Cars in `Workspace.PoliceCars`; per car attributes `Mode` (chase, chase direct, pullup, parked, leave), `Want`, `Left`, `Ahead`, `Routed`, `Siren`, `Police`.
+- Client: `VehicleClient` watches tags `PlayerCar` and `NpcCar` (effects, engine, wheel poses), `ReplicatedStorage.Vehicles.VehicleFX` (light bars).
+- Test: `ServerStorage.UnitTest.Cases.RoadGraph_Test`.
+
+## How it works
+- **Graph:** straight strips (a part with one side 49 studs: the road width; ramps included) give centre lines on their top face. Crossings of two centre lines (within both strips, heights within 5) become fixed nodes first; strip ends merge into a node within 28 studs (an end never moves a crossing); consecutive nodes along a strip are edges. Loose ends whose roads meet at about a right angle within 110 studs get a curved edge through the crossing; the remaining loose ends inside a corner union (100 to 200 studs square) are joined through it (and a touching one) with a smoothed line. 2026-12-04: 59 nodes, 75 edges, 6 curves; dead ends at the casino plaza, a ramp foot and two map-edge stubs. The highways (`Map.Roads`) are not in it.
+- **Driving:** the car is unanchored and server-owned; `DriveAlign` (AlignPosition, OneAttachment on the Chassis' Root, 4 x its weight, responsiveness 120, at most 110 studs/s) and `DriveTurn` (AlignOrientation, 6 rad/s at most) pull it to a point sliding along the path; height = the rig's Root above its bounding box bottom. A frame counts at most 1/30 s. Wheels and engine are posed and played by every client.
+- **Loose:** a hit by another car (`PlayerCar` or `NpcCar`) at 20 studs/s+ closing speed, from the Chassis' collision summaries, or held 12 studs to the side or above its point for 0.5 s. Then the movers let go, the car keeps its suspension (OBT's `Chassis` stepped on the server, handbrake on), is anchored after 2 to 3 s still, or at once past 120 studs/s.
+- **Traffic:** up to `MAX_CARS` 10 (4 + 3 per player), spawned 140 to 340 studs from a player, out of sight when nearer than 230, never within 40 of another car; removed past 520 studs or 15 s after a knock when unseen. Lanes 12 studs right of the centre line; turns are curves between lanes (U-turn at a dead end), straight on twice as likely. A junction (3+ roads) is a stop sign: 1.2 s at the line, then one car holds it 2.4 s. The box ahead (6 + 0.9 x speed studs) stops it; a player in it 1 s: horn; something that does not move for 3 s with 100 studs of straight left: it overtakes in the other lane for 60 studs. A shot within 90 studs: horn, 52 studs/s, no stops, 10 s. A siren within 50 studs behind: 6 studs toward the kerb at 10 studs/s.
+- **Police:** `CARS_AT` 3 = 2, 4 = 3, 5 = 4 for a wanted player in a car (cap 8); spawned 180 to 340 studs away on the roads. Road mode: the centre line by Dijkstra to the target's nearest node, entered at the one of the 3 nearest nodes ahead of the car that makes the trip shortest, kept 2.5 s unless the target's node changes; 70 studs/s, 30 in bends. Direct mode (within 110 studs and in sight): straight at its role's spot, target speed + 18 (+6 within 25 studs), 92 at most, 30 at a player on foot. A car or person ahead: past it on its role's side. Hits never let it go (`hardy`). Wedged 4 s: parked. Target on foot within 60 studs: pull up 14 studs from them, park, the officer gets out as `PoliceDispatcher.spawnBackup("Police", door, target)` if there is room under the police cap. Target under 3 stars or gone: siren off, a route away; parked and leaving cars go once unseen (20 s, 6 s when the target is clear).
+
+## Extend it
+- A new road: nothing to do if it is a 49-stud strip under `Map.City.Roads`; a curve made of other pieces needs a corner union or its ends at right angles.
+- Highways: give `RoadGraph.fromMap` the highway strips (their pieces are concrete, many small parts: needs its own reader).
+- A new NPC car kind: a template from `Vehicles.Cars`, tag `NpcCar`, attribute `Driven`, a `CarDriver`, and remove it like the services do.
+
+## Watch out
+- A server hitch must not move the pulled point far ahead: one long frame read as a knock and sent seven cars loose ([[Physics and Character Traps]]).
+- Guessing hits from the car's own motion fails both ways (the pull's lag, the path's small kinks): use collision summaries ([[Physics and Character Traps]]).
+- A pull into something that will not give flings cars (143 to 225 studs/s before `MaxVelocity`); a wedged car's springs threw one at 367 ([[Physics and Character Traps]]).
+- Re-routing every plan from the nearest node turned chasing cars round; a route entered at any node drove one into a building.
+- `require` from the Studio MCP gets its own module copy: read the services through workspace attributes, not their tables ([[Luau and Scripting Traps]]).
+
+## History
+- 2026-12-04: built. [[2026-12-04 Driving Feel Traffic Police Cars Ragdoll Civilians]]

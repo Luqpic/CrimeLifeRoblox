@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, vehicles, garage, ui]
-updated: 2026-12-03
+updated: 2026-12-04
 sources: ["70 Batches/2026-12-03 Civilians Round 2 Weapons Cars.md", "70 Batches/2026-12-01 Big Batch Cinematic Crates Cars Puzzles Optimisation.md", "OBT studio-mirror/ReplicatedStorage/Vehicles/Chassis.lua (ported)"]
 ---
 
@@ -25,7 +25,7 @@ Players buy cars with cash, customise them in a garage (paint, rims, underglow, 
 - **Paint** swaps the body's TextureID for a recoloured copy of the car's own texture (a MeshPart's Color does not tint its texture). **Rims** put another car's wheels (same corners) on, scaled to this car's wheel radius. **Underglow** shows the strip in a colour.
 - **Saves**: `profile.Data.cars = { owned, selected, mods }`, checked against the catalog on load. The client reads it from the player attribute `Garage` (JSON).
 - **Spawning**: `Placement.check(key, at, yaw, from, extra, ownCar)` = ground under the point, within `SPAWN_RANGE` 150 studs, slope normal.Y at least 0.85, nothing solid within 60 studs above, nothing collidable in the car's box. The server re-runs it, holds an 8 s cooldown, removes the old car and parks the new one anchored, `ModelStreamingMode` PersistentPerPlayer for its owner.
-- **Driving**: sitting in your own DriveSeat unanchors the car and gives your client its physics; `VehicleClient` steps the Chassis on Heartbeat with the seat's throttle and steer, SHIFT (pad L2) brakes, SPACE gets out. After you leave it keeps holding the car until the server anchors it (3 s still), so it never drops onto its belly.
+- **Driving**: sitting in your own DriveSeat unanchors the car and gives your client its physics; `VehicleClient` steps the Chassis on Heartbeat with the seat's throttle and steer. Keys since 2026-12-04: SPACE (pad X, touch DRIFT) drifts, SHIFT (pad R1, touch BOOST) boosts, F (pad B, touch OUT) gets out of any seat, H (DPadUp) honks, S brakes and reverses (section below). After you leave it keeps holding the car until the server anchors it (3 s still), so it never drops onto its belly.
 - **Garage**: a client-only room at 600, 2600, 0 with the car on a turntable; the camera is scripted while open. The menu fit-scales to a 1100 x 690 safe area. A strip item previews on the car before buying.
 
 ## Extend it
@@ -34,7 +34,7 @@ Players buy cars with cash, customise them in a garage (paint, rims, underglow, 
 
 ## Watch out
 - Rims change only outside driving: the Chassis reads each wheel's Offset when it starts.
-- Only the driver poses the wheels; on other screens they stand still (open item).
+- Only the driver poses the wheels: closed 2026-12-04 (every screen probes and poses the cars near it).
 - MeshPart MeshId cannot change at runtime: rims replace the wheel part and rewire its Motor6D.
 
 ## Getting in: Drive and Ride (2026-12-01)
@@ -44,6 +44,7 @@ Every rig has `Passenger1` (front), `Passenger2` and `Passenger3` (rear) welded 
 The garage car turns with a drag on any free spot (`UI.DragSpin`, world mode), its show turn resuming 2 s later. Placement: right mouse turns the camera; Q, pad B or CANCEL end it; R or ROTATE turn the car 45 degrees; the bar (`GarageGui.PlaceHud`) 400 wide, left of the quest card. Refusals are red error cards. [[2026-12-01 Drag Previews NPC Chat Thread Puzzle Fixes Red Errors]]
 
 ## History
+- 2026-12-04: drift, nitro boost, F out, horn, car effects, other screens' wheels. [[70 Batches/2026-12-04 Driving Feel Traffic Police Cars Ragdoll Civilians|2026-12-04 Driving Feel Traffic Police Cars Ragdoll Civilians]]
 - 2026-12-02 (night): trees stop the car, camera shake, explosion blast on the surroundings. [[2026-12-02 Police Squad AI Golden Hour Robbery Triggers]]
 - 2026-12-02: crashes, car health, buy celebrations. [[2026-12-02 Car Crashes Car Health Menu Lock Buy Celebrations]]
 - 2026-12-01 (night): drag the car, placement controls. [[2026-12-01 Drag Previews NPC Chat Thread Puzzle Fixes Red Errors]]
@@ -63,3 +64,10 @@ The car takes the drag's yaw change since the last frame (`carDragSeen`): it use
 - Placing: the cursor ray in `VehicleClient` respects CanCollide (the roads' invisible light slabs 12 studs up, canopies and zones stopped it, and the ground test under that point found nothing). `Placement.check` drives over a kerb, footpath or step up to `STEP` 1.5 studs and sets the car on the highest one under it; it returns the lift, and `VehicleService` leaves a lifted car unanchored to settle before it parks. 12 of 12 grass spots beside roads accepted.
 - Crash box: `CarCrash`'s ram box is the body's own box (was 1.5 studs wider on every side); `CarCrashClient`'s look-ahead is speed x 0.05 s + 1.5 (was 0.15 s + 3, 16 studs at speed), and non-colliding canopies and palm leaves are not obstacles (bushes still are). Developer: "Car's crash sensitivity hitbox is too high" (picker "Hitbox reaches too far").
 - "Spawn a car while having one and decline, can't get to the old car": not reproduced (cancel by button and Q, a cooldown refusal and a replace each left the old car drivable). [[2026-12-03 Civilians Round 2 Weapons Cars]]
+
+## Drift, boost, effects (2026-12-04)
+- **Drift** (`Chassis`): the handbrake above 15 studs/s sets `drift` toward 1 in 0.1 s (back in 0.35 s): rear grip x `DriftGrip` 0.35, the rear keeps driving on the throttle (off it, 0.25 of a lock), the front wheels point along the car's motion plus 10 degrees x steer (`wheelAngle`, up to 55: it counter-steers by itself), a spring on the body's yaw (45 / 9 x its yaw inertia) holds the tail `DriftAngle` 35 degrees past the motion at full steer (half at a light touch), and 85 % of the tyres' pull against the motion is given back on the throttle. Below 15 studs/s the handbrake is a full rear lock (parking, the settle after you leave). Measured: all six rigs hold 29 to 32 degrees at 70 studs/s (before: 70 to 0 in 1.2 s).
+- **Boost:** a 4 s nitro bar (`NITRO_MAX`), refilled in 8 s off the boost, 0.5 s back after running dry; `Chassis` boost (x1.8 acceleration, x1.25 top speed). The drive HUD's `Nitro` row (blue, grey while dry; a NOS tag until the developer's icon comes). `Remotes.CarState("boost" | "horn", on)` (driver only, 10 a second): attribute `Boost` on the car, the Chassis' `Horn` (OBT's 587945238) played by the server.
+- **Effects** (`ReplicatedStorage.Vehicles.VehicleFX`, new): per car within 150 studs of the camera, made once: rear dust and skid trails while sliding, blue flames and roof wind trails while boosting, an engine loop by revs (OBT's 358130654), a tyre screech loop by slide (73429750798250), a whoosh as a boost starts (95621752377347), a police car's light bar flashing. No trails on the lowest graphics levels. The view widens 10 degrees with speed and 8 more with boost.
+- **Other screens:** every car not driven here is probed at 20 Hz and posed every frame (its wheels turned and spun), engine on while someone sits at the wheel or attribute `Driven` is set. Closes the old open item "only the driver poses the wheels".
+- **Phones:** `GarageGui.DriveTouch` (BOOST 100, DRIFT 90, OUT 64, clear of the jump button), shown while you sit in a car (BOOST and DRIFT to the driver only); the drive HUD moves to the top, left of the wanted stars, without the key hint. [[70 Batches/2026-12-04 Driving Feel Traffic Police Cars Ragdoll Civilians|2026-12-04 Driving Feel Traffic Police Cars Ragdoll Civilians]]

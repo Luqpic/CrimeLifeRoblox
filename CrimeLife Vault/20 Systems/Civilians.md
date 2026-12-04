@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, civilians, npc-ai, dialogue, animation]
-updated: 2026-12-03
+updated: 2026-12-04
 sources: ["70 Batches/2026-12-03 Eight Bug Fixes and Street Civilians.md", "70 Batches/2026-12-03 Civilians Round 2 Weapons Cars.md", "CrimeLifeRoblox/CityScripts/ServerScriptService.Civilians.CivilianService.luau", "CrimeLifeRoblox/CityScripts/ServerScriptService.Civilians.AvatarPool.luau", "CrimeLifeRoblox/CityScripts/StarterPlayer.StarterPlayerScripts.CivilianClient.luau"]
 ---
 
@@ -60,6 +60,7 @@ About 40 civilians live over the whole city, at least 10 round each player. No t
 - The nav mesh threads gaps a body can't pass (Gas2Go's freezer aisle): `walkTo` gives up on no progress; never lengthen `STALL_SECONDS` back to the 5 s waypoint timeout. [[Physics and Character Traps]]
 
 ## History
+- 2026-12-04: ragdoll knockdowns, trips and falls, the down mode, traffic drivers' looks. [[70 Batches/2026-12-04 Driving Feel Traffic Police Cars Ragdoll Civilians|2026-12-04 Driving Feel Traffic Police Cars Ragdoll Civilians]]
 - 2026-12-03 (round 4): one place each, stuck walks give up, Gas2Go shelves, busy landmarks, gunfire, run from the wanted, server ownership re-claimed, public tables and Bank chairs. [[70 Batches/2026-12-03 Vault Door Death Lines Lively Civilians Glitch Hunt|2026-12-03 Vault Door Death Lines Lively Civilians Glitch Hunt]]
 - 2026-12-03 (later): walkers keep off a player's talk; surrender (hands up) instead of lying prone. [[70 Batches/2026-12-03 Busted Cuffs Civilian Talks Melee Sounds|2026-12-03 Busted Cuffs Civilian Talks Melee Sounds]]
 - 2026-12-03: built. [[2026-12-03 Eight Bug Fixes and Street Civilians]]
@@ -89,3 +90,10 @@ Live numbers in the batch note. [[70 Batches/2026-12-03 Vault Door Death Lines L
 - **Seats:** a failed walk to a seat rests it (`restUntil`, `freeSeat` skips it). A talk with a seated civilian keeps it on the seat (`keepSeat`).
 [[70 Batches/2026-12-03 Seated Talks Stuck Police Casino Lounge Crew Plan|2026-12-03 Seated Talks Stuck Police Casino Lounge Crew Plan]]
 - **South lounges opened (follow-up):** the north-south divider wall by the wing's outer wall moved 2 studs west (corridor 4.2 to about 6 studs); 14 of the 36 couch seats now pass the on-foot check (north 5, middle 6, south 3). [[70 Batches/2026-12-03 Seated Talks Stuck Police Casino Lounge Crew Plan|2026-12-03 Seated Talks Stuck Police Casino Lounge Crew Plan]]
+
+## Ragdolls and getting up (2026-12-04)
+Developer: Criminal Life's ragdoll civilians (pickers: thrown by cars, knocked down by hits, stumble and fall, fall from heights).
+- **Down mode:** any ragdoll a civilian survives (attribute `IsRagdolled` set by `RagdollController`) puts it in `MODES.down` with the mode it was going into kept as `data.next`; `setMode` during a down only replaces that next mode. It waits (12 s at most) until the body is up (`IsRagdolled` and `GettingUp` clear), says a `LINES.down` line, then takes the next mode if it was a fright (flee, cower...) or else runs from where it fell.
+- **Causes:** a car's ram (`ShotResolver.hurt` staggers survivors), a blast, a melee hit or a close shotgun blast (`HitReaction._civilianFall`: 26 studs/s away + 10 up, 1.2 s at least), a shot while it runs at 12 studs/s+ (it trips over its own momentum x1.05 + 6 up, 0.9 s at least), a fall of `FALL_KNOCK` 10 studs or more (Freefall to Landed: 0.8 s, momentum kept). A 6-stud drop stays on its feet.
+- Props drop (`SCARED_MODE.down`). Measured: a 45 studs/s ram threw one 56 studs, down 1.6 s; melee 9.5 studs; a trip, up after 1.3 s; a 24-stud fall ragdolled on landing.
+- `CivilianService.driverModel()`: a dressed look (one no walker wears, when there is one) for traffic drivers ([[Traffic and Police Cars]]). [[70 Batches/2026-12-04 Driving Feel Traffic Police Cars Ragdoll Civilians|2026-12-04 Driving Feel Traffic Police Cars Ragdoll Civilians]]
