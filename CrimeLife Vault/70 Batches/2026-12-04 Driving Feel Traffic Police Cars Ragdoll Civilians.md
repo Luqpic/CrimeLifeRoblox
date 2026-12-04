@@ -20,6 +20,13 @@ Criminal Life's car system and ragdoll civilians, "using this skill" (first morl
 - **Police cars** (`Traffic.PoliceCars`): at 3 / 4 / 5 stars 2 / 3 / 4 cars for a player in a car (cap 8), black Cruisers with a red and blue light bar, a siren loop and an officer at the wheel; along the roads' centre lines to the target's road (a route kept 2.5 s, entered at one of the 3 nearest nodes ahead of the car), straight at them within 110 studs and in sight: role 1 rams, 2 cuts in ahead, 3 and 4 hit the sides; they shove traffic and never let go for a hit; wedged 4 s, they park; the target on foot within 60 studs: they pull up 14 studs away and the officer gets out (`PoliceDispatcher.spawnBackup`); under 3 stars: siren off, away, gone once unseen.
 - Test: `ServerStorage.UnitTest.Cases.RoadGraph_Test` (a T junction is one node of three roads, a square corner gets a curve, the city's roads connect and route).
 
+## Get-up clips (later the same day, Blender open)
+- Route C on the city's unarmed rig (`Blender/_skill/CrimeLife/Civilians/getup_clips.py`, `GetUp_work.blend`, a copy of `Civilians_work.blend`): keys written as joint angles, `derive` grounds the body and turns the legs into foot plants (ankle, foot pitch and yaw, knee direction) so every frame plants both feet by IK on interpolated numbers (the shared sampler switches free legs to planted ones at half-way and keeps knees out of the blend: a lying-to-standing clip would jump). Both end on the rest pose. GetUpBack 7 keys (lying, sit-up on the hands, sitting with both hands pushing wide, rolling forward with the arms out, crouch, rising, standing); GetUpFront 6 (face down, push-up, hands and knees, one knee, rising, standing). 42 frames each.
+- Audits: FINAL ok both; planted feet drift 0.0001 (Back, both feet 17-42) and 0.00007 (Front, right foot 26-42); qc: arm against torso 0.21 for a few frames behind the reclined back (wider hands brought it from 0.48), legs brushing 0.09 to 0.11 (feet on their standing spots a stud apart). Exported `.rbxanim`, packaged (`Weapons/make_ks.py`, full body, Action4), uploaded to group 4998611: GetUpBack 77697685320693, GetUpFront 111525987826309 (`Combat.Clips`). GIFs: `Civilians/gif/GetUpBack.gif`, `GetUpFront.gif` (42 frames, 1.4 s, 30 fps, front | side | 3/4).
+- Wiring (`RagdollController`): the root goes 1.5 (Back) / 0.75 (Front) studs ahead of the lying LowerTorso along the facing and at a height from where the hips lie (0.46 / 0.77 above the floor, within 0.8 of the floor under them), both measured on the clips in Studio; each clip's first pose is read once per server off a hidden copy and written into the joints just before a physics step, then they come back on; the clip holds the root for what is left of its 1.37 s; at the hand-back the humanoid leaves the Physics state (GettingUp).
+- Disproved on the way: waiting a frame before switching the joints on (the animator writes only enabled joints: the body still flashed standing); switching them on with no strength (the stale target came back with the strength); the hips offsets from Blender (1.3 / 0.95 at the hip joint: the part's centre sits 1.5 / 0.75).
+- Measured in Play (after-physics states, what players are sent): the hips move 0.00 to 0.22 studs into the clip, at most 0.22 a frame during it, at most 0.12 at the hand-back; held 1.38 s; upright after; then they run. 10 face-down and 3 on-the-back knockdowns.
+
 ## Decisions
 - Build the mechanics from observation, never from another game's code ([[Vehicle and Traffic Decisions]]).
 - Traffic and police are physics movers on the server, not stepped suspensions (cost) and not anchored CFrames (smoothness, rams).
@@ -28,10 +35,10 @@ Criminal Life's car system and ragdoll civilians, "using this skill" (first morl
 ## Asset sources
 - World: the road parts (the graph), the six store rigs, `ServerStorage.EnemyTemplates.Police` (the police driver), the civilians' looks (traffic drivers).
 - Creator Store audio: tyre skid 73429750798250, boost whoosh 95621752377347, NYPD siren loop 1334940365; OBT's engine 358130654 and horn 587945238. All loaded in Studio (PreloadAsync Success).
-- Nothing new from Blender yet: the get-up clips wait for Blender (below).
+- Blender: the two get-up clips (Route C, the developer's plan), uploaded to group 4998611.
 
 ## Statement check
-- "the driving/car system and the civilians system" of Criminal Life: own build of the picked parts; nothing copied. Met, minus the get-up clips.
+- "the driving/car system and the civilians system" of Criminal Life: own build of the picked parts; nothing copied. Met.
 - "Using this skill ... install under this folder": rea-games installed in `Documents/Roblox`, its spec format used; its record and verify loop cannot run on a Roblox game (said before building).
 - Common sense completeness: phone buttons (DRIFT, BOOST, OUT), pad keys, horn for players, drivers in every NPC car, sirens and lights, traffic yielding, officers getting out, cars that drive off replaced, knocked cars cleared once unseen.
 - Mobile first: touch buttons clear of the jump button and thumbstick; the drive HUD moves to the top on touch. Not seen on a phone yet.
@@ -45,14 +52,14 @@ Criminal Life's car system and ragdoll civilians, "using this skill" (first morl
 - Suites: city 445 / 445 (442 + RoadGraph_Test 3), heist RunAll 788 passed, 0 failed.
 
 ## Not verified
-- The get-up clips (not made: Blender was not connected all session); civilians still get up through the GettingUp state.
+- The get-up clips on a client's screen (measured on the server's physics states only), on players (players get up as before) and on police and gang NPCs (the same code; tried on civilians only).
 - Phones and pads: the touch buttons and the moved drive HUD, pad X / R1 / B / DPadUp.
 - Two players: another player's car effects, wheels, Boost flames and horn; police on two wanted players.
 - A full drive through every junction; the casino plaza, a ramp foot and two edge stubs are dead ends (U-turns); the highways have no traffic.
 - Police: one car detoured round a block once the target drove off; a wedged parked car was flung at 155 to 367 studs/s once (now stopped past 120 studs/s, not re-measured).
 
 ## Left open
-See [[Open Items]]: the get-up clips, the mirrors after the save, phone and pad checks, highways, the plaza.
+See [[Open Items]]: the GIF review, the mirrors after the save, phone and pad checks, highways, the plaza.
 
 ## Links
 [[Vehicles and Garage]] · [[Traffic and Police Cars]] · [[Civilians]] · [[Ragdoll]] · [[Police and Wanted]] · [[Cars and Civilians Behavior Spec]] · [[Batch Log]]

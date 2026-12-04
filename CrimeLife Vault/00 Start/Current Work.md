@@ -10,11 +10,11 @@ sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs 
 **Read this first after a context compaction.** It holds the request in progress, every answer the developer gave, what is done and what is next. Update it after each step. When a part is finished, it moves to a batch note in `70 Batches/` and the line here says so.
 
 
-## NEWEST request (2026-12-04): driving feel, NPC traffic, police car chases, ragdoll civilians. DONE except the get-up clips, see [[70 Batches/2026-12-04 Driving Feel Traffic Police Cars Ragdoll Civilians|2026-12-04 Driving Feel Traffic Police Cars Ragdoll Civilians]]
+## NEWEST request (2026-12-04): driving feel, NPC traffic, police car chases, ragdoll civilians. DONE, see [[70 Batches/2026-12-04 Driving Feel Traffic Police Cars Ragdoll Civilians|2026-12-04 Driving Feel Traffic Police Cars Ragdoll Civilians]]
 Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-04 Driving Feel Traffic Police Cars Ragdoll Civilians|2026-12-04 Driving Feel Traffic Police Cars Ragdoll Civilians]]. Spec: [[Cars and Civilians Behavior Spec]]. Not copying Criminal Life's code (exploit, ToS); our own build. The developer sends Criminal Life notes or recordings for tuning.
 - [x] 0. rea-games installed (`Documents/Roblox/rea-games`, skill linked); spec written.
 - [x] 1. Handling feel: OBT's client feel ported (engine, horn, skids, smoke, turbo flames, FOV); Space drift, Shift boost (nitro bar), F out; phone and pad buttons; other clients pose wheels.
-- [x] 2. Ragdoll civilians: thrown by cars, knocked down by hits, stumble and fall, fall from heights. [ ] The get-up clips (animation skill, GIF): waiting for Blender.
+- [x] 2. Ragdoll civilians: thrown by cars, knocked down by hits, stumble and fall, fall from heights. [x] The get-up clips (animation skill, GIFs for review): uploaded and wired.
 - [x] 3. NPC traffic: a lane graph from the road parts; kinematic cars that stop at junctions, honk, swerve, flee gunfire; physics when hit.
 - [x] 4. Police cars at 3+ stars (2 / 3 / 4), chase, ram, box in; out on foot when you leave the car.
 - [x] 5. Suites (445 / 445, 788 / 0), Play checks on PC, camera home, vault, commit. [ ] The developer saves; then the mirrors; a phone.

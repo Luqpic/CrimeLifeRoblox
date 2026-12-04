@@ -29,3 +29,5 @@ Picker answers, round 2 (2026-12-04):
 - Boost: "Nitro bar that refills (Recommended)" (about 4 s of boost, refills in about 8 s).
 - Get-up clip: "Animation skill, GIF first (Recommended)" (animate-roblox-characters, Route C, uploaded to group 4998611 and wired, a GIF for review).
 - Police cars: "Only at 3+ stars" (2 cars at 3 stars, 3 at 4, 4 at 5; leave the car and the officers get out on foot).
+
+Follow-up (2026-12-04, later): "I have opened Blender". Plan picker for the two get-up clips: "Go with this plan (Recommended)" (about 1.4 s each; from the back: sit-up on the hands, sit with knees up, roll forward into a crouch, stand; face down: push-up, hands and knees, one knee with the right foot forward, stand; both end on the idle pose).
