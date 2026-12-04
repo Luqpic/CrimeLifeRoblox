@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, vehicles, garage, ui]
-updated: 2026-12-04
+updated: 2026-12-05
 sources: ["70 Batches/2026-12-03 Civilians Round 2 Weapons Cars.md", "70 Batches/2026-12-01 Big Batch Cinematic Crates Cars Puzzles Optimisation.md", "OBT studio-mirror/ReplicatedStorage/Vehicles/Chassis.lua (ported)"]
 ---
 
@@ -71,3 +71,8 @@ The car takes the drag's yaw change since the last frame (`carDragSeen`): it use
 - **Effects** (`ReplicatedStorage.Vehicles.VehicleFX`, new): per car within 150 studs of the camera, made once: rear dust and skid trails while sliding, blue flames and roof wind trails while boosting, an engine loop by revs (OBT's 358130654), a tyre screech loop by slide (73429750798250), a whoosh as a boost starts (95621752377347), a police car's light bar flashing. No trails on the lowest graphics levels. The view widens 10 degrees with speed and 8 more with boost.
 - **Other screens:** every car not driven here is probed at 20 Hz and posed every frame (its wheels turned and spun), engine on while someone sits at the wheel or attribute `Driven` is set. Closes the old open item "only the driver poses the wheels".
 - **Phones:** `GarageGui.DriveTouch` (BOOST 100, DRIFT 90, OUT 64, clear of the jump button), shown while you sit in a car (BOOST and DRIFT to the driver only); the drive HUD moves to the top, left of the wanted stars, without the key hint. [[70 Batches/2026-12-04 Driving Feel Traffic Police Cars Ragdoll Civilians|2026-12-04 Driving Feel Traffic Police Cars Ragdoll Civilians]]
+
+## Through people, bumps, skid marks that stay (2026-12-05)
+- A moving car is `CarFast` (off with every character), a slow one `Car`: `VehicleClient` switches the driven car's Chassis at once, `CarCrash.fastGroup` every car on the server. Players' characters are group `Players` (Default's pairs).
+- `CarCrashClient` bumps: collision summaries on the driven car's Chassis, from 10 studs/s: metal clang, the crash sound from 25, neon sparks and a camera kick by how hard; an NPC car hit at 18+ is reported (`Remotes.CarHit`) and, run on this machine and not hardy, let go and spun at once. Loose NPC cars run here report their own hits (pile-ups).
+- `VehicleFX` skids: `SKID_LIFE` 20 s, dark for 15 then fading; skids, dust and screech only with 2+ wheels on the ground (state `grounded`). [[70 Batches/2026-12-05 Car Reactions Driving Death Screen Civilian Hits Police Chaos|2026-12-05 Car Reactions Driving Death Screen Civilian Hits Police Chaos]]

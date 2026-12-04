@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, vehicles, traffic, police, npc-ai, physics]
-updated: 2026-12-04
+updated: 2026-12-05
 sources: ["70 Batches/2026-12-04 Driving Feel Traffic Police Cars Ragdoll Civilians.md", "Studio: ServerScriptService.Traffic.*"]
 ---
 
@@ -41,3 +41,9 @@ NPC cars on the city's roads: traffic with a driver in every car, and police car
 
 ## History
 - 2026-12-04: built. [[2026-12-04 Driving Feel Traffic Police Cars Ragdoll Civilians]]
+
+## Physics where the driver is, rams, gunners, roadblocks (2026-12-05)
+- **Handoff:** every 0.25 s each traffic and police car is simulated by the nearest player driving within 45 studs (`CarDriver.handTo`, attribute `PhysicsBy`), else the server. That client reports hits (`Remotes.CarHit`, `CarDriver.start(CarHealth)` checks them: tag NpcCar, closing 0 to 300, 10 a second, the reporter's car within 40 or `PhysicsBy` them): loose from 20 studs/s unless hardy, health by the closing speed, the crash shown to everyone else. A parked or knocked car run by a client is only watched by the server (`knocked`, `settle`), its suspension stepped on that client (`VehicleClient.stepLoose`).
+- **Collision:** every car's Chassis is `Car` slow and `CarFast` moving (12 / 8 studs/s, `CarCrash.fastGroup`): a moving car passes through people and `CarCrash` rams them (NPC cars from 12 studs/s; a police car's kill is its officer's, attribute `EnemyTemplate` on the seated officers).
+- **Drivers react** (`TrafficService`): bail out and run when rammed loose or wrecked; honk and swerve from a head-on car; fleeing cars ignore people.
+- **Police:** `CARS_AT` 1 / 3 / 4 / 6 at 2 / 3 / 4 / 5 stars (`MIN_STARS` 2, `CAP` 12 with roadblocks; roles 5 and 6 act as 1 and 2). Gunners: role 3 on `Passenger1`, role 4 on `Passenger2` (the window facing the target), the template's Mateba at its `DamageOverride`; from 3 stars, within 95 studs, in sight, on their side: lean out (seat weld C0 moved 1.1 out, 0.4 up, rolled 20 degrees, turned to the target), `NpcFire.showTell` 0.45 s, 3 shots 0.22 s apart through `ShotResolver.resolveShot`, every 2.6 to 3.4 s. Roadblocks (`placeBlock`): from 4 stars, every 25 s while the target drives faster than 25 studs/s, on a straight edge along their heading 170 to 320 studs ahead (unseen spots preferred), two cruisers 10 studs either side of the centre line, noses in and 20 degrees toward them, mode `block` (held by their movers, not hardy), two `spawnBackup` officers behind. Chase cars carry attribute `Hardy`. [[70 Batches/2026-12-05 Car Reactions Driving Death Screen Civilian Hits Police Chaos|2026-12-05 Car Reactions Driving Death Screen Civilian Hits Police Chaos]]

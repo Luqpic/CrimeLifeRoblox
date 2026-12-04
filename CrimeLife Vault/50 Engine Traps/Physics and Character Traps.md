@@ -1,7 +1,7 @@
 ---
 type: trap
 tags: [trap, physics, character, humanoid, raycast]
-updated: 2026-12-04
+updated: 2026-12-05
 sources: ["70 Batches/FPS System/FPS-Carried-Weapons-Absorbed-Hits.md", "70 Batches/FPS System/FPS-Clustered-Enemies-Stop-Attacking.md", "70 Batches/FPS System/Enemies-Climbing-Each-Other-And-Nameplate-Gap.md", "70 Batches/FPS System/FPS-Shotgun-Kill-Knockback.md", "70 Batches/FPS System/FPS-RPG-Gamepass-Launcher.md", "70 Batches/FPS System/FPS-Viewmodel-KeyframeSequence-Export.md", "70 Batches/FPS System/FPS-Knife-Bleed-Melee.md", "70 Batches/FPS System/FPS-Baton-Stun-Becomes-A-Stagger.md", "OBT Vault/50 Engine Traps/Physics and Character Traps.md (generic traps)", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-1-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-2-report.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -223,3 +223,8 @@ With `AgentCanJump` on, the casino's paths to its south lounges jumped onto couc
 
 ## Random points round a post land past a balcony edge (2026-12-03)
 A beat point within 8 to 14 studs of an upstairs post can be in the air over the floor below; the path goes down there and the guard stays below for good. Ray down from the point (floor within a few studs) and keep the path within a band of the post's height. [[70 Batches/2026-12-03 Seated Talks Stuck Police Casino Lounge Crew Plan|2026-12-03 Seated Talks Stuck Police Casino Lounge Crew Plan]]
+
+## Cars that two machines simulate (2026-12-05)
+- **A part another machine simulates is a wall to yours.** The player's car (their client) ran into server-owned bodies and an NPC car as if into immovable objects: thrown 68 to 89 studs/s up by three civilians, 72 to 1 studs/s in 0.2 s against a stopped car that never moved. Collision groups (cars pass through characters while moving) and handing the NPC car to the same client fixed both. [[70 Batches/2026-12-05 Car Reactions Driving Death Screen Civilian Hits Police Chaos|2026-12-05 Car Reactions Driving Death Screen Civilian Hits Police Chaos]]
+- **A local CollisionGroup change counts where that machine simulates.** The driver's client switching its own car's group takes effect at once in its physics; the server makes the same switch so its copy (and other machines) agree. [[70 Batches/2026-12-05 Car Reactions Driving Death Screen Civilian Hits Police Chaos|2026-12-05 Car Reactions Driving Death Screen Civilian Hits Police Chaos]]
+- **A suspension started from the belly throws the car.** An NPC car let go on the client but stepped only once "Loose" replicated sat on its belly, then its springs threw it 6 studs up; step it from the moment it is let go. [[70 Batches/2026-12-05 Car Reactions Driving Death Screen Civilian Hits Police Chaos|2026-12-05 Car Reactions Driving Death Screen Civilian Hits Police Chaos]]

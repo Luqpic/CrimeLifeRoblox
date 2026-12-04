@@ -1,7 +1,7 @@
 ---
 type: reference
 tags: [start, developer, rules, statements]
-updated: 2026-12-04
+updated: 2026-12-05
 sources: ["90 Reference/Original Prompts/Tycoon/ (all 12 prompts, 2026-11-14 to 2026-11-30)", "80 Decisions/ (all nine decision notes)", "10 Rules/ (the quotes each rule cites)", "~/.claude/projects/-Users-luqpic-Documents-Roblox/memory/ (CrimeLife-relevant entries)"]
 ---
 
@@ -228,6 +228,10 @@ The full wording of each request is in [[Original Prompts]]; every picker answer
 ## Cars and civilians like Criminal Life (2026-12-04)
 - "could you replicate the car system and the ragdoll civilians from this Roblox game https://www.roblox.com/games/116897693409327/Criminal-Life Using this skill https://github.com/morluto/rea (install under this folder)"; "What I want from this game is the driving/car system and teh civilians system". Then "Actually use this one: https://github.com/erkamyaman/rea-games.git" (installed in `Documents/Roblox/rea-games`). Built our own, never copied ([[Vehicle and Traffic Decisions]]).
 - Pickers: "You play, I build"; cars: NPC traffic, handling feel, police car chases (not stealing cars); ragdoll: thrown by cars, knocked down by hits, stumble and fall, fall from heights; "Space drift, Shift boost, F out"; "Nitro bar that refills"; get-up clip "Animation skill, GIF first"; police cars "Only at 3+ stars". [[70 Batches/2026-12-04 Driving Feel Traffic Police Cars Ragdoll Civilians|2026-12-04 Driving Feel Traffic Police Cars Ragdoll Civilians]]
+
+## Car reactions, death screen, civilian hits, police chaos (2026-12-05)
+- "Add more reactions to cars (cars can also ram you over and ragdoll you)"; from a Criminal Life recording: their driving "is way better (the crimelife car is very unstable and bugs alot especially when hitting civilians and cars), the death screen is nicer, the weapon ary system to hitting the civilians is more responsive, and their police chase is more chaotic.. Study, analyse the recording and improve on top of our game" ([[90 Reference/Original Prompts/Tycoon/2026-12-05 Car Reactions Driving Death Screen Civilian Hits Police Chaos|the prompt]]).
+- Pickers: drivers react, spin-outs and pile-ups, skid marks that stay, bump feedback; "Slanted ribbon, cause as title"; damage numbers, every hit reacts, downed and begging, kill rewards pop, "Make them more ragdoll-like"; more police cars earlier, roadblocks, shooting from cars. [[70 Batches/2026-12-05 Car Reactions Driving Death Screen Civilian Hits Police Chaos|2026-12-05 Car Reactions Driving Death Screen Civilian Hits Police Chaos]]
 
 ## Player text and content
 - No dash as punctuation in player text (OBT rule, 2026-10-25, carried over). [[Player-Facing Text]]

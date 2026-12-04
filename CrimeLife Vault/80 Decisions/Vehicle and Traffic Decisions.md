@@ -1,7 +1,7 @@
 ---
 type: decision
 tags: [decision, vehicles, traffic, police, civilians]
-updated: 2026-12-04
+updated: 2026-12-05
 sources: ["The developer's pickers, 2026-12-04: [[90 Reference/Original Prompts/Tycoon/2026-12-04 Driving Feel Traffic Police Cars Ragdoll Civilians|the prompt]]"]
 ---
 
@@ -22,3 +22,14 @@ The developer asked for Criminal Life's car system and ragdoll civilians "using"
 Physics movers (an AlignPosition and an AlignOrientation) on server-owned rigs, along a road graph read from the map: smooth on every screen, a few property writes a frame, and a ram can still knock one loose. Not a stepped suspension for every NPC car (server cost) and not anchored CFrames (jerky on clients, nothing to ram). Police drive the centre line, clear of both traffic lanes; traffic pulls over for a siren.
 
 Related: [[Traffic and Police Cars]] · [[Vehicles and Garage]] · [[Decisions MOC]]
+
+## 2026-12-05: what was picked
+- Car reactions: drivers react, spin-outs and pile-ups, skid marks that stay, bump feedback; cars run people over (players too) and they get up.
+- Death screen: a slanted ribbon, the cause as its title. Civilian hits: damage numbers, every hit reacts, downed and begging, kill rewards pop, "make them more ragdoll-like".
+- Police: more cars, earlier (1 at 2 stars to 6 at 5), roadblocks at 4+, shooting from cars.
+
+## 2026-12-05: people are never solid to a moving car (Claude's call)
+A body the driver's client cannot push is a wall to that client: the car bucked and flew. A moving car passes through characters and the ram decides what happens to them; slow or parked, it is solid again.
+
+## 2026-12-05: an NPC car is simulated where the nearest driving player is (Claude's call)
+Two machines each simulating one of two colliding cars cannot make them push each other. The nearest driver within 45 studs runs the NPC car; their client reports hits, and the server checks every report (tag, numbers, distance, who runs it) before knocking a car loose or hurting it. [[70 Batches/2026-12-05 Car Reactions Driving Death Screen Civilian Hits Police Chaos|2026-12-05 Car Reactions Driving Death Screen Civilian Hits Police Chaos]]

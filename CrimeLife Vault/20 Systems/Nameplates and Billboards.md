@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, ui, billboard, nameplate]
-updated: 2026-12-03
+updated: 2026-12-05
 sources: ["70 Batches/2026-11-17 Known Issues Pass.md", "CLAUDE.md (Known traps)", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Enemy-Overhead-GUI-Integration.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Figma-UI-Bugfix-Pass-5.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Player-Nameplates-And-LevelUp-Fix.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Nameplate-Scaling-And-Death-Hud-Hide.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Shop-Polish-And-Denied-Feedback.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Quest-Overflow-And-Dead-Code-Removal.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/Enemies-Climbing-Each-Other-And-Nameplate-Gap.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Criminal-Ranks-Overhead-Health-Icons-Toast-Icons.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Weapon-Stat-Billboard-And-Cash-Upgrade-System.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Billboard-Scale-And-Cash-Drop-System.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Global-Notifications-And-Location-Status-Billboards.md", "CrimeLifeRoblox/CrimeLife Vault/90 Reference/Original Prompts/FPSSystem/FPS-Player-Overhead-GUI-Integration.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -72,3 +72,7 @@ Developer pick "Glued to the NPC": an overhead on any character (NPCs and player
 
 ## Health number and bar (2026-12-03)
 The enemy health number has its own UIPadding (the kit's 4 + 4 px left 2 px of text) and the bar is 0.36 of the plate (was 0.25): 9 px text at 24 studs. The fill sits in a clipping `Healthbar` holder and keeps the track's width, so a low fill no longer squeezes the pill art into an upright capsule ("go sideways"); `KitMap` skins `Healthbar.Fill`. `HealthManager` updates on health changes only. [[2026-12-03 Eight Bug Fixes and Street Civilians]]
+
+## Damage numbers, downed bars, kill pops (2026-12-05)
+- `IndicatorClient`: one billboard per hit ("DamageNumber", 200 x 60 px, text up to 40, pops from 1.9, drifts up 2.6 studs and aside, gone in 0.95 s); the server's merged total (3 s window) becomes the hit by difference; the hit that turned it into a headshot is gold with its label. Downed civilians get a "DownedBar" (78 x 10 px, red fill by health, within 120 studs).
+- `KillPops` (new): "+N XP" off the body (from `KillConfirmed`'s new xp and position arguments), "$N" bursts (`CashBurst`), and the streak banner (top middle, scale 0.6 x 0.09, capped 560 x 72, text 18 to 52, rotated -4). [[70 Batches/2026-12-05 Car Reactions Driving Death Screen Civilian Hits Police Chaos|2026-12-05 Car Reactions Driving Death Screen Civilian Hits Police Chaos]]

@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, combat, physics, ragdoll]
-updated: 2026-12-04
+updated: 2026-12-05
 sources: ["CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Baton-Stun-Becomes-A-Stagger.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Shotgun-Kill-Knockback.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-RPG-Gamepass-Launcher.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Upgrade-Button-Sounds-Recoil-Respawn-Hotbar-PFP-Landing.md", "CrimeLifeRoblox/CrimeLife Vault/90 Reference/Original Prompts/FPSSystem/FPS-Rifle-Enemy-Balance-Death-Camera-Cleanup.md", "CrimeLifeRoblox/CrimeLife Vault/90 Reference/Original Prompts/FPSSystem/FPS-Death-Screen-Stuck-Crowbar-Desync-Lean-Turning-Errors.md", "CrimeLifeRoblox/FPSSystem/Blaster/ShotResolver.luau"]
 ---
 
@@ -63,3 +63,6 @@ See [[Batch Log]].
 
 ## The get-up clips in (2026-12-04, later)
 `Combat.Clips` GetUpBack 77697685320693 and GetUpFront 111525987826309 (made in Blender: [[Animation Skill and Blender MCP]]). `startGetUp`: the clip by the chest (`UpperTorso.LookVector.Y < 0` = face down), the root `GETUP_HIPS_BEHIND` (1.5 / 0.75) studs ahead of the LowerTorso along the facing and at `lower.Y - GETUP_HIPS_UP` (0.46 / 0.77) + HipHeight + half the root, clamped within `GETUP_FLOOR_SLACK` 0.8 of the floor under it. `readFirstPose`: each clip's first pose as joint Transforms, once per server, off a hidden copy at y 2000. `recover` writes those Transforms, waits for `PreSimulation`, then switches the joints on; holds the root for the rest of the clip; at the end `ChangeState(GettingUp)`. Measured: 0.00 to 0.22 studs into the clip, 0.12 at most at the hand-back, held 1.38 s. [[70 Batches/2026-12-04 Driving Feel Traffic Police Cars Ragdoll Civilians|2026-12-04 Driving Feel Traffic Police Cars Ragdoll Civilians]]
+
+## Players get up with the clip (2026-12-05)
+`RagdollController.recover` plays the get-up clip for players too (run over by a car: down, clip with the root held, then `SetNetworkOwner(player)`). Measured: ragdolled 3.2 s into the test, the clip at 4.7 s, back to the player in the Running state. Not seen on the player's own screen frame by frame. [[70 Batches/2026-12-05 Car Reactions Driving Death Screen Civilian Hits Police Chaos|2026-12-05 Car Reactions Driving Death Screen Civilian Hits Police Chaos]]

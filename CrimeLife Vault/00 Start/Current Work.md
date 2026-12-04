@@ -1,7 +1,7 @@
 ---
 type: reference
 tags: [start, in-progress]
-updated: 2026-12-04
+updated: 2026-12-05
 sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs Combat Stealth Gacha]]"]
 ---
 
@@ -10,7 +10,16 @@ sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs 
 **Read this first after a context compaction.** It holds the request in progress, every answer the developer gave, what is done and what is next. Update it after each step. When a part is finished, it moves to a batch note in `70 Batches/` and the line here says so.
 
 
-## NEWEST request (2026-12-04): driving feel, NPC traffic, police car chases, ragdoll civilians. DONE, see [[70 Batches/2026-12-04 Driving Feel Traffic Police Cars Ragdoll Civilians|2026-12-04 Driving Feel Traffic Police Cars Ragdoll Civilians]]
+## NEWEST request (2026-12-05): car reactions, driving through people and cars, death screen, civilian hits, police chaos. DONE, see [[70 Batches/2026-12-05 Car Reactions Driving Death Screen Civilian Hits Police Chaos|2026-12-05 Car Reactions Driving Death Screen Civilian Hits Police Chaos]]
+Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-05 Car Reactions Driving Death Screen Civilian Hits Police Chaos|the prompt]]. Local file; not saved by Claude; never publish.
+- [x] 1. Driving stability: collision groups (moving cars pass through people), NPC cars simulated by the nearest driver with checked hit reports; measured before and after.
+- [x] 2. Car reactions: drivers bail and swerve, spin-outs, pile-up reports, bump sparks / crunch / kick, skid marks 20 s; NPC cars run players over, players get up with the clip.
+- [x] 3. Civilian hits: per-hit numbers, downed and begging, more ragdoll, kill pops and streaks.
+- [x] 4. Death screen: slanted ribbon, cause title, countdown, badge, grey world.
+- [x] 5. Police: 1 / 3 / 4 / 6 cars from 2 stars, gunners, roadblocks.
+- [x] 6. Suites 445 / 445 and 788 / 0, camera home, vault, commit. [ ] The developer saves; then the mirrors (12-04 and 12-05); a phone.
+
+## Earlier request (2026-12-04): driving feel, NPC traffic, police car chases, ragdoll civilians. DONE, see [[70 Batches/2026-12-04 Driving Feel Traffic Police Cars Ragdoll Civilians|2026-12-04 Driving Feel Traffic Police Cars Ragdoll Civilians]]
 Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-04 Driving Feel Traffic Police Cars Ragdoll Civilians|2026-12-04 Driving Feel Traffic Police Cars Ragdoll Civilians]]. Spec: [[Cars and Civilians Behavior Spec]]. Not copying Criminal Life's code (exploit, ToS); our own build. The developer sends Criminal Life notes or recordings for tuning.
 - [x] 0. rea-games installed (`Documents/Roblox/rea-games`, skill linked); spec written.
 - [x] 1. Handling feel: OBT's client feel ported (engine, horn, skids, smoke, turbo flames, FOV); Space drift, Shift boost (nitro bar), F out; phone and pad buttons; other clients pose wheels.

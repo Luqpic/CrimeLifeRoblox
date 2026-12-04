@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, police, wanted, npc-ai, heists, hud]
-updated: 2026-12-04
+updated: 2026-12-05
 sources: ["70 Batches/2026-11-17 Known Issues Pass.md", "70 Batches/2026-11-17 Police and Wanted.md", "70 Batches/2026-11-17 Police Slow Fill.md", "CrimeLifeRoblox/docs/superpowers/specs/2026-11-17-police-and-wanted-design.md", "CrimeLifeRoblox/docs/superpowers/plans/2026-11-17-police-and-wanted.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-17-police-and-wanted/progress.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-17-police-and-wanted/task-1-report.md to task-6-report.md", "CrimeLifeRoblox/CityMerge/police/final-run.md", "CrimeLifeRoblox/CityScripts/ReplicatedStorage.Wanted.Constants.luau", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-1-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-1-review.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-2-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/progress.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -148,3 +148,6 @@ Cuff puzzle (`ArrestClient`): each pin rises, stops on the gold line for `HOLDS`
 
 ## Police cars (2026-12-04)
 At 3 / 4 / 5 stars a wanted player in a car gets 2 / 3 / 4 police cars (cap 8): they chase along the roads, then straight at the car within 110 studs (one rams, one cuts in ahead, two hit the sides), shove traffic aside, and when the player gets out within 60 studs they pull up and their officer gets out on foot (`PoliceDispatcher.spawnBackup`). Under 3 stars they turn their sirens off and drive away. Details: [[Traffic and Police Cars]]. [[70 Batches/2026-12-04 Driving Feel Traffic Police Cars Ragdoll Civilians|2026-12-04 Driving Feel Traffic Police Cars Ragdoll Civilians]]
+
+## Police cars from 2 stars, gunners, roadblocks (2026-12-05)
+Cars chase a driving player from 2 stars (1 / 3 / 4 / 6 at 2 / 3 / 4 / 5); the side cars' gunners lean out and fire from 3 stars; roadblocks from 4. Details in [[Traffic and Police Cars]]. [[70 Batches/2026-12-05 Car Reactions Driving Death Screen Civilian Hits Police Chaos|2026-12-05 Car Reactions Driving Death Screen Civilian Hits Police Chaos]]

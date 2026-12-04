@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, civilians, npc-ai, dialogue, animation]
-updated: 2026-12-04
+updated: 2026-12-05
 sources: ["70 Batches/2026-12-03 Eight Bug Fixes and Street Civilians.md", "70 Batches/2026-12-03 Civilians Round 2 Weapons Cars.md", "CrimeLifeRoblox/CityScripts/ServerScriptService.Civilians.CivilianService.luau", "CrimeLifeRoblox/CityScripts/ServerScriptService.Civilians.AvatarPool.luau", "CrimeLifeRoblox/CityScripts/StarterPlayer.StarterPlayerScripts.CivilianClient.luau"]
 ---
 
@@ -98,3 +98,9 @@ Developer: Criminal Life's ragdoll civilians (pickers: thrown by cars, knocked d
 - Props drop (`SCARED_MODE.down`). Measured: a 45 studs/s ram threw one 56 studs, down 1.6 s; melee 9.5 studs; a trip, up after 1.3 s; a 24-stud fall ragdolled on landing.
 - `CivilianService.driverModel()`: a dressed look (one no walker wears, when there is one) for traffic drivers ([[Traffic and Police Cars]]). [[70 Batches/2026-12-04 Driving Feel Traffic Police Cars Ragdoll Civilians|2026-12-04 Driving Feel Traffic Police Cars Ragdoll Civilians]]
 - 2026-12-04 (later): the get-up clips are in ([[Ragdoll]]): a knocked civilian now sits up or pushes up and stands before it runs. [[70 Batches/2026-12-04 Driving Feel Traffic Police Cars Ragdoll Civilians|2026-12-04 Driving Feel Traffic Police Cars Ragdoll Civilians]]
+
+## Downed and begging, hurt lines, kill pay (2026-12-05)
+- A player's hit that leaves one at 35 % health or less (`DOWNED_AT`, once per civilian): MODES.downed, a ragdoll for 9 s (re-dropped if it was mid-fall), attribute `Downed` (IndicatorClient's health bar over it), a `beg` line every 2.6 s and one at every hit; then up with the get-up clip and running. A downed or down civilian is never picked to phone the police, never puts its hands up at a gun or ducks from a melee weapon.
+- `hurt` has 8 lines, `beg` 11; every hit still says one (the flee it starts forces it).
+- Hits: 1.6 times an enemy's joint kick (`HitReaction.CIV_KICK`), a headshot drops it as a ragdoll (0.9 s, 14 studs/s back).
+- A civilian killed by a player bursts 2 or 3 bills of $3 to $12 (`CashService`, `Remotes.CashBurst` for the "$" labels). [[70 Batches/2026-12-05 Car Reactions Driving Death Screen Civilian Hits Police Chaos|2026-12-05 Car Reactions Driving Death Screen Civilian Hits Police Chaos]]
