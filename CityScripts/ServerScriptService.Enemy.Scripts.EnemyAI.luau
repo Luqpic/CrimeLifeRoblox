@@ -528,6 +528,9 @@ function EnemyAI:_accepts(player): boolean
 	if typeof(player) == "Instance" and player:IsA("Model") then
 		return self:_hostileTo(player) -- an NPC: by faction, not by the player filter
 	end
+	if self:_faction() == "Crew" then
+		return false -- a player's crew never fights a player, provoked or not (2026-12-06, Crew.CrewService)
+	end
 	-- Remembers who attacked it or held a gun on it (2026-12-02, developer: "not target me despite me shooting at them"):
 	-- hits on police raise no heat, so a filter of wanted players alone let a shooter go unanswered. Only while they are
 	-- wanted (2026-12-03, developer: "Police still target me even when I have no stars"): every provoke raises them to a
@@ -846,7 +849,24 @@ end
 -- canDamageHumanoid lets their shots land.
 function EnemyAI:_hostileTo(model: Model): boolean
 	local mine, theirs = self:_faction(), model:GetAttribute("Faction")
-	return mine ~= nil and theirs ~= nil and mine ~= theirs and model ~= self.character
+	if not (mine ~= nil and theirs ~= nil and mine ~= theirs and model ~= self.character) then
+		return false
+	end
+	-- A player's crew and the police fight only while that player is wanted (2026-12-06, crew phase B2).
+	-- Heist guards (Police, WitnessRole Guard) and a crew leave each other alone: a crew's shot does not hurt a guard
+	-- (canDamageHumanoid: GuardsCleared needs players), so neither side starts it.
+	if mine == POLICE_FACTION and theirs == "Crew" then
+		return self.character:GetAttribute("WitnessRole") ~= "Guard" and EnemyAI.crewWanted(model)
+	elseif mine == "Crew" and theirs == POLICE_FACTION then
+		return model:GetAttribute("WitnessRole") ~= "Guard" and EnemyAI.crewWanted(self.character)
+	end
+	return true
+end
+
+-- Whether a crew member's owner (attribute CrewOwner, a UserId) is wanted; a seam for Crew_Test.
+function EnemyAI.crewWanted(crew: Model): boolean
+	local owner = Players:GetPlayerByUserId(crew:GetAttribute("CrewOwner") or 0)
+	return owner ~= nil and (owner:GetAttribute("WantedStars") or 0) >= 1
 end
 
 -- What the Attack think is doing (Cover, Flank, BackOff, or nil), published like AIState for Studio.
@@ -1338,6 +1358,11 @@ function EnemyAI:_thinkPatrol(now: number)
 		self:_setTarget(player)
 		self.lastKnownPosition = getAimPosition(humanoid)
 		self:_setState(STATE.Chase)
+		return
+	end
+	-- A crew member (2026-12-06, Crew.CrewService) follows its owner instead of patrolling.
+	if self.follow then
+		self.follow(self, now)
 		return
 	end
 

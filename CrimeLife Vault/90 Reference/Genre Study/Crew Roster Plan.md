@@ -1,13 +1,13 @@
 ---
 type: reference
 tags: [reference, plan, crew, gacha, tycoon, brainstorm]
-updated: 2026-12-03
+updated: 2026-12-06
 sources: ["The developer's restructure message, 2026-12-03: [[2026-12-03 Seated Talks Stuck Police Casino Lounge Crew Plan]] (original prompt in 90 Reference/Original Prompts/Tycoon)", "[[CrimeLife Game Plan]]", "[[2026-11-20 Weapon Gacha]]", "[[Economy and Progression Decisions]]", "CrimeLifeRoblox/.claude/skills/roblox-game-systems, roblox-monetization, roblox-npc-ai"]
 ---
 
 # Crew Roster Plan
 
-**Status: a plan and brainstorm only (developer, 2026-12-03: "for this module, just plan out and brainstorm and your job is to help bring more ideas into teh table before we execute it in teh future").** Nothing here is built. Each open choice becomes a picker when the batch that builds it starts ([[Ask First Then Build]]).
+**Status: a plan and brainstorm only (developer, 2026-12-03: "for this module, just plan out and brainstorm and your job is to help bring more ideas into teh table before we execute it in teh future").** Nothing here is built. Each open choice becomes a picker when the batch that builds it starts ([[Ask First Then Build]]). **Building since 2026-12-05 evening (all phases, in order):** B1 screens on the Claude Design canvas and B2 one follower are built (2026-12-06, [[Crew]], [[70 Batches/2026-12-06 Crew B2 One Follower|2026-12-06 Crew B2 One Follower]]). The B2 rules for fights (never players; police only while the owner is wanted; guards never) are Claude's calls awaiting the developer ([[CrimeLife Tycoon Decisions]]).
 
 ## The pitch
 **Hire, train and gear your own criminal crew.** You roll crew members from a recruit crate, fill up to 5 slots, train them at your tycoon, give them the guns and melee weapons you rolled, and take them into the city to rob, fight police and fight other players' crews. Every crew member is a trade-off: strong but slow, fast at robbing but weak, unable to rob at all but a great shot. This is the selling point that sets CrimeLife apart from other cops-and-robbers games (developer, 2026-12-03).

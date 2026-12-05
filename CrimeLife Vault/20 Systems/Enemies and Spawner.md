@@ -170,3 +170,12 @@ Patrols pick and path the next point while still walking the last studs (`nextPa
 
 ## Personal space (2026-12-05 evening)
 Two enemies in one spot doubled their overheads ("THTHUG", two bars). `EnemyAI` (`SPACE` 2.2): a patrolling or searching enemy within 2.2 studs of another (flat, |dy| < 3, checked every 0.5 s) steps 3.7 studs away and holds that step 0.7 s (`steppingUntil`). `GuardPost` (robbery guards, their own patrol): a guard stopped within 2.2 studs of another enemy walks on at once. [[70 Batches/2026-12-05 Evening Stomp Facing Death Cam Cuff View Worker Civilians|2026-12-05 Evening Stomp Facing Death Cam Cuff View Worker Civilians]]
+
+## Crew members (2026-12-06)
+A player's crew members are `EnemyAI`s of faction `Crew` ([[Crew]]).
+- **Follow hook.** `_thinkPatrol` runs `self.follow` after its target search, so a crew member follows instead of patrolling but still spots enemies.
+- **Never a player.** `_accepts` refuses every player for a crew member, provoked or not.
+- **`_hostileTo`.** Crew and police are hostile only while the crew member's owner is wanted (`EnemyAI.crewWanted`). Heist guards (`WitnessRole` Guard) and crews ignore each other. Gangs and crews fight by faction.
+- **Shots.** `canDamageHumanoid`: a crew member never hurts a player and no player's shot hurts it.
+- **Finishers.** `Finishers.request` refuses a crew member.
+[[70 Batches/2026-12-06 Crew B2 One Follower|2026-12-06 Crew B2 One Follower]]

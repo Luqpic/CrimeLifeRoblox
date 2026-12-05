@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, vehicles, garage, ui]
-updated: 2026-12-05
+updated: 2026-12-06
 sources: ["70 Batches/2026-12-03 Civilians Round 2 Weapons Cars.md", "70 Batches/2026-12-01 Big Batch Cinematic Crates Cars Puzzles Optimisation.md", "OBT studio-mirror/ReplicatedStorage/Vehicles/Chassis.lua (ported)"]
 ---
 
@@ -80,3 +80,6 @@ The car takes the drag's yaw change since the last frame (`carDragSeen`): it use
 ## Exact knocks, wheels by walls, free-rolling hit cars, own damage (2026-12-05 night)
 - `CarCrashClient`'s look-ahead uses `GetPartsInPart` with an invisible probe (bounding boxes knocked trees up to 9 studs early). `Chassis.probe`: a wheel sphere that meets a wall finds the road under it with a thin ray. `Chassis.freeRoll` (FREE_GRIP 0.45, no hold-still) for loose NPC cars run on a client (`VehicleClient.stepLoose`).
 - Your car loses half of what an NPC car you hit loses (`CarDriver` CarHit, `CarHitAt`); `CarCrash` leaves crashes into NPC cars to that report. RAM_SELF 1 a person. Seated players are never thrown out of their car by a blast (`ShotResolver`). [[70 Batches/2026-12-05 Night Bugs Crawl Stomp Armed Police Civilian Props|2026-12-05 Night Bugs Crawl Stomp Armed Police Civilian Props]]
+
+## Crew passengers (2026-12-06)
+When the owner sits in a car (any seat of a model with a `DriveSeat`), their crew members within 40 studs take its free passenger `Seat`s. They play PoliceCars' seated clip and hold their AI (no fights from the seat), and get out with a jump when the owner leaves that car. A seat a crew member holds is taken for other players' Ride prompts (open item). Driving with a crew member aboard was not measured. [[Crew]] [[70 Batches/2026-12-06 Crew B2 One Follower|2026-12-06 Crew B2 One Follower]]

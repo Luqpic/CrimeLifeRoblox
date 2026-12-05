@@ -1,13 +1,20 @@
 ---
 type: decision
 tags: [decision, tycoon, merge, crimelife-tycoon]
-updated: 2026-11-30
+updated: 2026-12-06
 sources: [".superpowers/sdd/2026-11-17-known-issues-pass/progress.md", ".superpowers/sdd/2026-11-17-police-and-wanted/progress.md", "CrimeLifeRoblox/docs/superpowers/specs/2026-11-17-police-and-wanted-design.md", ".superpowers/sdd/2026-11-16-robbery-systems-into-city/progress.md", "CrimeLifeRoblox/CityMerge/phase3/classification.md", ".superpowers/sdd/2026-11-15-fps-systems-into-city/progress.md", "The developer's request and answers in the 2026-11-14 planning session", "CrimeLife Vault/90 Reference/Tycoon Market Research 2026-11.md", "CrimeLife Vault/90 Reference/Four Places Survey 2026-11-14.md"]
 ---
 
 # CrimeLife Tycoon Decisions
 
 The product calls for **CrimeLife Tycoon**: the game made by merging FPS System, Robbery System and the tycoon building into Crimelife City. Evidence: [[Tycoon Market Research 2026-11]] and [[Four Places Survey 2026-11-14]]. The design is `docs/superpowers/specs/2026-11-14-crimelife-tycoon-design.md`, approved by the developer on 2026-11-14 ("Approve design"). Build plans are written one phase at a time in `docs/superpowers/plans/`.
+
+## 2026-12-06: the first crew member (B2), Claude's calls to confirm
+- A crew never fights or hurts a player until crew against crew is built (B7, turf zones and challenges).
+- Police and a crew fight only while the crew's owner is wanted (the plan's "police treat crew as criminals" read as "when you are a criminal": a starless player's escort is left alone).
+- Gangs fight a crew on sight (they attack players on sight anyway). Heist guards and crews ignore each other (a crew's shot cannot hurt a guard: `GuardsCleared` needs players).
+- No fights from a car seat for now; a downed member is back at the owner's plot after 60 s (picker "about 60 s"); the Offender rig stands in until B6.
+[[70 Batches/2026-12-06 Crew B2 One Follower|2026-12-06 Crew B2 One Follower]]
 
 ## 2026-12-03: the crew restructure (plan only)
 

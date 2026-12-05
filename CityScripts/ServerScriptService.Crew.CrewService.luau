@@ -1,0 +1,383 @@
+--!strict
+-- CrewService (2026-12-06, crew phase B2 "one follower, measured server cost"; the plan and the developer's picker
+-- answers are in the vault's Crew Roster Plan). A crew member is an EnemyAI of faction "Crew" (attribute CrewOwner = its
+-- owner's UserId) built by EnemyRig from TEMPLATE, which follows its owner where an enemy would patrol (EnemyAI's
+-- `follow` hook, run on a patrol think that found no target):
+--   follow  to its spot in rows of three behind the owner (formationSpot): while the owner moves it keeps pace (the
+--           owner's speed, more the further it is behind: paceSpeed), runs beyond FOLLOW_RUN; with the owner still it
+--           stands within FOLLOW_NEAR of the spot (once walking, until FOLLOW_STOP); straight at it while it is in sight,
+--           by path round corners; put on the ground there beyond TELEPORT_AT of the owner (a respawn, a teleport, a car
+--           it could not ride in)
+--   car     the owner in a car (a seat whose model has a DriveSeat): it takes a free passenger seat of that car when
+--           within SEAT_REACH (no fights from the seat) and gets out when the owner does; else it waits, and catches up
+--   fights  never a player (EnemyAI._accepts) and no player's shot hurts it (canDamageHumanoid); gangs on sight, police
+--           only while its owner is wanted, heist guards never (EnemyAI._hostileTo); it breaks off a fight once the
+--           owner is DROP_AT away, and follows again instead of searching
+--   down    killed: back at the owner's plot BACK_AFTER s later, following again
+-- No roster yet (B3): Workspace attribute CrewDemo = crew members per player (nil or 0: none; at most MAX).
+local Players = game:GetService("Players")
+local ServerScriptService = game:GetService("ServerScriptService")
+local ServerStorage = game:GetService("ServerStorage")
+local Workspace = game:GetService("Workspace")
+
+local CrewService = {}
+CrewService.TEMPLATE = "Offender"
+CrewService.FOLLOW_NEAR = 7
+CrewService.FOLLOW_STOP = 3
+CrewService.FOLLOW_RUN = 18
+CrewService.TELEPORT_AT = 120
+CrewService.SEAT_REACH = 40
+CrewService.DROP_AT = 80
+CrewService.BACK_AFTER = 60
+CrewService.TICK = 0.25
+CrewService.MAX = 18
+local SIGHT_AT = 40 -- studs: closer than this and in sight, it walks straight at its spot
+local LEAD = 0.5 -- s ahead of a moving owner it aims (two thinks)
+local SIT_ID = "rbxassetid://2506281703" -- (the seated pose PoliceCars' officers use)
+local GREEN = Color3.fromRGB(155, 225, 93)
+
+export type Member = {
+	owner: Player,
+	index: number,
+	ai: any?,
+	seat: Seat?,
+	sitTrack: AnimationTrack?,
+	moving: boolean?,
+	backAt: number?,
+}
+CrewService.crews = {} :: { [Player]: { Member } }
+
+local function flat(v: Vector3): Vector3
+	return Vector3.new(v.X, 0, v.Z)
+end
+
+-- Member `index`'s spot (1, 2, 3, ...): rows of three 4 studs apart, the first row 5 studs behind the owner.
+function CrewService.formationSpot(owner: CFrame, index: number): Vector3
+	local col = (index - 1) % 3 - 1
+	local row = (index - 1) // 3
+	return owner * Vector3.new(col * 4, 0, 5 + row * 4)
+end
+
+-- What a member does on this think: "teleport" (the owner TELEPORT_AT away), "stand", "walk" or "run". It never stands
+-- while the owner moves (measured: stopping at FOLLOW_STOP and going again at FOLLOW_NEAR behind a walking owner was a
+-- stop and go every second think).
+function CrewService.mode(toSpot: number, toOwner: number, moving: boolean, ownerMoving: boolean): string
+	if toOwner > CrewService.TELEPORT_AT then
+		return "teleport"
+	end
+	if toSpot > CrewService.FOLLOW_RUN then
+		return "run"
+	end
+	if not ownerMoving and toSpot <= (if moving then CrewService.FOLLOW_STOP else CrewService.FOLLOW_NEAR) then
+		return "stand"
+	end
+	return "walk"
+end
+
+-- Walk speed behind a moving owner: its speed, 1.5 studs/s more for each stud further than 2 from the spot (less within
+-- 2), between 4 and the owner's speed + 8. Toward an owner standing still: STILL_WALK.
+CrewService.STILL_WALK = 14
+function CrewService.paceSpeed(ownerSpeed: number, toSpot: number): number
+	if ownerSpeed < 2 then
+		return CrewService.STILL_WALK
+	end
+	return math.clamp(ownerSpeed + (toSpot - 2) * 1.5, 4, ownerSpeed + 8)
+end
+
+local params = RaycastParams.new()
+params.FilterType = Enum.RaycastFilterType.Exclude
+params.RespectCanCollide = true
+local function refreshIgnore()
+	local ignore: { Instance } = {}
+	for _, name in { "Enemies", "Civilians", "Traffic", "PoliceCars" } do
+		local f = Workspace:FindFirstChild(name)
+		if f then
+			table.insert(ignore, f)
+		end
+	end
+	for _, p in Players:GetPlayers() do
+		if p.Character then
+			table.insert(ignore, p.Character)
+		end
+	end
+	params.FilterDescendantsInstances = ignore
+end
+
+-- Standing height over the ground under `at` (from just above it, so a ceiling is not the ground), or nil.
+local function ground(at: Vector3): Vector3?
+	local hit = Workspace:Raycast(at + Vector3.new(0, 2, 0), Vector3.new(0, -30, 0), params)
+	return hit and hit.Position + Vector3.new(0, 3, 0)
+end
+
+local function ownerParts(owner: Player): (BasePart?, Humanoid?)
+	local character = owner.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if root and humanoid and humanoid.Health > 0 then
+		return root, humanoid
+	end
+	return nil, nil
+end
+
+local function freeSeat(car: Instance): Seat?
+	for _, s in car:GetChildren() do
+		if s:IsA("Seat") and s.Occupant == nil then
+			return s
+		end
+	end
+	return nil
+end
+
+local function sitIn(member: Member, ai: any, seat: Seat)
+	ai:_stopMoving()
+	ai:_releaseFacing()
+	ai.character:PivotTo(seat.CFrame + Vector3.new(0, 2, 0))
+	seat:Sit(ai.humanoid)
+	member.seat = seat
+	ai.moveLockUntil = os.clock() + CrewService.TICK * 2
+	local animator = ai.humanoid:FindFirstChildOfClass("Animator")
+	if animator then
+		local anim = Instance.new("Animation")
+		anim.AnimationId = SIT_ID
+		local track = animator:LoadAnimation(anim)
+		track.Looped = true
+		track.Priority = Enum.AnimationPriority.Action
+		track:Play()
+		member.sitTrack = track
+	end
+end
+
+-- Out of the car the way a player gets out (a jump off the seat), and its body back on the server once it is off.
+local function getOut(member: Member, ai: any?)
+	if member.sitTrack then
+		member.sitTrack:Stop(0.2)
+		member.sitTrack = nil
+	end
+	if not member.seat then
+		return
+	end
+	member.seat = nil
+	if ai and not ai.destroyed then
+		ai.humanoid.Sit = false
+		ai.humanoid.Jump = true
+		ai.moveLockUntil = 0
+		task.delay(0.5, function()
+			if ai.destroyed or ai.humanoid.SeatPart then
+				return -- (still welded to the car: setting the owner would take the car off its driver)
+			end
+			for _, part in ai.character:GetDescendants() do
+				if part:IsA("BasePart") then
+					pcall(part.SetNetworkOwner, part, nil)
+				end
+			end
+		end)
+	end
+end
+
+local function put(ai: any, at: Vector3, face: Vector3)
+	ai:_stopMoving()
+	local look = flat(face - at)
+	ai.character:PivotTo(if look.Magnitude > 0.1 then CFrame.lookAt(at, at + look) else CFrame.new(at))
+end
+
+-- EnemyAI's `follow` hook: a patrol think that found no target.
+local function follow(member: Member, ai: any, now: number)
+	local ownerRoot, ownerHum = ownerParts(member.owner)
+	if not ownerRoot or not ownerHum then
+		ai:_stopMoving()
+		return
+	end
+	local root = ai.rootPart :: BasePart
+	local seatPart = ownerHum.SeatPart
+	local car = seatPart and seatPart.Parent
+	if car and car:FindFirstChild("DriveSeat") then
+		local seat = freeSeat(car)
+		if seat and (seat.Position - root.Position).Magnitude <= CrewService.SEAT_REACH then
+			sitIn(member, ai, seat)
+		else
+			ai:_stopMoving() -- waits; catches up once the owner is out (TELEPORT_AT)
+		end
+		return
+	end
+	local spot = CrewService.formationSpot(ownerRoot.CFrame, member.index)
+	local toOwner = (ownerRoot.Position - root.Position).Magnitude
+	local toSpot = flat(spot - root.Position).Magnitude
+	local ownerVel = flat(ownerRoot.AssemblyLinearVelocity)
+	local mode = CrewService.mode(toSpot, toOwner, member.moving == true, ownerVel.Magnitude >= 2)
+	member.moving = mode == "walk" or mode == "run"
+	if mode == "teleport" then
+		local at = ground(spot) or ground(ownerRoot.Position)
+		if at then
+			put(ai, at, ownerRoot.Position)
+		end
+	elseif mode == "stand" then
+		ai:_stopMoving()
+		ai:_faceTowards(root.Position + flat(ownerRoot.CFrame.LookVector) * 10)
+	else
+		ai:_releaseFacing()
+		local speed = if mode == "run" then math.max(ownerVel.Magnitude, ownerHum.WalkSpeed) + 8
+			else CrewService.paceSpeed(ownerVel.Magnitude, toSpot)
+		if toOwner < SIGHT_AT and not Workspace:Raycast(root.Position, spot - root.Position, params) then
+			ai:_clearPath()
+			ai.humanoid.WalkSpeed = speed
+			-- aimed where the spot will be at the next think (measured: aimed at where it was, it got there early and
+			-- stood till the think, 27 then 0.9 studs/s by turns)
+			ai.humanoid:MoveTo(spot + ownerVel * LEAD)
+		else
+			ai:_followPath(spot, speed, now)
+		end
+	end
+end
+
+local function onDied(member: Member)
+	getOut(member, nil)
+	member.ai = nil
+	member.moving = nil
+	member.backAt = os.clock() + CrewService.BACK_AFTER
+end
+
+-- Where a member comes back: the owner's plot (where the owner spawns), or beside the owner without one.
+local function homeSpot(owner: Player, index: number): Vector3?
+	local plots = Workspace:FindFirstChild("Plots")
+	local plot = plots and plots:FindFirstChild(tostring(owner:GetAttribute("Plot") or ""))
+	if plot and plot:IsA("BasePart") then
+		return plot.Position + Vector3.new((index - 2) * 4, plot.Size.Y / 2 + 3, 6)
+	end
+	local root = ownerParts(owner)
+	return root and root.Position
+end
+
+local function spawnMember(member: Member, at: Vector3?)
+	if not at then
+		member.backAt = os.clock() + 2 -- (the owner between lives: soon again)
+		return
+	end
+	local EnemyAI = require(ServerScriptService.Enemy.Scripts.EnemyAI) :: any
+	local EnemyRig = require(ServerScriptService.Enemy.Scripts.EnemyRig) :: any
+	local owner = member.owner
+	local template = ServerStorage.EnemyTemplates:FindFirstChild(CrewService.TEMPLATE)
+	local character, weapon, config
+	if template then
+		character, weapon, config = EnemyRig.build(template, `{owner.DisplayName}'s crew`)
+	end
+	if not character or not weapon then
+		warn("[Crew] no rig from template " .. CrewService.TEMPLATE)
+		return
+	end
+	character:SetAttribute("Faction", "Crew")
+	character:SetAttribute("CrewOwner", owner.UserId)
+	character:SetAttribute("EnemyTemplate", "Crew") -- (no gang kill counts: quests, weapon XP)
+	config.leashRadius = nil
+	-- a friend's plate, not an enemy's red: UI.KitMap skins "CrewGUI" with the fill tinted its own colour
+	local plate = character:FindFirstChild("EnemyGUI", true)
+	local fill = plate and plate:FindFirstChild("Fill", true)
+	if plate and fill and fill:IsA("Frame") then
+		plate.Name = "CrewGUI"
+		fill.BackgroundColor3 = GREEN
+	end
+	local folder = Workspace:FindFirstChild("Enemies")
+	if not folder then
+		folder = Instance.new("Folder")
+		folder.Name = "Enemies"
+		folder.Parent = Workspace
+	end
+	EnemyRig.place(character, weapon, CFrame.new(at), folder)
+	local ai = EnemyAI.new(character, weapon, at, function()
+		onDied(member)
+	end, config)
+	ai.follow = function(self: any, now: number)
+		follow(member, self, now)
+	end
+	member.ai = ai
+end
+
+local function remove(member: Member)
+	local ai = member.ai
+	getOut(member, ai)
+	member.ai, member.backAt = nil, nil
+	if ai and not ai.destroyed then
+		ai:destroy()
+	end
+end
+
+-- As many members as CrewDemo asks for; new ones at their spots behind the owner.
+local function sync(owner: Player)
+	local want = math.clamp(math.floor(tonumber(Workspace:GetAttribute("CrewDemo")) or 0), 0, CrewService.MAX)
+	local crew = CrewService.crews[owner] or {}
+	CrewService.crews[owner] = crew
+	while #crew > want do
+		remove(table.remove(crew) :: Member)
+	end
+	local root = #crew < want and ownerParts(owner)
+	if root then
+		for i = #crew + 1, want do
+			local member: Member = { owner = owner, index = i }
+			crew[i] = member
+			spawnMember(member, ground(CrewService.formationSpot(root.CFrame, i)) or root.Position)
+		end
+	end
+end
+
+local function tick(member: Member, EnemyAI: any)
+	local ai = member.ai
+	if not ai then
+		if member.backAt and os.clock() >= member.backAt then
+			member.backAt = nil
+			spawnMember(member, homeSpot(member.owner, member.index))
+		end
+		return
+	end
+	if ai.destroyed then
+		member.ai = nil
+		return
+	end
+	local ownerRoot, ownerHum = ownerParts(member.owner)
+	if member.seat then
+		local ownerSeat = ownerHum and ownerHum.SeatPart
+		if not ownerSeat or ownerSeat.Parent ~= member.seat.Parent or ai.humanoid.SeatPart ~= member.seat then
+			getOut(member, ai)
+		else
+			ai.moveLockUntil = os.clock() + CrewService.TICK * 2 -- riding: no thinking, no fights
+		end
+		return
+	end
+	local state = ai.state
+	if state == EnemyAI.State.Search or (state ~= EnemyAI.State.Patrol and state ~= EnemyAI.State.Dead
+		and (not ownerRoot or (ownerRoot.Position - ai.rootPart.Position).Magnitude > CrewService.DROP_AT))
+	then
+		ai:_setState(EnemyAI.State.Patrol)
+	end
+end
+
+local started = false
+function CrewService.start()
+	if started then
+		return
+	end
+	started = true
+	local EnemyAI = require(ServerScriptService.Enemy.Scripts.EnemyAI) :: any
+	Players.PlayerRemoving:Connect(function(owner: Player)
+		for _, member in CrewService.crews[owner] or {} do
+			remove(member)
+		end
+		CrewService.crews[owner] = nil
+	end)
+	while true do
+		refreshIgnore()
+		for _, owner in Players:GetPlayers() do
+			local ok, err = pcall(sync, owner)
+			if not ok then
+				warn("[Crew] " .. tostring(err))
+			end
+			for _, member in CrewService.crews[owner] or {} do
+				local okTick, errTick = pcall(tick, member, EnemyAI)
+				if not okTick then
+					warn("[Crew] " .. tostring(errTick))
+				end
+			end
+		end
+		task.wait(CrewService.TICK)
+	end
+end
+
+return CrewService

@@ -149,7 +149,8 @@ task.spawn(function()
 		local eye = if camera then camera.CFrame.Position else Vector3.zero
 		local seen: { [Model]: boolean } = {}
 		for _, model in CollectionService:GetTagged(ENEMY_TAG) do
-			if model:IsA("Model") and model:GetAttribute("Wounded") == true and model:GetAttribute("TakenDown") ~= true then
+			if model:IsA("Model") and model:GetAttribute("Wounded") == true and model:GetAttribute("TakenDown") ~= true
+				and model:GetAttribute("Faction") ~= "Crew" then -- (no finisher mark over a player's crew, 2026-12-06)
 				local head = model:FindFirstChild("Head") :: BasePart?
 				local humanoid = model:FindFirstChildOfClass("Humanoid")
 				if head and humanoid and humanoid.Health > 0 and (head.Position - eye).Magnitude <= SHOW_RANGE then

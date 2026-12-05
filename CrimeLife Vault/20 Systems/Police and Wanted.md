@@ -159,3 +159,8 @@ Cars chase a driving player from 2 stars (1 / 3 / 4 / 6 at 2 / 3 / 4 / 5); the s
 - Cuffed (`ArrestClient`): cinematic bars, overheads off, `ProximityPromptService.Enabled` off (a nearby prompt took the break-free E); all back when the cuffs come off.
 - Roasts: `PoliceBrain` LINES.roast (16 kid-safe lines); `Arrests` has the officers within `ROAST_RANGE` 26 take turns every `ROAST_EVERY` 2.2 s (+ up to 0.8) while the cuffs are on, never the same one twice running.
 - Walking into a robbery in progress gives its alarm stars: `LocationServer` (late joiner) and `HeistServer` (the bank's Lobby zone while Active) call `WantedService.onAlarm(location, { player })`. [[70 Batches/2026-12-05 Evening Stomp Facing Death Cam Cuff View Worker Civilians|2026-12-05 Evening Stomp Facing Death Cam Cuff View Worker Civilians]]
+
+## A player's crew (2026-12-06)
+Police and a player's crew fight only while that player has 1 star or more (`EnemyAI._hostileTo`, `EnemyAI.crewWanted`). Police still take a wanted player before a crew member. Measured: with 2 stars, a crew member killed an officer in 12 s; with 0, the two stood side by side.
+
+Not built yet: a crew kill raising its owner's heat (planned in [[Crew Roster Plan]]). [[Crew]] [[70 Batches/2026-12-06 Crew B2 One Follower|2026-12-06 Crew B2 One Follower]]

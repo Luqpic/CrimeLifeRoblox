@@ -33,6 +33,10 @@ local function canDamageHumanoid(shooter: Player | Model, taggedHumanoid: Humano
 		if taggedCharacter == shooter then
 			return false
 		end
+		-- A player's crew (2026-12-06, crew phase B2) never hurts a player: its fights are with police and gangs.
+		if taggedPlayer and shooter:GetAttribute("Faction") == "Crew" then
+			return false
+		end
 		-- Faction fights (2026-11-20, developer: police and criminals "can get into a gun fight"): an AI's shot hurts
 		-- an NPC of another faction (Police against Criminal). Heist guards stay out of it (GuardsCleared needs players).
 		local shooterFaction = shooter:GetAttribute("Faction")
@@ -53,9 +57,10 @@ local function canDamageHumanoid(shooter: Player | Model, taggedHumanoid: Humano
 		return true
 	end
 
-	-- If the shooter tagged a non-player humanoid then allow damage
+	-- If the shooter tagged a non-player humanoid then allow damage, except a player's crew (2026-12-06, crew phase B2:
+	-- nobody hurts their own or another player's crew yet; crew against crew comes with the turf zones)
 	if not taggedPlayer then
-		return true
+		return not (taggedCharacter ~= nil and taggedCharacter:GetAttribute("Faction") == "Crew")
 	end
 
 	if shooter.Neutral or taggedPlayer.Neutral then

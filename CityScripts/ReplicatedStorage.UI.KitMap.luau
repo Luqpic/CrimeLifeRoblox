@@ -565,6 +565,10 @@ return {
 		{ "GUI.HealthGUI", "BarTrack" },
 		{ "GUI.HealthGUI.Healthbar.Fill", "FillRed" }, -- (Healthbar is its clipping holder since 2026-12-03)
 	},
+	["Billboard:CrewGUI"] = { -- a player's crew (Crew.CrewService, 2026-12-06): the enemy plate, its fill the fill's own green
+		{ "GUI.HealthGUI", "BarTrack" },
+		{ "GUI.HealthGUI.Healthbar.Fill", "FillWhite", TINT },
+	},
 	["Billboard:UploadBillboard"] = {
 		{ "TextLabel", "Plate" },
 	},

@@ -1,7 +1,7 @@
 ---
 type: tool
 tags: [tool, testing, unit-tests]
-updated: 2026-12-02
+updated: 2026-12-06
 sources: ["docs/superpowers/plans/2026-09-23-persistence-phase-3.md (The medium; Running tests)", "70 Batches/FPS System/FPS-Persistence-Phase-3.md", "70 Batches/FPS System/FPS-Spraypaint-Phase-2.md", "70 Batches/FPS System/FPS-Quest-Overflow-And-Dead-Code-Removal.md", "70 Batches/FPS System/FPS-Weapon-Skins-Phase-1.md", "CrimeLifeRoblox/FPSSystem/ViewmodelAnimations/README.md", ".superpowers/sdd/skins-card-sticky-fix-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-4-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-4-review.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/progress.md", ".superpowers/sdd/2026-11-18-open-items-pass/task-6-report.md"]
 ---
 
@@ -50,9 +50,10 @@ Related: [[Tools MOC]] · [[Studio MCP Gotchas]] · [[Persistence and Saves]]
 
 - **Shield the Play player for a full city run** (2026-11-20). `WantedService_Test` and `EnemyTargetFilter_Test` use the real player and fail if an enemy hurts them mid-run (the spawn is near the criminals' area). Parent a `ForceField` (Visible false) to the character for the run, then remove it. [[2026-11-20 Edit Rigs on Every Spawner]]
 
-- **Run the city suite from a Script, not from `execute_luau`** (2026-11-20). From a Server `execute_luau` in Play, `ProfileAdoption_Test` showed 5 false failures (quest, kill-stats and cash hydrators "expected true, got nil", "expected 1300, got 800"): that context's `require` gets its own `ProfileGateway`, whose hydrator list is empty because the Script services registered theirs in the live server's copy. The same run from a temporary Script parented to `ServerScriptService` (write the result to an attribute, read it, destroy the Script): 382 / 382. `Heist.Tests.RunAll` is fine from `execute_luau`. [[2026-11-20 Combat Feel]]
+- **Run the city suite from a Script, not from `execute_luau`** (2026-11-20). From a Server `execute_luau` in Play, `ProfileAdoption_Test` showed 5 false failures (quest, kill-stats and cash hydrators "expected true, got nil", "expected 1300, got 800"): that context's `require` gets its own `ProfileGateway`, whose hydrator list is empty because the Script services registered theirs in the live server's copy. The same run from a temporary Script parented to `ServerScriptService` (write the result to an attribute, read it, destroy the Script): 382 / 382. `Heist.Tests.RunAll` is fine from `execute_luau`. [[2026-11-20 Combat Feel]] **Bit again** 2026-12-06: the city suite from a Server `execute_luau` gave the same 5 `ProfileAdoption_Test` false failures, the heist suite from Edit 4 (deaths and the cashier count need Play) and from a temporary Script 2 (`Source` capability). Right contexts: city from a temporary Script in Play, heist from the Server command bar in Play. [[70 Batches/2026-12-06 Crew B2 One Follower|2026-12-06 Crew B2 One Follower]]
 
 ## History
+- 2026-12-06: city 459 / 459 from a temporary Script in Play (`Crew_Test` 6 new), heist `RunAll` 788 passed, 0 failed from the Server command bar. [[70 Batches/2026-12-06 Crew B2 One Follower|2026-12-06 Crew B2 One Follower]]
 - 2026-12-02 afternoon: city 423 / 423 from a temporary Script (the 5 `ProfileAdoption_Test` false failures again from `execute_luau`, as documented above; `Finishers_Test` 5 with `stand` and `MOVES`), heist `RunAll` 784 passed, 0 failed (`CasinoSpec` with the 12-stud upload range). [[2026-12-02 Crates Thug Facing Guard Baton Finishers]]
 - 2026-12-02: heist `RunAll` 784 passed, 0 failed (775 / 8 first: one new zone case, five SupplyObject cases on the old despawn rule, two stale expectations from earlier batches: casino upload range 18, the cash icon); city 420 / 421 with the one failure the stale admin count (22 owner-only actions), `Admin_Test` 17 / 17 after it. Studio's `Admin_Test` held a 2026-11-28 edit the mirror missed: compare Studio and the mirror before pushing a test. [[2026-12-02 Police Squad AI Golden Hour Robbery Triggers]]
 - 2026-11-20: city 382 / 382 from a temporary Script; the `execute_luau` hydrator trap. [[2026-11-20 Combat Feel]]

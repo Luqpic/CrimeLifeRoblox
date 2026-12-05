@@ -71,7 +71,8 @@ local function visibility(character: Model, range: number): number
 	for _, model in CollectionService:GetTagged(ENEMY_TAG) do
 		local enemyHead = model:FindFirstChild("Head") :: BasePart?
 		local humanoid = model:FindFirstChildOfClass("Humanoid")
-		if enemyHead and humanoid and humanoid.Health > 0 then
+		-- (a player's crew notices nobody: Crew.CrewService, 2026-12-06)
+		if enemyHead and humanoid and humanoid.Health > 0 and model:GetAttribute("Faction") ~= "Crew" then
 			local offset = head.Position - enemyHead.Position
 			local distance = offset.Magnitude
 			if distance > 0.01 and distance < range * NOTICE_FROM then

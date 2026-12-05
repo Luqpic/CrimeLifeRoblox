@@ -522,6 +522,9 @@ function Finishers.request(player: Player, model: unknown, kind: unknown): boole
 	if not CollectionService:HasTag(model, EnemyConstants.ENEMY_TAG) and not (civilian and kind == "Stomp") then
 		return false
 	end
+	if model:GetAttribute("Faction") == "Crew" then
+		return false -- a player's crew (2026-12-06, Crew.CrewService)
+	end
 	local humanoid = model:FindFirstChildOfClass("Humanoid")
 	local enemyRoot = model.PrimaryPart
 	local character = player.Character

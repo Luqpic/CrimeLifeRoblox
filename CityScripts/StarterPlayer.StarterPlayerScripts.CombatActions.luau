@@ -35,7 +35,7 @@ local function pick(): (Model?, string?)
 			local body = model:IsA("Model") and model.PrimaryPart
 			local humanoid = model:FindFirstChildOfClass("Humanoid")
 			if body and humanoid and humanoid.Health > 0 and model:GetAttribute("TakenDown") ~= true
-				and model:GetAttribute("Crawling") == true then
+				and model:GetAttribute("Crawling") == true and model:GetAttribute("Faction") ~= "Crew" then
 				local distance = (root.Position - body.Position).Magnitude
 				if distance <= FINISH_RANGE and distance < bestDistance then
 					best, bestKind, bestDistance = model, "Stomp", distance
@@ -49,7 +49,8 @@ local function pick(): (Model?, string?)
 	for _, model in CollectionService:GetTagged(ENEMY_TAG) do
 		local enemyRoot = model:IsA("Model") and model.PrimaryPart
 		local humanoid = model:FindFirstChildOfClass("Humanoid")
-		if enemyRoot and humanoid and humanoid.Health > 0 then
+		-- (never a player's crew: Crew.CrewService, 2026-12-06)
+		if enemyRoot and humanoid and humanoid.Health > 0 and model:GetAttribute("Faction") ~= "Crew" then
 			local offset = root.Position - enemyRoot.Position
 			local distance = offset.Magnitude
 			if distance < bestDistance then

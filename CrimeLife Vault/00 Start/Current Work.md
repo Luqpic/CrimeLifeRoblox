@@ -27,8 +27,8 @@ Part A (bugs and changes): DONE, see [[70 Batches/2026-12-05 Evening Stomp Facin
 - [x] 12. Entering a robbery in progress: the robbery's alarm stars at once.
 - [x] 13. Bug rounds, suites, camera home, save, mirrors, vault, commit.
 Part B (the crew, [[Crew Roster Plan]], all phases in order, a report each):
-- [ ] B1. Claude Design screens (crew menu over the base, recruit crate, member card).
-- [ ] B2. One follower (measured server cost).
+- [x] B1. Claude Design screens (crew menu over the base, recruit crate, member card). DONE 2026-12-06: four boards on the "CrimeLife GUI Kit" canvas https://claude.ai/artifact/PGZ628PL6cwHWwYcTHUNmS (CrewMenu: the base behind, 3 city + 2 home cards, details sheet with stats, gear shared by type, targets, orders, TRAIN / SWAP / FIRE hold; CrewRecruit: Standard $300 / $2,700, Premium keys, the weapon crate's odds and pity, the free recruit roll, reveal as a wanted poster, a duplicate's stars; CrewCard: 8 card states, rename with the filter error, fire hold with crew tokens, the city overhead; CrewPhone: 844 x 390 landscape, 44 px targets). Open numbers as placeholders: slot unlock levels, slot prices, finish-training price.
+- [x] B2. One follower (measured server cost). DONE 2026-12-06, see [[70 Batches/2026-12-06 Crew B2 One Follower|2026-12-06 Crew B2 One Follower]]: `Crew.CrewService` (demo switch Workspace `CrewDemo`), follow / ride / fight / back at the plot after 60 s; about 0.25 ms of server time a second per member. Next: B3 starts with a picker for the slot 2 and 3 unlock levels, the slot 4 and 5 prices and the finish-training price.
 - [ ] B3. Roster data and the recruit crate.
 - [ ] B4. Crew menu over the base.
 - [ ] B5. Training and upgrades.
