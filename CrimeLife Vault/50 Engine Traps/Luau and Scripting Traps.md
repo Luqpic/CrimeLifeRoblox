@@ -187,3 +187,9 @@ In `HitReaction`, `react` (earlier in the file) called `playCivilian`, a `local 
 
 ## GetDebugId needs the Plugin capability (2026-12-05 evening)
 `Instance:GetDebugId()` works in the command bar but raises a capability error in game scripts and in the unit suite. To key pairs of instances, use the instances themselves as table keys (`seen[a][b]`). [[70 Batches/2026-12-05 Evening Stomp Facing Death Cam Cuff View Worker Civilians|2026-12-05 Evening Stomp Facing Death Cam Cuff View Worker Civilians]]
+
+## A parentless ModuleScript clone cannot be required in Edit (2026-12-06)
+To run `KitMap` against a GUI in Edit without the module cache, a clone left unparented failed to `require`. Parent the clone under its original's folder (it can then find its siblings), require it, and destroy it at once (`KitMapEditPass`). [[70 Batches/2026-12-06 Crew B4 Crew Menu|2026-12-06 Crew B4 Crew Menu]]
+
+## A function call as the last argument passes every result (2026-12-06)
+`string.gsub` returns the string and a count; as the last argument of another call both go in, so the count lands in the next parameter (for an outer `gsub`, its replacement limit). `Config.cleanName` hit it (caught before the push). Wrap the call in parentheses, `(string.gsub(s, p, r))`, to keep one value. [[70 Batches/2026-12-06 Crew B4 Crew Menu|2026-12-06 Crew B4 Crew Menu]]

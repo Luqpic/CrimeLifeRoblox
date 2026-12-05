@@ -81,6 +81,14 @@ return function(t)
 			EnemyAI.crewWanted = savedWanted
 		end)
 
+		t.test("stay out (B4): a peaceful member picks no fight; a gang still goes for it", function()
+			local calm = fakeEnemy(crew)
+			expect.truthy(calm:_hostileTo(thug))
+			calm.peaceful = true
+			expect.falsy(calm:_hostileTo(thug))
+			expect.truthy(fakeEnemy(thug):_hostileTo(crew))
+		end)
+
 		t.test("wanted: a member with no owner in the game is not", function()
 			expect.falsy(EnemyAI.crewWanted(crew))
 		end)
@@ -170,6 +178,41 @@ return function(t)
 			expect.equal(stars, CrewConfig.MAX_STARS)
 			expect.truthy(duplicate)
 			expect.equal(cash, require(ReplicatedStorage.Gacha.Config).DUPLICATE_CASH.Rare)
+		end)
+
+		-- B4 (2026-12-06): the crew menu's rules
+		t.test("menu: swap trades places, fire refunds by rarity and stars, names trimmed, home slots guard", function()
+			local slots = { "Brick", "Glitch", "", "", "" }
+			CrewConfig.swap(slots, 1, "Glitch")
+			expect.equal(slots[1], "Glitch")
+			expect.equal(slots[2], "Brick")
+			CrewConfig.swap(slots, 3, "Titan") -- from the roster into an empty slot
+			expect.equal(slots[3], "Titan")
+			expect.equal(slots[1], "Glitch")
+			expect.equal(CrewConfig.refund("Common", 1), 60)
+			expect.equal(CrewConfig.refund("Legendary", 1), 1000)
+			expect.equal(CrewConfig.refund("Rare", 5), 300)
+			expect.equal(CrewConfig.cleanName("  Big   Tony "), "Big Tony")
+			expect.equal(CrewConfig.cleanName("   "), nil)
+			expect.equal(CrewConfig.cleanName(string.rep("a", CrewConfig.NAME_MAX + 1)), nil)
+			expect.equal(CrewConfig.orderOf({ stars = 1, level = 1, xp = 0, orders = "StayOut" }, 2), "StayOut")
+			expect.equal(CrewConfig.orderOf({ stars = 1, level = 1, xp = 0, orders = "StayOut" }, 4), "Guard")
+			expect.equal(CrewConfig.orderOf({ stars = 1, level = 1, xp = 0, orders = "Nonsense" }, 1), "Follow")
+		end)
+
+		t.test("gear follows the trade-off: melee-only members get the Crowbar, no guns; Glitch no melee", function()
+			expect.equal(CrewConfig.defaultGear("Knuckles"), "Crowbar")
+			expect.equal(CrewConfig.defaultGear("Rookie"), nil)
+			expect.truthy(CrewConfig.gearFits("Knuckles", "Melee"))
+			expect.falsy(CrewConfig.gearFits("Knuckles", "Pistol"))
+			expect.falsy(CrewConfig.gearFits("Glitch", "Melee"))
+			expect.truthy(CrewConfig.gearFits("Glitch", "Shotgun"))
+			expect.truthy(CrewConfig.gearFits("Rookie", "Melee"))
+			expect.truthy(CrewConfig.gearFits("Rookie", "AutoRifle"))
+			for key, rule in CrewConfig.GEAR_RULE do -- every rule names a real character whose trade-off says so
+				local minus = string.lower(CrewConfig.byKey[key].minus)
+				expect.truthy(if rule == "Melee" then string.find(minus, "gun") or string.find(minus, "melee only") else string.find(minus, "no melee"))
+			end
 		end)
 	end)
 	EnemyAI.crewWanted = savedWanted

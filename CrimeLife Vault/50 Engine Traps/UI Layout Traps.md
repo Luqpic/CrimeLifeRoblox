@@ -1,7 +1,7 @@
 ---
 type: trap
 tags: [trap, ui, layout, gui]
-updated: 2026-12-03
+updated: 2026-12-06
 sources: ["CLAUDE.md (Known traps)", "70 Batches/FPS System/*.md and 70 Batches/Robbery System/*.md (cited per trap)", "OBT Vault/50 Engine Traps/UI Layout Traps.md (generic traps)"]
 ---
 
@@ -108,6 +108,7 @@ ScreenGui layout, drawing order and text. The shared UI code is described in [[H
 - **Symptom:** ordinary references quietly return a property instead of the object.
 - **Cause:** the enemy overhead's label is called "Name" and its script "Text", both colliding with properties on their holders (`button.Text` is the button's string, not a child).
 - **Fix:** reach them with `FindFirstChild("Name")` / `FindFirstChild("Text")`, or never name children after properties. [[FPS-Enemy-Overhead-GUI-Integration]].
+- **Bit again** 2026-12-06: the crew menu's cards and tiles had a label named "Name"; `card.Name.Text` read the card's name string. Renamed to "Title". [[70 Batches/2026-12-06 Crew B4 Crew Menu|2026-12-06 Crew B4 Crew Menu]]
 
 ### PlayerGui contents reset on respawn
 - A GUI parented into PlayerGui is thrown away and rebuilt on death unless `ResetOnSpawn = false`; code keeping a reference then talks to a discarded copy. The dialogue reply panel needed it set explicitly, or the "stuck zoomed in after dying" trap would come back. [[FPS-Dialogue-Responses-Clickable-Fix]].

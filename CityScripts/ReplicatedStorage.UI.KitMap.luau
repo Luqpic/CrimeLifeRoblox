@@ -146,6 +146,7 @@ return {
 		{ "gamepassButton", "SquareNavy" },
 		{ "cratesButton", "SquareNavy" },
 		{ "garageButton", "SquareNavy" }, -- 2026-12-01: the garage (cars)
+		{ "crewButton", "SquareNavy" }, -- crew B4 (2026-12-06): the crew menu
 		{ "questsButton.Badge", "RoundRed" },
 		{ "cashDisplay", "Plate" },
 		{ "Inventory", "Panel" },
@@ -242,6 +243,27 @@ return {
 		{ "WeaponaryShop.ShopArea.DetailPanel.EquipButton", "ButtonGold" },
 		{ "WeaponaryShop.ShopArea.DetailPanel.CategoryChip", "PillNavy" },
 		{ "WeaponaryShop.ShopArea.DetailPanel.SpraypaintChip", "Plate" },
+	},
+	-- crew B4 (2026-12-06): the crew menu (Claude Design board CrewPhone). Pills and slot cards: opaque = selected.
+	CrewGui = {
+		{ "Root.Count", "PillGold" },
+		{ "Root.Recruit", "PillNavy" },
+		{ "Root.Close", "Close" },
+		{ "Root.Sheet", "Panel" },
+		{ "Root.Sheet.Rename", "PillNavy" },
+		{ "Root.Sheet.Orders.*", "PillNavy", with(stateByTransparency("PillGold", "PillNavy"), ALWAYS) },
+		{ "Root.Sheet.Targets.*", "PillNavy", with(stateByTransparency("PillGold", "PillNavy"), ALWAYS) },
+		{ "Root.Sheet.Gear", "ButtonNavy" },
+		{ "Root.Sheet.Swap", "ButtonGold" },
+		{ "Root.Sheet.Fire", "ButtonRed" },
+		{ "Root.Cards.*", "Slot", with(stateByTransparency("SlotSelected", "Slot"), ALWAYS) },
+		{ "Root.Picker", "Panel" },
+		{ "Root.Picker.Back", "PillNavy" },
+		{ "Root.Picker.Grid.*", "Slot", ALWAYS },
+		{ "Root.Prompt", "Panel" },
+		{ "Root.Prompt.Box", "Well" },
+		{ "Root.Prompt.Ok", "ButtonLime" },
+		{ "Root.Prompt.Cancel", "ButtonNavy" },
 	},
 	CrateGui = {
 		{ "Panel", "Panel" },

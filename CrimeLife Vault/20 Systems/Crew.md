@@ -2,14 +2,14 @@
 type: system
 tags: [system, crew, npc-ai, enemies]
 updated: 2026-12-06
-sources: ["[[2026-12-06 Crew B2 One Follower]]", "[[2026-12-06 Crew B3 Roster and Recruit Crate]]", "[[Crew Roster Plan]]", "CrimeLifeRoblox/CityScripts/ServerScriptService.Crew.CrewService.luau"]
+sources: ["[[2026-12-06 Crew B2 One Follower]]", "[[2026-12-06 Crew B3 Roster and Recruit Crate]]", "[[2026-12-06 Crew B4 Crew Menu]]", "[[Crew Roster Plan]]", "CrimeLifeRoblox/CityScripts/ServerScriptService.Crew.CrewService.luau"]
 ---
 
 # Crew
 
 **Skills:** `roblox-npc-ai`, `roblox-game-systems`, `roblox-physics`, `roblox-monetization` (load these for work here)
 
-A player's own criminal crew: NPCs who follow you, ride in your car and fight police and gangs. Built in phases from [[Crew Roster Plan]]. **Built so far: B2 one follower and B3 the roster and recruit crate (2026-12-06).** No crew menu yet (B4): new recruits fill the open slots by themselves.
+A player's own criminal crew: NPCs who follow you, ride in your car and fight police and gangs. Built in phases from [[Crew Roster Plan]]. **Built so far: B2 one follower, B3 the roster and recruit crate, and B4 the crew menu (2026-12-06).** Next: B5 training and upgrades (stars and levels have no combat effect yet).
 
 ## Where it lives
 | Thing | Path |
@@ -19,18 +19,19 @@ A player's own criminal crew: NPCs who follow you, ride in your car and fight po
 | Damage rule | `ReplicatedStorage.Blaster.Utility.canDamageHumanoid` |
 | Plate skin | `ReplicatedStorage.UI.KitMap` rule `Billboard:CrewGUI` |
 | Test | `ServerStorage.UnitTest.Cases.Crew_Test` |
-| Roster and crate | `ServerScriptService.Crew.RosterService` (ModuleScript); data and rules `ReplicatedStorage.Crew.Config`; remotes `ReplicatedStorage.Crew.Remotes` (Roll, BuySlot, BuyKeys), wired in `Crew.CrewServer` |
+| Roster and crate | `ServerScriptService.Crew.RosterService` (ModuleScript); data and rules `ReplicatedStorage.Crew.Config`; remotes `ReplicatedStorage.Crew.Remotes` (Roll, BuySlot, BuyKeys, Manage), wired in `Crew.CrewServer` |
 | Crate screen | `StarterGui.CrateGui` RECRUITS tab (shared with the weapon crate; [[Weapon Shop and Upgrades]]) |
+| Crew menu | `StarterGui.CrewGui` + its `CrewController` (LocalScript); HUD button `Custom Inventory.crewButton` (in `HudTouchLayout`'s tray on touch); skin `KitMap` `CrewGui` rules; actions through the `Manage` RemoteFunction (`RosterService.manage`) |
 | Save | profile `crew*` fields ([[Persistence and Saves]]) |
 | Demo switch | Workspace attribute `CrewDemo`: that many Rookies per player instead of the roster (a load test; at most 18; nil or 0: the roster; off in the saved place) |
 
 ## How it works
 **Roster and slots** (B3, `Crew.Config` + `RosterService`).
 - 25 characters (8 Common, 8 Rare, 6 Epic, 3 Legendary), one of each per player: a duplicate is a star (1 to 5), past 5 the weapon crate's duplicate cash.
-- Five slots: 1 opens once the guided first robbery is over (or skipped, or a profile from before it), 2 at level 5, 3 at level 15, 4 ($15,000) and 5 ($50,000) bought in order (`BuySlot`; no button until B4).
-- Slots 1 to 3 come out with you; 4 and 5 stay home (not in the world yet).
+- Five slots: 1 opens once the guided first robbery is over (or skipped, or a profile from before it), 2 at level 5, 3 at level 15, 4 ($15,000) and 5 ($50,000) bought in order (`BuySlot`, from the crew menu's locked cards).
+- Slots 1 to 3 come out with you; 4 and 5 guard your plot (posts in a line of five at the plot, `homeSpot`).
 - Empty open slots take the best members in no slot (`autofill`), on a recruit, a level up or the end of the guided robbery.
-- Player attributes: `CrewKeys`, `CrewSinceEpic`, `CrewSinceLegendary`, `CrewFreeRolls`, `CrewSlots` ("key,key,,,"), `CrewSlotsOpen`.
+- Player attributes: `CrewKeys`, `CrewSinceEpic`, `CrewSinceLegendary`, `CrewFreeRolls`, `CrewSlots` ("key,key,,,"), `CrewSlotsOpen`, `CrewRoster` (the roster as JSON, for the menu), `CrewBought`, `CrewBack<slot>` (server time a downed member is back).
 
 **The recruit crate.** The weapon crate's prices, odds and pity rules, its own keys (products `RecruitKey1` / `RecruitKey10`, 49 / 399 Robux, ids 0 until created), pity counters and free rolls. Restricted players (`GachaAllowed` false) open free rolls only. The first robbery's reward adds one free recruit roll. Admins: the CRATES page toggle ([[Admin Panel]]).
 
@@ -38,7 +39,7 @@ A player's own criminal crew: NPCs who follow you, ride in your car and fight po
 - attributes `Faction = "Crew"`, `CrewOwner = <UserId>` and `EnemyTemplate = "Crew"` (so no gang kill counts for quests or weapon XP);
 - `leashRadius` nil;
 - the plate named `CrewGUI`, reading "<NAME> · <OWNER>'S CREW" with a green bar;
-- `CrewService.sync` spawns the roster's slots 1 to 3 (`RosterService.followers`) and replaces a member whose slot changed.
+- `CrewService.sync` spawns all five slots (`RosterService.slotMember`: key, order, target, gear, name, hold spot), replaces a member whose character changed, respawns it in place carrying new gear (not while seated), and renames its plate in place.
 
 **Following** runs from `EnemyAI:_thinkPatrol` (after the target search, so a member still spots enemies).
 - **Spot.** Rows of three, 4 studs apart, the first row 5 studs behind the owner (`formationSpot`).
@@ -57,9 +58,19 @@ A player's own criminal crew: NPCs who follow you, ride in your car and fight po
 - **Gangs.** On sight, both ways.
 - **Police.** Only while the owner has 1 star or more (`EnemyAI.crewWanted`). Police still put players first.
 - **Heist guards.** Never, either way.
-- **Breaking off.** A member breaks off at 80 studs from its owner, and goes back to following instead of searching.
+- **Breaking off.** A member breaks off at 80 studs from its anchor (its post, or the owner), and goes back to its order instead of searching.
 
 **Down.** Killed (ragdoll as any enemy), it is back at the owner's plot 60 s later (`BACK_AFTER`) and follows again. Nothing is lost.
+
+**The crew menu** (B4, picker answers in [[70 Batches/2026-12-06 Crew B4 Crew Menu|2026-12-06 Crew B4 Crew Menu]]). Per member:
+- **Rename:** TextService-filtered (public chat), 20 characters; "" resets.
+- **Orders** (`Config.ORDERS`): Follow; Guard base (stands at its plot post); Hold spot (where you stood; not saved across a rejoin); Stay out (`ai.peaceful`: starts no fight, does not fire back). Slots 4 and 5 always guard.
+- **Fights first** (`Config.TARGETS`, `EnemyAI:_findHostileNpc`'s `rank`): nearest, police, gangs (Criminal faction), weakest (health, then distance), protect me (nearest to the owner).
+- **Gear:** a weapon the owner owns, shared by type, never the RPG, and of a kind its trade-off allows (`Config.GEAR_RULE`: Brick, Knuckles, Tank Tina melee only with the Crowbar as default; Glitch guns only); the rest default to the template's M1911 (`EnemyRig.build`'s weapon).
+- **Swap:** any roster member into an open slot; one already slotted trades places.
+- **Fire:** a 1.2 s hold; refunds `Config.refund` (rarity base, a quarter more per star past the first); the slot refills with the best free member.
+- **Hire** (restricted players only, `GachaAllowed` false): `Config.HIRE_PRICE` 1,500 / 4,000 / 12,000 / 45,000; owned already, a star up.
+- Slots 4 and 5 are bought from their cards (`BuySlot`); RECRUIT opens the crate's recruit tab. The camera turns to face you with the crew behind while it is open.
 
 **Own crew is not a target for you.** These skip crew members: the stomp, finish and takedown picks (`CombatActions`), the finisher mark (`FinisherClient`), the stealth vignette, and `Finishers.request`.
 
@@ -75,3 +86,4 @@ Measured 2026-12-06: about 0.25 ms of server time a second per member (18 member
 - 2026-12-06: B1 screens on the Claude Design canvas.
 - 2026-12-06: B2 one follower, measured ([[2026-12-06 Crew B2 One Follower]]).
 - 2026-12-06: B3 roster, slots and the recruit crate ([[70 Batches/2026-12-06 Crew B3 Roster and Recruit Crate|2026-12-06 Crew B3 Roster and Recruit Crate]]).
+- 2026-12-06: B4 the crew menu ([[70 Batches/2026-12-06 Crew B4 Crew Menu|2026-12-06 Crew B4 Crew Menu]]).

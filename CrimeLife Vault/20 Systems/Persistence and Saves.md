@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, persistence, datastore, saves]
-updated: 2026-11-30
+updated: 2026-12-06
 sources: ["CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Persistence-Phase-3.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/Per-Weapon-Spraypaint.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/Revert-Global-Spraypaint-Balance.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Weaponary-Persistence-Sorting-Sounds-3D-Display.md", "CrimeLifeRoblox/docs/superpowers/specs/2026-09-23-persistence-phase-3-design.md", "CrimeLifeRoblox/.superpowers/sdd/2026-09-23-persistence-phase-3/progress.md", "CrimeLifeRoblox/FPSSystem/Persistence/Schema.luau", "CrimeLifeRoblox/FPSSystem/Persistence/ProfileGateway.luau", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-4-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-4-review.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/progress.md", ".superpowers/sdd/2026-11-18-open-items-pass/task-5-report.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -60,7 +60,7 @@ Quest state is saved in the city since 2026-11-15 (`quests` and `questCompletion
 `gachaFreeRolls = 0` and `firstScoreStep = 0` in `Persistence.Schema.template` (no version bump: Reconcile fills them). `firstScoreStep`: 0 not started, 1 to 4 the guide's step, 5 done, -1 skipped, -2 a profile from before the guide. [[2026-11-30 Phase 1 First Minute]]
 
 ## Fields added 2026-12-06 (crew B3)
-`crewRoster = {}` ([characterKey] = { stars, level, xp }), `crewSlots = { "", "", "", "", "" }` (a key or "" per slot: a dense array, so it survives JSON; the hydrator also reads string keys), `crewBought = 0` (cash slots bought, 0 to 2), `crewKeys`, `crewSinceEpic`, `crewSinceLegendary`, `crewFreeRolls`, `crewReceipts` (handled recruit key PurchaseIds, last 100). No version bump. Owner: `Crew.RosterService` (hydrator, `ProfileGateway.mirror`). [[70 Batches/2026-12-06 Crew B3 Roster and Recruit Crate|2026-12-06 Crew B3 Roster and Recruit Crate]]
+`crewRoster = {}` ([characterKey] = { stars, level, xp }, plus B4's optional `name`, `orders` (not Hold), `target`, `gear`, kept by the hydrator; [[70 Batches/2026-12-06 Crew B4 Crew Menu|2026-12-06 Crew B4 Crew Menu]]), `crewSlots = { "", "", "", "", "" }` (a key or "" per slot: a dense array, so it survives JSON; the hydrator also reads string keys), `crewBought = 0` (cash slots bought, 0 to 2), `crewKeys`, `crewSinceEpic`, `crewSinceLegendary`, `crewFreeRolls`, `crewReceipts` (handled recruit key PurchaseIds, last 100). No version bump. Owner: `Crew.RosterService` (hydrator, `ProfileGateway.mirror`). [[70 Batches/2026-12-06 Crew B3 Roster and Recruit Crate|2026-12-06 Crew B3 Roster and Recruit Crate]]
 
 ## History
 - 2026-11-20: the cloud place "Crimelife Tycoon" has Studio API access off, so the server logs `DataStoreService: StudioAccessToApisNotAllowed` at boot (ProfileStore `____PS`, SetAsync) in every Play. A developer setting, not a code fault; see [[Open Items]]. [[2026-11-20 Admin Animations Third Person]]

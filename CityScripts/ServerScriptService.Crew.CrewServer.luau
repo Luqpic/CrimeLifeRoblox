@@ -1,6 +1,7 @@
 -- Starts the crew (Crew.CrewService, 2026-12-06) and wires the recruit crate (B3) to ReplicatedStorage.Crew.Remotes:
 -- Roll (RemoteFunction) returns { ok, results | message }; BuySlot (RemoteFunction) { ok, message }; BuyKeys
--- (RemoteEvent) prompts a recruit key product (granted in MonetizationService's ProcessReceipt).
+-- (RemoteEvent) prompts a recruit key product (granted in MonetizationService's ProcessReceipt); Manage
+-- (RemoteFunction, B4) runs the crew menu's actions.
 local MarketplaceService = game:GetService("MarketplaceService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -20,6 +21,12 @@ end
 
 remotes.BuySlot.OnServerInvoke = function(player: Player, slot: unknown)
 	local ok, message = RosterService.buySlot(player, slot)
+	return { ok = ok, message = message }
+end
+
+-- The crew menu (B4): one RemoteFunction for its actions (RosterService.manage validates each), { ok, message }.
+remotes.Manage.OnServerInvoke = function(player: Player, action: unknown, a: unknown, b: unknown)
+	local ok, message = RosterService.manage(player, action, a, b)
 	return { ok = ok, message = message }
 end
 

@@ -14,9 +14,13 @@
 --           only while its owner is wanted, heist guards never (EnemyAI._hostileTo); it breaks off a fight once the
 --           owner is DROP_AT away, and follows again instead of searching
 --   down    killed: back at the owner's plot BACK_AFTER s later, following again
--- Who comes out (B3): the members in slots 1 to 3 of the owner's roster (Crew.RosterService.followers), each with its
--- character's name on the plate. Workspace attribute CrewDemo (a load test) overrides that with that many Rookies per
--- player (nil or 0: the roster; at most MAX).
+-- Who comes out (B3): the members in slots 1 to 3 of the owner's roster, each with its name on the plate. Workspace
+-- attribute CrewDemo (a load test) overrides that with that many Rookies per player (nil or 0: the roster; at most MAX).
+-- The crew menu (B4, Crew.RosterService.slotMember): slots 4 and 5 stand at the owner's plot and guard it; each member's
+-- order (follow me; guard the base: at the plot; hold this spot: where the owner stood; stay out of fights: follows,
+-- fights nobody), first target (EnemyAI's `rank`: nearest, police, gangs, weakest, protect me: nearest the owner),
+-- gear (a weapon the owner owns: the member comes back carrying it) and name. A downed member's slot shows when it is
+-- back: player attribute CrewBack<slot> (server time).
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
@@ -44,8 +48,14 @@ local GREEN = Color3.fromRGB(155, 225, 93)
 
 export type Member = {
 	owner: Player,
-	index: number,
+	index: number, -- its slot
 	key: string, -- the character (Crew.Config.CHARACTERS)
+	order: string, -- Crew.Config.ORDERS
+	target: string, -- Crew.Config.TARGETS
+	gear: string?,
+	name: string,
+	hold: Vector3?,
+	spawnedGear: string?, -- the gear it came out with (a change brings it back carrying the new one)
 	ai: any?,
 	seat: Seat?,
 	sitTrack: AnimationTrack?,
@@ -187,8 +197,53 @@ local function put(ai: any, at: Vector3, face: Vector3)
 	ai.character:PivotTo(if look.Magnitude > 0.1 then CFrame.lookAt(at, at + look) else CFrame.new(at))
 end
 
+-- Where a member comes back: the owner's plot (where the owner spawns), or beside the owner without one.
+local function homeSpot(owner: Player, index: number): Vector3?
+	local plots = Workspace:FindFirstChild("Plots")
+	local plot = plots and plots:FindFirstChild(tostring(owner:GetAttribute("Plot") or ""))
+	if plot and plot:IsA("BasePart") then
+		return plot.Position + Vector3.new((index - 3) * 4, plot.Size.Y / 2 + 3, 6)
+	end
+	local root = ownerParts(owner)
+	return root and root.Position
+end
+
+-- The spot a guarding or holding member keeps (nil: it follows the owner).
+local function postOf(member: Member): Vector3?
+	if member.order == "Guard" then
+		return homeSpot(member.owner, member.index)
+	elseif member.order == "Hold" then
+		return member.hold
+	end
+	return nil
+end
+
+-- Guard the base / hold this spot: walk back to the post, stand there facing out, put there from far away.
+local function keepPost(member: Member, ai: any, post: Vector3, now: number)
+	local root = ai.rootPart :: BasePart
+	local toPost = flat(post - root.Position).Magnitude
+	if toPost > CrewService.TELEPORT_AT then
+		local at = ground(post)
+		if at then
+			put(ai, at, at + Vector3.new(0, 0, -1))
+		end
+	elseif toPost <= (if member.moving then CrewService.FOLLOW_STOP else CrewService.FOLLOW_NEAR) then
+		member.moving = false
+		ai:_stopMoving()
+	else
+		member.moving = true
+		ai:_releaseFacing()
+		ai:_followPath(post, CrewService.STILL_WALK, now)
+	end
+end
+
 -- EnemyAI's `follow` hook: a patrol think that found no target.
 local function follow(member: Member, ai: any, now: number)
+	local post = postOf(member)
+	if post then
+		keepPost(member, ai, post, now)
+		return
+	end
 	local ownerRoot, ownerHum = ownerParts(member.owner)
 	if not ownerRoot or not ownerHum then
 		ai:_stopMoving()
@@ -241,17 +296,42 @@ local function onDied(member: Member)
 	member.ai = nil
 	member.moving = nil
 	member.backAt = os.clock() + CrewService.BACK_AFTER
+	member.owner:SetAttribute(`CrewBack{member.index}`, Workspace:GetServerTimeNow() + CrewService.BACK_AFTER)
 end
 
--- Where a member comes back: the owner's plot (where the owner spawns), or beside the owner without one.
-local function homeSpot(owner: Player, index: number): Vector3?
-	local plots = Workspace:FindFirstChild("Plots")
-	local plot = plots and plots:FindFirstChild(tostring(owner:GetAttribute("Plot") or ""))
-	if plot and plot:IsA("BasePart") then
-		return plot.Position + Vector3.new((index - 2) * 4, plot.Size.Y / 2 + 3, 6)
+-- First targets (B4): EnemyAI's `rank` hook, lowest first. Each choice is the distance with its kind pulled forward.
+local FIRST = 1000 -- studs: more than detectionRadius, so a preferred kind always beats a nearer other one
+local function rankFor(member: Member): ((any, number) -> number)?
+	local target = member.target
+	if target == "Police" or target == "Gangs" then
+		local want = if target == "Police" then "Police" else "Criminal"
+		return function(other: any, distance: number): number
+			return if other.character:GetAttribute("Faction") == want then distance - FIRST else distance
+		end
+	elseif target == "Weakest" then
+		return function(other: any, distance: number): number
+			return other.humanoid.Health * 10 + distance * 0.01
+		end
+	elseif target == "Protect" then
+		return function(other: any, distance: number): number
+			local root = ownerParts(member.owner)
+			return if root then (other.rootPart.Position - root.Position).Magnitude else distance
+		end
 	end
-	local root = ownerParts(owner)
-	return root and root.Position
+	return nil
+end
+
+-- The member's settings onto its AI (each tick: the menu can change them at any time).
+local function applySettings(member: Member, ai: any)
+	ai.peaceful = member.order == "StayOut" or nil
+	if ai.rankFor ~= member.target then
+		ai.rankFor = member.target
+		ai.rank = rankFor(member)
+	end
+end
+
+local function plateText(member: Member): string
+	return string.upper(`{member.name} · {member.owner.DisplayName}'s crew`)
 end
 
 local function spawnMember(member: Member, at: Vector3?)
@@ -265,8 +345,7 @@ local function spawnMember(member: Member, at: Vector3?)
 	local template = ServerStorage.EnemyTemplates:FindFirstChild(CrewService.TEMPLATE)
 	local character, weapon, config
 	if template then
-		local who = CrewConfig.byKey[member.key]
-		character, weapon, config = EnemyRig.build(template, `{if who then who.name else "Crew"} · {owner.DisplayName}'s crew`)
+		character, weapon, config = EnemyRig.build(template, plateText(member), member.gear)
 	end
 	if not character or not weapon then
 		warn("[Crew] no rig from template " .. CrewService.TEMPLATE)
@@ -297,40 +376,94 @@ local function spawnMember(member: Member, at: Vector3?)
 		follow(member, self, now)
 	end
 	member.ai = ai
+	member.spawnedGear = member.gear
+	applySettings(member, ai)
+	owner:SetAttribute(`CrewBack{member.index}`, nil)
 end
 
 local function remove(member: Member)
 	local ai = member.ai
 	getOut(member, ai)
 	member.ai, member.backAt = nil, nil
+	member.owner:SetAttribute(`CrewBack{member.index}`, nil)
 	if ai and not ai.destroyed then
 		ai:destroy()
 	end
 end
 
--- The members the roster's slots 1 to 3 (or CrewDemo) ask for: a slot whose character changed is replaced, new ones
--- appear at their spots behind the owner.
-local function sync(owner: Player)
+-- What each slot asks for: the roster's (RosterService.slotMember), or CrewDemo's Rookies following.
+type Want = { key: string, order: string, target: string, gear: string?, name: string, hold: Vector3? }
+local function wanted(owner: Player): { [number]: Want }
 	local demo = math.clamp(math.floor(tonumber(Workspace:GetAttribute("CrewDemo")) or 0), 0, CrewService.MAX)
-	local want = if demo > 0 then table.create(demo, "Rookie") else RosterService.followers(owner)
+	local want = {}
+	if demo > 0 then
+		for index = 1, demo do
+			want[index] = { key = "Rookie", order = "Follow", target = "Nearest", name = "Rookie" }
+		end
+		return want
+	end
+	for slot = 1, CrewConfig.SLOTS do
+		local key, order, target, gear, name, hold = RosterService.slotMember(owner, slot)
+		if key ~= "" then
+			want[slot] = { key = key, order = order, target = target, gear = gear, name = name or key, hold = hold }
+		end
+	end
+	return want
+end
+
+-- The members the roster's slots (or CrewDemo) ask for: a slot whose character or gear changed is replaced (gear: it
+-- comes back where it stood, carrying the new weapon), new ones appear behind the owner (home slots at the plot); orders,
+-- targets and names change in place.
+local function sync(owner: Player)
+	local want = wanted(owner)
 	local crew = CrewService.crews[owner] or {}
 	CrewService.crews[owner] = crew
 	for index, member in crew do
-		if want[index] ~= member.key then
+		local w = want[index]
+		if not w or w.key ~= member.key then
 			remove(member)
 			crew[index] = nil
+		else
+			member.order, member.target, member.hold, member.gear = w.order, w.target, w.hold, w.gear
+			local ai = member.ai
+			if ai and not ai.destroyed then
+				if member.spawnedGear ~= w.gear and not member.seat then
+					local at = ai.rootPart.Position
+					remove(member)
+					spawnMember(member, at)
+					ai = member.ai
+				end
+				if ai and member.name ~= w.name then
+					member.name = w.name
+					local label = ai.character:FindFirstChild("Name", true)
+					local plate = ai.character:FindFirstChild("CrewGUI", true)
+					if plate and label and label:IsA("TextLabel") and label:IsDescendantOf(plate) then
+						label.Text = plateText(member)
+					end
+				end
+				if ai then
+					applySettings(member, ai)
+				end
+			end
+			member.name = w.name
 		end
 	end
 	local root
-	for index, key in want do
-		if key ~= "" and not crew[index] then
-			root = root or ownerParts(owner)
-			if not root then
-				return
+	for index, w in want do
+		if not crew[index] then
+			local member: Member = { owner = owner, index = index, key = w.key, order = w.order, target = w.target,
+				gear = w.gear, name = w.name, hold = w.hold }
+			local post = postOf(member)
+			if post then
+				crew[index] = member
+				spawnMember(member, ground(post) or post)
+			else
+				root = root or ownerParts(owner)
+				if root then
+					crew[index] = member
+					spawnMember(member, ground(CrewService.formationSpot(root.CFrame, index)) or root.Position)
+				end
 			end
-			local member: Member = { owner = owner, index = index, key = key }
-			crew[index] = member
-			spawnMember(member, ground(CrewService.formationSpot(root.CFrame, index)) or root.Position)
 		end
 	end
 end
@@ -349,6 +482,7 @@ local function tick(member: Member, EnemyAI: any)
 		return
 	end
 	local ownerRoot, ownerHum = ownerParts(member.owner)
+	local post = postOf(member)
 	if member.seat then
 		local ownerSeat = ownerHum and ownerHum.SeatPart
 		if not ownerSeat or ownerSeat.Parent ~= member.seat.Parent or ai.humanoid.SeatPart ~= member.seat then
@@ -359,8 +493,10 @@ local function tick(member: Member, EnemyAI: any)
 		return
 	end
 	local state = ai.state
+	-- breaks off a fight DROP_AT from where it belongs: its post, or the owner
+	local anchor = post or (ownerRoot and ownerRoot.Position)
 	if state == EnemyAI.State.Search or (state ~= EnemyAI.State.Patrol and state ~= EnemyAI.State.Dead
-		and (not ownerRoot or (ownerRoot.Position - ai.rootPart.Position).Magnitude > CrewService.DROP_AT))
+		and (not anchor or (anchor - ai.rootPart.Position).Magnitude > CrewService.DROP_AT))
 	then
 		ai:_setState(EnemyAI.State.Patrol)
 	end

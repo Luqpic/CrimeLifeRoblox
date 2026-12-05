@@ -8,7 +8,9 @@ local CityMap = require(script.Parent.Parent:WaitForChild("CityMap"):WaitForChil
 local Config = {}
 
 export type Character = { key: string, name: string, rarity: string, role: string, plus: string, minus: string, ability: string? }
-export type Member = { stars: number, level: number, xp: number }
+-- name: the player's own name for it (filtered; nil = the character's); orders, target: Config.ORDERS / TARGETS keys
+-- (nil = the first); gear: a weapon the owner owns that fits Config.GEAR_RULE (nil = Config.defaultGear). B4 (2026-12-06).
+export type Member = { stars: number, level: number, xp: number, name: string?, orders: string?, target: string?, gear: string? }
 
 -- The 25 characters (Crew Roster Plan, first draft; their looks come in B6). `key` is the saved id: never rename one
 -- players may own.
@@ -149,6 +151,68 @@ function Config.recruit(roster: { [string]: Member }, key: string): (number, boo
 		return member.stars, true, 0
 	end
 	return member.stars, true, Gacha.DUPLICATE_CASH[Config.byKey[key].rarity] or 0
+end
+
+-- The crew menu (B4, developer pickers 2026-12-06). Orders: what a member in the city does ("rob with me" comes later);
+-- slots 4 and 5 are always home (they guard the base). Targets: who it fights first.
+Config.ORDERS = { "Follow", "Guard", "Hold", "StayOut" }
+Config.ORDER_LABEL = { Follow = "FOLLOW ME", Guard = "GUARD BASE", Hold = "HOLD SPOT", StayOut = "STAY OUT" }
+Config.TARGETS = { "Nearest", "Police", "Gangs", "Weakest", "Protect" }
+Config.TARGET_LABEL = { Nearest = "NEAREST", Police = "POLICE", Gangs = "GANGS", Weakest = "WEAKEST", Protect = "PROTECT ME" }
+-- Firing refunds cash by rarity, a quarter more for each star past the first (picker "Cash by rarity").
+Config.FIRE_REFUND = { Common = 60, Rare = 150, Epic = 400, Legendary = 1000 } :: { [string]: number }
+-- Restricted players (no paid random items) hire a chosen character for cash; a duplicate is a star, as from the crate.
+Config.HIRE_PRICE = { Common = 1500, Rare = 4000, Epic = 12000, Legendary = 45000 } :: { [string]: number }
+Config.NAME_MAX = 20
+-- What a member may carry, from its trade-off ("can't use guns", "melee only", "no melee"): Melee or Guns; nil anything.
+-- Melee-only members default to the Crowbar (every player's starting weapon, never sold); the rest to the template's
+-- pistol (defaultGear nil). Found in the B4 test, 2026-12-06: the gear picker offered Knuckles guns.
+Config.GEAR_RULE = { Brick = "Melee", Knuckles = "Melee", TankTina = "Melee", Glitch = "Guns" } :: { [string]: string }
+
+function Config.defaultGear(key: string): string?
+	return if Config.GEAR_RULE[key] == "Melee" then "Crowbar" else nil
+end
+
+-- May member `key` carry a weapon of `category` (a weapon Tool's or catalog entry's Category attribute)?
+function Config.gearFits(key: string, category: string?): boolean
+	local rule = Config.GEAR_RULE[key]
+	return rule == nil or (rule == "Melee") == (category == "Melee")
+end
+
+-- The order a member in `slot` follows: slots past FOLLOWERS are home ("Guard").
+function Config.orderOf(member: Member, slot: number): string
+	if slot > Config.FOLLOWERS then
+		return "Guard"
+	end
+	return if member.orders and Config.ORDER_LABEL[member.orders] then member.orders else "Follow"
+end
+
+function Config.refund(rarity: string, stars: number): number
+	local base = Config.FIRE_REFUND[rarity] or 0
+	return math.floor(base * (1 + 0.25 * (math.clamp(stars, 1, Config.MAX_STARS) - 1)))
+end
+
+-- Put `key` in `slot`; if it sat in another slot, the two swap places (so a swap never loses anyone).
+function Config.swap(slots: { string }, slot: number, key: string)
+	local from = table.find(slots, key)
+	if from then
+		slots[from] = slots[slot]
+	end
+	slots[slot] = key
+end
+
+-- A name a player typed, trimmed and squeezed: nil when empty or too long (before TextService filters it).
+function Config.cleanName(text: unknown): string?
+	if typeof(text) ~= "string" then
+		return nil
+	end
+	local name = (string.gsub(text :: string, "%s+", " "))
+	name = (string.gsub(name, "^ ", ""))
+	name = (string.gsub(name, " $", ""))
+	if name == "" or utf8.len(name) == nil or (utf8.len(name) :: number) > Config.NAME_MAX then
+		return nil
+	end
+	return name
 end
 
 return Config

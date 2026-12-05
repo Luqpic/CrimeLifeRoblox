@@ -551,13 +551,15 @@ function EnemyAI._players(): { Player }
 	return Players:GetPlayers()
 end
 
--- The nearest hostile NPC (another faction, faction fights 2026-11-20) in sight within detectionRadius, or nil.
+-- The nearest hostile NPC (another faction, faction fights 2026-11-20) in sight within detectionRadius, or nil. A crew
+-- member's `rank` hook (its first-target setting, crew B4 2026-12-06) orders them instead of the distance: lowest first.
 function EnemyAI:_findHostileNpc(): (Model?, Humanoid?)
 	if not self:_faction() then
 		return nil, nil
 	end
 	local eyePosition = self:_eyePosition()
-	local best, bestHumanoid, bestDistance = nil, nil, math.huge
+	local rank = self.rank
+	local best, bestHumanoid, bestScore = nil, nil, math.huge
 	for other in activeEnemies do
 		if other == self or other.destroyed or other.state == STATE.Dead or not self:_hostileTo(other.character) then
 			continue
@@ -565,11 +567,12 @@ function EnemyAI:_findHostileNpc(): (Model?, Humanoid?)
 		local humanoid = other.humanoid
 		local aimPosition = humanoid.Health > 0 and getAimPosition(humanoid)
 		local distance = if aimPosition then (aimPosition - eyePosition).Magnitude else math.huge
-		if distance > self.config.detectionRadius or distance >= bestDistance then
+		local score = if rank and aimPosition then rank(other, distance) else distance
+		if distance > self.config.detectionRadius or score >= bestScore then
 			continue
 		end
 		if ShotResolver.hasLineOfSight(self.character, eyePosition, humanoid) then
-			best, bestHumanoid, bestDistance = other.character, humanoid, distance
+			best, bestHumanoid, bestScore = other.character, humanoid, score
 		end
 	end
 	return best, bestHumanoid
@@ -849,8 +852,8 @@ end
 -- canDamageHumanoid lets their shots land.
 function EnemyAI:_hostileTo(model: Model): boolean
 	local mine, theirs = self:_faction(), model:GetAttribute("Faction")
-	if not (mine ~= nil and theirs ~= nil and mine ~= theirs and model ~= self.character) then
-		return false
+	if not (mine ~= nil and theirs ~= nil and mine ~= theirs and model ~= self.character) or self.peaceful then
+		return false -- (peaceful: a crew member ordered to stay out of fights, crew B4)
 	end
 	-- A player's crew and the police fight only while that player is wanted (2026-12-06, crew phase B2).
 	-- Heist guards (Police, WitnessRole Guard) and a crew leave each other alone: a crew's shot does not hurt a guard

@@ -5,15 +5,23 @@
 -- members fill the open slots (Config.autofill); Crew.CrewService brings slots 1 to 3 out with the player.
 --
 -- Paid random items: the same rule as the weapon crate (GachaService.checkPolicy sets GachaAllowed); a restricted
--- player opens free rolls only. Saved in the profile (Schema crewRoster, crewSlots, crewBought, crewKeys,
+-- player opens free rolls only, and hires a chosen character for cash instead (B4).
+--
+-- The crew menu (B4, `manage`): swap a member into a slot, fire (cash back by rarity and stars), rename (TextService),
+-- orders, first targets and gear (a weapon the owner owns, shared by type). Published for the menu as the player
+-- attribute CrewRoster (JSON); Crew.CrewService reads `slotMember` for who comes out and how they act. Saved in the profile (Schema crewRoster, crewSlots, crewBought, crewKeys,
 -- crewSinceEpic, crewSinceLegendary, crewFreeRolls, crewReceipts).
+local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
+local ServerStorage = game:GetService("ServerStorage")
+local TextService = game:GetService("TextService")
 
 local Config = require(ReplicatedStorage.Crew.Config)
 local Gacha = require(ReplicatedStorage.Gacha.Config)
 local Draw = require(ReplicatedStorage.Gacha.Draw)
+local UpgradeConfig = require(ReplicatedStorage.Weapons.UpgradeConfig)
 local ProfileGateway = require(ServerScriptService.Persistence.Scripts.ProfileGateway) :: any
 
 local RosterService = {}
@@ -30,6 +38,7 @@ type State = {
 	freeRolls: number,
 }
 local states: { [Player]: State } = {}
+local holds: { [Player]: { [string]: Vector3 } } = {} -- "Hold this spot": where, for this session only
 local busy: { [Player]: boolean } = {}
 local random = Random.new()
 
@@ -57,6 +66,8 @@ local function publish(player: Player, state: State)
 	player:SetAttribute("CrewSinceLegendary", state.sinceLegendary)
 	player:SetAttribute("CrewFreeRolls", state.freeRolls)
 	player:SetAttribute("CrewSlots", table.concat(state.slots, ","))
+	player:SetAttribute("CrewRoster", HttpService:JSONEncode(state.roster))
+	player:SetAttribute("CrewBought", state.bought)
 	local isOpen, count = open(player, state), 0
 	for slot = 1, Config.SLOTS do
 		count += if isOpen(slot) then 1 else 0
@@ -95,6 +106,11 @@ ProfileGateway.registerHydrator(function(player, profile)
 					stars = math.clamp(math.floor(tonumber(member.stars) or 1), 1, Config.MAX_STARS),
 					level = math.max(1, math.floor(tonumber(member.level) or 1)),
 					xp = math.max(0, tonumber(member.xp) or 0),
+					-- (B4) a saved name passed the filter when it was set; "Hold" has no spot after a rejoin
+					name = if typeof(member.name) == "string" and #member.name <= 80 then member.name else nil,
+					orders = if Config.ORDER_LABEL[member.orders] and member.orders ~= "Hold" then member.orders else nil,
+					target = if Config.TARGET_LABEL[member.target] then member.target else nil,
+					gear = if typeof(member.gear) == "string" and #member.gear <= 40 then member.gear else nil,
 				}
 			end
 		end
@@ -245,17 +261,6 @@ function RosterService.buySlot(player: Player, slot: unknown): (boolean, string)
 	return true, "Crew slot unlocked."
 end
 
--- The keys of the members in slots 1 to Config.FOLLOWERS ("" for an empty or closed slot), for CrewService.
-function RosterService.followers(player: Player): { string }
-	local state = states[player]
-	local out = {}
-	local isOpen = state and open(player, state)
-	for slot = 1, Config.FOLLOWERS do
-		out[slot] = if state and isOpen and isOpen(slot) then state.slots[slot] else ""
-	end
-	return out
-end
-
 -- Free Standard recruit rolls (the first-score reward). False before the player's state exists.
 function RosterService.grantFreeRolls(player: Player, count: number): boolean
 	local state = states[player]
@@ -319,9 +324,226 @@ function RosterService.resetPity(player: Player): boolean
 	return true
 end
 
+-- ===== The crew menu (B4) =====
+
+-- A weapon member `key` may carry: one the owner owns, a real Tool in ServerStorage.Weapons, not the RPG (its rockets
+-- are a player's client script; an NPC has none), and of a kind its trade-off allows (Config.gearFits).
+local function gearAllowed(player: Player, key: string, weapon: string): (boolean, string?)
+	local tool = ServerStorage:FindFirstChild("Weapons") and ServerStorage.Weapons:FindFirstChild(weapon)
+	if not (tool and tool:IsA("Tool") and weapon ~= "RPG" and player:GetAttribute(UpgradeConfig.ownedAttributeFor(weapon)) == true) then
+		return false, "You don't own that weapon."
+	end
+	if not Config.gearFits(key, tool:GetAttribute("Category")) then
+		local name = Config.byKey[key].name
+		return false, if Config.GEAR_RULE[key] == "Melee" then `{name} can't use guns.` else `{name} can't use melee weapons.`
+	end
+	return true
+end
+
+local function filtered(player: Player, name: string): (string?, string?)
+	local ok, result = pcall(function()
+		local filter = TextService:FilterStringAsync(name, player.UserId, Enum.TextFilterContext.PublicChat)
+		return filter:GetNonChatStringForBroadcastAsync()
+	end)
+	if not ok then
+		return nil, "Names can't be checked right now. Try again."
+	end
+	if result ~= name then
+		return nil, "That name isn't allowed. Try another."
+	end
+	return result, nil
+end
+
+local ACTIONS: { [string]: (Player, State, any, any) -> (boolean, string) } = {}
+
+-- Put roster member `key` in open slot `slot` (a member already slotted trades places).
+function ACTIONS.swap(player, state, slot, key)
+	if typeof(slot) ~= "number" or slot ~= math.floor(slot) or slot < 1 or slot > Config.SLOTS then
+		return false, "Invalid slot."
+	end
+	if typeof(key) ~= "string" or not state.roster[key] then
+		return false, "Not in your roster."
+	end
+	if not open(player, state)(slot) then
+		return false, "That slot is still locked."
+	end
+	if state.slots[slot] == key then
+		return true, "Already there."
+	end
+	Config.swap(state.slots, slot, key)
+	return true, `{Config.byKey[key].name} is in slot {slot}.`
+end
+
+-- Fire `key`: out of the roster and its slot, cash back by rarity and stars (Config.refund).
+function ACTIONS.fire(player, state, key)
+	local member = typeof(key) == "string" and state.roster[key]
+	local cash = cashOf(player)
+	if not member or not cash then
+		return false, "Not in your roster."
+	end
+	local refund = Config.refund(Config.byKey[key].rarity, member.stars)
+	state.roster[key] = nil
+	local slot = table.find(state.slots, key)
+	if slot then
+		state.slots[slot] = ""
+	end
+	if holds[player] then
+		holds[player][key] = nil
+	end
+	cash.Value += refund
+	return true, `{member.name or Config.byKey[key].name} left the crew. +${refund}`
+end
+
+function ACTIONS.rename(player, state, key, text)
+	local member = typeof(key) == "string" and state.roster[key]
+	if not member then
+		return false, "Not in your roster."
+	end
+	if text == "" then
+		member.name = nil -- back to the character's own name
+		return true, "Name reset."
+	end
+	local name = Config.cleanName(text)
+	if not name then
+		return false, `A name is 1 to {Config.NAME_MAX} letters.`
+	end
+	local clean, problem = filtered(player, name)
+	if not clean then
+		return false, problem :: string
+	end
+	member.name = clean
+	return true, `Renamed to {clean}.`
+end
+
+function ACTIONS.order(player, state, key, order)
+	local member = typeof(key) == "string" and state.roster[key]
+	if not member then
+		return false, "Not in your roster."
+	end
+	if typeof(order) ~= "string" or not Config.ORDER_LABEL[order] then
+		return false, "Invalid order."
+	end
+	local slot = table.find(state.slots, key)
+	if slot and slot > Config.FOLLOWERS then
+		return false, "Slots 4 and 5 stay home and guard the base."
+	end
+	if order == "Hold" then
+		local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+		if not root then
+			return false, "Stand where they should wait first."
+		end
+		holds[player] = holds[player] or {}
+		holds[player][key] = root.Position
+	end
+	member.orders = if order == "Follow" then nil else order
+	return true, Config.ORDER_LABEL[order]
+end
+
+function ACTIONS.target(player, state, key, target)
+	local member = typeof(key) == "string" and state.roster[key]
+	if not member then
+		return false, "Not in your roster."
+	end
+	if typeof(target) ~= "string" or not Config.TARGET_LABEL[target] then
+		return false, "Invalid target."
+	end
+	member.target = if target == "Nearest" then nil else target
+	return true, Config.TARGET_LABEL[target] .. " FIRST"
+end
+
+-- Gear is shared by type (picker): any number of members can carry the one Shotgun the owner owns. "" = the default.
+function ACTIONS.gear(player, state, key, weapon)
+	local member = typeof(key) == "string" and state.roster[key]
+	if not member then
+		return false, "Not in your roster."
+	end
+	if weapon == "" then
+		member.gear = nil
+		return true, `Back to the {Config.defaultGear(key) or "default pistol"}.`
+	end
+	if typeof(weapon) ~= "string" then
+		return false, "You don't own that weapon."
+	end
+	local ok, why = gearAllowed(player, key, weapon)
+	if not ok then
+		return false, why
+	end
+	member.gear = weapon
+	return true, `Carries the {weapon}.`
+end
+
+-- Restricted players only: hire character `key` for cash (Config.HIRE_PRICE); owned already, a star up.
+function ACTIONS.hire(player, state, key)
+	if player:GetAttribute("GachaAllowed") == true then
+		return false, "Recruit from the crate."
+	end
+	local character = typeof(key) == "string" and Config.byKey[key]
+	local cash = cashOf(player)
+	if not character or not cash then
+		return false, "Invalid character."
+	end
+	local member = state.roster[key]
+	if member and member.stars >= Config.MAX_STARS then
+		return false, "Already at max stars."
+	end
+	local price = Config.HIRE_PRICE[character.rarity]
+	if cash.Value < price then
+		return false, "Not enough cash."
+	end
+	cash.Value -= price
+	local stars, duplicate = Config.recruit(state.roster, key)
+	return true, if duplicate then `{character.name} is now {stars} stars.` else `{character.name} joined the crew.`
+end
+
+-- The crew menu's one remote (Crew.Remotes.Manage): `action` with its two arguments. Returns ok and a message.
+function RosterService.manage(player: Player, action: unknown, a: unknown, b: unknown): (boolean, string)
+	local state = states[player]
+	local run = typeof(action) == "string" and ACTIONS[action]
+	if not state or not run then
+		return false, if state then "Invalid action." else "Still loading. Try again in a moment."
+	end
+	if busy[player] then
+		return false, "One moment."
+	end
+	busy[player] = true
+	local ok, okAction, message = pcall(run, player, state, a, b)
+	busy[player] = nil
+	if not ok then
+		warn("[Crew] manage " .. tostring(action) .. ": " .. tostring(okAction))
+		return false, "Something went wrong. Try again."
+	end
+	if okAction then
+		settle(player, state, true)
+	end
+	return okAction, message
+end
+
+-- What Crew.CrewService needs about the member in `slot`: its key ("" for none or a closed slot), its order
+-- (Config.orderOf), first target, gear, name and its hold spot.
+function RosterService.slotMember(player: Player, slot: number): (string, string, string, string?, string?, Vector3?)
+	local state = states[player]
+	if not state or not open(player, state)(slot) then
+		return "", "Follow", "Nearest", nil, nil, nil
+	end
+	local key = state.slots[slot]
+	local member = state.roster[key]
+	if not member then
+		return "", "Follow", "Nearest", nil, nil, nil
+	end
+	local order = Config.orderOf(member, slot)
+	local hold = holds[player] and holds[player][key]
+	if order == "Hold" and not hold then
+		order = "Follow"
+	end
+	local name = member.name or Config.byKey[key].name
+	local gear = if member.gear and gearAllowed(player, key, member.gear) then member.gear else Config.defaultGear(key)
+	return key, order, member.target or "Nearest", gear, name, hold
+end
+
 function RosterService.forget(player: Player)
 	states[player] = nil
 	busy[player] = nil
+	holds[player] = nil
 end
 
 Players.PlayerRemoving:Connect(RosterService.forget)

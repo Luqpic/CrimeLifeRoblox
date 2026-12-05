@@ -9,6 +9,15 @@ sources: [".superpowers/sdd/2026-11-17-known-issues-pass/progress.md", ".superpo
 
 The product calls for **CrimeLife Tycoon**: the game made by merging FPS System, Robbery System and the tycoon building into Crimelife City. Evidence: [[Tycoon Market Research 2026-11]] and [[Four Places Survey 2026-11-14]]. The design is `docs/superpowers/specs/2026-11-14-crimelife-tycoon-design.md`, approved by the developer on 2026-11-14 ("Approve design"). Build plans are written one phase at a time in `docs/superpowers/plans/`.
 
+## 2026-12-06: the crew menu (B4), Claude's calls to confirm
+The developer picked the fire refund (cash by rarity: 60 / 150 / 400 / 1,000, plus a bit per star), the hire prices (1,500 / 4,000 / 12,000 / 45,000), the four orders ("rob with me" later) and "create both" recruit key products (blocked on Assistant scopes). Claude's calls, to confirm:
+- **Gear follows the trade-off.** Brick, Knuckles and Tank Tina carry melee only and default to the Crowbar (every player's starting weapon); Glitch carries guns only; the rest default to the template's M1911. The RPG is never crew gear (its rockets are a player's client script).
+- **"A bit per star"** is a quarter of the base per star past the first (a 4-star Rare pays 262); a fired member's slot refills with the best free member.
+- **Hold spot** is not saved across a rejoin (it falls back to Follow); slots 4 and 5 always guard the base.
+- **Fights first "Gangs"** means the Criminal faction; **Stay out** starts nothing and does not fire back.
+- **Names** are filtered as public chat, 20 characters at most; **hiring** a character you already have adds a star at the same price.
+[[70 Batches/2026-12-06 Crew B4 Crew Menu|2026-12-06 Crew B4 Crew Menu]]
+
 ## 2026-12-06: the roster and recruit crate (B3), Claude's calls to confirm
 The developer picked the slot levels (5, 15), the slot prices ($15,000, $50,000) and the crate (the weapon crate's prices, odds and pity; its own keys). Claude's calls, to confirm:
 - **One of each character.** A duplicate is a star (1 to 5). Past 5 stars it pays the weapon crate's duplicate cash, not crew tokens: tokens have no shop yet.

@@ -26,7 +26,7 @@ local playerGui = player:WaitForChild("PlayerGui")
 local inventory = playerGui:WaitForChild("Custom Inventory")
 
 -- (the cash shop and gamepasses are one STORE since 2026-12-01: gamepassButton; cashShopButton is gone)
-local ORDER = { "cratesButton", "garageButton", "weaponaryButton", "playerCardButton", "questsButton", "gamepassButton" }
+local ORDER = { "crewButton", "cratesButton", "garageButton", "weaponaryButton", "playerCardButton", "questsButton", "gamepassButton" }
 local CELL, GAP, EDGE = 76, 8, 12 -- the column's own button size; the gaps; from the safe top and left
 local LEFT = 27 -- the column's own left edge
 

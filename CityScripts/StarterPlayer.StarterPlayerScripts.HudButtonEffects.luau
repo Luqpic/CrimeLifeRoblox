@@ -22,6 +22,7 @@ local playerGui = player:WaitForChild("PlayerGui")
 local inventoryGui = playerGui:WaitForChild("Custom Inventory")
 
 local BUTTONS = {
+	"crewButton", -- crew B4 (2026-12-06): the crew menu (CrewGui.CrewController opens it)
 	"cratesButton", -- 2026-11-30: the crate screen in one tap (CrateController opens it)
 	"garageButton", -- 2026-12-01: the garage (VehicleClient opens it)
 	"weaponaryButton",

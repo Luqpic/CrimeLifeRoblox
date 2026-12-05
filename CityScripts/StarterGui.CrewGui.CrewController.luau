@@ -1,0 +1,693 @@
+--!strict
+-- The crew menu (crew phase B4, 2026-12-06; Claude Design boards CrewMenu and CrewPhone). Over the world: the camera
+-- turns to face you with your crew behind you; the details sheet top right, the five slot cards along the bottom (1 to 3
+-- come out with you, 4 and 5 guard your base). Per member: rename, orders, who it fights first, gear (a weapon you own,
+-- shared by type), swap from the roster, fire (hold; cash back). Slots: a locked one says how it opens; 4 and 5 are
+-- bought here. RECRUIT opens the crate's RECRUITS tab; restricted players (GachaAllowed false) also hire a chosen
+-- character for cash in the member picker. The server (Crew.RosterService.manage, remote Crew.Remotes.Manage) checks
+-- and saves everything; this only shows what the player attributes say (CrewRoster JSON, CrewSlots, CrewBought,
+-- CrewBack<slot>).
+-- Phone first: laid out at the CrewPhone board's 844 x 390 and fitted by its own UIScale "Fit" (UIScaleController
+-- leaves a GUI with its own UIScale alone), 36 to 48 px targets. Gamepad: the D-pad moves between buttons, B goes back
+-- or closes, A held on FIRE fires. Opened by the HUD's CREW button (Custom Inventory.crewButton).
+local ContextActionService = game:GetService("ContextActionService")
+local GuiService = game:GetService("GuiService")
+local HttpService = game:GetService("HttpService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+local Workspace = game:GetService("Workspace")
+
+local CrewConfig = require(ReplicatedStorage:WaitForChild("Crew"):WaitForChild("Config"))
+local Gacha = require(ReplicatedStorage:WaitForChild("Gacha"):WaitForChild("Config"))
+local UI = ReplicatedStorage:WaitForChild("UI")
+local Effects = require(UI:WaitForChild("Effects"))
+local Panels = require(UI:WaitForChild("Panels"))
+local Transitions = require(UI:WaitForChild("Transitions"))
+local WeaponIcons = require(UI:WaitForChild("WeaponIconsDiagonal")) :: { [string]: string }
+local NotificationController = require(ReplicatedStorage:WaitForChild("Modules"):WaitForChild("NotificationController"))
+local UpgradeConfig = require(ReplicatedStorage:WaitForChild("Weapons"):WaitForChild("UpgradeConfig"))
+
+local player = Players.LocalPlayer
+local camera = Workspace.CurrentCamera
+local manageRemote = ReplicatedStorage.Crew:WaitForChild("Remotes"):WaitForChild("Manage") :: RemoteFunction
+local buySlotRemote = ReplicatedStorage.Crew.Remotes:WaitForChild("BuySlot") :: RemoteFunction
+
+local gui = script.Parent :: ScreenGui
+local fitScale = gui:WaitForChild("Fit") :: UIScale
+local root = gui:WaitForChild("Root") :: Frame
+local countLabel = root:WaitForChild("Count") :: TextLabel
+local sheet = root:WaitForChild("Sheet") :: Frame
+local cards = root:WaitForChild("Cards") :: Frame
+local picker = root:WaitForChild("Picker") :: Frame
+local grid = picker:WaitForChild("Grid") :: ScrollingFrame
+local tileTemplate = picker:WaitForChild("TileTemplate") :: TextButton
+local prompt = root:WaitForChild("Prompt") :: Frame
+local box = prompt:WaitForChild("Box") :: TextBox
+local fireButton = sheet:WaitForChild("Fire") :: TextButton
+local fireFill = fireButton:WaitForChild("Fill") :: Frame
+local s = sheet :: any
+
+local DEFAULT_GEAR = "M1911" -- the Offender template's pistol (Crew.CrewService.TEMPLATE)
+
+-- What member `key` carries with no gear chosen: the Crowbar for melee-only members, else the template's pistol.
+local function defaultGear(key: string): string
+	return CrewConfig.defaultGear(key) or DEFAULT_GEAR
+end
+local HOLD_TO_FIRE = 1.2
+local GREEN, ORANGE, GOLD, GREY = "#9BE15D", "#FF9F6B", "#FFD35A", "#5D6474"
+local ORDER_STATUS = { Follow = "FOLLOWING YOU", Guard = "GUARDING BASE", Hold = "HOLDING A SPOT", StayOut = "STAYING OUT OF FIGHTS" }
+local RANK = { Common = 1, Rare = 2, Epic = 3, Legendary = 4 }
+
+local isOpen = false
+local selected = 1
+local pickerMode: string? = nil
+
+local function commas(n: number): string
+	local str = tostring(math.floor(n))
+	repeat
+		local k
+		str, k = string.gsub(str, "^(-?%d+)(%d%d%d)", "%1,%2")
+	until k == 0
+	return str
+end
+
+local function hexOf(rarity: string): string
+	local c = Gacha.COLORS[rarity]
+	return if c then "#" .. c:ToHex() else "#FFFFFF"
+end
+
+-------------------------------------------------------------------------------------------------- what the server says
+local function roster(): { [string]: any }
+	local raw = player:GetAttribute("CrewRoster")
+	if typeof(raw) ~= "string" then
+		return {}
+	end
+	local ok, data = pcall(HttpService.JSONDecode, HttpService, raw)
+	return if ok and typeof(data) == "table" then data else {}
+end
+
+local function slots(): { string }
+	local raw = player:GetAttribute("CrewSlots")
+	local list = if typeof(raw) == "string" then string.split(raw, ",") else {}
+	for i = 1, CrewConfig.SLOTS do
+		list[i] = list[i] or ""
+	end
+	return list
+end
+
+local function bought(): number
+	return tonumber(player:GetAttribute("CrewBought")) or 0
+end
+
+local function slotOpen(slot: number): boolean
+	return CrewConfig.slotOpen(slot, tonumber(player:GetAttribute("Level")) or 1,
+		tonumber(player:GetAttribute("FirstScoreStep")) or 0, bought())
+end
+
+-- Why a locked slot is locked, and its price when it can be bought now.
+local function lockOf(slot: number): (string, number?)
+	if slot == 1 then
+		return "Opens after your first score.", nil
+	end
+	local level = CrewConfig.SLOT_LEVEL[slot]
+	if level then
+		return `Opens at level {level}.`, nil
+	end
+	local price = CrewConfig.SLOT_PRICE[slot] :: number
+	if slot - CrewConfig.FOLLOWERS > bought() + 1 then
+		return `Buy slot {slot - 1} first.`, nil
+	end
+	return `Stays home and guards your base. Buy it for ${commas(price)}.`, price
+end
+
+local function displayName(key: string, member: any): string
+	local character = CrewConfig.byKey[key]
+	return string.upper(if member and typeof(member.name) == "string" then member.name else character.name)
+end
+
+local function starsText(stars: number): string
+	return `<font color="{GOLD}">{string.rep("★", stars)}</font><font color="{GREY}">{string.rep("★", CrewConfig.MAX_STARS - stars)}</font>`
+end
+
+-------------------------------------------------------------------------------------------------- server calls
+local function report(ok: boolean, message: string?)
+	if ok then
+		NotificationController.show(message or "Done.", "CREW")
+	elseif message == "Not enough cash." then
+		NotificationController.notEnoughCash(nil)
+	else
+		NotificationController.error(message or "Try again.", "CREW")
+	end
+end
+
+local QUIET = { order = true, target = true } -- (the lit pill says it)
+local function manage(action: string, a: any, b: any): boolean
+	local ok, result = pcall(manageRemote.InvokeServer, manageRemote, action, a, b)
+	local reply = if ok and typeof(result) == "table" then result else { ok = false, message = "Try again in a moment." }
+	if not (reply.ok and QUIET[action]) then
+		report(reply.ok == true, reply.message)
+	end
+	return reply.ok == true
+end
+
+-------------------------------------------------------------------------------------------------- cards
+local refreshAll: () -> ()
+
+local function cardOf(slot: number): TextButton
+	return cards:FindFirstChild("Slot" .. slot) :: TextButton
+end
+
+local function backIn(slot: number): number?
+	local at = player:GetAttribute(`CrewBack{slot}`)
+	if typeof(at) ~= "number" then
+		return nil
+	end
+	local left = at - Workspace:GetServerTimeNow()
+	return if left > 0 then left else nil
+end
+
+local function statusOf(slot: number, member: any): (string, string)
+	local left = backIn(slot)
+	if left then
+		local secs = math.ceil(left)
+		return string.format("DOWN · BACK %d:%02d", secs // 60, secs % 60), ORANGE
+	end
+	if slot > CrewConfig.FOLLOWERS then
+		return "AT HOME", GREEN
+	end
+	return ORDER_STATUS[CrewConfig.orderOf(member, slot)] or "FOLLOWING YOU", GREEN
+end
+
+local function paintCard(slot: number, list: { string }, members: { [string]: any })
+	local card = cardOf(slot)
+	local c = card :: any
+	local key = list[slot]
+	local member = members[key]
+	local character = CrewConfig.byKey[key]
+	card.BackgroundTransparency = if slot == selected then 0 else 1
+	c.Where.Text = if slot <= CrewConfig.FOLLOWERS then "CITY" else "HOME"
+	if slotOpen(slot) and member and character then
+		c.Title.Text = displayName(key, member)
+		c.Portrait.Letters.Text = CrewConfig.badge(character.name)
+		c.Portrait.Letters.TextColor3 = Gacha.COLORS[character.rarity] or Color3.new(1, 1, 1)
+		c.Portrait.Ring.Color = Gacha.COLORS[character.rarity] or Color3.new(1, 1, 1)
+		local status, colour = statusOf(slot, member)
+		c.Status.RichText = true
+		c.Status.Text = `<font color="{colour}">{status}</font>`
+	elseif slotOpen(slot) then
+		c.Title.Text = `SLOT {slot}`
+		c.Portrait.Letters.Text = "+"
+		c.Portrait.Letters.TextColor3 = Color3.new(1, 1, 1)
+		c.Portrait.Ring.Color = Color3.fromHex(GREY)
+		c.Status.Text = "EMPTY · TAP TO PICK"
+	else
+		local why, price = lockOf(slot)
+		c.Title.Text = `SLOT {slot}`
+		c.Portrait.Letters.Text = "🔒"
+		c.Portrait.Letters.TextColor3 = Color3.new(1, 1, 1)
+		c.Portrait.Ring.Color = Color3.fromHex(GREY)
+		c.Status.RichText = true
+		c.Status.Text = if price then `<font color="{GOLD}">BUY ${commas(price)}</font>`
+			elseif slot == 1 then "FIRST SCORE"
+			elseif CrewConfig.SLOT_LEVEL[slot] then `LEVEL {CrewConfig.SLOT_LEVEL[slot]}`
+			else string.upper((string.gsub(why, "%.$", "")))
+	end
+end
+
+-------------------------------------------------------------------------------------------------- the sheet
+local function setPills(row: Instance, on: string?)
+	for _, b in row:GetChildren() do
+		if b:IsA("TextButton") then
+			b.BackgroundTransparency = if b.Name == on then 0 else 1
+		end
+	end
+end
+
+local function paintSheet(list: { string }, members: { [string]: any })
+	local key = list[selected]
+	local member = members[key]
+	local character = CrewConfig.byKey[key]
+	local isOpenSlot = slotOpen(selected)
+	local has = isOpenSlot and member ~= nil and character ~= nil
+	local home = selected > CrewConfig.FOLLOWERS
+	for _, name in { "Rename", "Orders", "OrdersCaption", "Targets", "TargetsCaption", "Gear", "Fire" } do
+		s[name].Visible = has
+	end
+	s.Home.Visible = has and home
+	s.Orders.Visible = has and not home
+	s.OrdersCaption.Visible = has and not home
+	s.Stars.RichText = true
+	if has then
+		s.Title.Text = displayName(key, member)
+		s.Stars.Text = starsText(member.stars or 1)
+		s.Info.Text = `<font color="{hexOf(character.rarity)}">{string.upper(character.rarity)}</font> · {string.upper(character.role)} · LV {member.level or 1}`
+		s.Traits.Text = `<font color="{GREEN}">+ {character.plus}</font>    <font color="{ORANGE}">− {character.minus}</font>`
+			.. (if character.ability then `\n<font color="{GOLD}">ABILITY: {character.ability}</font>` else "")
+		setPills(s.Orders, CrewConfig.orderOf(member, selected))
+		setPills(s.Targets, if CrewConfig.TARGET_LABEL[member.target] then member.target else "Nearest")
+		s.Gear.Text = "GEAR: " .. string.upper(if typeof(member.gear) == "string" then member.gear else defaultGear(key))
+		s.Swap.Text = "SWAP"
+		s.Swap.Visible = true
+		fireFill.Size = UDim2.fromScale(0, 1)
+	elseif isOpenSlot then
+		s.Title.Text = `SLOT {selected}`
+		s.Stars.Text = ""
+		s.Info.Text = "EMPTY"
+		s.Traits.Text = if next(members) then "Pick a member from your roster." else "Recruit members from the crate: RECRUIT, top left."
+		s.Swap.Text = "PICK"
+		s.Swap.Visible = next(members) ~= nil or player:GetAttribute("GachaAllowed") ~= true
+	else
+		local why, price = lockOf(selected)
+		s.Title.Text = `SLOT {selected}`
+		s.Stars.Text = ""
+		s.Info.Text = "LOCKED"
+		s.Traits.Text = why
+		s.Swap.Text = if price then `BUY ${commas(price)}` else "SWAP"
+		s.Swap.Visible = price ~= nil
+	end
+end
+
+local function paintCount(list: { string }, members: { [string]: any })
+	local inSlots, openCount = 0, 0
+	for slot = 1, CrewConfig.SLOTS do
+		if slotOpen(slot) then
+			openCount += 1
+			inSlots += if members[list[slot]] then 1 else 0
+		end
+	end
+	countLabel.Text = `CREW {inSlots} / {openCount}`
+end
+
+-------------------------------------------------------------------------------------------------- the picker
+local function clearGrid()
+	for _, child in grid:GetChildren() do
+		if child:IsA("GuiButton") then
+			child:Destroy()
+		end
+	end
+end
+
+local function addTile(order: number, name: string, sub: string, onPick: () -> (), letters: string?, colour: Color3?, icon: string?): TextButton
+	local tile = tileTemplate:Clone()
+	local t = tile :: any
+	tile.Name = "Tile" .. order
+	tile.LayoutOrder = order
+	tile.Visible = true
+	t.Title.Text = name
+	t.Sub.Text = sub
+	t.Letters.Text = letters or ""
+	t.Letters.TextColor3 = colour or Color3.new(1, 1, 1)
+	t.Icon.Image = icon or ""
+	tile.Parent = grid
+	Effects.bind(tile)
+	tile.Activated:Connect(onPick)
+	return tile
+end
+
+local function closePicker()
+	pickerMode = nil
+	picker.Visible = false
+	sheet.Visible = true
+	clearGrid()
+end
+
+local function openPicker(mode: string)
+	local list, members = slots(), roster()
+	clearGrid()
+	pickerMode = mode
+	local p = picker :: any
+	local first: GuiObject? = nil
+	if mode == "member" then
+		p.Title.Text = `PICK FOR SLOT {selected}`
+		local restricted = player:GetAttribute("GachaAllowed") ~= true
+		p.Note.Text = if restricted then "Tap a member to put them here. HIRE adds one for cash."
+			else "Tap a member to put them here. New members come from RECRUIT."
+		local keys = {}
+		for key in members do
+			if CrewConfig.byKey[key] and key ~= list[selected] then
+				table.insert(keys, key)
+			end
+		end
+		table.sort(keys, function(a, b)
+			local ra, rb = RANK[CrewConfig.byKey[a].rarity], RANK[CrewConfig.byKey[b].rarity]
+			if ra ~= rb then
+				return ra > rb
+			end
+			return a < b
+		end)
+		for i, key in keys do
+			local character = CrewConfig.byKey[key]
+			local where = table.find(list, key)
+			local tile = addTile(i, displayName(key, members[key]),
+				starsText(members[key].stars or 1) .. (if where then `  SLOT {where}` else "  FREE"), function()
+					if manage("swap", selected, key) then
+						closePicker()
+					end
+				end, CrewConfig.badge(character.name), Gacha.COLORS[character.rarity])
+			first = first or tile
+		end
+		if restricted then
+			for i, character in CrewConfig.CHARACTERS do
+				local member = members[character.key]
+				if not member or (member.stars or 1) < CrewConfig.MAX_STARS then
+					local price = CrewConfig.HIRE_PRICE[character.rarity]
+					local tile = addTile(100 + i, string.upper(character.name),
+						`<font color="{GOLD}">{if member then "+1 ★" else "HIRE"} ${commas(price)}</font>`, function()
+							manage("hire", character.key)
+						end, CrewConfig.badge(character.name), Gacha.COLORS[character.rarity])
+					first = first or tile
+				end
+			end
+		end
+		if #keys == 0 and not restricted then
+			p.Note.Text = "No one else in your roster yet. RECRUIT, top left, opens the recruit crate."
+		end
+	elseif mode == "gear" then
+		local key = list[selected]
+		local member = members[key]
+		local default = defaultGear(key)
+		local carried = if member and typeof(member.gear) == "string" and member.gear ~= default then member.gear else ""
+		p.Title.Text = `GEAR FOR {displayName(key, member)}`
+		local rule = CrewConfig.GEAR_RULE[key]
+		p.Note.Text = (if rule == "Melee" then "Melee weapons only: it can't use guns. "
+			elseif rule == "Guns" then "Guns only: it can't use melee weapons. "
+			else "Any weapon you own. ") .. "Several members can carry the same one."
+		first = addTile(1, string.upper(default), if carried == "" then `<font color="{GREEN}">CARRIED</font>` else "DEFAULT",
+			function()
+				if manage("gear", key, "") then
+					closePicker()
+				end
+			end, nil, nil, WeaponIcons[default])
+		local catalog = ReplicatedStorage.Weapons:FindFirstChild("Catalog")
+		local names = {}
+		for _, entry in (if catalog then catalog:GetChildren() else {}) do
+			if entry.Name ~= "RPG" and entry.Name ~= default and CrewConfig.gearFits(key, entry:GetAttribute("Category"))
+				and player:GetAttribute(UpgradeConfig.ownedAttributeFor(entry.Name)) == true then
+				table.insert(names, entry.Name)
+			end
+		end
+		table.sort(names)
+		for i, weapon in names do
+			addTile(1 + i, string.upper(weapon), if weapon == carried then `<font color="{GREEN}">CARRIED</font>` else "OWNED", function()
+				if manage("gear", key, weapon) then
+					closePicker()
+				end
+			end, nil, nil, WeaponIcons[weapon])
+		end
+	end
+	sheet.Visible = false
+	picker.Visible = true
+	if first and UserInputService.PreferredInput == Enum.PreferredInput.Gamepad then
+		GuiService.SelectedObject = first
+	end
+end
+
+-------------------------------------------------------------------------------------------------- refresh
+refreshAll = function()
+	if not isOpen then
+		return
+	end
+	local list, members = slots(), roster()
+	for slot = 1, CrewConfig.SLOTS do
+		paintCard(slot, list, members)
+	end
+	paintSheet(list, members)
+	paintCount(list, members)
+	if pickerMode == "member" then
+		openPicker("member") -- (a hire changes the list)
+	end
+end
+
+-------------------------------------------------------------------------------------------------- camera
+local savedCamera: CFrame? = nil
+local CAMERA_GLIDE = TweenInfo.new(0.45, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
+
+-- The camera in front of you, a little to your right, so you stand on the left of the screen with your crew behind you
+-- (the sheet fills the right).
+local function frameCrew()
+	local character = player.Character
+	local rootPart = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if not rootPart or not humanoid or humanoid.Health <= 0 or humanoid.SeatPart then
+		return
+	end
+	local cf = rootPart.CFrame
+	local look = Vector3.new(cf.LookVector.X, 0, cf.LookVector.Z).Unit
+	local right = Vector3.new(cf.RightVector.X, 0, cf.RightVector.Z).Unit
+	local focus = cf.Position + Vector3.new(0, 0.5, 0) - right * 8
+	local eye = cf.Position + look * 16 + Vector3.new(0, 5, 0) - right * 6
+	savedCamera = camera.CFrame
+	camera.CameraType = Enum.CameraType.Scriptable
+	TweenService:Create(camera, CAMERA_GLIDE, { CFrame = CFrame.lookAt(eye, focus) }):Play()
+end
+
+local function restoreCamera()
+	local back = savedCamera
+	savedCamera = nil
+	if not back or camera.CameraType ~= Enum.CameraType.Scriptable then
+		return
+	end
+	local tween = TweenService:Create(camera, TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut), { CFrame = back })
+	tween.Completed:Connect(function()
+		if not isOpen then
+			camera.CameraType = Enum.CameraType.Custom
+		end
+	end)
+	tween:Play()
+end
+
+-------------------------------------------------------------------------------------------------- open / close
+local function close()
+	if not isOpen then
+		return
+	end
+	isOpen = false
+	ContextActionService:UnbindAction("CrewMenuBack")
+	if GuiService.SelectedObject and GuiService.SelectedObject:IsDescendantOf(gui) then
+		GuiService.SelectedObject = nil
+	end
+	closePicker()
+	prompt.Visible = false
+	root.Visible = false
+	Panels.closed("Crew")
+	restoreCamera()
+end
+
+local function back(_, state: Enum.UserInputState): Enum.ContextActionResult
+	if state ~= Enum.UserInputState.Begin then
+		return Enum.ContextActionResult.Pass
+	end
+	if prompt.Visible then
+		prompt.Visible = false
+	elseif pickerMode then
+		closePicker()
+	else
+		close()
+	end
+	return Enum.ContextActionResult.Sink
+end
+
+local function open()
+	if isOpen then
+		return
+	end
+	isOpen = true
+	Panels.opened("Crew", close)
+	-- the first slot with a member, else slot 1
+	local list, members = slots(), roster()
+	selected = 1
+	for slot = 1, CrewConfig.SLOTS do
+		if slotOpen(slot) and members[list[slot]] then
+			selected = slot
+			break
+		end
+	end
+	closePicker()
+	prompt.Visible = false
+	refreshAll()
+	root.Visible = true -- pop and fade in: UI.Transitions (bound below)
+	frameCrew()
+	ContextActionService:BindActionAtPriority("CrewMenuBack", back, false, Enum.ContextActionPriority.High.Value, Enum.KeyCode.ButtonB)
+	if UserInputService.PreferredInput == Enum.PreferredInput.Gamepad then
+		GuiService.SelectedObject = cardOf(selected)
+	end
+end
+
+-------------------------------------------------------------------------------------------------- wiring
+local function bind(button: GuiButton, action: () -> ())
+	Effects.bind(button)
+	button.Activated:Connect(action)
+end
+
+for slot = 1, CrewConfig.SLOTS do
+	bind(cardOf(slot), function()
+		local wasSelected = selected == slot
+		selected = slot
+		closePicker()
+		refreshAll()
+		-- a second tap on an empty open slot picks for it
+		if wasSelected and slotOpen(slot) and not roster()[slots()[slot]] then
+			openPicker("member")
+		end
+	end)
+end
+
+for _, b in s.Orders:GetChildren() do
+	if b:IsA("TextButton") then
+		bind(b, function()
+			manage("order", slots()[selected], b.Name)
+		end)
+	end
+end
+for _, b in s.Targets:GetChildren() do
+	if b:IsA("TextButton") then
+		bind(b, function()
+			manage("target", slots()[selected], b.Name)
+		end)
+	end
+end
+
+bind(s.Swap, function()
+	if not slotOpen(selected) then
+		local _, price = lockOf(selected)
+		if price then
+			local ok, result = pcall(buySlotRemote.InvokeServer, buySlotRemote, selected)
+			local reply = if ok and typeof(result) == "table" then result else { ok = false, message = "Try again in a moment." }
+			report(reply.ok == true, reply.message)
+		end
+		return
+	end
+	openPicker("member")
+end)
+bind(s.Gear, function()
+	openPicker("gear")
+end)
+bind(s.Rename, function()
+	local member = roster()[slots()[selected]]
+	box.Text = if member and typeof(member.name) == "string" then member.name else ""
+	prompt.Visible = true
+	if UserInputService.PreferredInput ~= Enum.PreferredInput.Gamepad then
+		box:CaptureFocus()
+	end
+end)
+
+local function saveName()
+	local key = slots()[selected]
+	if manage("rename", key, box.Text) then
+		prompt.Visible = false
+	end
+end
+bind((prompt :: any).Ok, saveName)
+bind((prompt :: any).Cancel, function()
+	prompt.Visible = false
+end)
+box.FocusLost:Connect(function(enter)
+	if enter and prompt.Visible then
+		saveName()
+	end
+end)
+bind((picker :: any).Back, closePicker)
+bind((root :: any).Recruit, function()
+	close()
+	ReplicatedStorage.Gacha:WaitForChild("OpenCrates"):Fire("Recruits")
+end)
+Effects.bindClose((root :: any).Close)
+;((root :: any).Close :: GuiButton).Activated:Connect(close)
+
+-- FIRE: held for HOLD_TO_FIRE (mouse, touch, or A on a pad); let go early and nothing happens.
+local holdStart: number? = nil
+local function startHold()
+	if not holdStart then
+		holdStart = os.clock()
+	end
+end
+local function stopHold()
+	holdStart = nil
+	fireFill.Size = UDim2.fromScale(0, 1)
+end
+fireButton.InputBegan:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch
+		or input.KeyCode == Enum.KeyCode.ButtonA then
+		startHold()
+	end
+end)
+fireButton.InputEnded:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch
+		or input.KeyCode == Enum.KeyCode.ButtonA then
+		stopHold()
+	end
+end)
+fireButton.MouseLeave:Connect(stopHold)
+UserInputService.InputBegan:Connect(function(input)
+	if input.KeyCode == Enum.KeyCode.ButtonA and GuiService.SelectedObject == fireButton then
+		startHold()
+	end
+end)
+UserInputService.InputEnded:Connect(function(input)
+	if input.KeyCode == Enum.KeyCode.ButtonA then
+		stopHold()
+	end
+end)
+
+-- Fit: the 844 x 390 layout scaled to the screen below the top bar (UIScaleController skips a GUI with its own UIScale).
+local function fit()
+	local size = gui.AbsoluteSize
+	if size.X > 0 and size.Y > 0 then
+		fitScale.Scale = math.clamp(math.min(size.X / 860, size.Y / 400), 0.5, 1.6)
+	end
+end
+gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
+fit()
+
+-- The fire hold's fill, and the downed members' countdowns (once a second).
+local lastTick = 0
+RunService.RenderStepped:Connect(function()
+	if not isOpen then
+		return
+	end
+	if holdStart then
+		local t = (os.clock() - holdStart) / HOLD_TO_FIRE
+		fireFill.Size = UDim2.fromScale(math.min(t, 1), 1)
+		if t >= 1 then
+			stopHold()
+			manage("fire", slots()[selected])
+		end
+	end
+	if os.clock() - lastTick >= 1 then
+		lastTick = os.clock()
+		local list, members = slots(), roster()
+		for slot = 1, CrewConfig.SLOTS do
+			if backIn(slot) or player:GetAttribute(`CrewBack{slot}`) ~= nil then
+				paintCard(slot, list, members)
+			end
+		end
+	end
+end)
+
+player.AttributeChanged:Connect(function(name)
+	if isOpen and (string.sub(name, 1, 4) == "Crew" or name == "Level" or name == "FirstScoreStep" or name == "GachaAllowed") then
+		refreshAll()
+	end
+end)
+player.CharacterRemoving:Connect(close)
+
+-- Pop and fade, like every panel (UI.Transitions drives Root's Pop UIScale).
+Transitions.bindFrame(root, { pop = root })
+
+-- The CREW button in the HUD column (its hover and bounce come from HudButtonEffects).
+task.spawn(function()
+	local inventory = player:WaitForChild("PlayerGui"):WaitForChild("Custom Inventory", 30)
+	local button = inventory and inventory:WaitForChild("crewButton", 30) :: GuiButton?
+	if button then
+		button.Activated:Connect(function()
+			if isOpen then
+				close()
+			else
+				open()
+			end
+		end)
+	end
+end)
