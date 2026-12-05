@@ -254,6 +254,7 @@ return {
 		{ "Root.Sheet.Orders.*", "PillNavy", with(stateByTransparency("PillGold", "PillNavy"), ALWAYS) },
 		{ "Root.Sheet.Targets.*", "PillNavy", with(stateByTransparency("PillGold", "PillNavy"), ALWAYS) },
 		{ "Root.Sheet.Gear", "ButtonNavy" },
+		{ "Root.Sheet.Train", "ButtonLime" }, -- (B5)
 		{ "Root.Sheet.Swap", "ButtonGold" },
 		{ "Root.Sheet.Fire", "ButtonRed" },
 		{ "Root.Cards.*", "Slot", with(stateByTransparency("SlotSelected", "Slot"), ALWAYS) },

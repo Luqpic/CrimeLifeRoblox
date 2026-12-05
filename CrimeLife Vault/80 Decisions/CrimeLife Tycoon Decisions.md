@@ -9,6 +9,16 @@ sources: [".superpowers/sdd/2026-11-17-known-issues-pass/progress.md", ".superpo
 
 The product calls for **CrimeLife Tycoon**: the game made by merging FPS System, Robbery System and the tycoon building into Crimelife City. Evidence: [[Tycoon Market Research 2026-11]] and [[Four Places Survey 2026-11-14]]. The design is `docs/superpowers/specs/2026-11-14-crimelife-tycoon-design.md`, approved by the developer on 2026-11-14 ("Approve design"). Build plans are written one phase at a time in `docs/superpowers/plans/`.
 
+## 2026-12-06 night: training and levels (B5), Claude's calls to confirm
+The developer picked away while training (one at a time), 2 min a level, $150 / $300 / $600 / $1,200 × the level, $60 a minute to finish and caps 20 / 25 / 30 / 40. Claude's calls:
+- **Training lives in the crew menu**: the city has no base building to train in.
+- **XP:** a kill 10 (any victim a crew model takes down), a banked robbery 40 to each member in an open city slot.
+- **Stats:** +3 % health and damage a level past the first, +10 % a star past the first (a Legendary at 40 with 5 stars is × 2.57); B6's traits multiply on top.
+- **Cost trade-offs are real:** Rookie trains at half price, The Boss at 1.5 ×.
+- **No cancel;** firing a trainee ends it without a refund.
+- **The Robux finish waits:** the product can't be created (scopes), and a purchase landing after the timer ends needs its own rule.
+[[70 Batches/2026-12-06 Crew B5 Training and Upgrades|2026-12-06 Crew B5 Training and Upgrades]]
+
 ## 2026-12-06: the crew menu (B4), Claude's calls to confirm
 The developer picked the fire refund (cash by rarity: 60 / 150 / 400 / 1,000, plus a bit per star), the hire prices (1,500 / 4,000 / 12,000 / 45,000), the four orders ("rob with me" later) and "create both" recruit key products (blocked on Assistant scopes). Claude's calls, to confirm:
 - **Gear follows the trade-off.** Brick, Knuckles and Tank Tina carry melee only and default to the Crowbar (every player's starting weapon); Glitch carries guns only; the rest default to the template's M1911. The RPG is never crew gear (its rockets are a player's client script).

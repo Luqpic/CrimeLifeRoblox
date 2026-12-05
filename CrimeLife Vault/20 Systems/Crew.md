@@ -2,14 +2,14 @@
 type: system
 tags: [system, crew, npc-ai, enemies]
 updated: 2026-12-06
-sources: ["[[2026-12-06 Crew B2 One Follower]]", "[[2026-12-06 Crew B3 Roster and Recruit Crate]]", "[[2026-12-06 Crew B4 Crew Menu]]", "[[Crew Roster Plan]]", "CrimeLifeRoblox/CityScripts/ServerScriptService.Crew.CrewService.luau"]
+sources: ["[[2026-12-06 Crew B2 One Follower]]", "[[2026-12-06 Crew B3 Roster and Recruit Crate]]", "[[2026-12-06 Crew B4 Crew Menu]]", "[[2026-12-06 Crew B5 Training and Upgrades]]", "[[Crew Roster Plan]]", "CrimeLifeRoblox/CityScripts/ServerScriptService.Crew.CrewService.luau"]
 ---
 
 # Crew
 
 **Skills:** `roblox-npc-ai`, `roblox-game-systems`, `roblox-physics`, `roblox-monetization` (load these for work here)
 
-A player's own criminal crew: NPCs who follow you, ride in your car and fight police and gangs. Built in phases from [[Crew Roster Plan]]. **Built so far: B2 one follower, B3 the roster and recruit crate, and B4 the crew menu (2026-12-06).** Next: B5 training and upgrades (stars and levels have no combat effect yet).
+A player's own criminal crew: NPCs who follow you, ride in your car and fight police and gangs. Built in phases from [[Crew Roster Plan]]. **Built so far: B2 one follower, B3 the roster and recruit crate, B4 the crew menu and B5 training and levels (2026-12-06).** Next: B6 the 25 characters (looks, trait stats, abilities).
 
 ## Where it lives
 | Thing | Path |
@@ -72,6 +72,12 @@ A player's own criminal crew: NPCs who follow you, ride in your car and fight po
 - **Hire** (restricted players only, `GachaAllowed` false): `Config.HIRE_PRICE` 1,500 / 4,000 / 12,000 / 45,000; owned already, a star up.
 - Slots 4 and 5 are bought from their cards (`BuySlot`); RECRUIT opens the crate's recruit tab. The camera turns to face you with the crew behind while it is open.
 
+**Levels and training** (B5, picker answers in [[70 Batches/2026-12-06 Crew B5 Training and Upgrades|2026-12-06 Crew B5 Training and Upgrades]]):
+- **XP:** a member's own kill gives `Config.XP_KILL` (10; `Blaster.Events.Eliminated` with its model, tagged `CrewKey`, as the attacker); a banked robbery gives `XP_SCORE` (40) to each member in an open city slot. `xpToNext(level)` is 50 + 25 × level, up to the rarity's cap (`LEVEL_CAP` 20 / 25 / 30 / 40).
+- **Training:** TRAIN in the sheet takes `trainCost` ($150 / $300 / $600 / $1,200 × the level; `TRAIN_MULT` Rookie 0.5, The Boss 1.5) and `trainSeconds` (120 × the level). The member is away from the crew (`slotMember` returns nil) until `crewTrainEnds`; one at a time; the timer runs offline. FINISH takes `rushCost` ($60 a minute left, rounded up). Firing a trainee clears it.
+- **Stats:** `statMult` = 1 + 3 % a level past the first + 10 % a star past the first, on MaxHealth (keeping the share) and the Tool's `damage` attribute (`CrewService.applyStats`, in place on a change).
+- **News:** the player attribute `CrewNews` ("text|n") shows a CREW notification on each level up.
+
 **Own crew is not a target for you.** These skip crew members: the stomp, finish and takedown picks (`CombatActions`), the finisher mark (`FinisherClient`), the stealth vignette, and `Finishers.request`.
 
 ## Cost
@@ -87,3 +93,4 @@ Measured 2026-12-06: about 0.25 ms of server time a second per member (18 member
 - 2026-12-06: B2 one follower, measured ([[2026-12-06 Crew B2 One Follower]]).
 - 2026-12-06: B3 roster, slots and the recruit crate ([[70 Batches/2026-12-06 Crew B3 Roster and Recruit Crate|2026-12-06 Crew B3 Roster and Recruit Crate]]).
 - 2026-12-06: B4 the crew menu ([[70 Batches/2026-12-06 Crew B4 Crew Menu|2026-12-06 Crew B4 Crew Menu]]).
+- 2026-12-06 night: B5 training and levels ([[70 Batches/2026-12-06 Crew B5 Training and Upgrades|2026-12-06 Crew B5 Training and Upgrades]]).

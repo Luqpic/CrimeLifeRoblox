@@ -143,7 +143,7 @@ local function report(ok: boolean, message: string?)
 	end
 end
 
-local QUIET = { order = true, target = true } -- (the lit pill says it)
+local QUIET = { order = true, target = true, rush = true } -- (the lit pill says it; a finished training's news says it)
 local function manage(action: string, a: any, b: any): boolean
 	local ok, result = pcall(manageRemote.InvokeServer, manageRemote, action, a, b)
 	local reply = if ok and typeof(result) == "table" then result else { ok = false, message = "Try again in a moment." }
@@ -169,7 +169,25 @@ local function backIn(slot: number): number?
 	return if left > 0 then left else nil
 end
 
-local function statusOf(slot: number, member: any): (string, string)
+local function clock(seconds: number): string
+	local secs = math.max(0, math.ceil(seconds))
+	return string.format("%d:%02d", secs // 60, secs % 60)
+end
+
+-- The member away training and the seconds left (B5), or nil.
+local function training(): (string?, number)
+	local key = player:GetAttribute("CrewTrainKey")
+	if typeof(key) ~= "string" or key == "" then
+		return nil, 0
+	end
+	return key, math.max(0, (tonumber(player:GetAttribute("CrewTrainEnds")) or 0) - Workspace:GetServerTimeNow())
+end
+
+local function statusOf(slot: number, member: any, key: string): (string, string)
+	local trainKey, trainLeft = training()
+	if trainKey == key then
+		return "TRAINING · " .. clock(trainLeft), GOLD
+	end
 	local left = backIn(slot)
 	if left then
 		local secs = math.ceil(left)
@@ -194,7 +212,7 @@ local function paintCard(slot: number, list: { string }, members: { [string]: an
 		c.Portrait.Letters.Text = CrewConfig.badge(character.name)
 		c.Portrait.Letters.TextColor3 = Gacha.COLORS[character.rarity] or Color3.new(1, 1, 1)
 		c.Portrait.Ring.Color = Gacha.COLORS[character.rarity] or Color3.new(1, 1, 1)
-		local status, colour = statusOf(slot, member)
+		local status, colour = statusOf(slot, member, key)
 		c.Status.RichText = true
 		c.Status.Text = `<font color="{colour}">{status}</font>`
 	elseif slotOpen(slot) then
@@ -233,7 +251,7 @@ local function paintSheet(list: { string }, members: { [string]: any })
 	local isOpenSlot = slotOpen(selected)
 	local has = isOpenSlot and member ~= nil and character ~= nil
 	local home = selected > CrewConfig.FOLLOWERS
-	for _, name in { "Rename", "Orders", "OrdersCaption", "Targets", "TargetsCaption", "Gear", "Fire" } do
+	for _, name in { "Rename", "Orders", "OrdersCaption", "Targets", "TargetsCaption", "Gear", "Train", "Fire" } do
 		s[name].Visible = has
 	end
 	s.Home.Visible = has and home
@@ -243,7 +261,14 @@ local function paintSheet(list: { string }, members: { [string]: any })
 	if has then
 		s.Title.Text = displayName(key, member)
 		s.Stars.Text = starsText(member.stars or 1)
-		s.Info.Text = `<font color="{hexOf(character.rarity)}">{string.upper(character.rarity)}</font> · {string.upper(character.role)} · LV {member.level or 1}`
+		local level, cap = member.level or 1, CrewConfig.capOf(key)
+		s.Info.Text = `<font color="{hexOf(character.rarity)}">{string.upper(character.rarity)}</font> · {string.upper(character.role)} · LV {level}/{cap}`
+			.. (if level >= cap then " · MAX" else ` · {math.floor(member.xp or 0)}/{CrewConfig.xpToNext(level)} XP`)
+		local trainKey, trainLeft = training()
+		s.Train.Text = if trainKey == key then "TRAINING\n" .. clock(trainLeft)
+			elseif level >= cap then "MAX\nLEVEL"
+			elseif trainKey then "TRAIN\nBUSY"
+			else `TRAIN\n${commas(CrewConfig.trainCost(key, level))}`
 		s.Traits.Text = `<font color="{GREEN}">+ {character.plus}</font>    <font color="{ORANGE}">− {character.minus}</font>`
 			.. (if character.ability then `\n<font color="{GOLD}">ABILITY: {character.ability}</font>` else "")
 		setPills(s.Orders, CrewConfig.orderOf(member, selected))
@@ -565,12 +590,67 @@ end)
 bind(s.Gear, function()
 	openPicker("gear")
 end)
+-- The prompt: a name to type (rename), or a yes to spend cash (train, rush: B5).
+local p = prompt :: any
+local RENAME_TITLE, RENAME_NOTE, RENAME_OK = p.Title.Text, p.Note.Text, p.Ok.Text
+local promptMode = "rename"
+local function paintPrompt()
+	local key = slots()[selected]
+	local member = roster()[key]
+	local renaming = promptMode == "rename"
+	box.Visible = renaming
+	if p:FindFirstChild("KitBack_Box") then
+		p.KitBack_Box.Visible = renaming
+	end
+	p.Note.Position = UDim2.fromOffset(16, if renaming then 102 else 50)
+	p.Note.Size = UDim2.fromOffset(368, if renaming then 22 else 76)
+	if renaming or not member then
+		p.Title.Text, p.Note.Text, p.Ok.Text = RENAME_TITLE, RENAME_NOTE, RENAME_OK
+		return
+	end
+	local level = member.level or 1
+	if promptMode == "train" then
+		p.Title.Text = `TRAIN {displayName(key, member)}?`
+		p.Note.Text = `Level {level} to {level + 1}. Takes {clock(CrewConfig.trainSeconds(level))}, even while you're offline. Away from your crew until then.`
+		p.Ok.Text = `TRAIN ${commas(CrewConfig.trainCost(key, level))}`
+	else
+		local _, left = training()
+		p.Title.Text = `{displayName(key, member)} IS TRAINING`
+		p.Note.Text = `Level {level + 1} in {clock(left)}. Finish the training now?`
+		p.Ok.Text = `FINISH ${commas(CrewConfig.rushCost(left))}`
+	end
+end
+local function openPrompt(mode: string)
+	promptMode = mode
+	paintPrompt()
+	prompt.Visible = true
+	if UserInputService.PreferredInput == Enum.PreferredInput.Gamepad then
+		GuiService.SelectedObject = p.Ok
+	elseif mode == "rename" then
+		box:CaptureFocus()
+	end
+end
+
 bind(s.Rename, function()
 	local member = roster()[slots()[selected]]
 	box.Text = if member and typeof(member.name) == "string" then member.name else ""
-	prompt.Visible = true
-	if UserInputService.PreferredInput ~= Enum.PreferredInput.Gamepad then
-		box:CaptureFocus()
+	openPrompt("rename")
+end)
+
+-- TRAIN: a confirm for a level (or, while this member trains, for finishing now); busy or maxed, the server says why.
+bind(s.Train, function()
+	local key = slots()[selected]
+	local member = roster()[key]
+	if not member then
+		return
+	end
+	local trainKey = training()
+	if trainKey == key then
+		openPrompt("rush")
+	elseif trainKey or (member.level or 1) >= CrewConfig.capOf(key) then
+		manage("train", key)
+	else
+		openPrompt("train")
 	end
 end)
 
@@ -580,12 +660,18 @@ local function saveName()
 		prompt.Visible = false
 	end
 end
-bind((prompt :: any).Ok, saveName)
+bind(p.Ok, function()
+	if promptMode == "rename" then
+		saveName()
+	elseif manage(if promptMode == "train" then "train" else "rush", slots()[selected]) then
+		prompt.Visible = false
+	end
+end)
 bind((prompt :: any).Cancel, function()
 	prompt.Visible = false
 end)
 box.FocusLost:Connect(function(enter)
-	if enter and prompt.Visible then
+	if enter and prompt.Visible and promptMode == "rename" then
 		saveName()
 	end
 end)
@@ -659,9 +745,16 @@ RunService.RenderStepped:Connect(function()
 	if os.clock() - lastTick >= 1 then
 		lastTick = os.clock()
 		local list, members = slots(), roster()
+		local trainKey = training()
 		for slot = 1, CrewConfig.SLOTS do
-			if backIn(slot) or player:GetAttribute(`CrewBack{slot}`) ~= nil then
+			if backIn(slot) or player:GetAttribute(`CrewBack{slot}`) ~= nil or (trainKey and list[slot] == trainKey) then
 				paintCard(slot, list, members)
+			end
+		end
+		if trainKey then
+			paintSheet(list, members)
+			if prompt.Visible and promptMode == "rush" then
+				paintPrompt()
 			end
 		end
 	end
@@ -673,6 +766,14 @@ player.AttributeChanged:Connect(function(name)
 	end
 end)
 player.CharacterRemoving:Connect(close)
+
+-- Crew news (B5: a level from training, kills or a robbery), menu open or not.
+player:GetAttributeChangedSignal("CrewNews"):Connect(function()
+	local raw = player:GetAttribute("CrewNews")
+	if typeof(raw) == "string" then
+		NotificationController.show(string.match(raw, "^(.*)|%d+$") or raw, "CREW")
+	end
+end)
 
 -- Pop and fade, like every panel (UI.Transitions drives Root's Pop UIScale).
 Transitions.bindFrame(root, { pop = root })

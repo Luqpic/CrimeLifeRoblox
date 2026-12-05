@@ -214,6 +214,32 @@ return function(t)
 				expect.truthy(if rule == "Melee" then string.find(minus, "gun") or string.find(minus, "melee only") else string.find(minus, "no melee"))
 			end
 		end)
+
+		t.test("levels (B5): XP fills levels to the rarity cap; training cost and time grow by level; stats by level and stars", function()
+			local m = { stars = 1, level = 1, xp = 0 }
+			expect.equal(CrewConfig.xpToNext(1), 75)
+			expect.equal(CrewConfig.addXp(m, "Rookie", 74), 0)
+			expect.equal(CrewConfig.addXp(m, "Rookie", 1), 1)
+			expect.equal(m.level, 2)
+			expect.equal(m.xp, 0)
+			expect.equal(CrewConfig.addXp(m, "Rookie", 100 + 125), 2) -- (2 to 3 takes 100, 3 to 4 takes 125)
+			expect.equal(m.level, 4)
+			local capped = { stars = 1, level = 19, xp = 0 }
+			CrewConfig.addXp(capped, "Rookie", 100000)
+			expect.equal(capped.level, 20)
+			expect.equal(capped.xp, 0)
+			expect.equal(CrewConfig.addXp(capped, "Rookie", 50), 0)
+			expect.equal(CrewConfig.capOf("Titan"), 40)
+			expect.equal(CrewConfig.trainCost("Brick", 3), 450)
+			expect.equal(CrewConfig.trainCost("Rookie", 3), 225) -- "Cheap to upgrade"
+			expect.equal(CrewConfig.trainCost("TheBoss", 2), 3600) -- "Expensive to upgrade"
+			expect.equal(CrewConfig.trainSeconds(1), 120)
+			expect.equal(CrewConfig.trainSeconds(19), 2280)
+			expect.equal(CrewConfig.rushCost(61), 120)
+			expect.equal(CrewConfig.rushCost(-5), 0)
+			expect.equal(CrewConfig.statMult(1, 1), 1)
+			expect.truthy(math.abs(CrewConfig.statMult(11, 3) - 1.5) < 1e-9)
+		end)
 	end)
 	EnemyAI.crewWanted = savedWanted
 	for _, model in made do

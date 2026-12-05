@@ -215,4 +215,64 @@ function Config.cleanName(text: unknown): string?
 	return name
 end
 
+-- ===== Levels and training (B5, 2026-12-06) =====
+-- Developer pickers 2026-12-06 night: training a level takes 2 min per level reached so far (level 1 to 2: 2 min, 19 to
+-- 20: 38 min) and the member is away from the crew while it trains, one at a time; earlier: "timers plus play" (members
+-- also level from kills and banked robberies), rushing by "cash by time left" (the Robux product waits on its creation).
+Config.LEVEL_CAP = { Common = 20, Rare = 25, Epic = 30, Legendary = 40 } :: { [string]: number } -- (plan: rare stays worth it)
+Config.XP_KILL = 10 -- a gang member or officer the member takes down
+Config.XP_SCORE = 40 -- each member in a city slot when its owner banks a robbery
+Config.TRAIN_SECONDS = 120 -- per level: training from level n takes n * 120 s
+Config.TRAIN_COST = { Common = 150, Rare = 300, Epic = 600, Legendary = 1200 } :: { [string]: number } -- times the level
+-- Trade-offs that are about cost: Rookie "Cheap to upgrade", The Boss "Expensive to upgrade".
+Config.TRAIN_MULT = { Rookie = 0.5, TheBoss = 1.5 } :: { [string]: number }
+Config.RUSH_PER_MINUTE = 60 -- cash to finish now, per minute left (rounded up)
+-- Each level past the first and each star past the first add to health and damage (B6's traits multiply on top).
+Config.STAT_PER_LEVEL = 0.03
+Config.STAT_PER_STAR = 0.10
+
+function Config.capOf(key: string): number
+	return Config.LEVEL_CAP[Config.byKey[key].rarity]
+end
+
+function Config.xpToNext(level: number): number
+	return 50 + 25 * level
+end
+
+-- Add `xp` to member `key`: levels up as it fills, stopping at its cap (xp 0 there). Returns the levels gained.
+function Config.addXp(member: Member, key: string, xp: number): number
+	local cap, gained = Config.capOf(key), 0
+	if member.level >= cap then
+		member.level, member.xp = cap, 0
+		return 0
+	end
+	member.xp += math.max(0, xp)
+	while member.level < cap and member.xp >= Config.xpToNext(member.level) do
+		member.xp -= Config.xpToNext(member.level)
+		member.level += 1
+		gained += 1
+	end
+	if member.level >= cap then
+		member.xp = 0
+	end
+	return gained
+end
+
+function Config.trainCost(key: string, level: number): number
+	return math.floor(Config.TRAIN_COST[Config.byKey[key].rarity] * level * (Config.TRAIN_MULT[key] or 1))
+end
+
+function Config.trainSeconds(level: number): number
+	return Config.TRAIN_SECONDS * level
+end
+
+function Config.rushCost(secondsLeft: number): number
+	return math.ceil(math.max(0, secondsLeft) / 60) * Config.RUSH_PER_MINUTE
+end
+
+-- Health and damage multiplier from level and stars.
+function Config.statMult(level: number, stars: number): number
+	return 1 + Config.STAT_PER_LEVEL * (math.max(level, 1) - 1) + Config.STAT_PER_STAR * (math.clamp(stars, 1, Config.MAX_STARS) - 1)
+end
+
 return Config

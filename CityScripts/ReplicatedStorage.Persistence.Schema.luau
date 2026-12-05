@@ -56,6 +56,9 @@ Schema.template = {
 	crewSinceLegendary = 0,
 	crewFreeRolls = 0,
 	crewReceipts = {},
+	-- Crew B5 (2026-12-06): the member in training ("" none) and when it is done (os.time()).
+	crewTrainKey = "",
+	crewTrainEnds = 0,
 }
 
 -- Values that are COMPUTED from something else and must never be written.

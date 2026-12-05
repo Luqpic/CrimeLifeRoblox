@@ -39,5 +39,6 @@ remotes.BuyKeys.OnServerEvent:Connect(function(player: Player, key: unknown)
 end)
 
 safePlayerAdded(RosterService.ensure)
+RosterService.start() -- (B5: the training timer, crew XP from kills and banked robberies)
 
 require(script.Parent.CrewService).start() -- (loops: last)

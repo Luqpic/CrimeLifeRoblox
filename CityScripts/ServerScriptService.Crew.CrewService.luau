@@ -28,6 +28,7 @@ local ServerStorage = game:GetService("ServerStorage")
 local Workspace = game:GetService("Workspace")
 
 local CrewConfig = require(ReplicatedStorage.Crew.Config)
+local DAMAGE_ATTRIBUTE = require(ReplicatedStorage.Blaster.Constants).DAMAGE_ATTRIBUTE
 local RosterService = require(script.Parent.RosterService)
 
 local CrewService = {}
@@ -55,6 +56,9 @@ export type Member = {
 	gear: string?,
 	name: string,
 	hold: Vector3?,
+	mult: number?, -- health and damage from level and stars (Crew.Config.statMult, B5)
+	baseHealth: number?, -- the rig's own, before `mult`
+	baseDamage: number?,
 	spawnedGear: string?, -- the gear it came out with (a change brings it back carrying the new one)
 	ai: any?,
 	seat: Seat?,
@@ -330,6 +334,21 @@ local function applySettings(member: Member, ai: any)
 	end
 end
 
+-- Level and stars (B5): health and the weapon's damage times `member.mult`, kept in step in place (health keeps its share).
+local function applyStats(member: Member, ai: any)
+	local mult = member.mult or 1
+	local humanoid = ai.humanoid :: Humanoid
+	if member.baseHealth and humanoid and humanoid.Health > 0 then
+		local share = humanoid.Health / math.max(humanoid.MaxHealth, 1)
+		humanoid.MaxHealth = math.floor(member.baseHealth * mult + 0.5)
+		humanoid.Health = humanoid.MaxHealth * share
+	end
+	local weapon = ai.weapon
+	if member.baseDamage and weapon then
+		weapon:SetAttribute(DAMAGE_ATTRIBUTE, member.baseDamage * mult)
+	end
+end
+
 local function plateText(member: Member): string
 	return string.upper(`{member.name} · {member.owner.DisplayName}'s crew`)
 end
@@ -354,6 +373,9 @@ local function spawnMember(member: Member, at: Vector3?)
 	character:SetAttribute("Faction", "Crew")
 	character:SetAttribute("CrewOwner", owner.UserId)
 	character:SetAttribute("EnemyTemplate", "Crew") -- (no gang kill counts: quests, weapon XP)
+	character:SetAttribute("CrewKey", member.key) -- (its kills give it crew XP, Crew.RosterService)
+	member.baseHealth = config.maxHealth
+	member.baseDamage = tonumber(weapon:GetAttribute(DAMAGE_ATTRIBUTE))
 	config.leashRadius = nil
 	-- a friend's plate, not an enemy's red: UI.KitMap skins "CrewGUI" with the fill tinted its own colour
 	local plate = character:FindFirstChild("EnemyGUI", true)
@@ -378,6 +400,7 @@ local function spawnMember(member: Member, at: Vector3?)
 	member.ai = ai
 	member.spawnedGear = member.gear
 	applySettings(member, ai)
+	applyStats(member, ai)
 	owner:SetAttribute(`CrewBack{member.index}`, nil)
 end
 
@@ -392,7 +415,7 @@ local function remove(member: Member)
 end
 
 -- What each slot asks for: the roster's (RosterService.slotMember), or CrewDemo's Rookies following.
-type Want = { key: string, order: string, target: string, gear: string?, name: string, hold: Vector3? }
+type Want = { key: string, order: string, target: string, gear: string?, name: string, hold: Vector3?, mult: number? }
 local function wanted(owner: Player): { [number]: Want }
 	local demo = math.clamp(math.floor(tonumber(Workspace:GetAttribute("CrewDemo")) or 0), 0, CrewService.MAX)
 	local want = {}
@@ -403,10 +426,7 @@ local function wanted(owner: Player): { [number]: Want }
 		return want
 	end
 	for slot = 1, CrewConfig.SLOTS do
-		local key, order, target, gear, name, hold = RosterService.slotMember(owner, slot)
-		if key ~= "" then
-			want[slot] = { key = key, order = order, target = target, gear = gear, name = name or key, hold = hold }
-		end
+		want[slot] = RosterService.slotMember(owner, slot) -- (nil: none, locked or away training)
 	end
 	return want
 end
@@ -425,6 +445,8 @@ local function sync(owner: Player)
 			crew[index] = nil
 		else
 			member.order, member.target, member.hold, member.gear = w.order, w.target, w.hold, w.gear
+			local statsChanged = member.mult ~= w.mult
+			member.mult = w.mult
 			local ai = member.ai
 			if ai and not ai.destroyed then
 				if member.spawnedGear ~= w.gear and not member.seat then
@@ -443,6 +465,9 @@ local function sync(owner: Player)
 				end
 				if ai then
 					applySettings(member, ai)
+					if statsChanged then
+						applyStats(member, ai)
+					end
 				end
 			end
 			member.name = w.name
@@ -452,7 +477,7 @@ local function sync(owner: Player)
 	for index, w in want do
 		if not crew[index] then
 			local member: Member = { owner = owner, index = index, key = w.key, order = w.order, target = w.target,
-				gear = w.gear, name = w.name, hold = w.hold }
+				gear = w.gear, name = w.name, hold = w.hold, mult = w.mult }
 			local post = postOf(member)
 			if post then
 				crew[index] = member

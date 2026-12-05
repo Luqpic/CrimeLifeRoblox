@@ -10,7 +10,13 @@
 -- The crew menu (B4, `manage`): swap a member into a slot, fire (cash back by rarity and stars), rename (TextService),
 -- orders, first targets and gear (a weapon the owner owns, shared by type). Published for the menu as the player
 -- attribute CrewRoster (JSON); Crew.CrewService reads `slotMember` for who comes out and how they act. Saved in the profile (Schema crewRoster, crewSlots, crewBought, crewKeys,
--- crewSinceEpic, crewSinceLegendary, crewFreeRolls, crewReceipts).
+-- crewSinceEpic, crewSinceLegendary, crewFreeRolls, crewReceipts, crewTrainKey, crewTrainEnds).
+--
+-- Levels and training (B5): members gain XP from their own kills (Blaster.Events.Eliminated with a crew model as the
+-- attacker) and from robberies their owner banks (HeistEvents "banked", members in city slots), and train a level for
+-- cash on a timer that runs offline (one at a time, away from the crew meanwhile; `rush` finishes it for cash). Level
+-- and stars scale health and damage (Config.statMult, applied by Crew.CrewService). News for the menu: the player
+-- attribute CrewNews ("text|n"). `start` wires the timer loop and the XP sources (Crew.CrewServer calls it).
 local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -36,6 +42,8 @@ type State = {
 	sinceEpic: number,
 	sinceLegendary: number,
 	freeRolls: number,
+	trainKey: string, -- the member in training, "" none (B5)
+	trainEnds: number, -- os.time() it is done
 }
 local states: { [Player]: State } = {}
 local holds: { [Player]: { [string]: Vector3 } } = {} -- "Hold this spot": where, for this session only
@@ -68,6 +76,8 @@ local function publish(player: Player, state: State)
 	player:SetAttribute("CrewSlots", table.concat(state.slots, ","))
 	player:SetAttribute("CrewRoster", HttpService:JSONEncode(state.roster))
 	player:SetAttribute("CrewBought", state.bought)
+	player:SetAttribute("CrewTrainKey", state.trainKey)
+	player:SetAttribute("CrewTrainEnds", state.trainEnds)
 	local isOpen, count = open(player, state), 0
 	for slot = 1, Config.SLOTS do
 		count += if isOpen(slot) then 1 else 0
@@ -85,6 +95,8 @@ local function mirror(player: Player, state: State)
 		data.crewSinceEpic = state.sinceEpic
 		data.crewSinceLegendary = state.sinceLegendary
 		data.crewFreeRolls = state.freeRolls
+		data.crewTrainKey = state.trainKey
+		data.crewTrainEnds = state.trainEnds
 	end)
 end
 
@@ -132,6 +144,8 @@ ProfileGateway.registerHydrator(function(player, profile)
 		sinceEpic = math.max(0, tonumber(data.crewSinceEpic) or 0),
 		sinceLegendary = math.max(0, tonumber(data.crewSinceLegendary) or 0),
 		freeRolls = math.max(0, math.floor(tonumber(data.crewFreeRolls) or 0)),
+		trainKey = if typeof(data.crewTrainKey) == "string" and roster[data.crewTrainKey] then data.crewTrainKey else "",
+		trainEnds = tonumber(data.crewTrainEnds) or 0,
 	}
 	states[player] = state
 	settle(player, state)
@@ -140,7 +154,8 @@ end)
 -- A state before (or without) a loaded profile, like GachaService.ensure; the hydrator replaces it.
 function RosterService.ensure(player: Player)
 	if not states[player] then
-		local state = { roster = {}, slots = emptySlots(), bought = 0, keys = 0, sinceEpic = 0, sinceLegendary = 0, freeRolls = 0 }
+		local state = { roster = {}, slots = emptySlots(), bought = 0, keys = 0, sinceEpic = 0, sinceLegendary = 0, freeRolls = 0,
+			trainKey = "", trainEnds = 0 }
 		states[player] = state
 		publish(player, state)
 	end
@@ -390,6 +405,9 @@ function ACTIONS.fire(player, state, key)
 	if holds[player] then
 		holds[player][key] = nil
 	end
+	if state.trainKey == key then
+		state.trainKey, state.trainEnds = "", 0
+	end
 	cash.Value += refund
 	return true, `{member.name or Config.byKey[key].name} left the crew. +${refund}`
 end
@@ -495,6 +513,91 @@ function ACTIONS.hire(player, state, key)
 	return true, if duplicate then `{character.name} is now {stars} stars.` else `{character.name} joined the crew.`
 end
 
+-- ===== Levels and training (B5) =====
+
+local newsCount = 0
+local function news(player: Player, text: string)
+	newsCount += 1
+	player:SetAttribute("CrewNews", `{text}|{newsCount}`)
+end
+
+local function nameOf(state: State, key: string): string
+	local member = state.roster[key]
+	return member and member.name or Config.byKey[key].name
+end
+
+local function clock(seconds: number): string
+	seconds = math.max(0, math.ceil(seconds))
+	return string.format("%d:%02d", seconds // 60, seconds % 60)
+end
+
+-- The member in training reaches its next level now. Returns the news line.
+local function finishTraining(player: Player, state: State): string
+	local key = state.trainKey
+	local member = state.roster[key]
+	state.trainKey, state.trainEnds = "", 0
+	if not member then
+		return "Training over."
+	end
+	member.level = math.min(member.level + 1, Config.capOf(key))
+	if member.level >= Config.capOf(key) then
+		member.xp = 0
+	end
+	local text = `{nameOf(state, key)} reached level {member.level}.`
+	news(player, text)
+	return text
+end
+
+-- `xp` to member `key` (a kill, a banked robbery): saved, and news on a level up.
+local function gainXp(player: Player, state: State, key: string, xp: number)
+	local member = state.roster[key]
+	if not member then
+		return
+	end
+	if Config.addXp(member, key, xp) > 0 then
+		news(player, `{nameOf(state, key)} reached level {member.level}.`)
+	end
+	mirror(player, state)
+	publish(player, state)
+end
+
+-- Train `key` one level: cash now (Config.trainCost), back after Config.trainSeconds; away from the crew meanwhile.
+function ACTIONS.train(player, state, key)
+	local member = typeof(key) == "string" and state.roster[key]
+	if not member then
+		return false, "Not in your roster."
+	end
+	if state.trainKey ~= "" then
+		return false, if state.trainKey == key then "Already training." else `{nameOf(state, state.trainKey)} is training. One at a time.`
+	end
+	if member.level >= Config.capOf(key) then
+		return false, "Already at max level."
+	end
+	local cash = cashOf(player)
+	local price = Config.trainCost(key, member.level)
+	if not cash or cash.Value < price then
+		return false, "Not enough cash."
+	end
+	cash.Value -= price
+	local seconds = Config.trainSeconds(member.level)
+	state.trainKey, state.trainEnds = key, os.time() + seconds
+	return true, `{nameOf(state, key)} is training: level {member.level + 1} in {clock(seconds)}.`
+end
+
+-- Finish the training now for cash by the time left (Config.rushCost).
+function ACTIONS.rush(player, state)
+	if state.trainKey == "" then
+		return false, "No one is training."
+	end
+	local cash = cashOf(player)
+	local price = Config.rushCost(state.trainEnds - os.time())
+	if not cash or cash.Value < price then
+		return false, "Not enough cash."
+	end
+	cash.Value -= price
+	return true, finishTraining(player, state)
+end
+
 -- The crew menu's one remote (Crew.Remotes.Manage): `action` with its two arguments. Returns ok and a message.
 function RosterService.manage(player: Player, action: unknown, a: unknown, b: unknown): (boolean, string)
 	local state = states[player]
@@ -518,26 +621,85 @@ function RosterService.manage(player: Player, action: unknown, a: unknown, b: un
 	return okAction, message
 end
 
--- What Crew.CrewService needs about the member in `slot`: its key ("" for none or a closed slot), its order
--- (Config.orderOf), first target, gear, name and its hold spot.
-function RosterService.slotMember(player: Player, slot: number): (string, string, string, string?, string?, Vector3?)
+-- What Crew.CrewService needs about the member in `slot`, or nil (no member, a closed slot, or away training): its key,
+-- order (Config.orderOf), first target, gear, name, hold spot and stat multiplier (Config.statMult).
+export type SlotMember = { key: string, order: string, target: string, gear: string?, name: string, hold: Vector3?, mult: number }
+function RosterService.slotMember(player: Player, slot: number): SlotMember?
 	local state = states[player]
 	if not state or not open(player, state)(slot) then
-		return "", "Follow", "Nearest", nil, nil, nil
+		return nil
 	end
 	local key = state.slots[slot]
 	local member = state.roster[key]
-	if not member then
-		return "", "Follow", "Nearest", nil, nil, nil
+	if not member or key == state.trainKey then
+		return nil
 	end
 	local order = Config.orderOf(member, slot)
 	local hold = holds[player] and holds[player][key]
 	if order == "Hold" and not hold then
 		order = "Follow"
 	end
-	local name = member.name or Config.byKey[key].name
-	local gear = if member.gear and gearAllowed(player, key, member.gear) then member.gear else Config.defaultGear(key)
-	return key, order, member.target or "Nearest", gear, name, hold
+	return {
+		key = key,
+		order = order,
+		target = member.target or "Nearest",
+		gear = if member.gear and gearAllowed(player, key, member.gear) then member.gear else Config.defaultGear(key),
+		name = nameOf(state, key),
+		hold = hold,
+		mult = Config.statMult(member.level, member.stars),
+	}
+end
+
+-- The training timer (once a second, offline time included) and the XP sources. Called once by Crew.CrewServer.
+function RosterService.start()
+	task.spawn(function()
+		while true do
+			task.wait(1)
+			local now = os.time()
+			for player, state in states do
+				if state.trainKey ~= "" and now >= state.trainEnds then
+					finishTraining(player, state)
+					settle(player, state, true)
+				end
+			end
+		end
+	end)
+	-- a crew member's kill: Blaster.Events.Eliminated(attacker, humanoid, ...) with the member's model as the attacker
+	local eliminated = ServerScriptService:FindFirstChild("Blaster") and ServerScriptService.Blaster:FindFirstChild("Events")
+		and ServerScriptService.Blaster.Events:FindFirstChild("Eliminated")
+	if eliminated and eliminated:IsA("BindableEvent") then
+		eliminated.Event:Connect(function(attacker: any)
+			if typeof(attacker) ~= "Instance" or not attacker:IsA("Model") then
+				return
+			end
+			local key = attacker:GetAttribute("CrewKey")
+			local owner = Players:GetPlayerByUserId(tonumber(attacker:GetAttribute("CrewOwner")) or 0)
+			local state = owner and states[owner]
+			if state and typeof(key) == "string" then
+				gainXp(owner :: Player, state, key, Config.XP_KILL)
+			end
+		end)
+	end
+	-- a banked robbery: XP to each member in the owner's city slots (not one away training)
+	local HeistEvents = require(ServerScriptService.Heist.Services.HeistEvents) :: any
+	HeistEvents.connect(function(kind: string, _location: string, player: Player)
+		local state = kind == "banked" and states[player]
+		if not state then
+			return
+		end
+		local isOpen = open(player, state)
+		for slot = 1, Config.FOLLOWERS do
+			local key = state.slots[slot]
+			local member = state.roster[key]
+			if member and isOpen(slot) and key ~= state.trainKey then
+				if Config.addXp(member, key, Config.XP_SCORE) > 0 then
+					news(player, `{nameOf(state, key)} reached level {member.level}.`)
+				end
+			end
+		end
+		mirror(player, state)
+		publish(player, state)
+	end)
 end
 
 function RosterService.forget(player: Player)
