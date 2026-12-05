@@ -317,13 +317,31 @@ local function showButton()
 		buttonLabel.TextColor3 = hackedCount > 0 and AMBER or RED
 	end
 end
+-- The two slabs (9 studs tall, laid on their side): open, they sink their whole height under the floor (2026-12-05,
+-- developer: "for the casino lift, the doors were sticking out when you open them, fix it and polish it": they sank 5.6
+-- and stood 3.4 studs out of the floor), the second a beat after the first, eased in and out, with the door sound.
+-- They are also the doors of the lift cab behind them (Lifts.Lift: shut for a ride, open again after it).
+local LEAF_SINK = 9.4
+local function moveLeaves(open: boolean, seconds: number)
+	for i, leaf in ipairs(leaves) do
+		local goal = open and (leafHome[i] - Vector3.new(0, LEAF_SINK, 0)) or leafHome[i]
+		leaf.CanCollide = not open
+		if seconds <= 0 then
+			leaf.CFrame = goal
+		else
+			task.delay((i - 1) * 0.12, function()
+				TweenService:Create(leaf, TweenInfo.new(seconds, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut),
+					{ CFrame = goal }):Play()
+			end)
+		end
+	end
+	if seconds > 0 then
+		door.LiftPromptPart.DoorOpen:Play()
+	end
+end
 local function setDoor(open: boolean)
 	doorOpen = open
-	for i, leaf in ipairs(leaves) do
-		local goal = open and (leafHome[i] - Vector3.new(0, 5.6, 0)) or leafHome[i]
-		TweenService:Create(leaf, TweenInfo.new(Config.DoorOpenSeconds, Enum.EasingStyle.Quad), { CFrame = goal }):Play()
-		leaf.CanCollide = not open
-	end
+	moveLeaves(open, Config.DoorOpenSeconds)
 	liftPrompt.Enabled = open
 	showButton()
 end
@@ -337,33 +355,51 @@ local function resetDoor()
 	setDoor(false)
 end
 
-local function ride(player, target: CFrame, ding: Sound)
-	local character = player.Character
-	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
-	if not root then return end
-	remotes.LiftFade:FireClient(player, 0.35)
-	task.delay(0.35, function()
-		pcall(function() player:RequestStreamAroundAsync(target.Position, 2) end)
-		if player.Character == character then
-			character:PivotTo(target + Vector3.new(0, 3, 0))
-			ding:Play()
-		end
-	end)
+-- The lift (2026-12-05, developer: "I want like a lift building tween door instead of just an abrupt teleport"; picker
+-- "Step-in lift cabs, both"; it faded the screen and teleported): Lifts.Lift with two cabs (Workspace.Lifts, built by
+-- CityMerge/builds/2026-12-05-lifts.luau). Up top the space behind the vault door is the cab and the slabs are its doors
+-- (open between rides while the vault is open; "Ride Down" is liftPrompt, live only then); below, a cab behind the lift
+-- doors, called from the button outside them (upPrompt, now "Call Lift"). Down only with the vault open in an active
+-- robbery; up always.
+do
+	local Lift = require(ServerScriptService.Lifts.Lift) :: any
+	local cabs = workspace:FindFirstChild("Lifts")
+	local topCab = cabs and cabs:FindFirstChild("CasinoTop")
+	local underCab = cabs and cabs:FindFirstChild("CasinoUnder")
+	if topCab and underCab then
+		local lift = Lift.new({
+			ends = {
+				Lift.endFromCab(topCab, "Top", "CASINO", {
+					prompt = liftPrompt,
+					setDoors = moveLeaves,
+					idleOpen = function()
+						return doorOpen
+					end,
+				}),
+				Lift.endFromCab(underCab, "Under", "VAULT"),
+			},
+			floors = { "CASINO", "B1", "B2", "B3", "VAULT" },
+			canRide = function(_player: Player, id: string): (boolean, string?)
+				if id == "Top" and (not doorOpen or bank:GetState() ~= "Active") then
+					return false, "inactive"
+				end
+				return true
+			end,
+			onRefused = notifyRefused,
+		})
+		upPrompt.ActionText = "Call Lift"
+		upPrompt.RequiresLineOfSight = true -- (hidden from inside the cab behind its shut doors)
+		upPrompt.MaxActivationDistance = 7
+		upPrompt.Triggered:Connect(function(player)
+			local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+			if root and (root.Position - ugLift.LiftPromptPart.Position).Magnitude <= 12 then
+				lift:call("Under", player)
+			end
+		end)
+	else
+		warn("[CasinoServer] the casino's lift cabs are missing (Workspace.Lifts): no lift")
+	end
 end
-local function rideDown(player)
-	if not doorOpen or bank:GetState() ~= "Active" then return end
-	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
-	if not root or (root.Position - door.LiftPromptPart.Position).Magnitude > 12 then return end
-	ride(player, ugLift.Arrival.CFrame, ugLift.LiftPromptPart.LiftDing)
-end
-liftPrompt.Triggered:Connect(rideDown)
-local function rideUp(player)
-	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
-	if not root or (root.Position - ugLift.LiftPromptPart.Position).Magnitude > 12 then return end
-	local c, inward = door:GetAttribute("Center"), door:GetAttribute("Inward")
-	ride(player, CFrame.lookAt(Vector3.new(c.X, 3.3, c.Z) + inward * 6, Vector3.new(c.X, 3.3, c.Z) + inward * 12), door.LiftPromptPart.LiftDing)
-end
-upPrompt.Triggered:Connect(rideUp)
 local function pressButton(player)
 	if bank:GetState() ~= "Active" or doorOpen then return end
 	if hackedCount < Config.ComputerCount then return end

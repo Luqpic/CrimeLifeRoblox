@@ -17,6 +17,11 @@
 --   reactions (2026-12-05, picker "Drivers react") a player's car coming straight at it fast: over to the kerb, brakes
 --             hard, horn; shot or crashed (its Health drops, or it is knocked loose): the driver gets out and runs (a
 --             CivilianService civilian in its place, fleeing); fleeing, it no longer brakes for people (it runs them down)
+--   panic     (2026-12-05, developer: "instead of the driver coming out, they sometimes will just keep driving in faster
+--             speed, often running over you regardless (out of fear)"; picker "About half floor it") a driver whose car
+--             is shot or hit (not knocked loose) decides once: PANIC_SHARE of them floor it on along the road at
+--             PANIC_SPEED for PANIC_TIME s (no junction stops, nobody braked for: whoever stands in front is run over);
+--             the rest get out as above. Knocked loose, nobody can drive it: the driver gets out.
 --   physics   handed to the client of the nearest player driving within 45 studs (CarDriver.handTo): crashes between
 --             their car and an NPC car are worked out in one place (to the player's client the NPC car was a wall)
 --   knocks    rammed or blasted off its line (CarDriver: loose), it is plain physics; it goes once nobody sees it
@@ -50,6 +55,7 @@ local STEP = 8 -- studs between lane points on a straight
 local HONK_AFTER, HONK_GAP, HONK_TIME = 1.0, 5, 0.6
 local OVERTAKE_AFTER, OVERTAKE_LEN = 3, 60
 local FLEE_RANGE, FLEE_TIME = 90, 10
+local PANIC_SHARE, PANIC_SPEED, PANIC_TIME, PANIC_ACCEL = 0.5, 74, 12, 34 -- share, studs/s, s, studs/s^2
 local YIELD_RANGE, YIELD_SPEED, YIELD_SIDE = 50, 10, 6 -- a siren behind: studs, studs/s, studs toward the kerb
 local LOOSE_GONE = 15 -- s a knocked-loose car stays at least
 local HORN_ID = "rbxassetid://587945238"
@@ -147,7 +153,7 @@ type Car = {
 	car: Model, driver: any, person: Model?, edge: RoadGraph.Edge, forward: boolean, node: number,
 	waitingAt: number?, blockedSince: number?, honkAt: number, fleeUntil: number, looseAt: number?,
 	overtakeFrom: number?, lastS: number, stillSince: number?, sim: any?, knockedAt: number?,
-	handT: number?, dodgeUntil: number?, health: number?, bailed: boolean?,
+	handT: number?, dodgeUntil: number?, health: number?, bailed: boolean?, panic: boolean?, panicUntil: number?,
 }
 local cars: { Car } = {}
 
@@ -392,7 +398,20 @@ local function drive(c: Car, dt: number, now: number)
 	local health = c.car:GetAttribute("Health")
 	if typeof(health) == "number" then
 		if c.health and health < c.health - 0.5 then
-			bail(c, c.car:GetPivot().Position - d.chassis.CFrame.LookVector * 10)
+			if c.panic == nil then
+				c.panic = math.random() < PANIC_SHARE
+			end
+			if c.panic and not d.loose and not c.bailed then
+				-- floors it on, out of fear (every new hit keeps it going)
+				if now >= c.fleeUntil then
+					honk(c)
+				end
+				c.fleeUntil = now + PANIC_TIME
+				c.panicUntil = now + PANIC_TIME
+				c.car:SetAttribute("Panic", true)
+			else
+				bail(c, c.car:GetPivot().Position - d.chassis.CFrame.LookVector * 10)
+			end
 		end
 		c.health = health
 	end
@@ -413,18 +432,23 @@ local function drive(c: Car, dt: number, now: number)
 		advance(c)
 	elseif d:left() < 0.5 and degree >= 3 then
 		c.waitingAt = c.waitingAt or now
-		-- one car at a time through a junction: it holds it while it crosses (two cars waiting there pulled out together)
-		if now - c.waitingAt >= STOP and now >= (heldUntil[c.node] or 0) and not junctionBusy(c) then
+		-- one car at a time through a junction: it holds it while it crosses (two cars waiting there pulled out together);
+		-- fleeing (gunfire, a panic) it goes at once (one already waiting at the line sat there in a panic, measured)
+		if fleeing or (now - c.waitingAt >= STOP and now >= (heldUntil[c.node] or 0) and not junctionBusy(c)) then
 			heldUntil[c.node] = now + JUNCTION_HOLD
 			advance(c)
 		end
 	end
 	-- speed: cruise (or flee), slower where the path bends, to a stop at the end of what is planned, and for what is ahead
-	local want = if fleeing then FLEE_SPEED else CRUISE
+	local panicking = now < (c.panicUntil or 0)
+	if not panicking and c.car:GetAttribute("Panic") then
+		c.car:SetAttribute("Panic", nil)
+	end
+	local want = if panicking then PANIC_SPEED elseif fleeing then FLEE_SPEED else CRUISE
 	local _, dirHere = d:sample(d.s)
 	local _, dirAhead = d:sample(d.s + 18)
 	if dirHere:Dot(dirAhead) < 0.94 then
-		want = math.min(want, TURN_SPEED)
+		want = math.min(want, if panicking then TURN_SPEED * 1.7 else TURN_SPEED) -- (in a panic it takes bends hot)
 	end
 	want = math.min(want, math.sqrt(2 * BRAKE * 0.5 * math.max(d:left() - 0.5, 0)))
 	-- a siren close behind (PoliceCars): over to the kerb and slow until it has passed
@@ -442,6 +466,9 @@ local function drive(c: Car, dt: number, now: number)
 			end
 		end
 	end
+	if panicking then
+		yielding = false -- (nobody in a panic pulls over for a siren)
+	end
 	if yielding then
 		want = math.min(want, YIELD_SPEED)
 	end
@@ -449,7 +476,7 @@ local function drive(c: Car, dt: number, now: number)
 		d.lateral += math.clamp((if yielding then YIELD_SIDE else 0) - d.lateral, -6 * dt, 6 * dt)
 	end
 	-- a car coming straight at it: to the kerb, brakes on, horn
-	if headOn(c) then
+	if not panicking and headOn(c) then
 		if now >= (c.dodgeUntil or 0) then
 			honk(c)
 		end
@@ -498,7 +525,7 @@ local function drive(c: Car, dt: number, now: number)
 			want = math.max(want, 6) -- easing out round it
 		end
 	end
-	d.speed += math.clamp(want - d.speed, -BRAKE * dt, ACCEL * dt)
+	d.speed += math.clamp(want - d.speed, -BRAKE * dt, (if panicking then PANIC_ACCEL else ACCEL) * dt)
 	d:step(dt)
 	d:trim()
 end

@@ -1,8 +1,9 @@
 -- Wounded finishers and stealth takedowns (combat, 2026-11-20), the client side: shows "E  FINISH" or "E  TAKEDOWN"
 -- (StarterGui.CombatHint) when one is possible and sends it on E, gamepad X or a tap on the hint
 -- (ReplicatedStorage.Combat.Remotes.Finish). The server (Enemy.Scripts.Finishers) checks everything again.
--- "E  STOMP" (2026-12-05 night): anyone on the ground alive within FINISH_RANGE (police, gangs and civilians: downed and
--- crawling, attribute Downed, or knocked down, IsRagdolled), the nearest first.
+-- "E  STOMP" (2026-12-05 night): anyone crawling within FINISH_RANGE (police, gangs and civilians: attribute Crawling,
+-- set by Enemy.Scripts.Downed while the crawl plays), the nearest first. Only while crawling (2026-12-05 late, developer: "You can only stomp them only
+-- when they are in crawl mode"): a body knocked down but not downed gets up and is not offered.
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -34,7 +35,7 @@ local function pick(): (Model?, string?)
 			local body = model:IsA("Model") and model.PrimaryPart
 			local humanoid = model:FindFirstChildOfClass("Humanoid")
 			if body and humanoid and humanoid.Health > 0 and model:GetAttribute("TakenDown") ~= true
-				and (model:GetAttribute("Downed") == true or model:GetAttribute("IsRagdolled") == true) then
+				and model:GetAttribute("Crawling") == true then
 				local distance = (root.Position - body.Position).Magnitude
 				if distance <= FINISH_RANGE and distance < bestDistance then
 					best, bestKind, bestDistance = model, "Stomp", distance

@@ -34,6 +34,10 @@ A body the driver's client cannot push is a wall to that client: the car bucked 
 ## 2026-12-05: an NPC car is simulated where the nearest driving player is (Claude's call)
 Two machines each simulating one of two colliding cars cannot make them push each other. The nearest driver within 45 studs runs the NPC car; their client reports hits, and the server checks every report (tag, numbers, distance, who runs it) before knocking a car loose or hurting it. [[70 Batches/2026-12-05 Car Reactions Driving Death Screen Civilian Hits Police Chaos|2026-12-05 Car Reactions Driving Death Screen Civilian Hits Police Chaos]]
 
+## 2026-12-05: no stacking, panicked drivers
+- Police pull up at free spots round a target whose car stands still (and get out) instead of ramming into the pile; any driven car lifted onto something lets go, and a car resting on another slides off (Claude's calls, after reproducing the stack).
+- Picked: "About half floor it". Claude's call: they keep going forward along the road (whoever is in front is run over), not away from the attacker. [[70 Batches/2026-12-05 Police Stacking Stomp Cam Rob Clips Muggings Fleeing Drivers Lifts|2026-12-05 Police Stacking Stomp Cam Rob Clips Muggings Fleeing Drivers Lifts]]
+
 ## 2026-12-05 night: picks and calls
 - Picked: your car takes half of the damage it deals to a car; running people over costs it little (1 a person).
 - Claude's calls: loose NPC cars roll free where a client runs them (a held-still car froze and stalled the player); the server keeps the handbrake for knocked cars nobody is near (they park). [[70 Batches/2026-12-05 Night Bugs Crawl Stomp Armed Police Civilian Props|2026-12-05 Night Bugs Crawl Stomp Armed Police Civilian Props]]

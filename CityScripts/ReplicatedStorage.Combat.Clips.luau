@@ -16,6 +16,12 @@ Clips.ids = {
 	CrimePickUp = "rbxassetid://96438680246946", -- a squat and lift
 	CrimeChoke = "rbxassetid://123284190249472", -- the takedown chokehold (1.6 s)
 	CrimeStagger = "rbxassetid://119918548663254", -- an enemy's headshot stagger (0.5 s)
+	-- Robbery interactions remade (2026-12-05, Route C, Blender/_skill/CrimeLife/Civilians/rob_clips.py; pickers "Pry it
+	-- open, scoop cash", "Hack the keypad, grab cash"), uploaded as Player_Crime*:
+	CrimeRegisterOpen = "rbxassetid://128067376296781", -- a hand slammed on the register, the drawer yanked open (0.8 s)
+	CrimeRegisterLoop = "rbxassetid://101184137161568", -- scooping notes into the pockets, a glance over the shoulder (loop)
+	CrimeATMHack = "rbxassetid://129665113168110", -- a device pushed into the card slot, a hand onto the keypad (0.8 s)
+	CrimeATMLoop = "rbxassetid://126060298340458", -- fast taps, a look at the screen, the notes pulled from the cash slot (loop)
 	-- The finishers, round 3 (Blender, the animate-roblox-characters skill, uploaded 2026-12-02 night as Player_Crime*R3;
 	-- real joint limits, no clipping between the two): the wounded enemy's loop and three paired moves (the player's swing,
 	-- the enemy's fall; markers Impact / Impact1 / Impact2 and Kill, frames in Enemy.Scripts.Finishers.MOVES).
@@ -43,7 +49,10 @@ Clips.ids = {
 } :: { [string]: string }
 
 Clips.uses = {
-	Register = { "CrimeRegister", "DeviceBrowse" }, -- registers, ATMs, stealing supplies (held)
+	Register = { "CrimeRegisterLoop", "CrimeRegister", "DeviceBrowse" }, -- registers, stealing supplies (held)
+	RegisterOpen = { "CrimeRegisterOpen" }, -- first, the drawer pried open
+	ATM = { "CrimeATMLoop", "CrimeRegister" }, -- ATMs: Rob ATM, Rip Out ATM (held)
+	ATMOpen = { "CrimeATMHack" }, -- first, the device into the card slot
 	Type = { "CrimeType", "DeviceBrowse" }, -- the computer hack, the safe keypad
 	PickUp = { "CrimePickUp", "RepairKneel" }, -- picking something up
 	KneelDown = { "RepairKneel" }, -- safes, C4, lockpicks, deposit boxes: down first

@@ -1,7 +1,7 @@
 ---
 type: trap
 tags: [trap, camera, input, prompts, mouse]
-updated: 2026-12-03
+updated: 2026-12-05
 sources: ["CLAUDE.md (Known traps)", "70 Batches/FPS System/Enemy-Spread-Spawn-Rate-And-Slot-Click-Equip.md", "70 Batches/FPS System/Enemies-Climbing-Each-Other-And-Nameplate-Gap.md", "70 Batches/FPS System/FPS-Hotbar-Icon-Clash-And-Drag-Drop-Feel.md", "70 Batches/FPS System/FPS-Landing-Jolt-Root-Cause.md", "70 Batches/FPS System/FPS-Dialogue-Responses-Clickable-Fix.md", "OBT Vault/50 Engine Traps/Camera and Input Traps.md (generic traps)", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-3-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/progress.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -110,3 +110,6 @@ The roads carry invisible, non-colliding light slabs (`SurfaceLightRoad`) about 
 
 ## First person hides the body under a Scriptable camera (2026-12-03)
 In first person the PlayerModule sets every body part's `LocalTransparencyModifier` to 1; switching to a Scriptable talk camera does not reset it, so the player's body stayed invisible in the talk shot. Set the modifier to 0 for the camera's run (and leave it to the PlayerModule after). [[70 Batches/2026-12-03 Seated Talks Stuck Police Casino Lounge Crew Plan|2026-12-03 Seated Talks Stuck Police Casino Lounge Crew Plan]]
+
+## One prompt per key is shown (2026-12-05)
+With the default `Exclusivity` (OnePerButton) the engine shows one ProximityPrompt per key, and a scripted `InputHoldBegin` on a prompt it is not showing does nothing: inside a lift cab the call button's E outside (no line of sight needed) won over the panel's E. Hide prompts that should not compete (`RequiresLineOfSight` behind shut doors) and do not hang a needed action on one prompt alone (the lift also leaves on its own). [[70 Batches/2026-12-05 Police Stacking Stomp Cam Rob Clips Muggings Fleeing Drivers Lifts|2026-12-05 Police Stacking Stomp Cam Rob Clips Muggings Fleeing Drivers Lifts]]

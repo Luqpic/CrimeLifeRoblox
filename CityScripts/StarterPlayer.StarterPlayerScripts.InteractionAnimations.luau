@@ -12,9 +12,11 @@ local TweenService = game:GetService("TweenService")
 local Clips = require(ReplicatedStorage:WaitForChild("Combat"):WaitForChild("Clips"))
 local player = Players.LocalPlayer
 
--- While held (ActionText, lower case, contains the pattern): Register = grabbing; Kneel = down on a knee, then working.
+-- While held (ActionText, lower case, contains the pattern): Register = prying the drawer open, then scooping; ATM = a
+-- device into the card slot, then hacking the keypad and pulling the cash (2026-12-05, developer: "Remake the robbing
+-- cash register animation, atm gets their own animation"); Kneel = down on a knee, then working.
 local HOLDS = {
-	{ "rob register", "Register" }, { "rob atm", "Register" }, { "rip out", "Register" }, { "rob thing", "Register" },
+	{ "rob register", "Register" }, { "rob atm", "ATM" }, { "rip out", "ATM" }, { "rob thing", "Register" },
 	{ "steal supplies", "Register" },
 	{ "crack safe", "Kneel" }, { "attach c4", "Kneel" }, { "pick lock", "Kneel" }, { "deposit", "Kneel" },
 }
@@ -139,20 +141,28 @@ local function loop(use: string): AnimationTrack?
 	return track
 end
 
+-- A kind with a first part: that once, then its loop.
+local INTRO = {
+	Kneel = { "KneelDown", "KneelLoop" },
+	Register = { "RegisterOpen", "Register" },
+	ATM = { "ATMOpen", "ATM" },
+}
+
 local function start(kind: string)
 	if current == kind then
 		return
 	end
 	stop()
 	current = kind
-	if kind ~= "Kneel" then
+	local intro = INTRO[kind]
+	if not intro then
 		loop(kind)
 		return
 	end
 	local a = getAnimator()
-	local down = a and Clips.track(a, "KneelDown", cache)
+	local down = a and Clips.track(a, intro[1], cache)
 	if not down then
-		loop("KneelLoop")
+		loop(intro[2])
 		return
 	end
 	down.Looped = false
@@ -161,7 +171,7 @@ local function start(kind: string)
 	local mine = generation
 	task.delay(math.max(0.2, (if down.Length > 0 then down.Length else 0.7) - 0.1), function()
 		if generation == mine then
-			loop("KneelLoop")
+			loop(intro[2])
 		end
 	end)
 end

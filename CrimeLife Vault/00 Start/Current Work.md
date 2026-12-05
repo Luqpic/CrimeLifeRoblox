@@ -10,7 +10,17 @@ sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs 
 **Read this first after a context compaction.** It holds the request in progress, every answer the developer gave, what is done and what is next. Update it after each step. When a part is finished, it moves to a batch note in `70 Batches/` and the line here says so.
 
 
-## NEWEST request (2026-12-05 late): stomp only crawling, crawl pose under the stomp, straight into the crawl, finisher sounds, pistol walk, bug rounds. DONE, see [[70 Batches/2026-12-05 Late Stomp Crawl Pose Finisher Sounds Pistol Walk|2026-12-05 Late Stomp Crawl Pose Finisher Sounds Pistol Walk]]
+## NEWEST request (2026-12-05, after the late batch): police cars stacking, stomp camera, register and ATM clips, muggings, fleeing drivers, lifts. DONE, see [[70 Batches/2026-12-05 Police Stacking Stomp Cam Rob Clips Muggings Fleeing Drivers Lifts|2026-12-05 Police Stacking Stomp Cam Rob Clips Muggings Fleeing Drivers Lifts]]
+Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-05 Police Stacking Stomp Cam Rob Clips Muggings Fleeing Drivers Lifts|2026-12-05 Police Stacking Stomp Cam Rob Clips Muggings Fleeing Drivers Lifts]]. Save the local file at the end (allowed), then the mirrors; never publish.
+- [x] 1. Police cars stacking on each other: reproduce, find, fix.
+- [x] 2. Stomp camera: low at the victim's face, looking up at the foot, push in, hard shake on the heel.
+- [x] 3. Register clip (pry open, scoop) and ATM clip (hack keypad, grab cash), Route C, upload, wire (InteractionAnimations), GIFs.
+- [x] 4. Street muggings: gang members mug civilians now and then (aim, hands up, cash, shoot or punch if they run; others flee or call police; not near spawn plots).
+- [x] 5. Attacked NPC cars: about half floor it away (running over whoever is in front), half bail.
+- [x] 6. Lifts: step-in cabs at the bank (lobby and vault) and the casino (door and underground), sliding doors, group ride ~3 s, floor counter, shake; casino vault doors slide fully away.
+- [x] 7. Bug rounds, suites, camera home, save, mirrors, vault, commit.
+
+## Earlier request (2026-12-05 late): stomp only crawling, crawl pose under the stomp, straight into the crawl, finisher sounds, pistol walk, bug rounds. DONE, see [[70 Batches/2026-12-05 Late Stomp Crawl Pose Finisher Sounds Pistol Walk|2026-12-05 Late Stomp Crawl Pose Finisher Sounds Pistol Walk]]
 Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-05 Late Stomp Crawl Pose Finisher Sounds Pistol Walk|2026-12-05 Late Stomp Crawl Pose Finisher Sounds Pistol Walk]]. Never publish.
 - [x] 1. Stomp only while crawling (client hint and server check).
 - [x] 2. The stomped body keeps its crawl pose until the heel lands, then ragdolls.

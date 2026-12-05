@@ -137,6 +137,10 @@ end
 
 local LOOSE = 12 -- studs to the side of / above the pulled point that mean it was pushed off
 local LOOSE_FOR = 0.5 -- s it has to stay that far
+-- riding up onto something (2026-12-05, developer: "The police cars would sometimes stack on top of each other";
+-- measured: a chasing car pulled into a pile of parked ones sat 5 studs up on their roofs, under LOOSE): this far above
+-- its pulled point for LIFT_FOR s and it lets go (the caller slides a car off another, `onTopOf`)
+local LIFT, LIFT_FOR = 2.5, 0.3
 local KNOCK = 20 -- studs/s of closing speed in a hit by another car
 -- a server hitch must not drag the pulled point ahead of the car (one long frame read as a knock: all seven cars of
 -- a test went loose together)
@@ -201,7 +205,7 @@ function CarDriver.new(car: Model, template: Model, pts: { Vector3 }): Driver
 	overlap.FilterDescendantsInstances = { car, workspace:FindFirstChild("Map") or car, workspace.Terrain }
 	local self = setmetatable({
 		car = car, chassis = chassis, ride = ride(template), pts = {}, cum = {}, s = 0, speed = 0, loose = false,
-		offAt = nil, align = align, turn = turn, overlap = overlap, lateral = 0,
+		offAt = nil, liftAt = nil :: number?, align = align, turn = turn, overlap = overlap, lateral = 0,
 	}, CarDriver)
 	self:extend(pts)
 	CarDriver.byCar[car] = self
@@ -334,6 +338,16 @@ function CarDriver.step(self: Driver, dt: number): boolean
 	self:aim(CFrame.lookAt(pos, pos + dir))
 	local root = (chassis:FindFirstChild("Root") :: Attachment).WorldPosition
 	local off = root - pos
+	if off.Y > LIFT then
+		local now = os.clock()
+		self.liftAt = self.liftAt or now
+		if now - (self.liftAt :: number) > LIFT_FOR then
+			self:letGo()
+			return false
+		end
+	else
+		self.liftAt = nil
+	end
 	off -= dir * off:Dot(dir) -- (lag along the path is the pull's, not a knock)
 	if off.Magnitude > LOOSE then
 		local now = os.clock()
@@ -346,6 +360,23 @@ function CarDriver.step(self: Driver, dt: number): boolean
 		self.offAt = nil
 	end
 	return true
+end
+
+-- The car `car` rests on (another car tagged NpcCar or PlayerCar under its Chassis), or nil.
+local belowParams = RaycastParams.new()
+belowParams.FilterType = Enum.RaycastFilterType.Exclude
+function CarDriver.onTopOf(car: Model): Model?
+	local chassis = car:FindFirstChild("Chassis") :: BasePart?
+	if not chassis then
+		return nil
+	end
+	belowParams.FilterDescendantsInstances = { car }
+	local hit = workspace:Raycast(chassis.Position, Vector3.new(0, -7, 0), belowParams)
+	local model = hit and hit.Instance:FindFirstAncestorOfClass("Model")
+	while model and not CollectionService:HasTag(model, "NpcCar") and not CollectionService:HasTag(model, "PlayerCar") do
+		model = model:FindFirstAncestorOfClass("Model")
+	end
+	return if model and model ~= car then model else nil
 end
 
 -- Knocked loose (or wrecked): plain physics from now on.

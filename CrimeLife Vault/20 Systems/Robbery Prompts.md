@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, robbery, ui, prompts, shared]
-updated: 2026-12-03
+updated: 2026-12-05
 sources: ["CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Figma-ProximityPrompt-Redesign.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/Figma-ProximityPrompt-Redesign.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Prompt-Size-And-Ring-Starts-Empty.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Prompt-Liquid-Fill-And-Animations.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Prompt-Liquid-Shape-And-Hover-Lift.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Prompt-Circle-Liquid-And-Glow.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Prompt-Closes-When-Disabled.md"]
 ---
 
@@ -61,3 +61,6 @@ See [[Batch Log]].
 
 ## Per-player prompts (2026-12-03)
 A prompt with `ShowIfPlayerAttribute` shows only to players who have that attribute; `HideIfPlayerAttribute` hides it from them (`PromptUiController`). The SlowFoods back door uses `SlowFoodsKey`: the key holder sees "Use Key" alone, everyone else the lockpick (they overlapped as F and E). [[2026-12-03 Eight Bug Fixes and Street Civilians]]
+
+## Register and ATM clips (2026-12-05)
+`InteractionAnimations` plays an intro then its loop (`INTRO`): Register = RegisterOpen then Register ("rob register", "rob thing", "steal supplies"), ATM = ATMOpen then ATM ("rob atm", "rip out"), Kneel as before. Clips in `Combat.Clips`: CrimeRegisterOpen 128067376296781, CrimeRegisterLoop 101184137161568, CrimeATMHack 129665113168110, CrimeATMLoop 126060298340458 (Route C, `Blender/_skill/CrimeLife/Civilians/rob_clips.py`). [[70 Batches/2026-12-05 Police Stacking Stomp Cam Rob Clips Muggings Fleeing Drivers Lifts|2026-12-05 Police Stacking Stomp Cam Rob Clips Muggings Fleeing Drivers Lifts]]

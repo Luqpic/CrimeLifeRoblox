@@ -1,7 +1,7 @@
 ---
 type: decision
 tags: [decision, robbery]
-updated: 2026-12-03
+updated: 2026-12-05
 sources: ["CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Getaway-Distance-Replaces-Claim-Zone.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Supplier-Dialogue-On-Shared-Billboard-Engine.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Prompt-Circle-Liquid-And-Glow.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Post-Move-Fixes-And-GUI-Polish.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Performance-Optimization-And-Unification.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/NewsStation-Hacking-Randomize-Word-Button.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Shared-UI-Effects-FOV-Blur-And-Sounds.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Close-Button-Unified-With-FPS.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Timer-Hourglass-And-Duffel-Upgrade-GUI.md"]
 ---
 
@@ -10,6 +10,7 @@ sources: ["CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Getaway-Dis
 Calls about the **Robbery System** place. The code is in [[Robbery Heists and Getaway]], [[Robbery Puzzles]] and [[Robbery Prompts]]. Never edit that place unless it is named explicitly.
 
 ## Newest first
+- **2026-12-05: step-in lifts at the bank and the casino** (picker "Step-in lift cabs, both"): two cabs and a ride under shut doors; the bank's lift reuses its freight-lift door props and keeps the teleporters' rules; the casino's vault slabs are its top cab's doors. Claude's calls: the lift leaves 3.5 s after someone steps in (the E inside can lose to a call button's E), doors never shut on a rider. [[70 Batches/2026-12-05 Police Stacking Stomp Cam Rob Clips Muggings Fleeing Drivers Lifts|2026-12-05 Police Stacking Stomp Cam Rob Clips Muggings Fleeing Drivers Lifts]]
 - **2026-12-03: each casino computer's upload calls police, 2 then 3 then 4** (developer: "I suggest that when I rob teh casino, more polices show up as I hack the computers"; picker "Escalate 2, 3, then 4"), toward that computer; the casino plan may then hold 12 alive (its own waves stop at 8). [[70 Batches/2026-12-03 Seated Talks Stuck Police Casino Lounge Crew Plan|2026-12-03 Seated Talks Stuck Police Casino Lounge Crew Plan]]
 - **2026-12-03: a fingerprint match opens the vault at once** (developer: "Thsi bank vault door doesn't work when I crack the code"); closing it is still the hold. [[70 Batches/2026-12-03 Vault Door Death Lines Lively Civilians Glitch Hunt|2026-12-03 Vault Door Death Lines Lively Civilians Glitch Hunt]]
 - **2026-12-02: the casino upload ring is 12 studs** (picker "12 studs", back to the original; it was 18 since the morning). [[2026-12-02 Crates Thug Facing Guard Baton Finishers]]

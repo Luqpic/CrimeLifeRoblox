@@ -249,6 +249,12 @@ function HitReaction.react(humanoid: Humanoid, from: Vector3, weapon: Instance?,
 	local civilian = CollectionService:HasTag(character, "Civilian")
 	tell(character, part, from, if kind == "knockdown" then 2 elseif kind == "stagger" then 1 else 0, point, melee,
 		if civilian then CIV_KICK else 1)
+	-- the hit that puts it down (it crawls at once, Enemy.Scripts.Downed), or one on a body already crawling: no fall, no
+	-- stagger, no push first (2026-12-05 late, developer: they "ragdoll, get back up, then get back down to crawl")
+	local Downed = require(script.Parent:WaitForChild("Downed")) :: any
+	if Downed.willDown(character) or Downed.isDown(character) then
+		return
+	end
 	if civilian then
 		if civilianFall(character, root, from, melee, kind) then
 			return

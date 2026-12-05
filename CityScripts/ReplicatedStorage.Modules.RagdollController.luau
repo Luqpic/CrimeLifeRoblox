@@ -324,12 +324,20 @@ local GETUP_FALLBACK = 1.2 -- s held when a clip is missing or fails to load
 -- A clip cannot move the root, and both end on the rest pose over it: at their first frame the LowerTorso part lies
 -- this far behind the root (studs along the facing, measured in Studio on the clips; Blender's joint offsets were 1.3
 -- and 0.95), so the root goes that far ahead of it.
-local GETUP_HIPS_BEHIND = { GetUpBack = 1.5, GetUpFront = 0.75 }
+-- Crawl (2026-12-05 late, Enemy.Scripts.Downed sets CrawlNext): a body downed while it lay as a ragdoll recovers straight
+-- into the crawl's first pose, face down, head toward the front (crawl_clips.py: the hips 1.1 behind the root, 0.5 up)
+local GETUP_HIPS_BEHIND = { GetUpBack = 1.5, GetUpFront = 0.75, Crawl = 1.1 }
 -- and this high above the floor (measured the same way): the root's height comes from where the hips really lie, within
 -- GETUP_FLOOR_SLACK of the floor under them (a body on a kerb or a bench dropped 1.1 studs when the clip took over)
-local GETUP_HIPS_UP = { GetUpBack = 0.46, GetUpFront = 0.77 }
+local GETUP_HIPS_UP = { GetUpBack = 0.46, GetUpFront = 0.77, Crawl = 0.5 }
 local GETUP_FLOOR_SLACK = 0.8
 local getUpTracks: { [Humanoid]: { [string]: AnimationTrack } } = setmetatable({}, { __mode = "k" }) :: any
+-- The body's clip cache (Combat.Clips.track): Downed takes the crawl track recover started from here.
+function RagdollController.clipCache(humanoid: Humanoid): { [string]: AnimationTrack }
+	local cache = getUpTracks[humanoid] or {}
+	getUpTracks[humanoid] = cache
+	return cache
+end
 local function flatten(v: Vector3): Vector3
 	return Vector3.new(v.X, 0, v.Z)
 end
@@ -420,12 +428,13 @@ local function startGetUp(character: Model, humanoid: Humanoid, rootPart: BasePa
 	if along.Magnitude < 0.05 then
 		along = Vector3.new(0, 0, -1)
 	end
-	local facing = if onFront then along.Unit else -along.Unit
+	local crawl = character:GetAttribute("CrawlNext") == true
+	local facing = if onFront or crawl then along.Unit else -along.Unit
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	params.FilterDescendantsInstances = { character }
 	params.RespectCanCollide = true
-	local use = if onFront then "GetUpFront" else "GetUpBack"
+	local use = if crawl then "Crawl" elseif onFront then "GetUpFront" else "GetUpBack"
 	local hit = workspace:Raycast(lower.Position + Vector3.new(0, 2, 0), Vector3.new(0, -12, 0), params)
 	local groundY = lower.Position.Y - GETUP_HIPS_UP[use]
 	if hit then
@@ -448,9 +457,12 @@ local function startGetUp(character: Model, humanoid: Humanoid, rootPart: BasePa
 	rootPart.CFrame = CFrame.lookAt(at, at + facing)
 	character:SetAttribute(GETTING_UP_ATTRIBUTE, true)
 	track.Priority = Enum.AnimationPriority.Action4
-	track.Looped = false
+	track.Looped = crawl
 	local started = os.clock()
 	track:Play(0)
+	if crawl then
+		return 0.05, pose -- crawling at once: the root is let go straight after (Downed moves it)
+	end
 	while track.Length <= 0 and os.clock() - started < 1 do
 		task.wait()
 	end

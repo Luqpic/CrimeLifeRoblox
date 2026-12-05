@@ -11,7 +11,12 @@
 --            every REPLAN s; within DIRECT_RANGE and in sight, straight at them, each car its own role: 1 rams them,
 --            2 cuts in ahead, 3 and 4 hit their sides (boxing them in). Faster than traffic, slower round bends.
 --   on foot  the target out of the car: the cars pull up beside them and their officers get out (spawnBackup: they
---            leave once the player is clear); the parked car stays, siren on, until nobody sees it
+--            leave once the player is clear); the parked car stays, siren on, until nobody sees it. Also a target
+--            whose car stands still (under STILL studs/s) within BOX_RANGE: boxed in, the car pulls up and the officer
+--            gets out. Each pull-up stops at a free spot round the target (`freeSpot`: no car within SPOT_CLEAR)
+--            (2026-12-05, developer: "The police cars would sometimes stack on top of each other"; measured: 10 cars
+--            parked round a stopped target and the next one drove up onto two of them and stayed 5 studs up)
+--   stacked  a loose or parked car found resting on another car slides off it (`unstack`, CarDriver.onTopOf)
 --   clear    under 3 stars, the target gone or dead: siren off, back onto the roads, away; gone once out of sight
 --   knocks   it shoves traffic aside and rams players' cars without letting go; pushed well off its line (CarDriver:
 --            loose), it rolls to a stop on its suspension and its officer gets out
@@ -57,6 +62,8 @@ local REPLAN = 0.3
 local ROUTE_KEEP = 2.5
 local LEAD = 0.45 -- s ahead of the target's motion the cars aim
 local OUT_RANGE = 60 -- studs: a car this near a target on foot pulls up and its officer gets out
+local BOX_RANGE, STILL = 45, 4 -- studs, studs/s: a target's car this near and this slow is boxed in (pull up, get out)
+local SPOT_CLEAR = 9 -- studs from any car (or another pull-up's stop) a pull-up spot must be
 local FOOT_SPEED = 30 -- studs/s at most toward a target on foot
 local STUCK_FOR = 4
 local FLUNG = 120 -- studs/s: a parked car going faster than this is stopped where it is
@@ -75,6 +82,7 @@ type Unit = {
 	car: Model, driver: any, person: Model?, target: Player?, role: number, mode: string, replanAt: number,
 	unseenSince: number?, sim: any?, stillSince: number?, outDone: boolean?, direct: boolean?, want: number?,
 	goal: number?, routeUntil: number?, stuckSince: number?, handT: number?, gunner: Gunner?, leanUntil: number?,
+	stopAt: Vector3?, stackCheckAt: number?,
 }
 type Gunner = {
 	person: Model, tool: Tool, seat: Seat, side: number, nextAt: number, weld: Weld?, c0: CFrame?,
@@ -443,6 +451,51 @@ local function getOut(u: Unit)
 	pcall(PoliceDispatcher.spawnBackup, "Police", ground(door.Position) + Vector3.new(0, 3, 0), u.target)
 end
 
+-- A stop round `center` for a pull-up coming from `from`: on the near side first, then round, then further out; no car
+-- (or another unit's stop) within SPOT_CLEAR.
+local function freeSpot(center: Vector3, from: Vector3, me: Unit): Vector3
+	local base = flat(from - center)
+	base = if base.Magnitude > 0.1 then base.Unit else Vector3.new(1, 0, 0)
+	local function clear(p: Vector3): boolean
+		for _, tag in { "NpcCar", "PlayerCar" } do
+			for _, other in CollectionService:GetTagged(tag) do
+				if other ~= me.car and other:IsA("Model") and flat(other:GetPivot().Position - p).Magnitude < SPOT_CLEAR then
+					return false
+				end
+			end
+		end
+		for _, u in units do
+			if u ~= me and u.stopAt and flat(u.stopAt - p).Magnitude < SPOT_CLEAR then
+				return false
+			end
+		end
+		return true
+	end
+	for _, r in { 14, 21, 28 } do
+		for _, deg in { 0, 35, -35, 70, -70, 110, -110, 150, -150, 180 } do
+			local p = ground(center + (CFrame.Angles(0, math.rad(deg), 0) * base) * r)
+			if clear(p) then
+				return p
+			end
+		end
+	end
+	return ground(center + base * 34) -- (crowded all round: it stops further out)
+end
+
+-- Off another car it came to rest on: unanchored and slid off, away from the other car's middle.
+local function unstack(u: Unit)
+	local under = CarDriver.onTopOf(u.car)
+	local chassis = u.car:FindFirstChild("Chassis") :: BasePart?
+	if not (under and chassis) then
+		return
+	end
+	local away = flat(chassis.Position - under:GetPivot().Position)
+	away = if away.Magnitude > 0.5 then away.Unit else chassis.CFrame.RightVector
+	chassis.Anchored = false
+	u.stillSince = nil
+	chassis.AssemblyLinearVelocity = away * 24 + Vector3.new(0, 8, 0)
+end
+
 -- the plan for a chasing car: the roads to the target's road, or straight at its role's spot when near and in sight
 local function plan(u: Unit, now: number)
 	local player = u.target :: Player
@@ -461,7 +514,12 @@ local function plan(u: Unit, now: number)
 	if dist < DIRECT_RANGE and inSight(here, tpos) then
 		local aim = tpos + tvel * LEAD
 		local role = (u.role - 1) % 4 + 1 -- (5 and 6 as 1 and 2)
-		if role == 2 then
+		-- (5 and 6 had 1's and 2's exact spots: two cars pulled to one point pushed one up onto the other)
+		if u.role == 5 then
+			aim += -fwd * 9 - right * 4 -- rams from behind on the left
+		elseif u.role == 6 then
+			aim += fwd * 44 + right * 5 -- cuts in further ahead
+		elseif role == 2 then
 			aim += fwd * 28 -- cut in ahead
 		elseif role == 3 then
 			aim += -right * 5 + fwd * 4
@@ -598,10 +656,15 @@ local function step(u: Unit, dt: number, now: number, roots: { BasePart })
 	end
 	if u.mode == "chase" then
 		local root = rootOf(player :: Player) :: BasePart
-		if not carOf(player :: Player) and flat(root.Position - u.car:GetPivot().Position).Magnitude < OUT_RANGE then
-			-- on foot and near: pull up beside them, then the officer gets out
+		local tcar = carOf(player :: Player)
+		local tchassis = tcar and tcar:FindFirstChild("Chassis") :: BasePart?
+		local distance = flat(root.Position - u.car:GetPivot().Position).Magnitude
+		local boxed = tchassis ~= nil and distance < BOX_RANGE and flat(tchassis.AssemblyLinearVelocity).Magnitude < STILL
+		if (not tcar and distance < OUT_RANGE) or boxed then
+			-- on foot and near, or boxed in: pull up at a free spot beside them, then the officer gets out
 			u.mode = "pullup"
-			local stop = ground(root.Position + flat(u.car:GetPivot().Position - root.Position).Unit * 14)
+			local stop = freeSpot(root.Position, u.car:GetPivot().Position, u)
+			u.stopAt = stop
 			d:setPath({ stop })
 			u.want = 25
 		elseif now >= u.replanAt then
@@ -613,6 +676,7 @@ local function step(u: Unit, dt: number, now: number, roots: { BasePart })
 			d:letGo()
 			getOut(u)
 		end
+		-- (something in the way of the stop: it parks where it is after STUCK_FOR, below)
 	end
 	-- speed: what the plan wants, slower in bends on the roads, to a stop at the end of a planned route
 	local want = u.want or ROAD_SPEED
@@ -640,7 +704,7 @@ local function step(u: Unit, dt: number, now: number, roots: { BasePart })
 	d:trim()
 	-- wedged (it wants to go and has not moved for STUCK_FOR s): it parks and its officer gets out on foot
 	local chassis = d.chassis
-	if want > 10 and chassis.AssemblyLinearVelocity.Magnitude < 2 and u.mode == "chase" then
+	if want > 10 and chassis.AssemblyLinearVelocity.Magnitude < 2 and (u.mode == "chase" or u.mode == "pullup") then
 		u.stuckSince = u.stuckSince or now
 		if now - (u.stuckSince :: number) > STUCK_FOR then
 			u.mode = "parked"
@@ -750,6 +814,11 @@ RunService.Heartbeat:Connect(function(dt)
 		end
 		step(u, dt, now, roots)
 		lean(u, now)
+		-- (twice a second: a loose or parked car resting on another car slides off it)
+		if u.driver.loose and now >= (u.stackCheckAt or 0) then
+			u.stackCheckAt = now + 0.5
+			unstack(u)
+		end
 		if u.mode ~= "chase" and u.mode ~= "pullup" then
 			local at = u.car:GetPivot().Position
 			local stillWanted = u.target and u.target.Parent and starsOf(u.target) >= 1

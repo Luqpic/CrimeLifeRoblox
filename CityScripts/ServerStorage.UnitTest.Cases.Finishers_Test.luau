@@ -44,6 +44,45 @@ return function(t)
 		expect.truthy(Clips.id("Dazed"))
 	end)
 
+	t.test("stomp only while crawling; who goes down (2026-12-05 late)", function()
+		local CollectionService = game:GetService("CollectionService")
+		local ENEMY_TAG = require(game:GetService("ReplicatedStorage").Enemy.Constants).ENEMY_TAG
+		local Downed = require(game:GetService("ServerScriptService").Enemy.Scripts.Downed)
+		local function body(tag: string, health: number): (Model, Humanoid)
+			local model = Instance.new("Model")
+			local humanoid = Instance.new("Humanoid")
+			humanoid.MaxHealth = 100
+			humanoid.Health = health
+			humanoid.Parent = model
+			CollectionService:AddTag(model, tag)
+			return model, humanoid
+		end
+		-- the stomp: a downed body only once its crawl plays (not while it lands, not while it gets up)
+		local civ, civHumanoid = body("Civilian", 5)
+		civ:SetAttribute("Downed", true)
+		expect.equal(Finishers.onGround(civ), false)
+		civ:SetAttribute("Crawling", true)
+		expect.equal(Finishers.onGround(civ), true)
+		civHumanoid.Health = 0
+		expect.equal(Finishers.onGround(civ), false)
+		civ:Destroy()
+		-- down at 35 % (civilians) or 30 % (police, gangs), once a life, never when wounded
+		local walker, walkerHumanoid = body("Civilian", 50)
+		expect.equal(Downed.willDown(walker), false)
+		walkerHumanoid.Health = 30
+		expect.equal(Downed.willDown(walker), true)
+		walker:SetAttribute("WasDowned", true)
+		expect.equal(Downed.willDown(walker), false)
+		walker:Destroy()
+		local cop, copHumanoid = body(ENEMY_TAG, 32)
+		expect.equal(Downed.willDown(cop), false)
+		copHumanoid.Health = 25
+		expect.equal(Downed.willDown(cop), true)
+		cop:SetAttribute("Wounded", true)
+		expect.equal(Downed.willDown(cop), false)
+		cop:Destroy()
+	end)
+
 	t.test("request: refuses a model that is not a tagged enemy", function()
 		local player = game:GetService("Players"):GetPlayers()[1]
 		expect.truthy(player)

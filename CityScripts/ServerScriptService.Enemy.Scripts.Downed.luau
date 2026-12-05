@@ -1,37 +1,66 @@
 --!strict
 -- Downed (2026-12-05 night, developer: "Add crawl animation for enemies/police/civilians when they are crawling";
 -- picker "Crawl away, then get up"): a body shot down to low health drops and crawls slowly away from whoever did it.
+--   willDown(model)            would this hit's result put it down now? Civilians at CIVILIAN_AT of their health or
+--                              less, police and gangs (ENEMY_TAG, not Wounded) at DOWN_AT; once a life (WasDowned),
+--                              never a player, never one in a seat (a police car's gunner, a driver: no crawl in a car).
+--                              HitReaction asks it so the downing hit throws no one down first.
 --   start(model, from, onUp?)  the Combat.Clips Crawl loop over everything (Action4), the humanoid walking at
 --                              CRAWL_SPEED away from `from`; health down to LAST_HEALTH, so any hit finishes it (through
 --                              the shot's own damage: kill credit, XP and cash as any kill); police and gangs hold fire
 --                              (StunnedUntil, which EnemyAI obeys; it leaves the walk speed of a Downed body alone).
---                              Left alone CRAWL_TIME s it gets up (GetUpFront, face down to standing) and `onUp` runs.
---                              Attribute Downed on the model meanwhile (the stomp finisher, CombatActions; bars).
---   stop(model)                ends it at once (killed, stomped, removed)
--- Police and gangs: a player's hit that leaves one at DOWN_AT of its health or less, once a life (here, from Blaster's
--- Damaged). Civilians: CivilianService's downed mode calls start (it adds the begging).
+--                              A body still down as a ragdoll (a car, a blast) crawls the moment it lands: attribute
+--                              CrawlNext makes RagdollController recover it straight into the crawl's first pose
+--                              (2026-12-05 late, developer: "they become low health and ragdoll, get back up, then get
+--                              back down to crawl ... if they need to crawl already, they immediately enter crawl mode").
+--                              Left alone CRAWL_TIME s it gets up (GetUpFront: getting up only to walk) and `onUp` runs.
+--                              Attribute Downed on the model meanwhile (bars, EnemyAI); attribute Crawling only while
+--                              the crawl plays (not landing, not getting up): the stomp takes those only (isCrawling).
+--   hold(model)                the stomp: the crawl freezes in its pose, the body stays put (anchored) until it dies
+--   stop(model)                ends it at once (killed, removed)
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local Clips = require(ReplicatedStorage.Combat.Clips)
+local RagdollController = require(ReplicatedStorage.Modules.RagdollController) :: any
 local ENEMY_TAG = require(ReplicatedStorage.Enemy.Constants).ENEMY_TAG
 
 local Downed = {}
 Downed.DOWN_AT = 0.3
+Downed.CIVILIAN_AT = 0.35
 Downed.CRAWL_TIME = 8
 Downed.CRAWL_SPEED = 2.6
 Downed.LAST_HEALTH = 5
 Downed.ATTRIBUTE = "Downed"
 local STEP = 0.25
+local LAND_WAIT = 6 -- s at most a thrown body takes to land before it crawls
 
-type State = { token: number, crawl: AnimationTrack?, walkSpeed: number }
+type State = { crawl: AnimationTrack?, walkSpeed: number, held: boolean? }
 local states: { [Model]: State } = {}
-local tokens: { [Model]: number } = setmetatable({}, { __mode = "k" }) :: any
 
 function Downed.isDown(model: Instance): boolean
 	return model:GetAttribute(Downed.ATTRIBUTE) == true
+end
+
+function Downed.isCrawling(model: Instance): boolean
+	return model:GetAttribute("Crawling") == true
+end
+
+function Downed.willDown(model: Instance): boolean
+	local humanoid = model:FindFirstChildOfClass("Humanoid")
+	if not humanoid or humanoid.Health <= 0 or humanoid.SeatPart or model:GetAttribute("WasDowned") or Downed.isDown(model)
+		or model:GetAttribute("TakenDown") or Players:GetPlayerFromCharacter(model) then
+		return false
+	end
+	if CollectionService:HasTag(model, "Civilian") then
+		return humanoid.Health <= humanoid.MaxHealth * Downed.CIVILIAN_AT
+	end
+	if CollectionService:HasTag(model, ENEMY_TAG) then
+		return not model:GetAttribute("Wounded") and humanoid.Health <= humanoid.MaxHealth * Downed.DOWN_AT
+	end
+	return false
 end
 
 local function finish(model: Model, state: State)
@@ -43,6 +72,8 @@ local function finish(model: Model, state: State)
 		state.crawl:Stop(0.2)
 	end
 	model:SetAttribute(Downed.ATTRIBUTE, nil)
+	model:SetAttribute("Crawling", nil)
+	model:SetAttribute("CrawlNext", nil)
 end
 
 function Downed.stop(model: Model)
@@ -52,59 +83,106 @@ function Downed.stop(model: Model)
 	end
 end
 
+function Downed.hold(model: Model)
+	local state = states[model]
+	local humanoid = model:FindFirstChildOfClass("Humanoid")
+	local root = humanoid and humanoid.RootPart
+	if not (state and humanoid and root) then
+		return
+	end
+	state.held = true
+	if state.crawl then
+		state.crawl:AdjustSpeed(0)
+	end
+	humanoid.WalkSpeed = 0
+	humanoid:MoveTo(root.Position)
+	root.AssemblyLinearVelocity = Vector3.zero
+	root.Anchored = true
+end
+
 function Downed.start(model: Model, from: Vector3?, onUp: (() -> ())?): boolean
 	local humanoid = model:FindFirstChildOfClass("Humanoid")
 	local root = humanoid and humanoid.RootPart
-	if not (humanoid and root) or humanoid.Health <= 0 or states[model] or model:GetAttribute("IsRagdolled")
-		or model:GetAttribute("TakenDown") then
+	local animator = humanoid and humanoid:FindFirstChildOfClass("Animator")
+	if not (humanoid and root and animator) or humanoid.Health <= 0 or states[model] or model:GetAttribute("TakenDown")
+		or not Clips.id("Crawl") then
 		return false
 	end
-	local animator = humanoid:FindFirstChildOfClass("Animator")
-	local crawl = animator and Clips.track(animator, "Crawl", {})
-	if not crawl then
-		return false
-	end
-	tokens[model] = (tokens[model] or 0) + 1
-	local state: State = { token = tokens[model], crawl = crawl, walkSpeed = humanoid.WalkSpeed }
+	local state: State = { crawl = nil, walkSpeed = humanoid.WalkSpeed }
 	states[model] = state
 	model:SetAttribute(Downed.ATTRIBUTE, true)
+	model:SetAttribute("WasDowned", true)
 	humanoid.Health = math.min(humanoid.Health, Downed.LAST_HEALTH)
-	root:SetAttribute("StunnedUntil", math.max(root:GetAttribute("StunnedUntil") or 0, os.clock() + Downed.CRAWL_TIME + 2))
-	crawl.Priority = Enum.AnimationPriority.Action4
-	crawl.Looped = true
-	crawl:Play(0.25)
-	local away = if from then Vector3.new(root.Position.X - from.X, 0, root.Position.Z - from.Z) else -root.CFrame.LookVector
-	away = if away.Magnitude > 0.1 then away.Unit else -root.CFrame.LookVector
+	root:SetAttribute("StunnedUntil", math.max(root:GetAttribute("StunnedUntil") or 0, os.clock() + Downed.CRAWL_TIME + LAND_WAIT))
+	humanoid.Died:Once(function()
+		local s = states[model]
+		if s then
+			if s.held and root.Parent then
+				root.Anchored = false
+			end
+			finish(model, s)
+		end
+	end)
 	task.spawn(function()
+		-- (a frame first: the hit that downed it fires Damaged before it throws the body, ShotResolver.hurt)
+		task.wait()
+		-- still a ragdoll (thrown by a car, a blast, a fall): it crawls the moment it lands, no get-up first
+		if model:GetAttribute("IsRagdolled") then
+			model:SetAttribute("CrawlNext", true)
+			local t0 = os.clock()
+			while (model:GetAttribute("IsRagdolled") or model:GetAttribute("GettingUp")) and states[model] == state
+				and humanoid.Health > 0 and os.clock() - t0 < LAND_WAIT do
+				task.wait(0.1)
+			end
+			model:SetAttribute("CrawlNext", nil)
+		end
+		if states[model] ~= state or humanoid.Health <= 0 then
+			return
+		end
+		-- (RagdollController's own track when it recovered it into the crawl: one track, already playing)
+		local crawl = Clips.track(animator :: Animator, "Crawl", RagdollController.clipCache(humanoid))
+		if not crawl then
+			finish(model, state)
+			return
+		end
+		state.crawl = crawl
+		crawl.Priority = Enum.AnimationPriority.Action4
+		crawl.Looped = true
+		if not crawl.IsPlaying then
+			crawl:Play(0.2)
+		end
+		model:SetAttribute("Crawling", true)
+		local away = if from then Vector3.new(root.Position.X - from.X, 0, root.Position.Z - from.Z) else -root.CFrame.LookVector
+		away = if away.Magnitude > 0.1 then away.Unit else -root.CFrame.LookVector
 		local t0 = os.clock()
-		while states[model] == state and humanoid.Parent and humanoid.Health > 0 and os.clock() - t0 < Downed.CRAWL_TIME do
+		while states[model] == state and not state.held and humanoid.Parent and humanoid.Health > 0
+			and os.clock() - t0 < Downed.CRAWL_TIME do
 			humanoid.WalkSpeed = Downed.CRAWL_SPEED
 			humanoid:MoveTo(root.Position + away * 6)
 			local moving = Vector3.new(root.AssemblyLinearVelocity.X, 0, root.AssemblyLinearVelocity.Z).Magnitude > 0.8
 			crawl:AdjustSpeed(if moving then 1 else 0.35)
 			task.wait(STEP)
 		end
-		if states[model] ~= state then
-			return -- stopped meanwhile (killed or stomped)
+		if states[model] ~= state or state.held then
+			return -- killed, or held for a stomp
 		end
 		if not (humanoid.Parent and humanoid.Health > 0) then
 			finish(model, state)
 			return
 		end
-		-- up again: the face-down get-up, standing still for it, then back to what it was doing
+		-- up again (getting up is for walking on): the face-down get-up, standing still for it
+		model:SetAttribute("Crawling", nil)
 		humanoid:MoveTo(root.Position)
 		humanoid.WalkSpeed = 0
-		local getUp = animator and Clips.track(animator :: Animator, "GetUpFront", {})
+		local getUp = Clips.track(animator :: Animator, "GetUpFront", RagdollController.clipCache(humanoid))
 		if getUp then
 			getUp.Priority = Enum.AnimationPriority.Action4
 			getUp.Looped = false
 			getUp:Play(0.2)
 		end
-		if state.crawl then
-			state.crawl:Stop(0.2)
-		end
+		crawl:Stop(0.2)
 		task.wait(if getUp and getUp.Length > 0 then getUp.Length else 1.4)
-		if states[model] ~= state then
+		if states[model] ~= state or state.held then
 			return
 		end
 		finish(model, state)
@@ -116,14 +194,10 @@ function Downed.start(model: Model, from: Vector3?, onUp: (() -> ())?): boolean
 			end
 		end
 	end)
-	humanoid.Died:Once(function()
-		Downed.stop(model)
-	end)
 	return true
 end
 
--- Police and gangs (ENEMY_TAG): a player's hit that leaves one low goes down, once a life.
-local wasDowned: { [Humanoid]: boolean } = setmetatable({}, { __mode = "k" }) :: any
+-- Police and gangs (ENEMY_TAG): a player's hit that leaves one low goes down, once a life (willDown).
 local started = false
 function Downed.listen()
 	if started then
@@ -136,12 +210,9 @@ function Downed.listen()
 			return
 		end
 		local model = humanoid.Parent
-		if not (model and model:IsA("Model")) or not CollectionService:HasTag(model, ENEMY_TAG) or wasDowned[humanoid]
-			or humanoid.Health <= 0 or humanoid.Health > humanoid.MaxHealth * Downed.DOWN_AT
-			or model:GetAttribute("Wounded") or Players:GetPlayerFromCharacter(model) then
+		if not (model and model:IsA("Model")) or not CollectionService:HasTag(model, ENEMY_TAG) or not Downed.willDown(model) then
 			return
 		end
-		wasDowned[humanoid] = true
 		local theirs = attacker.Character and attacker.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
 		Downed.start(model, if theirs then theirs.Position else nil)
 	end)

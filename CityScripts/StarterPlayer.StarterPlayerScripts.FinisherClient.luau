@@ -11,6 +11,11 @@
 --             finisher and shakes by distance for anyone near
 --   camera    FinishFx("Begin", model, seconds), to the finisher only: a side-on camera pushing in slowly with the
 --             cinematic bars, every other GUI off the screen, then a glide back to the player's own view
+--   blows     FinishFx("Blows", model, finisher, use, times, soundId) (2026-12-05 late, developer: "sounds doesn't sync
+--             with finishers"): each blow (the impact above) plays when THIS screen's copy of the finisher's clip (the
+--             Combat.Clips use, on his Animator) reaches its time; the clip can start late here (loading, the network),
+--             so a timer from the server ran ahead of it. Without the clip in 1 s, by the clock. The finisher clips are
+--             preloaded at join.
 local CollectionService = game:GetService("CollectionService")
 local Debris = game:GetService("Debris")
 local Players = game:GetService("Players")
@@ -24,6 +29,7 @@ local Kit = require(UI:WaitForChild("Kit"))
 local CameraShake = require(UI:WaitForChild("CameraShake"))
 local CinematicBars = require(UI:WaitForChild("CinematicBars"))
 local fxRemote = ReplicatedStorage:WaitForChild("Combat"):WaitForChild("Remotes"):WaitForChild("FinishFx") :: RemoteEvent
+local Clips = require(ReplicatedStorage.Combat:WaitForChild("Clips")) :: any
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
@@ -189,15 +195,16 @@ local function sound(id: string, parent: Instance, volume: number, speed: number
 	Debris:AddItem(s, 4)
 end
 
-local function impact(model: Model, heavy: boolean, soundId: string, finisher: Player?)
-	local head = model:FindFirstChild("Head") :: BasePart?
+local function impact(model: Model, heavy: boolean, soundId: string, finisher: Player?, onBack: boolean?)
+	-- (a stomp lands on the back: the torso; every other finisher's blows on the crown)
+	local head = model:FindFirstChild(if onBack then "UpperTorso" else "Head") :: BasePart?
 	if not head then
 		return
 	end
 	local k = if heavy then 1.45 else 1
 	local at = Instance.new("Attachment")
 	at.Name = "FinishHit"
-	at.Position = Vector3.new(0, 0.45, 0) -- the crown, where the blows land
+	at.Position = if onBack then Vector3.zero else Vector3.new(0, 0.45, 0)
 	at.Parent = head
 	burst(at, { -- the flash
 		Texture = PARTICLES .. "explosion01_core_main.dds",
@@ -255,7 +262,8 @@ local function impact(model: Model, heavy: boolean, soundId: string, finisher: P
 	Debris:AddItem(at, 2)
 
 	if finisher == player then
-		CameraShake.shake(if heavy then 1.2 else 0.75, if heavy then 0.45 else 0.3)
+		-- (the stomp's heel: a hard kick, picker "Low at their face")
+		CameraShake.shake(if onBack then 1.8 elseif heavy then 1.2 else 0.75, if onBack then 0.5 elseif heavy then 0.45 else 0.3)
 	else
 		local camera = workspace.CurrentCamera
 		local d = if camera then (camera.CFrame.Position - head.Position).Magnitude else math.huge
@@ -267,7 +275,7 @@ end
 
 ------------------------------------------------------------------------------------------------ camera
 local CAMERA_STEP = "FinisherCamera"
-local shot: { model: Model, started: number, length: number, side: number, reach: number }? = nil
+local shot: { model: Model, started: number, length: number, side: number, reach: number, stomp: boolean? }? = nil
 
 -- Nothing in the way of the camera, people included (a thug beside you filled half the shot): a 1.2 stud sphere swept
 -- from the pair to the eye.
@@ -285,6 +293,34 @@ local function clear(from: Vector3, to: Vector3): boolean
 	return workspace:Spherecast(from, 1.2, to - from, params) == nil
 end
 
+-- The stomp (2026-12-05, developer: "more close up and the camera faces the face of the person getting stomped"; picker
+-- "Low at their face"): on the ground in front of the face, a little to the side, looking along the body up at the
+-- foot coming down, pushing in over the stomp.
+local function stompGoal(s: { model: Model, started: number, length: number, side: number }, root: BasePart): CFrame?
+	local head = s.model:FindFirstChild("Head") :: BasePart?
+	local lower = s.model:FindFirstChild("LowerTorso") :: BasePart?
+	if not (head and lower) then
+		return nil
+	end
+	local along = Vector3.new(head.Position.X - lower.Position.X, 0, head.Position.Z - lower.Position.Z)
+	if along.Magnitude < 0.2 then
+		return nil
+	end
+	along = along.Unit
+	local right = along:Cross(Vector3.yAxis) * s.side
+	local t = math.clamp((os.clock() - s.started) / s.length, 0, 1)
+	-- (just under the eyes, so the face shows, not the top of the head; never into the floor)
+	local eye = head.Position + along * (2.9 - 1.0 * t) + right * 0.7 - Vector3.new(0, 0.2, 0)
+	local floorParams = RaycastParams.new()
+	floorParams.FilterType = Enum.RaycastFilterType.Exclude
+	floorParams.FilterDescendantsInstances = { s.model, root.Parent :: Instance }
+	local floor = workspace:Raycast(eye + Vector3.new(0, 2, 0), Vector3.new(0, -6, 0), floorParams)
+	if floor and eye.Y < floor.Position.Y + 0.4 then
+		eye = Vector3.new(eye.X, floor.Position.Y + 0.4, eye.Z)
+	end
+	return CFrame.lookAt(eye, head.Position:Lerp(root.Position + Vector3.new(0, 1, 0), 0.4))
+end
+
 -- Side on to the pair, a little behind the player, pushing in over the move.
 local function goal(): CFrame?
 	local s = shot
@@ -293,6 +329,12 @@ local function goal(): CFrame?
 	local enemyRoot = s and s.model.PrimaryPart
 	if not (s and root and enemyRoot) then
 		return nil
+	end
+	if s.stomp then
+		local g = stompGoal(s, root)
+		if g then
+			return g
+		end
 	end
 	local flat = enemyRoot.Position - root.Position
 	flat = Vector3.new(flat.X, 0, flat.Z)
@@ -344,7 +386,7 @@ local function endShot(model: Model)
 	end
 end
 
-local function begin(model: Model, seconds: number)
+local function begin(model: Model, seconds: number, stomp: boolean?)
 	local character = player.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
 	local enemyRoot = model.PrimaryPart
@@ -362,13 +404,88 @@ local function begin(model: Model, seconds: number)
 			break
 		end
 	end
+	local camera = workspace.CurrentCamera
+	if stomp then
+		-- the face shot if the ground in front of the face is clear (either side), else the side shot above
+		local head = model:FindFirstChild("Head") :: BasePart?
+		s.stomp = true
+		local ok = false
+		for _, side in { 1, -1 } do
+			s.side = side
+			local g = stompGoal(s, root)
+			if g and head and clear(head.Position, g.Position) then
+				ok = true
+				break
+			end
+		end
+		s.stomp = ok
+		local g = if ok then goal() else nil
+		if camera and g then
+			camera.CameraType = Enum.CameraType.Scriptable
+			camera.CFrame = g -- (a cut: a glide down to the floor read as the camera falling)
+		end
+	end
 	CinematicBars.set("Finisher", true)
 	CinematicBars.hideOthers("Finisher", true)
 	RunService:BindToRenderStep(CAMERA_STEP, Enum.RenderPriority.Camera.Value + 1, step) -- (the shake adds on at +2)
 	task.delay(seconds, endShot, model)
 end
 
-fxRemote.OnClientEvent:Connect(function(kind: unknown, model: unknown, a: unknown, b: unknown, c: unknown)
+------------------------------------------------------------------------------------------------ blows in sync
+local function blows(model: Model, finisher: Player?, use: string, times: { number }, soundId: string)
+	local id = Clips.id(use)
+	local received = os.clock()
+	local character = finisher and finisher.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	local animator = humanoid and humanoid:FindFirstChildOfClass("Animator")
+	local track: AnimationTrack? = nil
+	while not track and os.clock() - received < 1 do
+		if animator and id then
+			for _, t in animator:GetPlayingAnimationTracks() do
+				if t.Animation and t.Animation.AnimationId == id then
+					track = t
+					break
+				end
+			end
+		end
+		if not track then
+			RunService.Heartbeat:Wait()
+		end
+	end
+	for i, at in times do
+		if track then
+			while track.IsPlaying and track.TimePosition < at do
+				RunService.Heartbeat:Wait()
+			end
+		else
+			local left = at - (os.clock() - received)
+			if left > 0 then
+				task.wait(left)
+			end
+		end
+		if model.Parent then
+			impact(model, i == #times, soundId, finisher, use == "Stomp")
+		end
+	end
+end
+
+-- the finisher clips loaded before they are first needed (one loaded late started late on this screen)
+task.spawn(function()
+	local list = {}
+	for _, use in { "Finish1", "Finish2", "Finish3", "Finished1", "Finished2", "Finished3", "Stomp", "Crawl", "GetUpFront" } do
+		local id = Clips.id(use)
+		if id then
+			local a = Instance.new("Animation")
+			a.AnimationId = id
+			table.insert(list, a)
+		end
+	end
+	pcall(function()
+		game:GetService("ContentProvider"):PreloadAsync(list)
+	end)
+end)
+
+fxRemote.OnClientEvent:Connect(function(kind: unknown, model: unknown, a: unknown, b: unknown, c: unknown, d: unknown)
 	if kind == "Reward" and type(a) == "number" and type(b) == "number" then
 		-- the close kill's reward (2026-12-02): what came back, on a notification card (the body may be gone already)
 		local parts = {}
@@ -387,10 +504,19 @@ fxRemote.OnClientEvent:Connect(function(kind: unknown, model: unknown, a: unknow
 	if typeof(model) ~= "Instance" or not model:IsA("Model") then
 		return
 	end
-	if kind == "Impact" then
+	if kind == "Blows" and type(b) == "string" and type(c) == "table" then
+		local finisher = if typeof(a) == "Instance" and a:IsA("Player") then a else nil
+		local times = {}
+		for _, t in c :: { any } do
+			if type(t) == "number" and t >= 0 and t < 10 then
+				table.insert(times, t)
+			end
+		end
+		task.spawn(blows, model, finisher, b, times, if type(d) == "string" then d else "")
+	elseif kind == "Impact" then
 		impact(model, a == true, if type(b) == "string" then b else "", if typeof(c) == "Instance" and c:IsA("Player") then c else nil)
 	elseif kind == "Begin" and type(a) == "number" and a > 0 and a < 10 then
-		begin(model, a)
+		begin(model, a, b == "Stomp")
 	end
 end)
 

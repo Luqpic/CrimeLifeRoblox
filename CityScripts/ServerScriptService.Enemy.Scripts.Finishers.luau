@@ -16,10 +16,14 @@
 -- Both kills fire Blaster's Tagged and Eliminated with the player as the shooter, so XP, the cash drop and quest
 -- credit come as for any kill, plus BONUS of the kill's XP and cash (Admin.Hooks.killBonus / cashBonus).
 -- Stomp (2026-12-05 night, developer: "Add a stomp finisher (only happens when they are in the ground or crawling)";
--- picker "Finisher prompt on bodies"): E on anyone on the ground (a civilian, police or a gang member: downed and
--- crawling, Enemy.Scripts.Downed, or knocked down alive, IsRagdolled) within FINISH_RANGE: the player stands STOMP_REACH
--- studs from its torso facing it and plays Combat.Clips Stomp; the heel lands at STOMP_HIT s and kills it, with the same
--- reward and bonus as a finisher.
+-- picker "Finisher prompt on bodies"): E on someone crawling (a civilian, police or a gang member downed by
+-- Enemy.Scripts.Downed; only crawling since 2026-12-05 late, picker "Only while crawling") within FINISH_RANGE: the
+-- crawl freezes in its pose (Downed.hold), the player stands STOMP_REACH studs from its torso facing it and plays
+-- Combat.Clips Stomp; the heel lands at STOMP_HIT s and kills it, with the same reward and bonus as a finisher.
+-- Blows in sync (2026-12-05 late, developer: "sounds doesn't sync with finishers"): the blows' times go to every client
+-- once (FinishFx "Blows": the model, the player, the clip's use, the times, the sound) and each plays a blow when its own
+-- copy of the player's clip reaches it (a clip can start late on a screen that loads it); the server starts the clips
+-- only once they have loaded here, so its kill lines up with them too.
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -343,6 +347,14 @@ local function clearDirection(enemyRoot: BasePart, root: BasePart, model: Model,
 end
 
 -- The finisher itself (see the top). False when a clip will not load (the caller then kills at once).
+-- Waits (a moment at most) for a clip to load, so the server's timers start with it.
+local function loaded(track: AnimationTrack)
+	local t0 = os.clock()
+	while track.Length <= 0 and os.clock() - t0 < 0.6 do
+		task.wait()
+	end
+end
+
 local function finisher(player: Player, humanoid: Humanoid, enemyRoot: BasePart, root: BasePart, own: Humanoid): boolean
 	local model = humanoid.Parent :: Model
 	local character = root.Parent :: Model
@@ -404,16 +416,16 @@ local function finisher(player: Player, humanoid: Humanoid, enemyRoot: BasePart,
 		end
 	end
 	enemyTrack.Looped, playerTrack.Looped = false, false
+	loaded(playerTrack)
+	loaded(enemyTrack)
 	enemyTrack:Play(0.12)
 	playerTrack:Play(0.12)
 	ReplicatedStorage.Combat.Remotes.FinishFx:FireClient(player, "Begin", model, killAt + 0.35)
-	for k, frame in move.impacts do
-		task.delay(frame / Finishers.FPS, function()
-			if model.Parent then
-				ReplicatedStorage.Combat.Remotes.FinishFx:FireAllClients("Impact", model, k == #move.impacts, hitSoundId, player)
-			end
-		end)
+	local times = {}
+	for _, frame in move.impacts do
+		table.insert(times, frame / Finishers.FPS)
 	end
+	ReplicatedStorage.Combat.Remotes.FinishFx:FireAllClients("Blows", model, player, "Finish" .. n, times, hitSoundId)
 	-- the player holds his last pose (the weapon up after the blow) until the enemy is down
 	task.delay(math.max(move.length - 1, 0) / Finishers.FPS, function()
 		if playerTrack.IsPlaying then
@@ -449,10 +461,10 @@ local function finisher(player: Player, humanoid: Humanoid, enemyRoot: BasePart,
 	return true
 end
 
--- On the ground and alive: downed (crawling) or knocked down (a ragdoll that will get up).
+-- Crawling and alive (downed by Enemy.Scripts.Downed, the crawl playing): the only bodies a stomp takes.
 function Finishers.onGround(model: Instance): boolean
 	local humanoid = model:FindFirstChildOfClass("Humanoid")
-	return humanoid ~= nil and humanoid.Health > 0 and (Downed.isDown(model) or model:GetAttribute("IsRagdolled") == true)
+	return humanoid ~= nil and humanoid.Health > 0 and Downed.isCrawling(model)
 end
 
 local function stomp(player: Player, humanoid: Humanoid, model: Model, root: BasePart, own: Humanoid): boolean
@@ -465,7 +477,7 @@ local function stomp(player: Player, humanoid: Humanoid, model: Model, root: Bas
 	end
 	model:SetAttribute("TakenDown", true)
 	takingDown(character)
-	Downed.stop(model)
+	Downed.hold(model) -- (it stays in its crawl pose, where it lies)
 	local flat = Vector3.new(body.Position.X - root.Position.X, 0, body.Position.Z - root.Position.Z)
 	local dir = if flat.Magnitude > 0.2 then flat.Unit else Vector3.new(root.CFrame.LookVector.X, 0, root.CFrame.LookVector.Z).Unit
 	local at = Vector3.new(body.Position.X, root.Position.Y, body.Position.Z) - dir * Finishers.STOMP_REACH
@@ -473,11 +485,14 @@ local function stomp(player: Player, humanoid: Humanoid, model: Model, root: Bas
 	root.CFrame = CFrame.lookAt(at, at + dir)
 	track.Priority = Enum.AnimationPriority.Action4
 	track.Looped = false
+	loaded(track)
 	track:Play(0.1)
-	ReplicatedStorage.Combat.Remotes.FinishFx:FireClient(player, "Begin", model, Finishers.STOMP_HIT + 0.45)
+	ReplicatedStorage.Combat.Remotes.FinishFx:FireClient(player, "Begin", model, Finishers.STOMP_HIT + 0.7, "Stomp")
+	ReplicatedStorage.Combat.Remotes.FinishFx:FireAllClients("Blows", model, player, "Stomp", { Finishers.STOMP_HIT }, STOMP_SOUND)
 	task.delay(Finishers.STOMP_HIT, function()
-		if model.Parent then
-			ReplicatedStorage.Combat.Remotes.FinishFx:FireAllClients("Impact", model, true, STOMP_SOUND, player)
+		local enemyRoot = model.PrimaryPart
+		if enemyRoot then
+			enemyRoot.Anchored = false -- (held for the stomp: let the body fall as it dies)
 		end
 		if humanoid.Health > 0 then
 			kill(player, humanoid, "Stomp")

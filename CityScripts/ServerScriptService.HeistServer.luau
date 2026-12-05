@@ -493,6 +493,51 @@ do
 	end
 end
 
+-- The vault lift (2026-12-05, developer: "For the bank teleporting to the underground, I want like a lift building tween
+-- door instead of just an abrupt teleport"; picker "Step-in lift cabs, both"): a cab behind each of the bank's lift
+-- doors (Workspace.Lifts, CityMerge/builds/2026-12-05-lifts.luau; the lobby's behind the lattice gate the C4 blows).
+-- The teleporters' own prompts (the C4 sequence's "Go to Vault", the vault's "Return to Lobby") now open the lift
+-- doors at their end instead of moving the player (Teleporter.Use still validates and joins the roster on A); the ride
+-- is from the panel inside (Lifts.Lift), under the same rule (Teleporter.validate: down only with the vault breached).
+do
+	local Lift = require(ServerScriptService.Lifts.Lift) :: any
+	local cabs = workspace:FindFirstChild("Lifts")
+	local lobbyCab = cabs and cabs:FindFirstChild("BankLobby")
+	local vaultCab = cabs and cabs:FindFirstChild("BankVault")
+	if lobbyCab and vaultCab then
+		local lift = Lift.new({
+			ends = { Lift.endFromCab(lobbyCab, "A", "LOBBY"), Lift.endFromCab(vaultCab, "B", "VAULT") },
+			floors = { "LOBBY", "B1", "B2", "VAULT" },
+			canRide = function(player: Player, id: string): (boolean, string?)
+				return Teleporter.validate(bank, id, 0, 1, bank:IsParticipant(player))
+			end,
+			onRide = function(player: Player, id: string)
+				if id == "A" then
+					bank:AddParticipant(player)
+				end
+			end,
+			onRefused = notifyRefused,
+		})
+		for _, tp in ipairs(byTag[T.HeistTeleporter] or {}) do
+			local role = tp.role
+			tp.move = function(player: Player)
+				lift:call(role, player)
+			end
+			-- (the call prompts on the pads need sight of them: hidden from inside a cab behind its shut doors)
+			if tp._prompt then
+				tp._prompt.RequiresLineOfSight = true
+			end
+			tp.part.ChildAdded:Connect(function(child)
+				if child:IsA("ProximityPrompt") then
+					child.RequiresLineOfSight = true
+				end
+			end)
+		end
+	else
+		warn("[HeistServer] the bank's lift cabs are missing (Workspace.Lifts): the teleporters move players at once")
+	end
+end
+
 -- The death volume forfeits with its own cause rather than "laser", and
 -- ALSO actually kills the Humanoid — unlike every other hazard, which is
 -- deliberate: the spec calls this a "kill-volume", and a silent teleport-out

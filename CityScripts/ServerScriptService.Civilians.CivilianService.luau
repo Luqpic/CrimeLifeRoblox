@@ -271,7 +271,8 @@ local SKIN = { Color3.fromRGB(255, 224, 196), Color3.fromRGB(241, 194, 160), Col
 	Color3.fromRGB(214, 161, 120), Color3.fromRGB(198, 140, 104), Color3.fromRGB(175, 118, 82),
 	Color3.fromRGB(150, 98, 66), Color3.fromRGB(124, 80, 52), Color3.fromRGB(98, 62, 42), Color3.fromRGB(72, 46, 32) }
 
-local SCARED_MODE = { cower = true, duck = true, handsUp = true, flee = true, call = true, down = true, downed = true }
+local SCARED_MODE = { cower = true, duck = true, handsUp = true, flee = true, call = true, down = true, downed = true,
+	mugged = true }
 local CALM_MODE = { normal = true, listen = true, leave = true, avoid = true }
 
 ------------------------------------------------------------------------------------------------ state
@@ -956,6 +957,8 @@ local function sayText(model: Model, text: string, key: string)
 		end
 	end
 end
+
+CivilianService.sayText = sayText -- (Civilians.Muggings: the mugger's lines, as an officer's callouts)
 
 local function say(civ: any, key: string, force: boolean?)
 	local lines = LINES[key]
@@ -2014,10 +2017,48 @@ MODES.handsUp = function(civ: any, token: number)
 	end
 end
 
+-- Mugged by a criminal (Civilians.Muggings, 2026-12-05, picker "Street muggings now and then"): hands up facing
+-- data.mugger, pleading, until Muggings sets data.done: "comply" (the cash handed over, then away) or "run".
+MODES.mugged = function(civ: any, token: number)
+	local data = civ.data
+	local mugger: Model? = data.mugger
+	play(civ, "handsUp")
+	say(civ, "holdup", true)
+	local t0, lastBeg = os.clock(), os.clock()
+	while still(civ, token) and not data.done and os.clock() - t0 < 12 do
+		local theirs = mugger and mugger.PrimaryPart
+		if theirs then
+			face(civ, theirs.Position)
+		end
+		if os.clock() - lastBeg > 2.2 then
+			lastBeg = os.clock()
+			say(civ, "beg", true)
+		end
+		task.wait(0.2)
+	end
+	if not still(civ, token) then
+		return
+	end
+	local from = if mugger and mugger.PrimaryPart then mugger.PrimaryPart.Position else civ.root.Position
+	if data.done == "comply" then
+		say(civ, "robbed", true)
+		if not pause(civ, token, 1.1) then
+			return
+		end
+		setMode(civ, "flee", { from = from })
+	else
+		setMode(civ, "flee", { from = from, say = "panic" })
+	end
+end
+
 MODES.call = function(civ: any, token: number)
-	local player: Player = civ.data.player
-	local theirs = rootOf(player)
-	local from = if theirs then theirs.Position else civ.root.Position
+	-- a player's crime (data.player: heat), or a criminal's (data.mugger: data.onCalled sends the police there)
+	local player: Player? = civ.data.player
+	local theirs = if player then rootOf(player) else nil
+	local mugger: Model? = civ.data.mugger
+	local from = if theirs then theirs.Position
+		elseif mugger and mugger.PrimaryPart then mugger.PrimaryPart.Position
+		else civ.root.Position
 	-- off a little way first, out of the line of fire
 	local away = flat(civ.root.Position - from)
 	if away.Magnitude > 0.1 and away.Magnitude < 40 then
@@ -2033,8 +2074,11 @@ MODES.call = function(civ: any, token: number)
 		return
 	end
 	civ.model:SetAttribute("Calling", false)
-	if player.Parent == Players then
+	if player and player.Parent == Players then
 		require(ServerScriptService.Wanted.WantedService).addHeat(player, CALL_HEAT, "witness call")
+	end
+	if civ.data.onCalled then
+		pcall(civ.data.onCalled)
 	end
 	say(civ, "called", true)
 	play(civ, "scared")
@@ -2070,19 +2114,15 @@ MODES.down = function(civ: any, token: number)
 end
 
 -- Downed and begging (2026-12-05, developer: their hits on civilians are "more responsive"; picker "Downed and
--- begging"): a player's hit that leaves a civilian at DOWNED_AT of its health or less drops it, begging, a line every
+-- begging"): a player's hit that leaves a civilian at Downed.CIVILIAN_AT of its health or less drops it, begging, a line every
 -- BEG_EVERY s and one at every hit (the Damaged handler). Since 2026-12-05 night (picker "Crawl away, then get up") it
 -- crawls away on its belly (Enemy.Scripts.Downed: attribute Downed, the health bar over it from IndicatorClient, any hit
 -- or a stomp finishes it); left alone it gets up and runs from whoever downed it. Once per civilian: a second time, it
--- just runs. (It waits for a fall it took first to end: Downed starts on a body that is up.)
-local DOWNED_AT, BEG_EVERY = 0.35, 2.6
+-- just runs. (A body still a ragdoll from a fall or a throw crawls the moment it lands: Downed.)
+local BEG_EVERY = 2.6
 local Downed = require(ServerScriptService.Enemy.Scripts.Downed) :: any
 MODES.downed = function(civ: any, token: number)
 	local model = civ.model
-	local t0 = os.clock()
-	while still(civ, token) and (model:GetAttribute("IsRagdolled") or model:GetAttribute("GettingUp")) and os.clock() - t0 < DOWN_MAX do
-		task.wait(0.15)
-	end
 	local up = false
 	if not (still(civ, token) and Downed.start(model, civ.data.from, function()
 		up = true
@@ -2914,8 +2954,7 @@ function CivilianService.start()
 			local h = civ.humanoid :: Humanoid
 			if civ.mode == "downed" then
 				say(civ, "beg", true) -- (every hit on it: a plea)
-			elseif h.Health > 0 and h.Health <= h.MaxHealth * DOWNED_AT and not civ.wasDowned then
-				civ.wasDowned = true
+			elseif Downed.willDown(civ.model) then -- (once a life: Downed marks WasDowned)
 				say(civ, "hurt", true)
 				setMode(civ, "downed", { from = from })
 			else
@@ -2925,6 +2964,27 @@ function CivilianService.start()
 		local theirs = rootOf(attacker)
 		if theirs then
 			CivilianService.crime(attacker, theirs.Position, 45)
+		end
+	end)
+	-- hit by a criminal (Civilians.Muggings: a mugger shooting or hitting one that ran; Tagged carries NPC shooters,
+	-- Damaged only players): down to the crawl when low, else away from them
+	events.Tagged.Event:Connect(function(attacker: unknown, humanoid: unknown)
+		if typeof(attacker) ~= "Instance" or not attacker:IsA("Model") or typeof(humanoid) ~= "Instance" then
+			return
+		end
+		local civ = byModel[(humanoid :: Instance).Parent :: Instance]
+		if not civ or civ.dead then
+			return
+		end
+		local theirs = (attacker :: Model).PrimaryPart
+		local from = if theirs then theirs.Position else civ.root.Position
+		if civ.mode == "downed" then
+			say(civ, "beg", true)
+		elseif Downed.willDown(civ.model) then
+			say(civ, "hurt", true)
+			setMode(civ, "downed", { from = from })
+		else
+			setMode(civ, "flee", { from = from, say = "hurt" })
 		end
 	end)
 	events.Eliminated.Event:Connect(function(attacker: unknown, humanoid: unknown)
@@ -2946,6 +3006,9 @@ function CivilianService.start()
 	end)
 
 	task.spawn(warm)
+	task.spawn(function()
+		(require(script.Parent:WaitForChild("Muggings")) :: any).start(CivilianService)
+	end)
 	task.spawn(function()
 		local acc, meleeAcc = 0, 0
 		while true do

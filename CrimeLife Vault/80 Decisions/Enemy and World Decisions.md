@@ -36,6 +36,9 @@ Calls about enemies, NPCs and how the player moves. The code is in [[Enemies and
 - **2026-09-20: every landing is a dead stop**, not only sprint landings (sprint-only came first, 2026-09-19). [[FPS-All-Landings-Dead-Stop]] [[FPS-Sprint-Landing-Dead-Stop]]
 - **2026-09-17: the roster rework.** Security, Police and Armed Police stop spawning in the FPS place (they are going to the Robbery place); Criminal becomes Offender and Armed Criminal becomes Disrupters; Smuggler, Bandits and Saboteur are added; the spawn cap applies per type. [[FPS-Enemy-Roster-Rework-3-New-Recruits]] The crowd was later halved. [[FPS-Miss-Tracers-And-Spawn-Cap]]
 
+## 2026-12-05: street muggings
+- Picked: "Street muggings now and then", then (turf gangs never come near civilians, measured) "Street muggers": a lone criminal spawned near civilians round a player mugs one and leaves; turf gangs stay home. Claude's calls: one at a time, every 35 to 70 s, 35 % of victims bolt, the mugger fights only a player who hits it. [[70 Batches/2026-12-05 Police Stacking Stomp Cam Rob Clips Muggings Fleeing Drivers Lifts|2026-12-05 Police Stacking Stomp Cam Rob Clips Muggings Fleeing Drivers Lifts]]
+
 ## 2026-12-05 night: armed police and props
 - Picked: Armed Police from 4 stars as a mix (4 + 4, 4 + 6); only they roll. All four prop groups for civilians.
 - Claude's calls: 3 stars is 6 regular police (the squad keeps its size); the backpack is worn and never dropped; phone and coffee built from parts, the rest Creator Store geometry. [[70 Batches/2026-12-05 Night Bugs Crawl Stomp Armed Police Civilian Props|2026-12-05 Night Bugs Crawl Stomp Armed Police Civilian Props]]
