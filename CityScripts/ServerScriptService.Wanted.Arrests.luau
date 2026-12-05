@@ -46,6 +46,7 @@ Arrests.DAZE_RADIUS = Arrests.RING_FAR + 3 -- slipping the cuffs dazes the whole
 Arrests.COOLDOWN = 8
 Arrests.FINE_PER_STAR = 0.05
 Arrests.BUSTED_HOLD = Constants.BUSTED_HOLD
+Arrests.ROAST_RANGE, Arrests.ROAST_EVERY = 26, 2.2 -- studs, s: the officers mocking a cuffed suspect
 -- Where the cuffs sit: on the officer's right hand, dangling, and round the suspect's wrists (the Root's X axis runs
 -- from cuff to cuff).
 Arrests.HOLD_OFFSET = CFrame.new(0, -0.45, -0.1) * CFrame.Angles(0, 0, math.rad(90))
@@ -368,6 +369,27 @@ function Arrests.tryCuff(ai: any, player: Player): boolean
 	if ai.humanoid then
 		play(ai.humanoid, Constants.CUFFING_ANIMATION)
 	end
+	-- the roast (2026-12-05 evening, developer: "give a ragebait speech by the polices mocking you"): while the cuffs are
+	-- on, the officers within ROAST_RANGE take turns, one line every ROAST_EVERY s, never the same officer twice running
+	task.spawn(function()
+		local last = nil
+		task.wait(1.6)
+		while cuffs[player] == cuff and not cuff.busted and character.Parent and humanoid.Health > 0 do
+			local near = {}
+			for _, other in EnemyAI().getLive() do
+				if PoliceBrain.isPolice(other) and other.rootPart and other ~= last
+					and (other.rootPart.Position - root.Position).Magnitude <= Arrests.ROAST_RANGE then
+					table.insert(near, other)
+				end
+			end
+			local speaker = near[math.random(math.max(#near, 1))] or last
+			if speaker then
+				PoliceBrain.say(speaker, "roast", true)
+				last = speaker
+			end
+			task.wait(Arrests.ROAST_EVERY + math.random() * 0.8)
+		end
+	end)
 	humanoid.Died:Once(function()
 		release(player, cuff)
 	end)

@@ -58,6 +58,7 @@ local STATE = {
 local EnemyAI = {}
 EnemyAI.__index = EnemyAI
 EnemyAI.State = STATE
+local SPACE = 2.2 -- studs: closer than this to another enemy on patrol, it steps aside (think)
 
 -- Every live enemy, plus a humanoid -> enemy lookup so the single shared Tagged connection below can
 -- find who was shot in O(1) instead of scanning.
@@ -1800,6 +1801,36 @@ function EnemyAI:think(now: number)
 	-- its gun away (Attack then walks up and cuffs them: _thinkArrest).
 	if self:_faction() == POLICE_FACTION then
 		Arrests.holdCuffs(self, (self.state == STATE.Chase or self.state == STATE.Attack) and Arrests.wants(self, self.target))
+	end
+
+	-- Personal space (2026-12-05 evening, developer: "There were bugs in the overhead of the criminals", two Thugs' name
+	-- and health bars merged: enemies do not collide with each other (EnemyRig's group), so two could stand in one spot):
+	-- on patrol or searching, one within SPACE studs of another steps aside (for 0.7 s: patrol's own MoveTo and dwell
+	-- stop would undo it on the same think).
+	local calm = self.state == STATE.Patrol or self.state == STATE.Search
+	if calm and now < (self.steppingUntil or 0) then
+		self:_updateLocomotionAnimation()
+		return
+	end
+	if calm and now >= (self.spaceCheckAt or 0) then
+		self.spaceCheckAt = now + 0.5
+		local mine = self.rootPart.Position
+		for _, other in EnemyAI.getLive() do
+			if other ~= self and other.rootPart then
+				local off = mine - other.rootPart.Position
+				local flatOff = Vector3.new(off.X, 0, off.Z)
+				if flatOff.Magnitude < SPACE and math.abs(off.Y) < 3 then
+					local away = if flatOff.Magnitude > 0.05 then flatOff.Unit
+						else Vector3.new(math.random() - 0.5, 0, math.random() - 0.5).Unit
+					self:_clearPath()
+					self.humanoid.WalkSpeed = self.config.walkSpeed
+					self.humanoid:MoveTo(self:_leashed(mine + away * (SPACE + 1.5)))
+					self.steppingUntil = now + 0.7
+					self:_updateLocomotionAnimation()
+					return
+				end
+			end
+		end
 	end
 
 	if self.state == STATE.Patrol then

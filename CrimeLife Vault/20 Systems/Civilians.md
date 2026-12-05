@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, civilians, npc-ai, dialogue, animation]
-updated: 2026-12-05
+updated: 2026-12-06
 sources: ["70 Batches/2026-12-03 Eight Bug Fixes and Street Civilians.md", "70 Batches/2026-12-03 Civilians Round 2 Weapons Cars.md", "CrimeLifeRoblox/CityScripts/ServerScriptService.Civilians.CivilianService.luau", "CrimeLifeRoblox/CityScripts/ServerScriptService.Civilians.AvatarPool.luau", "CrimeLifeRoblox/CityScripts/StarterPlayer.StarterPlayerScripts.CivilianClient.luau"]
 ---
 
@@ -113,3 +113,8 @@ Developer: Criminal Life's ragdoll civilians (pickers: thrown by cars, knocked d
 ## Mugged by street criminals (2026-12-05)
 - `CivilianService` MODES.mugged (data.mugger): hands up facing the mugger, a `holdup` line, `beg` every 2.2 s, until `data.done` = "comply" (`robbed` line, then away) or "run" (away, `panic`); 12 s at most. MODES.call also takes `data.mugger` (no heat) and calls `data.onCalled` after the call. Hits from a criminal (Blaster `Tagged` with a Model attacker) put a civilian down to the crawl when low (`Downed.willDown`), else away. `CivilianService.sayText` is shared (the mugger's lines).
 - `Civilians.Muggings` (started from `CivilianService.start`): see [[Enemies and Spawner]]. Workspace attributes: `MuggingsOff` (tests), `MuggingNow` (one round at once). [[70 Batches/2026-12-05 Police Stacking Stomp Cam Rob Clips Muggings Fleeing Drivers Lifts|2026-12-05 Police Stacking Stomp Cam Rob Clips Muggings Fleeing Drivers Lifts]]
+
+## Robbery workers become civilians (2026-12-05 evening)
+- `CivilianService.WORKERS` maps the worker tags to their location (BankClerk Bank, Cashier and SlowFoodsManager SlowFoods, Gas2GoCashier Gas2Go, NewsWorker NewsStation, CasinoCashier Casino). The first hit on one (the Damaged handler) calls `CivilianService.adopt(model)`: unanchored, `Adopted` set, the `Witness` tag removed, enlisted (`enlist`, shared with `spawnAt`) and run like any civilian: hit reactions, the crawl, the stomp, begging, kill pay, crimes.
+- An adopted worker first runs to its building's entrance (`civ.workExit`), jumping on Jump waypoints (street civilians still never jump), then flees. A dead worker's body stays (no `remove`) until its post restocks.
+- `crime(player, at, range, impacts, victim)`: the victim is never picked to phone the police (street civilians too). [[70 Batches/2026-12-05 Evening Stomp Facing Death Cam Cuff View Worker Civilians|2026-12-05 Evening Stomp Facing Death Cam Cuff View Worker Civilians]]

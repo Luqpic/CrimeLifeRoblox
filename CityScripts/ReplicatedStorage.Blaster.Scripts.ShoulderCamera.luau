@@ -24,6 +24,7 @@ local UserInputService = game:GetService("UserInputService")
 
 local Constants = require(ReplicatedStorage.Blaster.Constants)
 local CameraAuthority = require(ReplicatedStorage.Modules.CameraAuthority)
+local BodyFacing = require(ReplicatedStorage.Modules.BodyFacing)
 local Panels = require(ReplicatedStorage.UI.Panels)
 local shoulderMath = require(script.Parent.Parent.Utility.shoulderMath)
 
@@ -252,22 +253,26 @@ local function update(dt: number)
 		ShoulderCamera.exit() -- runs s.leaving
 		return
 	end
-	-- face the camera heading, unless a move (roll, ledge climb) owns the facing
+	-- face the camera heading, unless something scripted owns the body (BodyFacing: a roll or climb, a finisher, takedown
+	-- or stomp, a robbery interaction, cuffs, an anchored root; 2026-12-05 evening, developer: "my character would
+	-- follow the camera, even when I am performing a stomp finisher")
 	s.humanoid.AutoRotate = false
 	local look = camera.CFrame.LookVector
 	local flat = Vector3.new(look.X, 0, look.Z)
-	if flat.Magnitude > 1e-3 and s.character:GetAttribute("MoveAction") == nil then
+	local owned = BodyFacing.owned(s.character)
+	if flat.Magnitude > 1e-3 and not owned then
 		local rootCF = s.root.CFrame
 		s.root.CFrame = rootCF:Lerp(CFrame.lookAt(rootCF.Position, rootCF.Position + flat), FACE_LERP)
 	end
-	-- the upper body follows the aim; the chest stays on the crosshair whatever the legs layer does with the hips
-	s.pitch = shoulderMath.pitchOf(look.Y, MAX_PITCH)
+	-- the upper body follows the aim (not while the body is owned: the clip poses it); the chest stays on the crosshair
+	-- whatever the legs layer does with the hips
+	s.pitch = if owned then 0 else shoulderMath.pitchOf(look.Y, MAX_PITCH)
 	local hips = 0
 	if s.lower and s.lower.Parent then
 		local _, y = s.root.CFrame:ToObjectSpace(s.lower.CFrame):ToEulerAnglesYXZ()
 		hips = y
 	end
-	ShoulderCamera.tilt(s.waist, s.neck, s.pitch, hips, shoulderMath.smooth(s.aimBlend))
+	ShoulderCamera.tilt(s.waist, s.neck, s.pitch, if owned then 0 else hips, if owned then 0 else shoulderMath.smooth(s.aimBlend))
 	-- head accessories see-through while aiming or looking up (above)
 	local upFrom, upTo = math.rad(Constants.SEE_THROUGH_PITCH_FROM), math.rad(Constants.SEE_THROUGH_PITCH_TO)
 	local up = math.clamp((s.pitch - upFrom) / (upTo - upFrom), 0, 1)

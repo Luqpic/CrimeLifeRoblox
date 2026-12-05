@@ -499,6 +499,9 @@ function LocationServer:Start()
 		if role ~= self.interiorRole then return end
 		if bank:GetState() == "Active" then
 			bank:AddParticipant(player)
+			-- Walking in on a robbery (2026-12-05 evening, developer: "When you enter a place that's being robbed, you
+			-- immediately get stars too"; picker "The robbery's alarm level"): the same alarm heat as its robbers.
+			require(ServerScriptService.Wanted.WantedService).onAlarm(self.name, { player })
 		end
 	end))
 

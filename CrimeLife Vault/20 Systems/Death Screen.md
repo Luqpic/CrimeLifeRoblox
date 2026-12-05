@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, ui, death]
-updated: 2026-12-05
+updated: 2026-12-06
 sources: ["CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Death-Screen-Leveling-Tween-LevelUp-VFX.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Death-Screen-Stuck-Crowbar-Desync-Lean-Turning-Errors.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Death-Screen-Text-Stuck-Fix-V2.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Death-Screen-You-Died-And-Alignment.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Figma-UI-Bugfix-Pass.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Figma-UI-Bugfix-Pass-2.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Figma-UI-Bugfix-Pass-4.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Nameplate-Scaling-And-Death-Hud-Hide.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Upgrade-Button-Sounds-Recoil-Respawn-Hotbar-PFP-Landing.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Rifle-Enemy-Balance-Death-Camera-Cleanup.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-4-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-4-review.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/progress.md"]
 ---
 
@@ -77,3 +77,6 @@ Picker "Slanted ribbon, cause as title": `GuiTemplates.DeathScreen.TextContainer
 
 ## The cuffed view and the BUSTED screen (2026-12-05 night)
 `ArrestClient` hides the HUD while cuffed through `CinematicBars.hideOthers("Cuffed")`; the death screen records a GUI `CinematicBars.heldOff` as on, so after BUSTED the HUD comes back. The cuffed view lets go only once DeathScreenUp clears. [[70 Batches/2026-12-05 Night Bugs Crawl Stomp Armed Police Civilian Props|2026-12-05 Night Bugs Crawl Stomp Armed Police Civilian Props]]
+
+## Never through a wall (2026-12-05 evening)
+The pan sweeps a 0.7-stud sphere (`PAN_RADIUS`) from just over the body to where it wants the camera and stops `PAN_CLEAR` 0.3 in front of the first anchored part; bodies, cars and loose props are looked past (`panBlock`, up to 4 skips: an officer 2 studs away had held the BUSTED camera inside the head). In the bank vault the camera stops a stud under the 12.5-stud ceiling. [[70 Batches/2026-12-05 Evening Stomp Facing Death Cam Cuff View Worker Civilians|2026-12-05 Evening Stomp Facing Death Cam Cuff View Worker Civilians]]

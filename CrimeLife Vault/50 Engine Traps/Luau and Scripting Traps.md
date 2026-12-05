@@ -1,7 +1,7 @@
 ---
 type: trap
 tags: [trap, luau, scripting, signals]
-updated: 2026-12-05
+updated: 2026-12-06
 sources: [".superpowers/sdd/2026-11-17-police-and-wanted/task-1-report.md", ".superpowers/sdd/2026-11-17-police-and-wanted/task-2-report.md", ".superpowers/sdd/2026-11-17-police-and-wanted/task-4-report.md", "docs/superpowers/plans/2026-09-23-persistence-phase-3.md (The medium)", "70 Batches/FPS System/FPS-Spraypaint-Phase-2.md", "70 Batches/FPS System/FPS-Persistence-Phase-3.md", "70 Batches/FPS System/Notification-Queue-While-Panel-Open.md", "70 Batches/Robbery System/Puzzle-Prompt-Guard-Cash-Logo-And-GUI-Fades.md", "70 Batches/FPS System/FPS-Knife-Bleed-Melee.md", "70 Batches/FPS System/FPS-New-Guns-Missing-MuzzleAttachment-Fix.md", "70 Batches/FPS System/FPS-Enemy-Search-State-Spin-Fix.md", "70 Batches/Robbery System/Performance-Optimization-And-Unification.md", "OBT Vault/50 Engine Traps/Luau and Scripting Traps.md (generic traps)", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -184,3 +184,6 @@ In `HitReaction`, `react` (earlier in the file) called `playCivilian`, a `local 
 
 ## A client parse error silently stops the whole LocalScript (2026-12-03)
 `DeathScreen` (`(string, string)?`) and `CasinoClient` (a doubled `} = {`) failed to parse after a push: no death screen and no casino client at all, with the error only in the client's output. After pushing a LocalScript, check the client console (or that its GUI reacts) before moving on. [[70 Batches/2026-12-03 Arrests Death Causes Unique Civilians|2026-12-03 Arrests Death Causes Unique Civilians]]
+
+## GetDebugId needs the Plugin capability (2026-12-05 evening)
+`Instance:GetDebugId()` works in the command bar but raises a capability error in game scripts and in the unit suite. To key pairs of instances, use the instances themselves as table keys (`seen[a][b]`). [[70 Batches/2026-12-05 Evening Stomp Facing Death Cam Cuff View Worker Civilians|2026-12-05 Evening Stomp Facing Death Cam Cuff View Worker Civilians]]

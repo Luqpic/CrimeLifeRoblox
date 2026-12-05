@@ -115,6 +115,14 @@ function NPCReactionAnimator.new(model: Instance, deps)
 	self._diedConn = humanoid.Died:Connect(function()
 		self:_ragdoll()
 	end)
+	-- Adopted (2026-12-05 evening, CivilianService.adopt): a player's hit made it a civilian; its clips stop and the
+	-- robbery's reactions leave it alone (NPCSpawnManager restocks the post).
+	self._adoptConn = model:GetAttributeChangedSignal("Adopted"):Connect(function()
+		self._runId += 1
+		self.idleTrack:Stop()
+		self.surprisedTrack:Stop()
+		self.scaredTrack:Stop()
+	end)
 
 	return self
 end
@@ -175,6 +183,9 @@ end
 
 -- RobberyActive becomes true.
 function NPCReactionAnimator:OnSessionStart()
+	if self.model:GetAttribute("Adopted") then
+		return
+	end
 	self._runId += 1
 	local runId = self._runId
 	-- Robbed: the scared face (NpcFaces, 2026-11-20 night) follows this mark.
@@ -211,6 +222,9 @@ function NPCReactionAnimator:Seal()
 		self.model:Destroy()
 		return
 	end
+	if self.model:GetAttribute("Adopted") then
+		return -- (a civilian now: CivilianService drives it)
+	end
 
 	self._runId += 1
 	self.model:SetAttribute("Scared", false)
@@ -221,6 +235,7 @@ end
 
 function NPCReactionAnimator:Destroy()
 	if self._diedConn then self._diedConn:Disconnect() end
+	if self._adoptConn then self._adoptConn:Disconnect() end
 	self.idleTrack:Stop()
 	self.surprisedTrack:Stop()
 	self.scaredTrack:Stop()

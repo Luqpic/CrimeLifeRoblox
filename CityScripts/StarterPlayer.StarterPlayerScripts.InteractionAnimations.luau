@@ -69,12 +69,17 @@ local function getControls(): any
 end
 
 local locked = false
+-- (BodyLocked: the shoulder camera and shift lock leave the body facing the object while it is set, ReplicatedStorage
+-- .Modules.BodyFacing; 2026-12-05 evening, a gun out turned the body back to the camera)
 local function unlock()
 	if locked then
 		locked = false
 		local c = getControls()
 		if c then
 			c:Enable()
+		end
+		if player.Character then
+			player.Character:SetAttribute("BodyLocked", nil)
 		end
 	end
 end
@@ -86,6 +91,9 @@ local function lock(prompt: ProximityPrompt?)
 		local c = getControls()
 		if c then
 			c:Disable()
+		end
+		if player.Character then
+			player.Character:SetAttribute("BodyLocked", true)
 		end
 	end
 	local character = player.Character

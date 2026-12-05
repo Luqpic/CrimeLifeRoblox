@@ -385,8 +385,19 @@ function GuiController:showHitmarker(kind: string?)
 		end
 	end
 	self.reticleGui.Hitmarker.Rotation = mark.rotation
-	-- Slightly delay the hitmarker sound so it doesn't overlap the shooting sound
+	-- Slightly delay the hitmarker sound so it doesn't overlap the shooting sound. A gun's sound only (2026-12-05 evening,
+	-- developer: "Remove whatever gun shots I hear when I attack a civilian using the machete": the laser-tag hit marker
+	-- played on every melee kill and crit; a melee weapon's own Hit sound already plays).
+	local character = game:GetService("Players").LocalPlayer.Character
+	local tool = character and character:FindFirstChildOfClass("Tool")
+	local melee = tool ~= nil and tool:GetAttribute(Constants.MELEE_HIT_EFFECT_ATTRIBUTE) ~= nil
 	task.delay(Constants.HITMARKER_SOUND_DELAY, function()
+		if melee then
+			if kind == "headshot" and headshotSound then
+				headshotSound:Play()
+			end
+			return
+		end
 		hitmarkerSound.PlaybackSpeed = mark.pitch
 		hitmarkerSound.Volume = HITMARKER_SOUND_VOLUME * mark.volume
 		hitmarkerSound:Play()

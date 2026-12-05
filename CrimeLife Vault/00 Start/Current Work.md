@@ -1,7 +1,7 @@
 ---
 type: reference
 tags: [start, in-progress]
-updated: 2026-12-05
+updated: 2026-12-06
 sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs Combat Stealth Gacha]]"]
 ---
 
@@ -10,7 +10,32 @@ sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs 
 **Read this first after a context compaction.** It holds the request in progress, every answer the developer gave, what is done and what is next. Update it after each step. When a part is finished, it moves to a batch note in `70 Batches/` and the line here says so.
 
 
-## NEWEST request (2026-12-05, after the late batch): police cars stacking, stomp camera, register and ATM clips, muggings, fleeing drivers, lifts. DONE, see [[70 Batches/2026-12-05 Police Stacking Stomp Cam Rob Clips Muggings Fleeing Drivers Lifts|2026-12-05 Police Stacking Stomp Cam Rob Clips Muggings Fleeing Drivers Lifts]]
+## NEWEST request (2026-12-05 evening): ten bugs, worker civilians, stars on entering a robbery, then the crew system (all phases). IN PROGRESS
+Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-05 Evening Stomp Facing Death Cam Cuff View Worker Civilians Crew Build|2026-12-05 Evening Stomp Facing Death Cam Cuff View Worker Civilians Crew Build]]. Save the local file after each part (allowed), mirrors, commit; never publish.
+Part A (bugs and changes): DONE, see [[70 Batches/2026-12-05 Evening Stomp Facing Death Cam Cuff View Worker Civilians|2026-12-05 Evening Stomp Facing Death Cam Cuff View Worker Civilians]]
+- [x] 1. Stomp/finisher with a weapon out: the character never turns with the camera (and nothing else turns it mid-move).
+- [x] 2. Death camera underground: never through walls.
+- [x] 3. Bank lift prompts not seen through walls.
+- [x] 4. Cuffed: cinematic bars; only the cuff prompt shows (others hidden while cuffed).
+- [x] 5. Layered (3D) clothing stretched or floating on first join.
+- [x] 6. Machete on a civilian: no gunshot sounds.
+- [x] 7. Crowbar hit = the axe's current hit; the axe gets a better hit sound.
+- [x] 8. Police roast you while you are cuffed (kid-safe).
+- [x] 9. Lift cabs: no z-fighting; a build rule and check so no build has it again.
+- [x] 10. Criminals' overheads: name and health bar doubled.
+- [x] 11. Robbery workers get the civilian mechanics (ragdoll, crawl, stomp, flee out, crimes).
+- [x] 12. Entering a robbery in progress: the robbery's alarm stars at once.
+- [x] 13. Bug rounds, suites, camera home, save, mirrors, vault, commit.
+Part B (the crew, [[Crew Roster Plan]], all phases in order, a report each):
+- [ ] B1. Claude Design screens (crew menu over the base, recruit crate, member card).
+- [ ] B2. One follower (measured server cost).
+- [ ] B3. Roster data and the recruit crate.
+- [ ] B4. Crew menu over the base.
+- [ ] B5. Training and upgrades.
+- [ ] B6. The 25 characters (looks, traits, abilities, clips).
+- [ ] B7. Crew vs crew (turf zones + challenges).
+
+## Earlier request (2026-12-05, after the late batch): police cars stacking, stomp camera, register and ATM clips, muggings, fleeing drivers, lifts. DONE, see [[70 Batches/2026-12-05 Police Stacking Stomp Cam Rob Clips Muggings Fleeing Drivers Lifts|2026-12-05 Police Stacking Stomp Cam Rob Clips Muggings Fleeing Drivers Lifts]]
 Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-05 Police Stacking Stomp Cam Rob Clips Muggings Fleeing Drivers Lifts|2026-12-05 Police Stacking Stomp Cam Rob Clips Muggings Fleeing Drivers Lifts]]. Save the local file at the end (allowed), then the mirrors; never publish.
 - [x] 1. Police cars stacking on each other: reproduce, find, fix.
 - [x] 2. Stomp camera: low at the victim's face, looking up at the foot, push in, hard shake on the heel.

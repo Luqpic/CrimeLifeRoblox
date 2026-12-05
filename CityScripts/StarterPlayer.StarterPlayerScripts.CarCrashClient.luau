@@ -39,6 +39,9 @@ local SOUNDS = {
 	wood = "rbxassetid://1924099373", -- "Wood Snapping"
 	brush = "rbxassetid://9116143977", -- Pro Sound Effects "Kelp Impact Big 26" (machete on thick brush)
 	metal = "rbxassetid://9125819216", -- Pro Sound Effects metal clang
+	-- a car hitting a person (2026-12-05 evening: the metal crash bang read as gunshots round a civilian fight, people
+	-- running into the traffic): Pro Sound Effects "Body Impact 1"
+	body = "rbxassetid://9113525391",
 }
 
 ------------------------------------------------------------------------------------------------ effects
@@ -569,7 +572,7 @@ CarFx.OnClientEvent:Connect(function(kind: string, position: Vector3, amount: nu
 			shake(0.5 + 0.8 * a)
 		end
 	elseif kind == "ram" then
-		sound(SOUNDS.crash, position, 0.35 + 0.3 * a, 1.15)
+		sound(SOUNDS.body, position, 0.5 + 0.4 * a)
 		if mine then
 			shake(0.3 + 0.3 * a)
 		end

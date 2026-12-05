@@ -1,7 +1,7 @@
 ---
 type: trap
 tags: [trap, streaming, replication, network]
-updated: 2026-12-03
+updated: 2026-12-06
 sources: ["CLAUDE.md (Known traps)", "70 Batches/FPS System/FPS-Monetization-Cosmetics-Spec.md", "70 Batches/FPS System/Notification-Blank-Card-ZIndexBehavior.md", "70 Batches/FPS System/FPS-RPG-Gamepass-Launcher.md", "70 Batches/FPS System/FPS-Persistence-Phase-3.md", "OBT Vault/50 Engine Traps/Streaming and Replication Traps.md (generic traps)", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -75,3 +75,6 @@ Cloning the back / pocket copy of a melee tool one step after the unequip read t
 
 ## A death's stamp can reach the client late (2026-12-03)
 The server's cause attributes usually arrived 56 ms after the client's `Died`, but once a busy server put the stamp outside a "within 1 s of the death" window and the screen fell back to YOU DIED. Key freshness to something that can't race (the life's spawn time: a stamp from this life is this death's), not to a narrow window round the event. [[70 Batches/2026-12-03 Arrests Death Causes Unique Civilians|2026-12-03 Arrests Death Causes Unique Civilians]]
+
+## CharacterAppearanceLoaded never fires on the client for a dressed character (2026-12-05 evening)
+By the time a client sees another player's (or its own) character, the server has usually dressed it already, and the client gets no `CharacterAppearanceLoaded`. Client code that waits for the outfit waits for the WrapLayers or Accessories to arrive (`DescendantAdded`) and settles a moment instead. [[70 Batches/2026-12-05 Evening Stomp Facing Death Cam Cuff View Worker Civilians|2026-12-05 Evening Stomp Facing Death Cam Cuff View Worker Civilians]]

@@ -2,8 +2,16 @@
 local CollectionService = game:GetService("CollectionService")
 local RunService = game:GetService("RunService")
 
+local Players = game:GetService("Players")
+
 local NPCSpawnManager = {}
 NPCSpawnManager.__index = NPCSpawnManager
+
+-- Restocking (2026-12-05 evening, robbery workers became civilians when hit: CivilianService.adopt): a post whose NPC
+-- was adopted (it ran off as a civilian) or killed gets a fresh one RESTOCK_AFTER s later, when no robbery or cooldown
+-- is on (those end in Rearm, which reclones everyone) and no player stands within RESTOCK_CLEAR studs of the post.
+NPCSpawnManager.RESTOCK_AFTER = 30
+NPCSpawnManager.RESTOCK_CLEAR = 30
 
 -- Owns the FULL population of one kind of NPC at one location (e.g. every
 -- Bank Clerk, or every SlowFoods Cashier) -- registered ONCE per location
@@ -46,6 +54,10 @@ function NPCSpawnManager.new(deps)
 		controllerDeps = deps.controllerDeps or {},
 		_npcs = {},
 		_rigs = {}, -- [spawner] = its Edit rig: the clone source (2026-11-20 night)
+		_spawnerOf = {}, -- [npc] = its spawner (restocking)
+		_lostAt = {}, -- [npc] = when it was first seen adopted or dead
+		_busy = false, -- a robbery or its cooldown is on (OnSessionStart to Rearm)
+		_destroyed = false,
 	}, NPCSpawnManager)
 
 	-- The very first construction (server boot) has nothing tracked in
@@ -57,8 +69,85 @@ function NPCSpawnManager.new(deps)
 	-- before the first real generation is cloned in.
 	self:_clearPreexisting()
 	self:_spawnAll()
+	if RunService:IsServer() and RunService:IsRunning() then
+		task.spawn(function()
+			while not self._destroyed and self.npcParent:IsDescendantOf(game) do
+				task.wait(2)
+				local ok, err = pcall(self._restockStep, self, os.clock())
+				if not ok then warn("[NPCSpawnManager] restock failed: " .. tostring(err)) end
+			end
+		end)
+	end
 
 	return self
+end
+
+-- Gone from its post: adopted (a civilian now) or dead. A destroyed model still answers both.
+function NPCSpawnManager._lost(npc): boolean
+	local model = npc.model
+	if typeof(model) ~= "Instance" then return false end
+	if model:GetAttribute("Adopted") == true then return true end
+	local humanoid = model:FindFirstChildOfClass("Humanoid")
+	return humanoid ~= nil and humanoid.Health <= 0
+end
+
+local function playerNear(position: Vector3, range: number): boolean
+	for _, player in Players:GetPlayers() do
+		local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+		if root and (root.Position - position).Magnitude < range then
+			return true
+		end
+	end
+	return false
+end
+
+function NPCSpawnManager:_spawnOne(spawner: BasePart)
+	local clone = (self._rigs[spawner] or self.template):Clone()
+	clone:PivotTo(spawner.CFrame)
+	clone.Parent = self.npcParent
+	CollectionService:AddTag(clone, self.npcTag)
+	local npc = self.controllerClass.new(clone, self.controllerDeps)
+	self._spawnerOf[npc] = spawner
+	return npc
+end
+
+-- An NPC's model is destroyed with it, except an adopted one still alive (CivilianService's civilian now).
+local function dropModel(npc)
+	local model = npc.model
+	if not model then return end
+	if typeof(model) == "Instance" and model:GetAttribute("Adopted") == true then
+		local humanoid = model:FindFirstChildOfClass("Humanoid")
+		if humanoid and humanoid.Health > 0 then return end
+	end
+	model:Destroy()
+end
+
+function NPCSpawnManager:_restockStep(now: number)
+	if self._busy then
+		table.clear(self._lostAt)
+		return
+	end
+	for i, npc in ipairs(self._npcs) do
+		local spawner = self._spawnerOf[npc]
+		if not (spawner and NPCSpawnManager._lost(npc)) then
+			self._lostAt[npc] = nil
+			continue
+		end
+		self._lostAt[npc] = self._lostAt[npc] or now
+		if now - self._lostAt[npc] >= NPCSpawnManager.RESTOCK_AFTER
+			and not playerNear(spawner.Position, NPCSpawnManager.RESTOCK_CLEAR)
+		then
+			pcall(npc.Destroy, npc)
+			pcall(dropModel, npc)
+			self._lostAt[npc], self._spawnerOf[npc] = nil, nil
+			local ok, fresh = pcall(self._spawnOne, self, spawner)
+			if ok then
+				self._npcs[i] = fresh
+			else
+				warn("[NPCSpawnManager] restock failed at " .. spawner:GetFullName() .. ": " .. tostring(fresh))
+			end
+		end
+	end
 end
 
 function NPCSpawnManager:_clearPreexisting()
@@ -96,13 +185,7 @@ end
 -- ComponentRegistry:BindAll.
 function NPCSpawnManager:_spawnAll()
 	for _, spawner in ipairs(self:_findSpawners()) do
-		local ok, result = pcall(function()
-			local clone = (self._rigs[spawner] or self.template):Clone()
-			clone:PivotTo(spawner.CFrame)
-			clone.Parent = self.npcParent
-			CollectionService:AddTag(clone, self.npcTag)
-			return self.controllerClass.new(clone, self.controllerDeps)
-		end)
+		local ok, result = pcall(self._spawnOne, self, spawner)
 		if ok then
 			table.insert(self._npcs, result)
 		else
@@ -116,18 +199,21 @@ function NPCSpawnManager:_destroyAll()
 	for _, npc in ipairs(self._npcs) do
 		local ok, err = pcall(function()
 			npc:Destroy()
-			if npc.model then npc.model:Destroy() end
+			dropModel(npc)
 		end)
 		if not ok then
 			warn(string.format("[NPCSpawnManager] failed to destroy an npc: %s", tostring(err)))
 		end
 	end
 	self._npcs = {}
+	table.clear(self._spawnerOf)
+	table.clear(self._lostAt)
 end
 
 -- RobberyActive becomes true: every currently-live NPC reacts. One bad
 -- controller must not stop the rest from reacting.
 function NPCSpawnManager:OnSessionStart()
+	self._busy = true
 	for _, npc in ipairs(self._npcs) do
 		local ok, err = pcall(npc.OnSessionStart, npc)
 		if not ok then warn("[NPCSpawnManager] OnSessionStart failed on an npc: " .. tostring(err)) end
@@ -155,9 +241,11 @@ end
 function NPCSpawnManager:Rearm()
 	self:_destroyAll()
 	self:_spawnAll()
+	self._busy = false
 end
 
 function NPCSpawnManager:Destroy()
+	self._destroyed = true
 	self:_destroyAll()
 end
 

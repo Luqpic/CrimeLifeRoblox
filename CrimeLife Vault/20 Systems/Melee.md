@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, melee, combat]
-updated: 2026-12-05
+updated: 2026-12-06
 sources: ["CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Knife-Bleed-Melee.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Baton-Stun-Becomes-A-Stagger.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Melee-Shop-View-And-Bleed-Effect.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Melee-Hit-And-LevelUp-VFX.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Crowbar-*.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Weaponary-Melee-Display-Fixes-And-Baton.md", "CrimeLifeRoblox/FPSSystem/Blaster/ShotResolver.luau", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-3-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-3-review.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/progress.md"]
 ---
 
@@ -102,3 +102,6 @@ A melee hit on a person plays only the weapon's own `Sounds.Hit`; the body thud 
 
 ## The stomp's camera (2026-12-05)
 `Finishers` sends Begin with "Stomp" and STOMP_HIT + 0.7 s; `FinisherClient.stompGoal` (picker "Low at their face"): a cut to the ground in front of the victim's face, 0.2 under the head and 0.7 to a side, 2.9 to 1.9 studs out over the shot, looking at a point 40 % of the way from the head to the stomper's waist; kept 0.4 over the floor; if neither side is clear of walls, the side shot. The heel's shake is 1.8 for 0.5 s on the stomper's screen. [[70 Batches/2026-12-05 Police Stacking Stomp Cam Rob Clips Muggings Fleeing Drivers Lifts|2026-12-05 Police Stacking Stomp Cam Rob Clips Muggings Fleeing Drivers Lifts]]
+
+## Hit sounds, no gun marker on melee (2026-12-05 evening)
+Crowbar Hit 111155812664366 (the axe's old one; the shop's, `EnemyTemplates.Thug` and the ThugSpawner's crowbars), Fire Axe Hit 9119746592 (Pro Sound Effects "Sword Hit 2"). `GuiController:showHitmarker` plays the laser-tag marker sound for guns only (a tool with the melee hit-effect attribute plays only its own Hit, and the headshot sound). [[70 Batches/2026-12-05 Evening Stomp Facing Death Cam Cuff View Worker Civilians|2026-12-05 Evening Stomp Facing Death Cam Cuff View Worker Civilians]]

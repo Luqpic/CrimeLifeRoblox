@@ -308,6 +308,11 @@ end
 -- closes (Panels), every other GUI is off (CinematicBars.hideOthers, ArrestGui kept; the E prompt is a billboard), the
 -- view narrows to CUFFED_FOV and the camera glides in to CUFFED_ZOOM studs. All back when the cuffs come off, after the
 -- BUSTED screen if one is up (it restores the HUD itself).
+-- Since 2026-12-05 evening (developer: "add the cinematic borders and also ensure I only see the handcuffed prompt
+-- because I got stuck when I had another prompt nearby"): the cinematic bars, the overheads off, and every
+-- ProximityPrompt off on this screen (ProximityPromptService.Enabled: a prompt nearby took the E the break-free prompt,
+-- a ContextActionService binding, was waiting for); all back with the rest.
+local ProximityPromptService = game:GetService("ProximityPromptService")
 local CUFFED_FOV, CUFFED_ZOOM = 56, 9
 local viewToken = 0
 local zoomBefore: number? = nil
@@ -318,6 +323,9 @@ local function cuffedView(on: boolean)
 	if on then
 		Panels.closeCurrent()
 		CinematicBars.hideOthers("Cuffed", true, { ArrestGui = true })
+		CinematicBars.set("Cuffed", true)
+		CinematicBars.hideOverheads("Cuffed", true)
+		ProximityPromptService.Enabled = false
 		CameraAuthority.FieldOfView:Set("Cuffed", CUFFED_FOV)
 		local zoom = (camera.CFrame.Position - camera.Focus.Position).Magnitude
 		if zoom > CUFFED_ZOOM + 1 then
@@ -334,6 +342,9 @@ local function cuffedView(on: boolean)
 			return
 		end
 		CinematicBars.hideOthers("Cuffed", false)
+		CinematicBars.set("Cuffed", false)
+		CinematicBars.hideOverheads("Cuffed", false)
+		ProximityPromptService.Enabled = true
 		CameraAuthority.FieldOfView:Clear("Cuffed")
 		if zoomBefore then
 			CameraAuthority.glideZoom(zoomBefore)

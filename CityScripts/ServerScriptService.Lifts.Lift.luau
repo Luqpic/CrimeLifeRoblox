@@ -163,12 +163,15 @@ function Lift.new(spec: any)
 			made.ObjectText = "Lift"
 			made.HoldDuration = 0.3
 			made.MaxActivationDistance = 7
-			made.RequiresLineOfSight = false
+			made.RequiresLineOfSight = true
 			made.Style = Enum.ProximityPromptStyle.Custom
 			made.Parent = e.panel
 			prompt = made
 		end
 		;(prompt :: ProximityPrompt).ActionText = if i == 1 then "Ride Down" else "Ride Up"
+		-- (never seen through the cab's walls or shut doors: 2026-12-05 evening, developer: "Ensure the prompt is not see
+		-- through for the lift in the bank")
+		;(prompt :: ProximityPrompt).RequiresLineOfSight = true
 		;(prompt :: ProximityPrompt).Triggered:Connect(function(player)
 			self:ride(e.id, player)
 		end)

@@ -126,7 +126,18 @@ function FleeingManager.new(model: Model, deps)
 	self._leaveConn = Players.PlayerRemoving:Connect(function(player) self:Forget(player) end)
 	RagdollController.prepare(model)
 	self._diedConn = humanoid.Died:Connect(function() self:_die() end)
+	-- Adopted (2026-12-05 evening, CivilianService.adopt): a player's hit made him a civilian, who runs out of the
+	-- restaurant on his own; his walk to the escape point ends, the key prompt stays on him (alive or not).
+	self._adoptConn = model:GetAttributeChangedSignal("Adopted"):Connect(function()
+		self._runId += 1
+		if self._walkTrack then self._walkTrack:Stop() end
+		if self._scaredTrack then self._scaredTrack:Stop() end
+	end)
 	return self
+end
+
+function FleeingManager:_adopted(): boolean
+	return self.model:GetAttribute("Adopted") == true
 end
 
 function FleeingManager:Forget(player)
@@ -145,6 +156,7 @@ end
 function FleeingManager:_stop()
 	self._runId += 1
 	self:_removePrompt()
+	if self:_adopted() then return end -- (CivilianService moves him)
 	if self.model.Parent then self.humanoid:MoveTo(self.root.Position) end
 	if self.humanoid.Health > 0 then self.root.Anchored = true end -- a body stays a ragdoll
 	if self._walkTrack then self._walkTrack:Stop() end
@@ -176,8 +188,8 @@ function FleeingManager:OnSessionStart()
 	prompt.Triggered:Connect(function(player) self:_onPromptTriggered(player) end)
 	prompt.Parent = self.root
 	self._prompt = prompt
-	if self.humanoid.Health <= 0 then
-		return -- killed before the alarm: the key is taken from his body
+	if self.humanoid.Health <= 0 or self:_adopted() then
+		return -- killed before the alarm (the key is taken from his body), or a civilian now who ran (taken off him)
 	end
 
 	self.root.Anchored = false
@@ -222,7 +234,7 @@ function FleeingManager:TryTakeKey(player): (boolean, string?)
 
 	self.state = "caught"
 	self:_stop()
-	if self._scaredTrack then self._scaredTrack:Play() end
+	if self._scaredTrack and not self:_adopted() then self._scaredTrack:Play() end
 	local ok, err = pcall(self.onKeyTaken, player)
 	if not ok then warn("[FleeingManager] onKeyTaken failed: " .. tostring(err)) end
 	return true
@@ -252,6 +264,10 @@ function FleeingManager:Destroy()
 	if self._diedConn then
 		self._diedConn:Disconnect()
 		self._diedConn = nil
+	end
+	if self._adoptConn then
+		self._adoptConn:Disconnect()
+		self._adoptConn = nil
 	end
 	self:_removePrompt()
 	if self._walkTrack then self._walkTrack:Stop() end

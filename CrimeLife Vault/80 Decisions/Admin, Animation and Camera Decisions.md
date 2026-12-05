@@ -1,7 +1,7 @@
 ---
 type: decision
 tags: [decision, admin, animation, camera, third-person, workflow]
-updated: 2026-12-03
+updated: 2026-12-06
 sources: [".superpowers/sdd/2026-11-20-admin-anim-thirdperson/progress.md", ".superpowers/sdd/2026-11-20-admin-anim-thirdperson/admin-design.md", ".superpowers/sdd/2026-11-20-admin-anim-thirdperson/task-1-report.md", ".superpowers/sdd/2026-11-20-admin-anim-thirdperson/task-3-4-report.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -41,5 +41,11 @@ Calls from 2026-11-20 ([[2026-11-20 Admin Animations Third Person]]). The reques
 - Roles from group rank, not account ids; the quarantined `AdminLevelController` has its account number replaced by 0; the role rides on the delivered GUIs, not on the Player (staff were named to every client otherwise).
 - God is an invisible ForceField plus a death-pit check plus a void guard; spawned police are loose officers; a cash gift is capped at 1,000,000 per call.
 - Kick and ban reasons are filtered like announcements and fall back to fixed text if the filter fails; helper announcements are held 5 s apart (owners not).
+
+## The body, the camera and builds (2026-12-05 evening)
+- Developer: "Please ensure this problem doesn't arise again" (the body following the camera in a stomp). Claude: one module (`BodyFacing`) answers for every camera that turns the body; a new scripted move sets `BodyLocked` or anchors the root.
+- The death camera stops at anchored world only, never at a body or a car.
+- Developer: "ensure no builds have this issue in the future" (z-fighting): rule [[No Coplanar Faces]], checker `ServerStorage.BuildTools.ZFightCheck` run at the end of every build.
+- Police roasts while cuffed: picker "Cheeky, kid-safe roasts" (no swearing, no threats). [[70 Batches/2026-12-05 Evening Stomp Facing Death Cam Cuff View Worker Civilians|2026-12-05 Evening Stomp Facing Death Cam Cuff View Worker Civilians]]
 
 Related: [[Weapon and Combat Decisions]], [[Vault and Documentation Decisions]], [[Decisions MOC]].

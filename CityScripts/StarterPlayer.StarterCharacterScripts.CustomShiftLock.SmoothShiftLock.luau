@@ -16,6 +16,7 @@ local UserInputService = game:GetService("UserInputService");
 local Maid = require(script:WaitForChild("Maid"));
 local Spring = require(script:WaitForChild("Spring"));
 local CameraAuthority = require(game:GetService("ReplicatedStorage").Modules.CameraAuthority);
+local BodyFacing = require(game:GetService("ReplicatedStorage").Modules.BodyFacing);
 
 --// Instances
 local LocalPlayer = Players.LocalPlayer;
@@ -156,6 +157,9 @@ function SmoothShiftLock:ToggleShiftLock(Enable: boolean?)
 			--// (2026-11-20, review I4) the shoulder camera or a move (roll, ledge climb: MoveAction) owns the facing
 			--// and AutoRotate while it runs: nothing below may write either
 			if self.Character:GetAttribute("ShoulderCam") or self.Character:GetAttribute("MoveAction") then return; end;
+			--// (2026-12-05 evening) nor while anything scripted owns the body: a finisher, stomp, takedown, robbery
+			--// interaction, cuffs (ReplicatedStorage.Modules.BodyFacing)
+			if BodyFacing.owned(self.Character) then return; end;
 			if (self.Humanoid and self.RootPart) then 
 				self.Humanoid.AutoRotate = not self.Enabled;
 			end;

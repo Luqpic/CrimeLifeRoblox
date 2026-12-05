@@ -1149,6 +1149,15 @@ do
 	end
 end
 
+-- Walking in on a robbery (2026-12-05 evening, developer: "When you enter a place that's being robbed, you immediately
+-- get stars too"; picker "The robbery's alarm level"): the Bank's alarm heat to anyone who steps into the lobby while
+-- it is robbed (the roster itself is still joined on the ride down).
+zoneService.Entered:Connect(function(role, player)
+	if role == "Lobby" and bank:GetState() == "Active" then
+		require(game:GetService("ServerScriptService").Wanted.WantedService).onAlarm("Bank", { player })
+	end
+end)
+
 -- Entry point A: weapon equipped while already inside the zone.
 zoneService.Entered:Connect(function(role, player)
 	if role ~= "Lobby" then return end

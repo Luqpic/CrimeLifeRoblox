@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, enemies, npc-ai, fps]
-updated: 2026-12-05
+updated: 2026-12-06
 sources: ["70 Batches/2026-11-17 Known Issues Pass.md", "70 Batches/2026-11-17 Police and Wanted.md", "CLAUDE.md (Instance tree, Systems)", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Enemy-AI-6-Types.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Enemy-Roster-Rework-3-New-Recruits.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Miss-Tracers-And-Spawn-Cap.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/Enemy-Spread-Spawn-Rate-And-Slot-Click-Equip.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Clustered-Enemies-Stop-Attacking.md", "CrimeLifeRoblox/CrimeLife Vault/90 Reference/Original Prompts/FPSSystem/FPS-Enemy-AI-6-Types.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-1-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-1-review.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -167,3 +167,6 @@ Patrols pick and path the next point while still walking the last studs (`nextPa
 
 ## Street muggers (2026-12-05)
 `Civilians.Muggings`: every `EVERY_MIN`..`EVERY_MAX` (35 to 70) s, `MAX_ACTIVE` 1, a civilian walking about (`canMug`: mode normal, not seated) 35 to 200 studs from a player and 90+ from every spawn plot (`awayFromPlots`); a lone `TEMPLATES` criminal (Offender, Smuggler, Thug) built with `EnemyRig.build` / `place` into Workspace.Enemies 40 / 60 / 80 studs ahead of where it walks (out of every player's sight, else 110+ from them), attribute `StreetMugger`, an `EnemyAI` with no leash and `targetFilter` = players who hit it (`hitBy`, from Tagged). Held by `moveLockUntil` while the mugging drives it (`_followPath`, `_faceTowards`, its own `resolveShot` / swing); any hit, a target, a stun or Downed ends the mugging (attribute `MugAbort` names why). After: it walks off away from the players (a new way when stuck) and `destroy()`s once unseen 6 s (150 s at most). [[70 Batches/2026-12-05 Police Stacking Stomp Cam Rob Clips Muggings Fleeing Drivers Lifts|2026-12-05 Police Stacking Stomp Cam Rob Clips Muggings Fleeing Drivers Lifts]]
+
+## Personal space (2026-12-05 evening)
+Two enemies in one spot doubled their overheads ("THTHUG", two bars). `EnemyAI` (`SPACE` 2.2): a patrolling or searching enemy within 2.2 studs of another (flat, |dy| < 3, checked every 0.5 s) steps 3.7 studs away and holds that step 0.7 s (`steppingUntil`). `GuardPost` (robbery guards, their own patrol): a guard stopped within 2.2 studs of another enemy walks on at once. [[70 Batches/2026-12-05 Evening Stomp Facing Death Cam Cuff View Worker Civilians|2026-12-05 Evening Stomp Facing Death Cam Cuff View Worker Civilians]]

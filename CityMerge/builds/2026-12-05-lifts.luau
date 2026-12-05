@@ -57,7 +57,7 @@ local function findPart(container: Instance, at: Vector3, size: Vector3?): BaseP
 end
 
 local function indicator(parent: Instance, name: string, cf: CFrame, width: number, face: Enum.NormalId, text: string)
-	local p = part(parent, name, Vector3.new(width, 0.9, 0.12), cf, { Color = DARK, Material = Enum.Material.SmoothPlastic,
+	local p = part(parent, name, Vector3.new(width, 0.9, 0.1), cf, { Color = DARK, Material = Enum.Material.SmoothPlastic,
 		CanCollide = false, CanQuery = false, CastShadow = false })
 	local gui = Instance.new("SurfaceGui")
 	gui.Face = face
@@ -86,12 +86,14 @@ local function dress(model: Model, frame: CFrame, size: Vector3, label: string, 
 	f:SetAttribute("Size", size)
 	f:SetAttribute("FrameCFrame", frame)
 	if walls then
-		part(model, "Floor", Vector3.new(w + 0.6, 0.2, d + 0.6), frame * CFrame.new(0, -0.1, 0),
+		-- (2026-12-05 evening: no two faces in one plane, ServerStorage.BuildTools.ZFightCheck: the floor 0.03 over the
+		-- room's floor, the ceiling 0.05 over the cab's top, each part a different size from the one it meets)
+		part(model, "Floor", Vector3.new(w + 0.5, 0.2, d + 0.5), frame * CFrame.new(0, 0.03 - 0.1, 0),
 			{ Material = Enum.Material.DiamondPlate, Color = Color3.fromRGB(90, 92, 96) })
-		part(model, "Back", Vector3.new(w + 0.6, h + 0.4, 0.3), frame * CFrame.new(0, h / 2, d / 2 + 0.15))
-		part(model, "SideL", Vector3.new(0.3, h + 0.4, d), frame * CFrame.new(-w / 2 - 0.15, h / 2, 0))
-		part(model, "SideR", Vector3.new(0.3, h + 0.4, d), frame * CFrame.new(w / 2 + 0.15, h / 2, 0))
-		part(model, "Ceiling", Vector3.new(w + 0.6, 0.3, d + 0.6), frame * CFrame.new(0, h + 0.15, 0),
+		part(model, "Back", Vector3.new(w + 0.64, h + 0.4, 0.3), frame * CFrame.new(0, h / 2, d / 2 + 0.15))
+		part(model, "SideL", Vector3.new(0.3, h + 0.6, d - 0.1), frame * CFrame.new(-w / 2 - 0.15, h / 2, 0.05))
+		part(model, "SideR", Vector3.new(0.3, h + 0.6, d - 0.1), frame * CFrame.new(w / 2 + 0.15, h / 2, 0.05))
+		part(model, "Ceiling", Vector3.new(w + 0.52, 0.3, d + 0.52), frame * CFrame.new(0, h + 0.2, 0),
 			{ Color = Color3.fromRGB(225, 225, 228), Material = Enum.Material.SmoothPlastic })
 	else
 		part(model, "Back", Vector3.new(w, h, 0.2), frame * CFrame.new(0, h / 2, d / 2 + 0.1))
@@ -167,7 +169,7 @@ do
 	lobby.Name = "BankLobby"
 	local frame = CFrame.lookAt(Vector3.new(1274.25, 9.78, 2343.02), Vector3.new(1260, 9.78, 2343.02))
 	local ind = dress(lobby, frame, CAB, "LOBBY", true)
-	indicator(ind, "Outside", CFrame.lookAt(Vector3.new(1270.93, 22.77, 2343.02), Vector3.new(1260, 22.77, 2343.02)), 3.4,
+	indicator(ind, "Outside", CFrame.lookAt(Vector3.new(1270.87, 22.77, 2343.02), Vector3.new(1260, 22.77, 2343.02)), 3.4,
 		Enum.NormalId.Front, "LOBBY")
 	local bars = {}
 	for _, d in bank:GetChildren() do
@@ -188,7 +190,7 @@ do
 	vault.Name = "BankVault"
 	local vframe = CFrame.lookAt(Vector3.new(1404.3, -118.0, 2303.3), Vector3.new(1404.3, -118.0, 2290))
 	local vind = dress(vault, vframe, CAB, "VAULT", true)
-	indicator(vind, "Outside", CFrame.lookAt(Vector3.new(1404.3, -105.0, 2299.95), Vector3.new(1404.3, -105.0, 2290)), 3.4,
+	indicator(vind, "Outside", CFrame.lookAt(Vector3.new(1404.3, -105.0, 2299.89), Vector3.new(1404.3, -105.0, 2290)), 3.4,
 		Enum.NormalId.Front, "VAULT")
 	local vbars = {}
 	for _, d in vaultFolder:GetChildren() do
@@ -283,7 +285,7 @@ do
 		seam.CFrame = seam.CFrame + back
 	end
 	local uind = under:FindFirstChild("Indicators") :: Folder
-	indicator(uind, "Outside", CFrame.lookAt(Vector3.new(-705.3, -310.3, 2608.49), Vector3.new(-695, -310.3, 2608.49)), 2.8,
+	indicator(uind, "Outside", CFrame.lookAt(Vector3.new(-705.24, -310.3, 2608.49), Vector3.new(-695, -310.3, 2608.49)), 2.8,
 		Enum.NormalId.Front, "VAULT")
 	doorLinks(under, {
 		{ panels[1], Vector3.new(0, 0, -3.2) },
@@ -294,4 +296,6 @@ do
 end
 
 root.Parent = workspace
-return "lifts built: " .. #root:GetChildren()
+-- the build rule (10 Rules/No Coplanar Faces): nothing flickers
+local Z = require(game:GetService("ServerStorage").BuildTools.ZFightCheck)
+return "lifts built: " .. #root:GetChildren() .. "; " .. Z.text(Z.scan(root))

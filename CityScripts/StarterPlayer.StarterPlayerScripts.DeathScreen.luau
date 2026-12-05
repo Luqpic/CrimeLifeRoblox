@@ -188,6 +188,26 @@ end
 
 -- CAMERA PAN: from where the camera was at the death, it climbs and backs away from the body on an eased curve,
 -- always looking at it (the ragdoll moves, so the aim follows the body smoothly). Bound after the camera scripts.
+-- Never through a wall or ceiling (2026-12-05 evening, developer: "ensure my camera doesn't go past the wall when I
+-- am underground"): a sphere swept from just over the body to where the pan wants the camera stops it PAN_CLEAR in
+-- front of the first solid thing. Only the anchored world stops it: a body (the officers ringing a busted player, one
+-- 2 studs away held the camera inside the head, measured), a car or a loose prop is looked past.
+local PAN_RADIUS, PAN_CLEAR = 0.7, 0.3
+local panParams = RaycastParams.new()
+panParams.FilterType = Enum.RaycastFilterType.Exclude
+panParams.RespectCanCollide = true
+local function panBlock(start: Vector3, reach: Vector3): RaycastResult?
+	for _ = 1, 4 do
+		local hit = Workspace:Spherecast(start, PAN_RADIUS, reach, panParams)
+		local root = hit and hit.Instance.AssemblyRootPart
+		if not hit or (root and root.Anchored) then
+			return hit
+		end
+		local model = hit.Instance:FindFirstAncestorOfClass("Model")
+		panParams:AddToFilter(if model and model:FindFirstChildOfClass("Humanoid") then model else hit.Instance)
+	end
+	return nil
+end
 local function startPan(character: Model)
 	local camera = Workspace.CurrentCamera
 	local body = (character:FindFirstChild("UpperTorso") or character:FindFirstChild("Torso")
@@ -203,6 +223,13 @@ local function startPan(character: Model)
 	away = if away.Magnitude > 1e-3 then away.Unit else Vector3.zAxis
 	local aim = body.Position
 	local began = os.clock()
+	local ignore: { Instance } = { character }
+	for _, p in Players:GetPlayers() do
+		if p.Character then
+			table.insert(ignore, p.Character)
+		end
+	end
+	panParams.FilterDescendantsInstances = ignore
 	camera.CameraType = Enum.CameraType.Scriptable
 	RunService:BindToRenderStep(PAN_BIND, Enum.RenderPriority.Camera.Value + 10, function(dt)
 		local t = math.clamp((os.clock() - began) / PAN_TIME, 0, 1)
@@ -211,6 +238,14 @@ local function startPan(character: Model)
 			aim = aim:Lerp(body.Position, 1 - math.exp(-6 * dt))
 		end
 		local at = from + Vector3.new(0, PAN_RISE * eased, 0) + away * (PAN_BACK * eased)
+		local start = aim + Vector3.new(0, 1.2, 0)
+		local reach = at - start
+		if reach.Magnitude > 0.05 then
+			local hit = panBlock(start, reach)
+			if hit then
+				at = start + reach.Unit * math.max(hit.Distance - PAN_CLEAR, 0.4)
+			end
+		end
 		camera.CFrame = CFrame.lookAt(at, aim)
 	end)
 end

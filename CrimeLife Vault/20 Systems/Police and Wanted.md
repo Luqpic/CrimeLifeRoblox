@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, police, wanted, npc-ai, heists, hud]
-updated: 2026-12-05
+updated: 2026-12-06
 sources: ["70 Batches/2026-11-17 Known Issues Pass.md", "70 Batches/2026-11-17 Police and Wanted.md", "70 Batches/2026-11-17 Police Slow Fill.md", "CrimeLifeRoblox/docs/superpowers/specs/2026-11-17-police-and-wanted-design.md", "CrimeLifeRoblox/docs/superpowers/plans/2026-11-17-police-and-wanted.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-17-police-and-wanted/progress.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-17-police-and-wanted/task-1-report.md to task-6-report.md", "CrimeLifeRoblox/CityMerge/police/final-run.md", "CrimeLifeRoblox/CityScripts/ReplicatedStorage.Wanted.Constants.luau", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-1-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-1-review.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-2-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/progress.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -154,3 +154,8 @@ Cars chase a driving player from 2 stars (1 / 3 / 4 / 6 at 2 / 3 / 4 / 5); the s
 
 ## Armed Police from 4 stars, rolls for the armed only (2026-12-05 night)
 `SQUAD_BY_STARS`: 1 = 2, 2 = 4, 3 = 6 police; 4 = 4 + 4 armed; 5 = 4 + 6 armed (`ARMED_FROM_STARS` 4). Radio backup is half armed from 4 stars only (`PoliceBrain`). `EnemyMoves.rollTo` refuses the Police template. Police hit to 30 % go down and crawl ([[Enemies and Spawner]]). The cuffed view: [[Death Screen]] / `ArrestClient`. [[70 Batches/2026-12-05 Night Bugs Crawl Stomp Armed Police Civilian Props|2026-12-05 Night Bugs Crawl Stomp Armed Police Civilian Props]]
+
+## Cuffed view, roasts, stars on walking in (2026-12-05 evening)
+- Cuffed (`ArrestClient`): cinematic bars, overheads off, `ProximityPromptService.Enabled` off (a nearby prompt took the break-free E); all back when the cuffs come off.
+- Roasts: `PoliceBrain` LINES.roast (16 kid-safe lines); `Arrests` has the officers within `ROAST_RANGE` 26 take turns every `ROAST_EVERY` 2.2 s (+ up to 0.8) while the cuffs are on, never the same one twice running.
+- Walking into a robbery in progress gives its alarm stars: `LocationServer` (late joiner) and `HeistServer` (the bank's Lobby zone while Active) call `WantedService.onAlarm(location, { player })`. [[70 Batches/2026-12-05 Evening Stomp Facing Death Cam Cuff View Worker Civilians|2026-12-05 Evening Stomp Facing Death Cam Cuff View Worker Civilians]]

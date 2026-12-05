@@ -579,6 +579,24 @@ function GuardPost:_patrol(now: number, radius: number?, speed: number?)
 		end
 		return
 	end
+	-- Personal space (2026-12-05 evening, the criminals' overheads merged: rigs pass through each other): a guard that
+	-- stops within 2.2 studs of another enemy or guard walks on now instead of standing inside it.
+	if now < self._patrolNextAt and now >= (self._spaceAt or 0) then
+		self._spaceAt = now + 0.5
+		local root = self._guard and self._guard:FindFirstChild("HumanoidRootPart")
+		if root then
+			for _, other in CollectionService:GetTagged("Enemy") do
+				local otherRoot = other ~= self._guard and other:FindFirstChild("HumanoidRootPart")
+				if otherRoot then
+					local off = otherRoot.Position - root.Position
+					if Vector3.new(off.X, 0, off.Z).Magnitude < 2.2 and math.abs(off.Y) < 3 then
+						self._patrolNextAt = now
+						break
+					end
+				end
+			end
+		end
+	end
 	if now < self._patrolNextAt then return end
 	self._patrolNextAt = now + PATROL_DWELL_MAX -- the wait when this leg's path fails
 	local angle, distance = math.random() * 2 * math.pi, (radius or PATROL_RADIUS) * math.sqrt(math.random())

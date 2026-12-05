@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, camera, input]
-updated: 2026-12-05
+updated: 2026-12-06
 sources: ["CLAUDE.md (Systems, Known traps)", "CrimeLifeRoblox/FPSSystem/ViewmodelAnimations/BlasterController.luau", "CrimeLifeRoblox/FPSSystem/ViewmodelAnimations/ViewModelController.luau", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-UltimateUIPack-Effects-Integration.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Landing-Camera-Jolt.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Landing-Jolt-Root-Cause.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Rifle-Enemy-Balance-Death-Camera-Cleanup.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Monetization-Cosmetics-Spec.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Shared-UI-Effects-FOV-Blur-And-Sounds.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-3-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-3-review.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/progress.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -56,3 +56,6 @@ See [[Batch Log]].
 
 ## Aim glide and the Cuffed source (2026-12-05 night)
 ADS zoom: 0.4 s Quad in-out (`AIM_IN_TIME`), the offset 0.36 s; ShoulderCamera's AIM_TIME 0.35. FieldOfView priority now Menu > Cuffed > Dialogue > ADS > Sprint > Crouch > Shoulder (`ArrestClient`'s 56 while cuffed). [[70 Batches/2026-12-05 Night Bugs Crawl Stomp Armed Police Civilian Props|2026-12-05 Night Bugs Crawl Stomp Armed Police Civilian Props]]
+
+## BodyFacing (2026-12-05 evening)
+`ReplicatedStorage.Modules.BodyFacing.owned(character)`: true while something scripted owns the body (`MoveAction`, `TakingDown`, `BodyLocked`, the player's `Cuffed`, an anchored root, PlatformStand). `ShoulderCamera` and `SmoothShiftLock` ask it before turning the body to the camera; the shoulder camera then also leaves the waist and neck alone. A new scripted move sets `BodyLocked` on the character while it runs (`InteractionAnimations` does for robbery holds). [[70 Batches/2026-12-05 Evening Stomp Facing Death Cam Cuff View Worker Civilians|2026-12-05 Evening Stomp Facing Death Cam Cuff View Worker Civilians]]

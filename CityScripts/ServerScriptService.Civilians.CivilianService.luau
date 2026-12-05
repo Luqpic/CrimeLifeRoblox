@@ -1317,7 +1317,11 @@ local function walkTo(civ: any, token: number, goal: Vector3, speed: number, onw
 		local wp = waypoints[i]
 		-- a Jump waypoint is walked, never jumped: a walker steps up the city's 2-stud steps on its own, and a jump threw it
 		-- back off them (the Bank's front steps, measured 2026-12-03: walking in 6.9 s with no stall, jumping 11.5 s with 3
-		-- stalls; 13 walk-ins bounced at the bottom in 30 s and none sat down)
+		-- stalls; 13 walk-ins bounced at the bottom in 30 s and none sat down). An adopted worker does jump: its way out
+		-- goes over the counter (Gas2Go's, 3 studs: one walked into it and stalled, measured 2026-12-05 evening).
+		if civ.workLoc and wp.Action == Enum.PathWaypointAction.Jump then
+			civ.humanoid.Jump = true
+		end
 		civ.humanoid:MoveTo(wp.Position)
 		local started = os.clock()
 		-- the next waypoint before this one is reached: at RUN_SPEED a 0.1 s look covered the 2.5 studs, so a runner stopped
@@ -1948,6 +1952,14 @@ local function runFrom(civ: any, token: number, speed: number, scared: boolean)
 		end
 		play(civ, nil)
 	end
+	-- an adopted robbery worker runs out of its building first, then on away from where it was hit (adopt)
+	local exit = civ.workExit
+	if exit then
+		civ.workExit = nil
+		if (civ.root.Position - exit).Magnitude > 8 and not walkTo(civ, token, exit, speed) and not still(civ, token) then
+			return
+		end
+	end
 	local away = flat(civ.root.Position - from)
 	away = if away.Magnitude > 0.1 then away.Unit else Vector3.new(math.random() - 0.5, 0, math.random() - 0.5).Unit
 	for attempt = 0, 3 do
@@ -2182,7 +2194,7 @@ local lastCall: { [Player]: number } = {}
 -- within CALL_RANGE phones the police (one call a player per CALL_COOLDOWN s).
 -- A gunshot passes `impacts` (where its bullets landed, maybe none): within SHOT_NEAR of it they flinch first, one within
 -- IMPACT_RANGE of a landing jumps back from it, wherever the shooter is.
-function CivilianService.crime(player: Player?, at: Vector3, range: number, impacts: { Vector3 }?)
+function CivilianService.crime(player: Player?, at: Vector3, range: number, impacts: { Vector3 }?, victim: any?)
 	for _, civ in civs do
 		if civ.dead then
 			continue
@@ -2211,7 +2223,9 @@ function CivilianService.crime(player: Player?, at: Vector3, range: number, impa
 		local head = civ.model:FindFirstChild("Head") :: BasePart?
 		local d = (civ.root.Position - at).Magnitude
 		-- (not one lying on the ground: a downed one stayed down begging, 2026-12-05, and was picked to phone)
-		if not civ.dead and head and d <= bestD and civ.mode ~= "handsUp" and civ.mode ~= "cower" and civ.mode ~= "call"
+		-- (nor the one just hit, `victim`: it runs; a hit cashier stood 9 s on the phone in front of its attacker, measured
+		-- 2026-12-05 evening)
+		if not civ.dead and civ ~= victim and head and d <= bestD and civ.mode ~= "handsUp" and civ.mode ~= "cower" and civ.mode ~= "call"
 			and civ.mode ~= "duck" and civ.mode ~= "down" and civ.mode ~= "downed" and Sight.inSight(head.Position, at, folder) == true
 		then
 			best, bestD = civ, d
@@ -2593,7 +2607,9 @@ local function remove(civ: any)
 		table.remove(civs, i)
 	end
 	byModel[civ.model] = nil
-	civ.model:Destroy()
+	if not (civ.workLoc and civ.dead) then -- (an adopted worker's body is its post's to clear: adopt)
+		civ.model:Destroy()
+	end
 end
 
 -- `seedLoc`: a busy landmark's visitor, spawned inside it (its visit starts there).
@@ -2613,20 +2629,12 @@ function CivilianService.driverModel(): Model?
 	return model
 end
 
-function CivilianService.spawnAt(point: Vector3, seedLoc: string?): any?
-	local look = if folder then CivilianService._pickLook(templates, civs) else nil
-	if not look then
-		return nil
-	end
-	look.usedAt = os.clock()
-	local model = look.model:Clone()
-	local humanoid = model:FindFirstChildOfClass("Humanoid") :: Humanoid
-	local root = model:FindFirstChild("HumanoidRootPart") :: BasePart
-	local name = CivilianService._pickName(civs, look.style)
+-- The brain's hold on a body already in the world (spawnAt's clone, or an adopted robbery worker): the tag, the talk
+-- prompt, the ragdoll and fall hooks, the clips; not yet living (the caller starts `live`).
+local function enlist(model: Model, humanoid: Humanoid, root: BasePart, look: any?, name: string, seedLoc: string?): any
 	model:SetAttribute("CivName", name)
 	model:SetAttribute("CivMood", pick(CivilianService.MOODS))
 	CollectionService:AddTag(model, CivilianService.TAG)
-	humanoid.MaxHealth, humanoid.Health = 100, 100
 	humanoid.WalkSpeed = WALK_SPEED
 	for _, part in model:GetDescendants() do
 		if part:IsA("BasePart") then
@@ -2643,8 +2651,6 @@ function CivilianService.spawnAt(point: Vector3, seedLoc: string?): any?
 	prompt.RequiresLineOfSight = false
 	prompt.Parent = root
 	RagdollController.bindCharacter(model)
-	model:PivotTo(CFrame.new(point) * CFrame.Angles(0, math.random() * 2 * math.pi, 0))
-	model.Parent = folder
 	pcall(root.SetNetworkOwner, root, nil)
 
 	local animator = humanoid:FindFirstChildOfClass("Animator") or Instance.new("Animator")
@@ -2711,6 +2717,22 @@ function CivilianService.spawnAt(point: Vector3, seedLoc: string?): any?
 	table.insert(civs, civ)
 	byModel[model] = civ
 	model:SetAttribute("Mode", "normal")
+	return civ
+end
+
+function CivilianService.spawnAt(point: Vector3, seedLoc: string?): any?
+	local look = if folder then CivilianService._pickLook(templates, civs) else nil
+	if not look then
+		return nil
+	end
+	look.usedAt = os.clock()
+	local model = look.model:Clone()
+	local humanoid = model:FindFirstChildOfClass("Humanoid") :: Humanoid
+	local root = model:FindFirstChild("HumanoidRootPart") :: BasePart
+	humanoid.MaxHealth, humanoid.Health = 100, 100
+	model:PivotTo(CFrame.new(point) * CFrame.Angles(0, math.random() * 2 * math.pi, 0))
+	model.Parent = folder
+	local civ = enlist(model, humanoid, root, look, CivilianService._pickName(civs, look.style), seedLoc)
 	-- something to carry (CARRY: a suitcase prefers the Bank and the Casino), spawned out of sight: no pop
 	local roll = math.random()
 	for _, entry in CivilianService.CARRY do
@@ -2720,6 +2742,52 @@ function CivilianService.spawnAt(point: Vector3, seedLoc: string?): any?
 			break
 		end
 	end
+	task.spawn(live, civ)
+	return civ
+end
+
+-- Robbery workers (2026-12-05 evening, developer: "Cashiers, bank clerks, manager and all the NPC workers for the
+-- robbery places, add the same civilian mechanics for them (they get ragdoll when hit, try to flee, finisher on them,
+-- etc.)"; picker "Full civilian set"): a player's first hit on one makes it a civilian from then on (tag Civilian and
+-- this brain: the hit reactions and ragdolls, the crawl when low, the stomp and finishers, begging, the talk), and it
+-- runs out of its building first (runFrom, civ.workExit). Its controller (NPCReactionAnimator, FleeingManager) stands
+-- down on the attribute Adopted and its NPCSpawnManager puts a fresh worker at the post later; the robbery does not
+-- need them. Killed, its body is left for that manager (the SlowFoods Manager's key stays on it through a robbery).
+CivilianService.WORKERS = { BankClerk = "Bank", Cashier = "SlowFoods", SlowFoodsManager = "SlowFoods",
+	Gas2GoCashier = "Gas2Go", NewsWorker = "NewsStation", CasinoCashier = "Casino" }
+
+function CivilianService.adopt(model: Instance?): any?
+	if not model then
+		return nil
+	end
+	if byModel[model] then
+		return byModel[model]
+	end
+	if not folder or not model:IsA("Model") or CollectionService:HasTag(model, CivilianService.TAG)
+		or Players:GetPlayerFromCharacter(model) then
+		return nil
+	end
+	local loc
+	for tag, where in CivilianService.WORKERS do
+		if CollectionService:HasTag(model, tag) then
+			loc = where
+			break
+		end
+	end
+	local humanoid = model:FindFirstChildOfClass("Humanoid")
+	local root = model:FindFirstChild("HumanoidRootPart")
+	if not (loc and humanoid and root and root:IsA("BasePart")) or humanoid.Health <= 0 then
+		return nil
+	end
+	model:SetAttribute("Adopted", true)
+	CollectionService:RemoveTag(model, "Witness") -- (no longer staff: queues, interiors and crime witnesses skip it)
+	for _, part in model:GetDescendants() do
+		if part:IsA("BasePart") then
+			part.Anchored = false
+		end
+	end
+	local civ = enlist(model, humanoid, root, nil, CivilianService._pickName(civs, nil), nil)
+	civ.workLoc, civ.workExit = loc, entranceOf(loc)
 	task.spawn(live, civ)
 	return civ
 end
@@ -2946,7 +3014,7 @@ function CivilianService.start()
 		if typeof(attacker) ~= "Instance" or not attacker:IsA("Player") or typeof(humanoid) ~= "Instance" then
 			return
 		end
-		local civ = byModel[(humanoid :: Instance).Parent :: Instance]
+		local civ = byModel[(humanoid :: Instance).Parent :: Instance] or CivilianService.adopt((humanoid :: Instance).Parent :: Instance)
 		if civ and not civ.dead then
 			local theirs = rootOf(attacker)
 			local from = if theirs then theirs.Position else civ.root.Position
@@ -2963,7 +3031,7 @@ function CivilianService.start()
 		end
 		local theirs = rootOf(attacker)
 		if theirs then
-			CivilianService.crime(attacker, theirs.Position, 45)
+			CivilianService.crime(attacker, theirs.Position, 45, nil, civ)
 		end
 	end)
 	-- hit by a criminal (Civilians.Muggings: a mugger shooting or hitting one that ran; Tagged carries NPC shooters,
