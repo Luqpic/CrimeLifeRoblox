@@ -2,14 +2,14 @@
 type: system
 tags: [system, crew, npc-ai, enemies]
 updated: 2026-12-06
-sources: ["[[2026-12-06 Crew B2 One Follower]]", "[[Crew Roster Plan]]", "CrimeLifeRoblox/CityScripts/ServerScriptService.Crew.CrewService.luau"]
+sources: ["[[2026-12-06 Crew B2 One Follower]]", "[[2026-12-06 Crew B3 Roster and Recruit Crate]]", "[[Crew Roster Plan]]", "CrimeLifeRoblox/CityScripts/ServerScriptService.Crew.CrewService.luau"]
 ---
 
 # Crew
 
-**Skills:** `roblox-npc-ai`, `roblox-game-systems`, `roblox-physics` (load these for work here)
+**Skills:** `roblox-npc-ai`, `roblox-game-systems`, `roblox-physics`, `roblox-monetization` (load these for work here)
 
-A player's own criminal crew: NPCs who follow you, ride in your car and fight police and gangs. Built in phases from [[Crew Roster Plan]]. **Built so far: B2, one follower (2026-12-06).** There is no roster, crate or menu yet. Members appear only through the demo switch below.
+A player's own criminal crew: NPCs who follow you, ride in your car and fight police and gangs. Built in phases from [[Crew Roster Plan]]. **Built so far: B2 one follower and B3 the roster and recruit crate (2026-12-06).** No crew menu yet (B4): new recruits fill the open slots by themselves.
 
 ## Where it lives
 | Thing | Path |
@@ -19,13 +19,26 @@ A player's own criminal crew: NPCs who follow you, ride in your car and fight po
 | Damage rule | `ReplicatedStorage.Blaster.Utility.canDamageHumanoid` |
 | Plate skin | `ReplicatedStorage.UI.KitMap` rule `Billboard:CrewGUI` |
 | Test | `ServerStorage.UnitTest.Cases.Crew_Test` |
-| Demo switch | Workspace attribute `CrewDemo` (members per player, at most 18; nil or 0: none; off in the saved place) |
+| Roster and crate | `ServerScriptService.Crew.RosterService` (ModuleScript); data and rules `ReplicatedStorage.Crew.Config`; remotes `ReplicatedStorage.Crew.Remotes` (Roll, BuySlot, BuyKeys), wired in `Crew.CrewServer` |
+| Crate screen | `StarterGui.CrateGui` RECRUITS tab (shared with the weapon crate; [[Weapon Shop and Upgrades]]) |
+| Save | profile `crew*` fields ([[Persistence and Saves]]) |
+| Demo switch | Workspace attribute `CrewDemo`: that many Rookies per player instead of the roster (a load test; at most 18; nil or 0: the roster; off in the saved place) |
 
 ## How it works
+**Roster and slots** (B3, `Crew.Config` + `RosterService`).
+- 25 characters (8 Common, 8 Rare, 6 Epic, 3 Legendary), one of each per player: a duplicate is a star (1 to 5), past 5 the weapon crate's duplicate cash.
+- Five slots: 1 opens once the guided first robbery is over (or skipped, or a profile from before it), 2 at level 5, 3 at level 15, 4 ($15,000) and 5 ($50,000) bought in order (`BuySlot`; no button until B4).
+- Slots 1 to 3 come out with you; 4 and 5 stay home (not in the world yet).
+- Empty open slots take the best members in no slot (`autofill`), on a recruit, a level up or the end of the guided robbery.
+- Player attributes: `CrewKeys`, `CrewSinceEpic`, `CrewSinceLegendary`, `CrewFreeRolls`, `CrewSlots` ("key,key,,,"), `CrewSlotsOpen`.
+
+**The recruit crate.** The weapon crate's prices, odds and pity rules, its own keys (products `RecruitKey1` / `RecruitKey10`, 49 / 399 Robux, ids 0 until created), pity counters and free rolls. Restricted players (`GachaAllowed` false) open free rolls only. The first robbery's reward adds one free recruit roll. Admins: the CRATES page toggle ([[Admin Panel]]).
+
 **A member.** Each member is an `EnemyAI` built by `EnemyRig` from the `Offender` template (until B6), with:
 - attributes `Faction = "Crew"`, `CrewOwner = <UserId>` and `EnemyTemplate = "Crew"` (so no gang kill counts for quests or weapon XP);
 - `leashRadius` nil;
-- the plate named `CrewGUI`, reading "<OWNER>'S CREW" with a green bar.
+- the plate named `CrewGUI`, reading "<NAME> · <OWNER>'S CREW" with a green bar;
+- `CrewService.sync` spawns the roster's slots 1 to 3 (`RosterService.followers`) and replaces a member whose slot changed.
 
 **Following** runs from `EnemyAI:_thinkPatrol` (after the target search, so a member still spots enemies).
 - **Spot.** Rows of three, 4 studs apart, the first row 5 studs behind the owner (`formationSpot`).
@@ -61,3 +74,4 @@ Measured 2026-12-06: about 0.25 ms of server time a second per member (18 member
 - 2026-12-03: planned ([[Crew Roster Plan]]).
 - 2026-12-06: B1 screens on the Claude Design canvas.
 - 2026-12-06: B2 one follower, measured ([[2026-12-06 Crew B2 One Follower]]).
+- 2026-12-06: B3 roster, slots and the recruit crate ([[70 Batches/2026-12-06 Crew B3 Roster and Recruit Crate|2026-12-06 Crew B3 Roster and Recruit Crate]]).

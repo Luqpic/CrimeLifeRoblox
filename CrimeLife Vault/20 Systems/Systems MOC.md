@@ -43,7 +43,7 @@ What exists in CrimeLife and where it lives, one note per system. Each note has 
 
 - [[Enemies and Spawner]]: enemy types, spawner, AI, shooter tokens, wind-up aim line, bursts (2026-11-20).
 - [[Police and Wanted]]: wanted stars, police squads, witnesses, Bank and NewsStation guards, the star meter (city, 2026-11-17), timed heist police and the squad hold (2026-11-20).
-- [[Crew]]: a player's own crew members (faction Crew): follow in formation, ride in your car, fight gangs and (while you are wanted) police; back at your plot 60 s after going down (B2, 2026-12-06).
+- [[Crew]]: a player's own crew members (faction Crew): follow in formation, ride in your car, fight gangs and (while you are wanted) police; back at your plot 60 s after going down (B2); roster of 25, five slots and the recruit crate (B3, 2026-12-06).
 - [[Quests and Dialogue]]: quest givers, dialogue replies, quest log.
 - [[Civilians]]: about 20 street civilians with borrowed blocky avatars, landmark queues, lines and E talk, crime reactions (hold-ups, witness calls, panic, fear) (2026-12-03).
 - [[World Look and Lighting]]: the golden hour, the film grade, the soft far blur, the robbery interiors' lights (2026-12-03).

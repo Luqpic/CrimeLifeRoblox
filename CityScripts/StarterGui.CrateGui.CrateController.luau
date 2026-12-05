@@ -30,7 +30,20 @@ local UiParticles = require(ReplicatedStorage.UI.UiParticles)
 local CrateStage = require(ReplicatedStorage.Gacha:WaitForChild("CrateStage"))
 -- diagonal (2026-12-01, developer: "make all the weapon images diagonal")
 local WeaponIcons = require(ReplicatedStorage.UI.WeaponIconsDiagonal) :: { [string]: string }
-local remotes = ReplicatedStorage.Gacha.Remotes
+-- Crew B3 (2026-12-06): the same screen opens the recruit crate (the RECRUITS tab): the weapon crate's prices, odds and
+-- pity rules with its own keys, pity counters and free rolls (player attributes Crew*, server Crew.RosterService). A
+-- recruit result carries its character (key, name, role, plus, minus, stars) where a weapon result carries `weapon`;
+-- until the portraits (crew B6) its art is its letters (`badge`, added here for the cards and the 3D stage).
+local CrewConfig = require(ReplicatedStorage:WaitForChild("Crew"):WaitForChild("Config"))
+local KINDS = {
+	Weapons = { remotes = ReplicatedStorage.Gacha.Remotes, attr = "Gacha", products = Config.KEY_PRODUCTS, banner = "WEAPON CRATES", crate = "CRATE" },
+	Recruits = { remotes = ReplicatedStorage.Crew:WaitForChild("Remotes"), attr = "Crew", products = CrewConfig.KEY_PRODUCTS, banner = "RECRUITS", crate = "RECRUIT" },
+}
+local kind = KINDS.Weapons
+local setKind: (string) -> ()
+local function titleOf(result: any): string
+	return result.weapon or result.name or "?"
+end
 local catalog = ReplicatedStorage.Weapons:WaitForChild("Catalog")
 local player = Players.LocalPlayer
 
@@ -143,12 +156,31 @@ local function frameModel(view: ViewportFrame, model: Model, entry: Instance, as
 	view.CurrentCamera = camera
 end
 
-local function fillArt(holder: GuiObject, weaponName: string)
+local function fillArt(holder: GuiObject, weaponName: string, result: any?)
 	for _, child in holder:GetChildren() do
 		-- never the holder's own kit skin (KitSkin, KitBack_*): only the art put here before
-		if (child:IsA("ImageLabel") or child:IsA("ViewportFrame")) and child.Name:sub(1, 3) ~= "Kit" then
+		if (child:IsA("ImageLabel") or child:IsA("ViewportFrame") or child.Name == "Letters") and child.Name:sub(1, 3) ~= "Kit" then
 			child:Destroy()
 		end
+	end
+	if result and result.badge then -- a recruit: its letters in its rarity's colour (crew B3)
+		local letters = Instance.new("TextLabel")
+		letters.Name = "Letters"
+		letters.BackgroundTransparency = 1
+		letters.AnchorPoint = Vector2.new(0.5, 0.5)
+		letters.Position = UDim2.fromScale(0.5, 0.5)
+		letters.Size = UDim2.fromScale(0.7, 0.7)
+		letters.Text = result.badge
+		letters.TextScaled = true
+		letters.TextColor3 = Config.COLORS[result.rarity] or Color3.new(1, 1, 1)
+		letters.FontFace = Font.new("rbxasset://fonts/families/FredokaOne.json", Enum.FontWeight.Bold)
+		letters.ZIndex = holder.ZIndex + 1
+		local stroke = Instance.new("UIStroke")
+		stroke.Thickness = 3
+		stroke.Color = Color3.fromRGB(11, 14, 28)
+		stroke.Parent = letters
+		letters.Parent = holder
+		return
 	end
 	-- 2026-12-01 (developer: icons "Everywhere a weapon shows"): the developer's weapon icon first
 	local iconId = WeaponIcons[weaponName]
@@ -206,22 +238,24 @@ end
 local function paintCard(card: Frame, result: any)
 	local color = Config.COLORS[result.rarity] or Color3.new(1, 1, 1)
 	local nameLabel = card:FindFirstChild("NameLabel") :: TextLabel
-	nameLabel.Text = result.weapon or "?"
+	nameLabel.Text = titleOf(result)
 	local rarityLabel = card:FindFirstChild("RarityLabel") :: TextLabel
 	rarityLabel.Text = string.upper(result.rarity)
 	rarityLabel.TextColor3 = color
 	local dupeLabel = card:FindFirstChild("DupeLabel") :: TextLabel
-	dupeLabel.Text = if result.duplicate and (result.cash or 0) > 0 then `+{commas(result.cash)} cash` else ""
+	dupeLabel.Text = if result.duplicate and (result.cash or 0) > 0 then `+{commas(result.cash)} cash`
+		elseif result.key and result.duplicate then string.rep("★", result.stars or 1)
+		else ""
 	local bar = card:FindFirstChild("Bar") :: Frame
 	bar.BackgroundColor3 = color
 	local edge = card:FindFirstChildOfClass("UIStroke") :: UIStroke
 	edge.Color = color
-	fillArt(card:FindFirstChild("Art") :: Frame, result.weapon or "")
+	fillArt(card:FindFirstChild("Art") :: Frame, result.weapon or "", result)
 end
 
 local function makeCard(result: any, parent: Instance): Frame
 	local card = cardTemplate:Clone()
-	card.Name = result.weapon or "?"
+	card.Name = titleOf(result)
 	card.Visible = true
 	card.Parent = parent
 	paintCard(card, result)
@@ -290,7 +324,8 @@ local function revealSingle(result: any, myGeneration: number, flipped: boolean?
 	local color = Config.COLORS[result.rarity] or Color3.new(1, 1, 1)
 	local entry = catalog:FindFirstChild(result.weapon or "")
 	local heading = revealPage:FindFirstChild("Heading") :: TextLabel
-	heading.Text = if result.duplicate then "DUPLICATE" else "NEW WEAPON"
+	heading.Text = if result.key then (if result.duplicate then "STAR UP" else "NEW RECRUIT")
+		elseif result.duplicate then "DUPLICATE" else "NEW WEAPON"
 	heading.TextColor3 = color
 	for _, name in { "Glow", "GlowInner" } do
 		local glow = revealPage:FindFirstChild(name) :: Frame
@@ -305,17 +340,25 @@ local function revealSingle(result: any, myGeneration: number, flipped: boolean?
 	local rarityText = rarityPill:FindFirstChild("Text") :: TextLabel
 	rarityText.Text = string.upper(result.rarity)
 	local category = revealCard:FindFirstChild("Category") :: TextLabel
-	category.Text = if entry then tostring(entry:GetAttribute("Category") or "") else ""
+	category.Text = if result.key then string.upper(result.role or "")
+		elseif entry then tostring(entry:GetAttribute("Category") or "") else ""
 	local nameLabel = revealCard:FindFirstChild("NameLabel") :: TextLabel
-	nameLabel.Text = string.upper(result.weapon or "?")
+	nameLabel.Text = string.upper(titleOf(result))
 	local stats = revealCard:FindFirstChild("Stats") :: TextLabel
-	stats.Text = statsText(entry)
+	stats.Text = if result.key then `<font color="#9BE15D">{result.plus or ""}</font>     <font color="#FF9F6B">{result.minus or ""}</font>`
+		else statsText(entry)
 	local dupe = revealCard:FindFirstChild("Dupe") :: TextLabel
-	dupe.Text = if result.duplicate and (result.cash or 0) > 0 then `Already owned. +{commas(result.cash)} cash` else ""
-	fillArt(revealCard:FindFirstChild("Art") :: Frame, result.weapon or "")
+	dupe.Text = if result.duplicate and (result.cash or 0) > 0 then `{if result.key then "Max stars." else "Already owned."} +{commas(result.cash)} cash`
+		elseif result.key and result.duplicate then `{string.rep("★", result.stars or 1)}  {result.stars} stars`
+		elseif result.key then (if (result.slot or 0) >= 1 and result.slot <= CrewConfig.FOLLOWERS then `Crew slot {result.slot}: follows you now`
+			elseif (result.slot or 0) > CrewConfig.FOLLOWERS then `Crew slot {result.slot}: stays home`
+			elseif (tonumber(player:GetAttribute("CrewSlotsOpen")) or 0) == 0 then "In your roster. Crew slot 1 opens after your first score"
+			else "In your roster. Your crew slots are full")
+		else ""
+	fillArt(revealCard:FindFirstChild("Art") :: Frame, result.weapon or "", result)
 	local again = revealPage:FindFirstChild("Again") :: TextButton
 	CashIcon.inline(again)
-	local freeLeft = (tonumber(player:GetAttribute("GachaFreeRolls")) or 0) > 0
+	local freeLeft = (tonumber(player:GetAttribute(kind.attr .. "FreeRolls")) or 0) > 0
 	again.Text = if lastRoll.crate ~= "Standard" then "OPEN AGAIN  1 KEY"
 		elseif freeLeft then "ROLL AGAIN  FREE"
 		else `ROLL AGAIN  {commas(Config.ROLL_PRICE)}`
@@ -467,9 +510,9 @@ local function refreshWallet()
 	local cashValue = selectPage.Cash:FindFirstChild("Value") :: TextLabel
 	cashValue.Text = `<font color="{hex(MUTED)}">CASH</font>   {commas(if cash and cash:IsA("ValueBase") then (cash :: any).Value else 0)}`
 	local keysValue = selectPage.Keys:FindFirstChild("Value") :: TextLabel
-	keysValue.Text = `<font color="{hex(ACCENT)}">KEYS</font>   {player:GetAttribute("GachaKeys") or 0}`
+	keysValue.Text = `<font color="{hex(ACCENT)}">KEYS</font>   {player:GetAttribute(kind.attr .. "Keys") or 0}`
 	for name, limit in { Epic = Config.PITY_EPIC, Legendary = Config.PITY_LEGENDARY } do
-		local since = math.clamp(tonumber(player:GetAttribute("GachaSince" .. name)) or 0, 0, limit)
+		local since = math.clamp(tonumber(player:GetAttribute(kind.attr .. "Since" .. name)) or 0, 0, limit)
 		local row = pityRow:FindFirstChild(name) :: Frame
 		local count = row:FindFirstChild("Count") :: TextLabel
 		count.Text = `{since} / {limit}`
@@ -481,7 +524,7 @@ end
 -- Live Robux prices (managed pricing can differ by region); the list price until the product exists.
 local function refreshPrices()
 	local footer = premium:FindFirstChild("Footer")
-	for _, product in Config.KEY_PRODUCTS do
+	for _, product in kind.products do
 		local button = footer and footer:FindFirstChild(if product.keys == 1 then "Buy1" else "Buy10") :: TextButton?
 		if button then
 			local robux = product.robux
@@ -507,8 +550,9 @@ local function roll(count: number, crate: string)
 	message.Text = ""
 	generation += 1
 	local myGeneration = generation
+	local rolling = kind
 	local ok, answer = pcall(function()
-		return remotes.Roll:InvokeServer(count, crate)
+		return rolling.remotes.Roll:InvokeServer(count, crate)
 	end)
 	if generation ~= myGeneration then
 		busy = false
@@ -537,8 +581,13 @@ local function roll(count: number, crate: string)
 	end
 	lastRoll = { count = count, crate = crate }
 	local results = answer.results
+	for _, result in results do
+		if result.key and result.name then
+			result.badge = CrewConfig.badge(result.name)
+		end
+	end
 	local best = bestOf(results)
-	subtitle.Text = `{string.upper(crate)} CRATE · {if count == 10 then "TEN ROLLS" else "ONE ROLL"}`
+	subtitle.Text = `{string.upper(crate)} {rolling.crate} · {if count == 10 then "TEN ROLLS" else "ONE ROLL"}`
 	skipRequested = false
 	stopRays()
 	-- 2026-12-01 (developer: "it doesn't feel climatic ... I want that [OBT's cinematic roll] too"): the roll plays on the
@@ -587,7 +636,11 @@ local function close()
 	MenuFovBlur.close()
 end
 
-local function open()
+-- `kindName` "Weapons" or "Recruits" opens that tab (crew B3); anything else keeps the last one.
+local function open(kindName: unknown)
+	if typeof(kindName) == "string" and KINDS[kindName] then
+		setKind(kindName)
+	end
 	if isOpen then
 		return -- a restricted player (GachaAllowed false) opens it too: free rolls only (2026-12-02)
 	end
@@ -635,7 +688,12 @@ local CardMarquee = require(ReplicatedStorage:WaitForChild("UI"):WaitForChild("C
 local function marqueeItems(crateName: string): { any }
 	local odds = Config.ODDS[crateName] or {}
 	local items = {}
-	for _, entry in catalog:GetChildren() do
+	for _, character in if kind == KINDS.Recruits then CrewConfig.CHARACTERS else {} do
+		if (odds[character.rarity] or 0) > 0 then
+			table.insert(items, { text = CrewConfig.badge(character.name), color = Config.COLORS[character.rarity], rarity = character.rarity })
+		end
+	end
+	for _, entry in if kind == KINDS.Recruits then {} else catalog:GetChildren() do
 		local rarity = Config.rarityOf(entry)
 		local icon = WeaponIcons[entry.Name]
 		if rarity and (odds[rarity] or 0) > 0 and icon then
@@ -710,7 +768,7 @@ local standardOne = standard:FindFirstChild("One") :: TextButton
 -- A free roll (the first-score reward, 2026-11-30) pays for the next single Standard roll.
 -- A restricted player (paid random items, GachaAllowed false) opens free rolls only (2026-12-02); the server refuses the rest.
 local function refreshStandardOne()
-	local free = tonumber(player:GetAttribute("GachaFreeRolls")) or 0
+	local free = tonumber(player:GetAttribute(kind.attr .. "FreeRolls")) or 0
 	standardOne.Text = if free > 0 then (if free == 1 then "ROLL  FREE" else `ROLL  FREE x{free}`)
 		elseif player:GetAttribute("GachaAllowed") == false then "FREE ROLLS ONLY"
 		else `ROLL  {commas(Config.ROLL_PRICE)}`
@@ -723,8 +781,8 @@ CashIcon.inline(standardTen)
 local note = (standard:WaitForChild("Footer")):WaitForChild("Note") :: TextLabel
 note.Text = `Ten rolls save {commas(Config.ROLL_PRICE * 10 - Config.TEN_ROLL_PRICE)} cash`
 local premiumFooter = premium:WaitForChild("Footer")
-bindButton(premiumFooter:WaitForChild("Buy1"), function() remotes.BuyKeys:FireServer("PremiumKey1") end)
-bindButton(premiumFooter:WaitForChild("Buy10"), function() remotes.BuyKeys:FireServer("PremiumKey10") end)
+bindButton(premiumFooter:WaitForChild("Buy1"), function() kind.remotes.BuyKeys:FireServer(kind.products[1].key) end)
+bindButton(premiumFooter:WaitForChild("Buy10"), function() kind.remotes.BuyKeys:FireServer(kind.products[2].key) end)
 
 -- A restricted player (paid random items, GachaAllowed false) is offered no paid roll and no keys (2026-12-02, picker
 -- "Studio override + free rolls"): the ten-roll and the key buttons hide, the premium crate says NOT AVAILABLE, and
@@ -746,6 +804,62 @@ local function refreshAccess()
 end
 refreshAccess()
 player:GetAttributeChangedSignal("GachaAllowed"):Connect(refreshAccess)
+
+-- WEAPONS / RECRUITS (crew B3, 2026-12-06): the Store's tabs; the shown one is opaque. The recruit tab reads FREE
+-- RECRUIT while a free recruit roll waits (the first-score reward).
+local tabs = selectPage:WaitForChild("Tabs")
+local headerText: { [Instance]: string } = {}
+local function refreshTabs()
+	for name, tab in { Weapons = tabs:WaitForChild("Weapons"), Recruits = tabs:WaitForChild("Recruits") } do
+		tab.BackgroundTransparency = if KINDS[name] == kind then 0 else 0.5
+	end
+	local label = tabs.Recruits:FindFirstChild("Label") :: TextLabel?
+	if label then
+		label.Text = if (tonumber(player:GetAttribute("CrewFreeRolls")) or 0) > 0 then "FREE RECRUIT" else "RECRUITS"
+	end
+end
+setKind = function(name: string)
+	local changed = KINDS[name] ~= kind
+	kind = KINDS[name]
+	refreshTabs()
+	local banner = panel:FindFirstChild("BannerPlate")
+	local title = banner and banner:FindFirstChild("KitTitle", true)
+	if title and title:IsA("TextLabel") then
+		title.Text = kind.banner
+	end
+	for _, crateFrame in { standard, premium } do
+		local header = crateFrame:FindFirstChild("Header")
+		if header and header:IsA("TextLabel") then
+			headerText[header] = headerText[header] or header.Text
+			header.Text = if kind == KINDS.Recruits then (string.gsub(headerText[header], "CRATE", "RECRUIT")) else headerText[header]
+		end
+		local preview = crateFrame:FindFirstChild("Preview")
+		if changed and preview and preview:IsA("GuiObject") then
+			CardMarquee.build(preview, marqueeItems(crateFrame.Name))
+		end
+	end
+	local note = pityRow:FindFirstChild("Note")
+	if note and note:IsA("TextLabel") then
+		headerText[note] = headerText[note] or note.Text
+		note.Text = if kind == KINDS.Recruits then "Duplicates add a star" else headerText[note]
+	end
+	message.Text = ""
+	refreshStandardOne()
+	refreshWallet()
+	task.spawn(refreshPrices)
+end
+for _, name in { "Weapons", "Recruits" } do
+	local tab = tabs:WaitForChild(name) :: GuiButton
+	Effects.bindTab(tab, function()
+		return tab.BackgroundTransparency < 0.1
+	end)
+	tab.Activated:Connect(function()
+		if not busy then
+			setKind(name)
+		end
+	end)
+end
+refreshTabs()
 
 local closeButton = selectPage:WaitForChild("Close") :: GuiButton
 Effects.bindClose(closeButton)
@@ -784,10 +898,11 @@ task.spawn(function()
 	button.Visible = true
 end)
 player.AttributeChanged:Connect(function(name)
-	if name == "GachaFreeRolls" then
+	if name == "GachaFreeRolls" or name == "CrewFreeRolls" then
 		refreshStandardOne()
+		refreshTabs()
 	end
-	if isOpen and (name == "GachaKeys" or string.sub(name, 1, 10) == "GachaSince") then
+	if isOpen and (name == kind.attr .. "Keys" or string.sub(name, 1, #kind.attr + 5) == kind.attr .. "Since") then
 		refreshWallet()
 	end
 end)

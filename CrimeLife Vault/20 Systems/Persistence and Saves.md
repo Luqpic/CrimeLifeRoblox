@@ -59,6 +59,9 @@ Quest state is saved in the city since 2026-11-15 (`quests` and `questCompletion
 ## Fields added 2026-11-30
 `gachaFreeRolls = 0` and `firstScoreStep = 0` in `Persistence.Schema.template` (no version bump: Reconcile fills them). `firstScoreStep`: 0 not started, 1 to 4 the guide's step, 5 done, -1 skipped, -2 a profile from before the guide. [[2026-11-30 Phase 1 First Minute]]
 
+## Fields added 2026-12-06 (crew B3)
+`crewRoster = {}` ([characterKey] = { stars, level, xp }), `crewSlots = { "", "", "", "", "" }` (a key or "" per slot: a dense array, so it survives JSON; the hydrator also reads string keys), `crewBought = 0` (cash slots bought, 0 to 2), `crewKeys`, `crewSinceEpic`, `crewSinceLegendary`, `crewFreeRolls`, `crewReceipts` (handled recruit key PurchaseIds, last 100). No version bump. Owner: `Crew.RosterService` (hydrator, `ProfileGateway.mirror`). [[70 Batches/2026-12-06 Crew B3 Roster and Recruit Crate|2026-12-06 Crew B3 Roster and Recruit Crate]]
+
 ## History
 - 2026-11-20: the cloud place "Crimelife Tycoon" has Studio API access off, so the server logs `DataStoreService: StudioAccessToApisNotAllowed` at boot (ProfileStore `____PS`, SetAsync) in every Play. A developer setting, not a code fault; see [[Open Items]]. [[2026-11-20 Admin Animations Third Person]]
 - 2026-11-18: `CashService.hydrate` merges a pre-bind credit through `PreBindBase`; two `ProfileAdoption_Test` cases. [[2026-11-18 Open Items Pass]]

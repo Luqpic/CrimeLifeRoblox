@@ -9,6 +9,16 @@ sources: [".superpowers/sdd/2026-11-17-known-issues-pass/progress.md", ".superpo
 
 The product calls for **CrimeLife Tycoon**: the game made by merging FPS System, Robbery System and the tycoon building into Crimelife City. Evidence: [[Tycoon Market Research 2026-11]] and [[Four Places Survey 2026-11-14]]. The design is `docs/superpowers/specs/2026-11-14-crimelife-tycoon-design.md`, approved by the developer on 2026-11-14 ("Approve design"). Build plans are written one phase at a time in `docs/superpowers/plans/`.
 
+## 2026-12-06: the roster and recruit crate (B3), Claude's calls to confirm
+The developer picked the slot levels (5, 15), the slot prices ($15,000, $50,000) and the crate (the weapon crate's prices, odds and pity; its own keys). Claude's calls, to confirm:
+- **One of each character.** A duplicate is a star (1 to 5). Past 5 stars it pays the weapon crate's duplicate cash, not crew tokens: tokens have no shop yet.
+- **New recruits fill empty open slots** (best rarity, then stars); a better recruit never bumps a slotted one; swapping is B4's menu.
+- **Skipped and pre-guide players** get slot 1 but no free recruit roll, as with the weapon roll.
+- **Hire for cash** (players who may not buy random items) moves to B4 with the roster menu.
+- **Stars have no combat effect** until B5's levels.
+- **Admins:** give rolls, give keys and reset pity reach the recruit crate (a toggle); force the next roll stays weapons only.
+[[70 Batches/2026-12-06 Crew B3 Roster and Recruit Crate|2026-12-06 Crew B3 Roster and Recruit Crate]]
+
 ## 2026-12-06: the first crew member (B2), Claude's calls to confirm
 - A crew never fights or hurts a player until crew against crew is built (B7, turf zones and challenges).
 - Police and a crew fight only while the crew's owner is wanted (the plan's "police treat crew as criminals" read as "when you are a criminal": a starless player's escort is left alone).

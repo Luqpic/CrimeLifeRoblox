@@ -270,7 +270,10 @@ local function paintFace(card: Part, result: any)
 		stroke.Parent = t
 		t.Parent = face
 	end
-	text(string.upper(result.weapon or "?"), 0.78, 0.11, Color3.new(1, 1, 1), 4)
+	if result.badge then -- (crew B3, 2026-12-06: a recruit's letters until its portrait; the controller adds them)
+		text(result.badge, 0.4, 0.42, color, 3)
+	end
+	text(string.upper(result.weapon or result.name or "?"), 0.78, 0.11, Color3.new(1, 1, 1), 4)
 	text(string.upper(result.rarity or ""), 0.89, 0.07, color, 4)
 end
 

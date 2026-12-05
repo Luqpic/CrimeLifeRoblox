@@ -114,6 +114,16 @@ MarketplaceService.ProcessReceipt = function(receiptInfo)
 		return Enum.ProductPurchaseDecision.NotProcessedYet
 	end
 
+	-- Recruit crate (crew B3, 2026-12-06): recruit key products, granted once per PurchaseId (RosterService.grantKeys).
+	local recruitProduct = (require(ReplicatedStorage.Crew.Config) :: any).keyProductFor(receiptInfo.ProductId)
+	if recruitProduct then
+		local RosterService = require(ServerScriptService.Crew.RosterService) :: any
+		if RosterService.grantKeys(player, recruitProduct.keys, receiptInfo.PurchaseId) then
+			return Enum.ProductPurchaseDecision.PurchaseGranted
+		end
+		return Enum.ProductPurchaseDecision.NotProcessedYet
+	end
+
 	local tier = Constants.tierForProductId(receiptInfo.ProductId)
 	if not tier then
 		warn(`MonetizationService: receipt for unknown product {receiptInfo.ProductId}; not consuming it`)

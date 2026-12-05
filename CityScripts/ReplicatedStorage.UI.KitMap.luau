@@ -250,6 +250,8 @@ return {
 		{ "Panel.Select.Cash", "Plate" },
 		{ "Panel.Select.Keys", "Plate" },
 		{ "Panel.Select.Close", "Close" },
+		-- crew B3 (2026-12-06): WEAPONS / RECRUITS, the Store's tabs (opaque = shown)
+		{ "Panel.Select.Tabs.*", "TabOff", with(stateByTransparency("TabOn", "TabOff"), ALWAYS) },
 		{ "Panel.Select.Standard", "Card" },
 		{ "Panel.Select.Premium", "Card" },
 		{ "Panel.Select.*.Tag", "PillWhite", TINT },

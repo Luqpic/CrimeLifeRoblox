@@ -547,28 +547,39 @@ end
 
 local cratesPage = pages.CRATES
 local forceList = cratesPage.ForceHolder.ForceList
+-- Crew B3 (2026-12-06): CRATE toggles the weapon crate and the recruit crate for give rolls, give keys and reset pity
+-- (player attributes Gacha* or Crew*); forcing the next roll stays on the weapon crate.
+local recruits = false
 refreshers.CRATES = function()
 	local row = selectedRow()
 	local who = row and Players:GetPlayerByUserId(row.userId)
 	cratesPage.ForWho.Text = if row then `FOR: {string.upper(row.displayName)}` else "FOR: PICK A PLAYER ON THE PLAYERS TAB"
+	cratesPage.More.Crate.Text = if recruits then "CRATE: RECRUITS" else "CRATE: WEAPONS"
+	cratesPage.ForceCaption.Text = if recruits then "FORCE THE NEXT ROLL (WEAPON CRATE ONLY)" else "FORCE THE NEXT ROLL"
 	if who then
+		local pre = if recruits then "Crew" else "Gacha"
 		local forced = who:GetAttribute("GachaForced")
-		cratesPage.Info.Text = string.format("Free rolls %d     Keys %d     Pity: Epic %d, Legendary %d\nNext roll: %s",
-			who:GetAttribute("GachaFreeRolls") or 0, who:GetAttribute("GachaKeys") or 0,
-			who:GetAttribute("GachaSinceEpic") or 0, who:GetAttribute("GachaSinceLegendary") or 0,
+		cratesPage.Info.Text = string.format("%s: free rolls %d     Keys %d     Pity: Epic %d, Legendary %d\nNext weapon roll: %s",
+			if recruits then "Recruits" else "Weapons",
+			who:GetAttribute(pre .. "FreeRolls") or 0, who:GetAttribute(pre .. "Keys") or 0,
+			who:GetAttribute(pre .. "SinceEpic") or 0, who:GetAttribute(pre .. "SinceLegendary") or 0,
 			if forced then string.upper(tostring(forced)) else "by the odds")
 	else
 		cratesPage.Info.Text = ""
 	end
 end
+wire(cratesPage.More.Crate, function()
+	recruits = not recruits
+	refreshers.CRATES()
+end)
 for rowName, action in { RollsRow = "giveRolls", KeysRow = "giveKeys" } do
 	local amount = stepper(cratesPage[rowName])
 	wire(cratesPage[rowName].Give, function()
-		act(action, { target = selectedId, amount = amount() })
+		act(action, { target = selectedId, amount = amount(), recruits = recruits })
 	end)
 	wire(cratesPage[rowName].Take, function()
 		local n = amount()
-		act(action, { target = selectedId, amount = n and -n })
+		act(action, { target = selectedId, amount = n and -n, recruits = recruits })
 	end)
 end
 for _, rarity in { "Common", "Rare", "Epic", "Legendary" } do
@@ -606,7 +617,11 @@ wire(cratesPage.Force.Weapon, function()
 	forceList.Visible = not forceList.Visible
 end)
 wire(cratesPage.More.ResetPity, function()
-	act("resetPity", target())
+	local args = target()
+	if typeof(args) == "table" then
+		args.recruits = recruits
+	end
+	act("resetPity", args)
 end)
 wire(cratesPage.More.FreeRollAll, function()
 	if confirmed(cratesPage.More.FreeRollAll, "FREE ROLL FOR EVERYONE", "give everyone here a free roll") then

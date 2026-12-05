@@ -68,6 +68,9 @@ A staff panel on **F2** with four tabs down the left: PLAYERS, HEISTS, ME, SERVE
 ## CRATES tab (2026-12-01)
 For the player picked on PLAYERS: give or take free rolls (`giveRolls`, up to `ROLLS_LIMIT` 100) and keys (`giveKeys`, `KEYS_LIMIT` 500), force the next roll to a rarity or a weapon (`forceNextRoll`; shown as "Next roll"; GachaService keeps it in memory and clears it on the roll, player attribute `GachaForced`), reset pity (`resetPity`), and one free roll for everyone here (`freeRollAll`, second click confirms, announced). All owner actions. ADMIN's HUD slot is now -635 (GARAGE took -547), else beside CRATES. Tabs swap with `Transitions.swap`. [[2026-12-01 Big Batch Cinematic Crates Cars Puzzles Optimisation]]
 
+## CRATES toggle for the recruit crate (2026-12-06, crew B3)
+`More.Crate` (CRATE: WEAPONS / RECRUITS; More is now two rows, 70 px) sends `recruits = true` with `giveRolls`, `giveKeys` and `resetPity` (validated by `crateAmount`; `ctx.roster` is `Crew.RosterService`, its `adminAdjust` and `resetPity`). The info line shows that crate's free rolls, keys and pity. `forceNextRoll` stays on the weapon crate. No new actions (the owner-only count is unchanged). [[70 Batches/2026-12-06 Crew B3 Roster and Recruit Crate|2026-12-06 Crew B3 Roster and Recruit Crate]]
+
 ## History
 - 2026-11-30: layout pass (taller panel, aligned edges, Casino card), pop and fade, ADMIN above CRATES. [[2026-11-30 Arrow Crates Crouch Guards Transitions Puzzles]]
 - 2026-11-20: built and reviewed in one night (31 actions, panel, hooks, 25 specs, then 26 after the fixes); fixes for a role lost mid-session, spectate after a respawn, a quadratic text pattern, the staff-naming attribute, the god-guard leak, kick and ban filter fallback and the announce gap. Saved as place versions 21 and 23. [[2026-11-20 Admin Animations Third Person]]

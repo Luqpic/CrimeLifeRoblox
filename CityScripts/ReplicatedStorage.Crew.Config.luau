@@ -1,0 +1,154 @@
+--!strict
+-- Crew roster and the recruit crate (crew phase B3, 2026-12-06). Every number here. The crate's prices, odds and pity
+-- are the weapon crate's (ReplicatedStorage.Gacha.Config; developer picker 2026-12-06 "Same prices, own recruit keys");
+-- its keys and pity counters are its own. Pure: no services, so Crew_Test drives it.
+local Gacha = require(script.Parent.Parent:WaitForChild("Gacha"):WaitForChild("Config"))
+local CityMap = require(script.Parent.Parent:WaitForChild("CityMap"):WaitForChild("Config"))
+
+local Config = {}
+
+export type Character = { key: string, name: string, rarity: string, role: string, plus: string, minus: string, ability: string? }
+export type Member = { stars: number, level: number, xp: number }
+
+-- The 25 characters (Crew Roster Plan, first draft; their looks come in B6). `key` is the saved id: never rename one
+-- players may own.
+Config.CHARACTERS = {
+	{ key = "Rookie", name = "Rookie", rarity = "Common", role = "All-rounder", plus = "Cheap to upgrade", minus = "Average at everything" },
+	{ key = "Brick", name = "Brick", rarity = "Common", role = "Bruiser", plus = "High HP, melee", minus = "Slow, can't use guns", ability = "Shoves police back" },
+	{ key = "Twitch", name = "Twitch", rarity = "Common", role = "Runner", plus = "Fast", minus = "Low HP" },
+	{ key = "Penny", name = "Penny", rarity = "Common", role = "Register thief", plus = "Robs registers fast", minus = "Can't fight" },
+	{ key = "LookoutLou", name = "Lookout Lou", rarity = "Common", role = "Lookout", plus = "Warns when police are near", minus = "Low damage" },
+	{ key = "Sparky", name = "Sparky", rarity = "Common", role = "Shooter", plus = "Good accuracy", minus = "Slow to reload" },
+	{ key = "Mumbles", name = "Mumbles", rarity = "Common", role = "Driver", plus = "Drives getaway cars", minus = "Weak on foot" },
+	{ key = "Dozer", name = "Dozer", rarity = "Common", role = "Tank", plus = "Very high HP", minus = "Very slow, can't rob", ability = "Draws police fire" },
+	{ key = "Glitch", name = "Glitch", rarity = "Rare", role = "Hacker", plus = "Hacks faster", minus = "Low HP, no melee", ability = "Blinds one camera" },
+	{ key = "Knuckles", name = "Knuckles", rarity = "Rare", role = "Brawler", plus = "Strong melee combo", minus = "Can't use guns", ability = "Stuns on the third hit" },
+	{ key = "Echo", name = "Echo", rarity = "Rare", role = "Distraction", plus = "Pulls police aggro", minus = "Low damage", ability = "Decoy noise" },
+	{ key = "Patch", name = "Patch", rarity = "Rare", role = "Medic", plus = "Heals the crew slowly", minus = "Low damage", ability = "Revives a downed member once" },
+	{ key = "Slick", name = "Slick", rarity = "Rare", role = "Safecracker", plus = "Opens safes faster", minus = "Slow" },
+	{ key = "Vinnie", name = "Vinnie", rarity = "Rare", role = "Heavy shooter", plus = "High damage", minus = "Slow, loud" },
+	{ key = "Whisper", name = "Whisper", rarity = "Rare", role = "Stealth", plus = "Quiet, unseen crouched", minus = "Low HP", ability = "Hidden from cameras" },
+	{ key = "Ace", name = "Ace", rarity = "Rare", role = "Marksman", plus = "Long-range accuracy", minus = "Weak up close" },
+	{ key = "Blaze", name = "Blaze", rarity = "Epic", role = "Demolition", plus = "Breaks doors faster", minus = "Hurts own crew up close", ability = "Smoke grenade" },
+	{ key = "Viper", name = "Viper", rarity = "Epic", role = "Assassin", plus = "Bonus damage from behind", minus = "Low HP", ability = "Dash strike" },
+	{ key = "Professor", name = "Professor", rarity = "Epic", role = "Mastermind", plus = "Shortens robbery puzzles", minus = "Can't fight", ability = "Shows the vault code" },
+	{ key = "TankTina", name = "Tank Tina", rarity = "Epic", role = "Shield", plus = "Riot shield blocks shots", minus = "Slow, melee only", ability = "Covers you" },
+	{ key = "Rocket", name = "Rocket", rarity = "Epic", role = "Getaway ace", plus = "Cars go faster", minus = "Weak on foot", ability = "Shakes off a pursuer" },
+	{ key = "Ghost", name = "Ghost", rarity = "Epic", role = "Infiltrator", plus = "Opens the Bank vault faster", minus = "Fragile", ability = "Turns invisible briefly" },
+	{ key = "TheBoss", name = "The Boss", rarity = "Legendary", role = "Leader", plus = "Buffs the crew's damage", minus = "Expensive to upgrade", ability = "Rally: heals and speeds the crew" },
+	{ key = "Goldie", name = "Goldie", rarity = "Legendary", role = "Money maker", plus = "More cash from robberies", minus = "Takes a cut, weak", ability = "Doubles one ATM" },
+	{ key = "Titan", name = "Titan", rarity = "Legendary", role = "Juggernaut", plus = "Huge HP and damage", minus = "Slowest, can't rob", ability = "Ground slam" },
+} :: { Character }
+
+-- The letters on a recruit's card until its portrait (B6): "Glitch" G, "Tank Tina" TT.
+function Config.badge(name: string): string
+	return (string.gsub(name, "(%a)%a*%s*", "%1"))
+end
+
+Config.byKey = {} :: { [string]: Character }
+Config.byRarity = {} :: { [string]: { string } }
+for _, character in Config.CHARACTERS do
+	Config.byKey[character.key] = character
+	Config.byRarity[character.rarity] = Config.byRarity[character.rarity] or {}
+	table.insert(Config.byRarity[character.rarity], character.key)
+end
+
+-- Slots (developer pickers 2026-12-06): 1 from the guided first robbery, 2 and 3 by level, 4 and 5 for cash. Slots 1 to
+-- 3 come out with you; 4 and 5 stay home.
+Config.SLOTS = 5
+Config.FOLLOWERS = 3
+Config.SLOT_LEVEL = { [2] = 5, [3] = 15 } :: { [number]: number }
+Config.SLOT_PRICE = { [4] = 15000, [5] = 50000 } :: { [number]: number }
+Config.MAX_STARS = 5 -- a duplicate is a star (each a stat step from B5); past 5 it pays the weapon crate's duplicate cash
+
+-- Recruit keys (developer products; ids filled once the products exist). Not the weapon crate's Premium keys.
+Config.KEY_PRODUCTS = {
+	{ key = "RecruitKey1", keys = 1, robux = 49, productId = 0 },
+	{ key = "RecruitKey10", keys = 10, robux = 399, productId = 0 },
+}
+
+function Config.keyProductFor(productId: number): { key: string, keys: number, robux: number, productId: number }?
+	for _, product in Config.KEY_PRODUCTS do
+		if product.productId ~= 0 and product.productId == productId then
+			return product
+		end
+	end
+	return nil
+end
+
+function Config.keyProductByKey(key: string): { key: string, keys: number, robux: number, productId: number }?
+	for _, product in Config.KEY_PRODUCTS do
+		if product.key == key then
+			return product
+		end
+	end
+	return nil
+end
+
+-- Is `slot` open: 1 once the guided first robbery is over (banked, skipped, or a profile from before the guide), 2 and 3
+-- at their level, 4 and 5 once bought (in order: `bought` is how many of them).
+function Config.slotOpen(slot: number, level: number, firstScoreStep: number, bought: number): boolean
+	if slot == 1 then
+		return firstScoreStep >= CityMap.FIRST_SCORE.DONE or firstScoreStep < 0
+	end
+	local need = Config.SLOT_LEVEL[slot]
+	if need then
+		return level >= need
+	end
+	return Config.SLOT_PRICE[slot] ~= nil and slot - Config.FOLLOWERS <= bought
+end
+
+local RANK = { Common = 1, Rare = 2, Epic = 3, Legendary = 4 }
+
+-- Empty open slots take the best members in no slot (rarity, then stars, then key), so a new recruit or a newly opened
+-- slot fills at once. `slots` holds a key or "" per slot. True when anything moved.
+function Config.autofill(slots: { string }, roster: { [string]: Member }, open: (number) -> boolean): boolean
+	local placed = {}
+	for _, key in slots do
+		placed[key] = true
+	end
+	local free = {}
+	for key in roster do
+		if not placed[key] and Config.byKey[key] then
+			table.insert(free, key)
+		end
+	end
+	table.sort(free, function(a, b)
+		local ra, rb = RANK[Config.byKey[a].rarity], RANK[Config.byKey[b].rarity]
+		if ra ~= rb then
+			return ra > rb
+		end
+		if roster[a].stars ~= roster[b].stars then
+			return roster[a].stars > roster[b].stars
+		end
+		return a < b
+	end)
+	local changed = false
+	for slot = 1, Config.SLOTS do
+		if #free == 0 then
+			break
+		end
+		if slots[slot] == "" and open(slot) then
+			slots[slot] = table.remove(free, 1) :: string
+			changed = true
+		end
+	end
+	return changed
+end
+
+-- A recruit of `key` into `roster`: new (1 star), a star up, or past MAX_STARS the duplicate cash. Returns the stars
+-- after it, whether it was a duplicate, and the cash paid.
+function Config.recruit(roster: { [string]: Member }, key: string): (number, boolean, number)
+	local member = roster[key]
+	if not member then
+		roster[key] = { stars = 1, level = 1, xp = 0 }
+		return 1, false, 0
+	end
+	if member.stars < Config.MAX_STARS then
+		member.stars += 1
+		return member.stars, true, 0
+	end
+	return member.stars, true, Gacha.DUPLICATE_CASH[Config.byKey[key].rarity] or 0
+end
+
+return Config

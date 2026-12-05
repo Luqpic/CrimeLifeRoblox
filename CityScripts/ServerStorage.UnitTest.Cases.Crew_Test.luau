@@ -97,6 +97,80 @@ return function(t)
 			expect.falsy(canDamageHumanoid(crew, hum(crew2)))
 			expect.falsy(canDamageHumanoid(crew, hum(guard)))
 		end)
+
+		-- B3 (2026-12-06): the roster and the recruit crate (Crew.Config)
+		local CrewConfig = require(ReplicatedStorage.Crew.Config)
+		local DONE = require(ReplicatedStorage.CityMap.Config).FIRST_SCORE.DONE
+
+		t.test("characters: 25, keys unique, 8 Common 8 Rare 6 Epic 3 Legendary", function()
+			expect.equal(#CrewConfig.CHARACTERS, 25)
+			local count = 0
+			for _ in CrewConfig.byKey do
+				count += 1
+			end
+			expect.equal(count, 25)
+			expect.equal(#CrewConfig.byRarity.Common, 8)
+			expect.equal(#CrewConfig.byRarity.Rare, 8)
+			expect.equal(#CrewConfig.byRarity.Epic, 6)
+			expect.equal(#CrewConfig.byRarity.Legendary, 3)
+		end)
+
+		t.test("slots: 1 after the first robbery, 2 at level 5, 3 at 15, 4 and 5 bought in order", function()
+			local open = CrewConfig.slotOpen
+			expect.falsy(open(1, 1, 2, 0)) -- mid-guide
+			expect.truthy(open(1, 1, DONE, 0))
+			expect.truthy(open(1, 1, -1, 0)) -- skipped
+			expect.truthy(open(1, 1, -2, 0)) -- a profile from before the guide
+			expect.falsy(open(2, 4, DONE, 0))
+			expect.truthy(open(2, 5, DONE, 0))
+			expect.falsy(open(3, 14, DONE, 2))
+			expect.truthy(open(3, 15, DONE, 0))
+			expect.falsy(open(4, 99, DONE, 0))
+			expect.truthy(open(4, 1, DONE, 1))
+			expect.falsy(open(5, 1, DONE, 1))
+			expect.truthy(open(5, 1, DONE, 2))
+			expect.falsy(open(6, 99, DONE, 2))
+		end)
+
+		t.test("autofill: the best free members into open empty slots, in slot order", function()
+			local roster = {
+				Rookie = { stars = 3, level = 1, xp = 0 },
+				Brick = { stars = 1, level = 1, xp = 0 },
+				Glitch = { stars = 1, level = 1, xp = 0 },
+				Titan = { stars = 1, level = 1, xp = 0 },
+			}
+			local slots = { "", "Brick", "", "", "" }
+			local changed = CrewConfig.autofill(slots, roster, function(slot)
+				return slot ~= 3
+			end)
+			expect.truthy(changed)
+			expect.equal(slots[1], "Titan") -- Legendary first
+			expect.equal(slots[2], "Brick") -- kept
+			expect.equal(slots[3], "") -- closed
+			expect.equal(slots[4], "Glitch") -- Rare before Common
+			expect.equal(slots[5], "Rookie")
+			expect.falsy(CrewConfig.autofill(slots, roster, function()
+				return true
+			end))
+		end)
+
+		t.test("recruit: new at 1 star, a duplicate a star up, past 5 stars the duplicate cash", function()
+			local roster = {}
+			local stars, duplicate, cash = CrewConfig.recruit(roster, "Glitch")
+			expect.equal(stars, 1)
+			expect.falsy(duplicate)
+			expect.equal(cash, 0)
+			for want = 2, CrewConfig.MAX_STARS do
+				stars, duplicate, cash = CrewConfig.recruit(roster, "Glitch")
+				expect.equal(stars, want)
+				expect.truthy(duplicate)
+				expect.equal(cash, 0)
+			end
+			stars, duplicate, cash = CrewConfig.recruit(roster, "Glitch")
+			expect.equal(stars, CrewConfig.MAX_STARS)
+			expect.truthy(duplicate)
+			expect.equal(cash, require(ReplicatedStorage.Gacha.Config).DUPLICATE_CASH.Rare)
+		end)
 	end)
 	EnemyAI.crewWanted = savedWanted
 	for _, model in made do

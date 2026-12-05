@@ -91,6 +91,18 @@ local function amount(limit: number, label: string)
 	end
 end
 
+-- amount(), plus `recruits` (true: the recruit crate) for the crate actions (crew B3, 2026-12-06).
+local function crateAmount(limit: number, label: string)
+	local inner = amount(limit, label)
+	return function(args)
+		local clean, why = inner(args)
+		if clean then
+			clean.recruits = args.recruits == true
+		end
+		return clean, why
+	end
+end
+
 -- The optional reason of a kick or ban ("" when none).
 local function reason(args): string?
 	if args.reason == nil or args.reason == "" then
@@ -428,29 +440,30 @@ Actions.list = {
 			return ok, `{a.weapon}: {message}`
 		end,
 	},
-	-- Crates (2026-12-01, developer: "Add rolls for admins to control"). GachaService owns the state.
+	-- Crates (2026-12-01, developer: "Add rolls for admins to control"). GachaService owns the state. Crew B3
+	-- (2026-12-06): `recruits = true` aims giveRolls, giveKeys and resetPity at the recruit crate (Crew.RosterService).
 	giveRolls = {
 		role = "owner",
 		target = true,
-		validate = amount(Config.ROLLS_LIMIT, "Free rolls"),
+		validate = crateAmount(Config.ROLLS_LIMIT, "Free rolls"),
 		run = function(ctx, _admin, a)
-			local now = ctx.gacha.adminAdjust(a.target, "freeRolls", a.amount)
+			local now = (if a.recruits then ctx.roster else ctx.gacha).adminAdjust(a.target, "freeRolls", a.amount)
 			if not now then
 				return false, "Their crate data is still loading."
 			end
-			return true, `{targetName(a.target)}: {now} free rolls.`
+			return true, `{targetName(a.target)}: {now} free {if a.recruits then "recruit " else ""}rolls.`
 		end,
 	},
 	giveKeys = {
 		role = "owner",
 		target = true,
-		validate = amount(Config.KEYS_LIMIT, "Keys"),
+		validate = crateAmount(Config.KEYS_LIMIT, "Keys"),
 		run = function(ctx, _admin, a)
-			local now = ctx.gacha.adminAdjust(a.target, "keys", a.amount)
+			local now = (if a.recruits then ctx.roster else ctx.gacha).adminAdjust(a.target, "keys", a.amount)
 			if not now then
 				return false, "Their crate data is still loading."
 			end
-			return true, `{targetName(a.target)}: {now} keys.`
+			return true, `{targetName(a.target)}: {now} {if a.recruits then "recruit " else ""}keys.`
 		end,
 	},
 	forceNextRoll = {
@@ -481,11 +494,14 @@ Actions.list = {
 	resetPity = {
 		role = "owner",
 		target = true,
+		validate = function(args)
+			return { recruits = args.recruits == true }
+		end,
 		run = function(ctx, _admin, a)
-			if not ctx.gacha.resetPity(a.target) then
+			if not (if a.recruits then ctx.roster else ctx.gacha).resetPity(a.target) then
 				return false, "Their crate data is still loading."
 			end
-			return true, `{targetName(a.target)}: pity back to 0.`
+			return true, `{targetName(a.target)}: {if a.recruits then "recruit " else ""}pity back to 0.`
 		end,
 	},
 	freeRollAll = {
@@ -1050,6 +1066,7 @@ function Actions.liveContext(announceRemote: RemoteEvent)
 		end,
 		hooks = require(script.Parent.Hooks),
 		gacha = require(ServerScriptService.Gacha.GachaService),
+		roster = require(ServerScriptService.Crew.RosterService),
 		currency = require(ServerScriptService.PlayerData.CurrencyService),
 		spraypaint = require(ServerScriptService.Spraypaint.Scripts.SpraypaintService),
 		wanted = require(ServerScriptService.Wanted.WantedService),

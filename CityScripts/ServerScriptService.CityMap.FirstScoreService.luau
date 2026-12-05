@@ -48,11 +48,14 @@ local function setStep(player: Player, step: number)
 end
 
 local function reward(player: Player)
-	-- a free roll for everyone (2026-12-02: a free roll is earned, never paid, so restricted players open it too)
-	if GachaService.grantFreeRolls(player, 1) then
-		return
+	-- a free roll for everyone (2026-12-02: a free roll is earned, never paid, so restricted players open it too), and a
+	-- free recruit roll on top (crew B3, 2026-12-06 picker); banking also opens crew slot 1 (Crew.Config.slotOpen)
+	local RosterService = require(ServerScriptService.Crew.RosterService) :: any
+	for _, grant in { GachaService.grantFreeRolls, RosterService.grantFreeRolls } do
+		if not grant(player, 1) then
+			currency:Add(player.UserId, GachaConfig.ROLL_PRICE) -- no crate state yet: the roll's price instead
+		end
 	end
-	currency:Add(player.UserId, GachaConfig.ROLL_PRICE) -- no gacha state yet: the roll's price instead
 end
 
 local function advance(player: Player, to: number)

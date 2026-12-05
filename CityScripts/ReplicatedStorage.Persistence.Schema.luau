@@ -45,6 +45,17 @@ Schema.template = {
 	-- (0 not started, 1 to 4 the step, 5 done, -1 skipped, -2 a profile from before the guide).
 	gachaFreeRolls = 0,
 	firstScoreStep = 0,
+	-- Crew B3 (2026-12-06): the roster ([characterKey] = { stars, level, xp }), the five slots (a key or "" each: a dense
+	-- array, so it survives JSON), how many of the cash slots 4 and 5 are bought, and the recruit crate's own keys, pity,
+	-- free rolls and handled key PurchaseIds.
+	crewRoster = {},
+	crewSlots = { "", "", "", "", "" },
+	crewBought = 0,
+	crewKeys = 0,
+	crewSinceEpic = 0,
+	crewSinceLegendary = 0,
+	crewFreeRolls = 0,
+	crewReceipts = {},
 }
 
 -- Values that are COMPUTED from something else and must never be written.

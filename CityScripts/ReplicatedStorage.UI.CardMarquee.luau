@@ -27,9 +27,27 @@ local function card(parent: Instance, item: any, order: number)
 	icon.Position = UDim2.fromScale(0.5, 0.5)
 	icon.Size = UDim2.fromScale(0.86, 0.86)
 	icon.ScaleType = Enum.ScaleType.Fit
-	icon.Image = item.icon
+	icon.Image = item.icon or ""
 	icon.ZIndex = 4
 	icon.Parent = c
+	if item.text then -- (crew B3, 2026-12-06: a recruit's letters until its portrait)
+		local t = Instance.new("TextLabel")
+		t.Name = "Letters"
+		t.BackgroundTransparency = 1
+		t.AnchorPoint = Vector2.new(0.5, 0.5)
+		t.Position = UDim2.fromScale(0.5, 0.5)
+		t.Size = UDim2.fromScale(0.7, 0.6)
+		t.Text = item.text
+		t.TextScaled = true
+		t.TextColor3 = Color3.new(1, 1, 1)
+		t.FontFace = Font.new(Kit.FONT, Enum.FontWeight.Bold)
+		t.ZIndex = 5
+		local stroke = Instance.new("UIStroke")
+		stroke.Thickness = 2
+		stroke.Color = Color3.fromRGB(11, 14, 28)
+		stroke.Parent = t
+		t.Parent = c
+	end
 	c.Parent = parent
 end
 

@@ -14,11 +14,17 @@
 --           only while its owner is wanted, heist guards never (EnemyAI._hostileTo); it breaks off a fight once the
 --           owner is DROP_AT away, and follows again instead of searching
 --   down    killed: back at the owner's plot BACK_AFTER s later, following again
--- No roster yet (B3): Workspace attribute CrewDemo = crew members per player (nil or 0: none; at most MAX).
+-- Who comes out (B3): the members in slots 1 to 3 of the owner's roster (Crew.RosterService.followers), each with its
+-- character's name on the plate. Workspace attribute CrewDemo (a load test) overrides that with that many Rookies per
+-- player (nil or 0: the roster; at most MAX).
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 local ServerStorage = game:GetService("ServerStorage")
 local Workspace = game:GetService("Workspace")
+
+local CrewConfig = require(ReplicatedStorage.Crew.Config)
+local RosterService = require(script.Parent.RosterService)
 
 local CrewService = {}
 CrewService.TEMPLATE = "Offender"
@@ -39,13 +45,14 @@ local GREEN = Color3.fromRGB(155, 225, 93)
 export type Member = {
 	owner: Player,
 	index: number,
+	key: string, -- the character (Crew.Config.CHARACTERS)
 	ai: any?,
 	seat: Seat?,
 	sitTrack: AnimationTrack?,
 	moving: boolean?,
 	backAt: number?,
 }
-CrewService.crews = {} :: { [Player]: { Member } }
+CrewService.crews = {} :: { [Player]: { [number]: Member } } -- by slot
 
 local function flat(v: Vector3): Vector3
 	return Vector3.new(v.X, 0, v.Z)
@@ -258,7 +265,8 @@ local function spawnMember(member: Member, at: Vector3?)
 	local template = ServerStorage.EnemyTemplates:FindFirstChild(CrewService.TEMPLATE)
 	local character, weapon, config
 	if template then
-		character, weapon, config = EnemyRig.build(template, `{owner.DisplayName}'s crew`)
+		local who = CrewConfig.byKey[member.key]
+		character, weapon, config = EnemyRig.build(template, `{if who then who.name else "Crew"} · {owner.DisplayName}'s crew`)
 	end
 	if not character or not weapon then
 		warn("[Crew] no rig from template " .. CrewService.TEMPLATE)
@@ -300,20 +308,29 @@ local function remove(member: Member)
 	end
 end
 
--- As many members as CrewDemo asks for; new ones at their spots behind the owner.
+-- The members the roster's slots 1 to 3 (or CrewDemo) ask for: a slot whose character changed is replaced, new ones
+-- appear at their spots behind the owner.
 local function sync(owner: Player)
-	local want = math.clamp(math.floor(tonumber(Workspace:GetAttribute("CrewDemo")) or 0), 0, CrewService.MAX)
+	local demo = math.clamp(math.floor(tonumber(Workspace:GetAttribute("CrewDemo")) or 0), 0, CrewService.MAX)
+	local want = if demo > 0 then table.create(demo, "Rookie") else RosterService.followers(owner)
 	local crew = CrewService.crews[owner] or {}
 	CrewService.crews[owner] = crew
-	while #crew > want do
-		remove(table.remove(crew) :: Member)
+	for index, member in crew do
+		if want[index] ~= member.key then
+			remove(member)
+			crew[index] = nil
+		end
 	end
-	local root = #crew < want and ownerParts(owner)
-	if root then
-		for i = #crew + 1, want do
-			local member: Member = { owner = owner, index = i }
-			crew[i] = member
-			spawnMember(member, ground(CrewService.formationSpot(root.CFrame, i)) or root.Position)
+	local root
+	for index, key in want do
+		if key ~= "" and not crew[index] then
+			root = root or ownerParts(owner)
+			if not root then
+				return
+			end
+			local member: Member = { owner = owner, index = index, key = key }
+			crew[index] = member
+			spawnMember(member, ground(CrewService.formationSpot(root.CFrame, index)) or root.Position)
 		end
 	end
 end

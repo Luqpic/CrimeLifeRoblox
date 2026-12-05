@@ -72,6 +72,9 @@ The detail page's stats are `UI.StatHex` (built into the template in Edit, `Stat
 ## Drag, grid drift, price line (2026-12-01 night)
 The detail stage drags to turn and tilt the weapon (`UI.DragSpin`, `HeroStage.DragHint` until the first drag). The grid and tabs no longer stay 36 px off after a close mid-swap (`Transitions.swap` cancels the drift before restoring). The upgrade or note line sits under the action buttons, centred, no coin. Not enough cash shows the red card. [[2026-12-01 Drag Previews NPC Chat Thread Puzzle Fixes Red Errors]]
 
+## The recruit crate shares the crate screen (2026-12-06, crew B3)
+`Panel.Select.Tabs` (WEAPONS / RECRUITS; the Store's tab skin, `KitMap` `Panel.Select.Tabs.*`) switch the controller's `kind`: the remotes (`Gacha.Remotes` or `Crew.Remotes`), the attribute prefix (`Gacha*` or `Crew*`), the key products, the banner (WEAPON CRATES / RECRUITS), the card headers (CRATE / RECRUIT) and the pity note. A recruit result carries `key`, `name`, `role`, `plus`, `minus`, `stars` and `slot` where a weapon result carries `weapon`; the controller adds `badge` (letters) for the card art, the 3D stage and the preview strip (`CardMarquee` item `text`). `Gacha.OpenCrates:Fire("Recruits")` opens that tab. The roll, stage and reveal code is shared. See [[Crew]]. [[70 Batches/2026-12-06 Crew B3 Roster and Recruit Crate|2026-12-06 Crew B3 Roster and Recruit Crate]]
+
 ## History
 - 2026-12-01 (night): drag, grid drift, price line. [[2026-12-01 Drag Previews NPC Chat Thread Puzzle Fixes Red Errors]]
 - 2026-12-01 (evening): hexagon stats, glow, crate hover and card backs. [[2026-12-01 Outline Weight Hex Stats Avatar Frame Car Prompts]]
