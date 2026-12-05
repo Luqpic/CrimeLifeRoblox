@@ -193,3 +193,6 @@ To run `KitMap` against a GUI in Edit without the module cache, a clone left unp
 
 ## A function call as the last argument passes every result (2026-12-06)
 `string.gsub` returns the string and a count; as the last argument of another call both go in, so the count lands in the next parameter (for an outer `gsub`, its replacement limit). `Config.cleanName` hit it (caught before the push). Wrap the call in parentheses, `(string.gsub(s, p, r))`, to keep one value. [[70 Batches/2026-12-06 Crew B4 Crew Menu|2026-12-06 Crew B4 Crew Menu]]
+
+## A thread a script starts dies with that script (2026-12-06 night)
+`task.defer` (or `task.spawn`, `task.delay`) run from a module belongs to the script that called it. A temporary test Script that called `RosterService.news` and was destroyed killed the deferred flush, so the queue's "pending" entry stayed and every later news line for that player was dropped. Work that must finish (a flush, a cleanup) runs from a thread or connection the long-lived service owns (here a Heartbeat in `start()`), never from the caller's. [[70 Batches/2026-12-06 Crew B6 Characters Looks Traits Abilities|2026-12-06 Crew B6 Characters Looks Traits Abilities]]

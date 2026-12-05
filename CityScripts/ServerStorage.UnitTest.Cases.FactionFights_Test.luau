@@ -99,6 +99,55 @@ return function(t)
 			end
 		end)
 
+		t.test("drawing fire (crew B6): police take a crew member with Taunt in its range before the player, also mid-fight; out of range, the player", function()
+			local ShotResolver = require(ServerScriptService.Blaster.Scripts.ShotResolver)
+			local savedPlayers, savedSight, savedWanted = EnemyAI._players, ShotResolver.hasLineOfSight, EnemyAI.crewWanted
+			local function body(x: number, faction: string?): (Model, Humanoid)
+				local model = Instance.new("Model")
+				local root = Instance.new("Part")
+				root.Name = "HumanoidRootPart"
+				root.Anchored = true
+				root.Position = Vector3.new(x, 5000, 0)
+				root.Parent = model
+				local humanoid = Instance.new("Humanoid")
+				humanoid.Parent = model
+				if faction then
+					model:SetAttribute("Faction", faction)
+				end
+				model.Parent = workspace
+				table.insert(made, model)
+				return model, humanoid
+			end
+			local playerBody = body(5)
+			local tankBody, tankHumanoid = body(40, "Crew")
+			tankBody:SetAttribute("Taunt", 60)
+			local tank = { character = tankBody, humanoid = tankHumanoid, state = "Patrol", destroyed = false }
+			EnemyAI._activeEnemies[tank] = true
+			local stand = { Name = "P", Character = playerBody }
+			EnemyAI._players = function() return { stand } end
+			ShotResolver.hasLineOfSight = function() return true end
+			EnemyAI.crewWanted = function() return true end
+			local cop = setmetatable({ character = npc("Police"), config = { detectionRadius = 100 } }, EnemyAI)
+			cop._eyePosition = function() return Vector3.new(0, 5000, 0) end
+			local okCase, errCase = pcall(function()
+				expect.equal(cop:_findVisibleTarget(), tankBody) -- the taunter before the nearer player
+				cop.target = stand
+				expect.truthy(cop:_preferBetterTarget(1)) -- on the player: switches to the taunter
+				expect.equal(cop.target, tankBody)
+				expect.falsy(cop:_preferBetterTarget(5)) -- on the taunter: stays
+				tankBody:SetAttribute("Taunt", 20) -- 40 studs off, a 20-stud range: out of it
+				expect.equal(cop:_findVisibleTarget(), stand)
+				EnemyAI.crewWanted = function() return false end -- its owner not wanted: police leave it alone
+				tankBody:SetAttribute("Taunt", 60)
+				expect.equal(cop:_findVisibleTarget(), stand)
+			end)
+			EnemyAI._activeEnemies[tank] = nil
+			EnemyAI._players, ShotResolver.hasLineOfSight, EnemyAI.crewWanted = savedPlayers, savedSight, savedWanted
+			if not okCase then
+				error(errCase, 0)
+			end
+		end)
+
 		t.test("AI shots hurt the other faction only, never a heist guard", function()
 			expect.truthy(canDamageHumanoid(cop, thug:FindFirstChildOfClass("Humanoid") :: Humanoid))
 			expect.truthy(canDamageHumanoid(thug, cop:FindFirstChildOfClass("Humanoid") :: Humanoid))

@@ -2,14 +2,14 @@
 type: system
 tags: [system, crew, npc-ai, enemies]
 updated: 2026-12-06
-sources: ["[[2026-12-06 Crew B2 One Follower]]", "[[2026-12-06 Crew B3 Roster and Recruit Crate]]", "[[2026-12-06 Crew B4 Crew Menu]]", "[[2026-12-06 Crew B5 Training and Upgrades]]", "[[Crew Roster Plan]]", "CrimeLifeRoblox/CityScripts/ServerScriptService.Crew.CrewService.luau"]
+sources: ["[[2026-12-06 Crew B2 One Follower]]", "[[2026-12-06 Crew B3 Roster and Recruit Crate]]", "[[2026-12-06 Crew B4 Crew Menu]]", "[[2026-12-06 Crew B5 Training and Upgrades]]", "[[2026-12-06 Crew B6 Characters Looks Traits Abilities]]", "[[Crew Roster Plan]]", "CrimeLifeRoblox/CityScripts/ServerScriptService.Crew.CrewService.luau"]
 ---
 
 # Crew
 
 **Skills:** `roblox-npc-ai`, `roblox-game-systems`, `roblox-physics`, `roblox-monetization` (load these for work here)
 
-A player's own criminal crew: NPCs who follow you, ride in your car and fight police and gangs. Built in phases from [[Crew Roster Plan]]. **Built so far: B2 one follower, B3 the roster and recruit crate, B4 the crew menu and B5 training and levels (2026-12-06).** Next: B6 the 25 characters (looks, trait stats, abilities).
+A player's own criminal crew: NPCs who follow you, ride in your car and fight police and gangs. Built in phases from [[Crew Roster Plan]]. **Built so far: B2 one follower, B3 the roster and recruit crate, B4 the crew menu, B5 training and levels and B6 the 25 characters without new clips (2026-12-06).** Next: the B6 clip abilities and portraits, then B7 crew vs crew.
 
 ## Where it lives
 | Thing | Path |
@@ -35,7 +35,7 @@ A player's own criminal crew: NPCs who follow you, ride in your car and fight po
 
 **The recruit crate.** The weapon crate's prices, odds and pity rules, its own keys (products `RecruitKey1` / `RecruitKey10`, 49 / 399 Robux, ids 0 until created), pity counters and free rolls. Restricted players (`GachaAllowed` false) open free rolls only. The first robbery's reward adds one free recruit roll. Admins: the CRATES page toggle ([[Admin Panel]]).
 
-**A member.** Each member is an `EnemyAI` built by `EnemyRig` from the `Offender` template (until B6), with:
+**A member.** Each member is an `EnemyAI` built by `EnemyRig` from its look (B6: `ServerStorage.CrewLooks.Crew_<key>`, the Offender dressed at start; the Offender itself while a look loads), with:
 - attributes `Faction = "Crew"`, `CrewOwner = <UserId>` and `EnemyTemplate = "Crew"` (so no gang kill counts for quests or weapon XP);
 - `leashRadius` nil;
 - the plate named `CrewGUI`, reading "<NAME> · <OWNER>'S CREW" with a green bar;
@@ -76,7 +76,12 @@ A player's own criminal crew: NPCs who follow you, ride in your car and fight po
 - **XP:** a member's own kill gives `Config.XP_KILL` (10; `Blaster.Events.Eliminated` with its model, tagged `CrewKey`, as the attacker); a banked robbery gives `XP_SCORE` (40) to each member in an open city slot. `xpToNext(level)` is 50 + 25 × level, up to the rarity's cap (`LEVEL_CAP` 20 / 25 / 30 / 40).
 - **Training:** TRAIN in the sheet takes `trainCost` ($150 / $300 / $600 / $1,200 × the level; `TRAIN_MULT` Rookie 0.5, The Boss 1.5) and `trainSeconds` (120 × the level). The member is away from the crew (`slotMember` returns nil) until `crewTrainEnds`; one at a time; the timer runs offline. FINISH takes `rushCost` ($60 a minute left, rounded up). Firing a trainee clears it.
 - **Stats:** `statMult` = 1 + 3 % a level past the first + 10 % a star past the first, on MaxHealth (keeping the share) and the Tool's `damage` attribute (`CrewService.applyStats`, in place on a change).
-- **News:** the player attribute `CrewNews` ("text|n") shows a CREW notification on each level up.
+- **News:** the player attribute `CrewNews` ("line\nline|n") shows a CREW notification per line (level ups, B6 abilities). `RosterService.news` queues; a Heartbeat in `start()` sends each frame's lines at once ([[Streaming and Replication Traps]]).
+
+**Characters** (B6, [[70 Batches/2026-12-06 Crew B6 Characters Looks Traits Abilities|2026-12-06 Crew B6 Characters Looks Traits Abilities]]):
+- **Looks** (`Config.LOOKS`): shirt, pants, hair, up to two accessories, a skin tone and a body scale, all from the civilians' catalog items; no civilian's shirt and pants pair, one shirt each. Built once at start (`buildLooks`, pcalled; a failed look warns and the member wears the Offender).
+- **Traits** (`Config.TRAITS`, `memberStats`): health, damage, speed (walk and chase) and accuracy (aim errors divided) multiply on top of level and stars; `noFight` is forced peaceful; `taunt` sets `Taunt` = 60 and police take that member first while its owner is wanted (`EnemyAI:_findTaunter`).
+- **Abilities without clips** (`CrewService.abilities`): Patch heals 2 % every 2 s within 30 studs and revives a downed member in 15 s once per life; The Boss lifts the others' damage 15 % while out and, fighting, rallies every 40 s (heal 30 %, speed × 1.25 for 6 s within 40 studs); Lookout Lou warns once when police come within 120 studs while the owner is wanted (20 s apart); Goldie adds 20 % to a banked robbery (`RosterService`). The rest read "· SOON" in the sheet (`Config.ABILITY_LIVE`).
 
 **Own crew is not a target for you.** These skip crew members: the stomp, finish and takedown picks (`CombatActions`), the finisher mark (`FinisherClient`), the stealth vignette, and `Finishers.request`.
 
@@ -94,3 +99,4 @@ Measured 2026-12-06: about 0.25 ms of server time a second per member (18 member
 - 2026-12-06: B3 roster, slots and the recruit crate ([[70 Batches/2026-12-06 Crew B3 Roster and Recruit Crate|2026-12-06 Crew B3 Roster and Recruit Crate]]).
 - 2026-12-06: B4 the crew menu ([[70 Batches/2026-12-06 Crew B4 Crew Menu|2026-12-06 Crew B4 Crew Menu]]).
 - 2026-12-06 night: B5 training and levels ([[70 Batches/2026-12-06 Crew B5 Training and Upgrades|2026-12-06 Crew B5 Training and Upgrades]]).
+- 2026-12-06 night: B6 looks, traits and the abilities without clips ([[70 Batches/2026-12-06 Crew B6 Characters Looks Traits Abilities|2026-12-06 Crew B6 Characters Looks Traits Abilities]]).

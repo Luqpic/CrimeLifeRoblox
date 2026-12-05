@@ -21,6 +21,10 @@
 -- fights nobody), first target (EnemyAI's `rank`: nearest, police, gangs, weakest, protect me: nearest the owner),
 -- gear (a weapon the owner owns: the member comes back carrying it) and name. A downed member's slot shows when it is
 -- back: player attribute CrewBack<slot> (server time).
+-- B6: each character's look (Crew.Config.LOOKS on the Offender rig, built once at start), its trait (health, damage,
+-- speed, accuracy, can't fight, draws police fire) and the abilities that need no new clip (Patch, The Boss, Lou).
+local CollectionService = game:GetService("CollectionService")
+local Debris = game:GetService("Debris")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
@@ -29,6 +33,7 @@ local Workspace = game:GetService("Workspace")
 
 local CrewConfig = require(ReplicatedStorage.Crew.Config)
 local DAMAGE_ATTRIBUTE = require(ReplicatedStorage.Blaster.Constants).DAMAGE_ATTRIBUTE
+local ENEMY_TAG = require(ReplicatedStorage.Enemy.Constants).ENEMY_TAG
 local RosterService = require(script.Parent.RosterService)
 
 local CrewService = {}
@@ -46,6 +51,7 @@ local SIGHT_AT = 40 -- studs: closer than this and in sight, it walks straight a
 local LEAD = 0.5 -- s ahead of a moving owner it aims (two thinks)
 local SIT_ID = "rbxassetid://2506281703" -- (the seated pose PoliceCars' officers use)
 local GREEN = Color3.fromRGB(155, 225, 93)
+local GOLD = Color3.fromRGB(255, 211, 90)
 
 export type Member = {
 	owner: Player,
@@ -56,9 +62,18 @@ export type Member = {
 	gear: string?,
 	name: string,
 	hold: Vector3?,
-	mult: number?, -- health and damage from level and stars (Crew.Config.statMult, B5)
-	baseHealth: number?, -- the rig's own, before `mult`
+	health: number?, -- health and damage multipliers: level, stars, trait, The Boss (Crew.Config.memberStats, B5 / B6)
+	damage: number?,
+	baseHealth: number?, -- the rig's own, before the multipliers
 	baseDamage: number?,
+	baseWalk: number?, -- its walk and chase speeds with its trait (B6), before a rally
+	baseChase: number?,
+	reviveUsed: boolean?, -- Patch (B6): its revive is spent for this life
+	nextAt: number?, -- Patch: the next heal; Lookout Lou: the next look (os.clock)
+	rallyAt: number?, -- The Boss: the next rally it may call
+	rallyUntil: number?, -- a member rallied: the speed lasts until
+	louNear: boolean?, -- Lookout Lou: police were near at the last look
+	louAt: number?, -- Lookout Lou: the next warning it may give
 	spawnedGear: string?, -- the gear it came out with (a change brings it back carrying the new one)
 	ai: any?,
 	seat: Seat?,
@@ -299,8 +314,18 @@ local function onDied(member: Member)
 	getOut(member, nil)
 	member.ai = nil
 	member.moving = nil
-	member.backAt = os.clock() + CrewService.BACK_AFTER
-	member.owner:SetAttribute(`CrewBack{member.index}`, Workspace:GetServerTimeNow() + CrewService.BACK_AFTER)
+	local back = CrewService.BACK_AFTER
+	-- Patch (B6): a member downed while Patch is up is back in PATCH_REVIVE s, once each life of Patch
+	for _, other in CrewService.crews[member.owner] or {} do
+		if other ~= member and other.key == "Patch" and other.ai and not other.ai.destroyed and not other.reviveUsed then
+			other.reviveUsed = true
+			back = CrewConfig.PATCH_REVIVE
+			RosterService.news(member.owner, `{other.name} is patching up {member.name}: back in 0:{back}.`)
+			break
+		end
+	end
+	member.backAt = os.clock() + back
+	member.owner:SetAttribute(`CrewBack{member.index}`, Workspace:GetServerTimeNow() + back)
 end
 
 -- First targets (B4): EnemyAI's `rank` hook, lowest first. Each choice is the distance with its kind pulled forward.
@@ -327,25 +352,87 @@ end
 
 -- The member's settings onto its AI (each tick: the menu can change them at any time).
 local function applySettings(member: Member, ai: any)
-	ai.peaceful = member.order == "StayOut" or nil
+	ai.peaceful = (member.order == "StayOut" or CrewConfig.trait(member.key).noFight) or nil -- (B6: "Can't fight")
 	if ai.rankFor ~= member.target then
 		ai.rankFor = member.target
 		ai.rank = rankFor(member)
 	end
 end
 
--- Level and stars (B5): health and the weapon's damage times `member.mult`, kept in step in place (health keeps its share).
+-- Level, stars, trait and The Boss (B5 / B6): health and the weapon's damage times the member's multipliers, kept in
+-- step in place (health keeps its share).
 local function applyStats(member: Member, ai: any)
-	local mult = member.mult or 1
 	local humanoid = ai.humanoid :: Humanoid
 	if member.baseHealth and humanoid and humanoid.Health > 0 then
 		local share = humanoid.Health / math.max(humanoid.MaxHealth, 1)
-		humanoid.MaxHealth = math.floor(member.baseHealth * mult + 0.5)
+		humanoid.MaxHealth = math.floor(member.baseHealth * (member.health or 1) + 0.5)
 		humanoid.Health = humanoid.MaxHealth * share
 	end
 	local weapon = ai.weapon
 	if member.baseDamage and weapon then
-		weapon:SetAttribute(DAMAGE_ATTRIBUTE, member.baseDamage * mult)
+		weapon:SetAttribute(DAMAGE_ATTRIBUTE, member.baseDamage * (member.damage or 1))
+	end
+end
+
+-- ===== Looks (B6) =====
+-- The Offender rig dressed once per character (Crew.Config.LOOKS) at start, kept in ServerStorage.CrewLooks for
+-- EnemyRig.build to clone; one still loading or failed comes out as the Offender. Only clothes, accessories, skin and
+-- scale change (`GetAppliedDescription` keeps the body parts, so the hand grip and the rig stay as built).
+local SKIN = { Color3.fromRGB(255, 224, 196), Color3.fromRGB(241, 194, 160), Color3.fromRGB(234, 184, 146),
+	Color3.fromRGB(214, 161, 120), Color3.fromRGB(198, 140, 104), Color3.fromRGB(175, 118, 82),
+	Color3.fromRGB(150, 98, 66), Color3.fromRGB(124, 80, 52), Color3.fromRGB(98, 62, 42), Color3.fromRGB(72, 46, 32) }
+	-- (CivilianService's tones, the same 0-based index the civilians' outfits use)
+local ACCESSORY_PROPS = { hat = "HatAccessory", face = "FaceAccessory", neck = "NeckAccessory", back = "BackAccessory" }
+local looks: { [string]: Model } = {}
+local function dress(model: Model, look: CrewConfig.Look)
+	local humanoid = model:FindFirstChildOfClass("Humanoid") :: Humanoid
+	for _, child in model:GetChildren() do
+		if child:IsA("Accessory") or child:IsA("Clothing") or child:IsA("ShirtGraphic") then
+			child:Destroy()
+		end
+	end
+	local d = humanoid:GetAppliedDescription()
+	d:SetAccessories({}, true)
+	for _, prop in { "HatAccessory", "HairAccessory", "FaceAccessory", "NeckAccessory", "ShouldersAccessory",
+		"FrontAccessory", "BackAccessory", "WaistAccessory" } do
+		(d :: any)[prop] = ""
+	end
+	d.Shirt, d.Pants, d.GraphicTShirt = look.s, look.p, 0
+	d.HairAccessory = tostring(look.h)
+	for key, prop in ACCESSORY_PROPS do
+		local id = (look :: any)[key]
+		if id then
+			(d :: any)[prop] = tostring(id)
+		end
+	end
+	local skin = SKIN[look.skin % #SKIN + 1]
+	d.HeadColor, d.TorsoColor, d.LeftArmColor, d.RightArmColor, d.LeftLegColor, d.RightLegColor =
+		skin, skin, skin, skin, skin, skin
+	d.WidthScale, d.DepthScale, d.HeightScale = look.width or 1, look.width or 1, look.height or 1
+	humanoid:ApplyDescription(d)
+end
+
+local function buildLooks()
+	local base = ServerStorage.EnemyTemplates:FindFirstChild(CrewService.TEMPLATE)
+	if not base then
+		return
+	end
+	local folder = Instance.new("Folder")
+	folder.Name = "CrewLooks"
+	folder.Parent = ServerStorage
+	for key, look in CrewConfig.LOOKS do
+		task.spawn(function()
+			local model = base:Clone()
+			model.Name = "Crew_" .. key
+			model.Parent = folder
+			local ok, err = pcall(dress, model, look)
+			if ok then
+				looks[key] = model
+			else
+				warn(`[Crew] the look of {key} did not load: {err}`)
+				model:Destroy()
+			end
+		end)
 	end
 end
 
@@ -361,7 +448,7 @@ local function spawnMember(member: Member, at: Vector3?)
 	local EnemyAI = require(ServerScriptService.Enemy.Scripts.EnemyAI) :: any
 	local EnemyRig = require(ServerScriptService.Enemy.Scripts.EnemyRig) :: any
 	local owner = member.owner
-	local template = ServerStorage.EnemyTemplates:FindFirstChild(CrewService.TEMPLATE)
+	local template = looks[member.key] or ServerStorage.EnemyTemplates:FindFirstChild(CrewService.TEMPLATE)
 	local character, weapon, config
 	if template then
 		character, weapon, config = EnemyRig.build(template, plateText(member), member.gear)
@@ -377,6 +464,22 @@ local function spawnMember(member: Member, at: Vector3?)
 	member.baseHealth = config.maxHealth
 	member.baseDamage = tonumber(weapon:GetAttribute(DAMAGE_ATTRIBUTE))
 	config.leashRadius = nil
+	-- its trait (B6): speed on its walk and chase, accuracy as smaller aim errors, drawing police fire
+	local trait = CrewConfig.trait(member.key)
+	config.walkSpeed *= trait.speed or 1
+	config.chaseSpeed *= trait.speed or 1
+	member.baseWalk, member.baseChase = config.walkSpeed, config.chaseSpeed
+	if trait.accuracy and config.aim then
+		for name, degrees in config.aim do
+			if type(degrees) == "number" then
+				config.aim[name] = degrees / trait.accuracy
+			end
+		end
+	end
+	if trait.taunt then
+		character:SetAttribute("Taunt", CrewConfig.TAUNT_RANGE) -- (EnemyAI:_findTaunter)
+	end
+	member.reviveUsed, member.rallyUntil = nil, nil
 	-- a friend's plate, not an enemy's red: UI.KitMap skins "CrewGUI" with the fill tinted its own colour
 	local plate = character:FindFirstChild("EnemyGUI", true)
 	local fill = plate and plate:FindFirstChild("Fill", true)
@@ -415,7 +518,8 @@ local function remove(member: Member)
 end
 
 -- What each slot asks for: the roster's (RosterService.slotMember), or CrewDemo's Rookies following.
-type Want = { key: string, order: string, target: string, gear: string?, name: string, hold: Vector3?, mult: number? }
+type Want = { key: string, order: string, target: string, gear: string?, name: string, hold: Vector3?, health: number?,
+	damage: number? }
 local function wanted(owner: Player): { [number]: Want }
 	local demo = math.clamp(math.floor(tonumber(Workspace:GetAttribute("CrewDemo")) or 0), 0, CrewService.MAX)
 	local want = {}
@@ -445,8 +549,8 @@ local function sync(owner: Player)
 			crew[index] = nil
 		else
 			member.order, member.target, member.hold, member.gear = w.order, w.target, w.hold, w.gear
-			local statsChanged = member.mult ~= w.mult
-			member.mult = w.mult
+			local statsChanged = member.health ~= w.health or member.damage ~= w.damage
+			member.health, member.damage = w.health, w.damage
 			local ai = member.ai
 			if ai and not ai.destroyed then
 				if member.spawnedGear ~= w.gear and not member.seat then
@@ -477,7 +581,7 @@ local function sync(owner: Player)
 	for index, w in want do
 		if not crew[index] then
 			local member: Member = { owner = owner, index = index, key = w.key, order = w.order, target = w.target,
-				gear = w.gear, name = w.name, hold = w.hold, mult = w.mult }
+				gear = w.gear, name = w.name, hold = w.hold, health = w.health, damage = w.damage }
 			local post = postOf(member)
 			if post then
 				crew[index] = member
@@ -489,6 +593,97 @@ local function sync(owner: Player)
 					spawnMember(member, ground(CrewService.formationSpot(root.CFrame, index)) or root.Position)
 				end
 			end
+		end
+	end
+end
+
+-- ===== Abilities that need no new clip (B6; the rest wait for clips, Crew.Config.ABILITY_LIVE) =====
+
+local function alive(member: Member): any?
+	local ai = member.ai
+	return if ai and not ai.destroyed and ai.humanoid.Health > 0 then ai else nil
+end
+
+local function burst(ai: any, colour: Color3)
+	local root = ai.rootPart
+	if not root then
+		return
+	end
+	local emitter = Instance.new("ParticleEmitter")
+	emitter.Color = ColorSequence.new(colour)
+	emitter.LightEmission = 0.6
+	emitter.Size = NumberSequence.new(0.5, 0)
+	emitter.Lifetime = NumberRange.new(0.5, 0.8)
+	emitter.Speed = NumberRange.new(6, 10)
+	emitter.SpreadAngle = Vector2.new(180, 180)
+	emitter.Rate = 0
+	emitter.Parent = root
+	emitter:Emit(18)
+	Debris:AddItem(emitter, 1.5)
+end
+
+-- Police (not heist guards) alive within LOU_RANGE of the owner.
+local function policeNear(owner: Player): boolean
+	local root = ownerParts(owner)
+	if not root then
+		return false
+	end
+	for _, model in CollectionService:GetTagged(ENEMY_TAG) do
+		if model:GetAttribute("Faction") == "Police" and model:GetAttribute("WitnessRole") ~= "Guard" then
+			local humanoid = model:FindFirstChildOfClass("Humanoid")
+			local body = model:FindFirstChild("HumanoidRootPart") :: BasePart?
+			if humanoid and humanoid.Health > 0 and body and (body.Position - root.Position).Magnitude <= CrewConfig.LOU_RANGE then
+				return true
+			end
+		end
+	end
+	return false
+end
+
+-- Patch heals the crew near it; The Boss rallies the crew near it while it fights (heal and speed); Lookout Lou warns
+-- the owner, while wanted, when police come near. (Patch's revive: onDied; Goldie's share: Crew.RosterService;
+-- drawing fire: EnemyAI:_findTaunter.)
+local function abilities(owner: Player, crew: { [number]: Member }, now: number)
+	for _, member in crew do
+		local ai = alive(member)
+		if not ai then
+			continue
+		end
+		if member.rallyUntil and now >= member.rallyUntil then
+			member.rallyUntil = nil
+			ai.config.walkSpeed, ai.config.chaseSpeed = member.baseWalk, member.baseChase
+		end
+		if member.key == "Patch" and now >= (member.nextAt or 0) then
+			member.nextAt = now + CrewConfig.PATCH_EVERY
+			for _, other in crew do
+				local otherAi = alive(other)
+				if otherAi and (otherAi.rootPart.Position - ai.rootPart.Position).Magnitude <= CrewConfig.PATCH_RANGE then
+					local humanoid = otherAi.humanoid
+					humanoid.Health = math.min(humanoid.MaxHealth, humanoid.Health + humanoid.MaxHealth * CrewConfig.PATCH_HEAL)
+				end
+			end
+		elseif member.key == "TheBoss" and ai.target ~= nil and now >= (member.rallyAt or 0) then
+			member.rallyAt = now + CrewConfig.RALLY_EVERY
+			for _, other in crew do
+				local otherAi = alive(other)
+				if otherAi and (otherAi.rootPart.Position - ai.rootPart.Position).Magnitude <= CrewConfig.RALLY_RANGE then
+					local humanoid = otherAi.humanoid
+					humanoid.Health = math.min(humanoid.MaxHealth, humanoid.Health + humanoid.MaxHealth * CrewConfig.RALLY_HEAL)
+					otherAi.config.walkSpeed = (other.baseWalk or otherAi.config.walkSpeed) * CrewConfig.RALLY_SPEED
+					otherAi.config.chaseSpeed = (other.baseChase or otherAi.config.chaseSpeed) * CrewConfig.RALLY_SPEED
+					other.rallyUntil = now + CrewConfig.RALLY_SECONDS
+					burst(otherAi, GOLD)
+				end
+			end
+			RosterService.news(owner, `{member.name} rallies the crew!`)
+		elseif member.key == "LookoutLou" and now >= (member.nextAt or 0) then
+			member.nextAt = now + 1
+			local near = (tonumber(owner:GetAttribute("WantedStars")) or 0) >= 1 and policeNear(owner)
+			if near and not member.louNear and now >= (member.louAt or 0) then
+				member.louAt = now + CrewConfig.LOU_COOLDOWN
+				RosterService.news(owner, `{member.name}: police close by!`)
+			end
+			member.louNear = near
 		end
 	end
 end
@@ -534,6 +729,7 @@ function CrewService.start()
 	end
 	started = true
 	local EnemyAI = require(ServerScriptService.Enemy.Scripts.EnemyAI) :: any
+	buildLooks() -- (B6: the 25 looks, loading in the background)
 	Players.PlayerRemoving:Connect(function(owner: Player)
 		for _, member in CrewService.crews[owner] or {} do
 			remove(member)
@@ -552,6 +748,10 @@ function CrewService.start()
 				if not okTick then
 					warn("[Crew] " .. tostring(errTick))
 				end
+			end
+			local okAbility, errAbility = pcall(abilities, owner, CrewService.crews[owner] or {}, os.clock())
+			if not okAbility then
+				warn("[Crew] " .. tostring(errAbility))
 			end
 		end
 		task.wait(CrewService.TICK)

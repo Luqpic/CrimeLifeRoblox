@@ -586,19 +586,48 @@ end
 -- True when it switched.
 local POLICE_FACTION = "Police"
 local FACTION_RECHECK = 0.5
+
+-- Drawing fire (crew B6, 2026-12-06 night: Dozer's ability, Echo's strength): a crew member whose model carries the
+-- attribute Taunt (a range in studs, Crew.Config.TAUNT_RANGE) is what police in that range and in sight shoot first,
+-- before any player. Only one this officer may fight (`_hostileTo`: its owner is wanted).
+function EnemyAI:_findTaunter(): (Model?, Humanoid?)
+	if self:_faction() ~= POLICE_FACTION then
+		return nil, nil
+	end
+	local eyePosition = self:_eyePosition()
+	for other in activeEnemies do
+		local range = tonumber(other.character:GetAttribute("Taunt"))
+		if not range or other == self or other.destroyed or other.state == STATE.Dead or not self:_hostileTo(other.character) then
+			continue
+		end
+		local humanoid = other.humanoid
+		local aimPosition = humanoid.Health > 0 and getAimPosition(humanoid)
+		if aimPosition and (aimPosition - eyePosition).Magnitude <= range
+			and ShotResolver.hasLineOfSight(self.character, eyePosition, humanoid)
+		then
+			return other.character, humanoid
+		end
+	end
+	return nil, nil
+end
+
 function EnemyAI:_preferBetterTarget(now: number): boolean
 	local target = self.target
 	if target == nil or now < (self.nextFactionCheck or 0) then
 		return false
 	end
 	local police = self:_faction() == POLICE_FACTION
-	if (typeof(target) == "Instance" and target:IsA("Model")) ~= police then
-		return false -- already on what it wants first: police on a player, criminals on an NPC
+	local onModel = typeof(target) == "Instance" and target:IsA("Model")
+	if (police and onModel and target:GetAttribute("Taunt") ~= nil) or (not police and onModel) then
+		return false -- already on what it wants first: police on a taunter, criminals on an NPC
 	end
 	self.nextFactionCheck = now + FACTION_RECHECK
 	local better, humanoid
 	if police then
-		better, humanoid = self:_findVisiblePlayer()
+		better, humanoid = self:_findTaunter() -- (a taunter first, B6; then a player over a criminal NPC)
+		if not better and onModel then
+			better, humanoid = self:_findVisiblePlayer()
+		end
 	else
 		better, humanoid = self:_findHostileNpc()
 	end
@@ -612,6 +641,12 @@ end
 
 function EnemyAI:_findVisibleTarget(): (any, Humanoid?)
 	local npcFirst = self:_faction() ~= POLICE_FACTION
+	if not npcFirst then
+		local taunter, taunterHumanoid = self:_findTaunter()
+		if taunter then
+			return taunter, taunterHumanoid
+		end
+	end
 	if npcFirst then
 		local npc, npcHumanoid = self:_findHostileNpc()
 		if npc then

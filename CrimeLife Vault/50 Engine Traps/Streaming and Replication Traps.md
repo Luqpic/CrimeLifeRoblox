@@ -32,6 +32,11 @@ What replicates, who owns what, and instance streaming. Whether FPS System has `
 - **Fix:** the server sets a player attribute (`QuestsRestored`) last in the hydrator, and the client treats changes before it as seeds. The client's own flag is set from the attribute's changed signal so same-frame changes keep their order. A client whose profile never restores never sees it (cannot happen while a failed load kicks).
 - **Bit us:** [[2026-11-15 FPS Hardening In City]].
 
+### An attribute set twice in one frame reaches the client once (2026-12-06 night)
+- **Symptom:** two crew news lines sent back to back (`player:SetAttribute("CrewNews", ...)` twice) showed only the second; the client's `GetAttributeChangedSignal` fired once.
+- **Cause:** replication sends the attribute's value at the end of the frame, not each write.
+- **Fix:** queue the messages and set the attribute once a frame with all of them (`Crew.RosterService.news`, flushed from a Heartbeat), or use a RemoteEvent for messages that must each arrive. [[70 Batches/2026-12-06 Crew B6 Characters Looks Traits Abilities|2026-12-06 Crew B6 Characters Looks Traits Abilities]]
+
 ### A Player attribute replicates to every client: do not mark staff with one
 - **Symptom (security review, 2026-11-20, not run):** the admin role was published as `Player:SetAttribute("AdminRole", ...)`, so any client could read `Players:GetPlayers()[i]:GetAttribute("AdminRole")` and learn who is an owner or helper, including an invisible admin silently spectating. An exploiter could switch its cheats off while staff was present.
 - **Cause:** attributes on a Player (and on a Character) replicate to everyone.

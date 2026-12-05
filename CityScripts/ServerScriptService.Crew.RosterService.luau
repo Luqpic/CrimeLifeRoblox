@@ -17,9 +17,11 @@
 -- cash on a timer that runs offline (one at a time, away from the crew meanwhile; `rush` finishes it for cash). Level
 -- and stars scale health and damage (Config.statMult, applied by Crew.CrewService). News for the menu: the player
 -- attribute CrewNews ("text|n"). `start` wires the timer loop and the XP sources (Crew.CrewServer calls it).
+-- B6: traits into the slot's health and damage (Config.memberStats, The Boss lifts the others), Goldie's cash share.
 local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 local ServerScriptService = game:GetService("ServerScriptService")
 local ServerStorage = game:GetService("ServerStorage")
 local TextService = game:GetService("TextService")
@@ -515,11 +517,21 @@ end
 
 -- ===== Levels and training (B5) =====
 
+-- Lines from one frame go out together, one per line, from start()'s Heartbeat (B6: an attribute set twice in a frame
+-- replicates only the last, so a Goldie share and a level from the same job would lose one; a flush on the caller's
+-- thread dies with the caller's script).
 local newsCount = 0
+local newsPending: { [Player]: { string } } = {}
 local function news(player: Player, text: string)
-	newsCount += 1
-	player:SetAttribute("CrewNews", `{text}|{newsCount}`)
+	local lines = newsPending[player]
+	if lines then
+		table.insert(lines, text)
+	else
+		newsPending[player] = { text }
+	end
 end
+
+RosterService.news = news -- (Crew.CrewService: Lookout Lou, The Boss's rally)
 
 local function nameOf(state: State, key: string): string
 	local member = state.roster[key]
@@ -621,9 +633,21 @@ function RosterService.manage(player: Player, action: unknown, a: unknown, b: un
 	return okAction, message
 end
 
+-- The member `key` out in one of the owner's open city slots (not away training), or nil (B6: Goldie, The Boss).
+local function outInCity(player: Player, state: State, key: string): Config.Member?
+	local isOpen = open(player, state)
+	for slot = 1, Config.FOLLOWERS do
+		if state.slots[slot] == key and isOpen(slot) and key ~= state.trainKey then
+			return state.roster[key]
+		end
+	end
+	return nil
+end
+
 -- What Crew.CrewService needs about the member in `slot`, or nil (no member, a closed slot, or away training): its key,
--- order (Config.orderOf), first target, gear, name, hold spot and stat multiplier (Config.statMult).
-export type SlotMember = { key: string, order: string, target: string, gear: string?, name: string, hold: Vector3?, mult: number }
+-- order (Config.orderOf), first target, gear, name, hold spot, and health and damage multipliers (Config.memberStats).
+export type SlotMember = { key: string, order: string, target: string, gear: string?, name: string, hold: Vector3?,
+	health: number, damage: number }
 function RosterService.slotMember(player: Player, slot: number): SlotMember?
 	local state = states[player]
 	if not state or not open(player, state)(slot) then
@@ -634,6 +658,7 @@ function RosterService.slotMember(player: Player, slot: number): SlotMember?
 	if not member or key == state.trainKey then
 		return nil
 	end
+	local health, damage = Config.memberStats(key, member.level, member.stars, outInCity(player, state, "TheBoss") ~= nil)
 	local order = Config.orderOf(member, slot)
 	local hold = holds[player] and holds[player][key]
 	if order == "Hold" and not hold then
@@ -646,12 +671,22 @@ function RosterService.slotMember(player: Player, slot: number): SlotMember?
 		gear = if member.gear and gearAllowed(player, key, member.gear) then member.gear else Config.defaultGear(key),
 		name = nameOf(state, key),
 		hold = hold,
-		mult = Config.statMult(member.level, member.stars),
+		health = health,
+		damage = damage,
 	}
 end
 
 -- The training timer (once a second, offline time included) and the XP sources. Called once by Crew.CrewServer.
 function RosterService.start()
+	RunService.Heartbeat:Connect(function()
+		if next(newsPending) then
+			for player, lines in newsPending do
+				newsCount += 1
+				player:SetAttribute("CrewNews", `{table.concat(lines, "\n")}|{newsCount}`)
+			end
+			table.clear(newsPending)
+		end
+	end)
 	task.spawn(function()
 		while true do
 			task.wait(1)
@@ -682,10 +717,17 @@ function RosterService.start()
 	end
 	-- a banked robbery: XP to each member in the owner's city slots (not one away training)
 	local HeistEvents = require(ServerScriptService.Heist.Services.HeistEvents) :: any
-	HeistEvents.connect(function(kind: string, _location: string, player: Player)
+	HeistEvents.connect(function(kind: string, _location: string, player: Player, amount: number?)
 		local state = kind == "banked" and states[player]
 		if not state then
 			return
+		end
+		-- Goldie (B6): a share more of the job while she is out
+		local cash = cashOf(player)
+		local bonus = math.floor((tonumber(amount) or 0) * Config.GOLDIE_BONUS)
+		if cash and bonus > 0 and outInCity(player, state, "Goldie") then
+			cash.Value += bonus
+			news(player, `{nameOf(state, "Goldie")} got you ${bonus} more from the job.`)
 		end
 		local isOpen = open(player, state)
 		for slot = 1, Config.FOLLOWERS do
@@ -706,6 +748,7 @@ function RosterService.forget(player: Player)
 	states[player] = nil
 	busy[player] = nil
 	holds[player] = nil
+	newsPending[player] = nil
 end
 
 Players.PlayerRemoving:Connect(RosterService.forget)

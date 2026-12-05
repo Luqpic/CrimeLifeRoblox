@@ -270,7 +270,8 @@ local function paintSheet(list: { string }, members: { [string]: any })
 			elseif trainKey then "TRAIN\nBUSY"
 			else `TRAIN\n${commas(CrewConfig.trainCost(key, level))}`
 		s.Traits.Text = `<font color="{GREEN}">+ {character.plus}</font>    <font color="{ORANGE}">− {character.minus}</font>`
-			.. (if character.ability then `\n<font color="{GOLD}">ABILITY: {character.ability}</font>` else "")
+			.. (if character.ability then `\n<font color="{GOLD}">ABILITY: {character.ability}</font>`
+				.. (if CrewConfig.ABILITY_LIVE[key] then "" else ` <font color="#B8BECC">· SOON</font>`) else "")
 		setPills(s.Orders, CrewConfig.orderOf(member, selected))
 		setPills(s.Targets, if CrewConfig.TARGET_LABEL[member.target] then member.target else "Nearest")
 		s.Gear.Text = "GEAR: " .. string.upper(if typeof(member.gear) == "string" then member.gear else defaultGear(key))
@@ -771,7 +772,9 @@ player.CharacterRemoving:Connect(close)
 player:GetAttributeChangedSignal("CrewNews"):Connect(function()
 	local raw = player:GetAttribute("CrewNews")
 	if typeof(raw) == "string" then
-		NotificationController.show(string.match(raw, "^(.*)|%d+$") or raw, "CREW")
+		for line in string.gmatch(string.match(raw, "^(.*)|%d+$") or raw, "[^\n]+") do -- (B6: one card a line)
+			NotificationController.show(line, "CREW")
+		end
 	end
 end)
 

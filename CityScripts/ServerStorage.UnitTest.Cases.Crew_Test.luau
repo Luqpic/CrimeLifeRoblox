@@ -240,6 +240,43 @@ return function(t)
 			expect.equal(CrewConfig.statMult(1, 1), 1)
 			expect.truthy(math.abs(CrewConfig.statMult(11, 3) - 1.5) < 1e-9)
 		end)
+
+		t.test("characters (B6): a look and a sane trait each, no look a civilian's; stats with the trait and The Boss", function()
+			local AvatarPool = require(game:GetService("ServerScriptService").Civilians.AvatarPool)
+			local civilian, shirts, looks = {}, {}, 0
+			for _, outfit in AvatarPool.outfits do
+				civilian[`{outfit.s},{outfit.p}`] = true
+			end
+			for _ in CrewConfig.LOOKS do
+				looks += 1
+			end
+			expect.equal(looks, 25)
+			for _, character in CrewConfig.CHARACTERS do
+				local look = CrewConfig.LOOKS[character.key]
+				expect.truthy(look and look.s and look.p and look.h and look.skin)
+				expect.falsy(civilian[`{look.s},{look.p}`]) -- (a civilian never wears a crew member's whole outfit)
+				expect.falsy(shirts[look.s]) -- every crew shirt its own
+				shirts[look.s] = true
+				local trait = CrewConfig.trait(character.key) :: any
+				for _, field in { "hp", "damage", "speed", "accuracy" } do
+					local value = trait[field] or 1
+					expect.truthy(value >= 0.5 and value <= 3)
+				end
+			end
+			local health, damage = CrewConfig.memberStats("Titan", 1, 1)
+			expect.equal(health, 2.5)
+			expect.equal(damage, 1.5)
+			health, damage = CrewConfig.memberStats("Rookie", 1, 1, true) -- The Boss out: the others hit harder
+			expect.equal(health, 1)
+			expect.truthy(math.abs(damage - 1.15) < 1e-9) -- (Config.BOSS_DAMAGE, as a number so a lift of 1 fails)
+			health, damage = CrewConfig.memberStats("TheBoss", 1, 1, true) -- (not The Boss himself)
+			expect.equal(damage, 1)
+			expect.truthy(CrewConfig.trait("Penny").noFight and CrewConfig.trait("Professor").noFight) -- "Can't fight"
+			expect.truthy(CrewConfig.trait("Dozer").taunt and CrewConfig.trait("Echo").taunt)
+			for key in CrewConfig.ABILITY_LIVE do
+				expect.truthy(CrewConfig.byKey[key] and CrewConfig.byKey[key].ability)
+			end
+		end)
 	end)
 	EnemyAI.crewWanted = savedWanted
 	for _, model in made do

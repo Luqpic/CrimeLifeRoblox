@@ -275,4 +275,97 @@ function Config.statMult(level: number, stars: number): number
 	return 1 + Config.STAT_PER_LEVEL * (math.max(level, 1) - 1) + Config.STAT_PER_STAR * (math.clamp(stars, 1, Config.MAX_STARS) - 1)
 end
 
+-- ===== The 25 characters: looks, traits and abilities (B6, 2026-12-06 night) =====
+-- Looks: a classic shirt, pants, a hair and at most two accessories, all items the civilians' catalog outfits already
+-- load (ServerScriptService.Civilians.AvatarPool: screened, kid-safe), recombined so no crew look is a civilian's
+-- (Crew_Test checks it). skin: CivilianService's 0-based tone; width / height scale the body. Crew.CrewService puts
+-- them on the Offender rig once per character.
+export type Look = { s: number, p: number, h: number, hat: number?, face: number?, neck: number?, back: number?,
+	skin: number, width: number?, height: number? }
+Config.LOOKS = {
+	Rookie = { s = 15915039862, p = 129458426, h = 9243976603, hat = 12803855954, skin = 2 }, -- white tee, jeans, red cap
+	Brick = { s = 12859984269, p = 12598481285, h = 4773873546, hat = 16150927739, skin = 7, width = 1.15 }, -- vest, cargos, beanie
+	Twitch = { s = 17893223401, p = 17585422148, h = 9243995099, hat = 12920022570, skin = 0, width = 0.9 }, -- tracksuit, headphones
+	Penny = { s = 6704178614, p = 14978311000, h = 5318404973, back = 12246126589, skin = 4 }, -- pink tracksuit, backpack
+	LookoutLou = { s = 5901722218, p = 3940700599, h = 9244033194, hat = 14462497, face = 51245241, skin = 3 }, -- windbreaker, cap, shades
+	Sparky = { s = 4400144263, p = 382538503, h = 9244014391, face = 4936055418, skin = 1 }, -- red windbreaker, retro shades
+	Mumbles = { s = 8819330728, p = 13063157758, h = 6823338112, hat = 6810623653, skin = 6 }, -- jersey hoodie, backwards cap
+	Dozer = { s = 9024906110, p = 6824930378, h = 11207845538, neck = 4369396289, skin = 8, width = 1.25, height = 1.08 },
+	Glitch = { s = 96510469, p = 5727974213, h = 15089852977, hat = 6904816146, skin = 0 }, -- black hoodie, gamer headphones
+	Knuckles = { s = 6726897383, p = 398635338, h = 7193452166, hat = 3210191970, skin = 5, width = 1.1 }, -- hoodie, black cap
+	Echo = { s = 8897094086, p = 7704298975, h = 15728271241, hat = 8571437919, skin = 2 }, -- blue hoodie, headphones
+	Patch = { s = 12542424922, p = 117436666145142, h = 13251126488, back = 8210597039, skin = 5 }, -- all white, a bag
+	Slick = { s = 6570558718, p = 12735179868, h = 9244021842, neck = 5355321395, skin = 3 }, -- blazer, slacks, chain
+	Vinnie = { s = 6688743465, p = 12380638156, h = 7193405096, hat = 5972859807, skin = 9, width = 1.12 }, -- puffer, beanie
+	Whisper = { s = 4380261167, p = 91321960147976, h = 13856173456, neck = 7491833580, skin = 1, width = 0.92 }, -- all black
+	Ace = { s = 92702770045569, p = 15990040030, h = 9174354743, face = 15028865476, skin = 6 }, -- zip-up, shades
+	Blaze = { s = 1431276681, p = 5556878025, h = 6441570748, back = 9120660502, skin = 2 }, -- red flannel, big backpack
+	Viper = { s = 6365455814, p = 13925546056, h = 6441556987, skin = 7, width = 0.95 }, -- black techwear
+	Professor = { s = 6618059208, p = 17611613734, h = 7193419595, face = 4197739997, skin = 4 }, -- cardigan, reading glasses
+	TankTina = { s = 6870740544, p = 9546752162, h = 13251161977, skin = 6, width = 1.2 }, -- puffer gilet
+	Rocket = { s = 16861359268, p = 6549747367, h = 9244131570, hat = 6829037334, skin = 3 }, -- orange tracksuit, cap
+	Ghost = { s = 1175311558, p = 470337900, h = 376526888, skin = 0, width = 0.92 }, -- all white
+	TheBoss = { s = 7285439133, p = 6861834587, h = 9243992729, hat = 5102415222, skin = 5, height = 1.05 }, -- black suit, hat
+	Goldie = { s = 1080387085, p = 93927860480576, h = 11597599236, neck = 4846578500, skin = 3 }, -- white blazer, pendant
+	Titan = { s = 6279935515, p = 88290463293318, h = 12432342407, skin = 8, width = 1.3, height = 1.15 }, -- puffer, biggest
+} :: { [string]: Look }
+
+-- Traits: each strength and trade-off that is a number, as multipliers (1 when absent) on top of level and stars;
+-- noFight: never starts or answers a fight ("Can't fight"); taunt: police in TAUNT_RANGE shoot it before its owner.
+export type Trait = { hp: number?, damage: number?, speed: number?, accuracy: number?, noFight: boolean?, taunt: boolean? }
+Config.TRAITS = {
+	Brick = { hp = 1.5, speed = 0.85 },
+	Twitch = { hp = 0.7, speed = 1.3 },
+	Penny = { noFight = true },
+	LookoutLou = { damage = 0.7 },
+	Sparky = { accuracy = 1.4, damage = 0.85 }, -- (slow to reload: less damage over a fight)
+	Mumbles = { hp = 0.8, damage = 0.8 },
+	Dozer = { hp = 2, speed = 0.75, taunt = true },
+	Glitch = { hp = 0.75 },
+	Knuckles = { damage = 1.2 },
+	Echo = { damage = 0.7, taunt = true },
+	Patch = { damage = 0.7 },
+	Slick = { speed = 0.85 },
+	Vinnie = { damage = 1.3, speed = 0.85 },
+	Whisper = { hp = 0.75 },
+	Ace = { accuracy = 1.6 },
+	Viper = { hp = 0.7, damage = 1.25 }, -- (bonus from behind: more damage overall)
+	Professor = { noFight = true },
+	TankTina = { hp = 1.8, speed = 0.8 }, -- (the riot shield: more health until it has a model)
+	Rocket = { hp = 0.8, damage = 0.8 },
+	Ghost = { hp = 0.65 },
+	TheBoss = { hp = 1.2 },
+	Goldie = { hp = 0.7, damage = 0.7 },
+	Titan = { hp = 2.5, damage = 1.5, speed = 0.7 },
+} :: { [string]: Trait }
+
+function Config.trait(key: string): Trait
+	return Config.TRAITS[key] or {}
+end
+
+-- Abilities that need no new clip (developer picker 2026-12-06 night: "No new clips tonight"). The rest wait for clips
+-- or for "rob with me"; the menu marks them SOON.
+Config.PATCH_HEAL = 0.02 -- of max health, every PATCH_EVERY s, to each member within PATCH_RANGE of Patch
+Config.PATCH_EVERY = 2
+Config.PATCH_RANGE = 30
+Config.PATCH_REVIVE = 15 -- s: a member downed while Patch is up is back this soon instead of BACK_AFTER, once a life
+Config.BOSS_DAMAGE = 1.15 -- every other member's damage while The Boss is out (an open city slot, not training)
+Config.RALLY_EVERY = 40 -- s between rallies, only while The Boss is fighting
+Config.RALLY_RANGE = 40
+Config.RALLY_HEAL = 0.3 -- of max health
+Config.RALLY_SPEED = 1.25
+Config.RALLY_SECONDS = 6
+Config.LOU_RANGE = 120 -- studs from the owner; only while the owner is wanted
+Config.LOU_COOLDOWN = 20
+Config.GOLDIE_BONUS = 0.2 -- of each robbery the owner banks while Goldie is out
+Config.TAUNT_RANGE = 60
+Config.ABILITY_LIVE = { Patch = true, TheBoss = true, Dozer = true } :: { [string]: boolean }
+
+-- Health and damage multipliers of member `key`: level and stars, its trait, and The Boss's lift to the others.
+function Config.memberStats(key: string, level: number, stars: number, bossOut: boolean?): (number, number)
+	local base, trait = Config.statMult(level, stars), Config.trait(key)
+	local boss = if bossOut and key ~= "TheBoss" then Config.BOSS_DAMAGE else 1
+	return base * (trait.hp or 1), base * (trait.damage or 1) * boss
+end
+
 return Config

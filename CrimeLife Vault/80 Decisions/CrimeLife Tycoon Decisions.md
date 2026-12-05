@@ -9,6 +9,14 @@ sources: [".superpowers/sdd/2026-11-17-known-issues-pass/progress.md", ".superpo
 
 The product calls for **CrimeLife Tycoon**: the game made by merging FPS System, Robbery System and the tycoon building into Crimelife City. Evidence: [[Tycoon Market Research 2026-11]] and [[Four Places Survey 2026-11-14]]. The design is `docs/superpowers/specs/2026-11-14-crimelife-tycoon-design.md`, approved by the developer on 2026-11-14 ("Approve design"). Build plans are written one phase at a time in `docs/superpowers/plans/`.
 
+## 2026-12-06 night: the 25 characters (B6, no new clips), Claude's calls to confirm
+The developer picked "B5 and B6" and "No new clips tonight". Claude's calls:
+- **Looks recombine the civilians' catalog items** (already screened and loading), no crew look a civilian's shirt and pants pair, body scale for big and slim roles; portraits stay letters until the Google Flow images.
+- **Traits are numbers:** Sparky's slow reload and Viper's from-behind bonus folded into damage, Tank Tina's shield into health; "Can't fight" is forced peaceful; "Pulls police aggro" draws police fire.
+- **Live without clips:** Patch heal and one revive (15 s), The Boss 15 % damage lift and rally, Dozer and Echo drawing fire, Lou's police warning, Goldie 20 % of a banked job.
+- **SOON:** the 13 abilities that need clips or robbery work (Brick, Glitch, Knuckles, Echo's decoy, Blaze, Viper, Professor, Tank Tina, Rocket, Ghost, Goldie's ATM, Titan, Whisper); the robbery strengths wait for "rob with me".
+[[70 Batches/2026-12-06 Crew B6 Characters Looks Traits Abilities|2026-12-06 Crew B6 Characters Looks Traits Abilities]]
+
 ## 2026-12-06 night: training and levels (B5), Claude's calls to confirm
 The developer picked away while training (one at a time), 2 min a level, $150 / $300 / $600 / $1,200 × the level, $60 a minute to finish and caps 20 / 25 / 30 / 40. Claude's calls:
 - **Training lives in the crew menu**: the city has no base building to train in.
