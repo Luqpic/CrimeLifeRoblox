@@ -1,8 +1,10 @@
 --!strict
--- The crew menu (crew phase B4, 2026-12-06; Claude Design boards CrewMenu and CrewPhone). Over the world: the camera
--- turns to face you with your crew behind you; the details sheet top right, the five slot cards along the bottom (1 to 3
--- come out with you, 4 and 5 guard your base). Per member: rename, orders, who it fights first, gear (a weapon you own,
--- shared by type), swap from the roster, fire (hold; cash back). Slots: a locked one says how it opens; 4 and 5 are
+-- The crew menu (crew phase B4, 2026-12-06; Claude Design boards CrewMenu and CrewPhone). Behind it a police line-up
+-- (Crew.CrewStage, 2026-12-06): your 5 slots, then every other character (the ones you don't own as silhouettes), one
+-- at a time up close against a height chart; < >, a swipe, Q / E, the arrow keys or L1 / R1 walk the next one on, and
+-- the one in front fills the sheet. The details sheet top right, the five slot cards along the bottom (1 to 3 come out with you, 4 and
+-- 5 guard your base). Per member: rename, orders, who it fights first, gear (a weapon you own, shared by type), swap
+-- from the roster, fire (hold; cash back). Slots: a locked one says how it opens; 4 and 5 are
 -- bought here. RECRUIT opens the crate's RECRUITS tab; restricted players (GachaAllowed false) also hire a chosen
 -- character for cash in the member picker. The server (Crew.RosterService.manage, remote Crew.Remotes.Manage) checks
 -- and saves everything; this only shows what the player attributes say (CrewRoster JSON, CrewSlots, CrewBought,
@@ -16,11 +18,11 @@ local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
-local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
 local CrewConfig = require(ReplicatedStorage:WaitForChild("Crew"):WaitForChild("Config"))
+local CrewStage = require(ReplicatedStorage.Crew:WaitForChild("CrewStage"))
 local Gacha = require(ReplicatedStorage:WaitForChild("Gacha"):WaitForChild("Config"))
 local UI = ReplicatedStorage:WaitForChild("UI")
 local Effects = require(UI:WaitForChild("Effects"))
@@ -64,6 +66,8 @@ local RANK = { Common = 1, Rare = 2, Epic = 3, Legendary = 4 }
 local isOpen = false
 local selected = 1
 local pickerMode: string? = nil
+local viewKey: string? = nil -- the character in front of the line-up when it is in no slot: the sheet shows it
+local line: { CrewStage.Entry } = {} -- the line-up's order (CrewStage.order)
 
 local function commas(n: number): string
 	local str = tostring(math.floor(n))
@@ -205,7 +209,7 @@ local function paintCard(slot: number, list: { string }, members: { [string]: an
 	local key = list[slot]
 	local member = members[key]
 	local character = CrewConfig.byKey[key]
-	card.BackgroundTransparency = if slot == selected then 0 else 1
+	card.BackgroundTransparency = if slot == selected and not viewKey then 0 else 1
 	c.Where.Text = if slot <= CrewConfig.FOLLOWERS then "CITY" else "HOME"
 	if slotOpen(slot) and member and character then
 		c.Title.Text = displayName(key, member)
@@ -244,7 +248,73 @@ local function setPills(row: Instance, on: string?)
 	end
 end
 
+local function traitsOf(key: string): string
+	local character = CrewConfig.byKey[key]
+	return `<font color="{GREEN}">+ {character.plus}</font>    <font color="{ORANGE}">− {character.minus}</font>`
+		.. (if character.ability then `\n<font color="{GOLD}">ABILITY: {character.ability}</font>`
+			.. (if CrewConfig.ABILITY_LIVE[key] then "" else ` <font color="#B8BECC">· SOON</font>`) else "")
+end
+
+local function infoOf(key: string, member: any): string
+	local character = CrewConfig.byKey[key]
+	local level, cap = member.level or 1, CrewConfig.capOf(key)
+	return `<font color="{hexOf(character.rarity)}">{string.upper(character.rarity)}</font> · {string.upper(character.role)} · LV {level}/{cap}`
+		.. (if level >= cap then " · MAX" else ` · {math.floor(member.xp or 0)}/{CrewConfig.xpToNext(level)} XP`)
+end
+
+-- Where a roster member in front of the line-up goes: the first open empty slot, else the selected open one, else the
+-- first open one (a swap: who was there goes back to the roster).
+local function targetSlot(list: { string }, members: { [string]: any }): number?
+	for slot = 1, CrewConfig.SLOTS do
+		if slotOpen(slot) and not members[list[slot]] then
+			return slot
+		end
+	end
+	if slotOpen(selected) then
+		return selected
+	end
+	for slot = 1, CrewConfig.SLOTS do
+		if slotOpen(slot) then
+			return slot
+		end
+	end
+	return nil
+end
+
+-- The sheet for a character tapped in the room that is in no slot: yours (put it in a slot), or not yet (a silhouette:
+-- recruit it, or hire it for cash when the crate is not allowed).
+local function paintView(key: string, list: { string }, members: { [string]: any })
+	local character = CrewConfig.byKey[key]
+	local member = members[key]
+	for _, name in { "Rename", "Orders", "OrdersCaption", "Targets", "TargetsCaption", "Gear", "Train", "Fire", "Home" } do
+		s[name].Visible = false
+	end
+	s.Stars.RichText = true
+	if member then
+		local slot = targetSlot(list, members)
+		s.Title.Text = displayName(key, member)
+		s.Stars.Text = starsText(member.stars or 1)
+		s.Info.Text = infoOf(key, member)
+		s.Traits.Text = traitsOf(key)
+		s.Swap.Text = if slot then `TO SLOT {slot}` else "SWAP"
+		s.Swap.Visible = slot ~= nil
+	else
+		local restricted = player:GetAttribute("GachaAllowed") ~= true
+		s.Title.Text = "???"
+		s.Stars.Text = ""
+		s.Info.Text = `<font color="{hexOf(character.rarity)}">{string.upper(character.rarity)}</font> · NOT IN YOUR CREW`
+		s.Traits.Text = if restricted then "Hire them for cash to find out who it is."
+			else "Recruit them from the crate to find out who it is."
+		s.Swap.Text = if restricted then `HIRE ${commas(CrewConfig.HIRE_PRICE[character.rarity])}` else "RECRUIT"
+		s.Swap.Visible = true
+	end
+end
+
 local function paintSheet(list: { string }, members: { [string]: any })
+	if viewKey and CrewConfig.byKey[viewKey] then
+		paintView(viewKey, list, members)
+		return
+	end
 	local key = list[selected]
 	local member = members[key]
 	local character = CrewConfig.byKey[key]
@@ -262,16 +332,13 @@ local function paintSheet(list: { string }, members: { [string]: any })
 		s.Title.Text = displayName(key, member)
 		s.Stars.Text = starsText(member.stars or 1)
 		local level, cap = member.level or 1, CrewConfig.capOf(key)
-		s.Info.Text = `<font color="{hexOf(character.rarity)}">{string.upper(character.rarity)}</font> · {string.upper(character.role)} · LV {level}/{cap}`
-			.. (if level >= cap then " · MAX" else ` · {math.floor(member.xp or 0)}/{CrewConfig.xpToNext(level)} XP`)
+		s.Info.Text = infoOf(key, member)
 		local trainKey, trainLeft = training()
 		s.Train.Text = if trainKey == key then "TRAINING\n" .. clock(trainLeft)
 			elseif level >= cap then "MAX\nLEVEL"
 			elseif trainKey then "TRAIN\nBUSY"
 			else `TRAIN\n${commas(CrewConfig.trainCost(key, level))}`
-		s.Traits.Text = `<font color="{GREEN}">+ {character.plus}</font>    <font color="{ORANGE}">− {character.minus}</font>`
-			.. (if character.ability then `\n<font color="{GOLD}">ABILITY: {character.ability}</font>`
-				.. (if CrewConfig.ABILITY_LIVE[key] then "" else ` <font color="#B8BECC">· SOON</font>`) else "")
+		s.Traits.Text = traitsOf(key)
 		setPills(s.Orders, CrewConfig.orderOf(member, selected))
 		setPills(s.Targets, if CrewConfig.TARGET_LABEL[member.target] then member.target else "Nearest")
 		s.Gear.Text = "GEAR: " .. string.upper(if typeof(member.gear) == "string" then member.gear else defaultGear(key))
@@ -432,57 +499,78 @@ local function openPicker(mode: string)
 end
 
 -------------------------------------------------------------------------------------------------- refresh
+-- Where the one in the sheet stands in the line-up: a slot is its own number; another character, its place after them.
+local function posOf(): number
+	for i, entry in line do
+		if (viewKey and entry.slot == nil and entry.key == viewKey) or (not viewKey and entry.slot == selected) then
+			return i
+		end
+	end
+	return 1
+end
+
 refreshAll = function()
 	if not isOpen then
 		return
 	end
 	local list, members = slots(), roster()
+	local at = viewKey and table.find(list, viewKey)
+	if at and slotOpen(at) then -- (just put in a slot: it stands at its slot's number now)
+		selected, viewKey = at, nil
+	end
 	for slot = 1, CrewConfig.SLOTS do
 		paintCard(slot, list, members)
 	end
 	paintSheet(list, members)
 	paintCount(list, members)
+	line = CrewStage.order(list, members, slotOpen)
+	CrewStage.paint(line)
+	local pos = posOf()
+	CrewStage.focus(pos)
+	;(root :: any).Prev.Visible = pos > 1
+	;(root :: any).Next.Visible = pos < #line
 	if pickerMode == "member" then
 		openPicker("member") -- (a hire changes the list)
 	end
 end
 
--------------------------------------------------------------------------------------------------- camera
-local savedCamera: CFrame? = nil
-local CAMERA_GLIDE = TweenInfo.new(0.45, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
-
--- The camera in front of you, a little to your right, so you stand on the left of the screen with your crew behind you
--- (the sheet fills the right).
-local function frameCrew()
-	local character = player.Character
-	local rootPart = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
-	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-	if not rootPart or not humanoid or humanoid.Health <= 0 or humanoid.SeatPart then
-		return
-	end
-	local cf = rootPart.CFrame
-	local look = Vector3.new(cf.LookVector.X, 0, cf.LookVector.Z).Unit
-	local right = Vector3.new(cf.RightVector.X, 0, cf.RightVector.Z).Unit
-	local focus = cf.Position + Vector3.new(0, 0.5, 0) - right * 8
-	local eye = cf.Position + look * 16 + Vector3.new(0, 5, 0) - right * 6
-	savedCamera = camera.CFrame
-	camera.CameraType = Enum.CameraType.Scriptable
-	TweenService:Create(camera, CAMERA_GLIDE, { CFrame = CFrame.lookAt(eye, focus) }):Play()
+-------------------------------------------------------------------------------------------------- the room
+-- The free part of the screen to frame the line-up in: below the count, left of the sheet (where it stands even while
+-- the picker hides it: the camera stays put), above the cards. In the camera's pixels: a GUI position is measured below
+-- the top bar (GetGuiInset), the camera's from the very top.
+local function stageRect(): (Vector2, Vector2)
+	local inset = GuiService:GetGuiInset()
+	local top = countLabel.AbsolutePosition.Y + countLabel.AbsoluteSize.Y
+	local right = sheet.AbsolutePosition.X
+	return Vector2.new(cards.AbsolutePosition.X, top) + inset, Vector2.new(right, cards.AbsolutePosition.Y) + inset
 end
 
-local function restoreCamera()
-	local back = savedCamera
-	savedCamera = nil
-	if not back or camera.CameraType ~= Enum.CameraType.Scriptable then
+-- Number `index` of the line-up to the front: its slot in the sheet, or the character (in no slot).
+local function goTo(index: number)
+	local entry = line[index]
+	if not entry or pickerMode or prompt.Visible then
 		return
 	end
-	local tween = TweenService:Create(camera, TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut), { CFrame = back })
-	tween.Completed:Connect(function()
-		if not isOpen then
-			camera.CameraType = Enum.CameraType.Custom
-		end
-	end)
-	tween:Play()
+	if entry.slot then
+		selected, viewKey = entry.slot, nil
+	else
+		viewKey = entry.key
+	end
+	refreshAll()
+end
+
+local function move(dir: number)
+	goTo(math.clamp(posOf() + dir, 1, #line))
+end
+
+-- Q / E, the arrow keys, L1 / R1 on a pad: the one before or the next.
+local function moveKey(_, state: Enum.UserInputState, input: InputObject): Enum.ContextActionResult
+	if state ~= Enum.UserInputState.Begin or UserInputService:GetFocusedTextBox() then
+		return Enum.ContextActionResult.Pass
+	end
+	local code = input.KeyCode
+	move(if code == Enum.KeyCode.Q or code == Enum.KeyCode.Left or code == Enum.KeyCode.ButtonL1 then -1 else 1)
+	return Enum.ContextActionResult.Sink
 end
 
 -------------------------------------------------------------------------------------------------- open / close
@@ -491,7 +579,9 @@ local function close()
 		return
 	end
 	isOpen = false
+	viewKey = nil
 	ContextActionService:UnbindAction("CrewMenuBack")
+	ContextActionService:UnbindAction("CrewStageMove")
 	if GuiService.SelectedObject and GuiService.SelectedObject:IsDescendantOf(gui) then
 		GuiService.SelectedObject = nil
 	end
@@ -499,7 +589,7 @@ local function close()
 	prompt.Visible = false
 	root.Visible = false
 	Panels.closed("Crew")
-	restoreCamera()
+	CrewStage.close()
 end
 
 local function back(_, state: Enum.UserInputState): Enum.ContextActionResult
@@ -533,10 +623,13 @@ local function open()
 	end
 	closePicker()
 	prompt.Visible = false
+	viewKey = nil
+	CrewStage.open(stageRect, goTo, move) -- (before the refresh: it puts everyone on their spots)
 	refreshAll()
 	root.Visible = true -- pop and fade in: UI.Transitions (bound below)
-	frameCrew()
 	ContextActionService:BindActionAtPriority("CrewMenuBack", back, false, Enum.ContextActionPriority.High.Value, Enum.KeyCode.ButtonB)
+	ContextActionService:BindActionAtPriority("CrewStageMove", moveKey, false, Enum.ContextActionPriority.High.Value,
+		Enum.KeyCode.Q, Enum.KeyCode.E, Enum.KeyCode.Left, Enum.KeyCode.Right, Enum.KeyCode.ButtonL1, Enum.KeyCode.ButtonR1)
 	if UserInputService.PreferredInput == Enum.PreferredInput.Gamepad then
 		GuiService.SelectedObject = cardOf(selected)
 	end
@@ -551,7 +644,7 @@ end
 for slot = 1, CrewConfig.SLOTS do
 	bind(cardOf(slot), function()
 		local wasSelected = selected == slot
-		selected = slot
+		selected, viewKey = slot, nil
 		closePicker()
 		refreshAll()
 		-- a second tap on an empty open slot picks for it
@@ -577,6 +670,23 @@ for _, b in s.Targets:GetChildren() do
 end
 
 bind(s.Swap, function()
+	local key = viewKey
+	if key then -- a character tapped in the room
+		local list, members = slots(), roster()
+		if members[key] then
+			local slot = targetSlot(list, members)
+			if slot and manage("swap", slot, key) then
+				selected, viewKey = slot, nil
+				refreshAll()
+			end
+		elseif player:GetAttribute("GachaAllowed") ~= true then
+			manage("hire", key)
+		else
+			close()
+			ReplicatedStorage.Gacha:WaitForChild("OpenCrates"):Fire("Recruits")
+		end
+		return
+	end
 	if not slotOpen(selected) then
 		local _, price = lockOf(selected)
 		if price then
@@ -677,6 +787,12 @@ box.FocusLost:Connect(function(enter)
 	end
 end)
 bind((picker :: any).Back, closePicker)
+bind((root :: any).Prev, function()
+	move(-1)
+end)
+bind((root :: any).Next, function()
+	move(1)
+end)
 bind((root :: any).Recruit, function()
 	close()
 	ReplicatedStorage.Gacha:WaitForChild("OpenCrates"):Fire("Recruits")

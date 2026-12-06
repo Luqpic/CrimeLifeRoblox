@@ -70,7 +70,8 @@ A player's own criminal crew: NPCs who follow you, ride in your car and fight po
 - **Swap:** any roster member into an open slot; one already slotted trades places.
 - **Fire:** a 1.2 s hold; refunds `Config.refund` (rarity base, a quarter more per star past the first); the slot refills with the best free member.
 - **Hire** (restricted players only, `GachaAllowed` false): `Config.HIRE_PRICE` 1,500 / 4,000 / 12,000 / 45,000; owned already, a star up.
-- Slots 4 and 5 are bought from their cards (`BuySlot`); RECRUIT opens the crate's recruit tab. The camera turns to face you with the crew behind while it is open.
+- Slots 4 and 5 are bought from their cards (`BuySlot`); RECRUIT opens the crate's recruit tab.
+- **The line-up behind it** (2026-12-06, [[70 Batches/2026-12-06 Crew Preview Line-Up|2026-12-06 Crew Preview Line-Up]]): `Workspace.CrewRoom` (a closed room with a built height chart, `Spots.Center`, Persistent) and `Crew.CrewStage` (client). One character at a time, up close; < >, a swipe, Q / E, the arrow keys or L1 / R1 walk the next one on. The order is your 5 slots, then everyone else by rarity; the sheet follows the one in front (TO SLOT n for a free member, RECRUIT or HIRE for an unowned one). Looks come from `ReplicatedStorage.CrewLooks` (stripped copies made by `CrewService.buildLooks`). The camera keeps its own CFrame, so shake does not reach it.
 
 **Levels and training** (B5, picker answers in [[70 Batches/2026-12-06 Crew B5 Training and Upgrades|2026-12-06 Crew B5 Training and Upgrades]]):
 - **XP:** a member's own kill gives `Config.XP_KILL` (10; `Blaster.Events.Eliminated` with its model, tagged `CrewKey`, as the attacker); a banked robbery gives `XP_SCORE` (40) to each member in an open city slot. `xpToNext(level)` is 50 + 25 × level, up to the rarity's cap (`LEVEL_CAP` 20 / 25 / 30 / 40).

@@ -413,6 +413,20 @@ local function dress(model: Model, look: CrewConfig.Look)
 	humanoid:ApplyDescription(d)
 end
 
+-- A look as the crew room shows it (Crew.CrewStage, client, 2026-12-06): the body, clothes and accessories only, in
+-- ReplicatedStorage.CrewLooks. No weapon, sounds, ragdoll joints or AI values.
+local function shownCopy(model: Model): Model
+	local copy = model:Clone()
+	for _, d in copy:GetDescendants() do
+		if d:IsA("Tool") or d:IsA("LuaSourceContainer") or d:IsA("Sound") or d:IsA("ParticleEmitter") or d:IsA("Folder")
+			or d:IsA("ValueBase") or d:IsA("TouchTransmitter") or d:IsA("BallSocketConstraint") or d:IsA("NoCollisionConstraint")
+		then
+			d:Destroy()
+		end
+	end
+	return copy
+end
+
 local function buildLooks()
 	local base = ServerStorage.EnemyTemplates:FindFirstChild(CrewService.TEMPLATE)
 	if not base then
@@ -421,6 +435,9 @@ local function buildLooks()
 	local folder = Instance.new("Folder")
 	folder.Name = "CrewLooks"
 	folder.Parent = ServerStorage
+	local shown = Instance.new("Folder")
+	shown.Name = "CrewLooks"
+	shown.Parent = ReplicatedStorage
 	for key, look in CrewConfig.LOOKS do
 		task.spawn(function()
 			local model = base:Clone()
@@ -429,6 +446,7 @@ local function buildLooks()
 			local ok, err = pcall(dress, model, look)
 			if ok then
 				looks[key] = model
+				shownCopy(model).Parent = shown
 			else
 				warn(`[Crew] the look of {key} did not load: {err}`)
 				model:Destroy()
@@ -734,6 +752,13 @@ function CrewService.start()
 	started = true
 	local EnemyAI = require(ServerScriptService.Enemy.Scripts.EnemyAI) :: any
 	buildLooks() -- (B6: the 25 looks, loading in the background)
+	-- the crew room's stand-in rigs are there to see in Edit (Crew.CrewStage puts the real looks on their spots)
+	local room = workspace:FindFirstChild("CrewRoom")
+	for _, d in if room then room:GetDescendants() else {} do
+		if d.Name == "StandIn" then
+			d:Destroy()
+		end
+	end
 	CrewAbilities.start()
 	Players.PlayerRemoving:Connect(function(owner: Player)
 		for _, member in CrewService.crews[owner] or {} do

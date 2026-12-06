@@ -295,6 +295,38 @@ return function(t)
 				end
 			end
 		end)
+		t.test("crew line-up: slots first then by rarity; the camera centres the box in the free rectangle and fits it; a mark", function()
+			local CrewStage = require(ReplicatedStorage.Crew.CrewStage)
+			local view, lo, hi = Vector2.new(1000, 500), Vector2.new(0, 60), Vector2.new(420, 380)
+			local center, look = Vector3.new(10, 5, -3), Vector3.new(0, -0.15, -1).Unit
+			local cf = CrewStage.frame(center, Vector2.new(16, 6), look, lo, hi, view, 40)
+			local f = (view.Y / 2) / math.tan(math.rad(20))
+			local function screen(p: Vector3): Vector2
+				local q = cf:PointToObjectSpace(p)
+				return view / 2 + Vector2.new(f * q.X / -q.Z, -f * q.Y / -q.Z)
+			end
+			expect.truthy((screen(center) - (lo + hi) / 2).Magnitude < 0.5) -- off the middle of the screen, in the rectangle's
+			local left, right = screen(center - cf.RightVector * 16), screen(center + cf.RightVector * 16)
+			expect.truthy(left.X >= lo.X - 0.5 and right.X <= hi.X + 0.5)
+			expect.truthy(cf.LookVector:Dot(look) > 0.999)
+			local line = CrewStage.order({ "Brick", "", "Goldie", "", "" }, { Brick = {}, Goldie = {}, Titan = {} }, function(slot)
+				return slot <= 2
+			end)
+			expect.equal(line[1].key, "Brick")
+			expect.truthy(line[2].slot == 2 and line[2].key == nil and not line[2].locked) -- open and empty
+			expect.truthy(line[3].slot == 3 and line[3].key == nil and line[3].locked) -- shut: Goldie in it does not count
+			expect.equal(#line, CrewConfig.SLOTS + #CrewConfig.CHARACTERS - 1) -- everyone once, Brick at his slot
+			expect.equal(CrewConfig.byKey[line[6].key].rarity, "Legendary")
+			expect.equal(CrewConfig.byKey[line[#line].key].rarity, "Common")
+			for _, entry in line do
+				if entry.slot == nil then
+					expect.equal(entry.locked, entry.key ~= "Goldie" and entry.key ~= "Titan")
+				end
+			end
+			local room = workspace:FindFirstChild("CrewRoom")
+			local spots = room and room:FindFirstChild("Spots")
+			expect.truthy(spots and spots:FindFirstChild("Center"))
+		end)
 	end)
 	EnemyAI.crewWanted = savedWanted
 	for _, model in made do

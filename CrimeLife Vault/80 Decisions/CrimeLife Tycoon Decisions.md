@@ -9,6 +9,13 @@ sources: [".superpowers/sdd/2026-11-17-known-issues-pass/progress.md", ".superpo
 
 The product calls for **CrimeLife Tycoon**: the game made by merging FPS System, Robbery System and the tycoon building into Crimelife City. Evidence: [[Tycoon Market Research 2026-11]] and [[Four Places Survey 2026-11-14]]. The design is `docs/superpowers/specs/2026-11-14-crimelife-tycoon-design.md`, approved by the developer on 2026-11-14 ("Approve design"). Build plans are written one phase at a time in `docs/superpowers/plans/`.
 
+## 2026-12-06: the crew line-up, Claude's calls to confirm
+[[70 Batches/2026-12-06 Crew Preview Line-Up|2026-12-06 Crew Preview Line-Up]]:
+- **Empty and locked slots are empty marks** in the line; the sheet says how to fill or open them.
+- **No number placard** (one suspect at a time); the sheet and < > carry the place.
+- **Drag to turn dropped** in the line-up: a swipe moves along it.
+- **The room is a Workspace model built in Edit** (Persistent), not built in code like the garage, so it shows in Edit and the tycoon swap is moving its `Center`.
+
 ## 2026-12-06: the 13 clip and robbery abilities, Claude's calls to confirm
 The developer picked "Skill for all that move" and "With you at a robbery". Claude's calls ([[70 Batches/2026-12-06 Crew Ability Clips|2026-12-06 Crew Ability Clips]]):
 - **Knockback by pivot steps** (a standing humanoid cancels a root velocity at once), stopping short of walls.
