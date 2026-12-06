@@ -236,12 +236,18 @@ end
 -- Reuses the same Eliminated BindableEvent CashService listens to -- no new event, no second place
 -- that has to learn what a kill is. Unlike CashService this does NOT check whether the dying
 -- character is tagged as an enemy: PvP kills grant XP too, by design.
--- Quest rewards grant XP through this exact path rather than a separate copy, so level-up
--- thresholds and the max-health-per-level side effect can never drift between kill-based and
--- quest-based XP. grantXp is already a local above, so nothing else is needed here.
-local grantXpEvent = ServerScriptService.Quests.Events.GrantXp
+-- Other XP (2026-12-07, the quests gone: turfs, crew challenges; Crew.TurfService, Crew.ChallengeService) comes through
+-- this one event, so level-up thresholds and the max-health-per-level side effect can never drift between sources.
+local grantXpEvent = ServerScriptService.Weapons.Events.GrantXp
 grantXpEvent.Event:Connect(function(player: Player, amount: number)
 	grantXp(player, amount)
+end)
+
+-- A banked robbery pays XP by the place (2026-12-07, picker "Banked robberies"; Leveling.Constants.ROBBERY_XP).
+require(ServerScriptService.Heist.Services.HeistEvents).connect(function(kind: string, location: string, player: Player)
+	if kind == "banked" then
+		grantXp(player, LevelingConstants.ROBBERY_XP[location] or LevelingConstants.ROBBERY_XP_OTHER)
+	end
 end)
 
 -- Tells the killer who they killed, for the kill toast's "KILLED <name>" title. Sent from here because
@@ -262,7 +268,19 @@ end
 
 local eliminatedEvent = ServerScriptService.Blaster.Events.Eliminated
 eliminatedEvent.Event:Connect(function(shooter: Player | Model, humanoid: Humanoid)
-	if typeof(shooter) ~= "Instance" or not shooter:IsA("Player") then
+	if typeof(shooter) ~= "Instance" then
+		return
+	end
+	-- a kill by a player's crew member pays its owner a share (2026-12-07, picker "Your crew's kills")
+	if shooter:IsA("Model") then
+		local owner = Players:GetPlayerByUserId(tonumber(shooter:GetAttribute("CrewOwner")) or 0)
+		local character = humanoid.Parent
+		if owner and character and character:IsA("Model") and not character:GetAttribute("NoKillReward") then
+			grantXp(owner, math.floor(LevelingConstants.XP_VALUES[getCharacterTier(character)] * LevelingConstants.CREW_KILL_SHARE))
+		end
+		return
+	end
+	if not shooter:IsA("Player") then
 		return
 	end
 

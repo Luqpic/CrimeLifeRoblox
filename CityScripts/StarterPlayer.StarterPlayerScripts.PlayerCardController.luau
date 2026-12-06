@@ -11,6 +11,7 @@ local playerGui = player:WaitForChild("PlayerGui")
 local guiTemplates = ReplicatedStorage:WaitForChild("GuiTemplates")
 local MenuFovBlur = require(ReplicatedStorage.Modules.MenuFovBlur)
 local Effects = require(ReplicatedStorage.UI.Effects)
+local NotificationController = require(ReplicatedStorage:WaitForChild("Modules"):WaitForChild("NotificationController"))
 local StatsConstants = require(ReplicatedStorage.Stats.Constants)
 local LevelingConstants = require(ReplicatedStorage:WaitForChild("Leveling"):WaitForChild("Constants"))
 
@@ -74,6 +75,24 @@ local function openCard(target: Player)
 	local levelFill = levelRow:WaitForChild("Track"):WaitForChild("Fill") :: Frame
 	local healthFill = statsContainer:WaitForChild("HealthRow"):WaitForChild("Track"):WaitForChild("Fill") :: Frame
 	local closeButton = card:WaitForChild("CloseButton") :: ImageButton
+	-- CHALLENGE CREW (crew phase B7, 2026-12-07; Crew.ChallengeService checks range and both crews): others' cards only
+	local challenge = card:FindFirstChild("ChallengeButton")
+	if challenge and challenge:IsA("GuiButton") then
+		challenge.Visible = target ~= Players.LocalPlayer
+		Effects.bind(challenge)
+		challenge.Activated:Connect(function()
+			local remote = ReplicatedStorage.Crew.Remotes:FindFirstChild("Challenge") :: RemoteFunction?
+			local ok, reply = false, nil
+			if remote then
+				ok, reply = pcall(remote.InvokeServer, remote, "send", target.UserId)
+			end
+			local answer = if ok and typeof(reply) == "table" then reply else { ok = false, message = "Try again in a moment." }
+			NotificationController.show(answer.message, "CREW")
+			if answer.ok then
+				closeCard()
+			end
+		end)
+	end
 	local combatRecord = card:WaitForChild("CombatRecord")
 	local criminalsCount = combatRecord:WaitForChild("CriminalsTile"):WaitForChild("Count") :: TextLabel
 	local policeCount = combatRecord:WaitForChild("PoliceTile"):WaitForChild("Count") :: TextLabel

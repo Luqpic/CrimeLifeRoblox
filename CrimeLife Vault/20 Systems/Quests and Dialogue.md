@@ -1,11 +1,16 @@
 ---
 type: system
 tags: [system, quests, dialogue, npc]
-updated: 2026-12-03
+updated: 2026-12-07
 sources: ["70 Batches/2026-11-17 Police and Wanted.md", ".superpowers/sdd/2026-11-17-police-and-wanted/task-5-report.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Quest-System-Level1-KillThugs.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Quest-Feedback-NPC-Polish.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Quest-Expansion-5-New-Levels-Admin-SetLevel.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Dialogue-Responses-Billboard-Refactor.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Dialogue-Responses-Clickable-Fix.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Quest-Overflow-And-Dead-Code-Removal.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Quest-Givers-Law-Enforcement-Outfits.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Enemy-Roster-Rework-3-New-Recruits.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Supplier-Dialogue-On-Shared-Billboard-Engine.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Supplier-Billboard-Input-And-Toast-Duration.md", "CrimeLifeRoblox/CrimeLife Vault/90 Reference/Original Prompts/FPSSystem/FPS-Quest-Expansion-5-New-Levels-Admin-SetLevel.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-4-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-4-review.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/progress.md"]
 ---
 
 # Quests and Dialogue
+
+> **Scrapped in the city 2026-12-07** (developer: "I want to scrap teh quest module because I want this game to be easily straight forward, hire crew, fight other gangs, and polices, rob places, ect. That's how you level up"; [[70 Batches/2026-12-07 Crew B7 Turfs Challenges Scrap Quests|2026-12-07 Crew B7 Turfs Challenges Scrap Quests]]).
+> - **Moved:** the givers, QuestService, QuestConfig, the tracker (with the FIRST SCORE card), the log and its button, the four client scripts, FirstScoreService and their tests are in `ServerStorage.CityQuarantine.QuestsScrapped`.
+> - **Still running:** `DialogModule` and `QuestResponsesGui` (the Illegal Supplier), `GuideArrow` (map routes), the `GrantXp` event (now `ServerScriptService.Weapons.Events.GrantXp`). Saves keep their `quests` table, unused.
+> - The rest of this note describes the module as it was.
 
 **Skills:** `roblox-game-systems`, `roblox-ui`, `roblox-characters-animation` (load these for work here)
 

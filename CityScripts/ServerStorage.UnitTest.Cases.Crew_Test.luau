@@ -106,9 +106,41 @@ return function(t)
 			expect.falsy(canDamageHumanoid(crew, hum(guard)))
 		end)
 
+		t.test("rivals (B7): two players' sides fight only in the same turf or a challenge, never their own; turf taking; fight ends", function()
+			local Rivals = require(ReplicatedStorage.Crew.Rivals)
+			local a, b = npc("Crew"), npc("Crew")
+			a:SetAttribute("CrewOwner", 101)
+			b:SetAttribute("CrewOwner", 202)
+			expect.falsy(Rivals.rivals(a, b)) -- out in the city
+			expect.falsy(canDamageHumanoid(a, hum(b)))
+			a:SetAttribute("Turf", "Thug")
+			b:SetAttribute("Turf", "Smuggler")
+			expect.falsy(Rivals.rivals(a, b)) -- two different turfs
+			b:SetAttribute("Turf", "Thug")
+			expect.truthy(Rivals.rivals(a, b))
+			expect.truthy(canDamageHumanoid(a, hum(b)))
+			expect.truthy(fakeEnemy(a):_hostileTo(b))
+			b:SetAttribute("CrewOwner", 101) -- one owner's two members
+			expect.falsy(Rivals.rivals(a, b))
+			expect.falsy(fakeEnemy(a):_hostileTo(b))
+			local TurfService = require(ServerScriptService.Crew.TurfService)
+			expect.equal(TurfService.taker({ 101 }, 0, nil), 101)
+			expect.equal(TurfService.taker({ 101 }, 2, nil), nil) -- the gang still there
+			expect.equal(TurfService.taker({ 101, 202 }, 0, nil), nil) -- two sides in it
+			expect.equal(TurfService.taker({ 101 }, 0, 101), nil) -- already theirs
+			expect.equal(TurfService.taker({ 202 }, 0, 101), 202) -- the owner's crew gone from it
+			expect.equal(TurfService.taker({}, 0, 101), nil)
+			local outcome = require(ServerScriptService.Crew.ChallengeService).outcome
+			expect.equal(outcome(3, 2, false), nil)
+			expect.equal(outcome(2, 0, false), "a")
+			expect.equal(outcome(0, 1, false), "b")
+			expect.equal(outcome(0, 0, false), "draw")
+			expect.equal(outcome(3, 2, true), "a")
+			expect.equal(outcome(2, 2, true), "draw")
+		end)
+
 		-- B3 (2026-12-06): the roster and the recruit crate (Crew.Config)
 		local CrewConfig = require(ReplicatedStorage.Crew.Config)
-		local DONE = require(ReplicatedStorage.CityMap.Config).FIRST_SCORE.DONE
 
 		t.test("characters: 25, keys unique, 8 Common 8 Rare 6 Epic 3 Legendary", function()
 			expect.equal(#CrewConfig.CHARACTERS, 25)
@@ -123,21 +155,18 @@ return function(t)
 			expect.equal(#CrewConfig.byRarity.Legendary, 3)
 		end)
 
-		t.test("slots: 1 after the first robbery, 2 at level 5, 3 at 15, 4 and 5 bought in order", function()
+		t.test("slots: 1 from the start (B7), 2 at level 5, 3 at 15, 4 and 5 bought in order", function()
 			local open = CrewConfig.slotOpen
-			expect.falsy(open(1, 1, 2, 0)) -- mid-guide
-			expect.truthy(open(1, 1, DONE, 0))
-			expect.truthy(open(1, 1, -1, 0)) -- skipped
-			expect.truthy(open(1, 1, -2, 0)) -- a profile from before the guide
-			expect.falsy(open(2, 4, DONE, 0))
-			expect.truthy(open(2, 5, DONE, 0))
-			expect.falsy(open(3, 14, DONE, 2))
-			expect.truthy(open(3, 15, DONE, 0))
-			expect.falsy(open(4, 99, DONE, 0))
-			expect.truthy(open(4, 1, DONE, 1))
-			expect.falsy(open(5, 1, DONE, 1))
-			expect.truthy(open(5, 1, DONE, 2))
-			expect.falsy(open(6, 99, DONE, 2))
+			expect.truthy(open(1, 1, 0))
+			expect.falsy(open(2, 4, 0))
+			expect.truthy(open(2, 5, 0))
+			expect.falsy(open(3, 14, 2))
+			expect.truthy(open(3, 15, 0))
+			expect.falsy(open(4, 99, 0))
+			expect.truthy(open(4, 1, 1))
+			expect.falsy(open(5, 1, 1))
+			expect.truthy(open(5, 1, 2))
+			expect.falsy(open(6, 99, 2))
 		end)
 
 		t.test("autofill: the best free members into open empty slots, in slot order", function()

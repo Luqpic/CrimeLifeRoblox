@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, crew, npc-ai, enemies]
-updated: 2026-12-06
+updated: 2026-12-07
 sources: ["[[2026-12-06 Crew B2 One Follower]]", "[[2026-12-06 Crew B3 Roster and Recruit Crate]]", "[[2026-12-06 Crew B4 Crew Menu]]", "[[2026-12-06 Crew B5 Training and Upgrades]]", "[[2026-12-06 Crew B6 Characters Looks Traits Abilities]]", "[[Crew Roster Plan]]", "CrimeLifeRoblox/CityScripts/ServerScriptService.Crew.CrewService.luau"]
 ---
 
@@ -9,7 +9,7 @@ sources: ["[[2026-12-06 Crew B2 One Follower]]", "[[2026-12-06 Crew B3 Roster an
 
 **Skills:** `roblox-npc-ai`, `roblox-game-systems`, `roblox-physics`, `roblox-monetization` (load these for work here)
 
-A player's own criminal crew: NPCs who follow you, ride in your car and fight police and gangs. Built in phases from [[Crew Roster Plan]]. **Built so far: B2 one follower, B3 the roster and recruit crate, B4 the crew menu, B5 training and levels and B6 the 25 characters with every ability (2026-12-06).** Next: portraits, "rob with me", then B7 crew vs crew.
+A player's own criminal crew: NPCs who follow you, ride in your car and fight police and gangs. Built in phases from [[Crew Roster Plan]]. **Built so far: B2 one follower, B3 the roster and recruit crate, B4 the crew menu, B5 training and levels, B6 the 25 characters with every ability (2026-12-06), B7 turfs and challenges (2026-12-07).** Next: portraits, "rob with me".
 
 ## Where it lives
 | Thing | Path |
@@ -26,6 +26,13 @@ A player's own criminal crew: NPCs who follow you, ride in your car and fight po
 | Demo switch | Workspace attribute `CrewDemo`: that many Rookies per player instead of the roster (a load test; at most 18; nil or 0: the roster; off in the saved place) |
 
 ## How it works
+
+**Crew against crew (B7, [[70 Batches/2026-12-07 Crew B7 Turfs Challenges Scrap Quests|2026-12-07 Crew B7 Turfs Challenges Scrap Quests]]):**
+- **Rivals:** `Crew.Rivals` is the one rule: two players' sides fight only in the same turf (attribute `Turf`) or in a challenge between them (attribute `Challenge`). It is used by `canDamageHumanoid` and `EnemyAI`.
+- **Turfs:** `Crew.TurfService` over the six gangs' squares (`Config.TURFS`). A crew alone in one for 8 s takes it; the gang's spawn points pause (`TurfHeld`) while it is held or any crew is in it. It pays $150 and 10 XP a minute until another player's crew takes it or you leave. Data in `ReplicatedStorage.Crew.Turfs`.
+- **Challenges:** `Crew.ChallengeService` (remote `Crew.Remotes.Challenge`). From the player card, 150 studs, a 15 s answer, an 80-stud ring (`ServerStorage.CrewChallengeRing`), 2 min. The winner takes 10 % of the loser's cash and 150 XP.
+- **HUD:** `StarterGui.CrewFightGui` (turf, fight, invite and how-to-play cards); map pins per turf.
+- **Slots and new players:** slot 1 is open from the start; a new profile has one free recruit roll.
 **Roster and slots** (B3, `Crew.Config` + `RosterService`).
 - 25 characters (8 Common, 8 Rare, 6 Epic, 3 Legendary), one of each per player: a duplicate is a star (1 to 5), past 5 the weapon crate's duplicate cash.
 - Five slots: 1 opens once the guided first robbery is over (or skipped, or a profile from before it), 2 at level 5, 3 at level 15, 4 ($15,000) and 5 ($50,000) bought in order (`BuySlot`, from the crew menu's locked cards).

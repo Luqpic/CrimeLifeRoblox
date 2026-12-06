@@ -622,6 +622,7 @@ local function alive(member: Member): any?
 	local ai = member.ai
 	return if ai and not ai.destroyed and ai.humanoid.Health > 0 then ai else nil
 end
+CrewService.alive = alive -- (Crew.TurfService, Crew.ChallengeService)
 
 local function burst(ai: any, colour: Color3)
 	local root = ai.rootPart

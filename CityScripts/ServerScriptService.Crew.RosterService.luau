@@ -62,9 +62,8 @@ end
 
 local function open(player: Player, state: State): (number) -> boolean
 	local level = tonumber(player:GetAttribute("Level")) or 1
-	local step = tonumber(player:GetAttribute("FirstScoreStep")) or 0
 	return function(slot: number): boolean
-		return Config.slotOpen(slot, level, step, state.bought)
+		return Config.slotOpen(slot, level, state.bought)
 	end
 end
 
@@ -161,15 +160,13 @@ function RosterService.ensure(player: Player)
 		states[player] = state
 		publish(player, state)
 	end
-	-- a level up or the end of the guided first robbery can open a slot
-	for _, attribute in { "Level", "FirstScoreStep" } do
-		player:GetAttributeChangedSignal(attribute):Connect(function()
-			local state = states[player]
-			if state then
-				settle(player, state)
-			end
-		end)
-	end
+	-- a level up can open a slot
+	player:GetAttributeChangedSignal("Level"):Connect(function()
+		local state = states[player]
+		if state then
+			settle(player, state)
+		end
+	end)
 end
 
 local function cashOf(player: Player): any

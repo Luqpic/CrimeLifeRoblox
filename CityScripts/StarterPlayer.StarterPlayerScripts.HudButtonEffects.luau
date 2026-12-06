@@ -27,7 +27,6 @@ local BUTTONS = {
 	"garageButton", -- 2026-12-01: the garage (VehicleClient opens it)
 	"weaponaryButton",
 	"playerCardButton",
-	"questsButton",
 	"cashShopButton",
 	"gamepassButton",
 }

@@ -52,6 +52,16 @@ function currency:Add(userId: number, amount): number
 	return cash.Value
 end
 
+-- Takes up to `amount` (floored, never below zero) and returns what it took (crew challenges, 2026-12-07: the loser
+-- pays the winner; Crew.ChallengeService).
+function currency:Take(userId: number, amount): number
+	local cash = cashValue(userId)
+	if not cash or not isSaneAmount(amount) then return 0 end
+	local taken = math.min(math.floor(amount), cash.Value)
+	cash.Value -= taken
+	return taken
+end
+
 -- Persistence belongs to CashService: nothing is ever pending here.
 function currency:PendingCount(): number
 	return 0

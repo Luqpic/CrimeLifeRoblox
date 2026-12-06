@@ -1,13 +1,25 @@
 ---
 type: decision
 tags: [decision, tycoon, merge, crimelife-tycoon]
-updated: 2026-12-06
+updated: 2026-12-07
 sources: [".superpowers/sdd/2026-11-17-known-issues-pass/progress.md", ".superpowers/sdd/2026-11-17-police-and-wanted/progress.md", "CrimeLifeRoblox/docs/superpowers/specs/2026-11-17-police-and-wanted-design.md", ".superpowers/sdd/2026-11-16-robbery-systems-into-city/progress.md", "CrimeLifeRoblox/CityMerge/phase3/classification.md", ".superpowers/sdd/2026-11-15-fps-systems-into-city/progress.md", "The developer's request and answers in the 2026-11-14 planning session", "CrimeLife Vault/90 Reference/Tycoon Market Research 2026-11.md", "CrimeLife Vault/90 Reference/Four Places Survey 2026-11-14.md"]
 ---
 
 # CrimeLife Tycoon Decisions
 
 The product calls for **CrimeLife Tycoon**: the game made by merging FPS System, Robbery System and the tycoon building into Crimelife City. Evidence: [[Tycoon Market Research 2026-11]] and [[Four Places Survey 2026-11-14]]. The design is `docs/superpowers/specs/2026-11-14-crimelife-tycoon-design.md`, approved by the developer on 2026-11-14 ("Approve design"). Build plans are written one phase at a time in `docs/superpowers/plans/`.
+
+## 2026-12-07: crew B7 and the quests gone, Claude's calls to confirm
+[[70 Batches/2026-12-07 Crew B7 Turfs Challenges Scrap Quests|2026-12-07 Crew B7 Turfs Challenges Scrap Quests]]:
+- **Turfs:**
+  - Only crews take turfs (not a player alone); a turf stays yours while you are away, until another player's crew takes it or you leave the server.
+  - A crew inside a turf pauses its gang's respawns (the gang refills 5 at once; it could not be cleared otherwise).
+- **Rewards:** renown is the rank (XP), not a new number.
+- **New players:**
+  - The first-score free weapon crate roll went with the quests; new players start with a free recruit only.
+  - Everyone sees the how-to-play card once, existing players too.
+- **Challenges:** a fight adds no heat, but police still chase a wanted player who walks into the ring.
+- **Kept from the quest module:** `DialogModule` and `QuestResponsesGui` (the Illegal Supplier) and `GuideArrow` (map routes).
 
 ## 2026-12-06: the crew line-up, Claude's calls to confirm
 [[70 Batches/2026-12-06 Crew Preview Line-Up|2026-12-06 Crew Preview Line-Up]]:

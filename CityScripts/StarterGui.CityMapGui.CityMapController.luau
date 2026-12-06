@@ -121,7 +121,7 @@ end
 -- it; hovering the tag plays the icon's move (UI.IconFx through IconFxBinder).
 local IconFx = require(ReplicatedStorage:WaitForChild("UI"):WaitForChild("IconFx"))
 local TAG_ICON = 16
-local function tagPin(parent: Instance, text: string, color: Color3, position: Vector3, id: string, iconName: string)
+local function tagPin(parent: Instance, text: string, color: Color3, position: Vector3, id: string, iconName: string): TextButton
 	local pin = (templates:WaitForChild("TagPin") :: TextButton):Clone()
 	pin.Text = text
 	pin.TextColor3 = color
@@ -148,23 +148,41 @@ local function tagPin(parent: Instance, text: string, color: Color3, position: V
 	pin.Activated:Connect(function()
 		routeTo(id)
 	end)
+	return pin
 end
 
--- Quest givers carry "OFC. DOYLE - LV 1" overhead: the tag is the part after the dash. The supplier's plate reads
--- "ILLEGAL SUPPLIER": the tag is SUPPLIER (Claude's ruling: a full name does not fit a map tag).
+-- The gangs' turfs (crew phase B7, 2026-12-07, in place of the quest givers; ReplicatedStorage.Crew.Turfs from
+-- Crew.TurfService): a pin each with the gang's name in red, the holder's in gold, YOUR TURF in green; a tap routes there.
+local TURF_GANG, TURF_MINE = Color3.fromRGB(255, 96, 96), Color3.fromRGB(155, 225, 93)
 task.spawn(function()
-	local quests = workspace:WaitForChild("Quests", 20)
-	for _, giver in (if quests then quests:GetChildren() else {}) do
-		if giver:IsA("Model") then
-			local plate = giver:FindFirstChild("gui", true)
-			local nameLabel = plate and plate:FindFirstChild("name")
-			local text = if nameLabel and nameLabel:IsA("TextLabel") then nameLabel.Text else giver.Name
-			local short = string.match(text, "%-%s*(.+)$") or text
+	local turfs = ReplicatedStorage:WaitForChild("Crew"):WaitForChild("Turfs", 60)
+	for _, info in (if turfs then turfs:GetChildren() else {}) do
+		local center = info:GetAttribute("Center")
+		if typeof(center) ~= "Vector3" then
+			continue
+		end
+		local pins: { TextButton } = {}
+		local function paint()
+			for _, pin in pins do
+				pin:Destroy()
+			end
+			table.clear(pins)
+			local ownerId = info:GetAttribute("OwnerId") or 0
+			local text = if ownerId == player.UserId then "YOUR TURF"
+				elseif ownerId ~= 0 then string.upper(tostring(info:GetAttribute("OwnerName")))
+				else tostring(info:GetAttribute("Name"))
+			local color = if ownerId == player.UserId then TURF_MINE elseif ownerId ~= 0 then C.gold else TURF_GANG
 			for _, art in { mapArt, miniArt } do
-				tagPin(art.Pins, short, C.gold, giver:GetPivot().Position, "quest:" .. giver.Name, "QuestGiver")
+				table.insert(pins, tagPin(art.Pins, text, color, center, "turf:" .. info.Name, "Skull"))
 			end
 		end
+		paint()
+		info:GetAttributeChangedSignal("OwnerId"):Connect(paint)
 	end
+end)
+
+-- The supplier's plate reads "ILLEGAL SUPPLIER": the tag is SUPPLIER (Claude's ruling: a full name does not fit a map tag).
+task.spawn(function()
 	local supplier = workspace:WaitForChild("Illegal Supplier", 20)
 	if supplier and supplier:IsA("Model") then
 		for _, art in { mapArt, miniArt } do
@@ -544,7 +562,6 @@ local function clock(seconds: number): string
 end
 
 local lastSlow = 0
-local lastAuto = -math.huge
 RunService.RenderStepped:Connect(function()
 	local character = player.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart")
@@ -667,11 +684,5 @@ RunService.RenderStepped:Connect(function()
 		end
 	end
 	friendsChip.Text = `Friends here  {here}`
-	-- The first-score guide routes to SlowFoods while its step is "Head to SlowFoods" (quietly, every 5 s at most).
-	local step = tonumber(player:GetAttribute("FirstScoreStep")) or 0
-	if step == 1 and not route and not asking and now - lastAuto > 5 then
-		lastAuto = now
-		task.spawn(ask, "robbery:" .. Config.FIRST_SCORE.LOCATION, true)
-	end
 end)
 

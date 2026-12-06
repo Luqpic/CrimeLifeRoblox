@@ -11,6 +11,12 @@ Constants.XP_VALUES = {
 	AutoRifle = 20,
 }
 
+-- With the quests gone (2026-12-07): a banked robbery's XP by the place (HeistEvents location names), and the share of
+-- a kill's XP a crew member's kill pays its owner.
+Constants.ROBBERY_XP = { Bank = 120, Casino = 120, NewsStation = 80, Gas2Go = 40, SlowFoods = 40 } :: { [string]: number }
+Constants.ROBBERY_XP_OTHER = 40
+Constants.CREW_KILL_SHARE = 0.5
+
 Constants.LEVEL_CAP = 70
 Constants.BASE_XP_TO_LEVEL = 30
 Constants.XP_INCREMENT_PER_LEVEL = 15

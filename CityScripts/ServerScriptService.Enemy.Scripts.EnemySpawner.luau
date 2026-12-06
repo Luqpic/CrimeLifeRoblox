@@ -118,6 +118,9 @@ local function pickSpawnPoint(): (Instance?, Vector3?, string?)
 		if not position or not isSpawnPointClear(position) then
 			continue
 		end
+		if point:GetAttribute("TurfHeld") then
+			continue -- a turf a player's crew holds: its gang does not come back (Crew.TurfService, 2026-12-07)
+		end
 
 		local enemyType = getSpawnPointType(point)
 		if getAliveCount(enemyType) + getPendingCount(enemyType) >= Constants.MAX_CONCURRENT_ENEMIES_PER_TYPE then

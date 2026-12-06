@@ -1,7 +1,7 @@
 ---
 type: moc
 tags: [batch, moc]
-updated: 2026-12-06
+updated: 2026-12-07
 sources: ["git log of Luqpic/CrimeLifeRoblox"]
 ---
 
@@ -13,6 +13,7 @@ Before 2026-11-14 every change was a change log (`FPSSystem/*.md`, `RobberySyste
 
 | Date | Place | Batch | What |
 |---|---|---|---|
+| 2026-12-07 | City (local file `Crimelife city.rbxl`, **saved by Claude**, allowed) | [[70 Batches/2026-12-07 Crew B7 Turfs Challenges Scrap Quests|2026-12-07 Crew B7 Turfs Challenges Scrap Quests]] | Crew B7 and the quests gone. The six gang turfs can be taken and held by a crew ($150 a minute); rival players' crews fight in them; crew challenges from the player card (ring, 2 min, 10 % of cash). The quest module is quarantined: slot 1 open from the start, a free first recruit, a one-time how-to-play card; XP from robberies (the Bank too), turfs, challenges and crew kills. City 455 / 455, heist 788 / 0. |
 | 2026-12-06 | City (local file `Crimelife city.rbxl`, **saved by Claude**, allowed) | [[70 Batches/2026-12-06 Crew Preview Line-Up|2026-12-06 Crew Preview Line-Up]] | The crew menu's background: a closed police line-up room with a built height chart (`Workspace.CrewRoom`); one character at a time up close, walking off and on with < >, swipe, Q / E, L1 / R1 (`Crew.CrewStage`); your 5 slots first, then everyone by rarity, unowned as silhouettes; the camera immune to shake. City 471 / 471. |
 | 2026-12-06 | City (local file `Crimelife city.rbxl`, **saved by Claude**, allowed) | [[70 Batches/2026-12-06 Crew Ability Clips|2026-12-06 Crew Ability Clips]] | The 13 crew abilities B6 left SOON: 7 new clips by the Blender skill (shove, uppercut, whistle, throw, dash, slam, brace), `Crew.CrewAbilities` for Brick, Knuckles, Echo, Blaze, Viper, Tank Tina, Rocket, Ghost, Titan, Glitch, Professor and Whisper, Goldie's double ATM; hooks in EnemyAI, CasinoCamera, PoliceCars, StreetATMs, HeistEvents. City 470 / 470, heist 788 / 0. |
 | 2026-12-06 night | City (local file `Crimelife city.rbxl`, **saved by Claude**, allowed) | [[70 Batches/2026-12-06 Crew B6 Characters Looks Traits Abilities|2026-12-06 Crew B6 Characters Looks Traits Abilities]] | Crew phase B6 (no new clips): the 25 characters. A look each from the civilians' catalog items (shirt, pants, hair, up to two accessories, skin, body scale), built once at start into `ServerStorage.CrewLooks`; trait multipliers (health, damage, speed, accuracy; Penny and Professor can't fight; Dozer and Echo draw police fire); live abilities: Patch heals and revives once (15 s), The Boss lifts damage 15 % and rallies (heal 30 %, × 1.25 speed), Lou warns of police, Goldie +20 % of a banked job; 13 clip abilities marked SOON. Fix: two crew news lines in one frame lost the first. City 469 / 469, heist 788 / 0; mirrors refreshed; NOT published |

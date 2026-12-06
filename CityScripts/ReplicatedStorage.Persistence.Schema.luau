@@ -54,7 +54,8 @@ Schema.template = {
 	crewKeys = 0,
 	crewSinceEpic = 0,
 	crewSinceLegendary = 0,
-	crewFreeRolls = 0,
+	crewFreeRolls = 1, -- a new player's first crew member (2026-12-07, picker "Open from the start + free recruit")
+	hintSeen = false, -- the one-time how-to-play card (2026-12-07, the quests gone; Crew.CrewServer)
 	crewReceipts = {},
 	-- Crew B5 (2026-12-06): the member in training ("" none) and when it is done (os.time()).
 	crewTrainKey = "",

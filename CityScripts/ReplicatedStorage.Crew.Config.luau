@@ -3,7 +3,6 @@
 -- are the weapon crate's (ReplicatedStorage.Gacha.Config; developer picker 2026-12-06 "Same prices, own recruit keys");
 -- its keys and pity counters are its own. Pure: no services, so Crew_Test drives it.
 local Gacha = require(script.Parent.Parent:WaitForChild("Gacha"):WaitForChild("Config"))
-local CityMap = require(script.Parent.Parent:WaitForChild("CityMap"):WaitForChild("Config"))
 
 local Config = {}
 
@@ -87,11 +86,11 @@ function Config.keyProductByKey(key: string): { key: string, keys: number, robux
 	return nil
 end
 
--- Is `slot` open: 1 once the guided first robbery is over (banked, skipped, or a profile from before the guide), 2 and 3
--- at their level, 4 and 5 once bought (in order: `bought` is how many of them).
-function Config.slotOpen(slot: number, level: number, firstScoreStep: number, bought: number): boolean
+-- Is `slot` open: 1 always (B7, 2026-12-07: the quests and the first-score guide are gone, picker "Open from the
+-- start + free recruit"), 2 and 3 at their level, 4 and 5 once bought (in order: `bought` is how many of them).
+function Config.slotOpen(slot: number, level: number, bought: number): boolean
 	if slot == 1 then
-		return firstScoreStep >= CityMap.FIRST_SCORE.DONE or firstScoreStep < 0
+		return true
 	end
 	local need = Config.SLOT_LEVEL[slot]
 	if need then
@@ -359,6 +358,32 @@ Config.LOU_RANGE = 120 -- studs from the owner; only while the owner is wanted
 Config.LOU_COOLDOWN = 20
 Config.GOLDIE_BONUS = 0.2 -- of each robbery the owner banks while Goldie is out
 Config.TAUNT_RANGE = 60
+
+-- ===== Crew against crew (B7, 2026-12-07; Crew.TurfService, Crew.ChallengeService, Crew.Rivals) =====
+-- The gangs' turfs: the 400 x 400 GangTurf squares round each gang's pad (Workspace.PatrolKeepOut, set in Edit, also
+-- what keeps police patrols out). `region` names the square, `name` is what the HUD and the map say.
+Config.TURFS = {
+	{ id = "Thug", region = "GangTurf_ThugSpawner", name = "THUGS" },
+	{ id = "Offender", region = "GangTurf_OffenderSpawner", name = "OFFENDERS" },
+	{ id = "Smuggler", region = "GangTurf_SmugglerSpawner", name = "SMUGGLERS" },
+	{ id = "Disrupters", region = "GangTurf_DisruptersSpawner", name = "DISRUPTERS" },
+	{ id = "Saboteur", region = "GangTurf_SaboteurSpawner", name = "SABOTEURS" },
+	{ id = "Bandits", region = "GangTurf_BanditsSpawner", name = "BANDITS" },
+} :: { { id: string, region: string, name: string } }
+Config.TURF_TAKE_SECONDS = 8 -- your crew alone in it (no gang member, no rival side) this long takes it
+Config.TURF_PAY_EVERY = 60 -- s between a held turf's payouts
+Config.TURF_CASH = 150 -- a held turf pays this every TURF_PAY_EVERY
+Config.TURF_TAKE_XP = 100 -- player XP for taking a turf
+Config.TURF_HOLD_XP = 10 -- player XP each payout, a turf
+Config.CHALLENGE_RANGE = 150 -- studs: how near the other player must be to challenge them
+Config.CHALLENGE_ANSWER = 15 -- s to accept
+Config.CHALLENGE_RADIUS = 80 -- studs: the ring's radius
+Config.CHALLENGE_SECONDS = 120 -- a fight's longest
+Config.CHALLENGE_LEAVE = 5 -- s outside the ring (plus CHALLENGE_LEAVE_PAD studs) before you forfeit
+Config.CHALLENGE_LEAVE_PAD = 25
+Config.CHALLENGE_TAKE = 0.1 -- of the loser's cash to the winner
+Config.CHALLENGE_XP = 150 -- player XP for winning
+Config.CHALLENGE_COOLDOWN = 10 -- s between one player's challenges
 Config.GOLDIE_ATM_EVERY = 300 -- s: Goldie doubles one street ATM, then waits
 -- every ability line is built (the clip ones in Crew.CrewAbilities, 2026-12-06); a new character's goes SOON until it is
 Config.ABILITY_LIVE = {

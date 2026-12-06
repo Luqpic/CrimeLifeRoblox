@@ -984,6 +984,8 @@ local function bankBag(player)
 	if amount <= 0 then return end
 	local banked = math.floor(amount)
 	currency:Add(player.UserId, banked)
+	-- the Bank speaks HeistEvents like the other places (2026-12-07: its robbery XP, the crew's share)
+	require(Heist.Services.HeistEvents).fire("banked", "Bank", player, banked)
 	net:Toast(player, string.format("Banked %d %s.", banked, Config.CurrencyName))
 	-- Cash burst + flying-cash-GUI trigger (spec addendum, 2026-09-09) --
 	-- fired after currency:Add so leaderstats.Cash.Value has already

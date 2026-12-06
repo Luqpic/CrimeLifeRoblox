@@ -107,15 +107,11 @@ local function bought(): number
 end
 
 local function slotOpen(slot: number): boolean
-	return CrewConfig.slotOpen(slot, tonumber(player:GetAttribute("Level")) or 1,
-		tonumber(player:GetAttribute("FirstScoreStep")) or 0, bought())
+	return CrewConfig.slotOpen(slot, tonumber(player:GetAttribute("Level")) or 1, bought())
 end
 
 -- Why a locked slot is locked, and its price when it can be bought now.
 local function lockOf(slot: number): (string, number?)
-	if slot == 1 then
-		return "Opens after your first score.", nil
-	end
 	local level = CrewConfig.SLOT_LEVEL[slot]
 	if level then
 		return `Opens at level {level}.`, nil
@@ -233,7 +229,6 @@ local function paintCard(slot: number, list: { string }, members: { [string]: an
 		c.Portrait.Ring.Color = Color3.fromHex(GREY)
 		c.Status.RichText = true
 		c.Status.Text = if price then `<font color="{GOLD}">BUY ${commas(price)}</font>`
-			elseif slot == 1 then "FIRST SCORE"
 			elseif CrewConfig.SLOT_LEVEL[slot] then `LEVEL {CrewConfig.SLOT_LEVEL[slot]}`
 			else string.upper((string.gsub(why, "%.$", "")))
 	end
@@ -878,7 +873,7 @@ RunService.RenderStepped:Connect(function()
 end)
 
 player.AttributeChanged:Connect(function(name)
-	if isOpen and (string.sub(name, 1, 4) == "Crew" or name == "Level" or name == "FirstScoreStep" or name == "GachaAllowed") then
+	if isOpen and (string.sub(name, 1, 4) == "Crew" or name == "Level" or name == "GachaAllowed") then
 		refreshAll()
 	end
 end)

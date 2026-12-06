@@ -26,6 +26,7 @@ local BlasterConstants = require(ReplicatedStorage.Blaster.Constants)
 local CharacterAnimationController = require(ReplicatedStorage.Blaster.Scripts.CharacterAnimationController)
 local Combat = require(ReplicatedStorage.Enemy.Combat)
 local Constants = require(ReplicatedStorage.Enemy.Constants)
+local Rivals = require(ReplicatedStorage.Crew.Rivals)
 local NpcFire = require(ServerScriptService.Enemy.Scripts.NpcFire)
 local DeathGrunt = require(ServerScriptService.Enemy.Scripts.DeathGrunt)
 local RagdollController = require(ReplicatedStorage.Modules.RagdollController)
@@ -529,7 +530,8 @@ function EnemyAI:_accepts(player): boolean
 		return self:_hostileTo(player) -- an NPC: by faction, not by the player filter
 	end
 	if self:_faction() == "Crew" then
-		return false -- a player's crew never fights a player, provoked or not (2026-12-06, Crew.CrewService)
+		-- a player's crew fights a player only on a rival side in a turf or a challenge (B7, 2026-12-07, Crew.Rivals)
+		return typeof(player) == "Instance" and Rivals.rivals(self.character, player)
 	end
 	-- Remembers who attacked it or held a gun on it (2026-12-02, developer: "not target me despite me shooting at them"):
 	-- hits on police raise no heat, so a filter of wanted players alone let a shooter go unanswered. Only while they are
@@ -887,6 +889,9 @@ end
 -- canDamageHumanoid lets their shots land.
 function EnemyAI:_hostileTo(model: Model): boolean
 	local mine, theirs = self:_faction(), model:GetAttribute("Faction")
+	if mine == "Crew" and theirs == "Crew" and not self.peaceful and not model:GetAttribute("CrewHidden") then
+		return Rivals.rivals(self.character, model) -- two players' crews in a turf or a challenge (B7, Crew.Rivals)
+	end
 	if not (mine ~= nil and theirs ~= nil and mine ~= theirs and model ~= self.character) or self.peaceful
 		or model:GetAttribute("CrewHidden")
 	then

@@ -2,7 +2,7 @@
 -- Routes for the city map (Phase 1, 2026-11-30; picker "Map line + world trail"). The client asks for a target by id;
 -- the server resolves the id to a position itself (never a client position), finds a walking path from the player's
 -- character and returns its waypoints, one every Config.ROUTE.SPACING studs. No path: a straight line, so the
--- route still points the way. Ids: "robbery:<name>", "quest:<giver name>", "supplier".
+-- route still points the way. Ids: "robbery:<name>", "turf:<id>" (Crew.Config.TURFS), "supplier".
 local PathfindingService = game:GetService("PathfindingService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -40,9 +40,13 @@ local function resolve(id: unknown): Vector3?
 				return pivotOf(markers and markers:FindFirstChild(robbery.door))
 			end
 		end
-	elseif kind == "quest" then
-		local quests = workspace:FindFirstChild("Quests")
-		return pivotOf(quests and quests:FindFirstChild(name))
+	elseif kind == "turf" then
+		for _, turf in require(game:GetService("ReplicatedStorage").Crew.Config).TURFS do
+			if turf.id == name then
+				local keepOut = workspace:FindFirstChild("PatrolKeepOut")
+				return pivotOf(keepOut and keepOut:FindFirstChild(turf.region))
+			end
+		end
 	end
 	return nil
 end

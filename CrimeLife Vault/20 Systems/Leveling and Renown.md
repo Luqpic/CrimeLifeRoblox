@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, leveling, progression, ranks]
-updated: 2026-11-20
+updated: 2026-12-07
 sources: ["CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Kill-Leveling-System.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Quest-Expansion-5-New-Levels-Admin-SetLevel.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Criminal-Ranks-Overhead-Health-Icons-Toast-Icons.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Kill-Toast-XP-Line-Gun-Icons-Leveling-Icons.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Persistence-Phase-3.md", "CrimeLifeRoblox/.superpowers/sdd/2026-09-23-renown-phase-2/spraypaint-rename-report.md", "CrimeLifeRoblox/FPSSystem/Weapons/LevelingService.luau", "CrimeLifeRoblox/CrimeLife Vault/90 Reference/Original Prompts/FPSSystem/FPS-Kill-Leveling-System.md", ".superpowers/sdd/2026-11-18-open-items-pass/task-6-report.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -23,6 +23,9 @@ Kills (AI and PvP) and quest hand-ins grant XP; levels up to a cap of 70 pay a s
 - Rank shown by `GuiTemplates.PlayerCard.RankLabel` and `StarterPlayerScripts.PlayerNameplates` (`Rank` line).
 
 ## How it works
+- **Since 2026-12-07 (the quests gone, [[70 Batches/2026-12-07 Crew B7 Turfs Challenges Scrap Quests|2026-12-07 Crew B7 Turfs Challenges Scrap Quests]]):**
+  - XP comes from kills (yours, and half of your crew's, `CREW_KILL_SHARE`), banked robberies (`ROBBERY_XP`: Bank and Casino 120, NewsStation 80, Gas2Go and SlowFoods 40), taking a turf (100) and holding one (10 a minute), and winning a crew challenge (150).
+  - Grants from elsewhere go through `ServerScriptService.Weapons.Events.GrantXp`. The rank is the "renown" a challenge win builds.
 - XP comes from the shared `ServerScriptService.Blaster.Events.Eliminated` signal (the same one [[Quests and Dialogue]] and kill stats listen to) and from quest payouts. XP tier is read off the killing weapon (fire mode / infinite ammo), so Smuggler and Bandits pay at pistol rate (accepted, 2026-09-17).
 - PvP kills grant XP by design; cash stays enemy-only ([[Economy and Cash]]).
 - Replicated as `leaderstats.Level` and player attributes `Level`, `XP`, `NextLevelXP`. `XP` resets on each level-up, so the client uses `Leveling.Constants.totalXp` to derive a kill's XP (no extra remote).

@@ -3,6 +3,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local EnemyConstants = require(ReplicatedStorage.Enemy.Constants)
+local Rivals = require(ReplicatedStorage:WaitForChild("Crew"):WaitForChild("Rivals"))
 
 -- Whether `shooter` is allowed to damage `taggedHumanoid`.
 --
@@ -33,9 +34,14 @@ local function canDamageHumanoid(shooter: Player | Model, taggedHumanoid: Humano
 		if taggedCharacter == shooter then
 			return false
 		end
-		-- A player's crew (2026-12-06, crew phase B2) never hurts a player: its fights are with police and gangs.
+		-- A player's crew (2026-12-06, crew phase B2) hurts a player only on a rival side in a turf or a challenge
+		-- (B7, 2026-12-07, Crew.Rivals): elsewhere its fights are with police and gangs.
 		if taggedPlayer and shooter:GetAttribute("Faction") == "Crew" then
-			return false
+			return Rivals.rivals(shooter, taggedPlayer)
+		end
+		-- crew against crew: the same rule (two crews share the faction, so the faction fight below would refuse it)
+		if shooter:GetAttribute("Faction") == "Crew" and taggedCharacter and taggedCharacter:GetAttribute("Faction") == "Crew" then
+			return Rivals.rivals(shooter, taggedCharacter)
 		end
 		-- Faction fights (2026-11-20, developer: police and criminals "can get into a gun fight"): an AI's shot hurts
 		-- an NPC of another faction (Police against Criminal). Heist guards stay out of it (GuardsCleared needs players).
@@ -57,10 +63,13 @@ local function canDamageHumanoid(shooter: Player | Model, taggedHumanoid: Humano
 		return true
 	end
 
-	-- If the shooter tagged a non-player humanoid then allow damage, except a player's crew (2026-12-06, crew phase B2:
-	-- nobody hurts their own or another player's crew yet; crew against crew comes with the turf zones)
+	-- If the shooter tagged a non-player humanoid then allow damage, except a player's crew (2026-12-06, crew phase B2),
+	-- which a rival player may shoot in a turf or a challenge (B7, Crew.Rivals); never your own
 	if not taggedPlayer then
-		return not (taggedCharacter ~= nil and taggedCharacter:GetAttribute("Faction") == "Crew")
+		if taggedCharacter ~= nil and taggedCharacter:GetAttribute("Faction") == "Crew" then
+			return Rivals.rivals(shooter, taggedCharacter :: Model)
+		end
+		return true
 	end
 
 	if shooter.Neutral or taggedPlayer.Neutral then

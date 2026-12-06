@@ -1,7 +1,7 @@
 ---
 type: open
 tags: [open-items, bugs, watch-list]
-updated: 2026-12-06
+updated: 2026-12-07
 sources: [".superpowers/sdd/2026-11-17-known-issues-pass/progress.md", ".superpowers/sdd/2026-11-17-police-and-wanted/progress.md", "CrimeLifeRoblox/CityMerge/police/final-run.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/*.md (Status lines and Notes)", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/*.md (Status lines and Notes)", "CrimeLifeRoblox/docs/superpowers/specs/2026-09-23-persistence-phase-3-design.md", "CrimeLifeRoblox/docs/superpowers/specs/2026-09-23-renown-phase-2-design.md", ".superpowers/sdd/2026-11-18-open-items-pass/open-items-closure.md", ".superpowers/sdd/2026-11-18-open-items-pass/progress.md", ".superpowers/sdd/2026-11-18-open-items-pass/task-1-report.md to task-6-report.md", ".superpowers/sdd/2026-11-20-admin-anim-thirdperson/progress.md", ".superpowers/sdd/2026-11-20-admin-anim-thirdperson/task-1-report.md to task-3-4-report.md", ".superpowers/sdd/2026-11-20-admin-anim-thirdperson/task-1-review.md, task-2-review.md, task-3-4-review.md, task-3-security-review.md", "CityMerge/after-import.md (2026-11-20 blocks)"]
 ---
 
@@ -10,6 +10,15 @@ sources: [".superpowers/sdd/2026-11-17-known-issues-pass/progress.md", ".superpo
 Harvested on 2026-11-14 (city items added the same day; 2026-11-15 items from [[2026-11-15 FPS Systems Into City]] added; 2026-11-16 items from [[2026-11-16 Robbery Systems Into City]]; 2026-11-17 items from [[2026-11-17 Police and Wanted]] and [[2026-11-17 Known Issues Pass]]; 2026-11-18 items from [[2026-11-18 Open Items Pass]]; 2026-11-20 items from [[2026-11-20 Admin Animations Third Person]]) from every change log whose `Status:` or Notes say not verified, needs a person, follow-up or later. Each item names its source; the date is the source's date. When an item closes, remove it here and say so in the batch note. Systems: [[Systems MOC]]. How to re-check: [[Regression Suite]].
 
 ## Needs the developer
+- **After crew B7 and the quests gone (2026-12-07).**
+  1. **A 2-player test (Start with 2 players):**
+     - Both bring a crew into one turf: the crews fight and shoot the rival player.
+     - One side takes it from the other.
+     - CHALLENGE CREW on a card: accept, the ring, a win (10 % cash, 150 XP), a walk out of the ring, a decline, no answer.
+  2. Say if $150 a minute, 8 s to take, 10 % and the XP numbers feel right (`Crew.Config` TURF_*, CHALLENGE_*; `Leveling.Constants.ROBBERY_XP`).
+  3. Confirm Claude's calls in [[CrimeLife Tycoon Decisions]] (only crews take turfs, no free weapon roll for new players, everyone sees the card once).
+  4. On a phone: the turf and invite cards.
+  [[70 Batches/2026-12-07 Crew B7 Turfs Challenges Scrap Quests|2026-12-07 Crew B7 Turfs Challenges Scrap Quests]]
 - **After the crew line-up (2026-12-06).** (1) Open CREW and walk the line with < > (and a swipe on a phone): say if the walk speed, the framing (knees up) and the lights feel right. (2) Confirm Claude's calls in [[CrimeLife Tycoon Decisions]] (empty marks for empty slots, no number placard, no drag to turn). (3) Set the device toggle to a phone and a pad: the frame beside the sheet, L1 / R1. (4) When the tycoon is ready: a `Center` there replaces the room. [[70 Batches/2026-12-06 Crew Preview Line-Up|2026-12-06 Crew Preview Line-Up]]
 - **After the crew ability clips (2026-12-06).** (1) Watch the 7 GIFs in `Blender/_skill/CrimeLife/Civilians/gif/` (CrewShove to CrewBrace) and say which to redo. (2) Hire Brick, Knuckles, Titan, Viper, Blaze and Ghost and start a fight with a gang: say if the timing, stuns and cooldowns feel right (numbers in `CrewAbilities.TUNING`). (3) Get 2 stars with Echo, Tank Tina and Rocket out (Rocket in your car with a police car chasing). (4) Rob the Casino with Glitch and Whisper (crouch near her), the NewsStation or Bank vault with Professor, a street ATM with Goldie. (5) Confirm Claude's calls in [[CrimeLife Tycoon Decisions]] (Goldie once per 5 min, Glitch not at the Bank). [[70 Batches/2026-12-06 Crew Ability Clips|2026-12-06 Crew Ability Clips]]
 - **After crew phase B6, the 25 characters without new clips (2026-12-06 night).** (1) Open CREW and recruit a few: say if the looks fit their roles (3 were seen on screen). (2) Confirm Claude's calls in [[CrimeLife Tycoon Decisions]] (traits as numbers, which abilities are live, SOON on the rest). (3) Make the 25 portraits in Google Flow (prompts in the report) and send them to upload. (4) The 13 clip abilities: DONE 2026-12-06, see the entry above. (5) "Rob with me" for the robbery strengths. [[70 Batches/2026-12-06 Crew B6 Characters Looks Traits Abilities|2026-12-06 Crew B6 Characters Looks Traits Abilities]]

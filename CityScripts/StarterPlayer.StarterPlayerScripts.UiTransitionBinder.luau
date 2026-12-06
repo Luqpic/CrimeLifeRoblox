@@ -40,7 +40,6 @@ local HUD_COMBAT = { "BlasterGui", "ReticleGui", "BlasterTouchGui" }
 -- handled inside PlayerCardController itself.
 local PANELS = {
 	{ "WeaponaryShopGui", "WeaponaryShop" },
-	{ "QuestLogGui", "QuestLog" },
 	{ "StoreGui", "Store" }, -- 2026-12-01: the cash shop and gamepass shop in one (StoreController)
 }
 
