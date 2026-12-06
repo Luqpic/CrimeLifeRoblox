@@ -522,6 +522,7 @@ end
 -- thread dies with the caller's script).
 local newsCount = 0
 local newsPending: { [Player]: { string } } = {}
+local goldieAtm: { [Player]: number } = {} -- os.clock() when Goldie can double an ATM again
 local function news(player: Player, text: string)
 	local lines = newsPending[player]
 	if lines then
@@ -718,6 +719,15 @@ function RosterService.start()
 	-- a banked robbery: XP to each member in the owner's city slots (not one away training)
 	local HeistEvents = require(ServerScriptService.Heist.Services.HeistEvents) :: any
 	HeistEvents.connect(function(kind: string, _location: string, player: Player, amount: number?)
+		if kind == "atm" then -- Goldie: an ATM pays double while she is out, once per GOLDIE_ATM_EVERY
+			local state, cash, paid = states[player], cashOf(player), math.floor(tonumber(amount) or 0)
+			if state and cash and paid > 0 and outInCity(player, state, "Goldie") and os.clock() >= (goldieAtm[player] or 0) then
+				goldieAtm[player] = os.clock() + Config.GOLDIE_ATM_EVERY
+				cash.Value += paid
+				news(player, `{nameOf(state, "Goldie")} doubled that ATM: ${paid} more.`)
+			end
+			return
+		end
 		local state = kind == "banked" and states[player]
 		if not state then
 			return
@@ -749,6 +759,7 @@ function RosterService.forget(player: Player)
 	busy[player] = nil
 	holds[player] = nil
 	newsPending[player] = nil
+	goldieAtm[player] = nil
 end
 
 Players.PlayerRemoving:Connect(RosterService.forget)

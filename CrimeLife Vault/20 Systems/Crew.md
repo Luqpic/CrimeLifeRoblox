@@ -9,7 +9,7 @@ sources: ["[[2026-12-06 Crew B2 One Follower]]", "[[2026-12-06 Crew B3 Roster an
 
 **Skills:** `roblox-npc-ai`, `roblox-game-systems`, `roblox-physics`, `roblox-monetization` (load these for work here)
 
-A player's own criminal crew: NPCs who follow you, ride in your car and fight police and gangs. Built in phases from [[Crew Roster Plan]]. **Built so far: B2 one follower, B3 the roster and recruit crate, B4 the crew menu, B5 training and levels and B6 the 25 characters without new clips (2026-12-06).** Next: the B6 clip abilities and portraits, then B7 crew vs crew.
+A player's own criminal crew: NPCs who follow you, ride in your car and fight police and gangs. Built in phases from [[Crew Roster Plan]]. **Built so far: B2 one follower, B3 the roster and recruit crate, B4 the crew menu, B5 training and levels and B6 the 25 characters with every ability (2026-12-06).** Next: portraits, "rob with me", then B7 crew vs crew.
 
 ## Where it lives
 | Thing | Path |
@@ -81,7 +81,8 @@ A player's own criminal crew: NPCs who follow you, ride in your car and fight po
 **Characters** (B6, [[70 Batches/2026-12-06 Crew B6 Characters Looks Traits Abilities|2026-12-06 Crew B6 Characters Looks Traits Abilities]]):
 - **Looks** (`Config.LOOKS`): shirt, pants, hair, up to two accessories, a skin tone and a body scale, all from the civilians' catalog items; no civilian's shirt and pants pair, one shirt each. Built once at start (`buildLooks`, pcalled; a failed look warns and the member wears the Offender).
 - **Traits** (`Config.TRAITS`, `memberStats`): health, damage, speed (walk and chase) and accuracy (aim errors divided) multiply on top of level and stars; `noFight` is forced peaceful; `taunt` sets `Taunt` = 60 and police take that member first while its owner is wanted (`EnemyAI:_findTaunter`).
-- **Abilities without clips** (`CrewService.abilities`): Patch heals 2 % every 2 s within 30 studs and revives a downed member in 15 s once per life; The Boss lifts the others' damage 15 % while out and, fighting, rallies every 40 s (heal 30 %, speed × 1.25 for 6 s within 40 studs); Lookout Lou warns once when police come within 120 studs while the owner is wanted (20 s apart); Goldie adds 20 % to a banked robbery (`RosterService`). The rest read "· SOON" in the sheet (`Config.ABILITY_LIVE`).
+- **Abilities without clips** (`CrewService.abilities`): Patch heals 2 % every 2 s within 30 studs and revives a downed member in 15 s once per life; The Boss lifts the others' damage 15 % while out and, fighting, rallies every 40 s (heal 30 %, speed × 1.25 for 6 s within 40 studs); Lookout Lou warns once when police come within 120 studs while the owner is wanted (20 s apart); Goldie adds 20 % to a banked robbery (`RosterService`). Lines not built read "· SOON" in the sheet (`Config.ABILITY_LIVE`; all 16 built since 2026-12-06).
+- **Abilities with clips and at robberies** (`Crew.CrewAbilities.step`, after `abilities` each tick, numbers in `TUNING`): Brick shove, Knuckles' third-hit uppercut, Echo's decoy, Blaze's smoke, Viper's dash strike, Titan's slam (EnemyAI's `StunnedUntil` plus Dazed; pushes by pivot steps), Tank Tina's shield cover (`Taunt`), Rocket's shake-off (owner `ShakeOff`, read by `Traffic.PoliceCars`), Ghost's 5 s `CrewHidden` (`EnemyAI:_hostileTo`), Glitch blinds a casino or NewsStation camera while the owner robs, Professor tells the safe code (`HeistEvents.codes`), Whisper's `CameraHidden` while the owner crouches near her (`CasinoCamera:Update`). Goldie doubles a street ATM every 5 min (`RosterService`, `HeistEvents` "atm"). Clips: `Combat.Clips` uses `CrewShove` to `CrewBrace`. [[70 Batches/2026-12-06 Crew Ability Clips|2026-12-06 Crew Ability Clips]]
 
 **Own crew is not a target for you.** These skip crew members: the stomp, finish and takedown picks (`CombatActions`), the finisher mark (`FinisherClient`), the stealth vignette, and `Finishers.request`.
 
@@ -99,4 +100,5 @@ Measured 2026-12-06: about 0.25 ms of server time a second per member (18 member
 - 2026-12-06: B3 roster, slots and the recruit crate ([[70 Batches/2026-12-06 Crew B3 Roster and Recruit Crate|2026-12-06 Crew B3 Roster and Recruit Crate]]).
 - 2026-12-06: B4 the crew menu ([[70 Batches/2026-12-06 Crew B4 Crew Menu|2026-12-06 Crew B4 Crew Menu]]).
 - 2026-12-06 night: B5 training and levels ([[70 Batches/2026-12-06 Crew B5 Training and Upgrades|2026-12-06 Crew B5 Training and Upgrades]]).
+- 2026-12-06: the 13 clip and robbery abilities, 7 clips ([[70 Batches/2026-12-06 Crew Ability Clips|2026-12-06 Crew Ability Clips]]).
 - 2026-12-06 night: B6 looks, traits and the abilities without clips ([[70 Batches/2026-12-06 Crew B6 Characters Looks Traits Abilities|2026-12-06 Crew B6 Characters Looks Traits Abilities]]).

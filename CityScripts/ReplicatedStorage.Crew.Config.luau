@@ -359,7 +359,12 @@ Config.LOU_RANGE = 120 -- studs from the owner; only while the owner is wanted
 Config.LOU_COOLDOWN = 20
 Config.GOLDIE_BONUS = 0.2 -- of each robbery the owner banks while Goldie is out
 Config.TAUNT_RANGE = 60
-Config.ABILITY_LIVE = { Patch = true, TheBoss = true, Dozer = true } :: { [string]: boolean }
+Config.GOLDIE_ATM_EVERY = 300 -- s: Goldie doubles one street ATM, then waits
+-- every ability line is built (the clip ones in Crew.CrewAbilities, 2026-12-06); a new character's goes SOON until it is
+Config.ABILITY_LIVE = {
+	Patch = true, TheBoss = true, Dozer = true, Brick = true, Glitch = true, Knuckles = true, Echo = true, Whisper = true,
+	Blaze = true, Viper = true, Professor = true, TankTina = true, Rocket = true, Ghost = true, Goldie = true, Titan = true,
+} :: { [string]: boolean }
 
 -- Health and damage multipliers of member `key`: level and stars, its trait, and The Boss's lift to the others.
 function Config.memberStats(key: string, level: number, stars: number, bossOut: boolean?): (number, number)

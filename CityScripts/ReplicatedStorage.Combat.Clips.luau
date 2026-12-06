@@ -46,6 +46,14 @@ Clips.ids = {
 	-- (2026-12-05 night, Blender/_skill/CrimeLife/Civilians/crawl_clips.py)
 	CivCrawl = "rbxassetid://106404834402258", -- a wounded crawl on the belly, in place, 1.2 s loop (Enemy.Scripts.Downed)
 	CivStomp = "rbxassetid://104787083803484", -- the stomp finisher, the player's side: the heel lands at 0.43 s
+	-- crew abilities (2026-12-06, Blender/_skill/CrimeLife/Civilians/crew_clips.py; the right hand keeps the Tool)
+	CrewShove = "rbxassetid://78638477937117", -- Brick: a two-handed shove, the push lands at 0.37 s (upper body)
+	CrewUppercut = "rbxassetid://84649742417799", -- Knuckles: a left uppercut, the blow at 0.37 s (upper body)
+	CrewWhistle = "rbxassetid://104425646871965", -- Echo: points off to the side, then waves overhead (upper body)
+	CrewThrow = "rbxassetid://79885944182341", -- Blaze: a left overarm throw, released at 0.4 s (upper body)
+	CrewDash = "rbxassetid://95193932749725", -- Viper: a low gather, a long left palm strike at 0.27 s (upper body)
+	CrewSlam = "rbxassetid://105913049146035", -- Titan: fists overhead, a squat slam, impact at 0.43 s (full body)
+	CrewBrace = "rbxassetid://101822189808139", -- Tank Tina: knees bent, the left forearm up as a shield (loop)
 } :: { [string]: string }
 
 Clips.uses = {
@@ -78,6 +86,13 @@ Clips.uses = {
 	GetUpFront = { "GetUpFront" },
 	Crawl = { "CivCrawl" }, -- (2026-12-05 night) downed and crawling away: civilians, police and gangs
 	Stomp = { "CivStomp" }, -- the stomp on someone on the ground (Enemy.Scripts.Finishers)
+	CrewShove = { "CrewShove" }, -- (crew, Crew.CrewAbilities)
+	CrewUppercut = { "CrewUppercut" }, -- (crew, Crew.CrewAbilities)
+	CrewWhistle = { "CrewWhistle" }, -- (crew, Crew.CrewAbilities)
+	CrewThrow = { "CrewThrow" }, -- (crew, Crew.CrewAbilities)
+	CrewDash = { "CrewDash" }, -- (crew, Crew.CrewAbilities)
+	CrewSlam = { "CrewSlam" }, -- (crew, Crew.CrewAbilities)
+	CrewBrace = { "CrewBrace" }, -- (crew, Crew.CrewAbilities)
 }
 
 -- The asset id for a use, or nil when none of its clips is uploaded yet.

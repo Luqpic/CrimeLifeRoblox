@@ -128,7 +128,10 @@ function CasinoCamera:Update()
 		local character = player.Character
 		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 		local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
-		if humanoid and humanoid.Health > 0 and root and self.watched(player) then
+		-- CameraHidden: crouched next to Whisper (Crew.CrewAbilities, 2026-12-06)
+		if humanoid and humanoid.Health > 0 and root and self.watched(player)
+			and not (typeof(player) == "Instance" and player:GetAttribute("CameraHidden"))
+		then
 			local last = self._lastSpotted[player]
 			if not last or t - last >= self.config.CameraCooldown then
 				local target = root.Position + Vector3.new(0, 1, 0)

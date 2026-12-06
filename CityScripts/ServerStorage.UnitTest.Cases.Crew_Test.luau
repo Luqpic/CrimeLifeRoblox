@@ -277,6 +277,24 @@ return function(t)
 				expect.truthy(CrewConfig.byKey[key] and CrewConfig.byKey[key].ability)
 			end
 		end)
+		t.test("clip abilities: Knuckles stuns every third swing; Ghost hidden is left alone; every ability line built", function()
+			local CrewAbilities = require(ServerScriptService.Crew.CrewAbilities)
+			local member = {}
+			local hits = {}
+			for i = 1, 6 do
+				hits[i] = CrewAbilities.countSwing(member)
+			end
+			expect.truthy(not hits[1] and not hits[2] and hits[3] and not hits[4] and not hits[5] and hits[6])
+			local offender, crew = npc("Criminal"), npc("Crew")
+			expect.truthy(fakeEnemy(offender):_hostileTo(crew))
+			crew:SetAttribute("CrewHidden", true)
+			expect.equal(fakeEnemy(offender):_hostileTo(crew), false)
+			for _, def in CrewConfig.CHARACTERS do
+				if def.ability then
+					expect.truthy(CrewConfig.ABILITY_LIVE[def.key])
+				end
+			end
+		end)
 	end)
 	EnemyAI.crewWanted = savedWanted
 	for _, model in made do

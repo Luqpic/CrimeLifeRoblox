@@ -1,0 +1,521 @@
+--!strict
+-- Crew abilities with their own clips, and the robbery ones (2026-12-06; developer: "Do the 13 clips"; pickers "Skill for
+-- all that move" and "With you at a robbery"). Crew.CrewService's ability loop calls `step` each TICK per owner.
+--   Brick      shoves the hostile it fights when in reach (CrewShove): knocked back, stunned
+--   Knuckles   every third swing an uppercut (CrewUppercut): its target stunned
+--   Echo       while you're wanted, a decoy (CrewWhistle): police on you nearby go and look off to his side
+--   Blaze      in a fight, a smoke grenade at its target (CrewThrow): hostiles in the cloud stunned while it lasts
+--   Viper      a dash strike (CrewDash) at a target in range: a big hit
+--   Tank Tina  while you're wanted with police near: steps between you, a riot shield up (CrewBrace), draws their fire
+--   Rocket     riding in your car while police cars chase you: one gives up (Traffic.PoliceCars reads ShakeOff)
+--   Ghost      hurt below half: see-through and left alone a while (CrewHidden, EnemyAI:_hostileTo)
+--   Titan      a hostile close: a ground slam (CrewSlam), damage, knocked back, stunned
+--   Glitch     while you rob, the nearest casino or NewsStation camera goes blind (its BlindUntil)
+--   Professor  robbing the NewsStation, or at the Bank vault: tells you the safe code (HeistEvents.codes)
+--   Whisper    out within reach while you crouch: cameras don't see you (CameraHidden, Heist.Components.CasinoCamera)
+-- Goldie's double ATM is Crew.RosterService's (StreetATMs fires HeistEvents "atm").
+-- A stun is EnemyAI's own (the root's StunnedUntil, os.clock): no firing, no moving; the victim plays Dazed.
+local CollectionService = game:GetService("CollectionService")
+local Debris = game:GetService("Debris")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerScriptService = game:GetService("ServerScriptService")
+local Workspace = game:GetService("Workspace")
+
+local Clips = require(ReplicatedStorage.Combat.Clips)
+local CrewConfig = require(ReplicatedStorage.Crew.Config)
+local DAMAGE_ATTRIBUTE = require(ReplicatedStorage.Blaster.Constants).DAMAGE_ATTRIBUTE
+
+local CrewAbilities = {}
+
+CrewAbilities.TUNING = {
+	SHOVE_RANGE = 7, SHOVE_EVERY = 12, SHOVE_STUN = 1.5, SHOVE_PUSH = 8, SHOVE_AT = 0.37,
+	UPPERCUT_HITS = 3, UPPERCUT_STUN = 2.5, UPPERCUT_RANGE = 7, UPPERCUT_AT = 0.37,
+	DECOY_RANGE = 60, DECOY_EVERY = 25, DECOY_SECONDS = 4, DECOY_OFF = 25,
+	SMOKE_RANGE = 40, SMOKE_EVERY = 30, SMOKE_RADIUS = 14, SMOKE_SECONDS = 8, SMOKE_AT = 0.4,
+	DASH_MIN = 8, DASH_MAX = 25, DASH_EVERY = 15, DASH_MULT = 2.5,
+	COVER_RANGE = 50, COVER_EVERY = 30, COVER_SECONDS = 6,
+	SHAKE_STARS = 2, SHAKE_EVERY = 25, SHAKE_RANGE = 250,
+	GHOST_BELOW = 0.5, GHOST_EVERY = 30, GHOST_SECONDS = 5,
+	SLAM_RANGE = 10, SLAM_EVERY = 20, SLAM_DAMAGE = 25, SLAM_STUN = 1.2, SLAM_PUSH = 6, SLAM_AT = 0.43,
+	BLIND_RANGE = 70, BLIND_EVERY = 60, BLIND_SECONDS = 30,
+	CODE_EVERY = 300, VAULT_RANGE = 50,
+	WHISPER_RANGE = 15,
+	ROB_MEMORY = 120, -- s after the last "started" or "bag" a player still counts as robbing there
+}
+local T = CrewAbilities.TUNING
+local CAMERA_TAGS = { "CasinoCamera", "NewsStationCamera" }
+local SMOKE = Color3.fromRGB(190, 190, 195)
+
+local robbing: { [Player]: { at: string, untilAt: number } } = {}
+
+-- Knuckles: true on every UPPERCUT_HITS-th swing (pure, for the test).
+function CrewAbilities.countSwing(member: any): boolean
+	member.hits = (member.hits or 0) + 1
+	if member.hits >= T.UPPERCUT_HITS then
+		member.hits = 0
+		return true
+	end
+	return false
+end
+
+local function flat(v: Vector3): Vector3
+	return Vector3.new(v.X, 0, v.Z)
+end
+
+local function play(member: any, ai: any, use: string): AnimationTrack?
+	local animator = ai.humanoid:FindFirstChildOfClass("Animator")
+	if not animator then
+		return nil
+	end
+	if member.tracksFor ~= ai.humanoid then -- a respawned member has a new humanoid
+		member.tracks, member.tracksFor = {}, ai.humanoid
+	end
+	local track = Clips.track(animator, use, member.tracks)
+	if track then
+		track:Play(0.1)
+	end
+	return track
+end
+
+local function enemyOf(EnemyAI: any, model: any): any?
+	if typeof(model) ~= "Instance" then
+		return nil -- (a player target: crews never take one)
+	end
+	for e in EnemyAI._activeEnemies do
+		if e.character == model and not e.destroyed then
+			return e
+		end
+	end
+	return nil
+end
+
+local function up(e: any): boolean
+	return not e.destroyed and e.rootPart ~= nil and e.rootPart.Parent ~= nil and e.humanoid.Health > 0
+end
+
+-- Hostiles `ai` would fight, alive, within `range` of `at`.
+local function hostiles(EnemyAI: any, ai: any, at: Vector3, range: number): { any }
+	local out = {}
+	for e in EnemyAI._activeEnemies do
+		if e ~= ai and up(e) and ai:_hostileTo(e.character) and (e.rootPart.Position - at).Magnitude <= range then
+			table.insert(out, e)
+		end
+	end
+	return out
+end
+
+local function stun(e: any, seconds: number)
+	local root = e.rootPart
+	root:SetAttribute("StunnedUntil", math.max(tonumber(root:GetAttribute("StunnedUntil")) or 0, os.clock() + seconds))
+	local animator = e.humanoid:FindFirstChildOfClass("Animator")
+	if animator then
+		e.crewTracks = e.crewTracks or {}
+		local track = Clips.track(animator, "Dazed", e.crewTracks)
+		if track then
+			track:Play(0.1)
+			task.delay(seconds, function()
+				track:Stop(0.25)
+			end)
+		end
+	end
+end
+
+local rayParams = RaycastParams.new()
+rayParams.FilterType = Enum.RaycastFilterType.Exclude
+
+-- Pushed `dist` studs away from `from` over 0.18 s, stopping short of a wall. (Not by velocity: a standing humanoid
+-- cancels it within a frame or two; the test saw 45 studs/s down to 4.)
+local function knock(e: any, from: Vector3, dist: number)
+	local root = e.rootPart
+	local away = flat(root.Position - from)
+	away = if away.Magnitude > 0.1 then away.Unit else -root.CFrame.LookVector
+	rayParams.FilterDescendantsInstances = { e.character }
+	local hit = Workspace:Raycast(root.Position, away * dist, rayParams)
+	local go = if hit then math.max(0, hit.Distance - 1.5) else dist
+	task.spawn(function()
+		for _ = 1, 6 do
+			if not root.Parent then
+				return
+			end
+			e.character:PivotTo(e.character:GetPivot() + away * (go / 6))
+			task.wait(0.03)
+		end
+	end)
+end
+
+local function damageOf(ai: any): number
+	local weapon = ai.weapon
+	return (weapon and tonumber(weapon:GetAttribute(DAMAGE_ATTRIBUTE))) or 10
+end
+
+local function puff(at: Vector3, colour: Color3, size: number, count: number): BasePart
+	local part = Instance.new("Part")
+	part.Anchored, part.CanCollide, part.CanQuery, part.CanTouch = true, false, false, false
+	part.Transparency, part.Size, part.Position = 1, Vector3.one, at
+	local emitter = Instance.new("ParticleEmitter")
+	emitter.Color = ColorSequence.new(colour)
+	emitter.Size = NumberSequence.new(size * 0.6, size)
+	emitter.Transparency = NumberSequence.new(0.2, 1)
+	emitter.Lifetime = NumberRange.new(1.5, 3)
+	emitter.Speed = NumberRange.new(3, 8)
+	emitter.SpreadAngle = Vector2.new(180, 30)
+	emitter.Rate = 0
+	emitter.Parent = part
+	part.Parent = Workspace
+	emitter:Emit(count)
+	return part
+end
+
+-- Blaze's cloud: puffs and stuns hostiles (not crew, not heist guards) inside it each second while it lasts.
+local function smoke(EnemyAI: any, at: Vector3)
+	local part = puff(at, SMOKE, 9, 40)
+	local emitter = part:FindFirstChildOfClass("ParticleEmitter") :: ParticleEmitter
+	emitter.Rate = 25
+	Debris:AddItem(part, T.SMOKE_SECONDS + 3)
+	task.spawn(function()
+		for _ = 1, T.SMOKE_SECONDS do
+			for e in EnemyAI._activeEnemies do
+				local body = e.character
+				if up(e) and body:GetAttribute("Faction") ~= "Crew" and body:GetAttribute("WitnessRole") ~= "Guard"
+					and (e.rootPart.Position - at).Magnitude <= T.SMOKE_RADIUS
+				then
+					stun(e, 1.2)
+				end
+			end
+			task.wait(1)
+		end
+		emitter.Enabled = false
+	end)
+end
+
+-- Viper's dash: along the ground to 3 studs short of the target over 0.25 s, then the hit.
+local function dash(ai: any, e: any)
+	local root, goalRoot = ai.rootPart, e.rootPart
+	local dir = flat(goalRoot.Position - root.Position).Unit
+	local start = root.Position
+	local goal = Vector3.new(goalRoot.Position.X, start.Y, goalRoot.Position.Z) - dir * 3
+	ai:_stopMoving()
+	ai.moveLockUntil = os.clock() + 0.6
+	task.spawn(function()
+		task.wait(0.12)
+		for i = 1, 8 do
+			if ai.destroyed then
+				return
+			end
+			local p = start:Lerp(goal, i / 8)
+			ai.character:PivotTo(CFrame.lookAt(p, p + dir))
+			task.wait(0.03)
+		end
+		if up(e) then
+			e.humanoid:TakeDamage(damageOf(ai) * T.DASH_MULT)
+		end
+	end)
+end
+
+-- Ghost: see-through and out of every fight (CrewHidden) for `seconds`; the plate hides too.
+local function vanish(EnemyAI: any, ai: any, seconds: number)
+	local character = ai.character
+	local saved: { [Instance]: number } = {}
+	for _, d in character:GetDescendants() do
+		if (d:IsA("BasePart") or d:IsA("Decal")) and d.Name ~= "HumanoidRootPart" then
+			saved[d] = (d :: any).Transparency
+			;(d :: any).Transparency = math.max((d :: any).Transparency, 0.85)
+		end
+	end
+	local plate = character:FindFirstChildWhichIsA("BillboardGui", true)
+	if plate then
+		plate.Enabled = false
+	end
+	character:SetAttribute("CrewHidden", true)
+	for e in EnemyAI._activeEnemies do
+		if e.target == character then
+			e.target = nil
+		end
+	end
+	task.delay(seconds, function()
+		if not character.Parent then
+			return
+		end
+		character:SetAttribute("CrewHidden", nil)
+		for d, t in saved do
+			if d.Parent then
+				(d :: any).Transparency = t
+			end
+		end
+		if plate then
+			plate.Enabled = true
+		end
+	end)
+end
+
+-- Tank Tina's shield: a riot shield held in front of the chest while she braces.
+local function shieldOn(ai: any): BasePart?
+	local torso = ai.character:FindFirstChild("UpperTorso") :: BasePart?
+	if not torso then
+		return nil
+	end
+	local shield = Instance.new("Part")
+	shield.Name = "CrewShield"
+	shield.Size = Vector3.new(2.8, 4, 0.3)
+	shield.Color = Color3.fromRGB(40, 50, 70)
+	shield.Material = Enum.Material.SmoothPlastic
+	shield.Transparency = 0.2
+	shield.CanCollide, shield.CanTouch, shield.Massless = false, false, true
+	shield.CFrame = torso.CFrame * CFrame.new(-0.2, 0.2, -1.5)
+	local weld = Instance.new("WeldConstraint")
+	weld.Part0, weld.Part1 = torso, shield
+	weld.Parent = shield
+	shield.Parent = ai.character
+	return shield
+end
+
+local function nearestCamera(at: Vector3): Instance?
+	local best, bestD = nil, T.BLIND_RANGE
+	local now = Workspace:GetServerTimeNow()
+	for _, tag in CAMERA_TAGS do
+		for _, cam in CollectionService:GetTagged(tag) do
+			if cam:IsA("PVInstance") and (tonumber(cam:GetAttribute("BlindUntil")) or 0) <= now then
+				local d = ((cam :: PVInstance):GetPivot().Position - at).Magnitude
+				if d <= bestD then
+					best, bestD = cam, d
+				end
+			end
+		end
+	end
+	return best
+end
+
+local function robbingAt(owner: Player): string?
+	local r = robbing[owner]
+	return if r and os.clock() < r.untilAt then r.at else nil
+end
+
+-- ctx: { alive(member) -> ai?, news(player, text), ownerParts(player) -> (root?, humanoid?), burst(ai, colour) }
+function CrewAbilities.step(owner: Player, crew: { any }, now: number, ctx: any)
+	local EnemyAI = require(ServerScriptService.Enemy.Scripts.EnemyAI) :: any
+	local ownerRoot = ctx.ownerParts(owner)
+	local stars = tonumber(owner:GetAttribute("WantedStars")) or 0
+	local hidden = false
+	for _, member in crew do
+		local ai = ctx.alive(member)
+		if not ai then
+			continue
+		end
+		member.cd = member.cd or {}
+		local cd, key, root = member.cd, member.key, ai.rootPart
+		local ready = now >= (cd[key] or 0)
+		local foe = ai.target and enemyOf(EnemyAI, ai.target)
+		local foeDist = foe and (foe.rootPart.Position - root.Position).Magnitude or math.huge
+		if key == "Brick" then
+			if ready and foe and foeDist <= T.SHOVE_RANGE then
+				cd[key] = now + T.SHOVE_EVERY
+				play(member, ai, "CrewShove")
+				task.delay(T.SHOVE_AT, function()
+					if not ai.destroyed and up(foe) then
+						knock(foe, root.Position, T.SHOVE_PUSH)
+						stun(foe, T.SHOVE_STUN)
+					end
+				end)
+			end
+		elseif key == "Knuckles" then
+			if member.hookedAi ~= ai then -- count its swings (EnemyAI:_tryFire moves lastShotTime on a swing)
+				member.hookedAi, member.hits = ai, 0
+				ai._tryFire = function(self: any, t: number)
+					local before = self.lastShotTime
+					EnemyAI._tryFire(self, t)
+					if self.lastShotTime ~= before then
+						member.swung = (member.swung or 0) + 1
+					end
+				end
+			end
+			while (member.swung or 0) > 0 do
+				member.swung -= 1
+				if CrewAbilities.countSwing(member) and foe and foeDist <= T.UPPERCUT_RANGE then
+					play(member, ai, "CrewUppercut")
+					local target = foe
+					task.delay(T.UPPERCUT_AT, function()
+						if not ai.destroyed and up(target) then
+							target.humanoid:TakeDamage(damageOf(ai))
+							stun(target, T.UPPERCUT_STUN)
+						end
+					end)
+				end
+			end
+		elseif key == "Echo" then
+			if ready and stars >= 1 and ownerRoot then
+				local chasing = {}
+				for e in EnemyAI._activeEnemies do
+					if up(e) and e.target == owner and e.character:GetAttribute("Faction") == "Police"
+						and (e.rootPart.Position - ownerRoot.Position).Magnitude <= T.DECOY_RANGE
+					then
+						table.insert(chasing, e)
+					end
+				end
+				if #chasing > 0 then
+					cd[key] = now + T.DECOY_EVERY
+					play(member, ai, "CrewWhistle")
+					local spot = root.Position - root.CFrame.RightVector * T.DECOY_OFF -- where he points (his left)
+					for _, e in chasing do
+						e:_stopFiring()
+						e.target = nil
+						e.humanoid:MoveTo(spot)
+						e.moveLockUntil = os.clock() + T.DECOY_SECONDS
+					end
+					ctx.news(owner, `{member.name} pulled the police away!`)
+				end
+			end
+		elseif key == "Blaze" then
+			if ready and foe and foeDist <= T.SMOKE_RANGE then
+				cd[key] = now + T.SMOKE_EVERY
+				play(member, ai, "CrewThrow")
+				local at = foe.rootPart.Position
+				task.delay(T.SMOKE_AT, function()
+					smoke(EnemyAI, at)
+				end)
+			end
+		elseif key == "Viper" then
+			local d = foe and flat(foe.rootPart.Position - root.Position).Magnitude or 0
+			if ready and foe and d >= T.DASH_MIN and d <= T.DASH_MAX then
+				rayParams.FilterDescendantsInstances = { ai.character, foe.character }
+				if not Workspace:Raycast(root.Position, flat(foe.rootPart.Position - root.Position), rayParams) then
+					cd[key] = now + T.DASH_EVERY
+					play(member, ai, "CrewDash")
+					dash(ai, foe)
+				end
+			end
+		elseif key == "TankTina" then
+			if ready and stars >= 1 and ownerRoot then
+				local cop, copD = nil, T.COVER_RANGE
+				for e in EnemyAI._activeEnemies do
+					if up(e) and e.character:GetAttribute("Faction") == "Police" and e.character:GetAttribute("WitnessRole") ~= "Guard" then
+						local dd = (e.rootPart.Position - ownerRoot.Position).Magnitude
+						if dd <= copD then
+							cop, copD = e, dd
+						end
+					end
+				end
+				if cop then
+					cd[key] = now + T.COVER_EVERY
+					local dir = flat(cop.rootPart.Position - ownerRoot.Position).Unit
+					ai:_stopMoving()
+					ai.humanoid:MoveTo(ownerRoot.Position + dir * 3.5)
+					ai.moveLockUntil = os.clock() + T.COVER_SECONDS
+					local track = play(member, ai, "CrewBrace")
+					if track then
+						track.Looped = true
+					end
+					local shield = shieldOn(ai)
+					local character = ai.character
+					local taunt = character:GetAttribute("Taunt")
+					character:SetAttribute("Taunt", CrewConfig.TAUNT_RANGE)
+					task.delay(T.COVER_SECONDS, function()
+						if track then
+							track:Stop(0.3)
+						end
+						if shield then
+							shield:Destroy()
+						end
+						if character.Parent then
+							character:SetAttribute("Taunt", taunt)
+						end
+					end)
+					ctx.news(owner, `{member.name} covers you!`)
+				end
+			end
+		elseif key == "Rocket" then
+			if member.shakeAt and owner:GetAttribute("ShakeOffDone") == member.shakeAt then -- a car chasing you took it
+				member.shakeAt = nil
+				ctx.news(owner, `{member.name} shook off a police car!`)
+			end
+			if ready and member.seat and stars >= T.SHAKE_STARS and ownerRoot then
+				local folder = Workspace:FindFirstChild("PoliceCars")
+				for _, car in if folder then folder:GetChildren() else {} do
+					if car:IsA("Model") and string.sub(tostring(car:GetAttribute("Mode")), 1, 5) == "chase"
+						and (car:GetPivot().Position - ownerRoot.Position).Magnitude <= T.SHAKE_RANGE
+					then
+						cd[key] = now + T.SHAKE_EVERY
+						member.shakeAt = Workspace:GetServerTimeNow()
+						owner:SetAttribute("ShakeOff", member.shakeAt)
+						break
+					end
+				end
+			end
+		elseif key == "Ghost" then
+			if ready and ai.humanoid.Health < ai.humanoid.MaxHealth * T.GHOST_BELOW then
+				cd[key] = now + T.GHOST_EVERY
+				ctx.burst(ai, Color3.new(1, 1, 1))
+				vanish(EnemyAI, ai, T.GHOST_SECONDS)
+			end
+		elseif key == "Titan" then
+			if ready and #hostiles(EnemyAI, ai, root.Position, T.SLAM_RANGE) > 0 then
+				cd[key] = now + T.SLAM_EVERY
+				play(member, ai, "CrewSlam")
+				task.delay(T.SLAM_AT, function()
+					if ai.destroyed then
+						return
+					end
+					Debris:AddItem(puff(root.Position - Vector3.new(0, 2.5, 0), Color3.fromRGB(150, 130, 105), 4, 30), 4)
+					for _, e in hostiles(EnemyAI, ai, root.Position, T.SLAM_RANGE) do
+						e.humanoid:TakeDamage(T.SLAM_DAMAGE)
+						knock(e, root.Position, T.SLAM_PUSH)
+						stun(e, T.SLAM_STUN)
+					end
+				end)
+			end
+		elseif key == "Glitch" then
+			if ready and ownerRoot and robbingAt(owner) then
+				local cam = nearestCamera(ownerRoot.Position)
+				if cam then
+					cd[key] = now + T.BLIND_EVERY
+					cam:SetAttribute("BlindUntil", Workspace:GetServerTimeNow() + T.BLIND_SECONDS)
+					ctx.news(owner, `{member.name} blinded a camera for {T.BLIND_SECONDS} s.`)
+				end
+			end
+		elseif key == "Professor" then
+			if ownerRoot then
+				local at = if robbingAt(owner) == "NewsStation" then "NewsStation" else nil
+				local vault = Workspace:FindFirstChild("BankVault")
+				if not at and vault and vault:IsA("PVInstance")
+					and (vault:GetPivot().Position - ownerRoot.Position).Magnitude <= T.VAULT_RANGE
+				then
+					at = "Bank"
+				end
+				local HeistEvents = require(ServerScriptService.Heist.Services.HeistEvents) :: any
+				local getCode = at and HeistEvents.codes[at]
+				if getCode and now >= (cd[at] or 0) then
+					local ok, code = pcall(getCode)
+					if ok and code then
+						cd[at] = now + T.CODE_EVERY
+						ctx.news(owner, `{member.name}: the safe code is {code}.`)
+					end
+				end
+			end
+		elseif key == "Whisper" then
+			local character = owner.Character
+			if ownerRoot and character and character:GetAttribute("Stealth") ~= nil
+				and (root.Position - ownerRoot.Position).Magnitude <= T.WHISPER_RANGE
+			then
+				hidden = true
+			end
+		end
+	end
+	if owner:GetAttribute("CameraHidden") ~= (hidden or nil) then
+		owner:SetAttribute("CameraHidden", hidden or nil)
+	end
+end
+
+function CrewAbilities.start()
+	local HeistEvents = require(ServerScriptService.Heist.Services.HeistEvents) :: any
+	HeistEvents.connect(function(kind: string, location: string, player: Player)
+		if kind == "started" or kind == "bag" then
+			robbing[player] = { at = location, untilAt = os.clock() + T.ROB_MEMORY }
+		elseif kind == "banked" then
+			robbing[player] = nil
+		end
+	end)
+	game:GetService("Players").PlayerRemoving:Connect(function(player: Player)
+		robbing[player] = nil
+	end)
+end
+
+return CrewAbilities

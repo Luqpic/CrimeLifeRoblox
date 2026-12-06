@@ -349,6 +349,7 @@ masterComputer = MasterComputer.new(workspace.NewsStation.MasterComputer, {
 	onBreached = function() broadcastDesk:Arm() end,
 })
 bank:RegisterComponent(masterComputer)
+require(Heist.Services.HeistEvents).codes.NewsStation = function() return masterComputer:GetCode() end -- (Professor)
 
 -- The 3 real Safe.Safe props: same shared Safe mechanic as the Bank's own,
 -- reusing HeistShared's own RobSafePrompt template verbatim. safeId is offset

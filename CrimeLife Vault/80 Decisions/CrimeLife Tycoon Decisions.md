@@ -9,6 +9,14 @@ sources: [".superpowers/sdd/2026-11-17-known-issues-pass/progress.md", ".superpo
 
 The product calls for **CrimeLife Tycoon**: the game made by merging FPS System, Robbery System and the tycoon building into Crimelife City. Evidence: [[Tycoon Market Research 2026-11]] and [[Four Places Survey 2026-11-14]]. The design is `docs/superpowers/specs/2026-11-14-crimelife-tycoon-design.md`, approved by the developer on 2026-11-14 ("Approve design"). Build plans are written one phase at a time in `docs/superpowers/plans/`.
 
+## 2026-12-06: the 13 clip and robbery abilities, Claude's calls to confirm
+The developer picked "Skill for all that move" and "With you at a robbery". Claude's calls ([[70 Batches/2026-12-06 Crew Ability Clips|2026-12-06 Crew Ability Clips]]):
+- **Knockback by pivot steps** (a standing humanoid cancels a root velocity at once), stopping short of walls.
+- **Goldie's "first ATM each time"** is once every 5 min while she is out.
+- **Glitch only at the Casino and NewsStation** (the Bank has no tagged cameras and fires no `HeistEvents`); Professor finds the Bank by distance to its vault.
+- **Rocket's news waits** until a chasing car really gives up.
+- **All tuning numbers are first guesses**, in `CrewAbilities.TUNING`.
+
 ## 2026-12-06 night: the 25 characters (B6, no new clips), Claude's calls to confirm
 The developer picked "B5 and B6" and "No new clips tonight". Claude's calls:
 - **Looks recombine the civilians' catalog items** (already screened and loading), no crew look a civilian's shirt and pants pair, body scale for big and slim roles; portraits stay letters until the Google Flow images.

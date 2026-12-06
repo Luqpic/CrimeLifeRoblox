@@ -645,6 +645,14 @@ local function step(u: Unit, dt: number, now: number, roots: { BasePart })
 	if u.mode == "chase" and not wanted then
 		leave(u)
 	end
+	-- Rocket (Crew.CrewAbilities) asked for a pursuer to give up: the first car chasing that player does
+	local shake = player and player:GetAttribute("ShakeOff")
+	if u.mode == "chase" and shake and shake ~= (player :: Player):GetAttribute("ShakeOffDone")
+		and workspace:GetServerTimeNow() - shake < 3
+	then
+		(player :: Player):SetAttribute("ShakeOffDone", shake)
+		leave(u)
+	end
 	if d.loose then
 		if u.mode == "chase" or u.mode == "pullup" then
 			u.mode = "parked"

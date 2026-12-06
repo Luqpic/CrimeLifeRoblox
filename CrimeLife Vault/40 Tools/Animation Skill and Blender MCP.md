@@ -1,7 +1,7 @@
 ---
 type: tool
 tags: [tool, skills, animation, blender, mcp]
-updated: 2026-12-05
+updated: 2026-12-06
 sources: ["70 Batches/2026-12-02 Finisher and Dazed Rework With Animation Skill.md", ".claude/skills/animate-roblox-characters/SKILL.md and references/*.md (github.com/dillydog580/animate-roblox-characters, commit 9f73625)", ".mcp.json", "OBT Vault/40 Tools/Animation Skill and Blender MCP.md (same setup)", "70 Batches/2026-12-02 Animation Skill and Blender MCP.md"]
 ---
 
@@ -107,3 +107,10 @@ Related: [[Animation Pipeline]] · [[Roblox Skills]] · [[Tools MOC]]
 ## Learned on the crawl, stomp and phone clips (2026-12-05 night)
 - `crawl_clips.py` on `Crawl_work.blend` (a copy of Civilians_work.blend) reuses `getup_clips.derive` / `review`; export with the `enable_bundled_addon` bypass, `make_ks.py` entries (Crawl full / Action4 loop, Stomp full / Action4, PhoneEar `rarm` / Action2 loop), `upload_anims.py 4998611 --prefix Player_Civ...`.
 - A lying body's hands by IK in the character frame never got ahead of the head (the arm model's elbow range): the crawl's arms are joint angles (a forward raise of about 160 points along the floor when face down). [[70 Batches/2026-12-05 Night Bugs Crawl Stomp Armed Police Civilian Props|2026-12-05 Night Bugs Crawl Stomp Armed Police Civilian Props]]
+
+## Learned on the crew ability clips (2026-12-06)
+- `crew_clips.py` on `Crew_work.blend`: helpers `pose(body, ik, knees, **arm_kw)`, `UP(torso, head)` for upper-body clips, `TOOL_ARM` keeps the right hand's Tool low; `KNEES_OUT` for squats (knees over the toes, not into each other).
+- **A hand to the mouth puts the forearm through the head** at Roblox proportions: the whistle became point and wave. Keep IK hand targets in front of the face (Forward about 4.1 or more at head height).
+- **A hip lift of a few hundredths in a raise pose shows as foot drift** in the audit (0.04 on the slam): keep hips at 0 in poses with planted feet.
+- **The waist breaks past about -30 degrees** of UpperTorso pitch on a squat: the slam uses -28 plus LowerTorso -20.
+- GIFs on a budget: `civ.review` every second frame at 240 px (7 clips in two calls, 49 s and 79 s), `compose_views.py`, then `build_animation_preview.py --fps 15`. [[70 Batches/2026-12-06 Crew Ability Clips|2026-12-06 Crew Ability Clips]]

@@ -685,6 +685,7 @@ local safeCode = SafeCode.new({
 	display = workspace.BankVault["Code Combination"].SurfaceGui.Code,
 })
 bank:RegisterComponent(safeCode)
+require(Heist.Services.HeistEvents).codes.Bank = function() return safeCode:GetCode() end -- (Professor)
 
 local safeById = {}
 local safeObjects = {}

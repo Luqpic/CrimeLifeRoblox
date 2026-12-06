@@ -35,6 +35,7 @@ local CrewConfig = require(ReplicatedStorage.Crew.Config)
 local DAMAGE_ATTRIBUTE = require(ReplicatedStorage.Blaster.Constants).DAMAGE_ATTRIBUTE
 local ENEMY_TAG = require(ReplicatedStorage.Enemy.Constants).ENEMY_TAG
 local RosterService = require(script.Parent.RosterService)
+local CrewAbilities = require(script.Parent.CrewAbilities)
 
 local CrewService = {}
 CrewService.TEMPLATE = "Offender"
@@ -688,6 +689,9 @@ local function abilities(owner: Player, crew: { [number]: Member }, now: number)
 	end
 end
 
+-- what Crew.CrewAbilities (the clip abilities, 2026-12-06) uses from here
+local ABILITY_CTX = { alive = alive, news = RosterService.news, ownerParts = ownerParts, burst = burst }
+
 local function tick(member: Member, EnemyAI: any)
 	local ai = member.ai
 	if not ai then
@@ -730,6 +734,7 @@ function CrewService.start()
 	started = true
 	local EnemyAI = require(ServerScriptService.Enemy.Scripts.EnemyAI) :: any
 	buildLooks() -- (B6: the 25 looks, loading in the background)
+	CrewAbilities.start()
 	Players.PlayerRemoving:Connect(function(owner: Player)
 		for _, member in CrewService.crews[owner] or {} do
 			remove(member)
@@ -752,6 +757,10 @@ function CrewService.start()
 			local okAbility, errAbility = pcall(abilities, owner, CrewService.crews[owner] or {}, os.clock())
 			if not okAbility then
 				warn("[Crew] " .. tostring(errAbility))
+			end
+			local okClip, errClip = pcall(CrewAbilities.step, owner, CrewService.crews[owner] or {}, os.clock(), ABILITY_CTX)
+			if not okClip then
+				warn("[Crew] " .. tostring(errClip))
 			end
 		end
 		task.wait(CrewService.TICK)

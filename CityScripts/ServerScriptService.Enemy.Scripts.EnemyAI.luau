@@ -887,8 +887,10 @@ end
 -- canDamageHumanoid lets their shots land.
 function EnemyAI:_hostileTo(model: Model): boolean
 	local mine, theirs = self:_faction(), model:GetAttribute("Faction")
-	if not (mine ~= nil and theirs ~= nil and mine ~= theirs and model ~= self.character) or self.peaceful then
-		return false -- (peaceful: a crew member ordered to stay out of fights, crew B4)
+	if not (mine ~= nil and theirs ~= nil and mine ~= theirs and model ~= self.character) or self.peaceful
+		or model:GetAttribute("CrewHidden")
+	then
+		return false -- (peaceful: a crew member ordered to stay out of fights, crew B4; CrewHidden: Ghost's ability)
 	end
 	-- A player's crew and the police fight only while that player is wanted (2026-12-06, crew phase B2).
 	-- Heist guards (Police, WitnessRole Guard) and a crew leave each other alone: a crew's shot does not hurt a guard
