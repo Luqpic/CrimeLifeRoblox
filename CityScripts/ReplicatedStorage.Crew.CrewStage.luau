@@ -270,12 +270,19 @@ local function newActor(key: string, locked: boolean): Actor?
 		;(animator :: Animator).Parent = humanoid
 	end
 	actor.animator = animator
-	local idle = locomotionAnimations.get("idle")
-	local t = idle and load(actor, idle.AnimationId, Enum.AnimationPriority.Core, true)
+	-- its own idle (Crew.Config.IDLE, 2026-12-08), which is also its standing loop; the shared idle and LOOPS only for
+	-- a character without one
+	local own = CrewConfig.idleAnimation(key)
+	local shared = locomotionAnimations.get("idle")
+	local idle = own or (shared and shared.AnimationId)
+	local t = idle and load(actor, idle, Enum.AnimationPriority.Core, true)
 	if t then
 		t:Play(0)
 	end
-	local loop = LOOPS[(ORDER[key] or 1) % #LOOPS + 1]
+	if not locked then
+		CrewConfig.holdProp(model, key) -- its idle prop (cash, coin, cards, flask, phone), if it has one
+	end
+	local loop = if own then "" else LOOPS[(ORDER[key] or 1) % #LOOPS + 1]
 	actor.loop = if loop ~= "" then load(actor, loop, Enum.AnimationPriority.Action, true) else nil
 	return actor
 end
@@ -473,7 +480,8 @@ function CrewStage.open(rect: () -> (Vector2, Vector2), picked: (number) -> (), 
 	f.Name = "CrewStageActors"
 	f.Parent = Workspace
 	folder = f
-	lamps = { lamp("KeyLight", 2.2, 50, false), lamp("TopLight", 4, 40, true) }
+	-- (2026-12-08, crew polish: 2.2 and 4 burnt a white suit out to a glow; the room's strip lights and bloom add to them)
+	lamps = { lamp("KeyLight", 1.4, 50, false), lamp("TopLight", 2.2, 40, true) }
 	local camera = Workspace.CurrentCamera
 	savedFov = if camera then camera.FieldOfView else 70
 	RunService:BindToRenderStep("CrewStageCamera", Enum.RenderPriority.Camera.Value + 10, step)

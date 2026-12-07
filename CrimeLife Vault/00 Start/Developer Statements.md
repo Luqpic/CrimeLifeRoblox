@@ -1,7 +1,7 @@
 ---
 type: reference
 tags: [start, developer, rules, statements]
-updated: 2026-12-07
+updated: 2026-12-08
 sources: ["90 Reference/Original Prompts/Tycoon/ (all 12 prompts, 2026-11-14 to 2026-11-30)", "80 Decisions/ (all nine decision notes)", "10 Rules/ (the quotes each rule cites)", "~/.claude/projects/-Users-luqpic-Documents-Roblox/memory/ (CrimeLife-relevant entries)"]
 ---
 
@@ -239,6 +239,11 @@ The full wording of each request is in [[Original Prompts]]; every picker answer
 ## Night bugs, crawl and stomp, armed police, props (2026-12-05 night)
 - Cuffed: "break out of any GUI or menu", "hide all of your GUIs, zoom in the camera slightly to focus that you got handcuffed" (picker: only the break-free puzzle stays). "You can hurt other cars but not your car" (picker: half). Collisions "very sensitive ... in narrow areas like behind the SlowFoods". The aim must glide. A crashed-into car must not bug. "the player must stay in the car" when a car next to it explodes. Vault police spawn outside the vault; vault prompt 5 s. No floating police cars. Running people over costs the car little.
 - "Add crawl animation for enemies/police/civilians when they are crawling" (picker: crawl away, then get up); "Add a stomp finisher (only happens when they are in the ground or crawling)" (picker: the finisher prompt). "Armed police comes once you are in 4 stars or above" (a mix); "Police can't do roll, only the armed one can". "Add more props to civilians, than just suitcases" (all four groups). "ensure to ask yourself whether the decisions and the output is fun and as intended as our vision and not buggy too". Saving allowed this batch ([[90 Reference/Original Prompts/Tycoon/2026-12-05 Night Bugs Crawl Stomp Armed Police Civilian Props|the prompt]]).
+
+## Real-name crew, idles, props, police sets, crew polish (2026-12-07 night)
+- "Actually switch all the crew into real tv show, movies and game criminals, I think this could be our key selling point of our game, makes teh gacha more exciting". Picker: "For now we use real names, later we will change to Homage names (applies to previous characters too)". The developer's 35 list; game characters are in now.
+- "Add an animation for all idles of the crew"; "Each legendary have their own special abilities with VFX (find creator store or create it)"; "Add props to aniamtion such as cash to robbing registers, id cards to atms, ect."; "Polish up the crew module"; "Remake teh sprinting animation of the player, I like the civilian's runs."; "Police force all have their own respective animations (idle, shoot, run, ect.)". Pickers: Marketplace clips plus Route C ("don't worry about usage and I will open blender"), Police + Armed Police, all four prop groups, all four polish areas, "Save after each part".
+- Looks: "ensure they look as 1:1 to their fictional self ... No awkward designs"; "pick the most accurate or appropiate shirt and pants, ensure their style is leaning more to cartoon like than realism (no outline, ect.)"; "ensure teh skin tone matches woth their heads, and hands". [[90 Reference/Original Prompts/Tycoon/2026-12-07 Night Real Icons Animations Props Police Crew Polish|prompt]] [[70 Batches/2026-12-07 Night Real Names Idles Props Police Crew Polish|2026-12-07 Night Real Names Idles Props Police Crew Polish]]
 
 ## Player text and content
 - No dash as punctuation in player text (OBT rule, 2026-10-25, carried over). [[Player-Facing Text]]

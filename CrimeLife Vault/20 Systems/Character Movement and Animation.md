@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, animation, movement, roll, ledge, city]
-updated: 2026-12-02
+updated: 2026-12-08
 sources: [".superpowers/sdd/2026-11-20-admin-anim-thirdperson/progress.md", ".superpowers/sdd/2026-11-20-admin-anim-thirdperson/task-1-report.md", ".superpowers/sdd/2026-11-20-admin-anim-thirdperson/task-1-review.md", "CityMerge/after-import.md (Task 1 and Task 1 review fixes, 2026-11-20)", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -56,3 +56,12 @@ See [[Batch Log]].
 
 ## Strafing (checked 2026-12-02)
 With the shoulder view on (the root faces the camera), `Movement` blends the directional clips `Walk_`, `Jog_`, `Run_` x F / B / L / R (each with a `Legs` layer; `PlayerMovement.Animations`) by the move direction against the facing (`dirW`); a sprint-speed strafe stays a run. Strafing right measured `Run_R` 0.68, `Jog_R` 0.20, `Walk_R` 0.12, all loaded in the local file. A brief that calls for "strafe clips" is already met. [[2026-12-02 Puzzle Death Slot Reels Glued Overheads Combat Feel]]
+
+## Sprint is the civilians' run (2026-12-07 night)
+- **The clips:**
+  - `PlayerMovement.Animations.Sprint` is the civilians' run (`136801098480203`, Animate2's run clip).
+  - `SprintLegs` is its legs-only copy (`123002738490403`, uploaded to the group). It plays at Action4 under a held tool's hold, in step.
+- **Speed:** `BaseSpeed.Sprint` is 19, the civilians' own speed ratio, so the clip plays at about 2x at the 38 studs/s sprint.
+- **Why not feet-true:** the high-knee stride plants the foot at only 10.4 studs/s, so a feet-true rate would be 3.7x, about 10 steps a second.
+
+[[70 Batches/2026-12-07 Night Real Names Idles Props Police Crew Polish|2026-12-07 Night Real Names Idles Props Police Crew Polish]]

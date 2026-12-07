@@ -62,6 +62,7 @@ Clips.uses = {
 	ATM = { "CrimeATMLoop", "CrimeRegister" }, -- ATMs: Rob ATM, Rip Out ATM (held)
 	ATMOpen = { "CrimeATMHack" }, -- first, the device into the card slot
 	Type = { "CrimeType", "DeviceBrowse" }, -- the computer hack, the safe keypad
+	Hack = { "DeviceBrowse" }, -- a phone in both hands: the camera hack, reading the hacked code (2026-12-08, with HeldProps' Phone)
 	PickUp = { "CrimePickUp", "RepairKneel" }, -- picking something up
 	KneelDown = { "RepairKneel" }, -- safes, C4, lockpicks, deposit boxes: down first
 	KneelLoop = { "RepairLoop" }, -- then this while it lasts

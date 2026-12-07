@@ -1,7 +1,7 @@
 ---
 type: open
 tags: [open-items, bugs, watch-list]
-updated: 2026-12-07
+updated: 2026-12-08
 sources: [".superpowers/sdd/2026-11-17-known-issues-pass/progress.md", ".superpowers/sdd/2026-11-17-police-and-wanted/progress.md", "CrimeLifeRoblox/CityMerge/police/final-run.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/*.md (Status lines and Notes)", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/*.md (Status lines and Notes)", "CrimeLifeRoblox/docs/superpowers/specs/2026-09-23-persistence-phase-3-design.md", "CrimeLifeRoblox/docs/superpowers/specs/2026-09-23-renown-phase-2-design.md", ".superpowers/sdd/2026-11-18-open-items-pass/open-items-closure.md", ".superpowers/sdd/2026-11-18-open-items-pass/progress.md", ".superpowers/sdd/2026-11-18-open-items-pass/task-1-report.md to task-6-report.md", ".superpowers/sdd/2026-11-20-admin-anim-thirdperson/progress.md", ".superpowers/sdd/2026-11-20-admin-anim-thirdperson/task-1-report.md to task-3-4-report.md", ".superpowers/sdd/2026-11-20-admin-anim-thirdperson/task-1-review.md, task-2-review.md, task-3-4-review.md, task-3-security-review.md", "CityMerge/after-import.md (2026-11-20 blocks)"]
 ---
 
@@ -10,6 +10,27 @@ sources: [".superpowers/sdd/2026-11-17-known-issues-pass/progress.md", ".superpo
 Harvested on 2026-11-14 (city items added the same day; 2026-11-15 items from [[2026-11-15 FPS Systems Into City]] added; 2026-11-16 items from [[2026-11-16 Robbery Systems Into City]]; 2026-11-17 items from [[2026-11-17 Police and Wanted]] and [[2026-11-17 Known Issues Pass]]; 2026-11-18 items from [[2026-11-18 Open Items Pass]]; 2026-11-20 items from [[2026-11-20 Admin Animations Third Person]]) from every change log whose `Status:` or Notes say not verified, needs a person, follow-up or later. Each item names its source; the date is the source's date. When an item closes, remove it here and say so in the batch note. Systems: [[Systems MOC]]. How to re-check: [[Regression Suite]].
 
 ## Needs the developer
+- **After the real-name crew, idles, props and police sets (2026-12-07 night).**
+  1. **Looks:** walk all 35 in the CREW line-up or the admin CREW tab (F2). Say which face, outfit or skin isn't 1:1 with the character, and which item to swap (ids in `Crew.Config.LOOKS`).
+  2. **Abilities:** hire the Legendary eight (admin GIVE) and start a fight with a gang and with the police. Say if each VFX, sound and cooldown reads right:
+     - Joker's gas;
+     - Heisenberg's flask;
+     - the Don's offer;
+     - Wick's dash;
+     - Montana's grenades;
+     - Trevor's rampage;
+     - 47's ghost;
+     - Morgan's Dead Eye.
+  3. **Idles and props:** stand still with a crew. Say which idle doesn't fit its character, and whether the cash count, coin flip, cards, flask and phones read right.
+  4. **Sprint:** sprint with and without a gun (the civilians' run at 2x).
+  5. **Police:** watch a patrol (holstered walk, radio, notepad, flashlight) and a chase.
+  6. **Robbery props:** rob a register, an ATM, a safe and a hack.
+  7. **Crate:** do a single recruit roll. Say if the pedestal hero, light, sting and timing (1.9 s, 2.6 s for a Legendary) feel right.
+  8. **CrewFade:** say if a member fading when it covers you feels right.
+  9. **Calls:** confirm Claude's calls in [[CrimeLife Tycoon Decisions]] and [[Enemy and World Decisions]].
+  10. **Phone:** the crew menu busts and the reveal panel; not seen in the emulator.
+  11. **Later:** homage names, when you want them (a data edit of `name`).
+  [[70 Batches/2026-12-07 Night Real Names Idles Props Police Crew Polish|2026-12-07 Night Real Names Idles Props Police Crew Polish]]
 - **After the admin CREW tab (2026-12-07).** Open F2, then CREW: check the 3D tiles, the big viewer and drag, and GIVE (on yourself or a picked player). Say if the tab name (CREW, not CHARACTERS) and the tile size suit you. Phone not seen in the emulator. [[70 Batches/2026-12-07 Admin Character Preview|2026-12-07 Admin Character Preview]]
 - **After the 10 icons (2026-12-07).**
   1. Open CREW and walk the line-up: say if each icon reads as its icon (Jester, The Chemist, The Don, Baba Yaga, Big Tony, Mayhem, Razor Tom, Red Mask, Nitro, Jackdaw), and which item to swap.
@@ -241,6 +262,8 @@ All from [[2026-11-21 Vault Police Realistic Heat Quest HUD Patrols Sneak Camera
 - **Local file vs cloud place**: the batch is in `Roblox Games/Crimelife city.rbxl` only; the cloud place "Crimelife Tycoon" (the working copy since 2026-11-20) does not have it. Decide which copy goes forward.
 - **Jewel carry speed** read 5.5 WalkSpeed while carrying (the carry cap is 12; the gold bar has the same path); check the feel.
 - **Two `rbxassetid://1` "asset not found" warnings** on the client in Play: nothing in the place holds that id as a property; not from this batch (unchecked before it).
+- **Flaky heist timing tests** (2026-12-07 night): a different real-time test fails now and then (a light fade, a UI slide, a supply timer) and passes on rerun. Worth making them time-independent. [[70 Batches/2026-12-07 Night Real Names Idles Props Police Crew Polish|2026-12-07 Night Real Names Idles Props Police Crew Polish]]
+- **Stale mirrors in `CityScripts`** (seen 2026-12-08): the quest scripts' mirrors (quarantined in B7, now under `ServerStorage.CityQuarantine.QuestsScrapped`), `ServerStorage.AdminPanel...` copies and 25 file names padded with spaces have no script at that path in the place. Prune or re-export them. [[70 Batches/2026-12-07 Night Real Names Idles Props Police Crew Polish|2026-12-07 Night Real Names Idles Props Police Crew Polish]]
 - **Client sounds not authorized on the local file** (seen 2026-11-29): `SoundService.Main.Character` holds 18 copies each of 109353553631662, 130534131095313 and 129018550886739, made at run time on the client; "User is not authorized" on `Crimelife city.rbxl` (PlaceId 0). All nine failing ids, the six later ones included (94326126511116, 117185816509314, 117454231326703, 71482608669492, 106116361617365, 80026580557237), are the water footstep, landing and jump sounds in `ReplicatedStorage.Modules.FootstepModule` (found 2026-11-30). Check in the cloud place before sharing the assets.
 
 ### Product calls waiting

@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, admin, security, ui, city]
-updated: 2026-12-07
+updated: 2026-12-08
 sources: [".superpowers/sdd/2026-11-20-admin-anim-thirdperson/admin-design.md", ".superpowers/sdd/2026-11-20-admin-anim-thirdperson/task-3-4-report.md", ".superpowers/sdd/2026-11-20-admin-anim-thirdperson/task-3-4-review.md", ".superpowers/sdd/2026-11-20-admin-anim-thirdperson/task-3-security-review.md", "CityMerge/after-import.md (Admin blocks, 2026-11-20)", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -93,3 +93,10 @@ How it is built:
 - 2026-11-20: built and reviewed in one night (31 actions, panel, hooks, 25 specs, then 26 after the fixes); fixes for a role lost mid-session, spectate after a respawn, a quadratic text pattern, the staff-naming attribute, the god-guard leak, kick and ban filter fallback and the announce gap. Saved as place versions 21 and 23. [[2026-11-20 Admin Animations Third Person]]
 
 See [[Batch Log]].
+
+## CREW tab through Crew.Portrait (2026-12-07 night)
+The tiles and the big viewer get their copies from `ReplicatedStorage.Crew.Portrait`, shared with the crate and the crew menu:
+- the tiles use `copy(key, false)` and `aim(view, model, true)`;
+- the viewer uses `copy(key, true)` and `animate`.
+
+So the viewer plays each character's own idle, with its prop where it has one. [[70 Batches/2026-12-07 Night Real Names Idles Props Police Crew Polish|2026-12-07 Night Real Names Idles Props Police Crew Polish]]

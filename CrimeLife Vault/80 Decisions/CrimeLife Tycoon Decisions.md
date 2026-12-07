@@ -1,13 +1,27 @@
 ---
 type: decision
 tags: [decision, tycoon, merge, crimelife-tycoon]
-updated: 2026-12-07
+updated: 2026-12-08
 sources: [".superpowers/sdd/2026-11-17-known-issues-pass/progress.md", ".superpowers/sdd/2026-11-17-police-and-wanted/progress.md", "CrimeLifeRoblox/docs/superpowers/specs/2026-11-17-police-and-wanted-design.md", ".superpowers/sdd/2026-11-16-robbery-systems-into-city/progress.md", "CrimeLifeRoblox/CityMerge/phase3/classification.md", ".superpowers/sdd/2026-11-15-fps-systems-into-city/progress.md", "The developer's request and answers in the 2026-11-14 planning session", "CrimeLife Vault/90 Reference/Tycoon Market Research 2026-11.md", "CrimeLife Vault/90 Reference/Four Places Survey 2026-11-14.md"]
 ---
 
 # CrimeLife Tycoon Decisions
 
 The product calls for **CrimeLife Tycoon**: the game made by merging FPS System, Robbery System and the tycoon building into Crimelife City. Evidence: [[Tycoon Market Research 2026-11]] and [[Four Places Survey 2026-11-14]]. The design is `docs/superpowers/specs/2026-11-14-crimelife-tycoon-design.md`, approved by the developer on 2026-11-14 ("Approve design"). Build plans are written one phase at a time in `docs/superpowers/plans/`.
+
+## 2026-12-07 night: real names, idles, Legendary abilities, crate hero, crew polish
+[[70 Batches/2026-12-07 Night Real Names Idles Props Police Crew Polish|2026-12-07 Night Real Names Idles Props Police Crew Polish]]:
+- **Picked by the developer:** real names for all 35 now, homage names later (this replaces the icons' "homage names, never the real names; no game characters"); the developer's 35 list; Marketplace clips plus Route C; all four polish areas; save after each verified part.
+- **Keys kept, names changed:** saved rosters keep working and the homage rename is a data edit.
+- **Agent 47 took Goldie's Legendary slot, Thomas Shelby Goldie's money** (double ATM, the 20 % share). The Boss's rally is gone; Arthur Morgan keeps the 15 % damage lift and gets Dead Eye.
+- **Idles from Roblox's own packs** (they play in any experience); prop idles are Route C arm layers over them.
+- **A calm member puts its gun away** after 1.5 s still and draws it the moment it moves or fights.
+- **The hero step runs for a single roll or a ten with an Epic or better best;** a ten of Commons does not stop on the pedestal.
+- **Tier stings from APM Music on the Creator Store** (free): Common `9039712090`, Rare `9039712094`, Epic `9045298695`, Legendary `9045751375`.
+- **The stage card faces keep letters:** a ViewportFrame draws nothing in that SurfaceGui; the 3D character shows on the pedestal and in the reveal panel.
+- **CrewFightGui steps aside for every menu**, not only the crew menu.
+- **CrewFade:** only your own crew, only while it covers you on screen (a twelfth of your box), for you only; its plate hides with it.
+- **The line-up lamps are key 1.4, top 2.2** (were 2.2 and 4: a white suit burnt out).
 
 ## 2026-12-07: the admin CREW tab, picks and Claude's calls to confirm
 [[70 Batches/2026-12-07 Admin Character Preview|2026-12-07 Admin Character Preview]]:

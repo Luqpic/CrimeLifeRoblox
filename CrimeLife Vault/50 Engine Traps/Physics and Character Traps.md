@@ -1,7 +1,7 @@
 ---
 type: trap
 tags: [trap, physics, character, humanoid, raycast]
-updated: 2026-12-06
+updated: 2026-12-08
 sources: ["70 Batches/FPS System/FPS-Carried-Weapons-Absorbed-Hits.md", "70 Batches/FPS System/FPS-Clustered-Enemies-Stop-Attacking.md", "70 Batches/FPS System/Enemies-Climbing-Each-Other-And-Nameplate-Gap.md", "70 Batches/FPS System/FPS-Shotgun-Kill-Knockback.md", "70 Batches/FPS System/FPS-RPG-Gamepass-Launcher.md", "70 Batches/FPS System/FPS-Viewmodel-KeyframeSequence-Export.md", "70 Batches/FPS System/FPS-Knife-Bleed-Melee.md", "70 Batches/FPS System/FPS-Baton-Stun-Becomes-A-Stagger.md", "OBT Vault/50 Engine Traps/Physics and Character Traps.md (generic traps)", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-1-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-2-report.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -235,3 +235,10 @@ A beat point within 8 to 14 studs of an upstairs post can be in the air over the
 - **A wheel sphere meeting a wall is not the road**: weighted out to nothing, the wheel lost its spring and the car sagged into the wall; cast a thin ray under the hub instead. [[70 Batches/2026-12-05 Night Bugs Crawl Stomp Armed Police Civilian Props|2026-12-05 Night Bugs Crawl Stomp Armed Police Civilian Props]]
 - **A car's hold-still makes it a wall**: the parked branch cancels any speed under 1.5 studs/s, so a pushed car never starts moving; knocked cars need a free roll. [[70 Batches/2026-12-05 Night Bugs Crawl Stomp Armed Police Civilian Props|2026-12-05 Night Bugs Crawl Stomp Armed Police Civilian Props]]
 - **A standing humanoid cancels a velocity set on its root**: a 45 studs/s knockback on an NPC's `AssemblyLinearVelocity` read 4 a moment later (the humanoid's ground control). Push by stepping `PivotTo` over a few frames (ray-checked for walls), or change its state first. [[70 Batches/2026-12-06 Crew Ability Clips|2026-12-06 Crew Ability Clips]]
+
+## Animation and rig traps (2026-12-07 night)
+- **A dead Humanoid's Animator plays nothing.** A death clip started in `_enterDead` stayed at time 0 and weight 0. The death is the ragdoll and the shot's push ([[Police and Wanted]]).
+- **`ApplyDescription` doesn't colour a part welded onto the head.** The crew rig's visible head is a block (`Head.ClassicHead`, with the face) welded over the mesh head, so every skin kept a light orange face. Paint it after applying the description (`CrewService.dress`).
+- **Blocky fists are a stud wide, so a prop gripped inside the fist vanishes.** A radio showed only its antenna, and a flashlight disappeared into the pistol grip. Grip the prop in front of or on top of the fist, measured at the clip's hold frame with the clip frozen on a bench rig (`HeldProps.GRIPS`).
+- **A prop model with unwelded parts falls apart in the hand.** Only the part welded to the hand follows; the rest stays behind or drops. `HeldProps.attach` welds every part to the main part and makes them massless and non-colliding.
+[[70 Batches/2026-12-07 Night Real Names Idles Props Police Crew Polish|2026-12-07 Night Real Names Idles Props Police Crew Polish]]

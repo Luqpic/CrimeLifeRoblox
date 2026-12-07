@@ -1,7 +1,7 @@
 ---
 type: moc
 tags: [batch, moc]
-updated: 2026-12-07
+updated: 2026-12-08
 sources: ["git log of Luqpic/CrimeLifeRoblox"]
 ---
 
@@ -13,6 +13,7 @@ Before 2026-11-14 every change was a change log (`FPSSystem/*.md`, `RobberySyste
 
 | Date | Place | Batch | What |
 |---|---|---|---|
+| 2026-12-07 night | City (local file `Crimelife city.rbxl`, **saved by Claude** after each part, allowed) | [[70 Batches/2026-12-07 Night Real Names Idles Props Police Crew Polish|2026-12-07 Night Real Names Idles Props Police Crew Polish]] | All 35 crew under real names with new Avatar Shop looks and the head painted the skin's colour; a signature ability with VFX for each Legendary (gas, flask, offer, dash, grenades, rampage, ghost, Dead Eye; all fired live); an own idle for all 35 from Roblox's packs, calm members put the gun away, 6 prop idles (Route C); the civilian run as the sprint (+ legs copy); Police and Armed Police idle, walk, run, hit and holster by attribute; `HeldProps` (cash, ID card, C4, phone, radio, notepad, flashlight) in robbery, police and crew clips; crew polish: `Crew.Portrait`, a pedestal hero with tier light and stings, busts in the crew menu, `CrewFade`. City 463 / 463, heist 788 / 0. |
 | 2026-12-07 | City (local file `Crimelife city.rbxl`, NOT saved) | [[70 Batches/2026-12-07 Admin Character Preview|2026-12-07 Admin Character Preview]] | A CREW tab in the admin panel: all 35 crew in a 3D grid, the picked one big playing the idle clip and turned by drag, and an owner-only GIVE (`giveCrew`) to the player picked on PLAYERS. City 456 / 456, heist 788 / 0. |
 | 2026-12-07 | City (local file `Crimelife city.rbxl`, NOT saved) | [[70 Batches/2026-12-07 Crew Icons|2026-12-07 Crew Icons]] | Ten film and TV icons as crew recruits under homage names (Jester, The Chemist, The Don, Baba Yaga, Big Tony Legendary; Mayhem, Razor Tom, Red Mask, Nitro, Jackdaw Epic), dressed from the Avatar Shop; each reuses a built ability through `Config.ABILITY_OF`. Long names shrink to fit the crew menu cards. City 455 / 455, heist 788 / 0. |
 | 2026-12-07 | City (local file `Crimelife city.rbxl`, **saved by Claude**, allowed) | [[70 Batches/2026-12-07 Crew B7 Turfs Challenges Scrap Quests|2026-12-07 Crew B7 Turfs Challenges Scrap Quests]] | Crew B7 and the quests gone. The six gang turfs can be taken and held by a crew ($150 a minute); rival players' crews fight in them; crew challenges from the player card (ring, 2 min, 10 % of cash). The quest module is quarantined: slot 1 open from the start, a free first recruit, a one-time how-to-play card; XP from robberies (the Bank too), turfs, challenges and crew kills. City 455 / 455, heist 788 / 0. |

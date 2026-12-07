@@ -158,8 +158,36 @@ return function(t)
 				expect.truthy(CrewConfig.byKey[key] and CrewConfig.byKey[ability] and CrewConfig.ABILITY_OF[ability] == nil)
 				expect.truthy(CrewConfig.ABILITY_LIVE[ability])
 			end
-			expect.equal(CrewConfig.ability("TheDon"), "TheBoss")
+			expect.equal(CrewConfig.ability("Mayhem"), "Knuckles")
 			expect.equal(CrewConfig.ability("Patch"), "Patch")
+			-- every Legendary its own signature ability (2026-12-07 night); Thomas Shelby his own money (Goldie is Agent 47)
+			for _, def in CrewConfig.byRarity.Legendary do
+				expect.equal(CrewConfig.ability(def.key), def.key)
+			end
+			expect.equal(CrewConfig.ability("RazorTom"), "RazorTom")
+		end)
+
+		t.test("idles (2026-12-08): every character has its own idle, an asset id; no stray keys", function()
+			for _, def in CrewConfig.CHARACTERS do
+				local id = CrewConfig.idleAnimation(def.key)
+				expect.truthy(id and string.match(id, "^rbxassetid://%d+$"))
+			end
+			for key in CrewConfig.IDLE do
+				expect.truthy(CrewConfig.byKey[key])
+			end
+			expect.equal(CrewConfig.idleAnimation("Nobody"), nil)
+			-- the prop idles: a character, a built prop with its PrimaryPart, a clip; a keyed joint names its moving part
+			local props = game:GetService("ReplicatedStorage").HeldProps -- (Crew.Props until the robbery props joined them)
+			for key, spec in CrewConfig.PROP_IDLE do
+				expect.truthy(CrewConfig.byKey[key])
+				local template = props:FindFirstChild(spec.prop)
+				expect.truthy(template and template:IsA("Model") and template.PrimaryPart)
+				expect.truthy(string.match(spec.clip, "^%d+$") and (spec.part == "RightHand" or spec.part == "LeftHand"))
+				if spec.joint then
+					expect.equal(template.PrimaryPart.Name, spec.prop)
+				end
+			end
+			expect.equal(CrewConfig.holdProp(Instance.new("Model"), "BigTony"), nil) -- no hand: nothing
 		end)
 
 		t.test("slots: 1 from the start (B7), 2 at level 5, 3 at 15, 4 and 5 bought in order", function()
@@ -325,6 +353,14 @@ return function(t)
 			expect.truthy(fakeEnemy(offender):_hostileTo(crew))
 			crew:SetAttribute("CrewHidden", true)
 			expect.equal(fakeEnemy(offender):_hostileTo(crew), false)
+			-- Agent 47's ghost (2026-12-07 night): a Ghosted character is noticed by nobody, even crouched next to them
+			local Stealth = require(ServerScriptService.Movement.Scripts.Stealth)
+			local body = Instance.new("Model")
+			body:SetAttribute("StealthRange", 20)
+			expect.equal(Stealth.noticeRange(body, 100), 20)
+			body:SetAttribute("Ghosted", true)
+			expect.equal(Stealth.noticeRange(body, 100), 0)
+			body:Destroy()
 			for _, def in CrewConfig.CHARACTERS do
 				if def.ability then
 					expect.truthy(CrewConfig.ABILITY_LIVE[def.key])
@@ -362,6 +398,29 @@ return function(t)
 			local room = workspace:FindFirstChild("CrewRoom")
 			local spots = room and room:FindFirstChild("Spots")
 			expect.truthy(spots and spots:FindFirstChild("Center"))
+		end)
+
+		-- (2026-12-08, crew polish) the shared copy the crate, the crew menu and the admin tab show
+		t.test("Portrait: a copy stands on the origin facing -Z, its root anchored when animated; none for an unknown key", function()
+			local Portrait = require(ReplicatedStorage.Crew.Portrait)
+			expect.equal(Portrait.copy("NoSuchKey", true), nil)
+			local looks = ReplicatedStorage:FindFirstChild("CrewLooks")
+			local key = "BigTony"
+			if not (looks and looks:FindFirstChild("Crew_" .. key)) then
+				return -- (the looks are built at server start: none in a bare run)
+			end
+			local model, lift = Portrait.copy(key, true)
+			expect.truthy(model)
+			local m = model :: Model
+			m:PivotTo(lift)
+			local box, size = m:GetBoundingBox()
+			local root = m:FindFirstChild("HumanoidRootPart") :: BasePart
+			expect.truthy(math.abs(box.Position.Y - size.Y / 2) < 0.6) -- the feet at 0 (within the shoe soles)
+			expect.truthy(root.CFrame.LookVector:Dot(Vector3.new(0, 0, -1)) > 0.99)
+			expect.truthy(root.Anchored)
+			expect.falsy((m:FindFirstChild("Head") :: BasePart).Anchored)
+			expect.equal((m:FindFirstChildOfClass("Humanoid") :: Humanoid).DisplayDistanceType, Enum.HumanoidDisplayDistanceType.None)
+			m:Destroy()
 		end)
 	end)
 	EnemyAI.crewWanted = savedWanted

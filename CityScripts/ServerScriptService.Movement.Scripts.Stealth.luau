@@ -53,8 +53,12 @@ function Stealth.coverSides(origin: Vector3, cast: (Vector3, Vector3) -> boolean
 	return blocked
 end
 
--- The notice range a watcher uses for this character: min(theirs, the character's StealthRange).
+-- The notice range a watcher uses for this character: min(theirs, the character's StealthRange). 0 while it is Ghosted
+-- (Agent 47's ability, Crew.CrewAbilities, 2026-12-07 night): nobody notices it.
 function Stealth.noticeRange(character: Instance?, normal: number): number
+	if character and character:GetAttribute("Ghosted") then
+		return 0
+	end
 	local range = character and character:GetAttribute("StealthRange")
 	if typeof(range) == "number" then
 		return math.min(normal, range)

@@ -640,8 +640,9 @@ end)
 
 local CrewConfig = require(ReplicatedStorage:WaitForChild("Crew"):WaitForChild("Config"))
 local RARITY_COLORS = require(ReplicatedStorage:WaitForChild("Gacha"):WaitForChild("Config")).COLORS
-local locomotionAnimations = require(ReplicatedStorage:WaitForChild("Movement"):WaitForChild("Scripts")
-	:WaitForChild("locomotionAnimations")) :: any
+-- (2026-12-08, crew polish: the copies, the camera and each character's own idle with its prop come from Crew.Portrait,
+-- shared with the recruit crate)
+local CrewPortrait = require(ReplicatedStorage:WaitForChild("Crew"):WaitForChild("Portrait"))
 local crewPage = pages.CREW
 local crewGrid = crewPage.Grid
 local crewViewer = crewPage.Viewer
@@ -656,59 +657,16 @@ local crewLift = CFrame.identity -- the big copy standing at the origin facing t
 local crewTurn = 0
 local crewBuilt = false
 
-local function crewLook(key: string): Model?
-	local looks = ReplicatedStorage:FindFirstChild("CrewLooks")
-	local look = looks and looks:FindFirstChild("Crew_" .. key)
-	return if look and look:IsA("Model") then look else nil
-end
-
--- A copy for a viewport, feet on the origin and facing the camera (-Z) once pivoted to the returned CFrame. No name or
--- health bar, no state machine; `animated` keeps only the root anchored so an Animator can pose the rest.
-local function viewCopy(look: Model, animated: boolean): (Model?, CFrame)
-	local model = look:Clone()
-	local humanoid = model:FindFirstChildOfClass("Humanoid")
-	local root = model:FindFirstChild("HumanoidRootPart")
-	if not (humanoid and root and root:IsA("BasePart")) then
-		model:Destroy()
-		return nil, CFrame.identity
-	end
-	humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
-	humanoid.HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff
-	humanoid.EvaluateStateMachine = false
-	for _, d in model:GetDescendants() do
-		if d:IsA("BasePart") then
-			d.Anchored = d == root or not animated
-		end
-	end
-	return model, CFrame.new(0, humanoid.HipHeight + root.Size.Y / 2, 0) * root.CFrame:ToObjectSpace(model:GetPivot())
-end
-
--- Points a viewport's camera at a model from the front: the whole body, or a head-and-chest portrait.
-local function aim(view: ViewportFrame, model: Model, portrait: boolean)
-	local cam = view.CurrentCamera or Instance.new("Camera")
-	cam.FieldOfView = 30
-	cam.Parent = view
-	view.CurrentCamera = cam
-	local box, size = model:GetBoundingBox()
-	local top = box.Position.Y + size.Y / 2
-	-- (the whole body sits a little high, so the "DRAG TO TURN" hint stays under its feet)
-	local focusY = if portrait then top - size.Y * 0.27 else box.Position.Y - size.Y * 0.08
-	local half = if portrait then size.Y * 0.3 else size.Y * 0.62
-	local distance = half / math.tan(math.rad(cam.FieldOfView / 2))
-	cam.CFrame = CFrame.lookAt(Vector3.new(0, focusY, -distance), Vector3.new(0, focusY, 0))
-end
-
 local function fillTile(key: string)
 	local tile = crewGrid:FindFirstChild("Tile_" .. key)
-	local look = crewLook(key)
-	if not (tile and look) or tile.View:FindFirstChildOfClass("Model") then
+	if not tile or tile.View:FindFirstChildOfClass("Model") then
 		return
 	end
-	local model, lift = viewCopy(look, false)
+	local model, lift = CrewPortrait.copy(key, false)
 	if model then
 		model:PivotTo(CFrame.Angles(0, TILE_TURN, 0) * lift)
 		model.Parent = tile.View
-		aim(tile.View, model, true)
+		CrewPortrait.aim(tile.View, model, true)
 	end
 end
 
@@ -733,8 +691,7 @@ local function showCrew(key: string)
 		crewBig:Destroy()
 		crewBig = nil
 	end
-	local look = crewLook(key)
-	local model, lift = if look then viewCopy(look, true) else nil, CFrame.identity
+	local model, lift = CrewPortrait.copy(key, true)
 	crewViewer.Stage.Hint.Text = if model then "DRAG TO TURN" else "LOADING"
 	if not model then
 		return
@@ -742,21 +699,8 @@ local function showCrew(key: string)
 	crewBig, crewLift, crewTurn = model, lift, 0
 	model:PivotTo(lift)
 	model.Parent = bigWorld
-	aim(bigView, model, false)
-	local humanoid = model:FindFirstChildOfClass("Humanoid") :: Humanoid
-	local animator = humanoid:FindFirstChildOfClass("Animator") or Instance.new("Animator")
-	animator.Parent = humanoid
-	local idle = locomotionAnimations.get("idle")
-	if idle then
-		local animation = Instance.new("Animation")
-		animation.AnimationId = idle.AnimationId
-		local ok, track = pcall((animator :: Animator).LoadAnimation, animator :: Animator, animation)
-		if ok then
-			track.Priority = Enum.AnimationPriority.Core
-			track.Looped = true
-			track:Play(0)
-		end
-	end
+	CrewPortrait.aim(bigView, model, false)
+	CrewPortrait.animate(model, key) -- its own idle (Crew.Config.IDLE) and its idle prop (Crew.Config.PROP_IDLE)
 end
 
 -- A tile name wraps onto two lines, but a word wider than the box would break mid-word ("KNUCKLE / S"): its TextSize

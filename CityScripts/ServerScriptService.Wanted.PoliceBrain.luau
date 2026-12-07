@@ -21,6 +21,7 @@ local RunService = game:GetService("RunService")
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local Constants = require(ReplicatedStorage:WaitForChild("Wanted"):WaitForChild("Constants"))
+local HeldProps = require(ReplicatedStorage:WaitForChild("HeldProps"))
 
 local PoliceBrain = {}
 PoliceBrain.PROVOKE_SECONDS = 45
@@ -260,6 +261,20 @@ function PoliceBrain.startRadio(ai: any, suspect: Player)
 	end
 	ai:_stopFiring()
 	ai:_stopMoving()
+	-- The radio in the hand, the gun away for the call (2026-12-08, police props; EnemyAI.think keeps it away while
+	-- radioUntil lasts, unless the cuffs are out). A template without Holster draws again here; one with it on its think.
+	local radio = ai.character and HeldProps.attach(ai.character, "Radio")
+	if not ai.cuffsOut then
+		ai:setHolstered(true)
+	end
+	task.delay(PoliceBrain.RADIO_SECONDS, function()
+		if radio then
+			radio:Destroy()
+		end
+		if not ai.holsters and not ai.cuffsOut and ai.state ~= "Dead" then
+			ai:setHolstered(false)
+		end
+	end)
 	local animator = ai.humanoid and ai.humanoid:FindFirstChildOfClass("Animator")
 	if animator then
 		local anim = Instance.new("Animation")

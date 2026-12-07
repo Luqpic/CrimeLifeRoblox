@@ -35,6 +35,8 @@ local WeaponIcons = require(ReplicatedStorage.UI.WeaponIconsDiagonal) :: { [stri
 -- recruit result carries its character (key, name, role, plus, minus, stars) where a weapon result carries `weapon`;
 -- until the portraits (crew B6) its art is its letters (`badge`, added here for the cards and the 3D stage).
 local CrewConfig = require(ReplicatedStorage:WaitForChild("Crew"):WaitForChild("Config"))
+-- (2026-12-08, crew polish: the portraits came; the letters stay only while a look is missing)
+local CrewPortrait = require(ReplicatedStorage:WaitForChild("Crew"):WaitForChild("Portrait"))
 local KINDS = {
 	Weapons = { remotes = ReplicatedStorage.Gacha.Remotes, attr = "Gacha", products = Config.KEY_PRODUCTS, banner = "WEAPON CRATES", crate = "CRATE" },
 	Recruits = { remotes = ReplicatedStorage.Crew:WaitForChild("Remotes"), attr = "Crew", products = CrewConfig.KEY_PRODUCTS, banner = "RECRUITS", crate = "RECRUIT" },
@@ -156,14 +158,18 @@ local function frameModel(view: ViewportFrame, model: Model, entry: Instance, as
 	view.CurrentCamera = camera
 end
 
-local function fillArt(holder: GuiObject, weaponName: string, result: any?)
+-- `animated`: a recruit plays its idle with its prop, whole body (the single reveal); else a still bust (the ten grid).
+local function fillArt(holder: GuiObject, weaponName: string, result: any?, animated: boolean?)
 	for _, child in holder:GetChildren() do
 		-- never the holder's own kit skin (KitSkin, KitBack_*): only the art put here before
 		if (child:IsA("ImageLabel") or child:IsA("ViewportFrame") or child.Name == "Letters") and child.Name:sub(1, 3) ~= "Kit" then
 			child:Destroy()
 		end
 	end
-	if result and result.badge then -- a recruit: its letters in its rarity's colour (crew B3)
+	if result and result.key and CrewPortrait.fill(holder, result.key, animated == true, if animated then 0 else 0.35) then
+		return
+	end
+	if result and result.badge then -- a recruit whose look is missing: its letters in its rarity's colour (crew B3)
 		local letters = Instance.new("TextLabel")
 		letters.Name = "Letters"
 		letters.BackgroundTransparency = 1
@@ -355,7 +361,7 @@ local function revealSingle(result: any, myGeneration: number, flipped: boolean?
 			elseif (tonumber(player:GetAttribute("CrewSlotsOpen")) or 0) == 0 then "In your roster. Crew slot 1 opens after your first score"
 			else "In your roster. Your crew slots are full")
 		else ""
-	fillArt(revealCard:FindFirstChild("Art") :: Frame, result.weapon or "", result)
+	fillArt(revealCard:FindFirstChild("Art") :: Frame, result.weapon or "", result, true)
 	local again = revealPage:FindFirstChild("Again") :: TextButton
 	CashIcon.inline(again)
 	local freeLeft = (tonumber(player:GetAttribute(kind.attr .. "FreeRolls")) or 0) > 0
@@ -615,9 +621,19 @@ local function roll(count: number, crate: string)
 	panel.Visible = true
 end
 
+-- The reveal card's animated recruit goes with the page (it would keep playing hidden).
+local function dropRevealArt()
+	local art = revealCard:FindFirstChild("Art")
+	local portrait = art and art:FindFirstChild("Portrait")
+	if portrait then
+		portrait:Destroy()
+	end
+end
+
 local function backToCrates()
 	generation += 1
 	stopRays()
+	dropRevealArt()
 	CrateStage.leave() -- back to the city behind the panel
 	showPage("Select")
 	refreshWallet()
@@ -630,6 +646,7 @@ local function close()
 	isOpen = false
 	generation += 1
 	stopRays()
+	dropRevealArt()
 	CrateStage.leave()
 	panel.Visible = false
 	Panels.closed("Crates")

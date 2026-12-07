@@ -1,7 +1,7 @@
 ---
 type: reference
 tags: [start, in-progress]
-updated: 2026-12-07
+updated: 2026-12-08
 sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs Combat Stealth Gacha]]"]
 ---
 
@@ -10,7 +10,19 @@ sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs 
 **Read this first after a context compaction.** It holds the request in progress, every answer the developer gave, what is done and what is next. Update it after each step. When a part is finished, it moves to a batch note in `70 Batches/` and the line here says so.
 
 
-## NEWEST request (2026-12-07): a 3D preview of all the characters in the admin panel. DONE, see [[70 Batches/2026-12-07 Admin Character Preview|2026-12-07 Admin Character Preview]]
+## NEWEST request (2026-12-07 night): real-name icons for all 35 crew, crew idles, Legendary signature abilities with VFX, prop moves, crew polish, the civilian run as sprint, police animation sets. DONE, see [[70 Batches/2026-12-07 Night Real Names Idles Props Police Crew Polish|2026-12-07 Night Real Names Idles Props Police Crew Polish]]
+Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-07 Night Real Icons Animations Props Police Crew Polish|2026-12-07 Night Real Icons Animations Props Police Crew Polish]]. **Save the local file after each verified part (allowed)**, mirrors, vault, one commit per part; never publish. The developer is asleep: build to the end, no questions.
+Clips: Roblox's own Marketplace animations first, Route C (`animate-roblox-characters`, GUI Blender, the developer opens it) for the rest.
+- [x] 1. Roster: 35 real-name icons (the 10 current icons renamed too; homage names come later). Looks from the Avatar Shop; keys kept (only names changed), so saved rosters need no map.
+- [x] 2. Legendary 8: a signature ability with VFX each (Creator Store first, else made).
+- [x] 3. Crew idles: one fitting idle each.
+- [x] 4. Player sprint = the civilian run (+ a legs-only copy), speed matched.
+- [x] 5. Police and Armed Police clip sets: idle, walk, run, shoot, reload, cuffing, hit, death.
+- [x] 6. Prop moves: robbing, police, crew idles, civilians.
+- [x] 7. Crew polish: crate reveal (3D pose and idle, tier light, sound), follow and fights, crew menu, full audit.
+All seven parts verified and saved (local file); city 463 / 463, heist 788 / 0; NOT published.
+
+## Earlier request (2026-12-07): a 3D preview of all the characters in the admin panel. DONE, see [[70 Batches/2026-12-07 Admin Character Preview|2026-12-07 Admin Character Preview]]
 Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-07 Admin Character Preview|2026-12-07 Admin Character Preview (prompt)]]. Not saved (the developer saves), never publish.
 
 ## Earlier request (2026-12-07): ten iconic film and TV criminals as crew recruits. DONE, see [[70 Batches/2026-12-07 Crew Icons|2026-12-07 Crew Icons]]

@@ -1,7 +1,7 @@
 ---
 type: tool
 tags: [tool, skills, animation, blender, mcp]
-updated: 2026-12-06
+updated: 2026-12-08
 sources: ["70 Batches/2026-12-02 Finisher and Dazed Rework With Animation Skill.md", ".claude/skills/animate-roblox-characters/SKILL.md and references/*.md (github.com/dillydog580/animate-roblox-characters, commit 9f73625)", ".mcp.json", "OBT Vault/40 Tools/Animation Skill and Blender MCP.md (same setup)", "70 Batches/2026-12-02 Animation Skill and Blender MCP.md"]
 ---
 
@@ -114,3 +114,13 @@ Related: [[Animation Pipeline]] · [[Roblox Skills]] · [[Tools MOC]]
 - **A hip lift of a few hundredths in a raise pose shows as foot drift** in the audit (0.04 on the slam): keep hips at 0 in poses with planted feet.
 - **The waist breaks past about -30 degrees** of UpperTorso pitch on a squat: the slam uses -28 plus LowerTorso -20.
 - GIFs on a budget: `civ.review` every second frame at 240 px (7 clips in two calls, 49 s and 79 s), `compose_views.py`, then `build_animation_preview.py --fps 15`. [[70 Batches/2026-12-06 Crew Ability Clips|2026-12-06 Crew Ability Clips]]
+
+## Learned on the crew prop idles and the sprint legs (2026-12-07 night)
+- **The prop idles:** `crew_idle_clips.py` on `Crew_work.blend` builds CrewCountCash, CrewCoinFlip, CrewCards and CrewFlask as arm layers. `STILL = UP((0, 0, 0))` leaves the torso and head to the idle underneath.
+- **Hand height:** hands first sat too high and tight on the chest. Measure the rig's real body heights, then aim the hands at the belt with bent elbows.
+- **The flask:** a lift to the eye covered the face. The hand goes to the chin beside the face instead, and the prop itself rises to eye level.
+- **A flying prop:** the coin is keyed on its own `Coin` Motor6D (a hook in `make_ks`), so the clip flies it about 2 studs and catches it. At the wait pose the torso's up is the hand's -Z, so the coin flies along that.
+- **Grips are measured in Studio, not Blender:** freeze the clip on a bench rig at its hold frame, then set the prop upright on top of the fist (`Crew.Config.PROP_IDLE`, `HeldProps.GRIPS`).
+- **A legs-only copy without Blender:** the stock rig uses AnimationConstraints, so read Attachment0 and Attachment1 as C0 and C1. Pull the legs joints' keyframes out of Studio as quaternions and write a KeyframeSequence with `make_ks`'s pose writer, then upload. Done for `SprintLegs`, from the civilians' run.
+- [[70 Batches/2026-12-07 Night Real Names Idles Props Police Crew Polish|2026-12-07 Night Real Names Idles Props Police Crew Polish]]
+

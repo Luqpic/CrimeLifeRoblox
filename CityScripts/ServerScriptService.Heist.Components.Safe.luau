@@ -1,5 +1,6 @@
 --!strict
 local TweenService = game:GetService("TweenService")
+local HeldProps = require(game:GetService("ReplicatedStorage"):WaitForChild("HeldProps"))
 
 local Safe = {}
 Safe.__index = Safe
@@ -222,6 +223,11 @@ function Safe:TrySubmitCode(player, guess: string): (boolean, string?)
 
 	local feedbackOk, feedbackErr = pcall(function() self:PlayRobFeedback(self.part) end)
 	if not feedbackOk then warn("[Safe] PlayRobFeedback failed: " .. tostring(feedbackErr)) end
+
+	-- the cash scooped into the pockets, a stack in the hand (2026-12-08, picker "cash at registers and safes")
+	if typeof(player) == "Instance" then
+		pcall(HeldProps.flash, player, "Cash", "Register", 1.6)
+	end
 
 	return true
 end

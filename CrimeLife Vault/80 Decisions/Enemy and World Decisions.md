@@ -1,7 +1,7 @@
 ---
 type: decision
 tags: [decision, enemies, npc, movement]
-updated: 2026-12-06
+updated: 2026-12-08
 sources: ["CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Enemy-Roster-Rework-3-New-Recruits.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Sprint-Landing-Dead-Stop.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-All-Landings-Dead-Stop.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Quest-Givers-Law-Enforcement-Outfits.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Miss-Tracers-And-Spawn-Cap.md"]
 ---
 
@@ -35,6 +35,22 @@ Calls about enemies, NPCs and how the player moves. The code is in [[Enemies and
 - **2026-09-24: quest givers wear Security, Police or SWAT uniforms by tier.** [[FPS-Quest-Givers-Law-Enforcement-Outfits]]
 - **2026-09-20: every landing is a dead stop**, not only sprint landings (sprint-only came first, 2026-09-19). [[FPS-All-Landings-Dead-Stop]] [[FPS-Sprint-Landing-Dead-Stop]]
 - **2026-09-17: the roster rework.** Security, Police and Armed Police stop spawning in the FPS place (they are going to the Robbery place); Criminal becomes Offender and Armed Criminal becomes Disrupters; Smuggler, Bandits and Saboteur are added; the spawn cap applies per type. [[FPS-Enemy-Roster-Rework-3-New-Recruits]] The crowd was later halved. [[FPS-Miss-Tracers-And-Spawn-Cap]]
+
+## 2026-12-07 night: police clip sets and hand props
+[[70 Batches/2026-12-07 Night Real Names Idles Props Police Crew Polish|2026-12-07 Night Real Names Idles Props Police Crew Polish]]:
+- **Picked by the developer:** Police and Armed Police sets; props in all four groups (robbing, police, crew idles, civilians).
+- **Claude's calls:**
+  - **The police death is the ragdoll:** a dead Humanoid's Animator stops, so a death clip never plays.
+  - **Shoot, reload and cuffing keep their existing clips** (the weapons' and Arrests').
+  - **Police (not Armed Police) patrol holstered** and draw on a chase.
+  - **Crack Open** (slot machines) uses the register clip and cash.
+  - **A hack shows a phone.**
+  - **The flashlight shows only on the patrol look-around:** the city has no night.
+  - **The radio** is in the right hand, at the mouth, with the gun away for the call.
+  - **The ticket notepad** is for holstered Police only.
+  - **The safe's cash scoop** lasts 1.6 s.
+  - **Spamming the prop remote** ends with no prop.
+  - **Civilians' props:** verify only; they already had them.
 
 ## 2026-12-05: street muggings
 - Picked: "Street muggings now and then", then (turf gangs never come near civilians, measured) "Street muggers": a lone criminal spawned near civilians round a player mugs one and leaves; turf gangs stay home. Claude's calls: one at a time, every 35 to 70 s, 35 % of victims bolt, the mugger fights only a player who hits it. [[70 Batches/2026-12-05 Police Stacking Stomp Cam Rob Clips Muggings Fleeing Drivers Lifts|2026-12-05 Police Stacking Stomp Cam Rob Clips Muggings Fleeing Drivers Lifts]]

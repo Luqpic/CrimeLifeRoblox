@@ -52,7 +52,6 @@ local SIGHT_AT = 40 -- studs: closer than this and in sight, it walks straight a
 local LEAD = 0.5 -- s ahead of a moving owner it aims (two thinks)
 local SIT_ID = "rbxassetid://2506281703" -- (the seated pose PoliceCars' officers use)
 local GREEN = Color3.fromRGB(155, 225, 93)
-local GOLD = Color3.fromRGB(255, 211, 90)
 
 export type Member = {
 	owner: Player,
@@ -67,12 +66,8 @@ export type Member = {
 	damage: number?,
 	baseHealth: number?, -- the rig's own, before the multipliers
 	baseDamage: number?,
-	baseWalk: number?, -- its walk and chase speeds with its trait (B6), before a rally
-	baseChase: number?,
 	reviveUsed: boolean?, -- Patch (B6): its revive is spent for this life
 	nextAt: number?, -- Patch: the next heal; Lookout Lou: the next look (os.clock)
-	rallyAt: number?, -- The Boss: the next rally it may call
-	rallyUntil: number?, -- a member rallied: the speed lasts until
 	louNear: boolean?, -- Lookout Lou: police were near at the last look
 	louAt: number?, -- Lookout Lou: the next warning it may give
 	spawnedGear: string?, -- the gear it came out with (a change brings it back carrying the new one)
@@ -81,6 +76,10 @@ export type Member = {
 	sitTrack: AnimationTrack?,
 	moving: boolean?,
 	backAt: number?,
+	relaxed: boolean?, -- its weapon is away and its own idle shows (`relax`)
+	prop: Model?, -- what it holds while relaxed, and that clip (Crew.Config.holdProp)
+	propTrack: AnimationTrack?,
+	calmSince: number?, -- when it last became calm and still (os.clock)
 }
 CrewService.crews = {} :: { [Player]: { [number]: Member } } -- by slot
 
@@ -239,6 +238,29 @@ local function postOf(member: Member): Vector3?
 end
 
 -- Guard the base / hold this spot: walk back to the post, stand there facing out, put there from far away.
+-- Relaxed (2026-12-08, crew idles): the gun away (EnemyAI:setHolstered: the Hold clip fades so the idle shows, the
+-- weapon hidden) and a prop-idle member takes out its prop (Config.PROP_IDLE). All of it comes back the moment it is not
+-- calm, or sets off (follow, keepPost).
+CrewService.RELAX_AFTER = 1.5
+local function relax(member: Member, ai: any, on: boolean)
+	if (member.relaxed == true) == on or not ai.weapon then
+		return
+	end
+	member.relaxed = on
+	ai:setHolstered(on)
+	if on then
+		member.prop, member.propTrack = CrewConfig.holdProp(ai.character, member.key)
+	else
+		if member.propTrack then
+			member.propTrack:Stop(0.12)
+		end
+		if member.prop then
+			member.prop:Destroy()
+		end
+		member.prop, member.propTrack = nil, nil
+	end
+end
+
 local function keepPost(member: Member, ai: any, post: Vector3, now: number)
 	local root = ai.rootPart :: BasePart
 	local toPost = flat(post - root.Position).Magnitude
@@ -252,6 +274,7 @@ local function keepPost(member: Member, ai: any, post: Vector3, now: number)
 		ai:_stopMoving()
 	else
 		member.moving = true
+		relax(member, ai, false)
 		ai:_releaseFacing()
 		ai:_followPath(post, CrewService.STILL_WALK, now)
 	end
@@ -287,6 +310,11 @@ local function follow(member: Member, ai: any, now: number)
 	local ownerVel = flat(ownerRoot.AssemblyLinearVelocity)
 	local mode = CrewService.mode(toSpot, toOwner, member.moving == true, ownerVel.Magnitude >= 2)
 	member.moving = mode == "walk" or mode == "run"
+	if member.moving then
+		-- the prop away as it sets off (measured 2026-12-08: waiting for the walk clip to show it, it ran a second counting
+		-- cash)
+		relax(member, ai, false)
+	end
 	if mode == "teleport" then
 		local at = ground(spot) or ground(ownerRoot.Position)
 		if at then
@@ -411,6 +439,12 @@ local function dress(model: Model, look: CrewConfig.Look)
 		skin, skin, skin, skin, skin, skin
 	d.WidthScale, d.DepthScale, d.HeightScale = look.width or 1, look.width or 1, look.height or 1
 	humanoid:ApplyDescription(d)
+	-- The rig's visible head is the template's block head welded over the mesh head (Head.ClassicHead, with the
+	-- face decal); the description doesn't colour it, so it stayed light orange on every skin (2026-12-08).
+	local classic = model.Head:FindFirstChild("ClassicHead")
+	if classic and classic:IsA("BasePart") then
+		classic.Color = skin
+	end
 end
 
 -- A look as the crew room shows it (Crew.CrewStage, client, 2026-12-06): the body, clothes and accessories only, in
@@ -480,6 +514,7 @@ local function spawnMember(member: Member, at: Vector3?)
 	character:SetAttribute("CrewOwner", owner.UserId)
 	character:SetAttribute("EnemyTemplate", "Crew") -- (no gang kill counts: quests, weapon XP)
 	character:SetAttribute("CrewKey", member.key) -- (its kills give it crew XP, Crew.RosterService)
+	character:SetAttribute("AnimIdle", CrewConfig.idleAnimation(member.key)) -- its own idle (2026-12-08, EnemyAI's AnimIdle)
 	member.baseHealth = config.maxHealth
 	member.baseDamage = tonumber(weapon:GetAttribute(DAMAGE_ATTRIBUTE))
 	config.leashRadius = nil
@@ -487,7 +522,6 @@ local function spawnMember(member: Member, at: Vector3?)
 	local trait = CrewConfig.trait(member.key)
 	config.walkSpeed *= trait.speed or 1
 	config.chaseSpeed *= trait.speed or 1
-	member.baseWalk, member.baseChase = config.walkSpeed, config.chaseSpeed
 	if trait.accuracy and config.aim then
 		for name, degrees in config.aim do
 			if type(degrees) == "number" then
@@ -498,7 +532,7 @@ local function spawnMember(member: Member, at: Vector3?)
 	if trait.taunt then
 		character:SetAttribute("Taunt", CrewConfig.TAUNT_RANGE) -- (EnemyAI:_findTaunter)
 	end
-	member.reviveUsed, member.rallyUntil = nil, nil
+	member.reviveUsed, member.relaxed, member.calmSince, member.prop, member.propTrack = nil, nil, nil, nil, nil
 	-- a friend's plate, not an enemy's red: UI.KitMap skins "CrewGUI" with the fill tinted its own colour
 	local plate = character:FindFirstChild("EnemyGUI", true)
 	local fill = plate and plate:FindFirstChild("Fill", true)
@@ -660,18 +694,14 @@ local function policeNear(owner: Player): boolean
 	return false
 end
 
--- Patch heals the crew near it; The Boss rallies the crew near it while it fights (heal and speed); Lookout Lou warns
--- the owner, while wanted, when police come near. (Patch's revive: onDied; Goldie's share: Crew.RosterService;
--- drawing fire: EnemyAI:_findTaunter.)
+-- Patch heals the crew near it; Lookout Lou warns the owner, while wanted, when police come near. (Patch's revive:
+-- onDied; Thomas Shelby's share: Crew.RosterService; drawing fire: EnemyAI:_findTaunter. The Boss's rally went when
+-- Arthur Morgan took the slot with Dead Eye, 2026-12-07 night: Crew.CrewAbilities.)
 local function abilities(owner: Player, crew: { [number]: Member }, now: number)
 	for _, member in crew do
 		local ai = alive(member)
 		if not ai then
 			continue
-		end
-		if member.rallyUntil and now >= member.rallyUntil then
-			member.rallyUntil = nil
-			ai.config.walkSpeed, ai.config.chaseSpeed = member.baseWalk, member.baseChase
 		end
 		local ability = CrewConfig.ability(member.key) -- (an icon runs a built ability, 2026-12-07)
 		if ability == "Patch" and now >= (member.nextAt or 0) then
@@ -683,20 +713,6 @@ local function abilities(owner: Player, crew: { [number]: Member }, now: number)
 					humanoid.Health = math.min(humanoid.MaxHealth, humanoid.Health + humanoid.MaxHealth * CrewConfig.PATCH_HEAL)
 				end
 			end
-		elseif ability == "TheBoss" and ai.target ~= nil and now >= (member.rallyAt or 0) then
-			member.rallyAt = now + CrewConfig.RALLY_EVERY
-			for _, other in crew do
-				local otherAi = alive(other)
-				if otherAi and (otherAi.rootPart.Position - ai.rootPart.Position).Magnitude <= CrewConfig.RALLY_RANGE then
-					local humanoid = otherAi.humanoid
-					humanoid.Health = math.min(humanoid.MaxHealth, humanoid.Health + humanoid.MaxHealth * CrewConfig.RALLY_HEAL)
-					otherAi.config.walkSpeed = (other.baseWalk or otherAi.config.walkSpeed) * CrewConfig.RALLY_SPEED
-					otherAi.config.chaseSpeed = (other.baseChase or otherAi.config.chaseSpeed) * CrewConfig.RALLY_SPEED
-					other.rallyUntil = now + CrewConfig.RALLY_SECONDS
-					burst(otherAi, GOLD)
-				end
-			end
-			RosterService.news(owner, `{member.name} rallies the crew!`)
 		elseif ability == "LookoutLou" and now >= (member.nextAt or 0) then
 			member.nextAt = now + 1
 			local near = (tonumber(owner:GetAttribute("WantedStars")) or 0) >= 1 and policeNear(owner)
@@ -744,6 +760,11 @@ local function tick(member: Member, EnemyAI: any)
 	then
 		ai:_setState(EnemyAI.State.Patrol)
 	end
+	-- calm (no fight) and standing RELAX_AFTER s: the weapon goes away and the character's own idle shows
+	local calm = ai.state == EnemyAI.State.Patrol and ai.target == nil and ai.currentLocomotionSet == "idle"
+		and not member.moving
+	member.calmSince = if calm then member.calmSince or os.clock() else nil
+	relax(member, ai, calm and os.clock() - member.calmSince >= CrewService.RELAX_AFTER)
 end
 
 local started = false

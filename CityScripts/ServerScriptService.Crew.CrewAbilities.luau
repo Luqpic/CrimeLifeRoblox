@@ -9,16 +9,28 @@
 --   Tank Tina  while you're wanted with police near: steps between you, a riot shield up (CrewBrace), draws their fire
 --   Rocket     riding in your car while police cars chase you: one gives up (Traffic.PoliceCars reads ShakeOff)
 --   Ghost      hurt below half: see-through and left alone a while (CrewHidden, EnemyAI:_hostileTo)
---   Titan      a hostile close: a ground slam (CrewSlam), damage, knocked back, stunned
+--   (Titan: Trevor's rampage, below)
 --   Glitch     while you rob, the nearest casino or NewsStation camera goes blind (its BlindUntil)
 --   Professor  robbing the NewsStation, or at the Bank vault: tells you the safe code (HeistEvents.codes)
 --   Whisper    out within reach while you crouch: cameras don't see you (CameraHidden, Heist.Components.CasinoCamera)
--- Goldie's double ATM is Crew.RosterService's (StreetATMs fires HeistEvents "atm").
+-- The Legendaries' signature abilities (2026-12-07 night, developer: "Each legendary have their own special abilities
+-- with VFX"), each its own key:
+--   Jester     Joker: a canister lobbed at his target, laughing gas; everyone hostile in it is stunned (can't shoot)
+--   Chemist    Heisenberg: a blue flask lobbed at his target, a chemical blast: damage and a stun round it
+--   TheDon     Don Corleone: an offer; the nearest gang member fighting him joins the crew for OFFER_SECONDS
+--   BabaYaga   John Wick: dashes from one to the next and downs up to WICK_TARGETS hostiles
+--   BigTony    Tony Montana: a grenade-launcher volley at his target, blasts that hurt and push
+--   Titan      Trevor Philips: a ground slam (CrewSlam), then a red rage: double damage, hostiles near him pushed off
+--   Goldie     Agent 47: while you're wanted with police near, you and he go unseen by police and cameras a while
+--              (the character's Ghosted attribute: Movement.Stealth.noticeRange gives 0, CameraHidden for cameras)
+--   TheBoss    Arthur Morgan: Dead Eye; marks up to DEADEYE_MARKS hostiles in sight, then a shot at each that never misses
+-- Thomas Shelby's double ATM and robbery share are Crew.RosterService's (StreetATMs fires HeistEvents "atm").
 -- A stun is EnemyAI's own (the root's StunnedUntil, os.clock): no firing, no moving; the victim plays Dazed.
 local CollectionService = game:GetService("CollectionService")
 local Debris = game:GetService("Debris")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
+local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
 
 local Clips = require(ReplicatedStorage.Combat.Clips)
@@ -41,10 +53,33 @@ CrewAbilities.TUNING = {
 	CODE_EVERY = 300, VAULT_RANGE = 50,
 	WHISPER_RANGE = 15,
 	ROB_MEMORY = 120, -- s after the last "started" or "bag" a player still counts as robbing there
+	-- the Legendaries (2026-12-07 night)
+	GAS_RANGE = 40, GAS_EVERY = 30, GAS_RADIUS = 14, GAS_SECONDS = 4,
+	FLASK_RANGE = 40, FLASK_EVERY = 25, FLASK_RADIUS = 10, FLASK_DAMAGE = 40, FLASK_STUN = 1.5, FLASK_AT = 0.4,
+	OFFER_RANGE = 40, OFFER_EVERY = 45, OFFER_SECONDS = 15,
+	WICK_RANGE = 30, WICK_EVERY = 30, WICK_TARGETS = 3, WICK_GAP = 0.6,
+	VOLLEY_RANGE = 60, VOLLEY_EVERY = 25, VOLLEY_SHOTS = 4, VOLLEY_GAP = 0.3, VOLLEY_RADIUS = 9, VOLLEY_DAMAGE = 30,
+	VOLLEY_PUSH = 5,
+	RAGE_EVERY = 35, RAGE_SECONDS = 8, RAGE_MULT = 2, RAGE_REACH = 8, RAGE_PUSH = 4,
+	GHOST_RANGE = 80, GHOST47_EVERY = 60, GHOST47_SECONDS = 10,
+	DEADEYE_RANGE = 70, DEADEYE_EVERY = 30, DEADEYE_MARKS = 4, DEADEYE_MULT = 3, DEADEYE_AIM = 1.2, DEADEYE_GAP = 0.25,
 }
 local T = CrewAbilities.TUNING
 local CAMERA_TAGS = { "CasinoCamera", "NewsStationCamera" }
 local SMOKE = Color3.fromRGB(190, 190, 195)
+local GAS = Color3.fromRGB(120, 220, 90)
+local METH_BLUE = Color3.fromRGB(60, 190, 255)
+local RAGE_RED = Color3.fromRGB(255, 40, 30)
+local GOLD = Color3.fromRGB(255, 200, 60)
+-- (all load in Studio, 2026-12-08)
+local SOUND = {
+	laugh = "rbxassetid://1601659619", -- Creator Store "Evil Laugh"
+	glass = "rbxassetid://9114590297", -- Roblox library, Pro Sound Effects "Glass Break 1"
+	boom = "rbxassetid://138533090376585", -- the heists' Explosion (HeistShared.Config)
+	whoosh = "rbxassetid://95621752377347", -- the cars' whoosh (Vehicles.VehicleFX)
+	heart = "rbxassetid://176554627", -- Creator Store "Slow Heartbeat"
+	ding = "rbxassetid://6431334087", -- the game's ding
+}
 
 local robbing: { [Player]: { at: string, untilAt: number } } = {}
 
@@ -166,18 +201,104 @@ local function puff(at: Vector3, colour: Color3, size: number, count: number): B
 	return part
 end
 
--- Blaze's cloud: puffs and stuns hostiles (not crew, not heist guards) inside it each second while it lasts.
-local function smoke(EnemyAI: any, at: Vector3)
-	local part = puff(at, SMOKE, 9, 40)
+local function sound(parent: Instance, id: string, volume: number?)
+	local s = Instance.new("Sound")
+	s.SoundId, s.Volume, s.RollOffMaxDistance = id, volume or 0.8, 150
+	s.Parent = parent
+	s:Play()
+	Debris:AddItem(s, 6)
+end
+
+-- A neon ball at `at` that swells to `size` and fades: a blast's flash.
+local function flash(at: Vector3, colour: Color3, size: number)
+	local ball = Instance.new("Part")
+	ball.Anchored, ball.CanCollide, ball.CanQuery, ball.CanTouch = true, false, false, false
+	ball.Shape, ball.Material, ball.Color = Enum.PartType.Ball, Enum.Material.Neon, colour
+	ball.Size, ball.Position, ball.Transparency = Vector3.one, at, 0.15
+	ball.Parent = Workspace
+	TweenService:Create(ball, TweenInfo.new(0.35, Enum.EasingStyle.Quad), { Size = Vector3.one * size, Transparency = 1 }):Play()
+	Debris:AddItem(ball, 0.4)
+end
+
+-- A thrown thing (the Joker's canister, Heisenberg's flask, Tony's grenades) on an arc from `from` to `to` over
+-- `seconds`, then `land(to)`.
+local function lob(from: Vector3, to: Vector3, colour: Color3, material: Enum.Material, seconds: number, land: (Vector3) -> ())
+	local part = Instance.new("Part")
+	part.Anchored, part.CanCollide, part.CanQuery, part.CanTouch = true, false, false, false
+	part.Shape, part.Size, part.Color, part.Material = Enum.PartType.Ball, Vector3.one * 0.7, colour, material
+	part.Position = from
+	part.Parent = Workspace
+	local height = math.max(3, (to - from).Magnitude * 0.25)
+	task.spawn(function()
+		local steps = math.max(4, math.floor(seconds / 0.03))
+		for i = 1, steps do
+			local a = i / steps
+			part.Position = from:Lerp(to, a) + Vector3.new(0, height * 4 * a * (1 - a), 0)
+			task.wait(0.03)
+		end
+		part:Destroy()
+		land(to)
+	end)
+end
+
+-- Where a member's hand is (a lob's start).
+local function hand(ai: any): Vector3
+	local arm = ai.character:FindFirstChild("RightHand") :: BasePart?
+	return if arm then arm.Position else ai.rootPart.Position + Vector3.new(0, 1.5, 0)
+end
+
+-- A blast at `at`: the engine's explosion look (no physics: BlastPressure 0, no joints broken), the heists' boom, then
+-- `damage` and a push to the hostiles of `ai` within `radius`.
+local function blast(EnemyAI: any, ai: any, at: Vector3, radius: number, damage: number, push: number)
+	local boom = Instance.new("Explosion")
+	boom.Position, boom.BlastRadius, boom.BlastPressure, boom.DestroyJointRadiusPercent = at, radius, 0, 0
+	boom.ExplosionType = Enum.ExplosionType.NoCraters
+	boom.Parent = Workspace
+	local cloud = puff(at, Color3.fromRGB(70, 65, 60), 5, 20)
+	sound(cloud, SOUND.boom, 0.7)
+	Debris:AddItem(cloud, 5)
+	for _, e in hostiles(EnemyAI, ai, at, radius) do
+		e.humanoid:TakeDamage(damage)
+		knock(e, at, push)
+	end
+end
+
+-- A thin neon line from `from` to `to` that fades: a shot you can see.
+local function tracer(from: Vector3, to: Vector3, colour: Color3)
+	local line = Instance.new("Part")
+	line.Anchored, line.CanCollide, line.CanQuery, line.CanTouch = true, false, false, false
+	line.Material, line.Color = Enum.Material.Neon, colour
+	line.Size = Vector3.new(0.15, 0.15, (to - from).Magnitude)
+	line.CFrame = CFrame.lookAt(from:Lerp(to, 0.5), to)
+	line.Parent = Workspace
+	TweenService:Create(line, TweenInfo.new(0.3), { Transparency = 1 }):Play()
+	Debris:AddItem(line, 0.35)
+end
+
+-- An outline on `model` for `seconds` (Dead Eye's marks, the Don's man, Trevor's rage).
+local function outline(model: Instance, colour: Color3, fill: number, seconds: number): Highlight
+	local mark = Instance.new("Highlight")
+	mark.OutlineColor, mark.FillColor, mark.FillTransparency = colour, colour, fill
+	mark.DepthMode = Enum.HighlightDepthMode.Occluded
+	mark.Parent = model
+	Debris:AddItem(mark, seconds)
+	return mark
+end
+
+-- Blaze's cloud (and the Joker's gas): puffs and stuns hostiles (not crew, not heist guards) inside it each second
+-- while it lasts. A stunned enemy neither moves nor fires (EnemyAI's StunnedUntil).
+local function smoke(EnemyAI: any, at: Vector3, colour: Color3?, seconds: number?, radius: number?)
+	local last, reach = seconds or T.SMOKE_SECONDS, radius or T.SMOKE_RADIUS
+	local part = puff(at, colour or SMOKE, 9, 40)
 	local emitter = part:FindFirstChildOfClass("ParticleEmitter") :: ParticleEmitter
 	emitter.Rate = 25
-	Debris:AddItem(part, T.SMOKE_SECONDS + 3)
+	Debris:AddItem(part, last + 3)
 	task.spawn(function()
-		for _ = 1, T.SMOKE_SECONDS do
+		for _ = 1, last do
 			for e in EnemyAI._activeEnemies do
 				local body = e.character
 				if up(e) and body:GetAttribute("Faction") ~= "Crew" and body:GetAttribute("WitnessRole") ~= "Guard"
-					and (e.rootPart.Position - at).Magnitude <= T.SMOKE_RADIUS
+					and (e.rootPart.Position - at).Magnitude <= reach
 				then
 					stun(e, 1.2)
 				end
@@ -188,8 +309,9 @@ local function smoke(EnemyAI: any, at: Vector3)
 	end)
 end
 
--- Viper's dash: along the ground to 3 studs short of the target over 0.25 s, then the hit.
-local function dash(ai: any, e: any)
+-- Viper's dash: along the ground to 3 studs short of the target over 0.25 s, then the hit (`damage`, else his gun's
+-- times DASH_MULT).
+local function dash(ai: any, e: any, damage: number?)
 	local root, goalRoot = ai.rootPart, e.rootPart
 	local dir = flat(goalRoot.Position - root.Position).Unit
 	local start = root.Position
@@ -207,36 +329,28 @@ local function dash(ai: any, e: any)
 			task.wait(0.03)
 		end
 		if up(e) then
-			e.humanoid:TakeDamage(damageOf(ai) * T.DASH_MULT)
+			e.humanoid:TakeDamage(damage or damageOf(ai) * T.DASH_MULT)
 		end
 	end)
 end
 
--- Ghost: see-through and out of every fight (CrewHidden) for `seconds`; the plate hides too.
-local function vanish(EnemyAI: any, ai: any, seconds: number)
-	local character = ai.character
+-- `character` see-through (at least `amount`) for `seconds`, its plate hidden; then back as it was.
+local function fade(character: Model, amount: number, seconds: number)
 	local saved: { [Instance]: number } = {}
 	for _, d in character:GetDescendants() do
 		if (d:IsA("BasePart") or d:IsA("Decal")) and d.Name ~= "HumanoidRootPart" then
 			saved[d] = (d :: any).Transparency
-			;(d :: any).Transparency = math.max((d :: any).Transparency, 0.85)
+			;(d :: any).Transparency = math.max((d :: any).Transparency, amount)
 		end
 	end
 	local plate = character:FindFirstChildWhichIsA("BillboardGui", true)
 	if plate then
 		plate.Enabled = false
 	end
-	character:SetAttribute("CrewHidden", true)
-	for e in EnemyAI._activeEnemies do
-		if e.target == character then
-			e.target = nil
-		end
-	end
 	task.delay(seconds, function()
 		if not character.Parent then
 			return
 		end
-		character:SetAttribute("CrewHidden", nil)
 		for d, t in saved do
 			if d.Parent then
 				(d :: any).Transparency = t
@@ -244,6 +358,51 @@ local function vanish(EnemyAI: any, ai: any, seconds: number)
 		end
 		if plate then
 			plate.Enabled = true
+		end
+	end)
+end
+
+-- Ghost: see-through and out of every fight (CrewHidden) for `seconds`; the plate hides too.
+local function vanish(EnemyAI: any, ai: any, seconds: number)
+	local character = ai.character
+	fade(character, 0.85, seconds)
+	character:SetAttribute("CrewHidden", true)
+	for e in EnemyAI._activeEnemies do
+		if e.target == character then
+			e.target = nil
+		end
+	end
+	task.delay(seconds, function()
+		if character.Parent then
+			character:SetAttribute("CrewHidden", nil)
+		end
+	end)
+end
+
+-- The Don's offer: gang member `e` joins `owner`'s crew for OFFER_SECONDS (Faction Crew and CrewOwner, so EnemyAI's own
+-- rules make it fight the crew's enemies and leave the owner and the crew alone), outlined gold; then it goes back.
+local function offer(EnemyAI: any, owner: Player, e: any)
+	local body = e.character
+	local faction, crewOwner = body:GetAttribute("Faction"), body:GetAttribute("CrewOwner")
+	local function letGo()
+		e.target = nil
+		for other in EnemyAI._activeEnemies do
+			if other.target == body then
+				other.target = nil
+			end
+		end
+	end
+	e:_stopFiring()
+	body:SetAttribute("Faction", "Crew")
+	body:SetAttribute("CrewOwner", owner.UserId)
+	letGo()
+	outline(body, GOLD, 0.8, T.OFFER_SECONDS)
+	sound(e.rootPart, SOUND.ding)
+	task.delay(T.OFFER_SECONDS, function()
+		if body.Parent and not e.destroyed then
+			body:SetAttribute("Faction", faction)
+			body:SetAttribute("CrewOwner", crewOwner)
+			letGo()
 		end
 	end)
 end
@@ -446,21 +605,238 @@ function CrewAbilities.step(owner: Player, crew: { any }, now: number, ctx: any)
 				ctx.burst(ai, Color3.new(1, 1, 1))
 				vanish(EnemyAI, ai, T.GHOST_SECONDS)
 			end
-		elseif key == "Titan" then
+		elseif key == "Titan" then -- Trevor's rampage: the slam, then the rage
 			if ready and #hostiles(EnemyAI, ai, root.Position, T.SLAM_RANGE) > 0 then
-				cd[key] = now + T.SLAM_EVERY
+				cd[key] = now + T.RAGE_EVERY
 				play(member, ai, "CrewSlam")
+				ctx.news(owner, `{member.name} goes on a rampage!`)
 				task.delay(T.SLAM_AT, function()
 					if ai.destroyed then
 						return
 					end
 					Debris:AddItem(puff(root.Position - Vector3.new(0, 2.5, 0), Color3.fromRGB(150, 130, 105), 4, 30), 4)
+					flash(root.Position - Vector3.new(0, 2, 0), RAGE_RED, 14)
 					for _, e in hostiles(EnemyAI, ai, root.Position, T.SLAM_RANGE) do
 						e.humanoid:TakeDamage(T.SLAM_DAMAGE)
 						knock(e, root.Position, T.SLAM_PUSH)
 						stun(e, T.SLAM_STUN)
 					end
+					outline(ai.character, RAGE_RED, 0.55, T.RAGE_SECONDS)
+					local fire = Instance.new("Fire")
+					fire.Color, fire.SecondaryColor, fire.Size, fire.Heat = RAGE_RED, Color3.fromRGB(255, 150, 40), 6, 4
+					fire.Parent = ai.character:FindFirstChild("UpperTorso") or root
+					Debris:AddItem(fire, T.RAGE_SECONDS)
+					local weapon = ai.weapon
+					local before = weapon and tonumber(weapon:GetAttribute(DAMAGE_ATTRIBUTE))
+					if before then
+						weapon:SetAttribute(DAMAGE_ATTRIBUTE, before * T.RAGE_MULT)
+					end
+					for _ = 1, T.RAGE_SECONDS do
+						task.wait(1)
+						if ai.destroyed then
+							break
+						end
+						for _, e in hostiles(EnemyAI, ai, root.Position, T.RAGE_REACH) do
+							knock(e, root.Position, T.RAGE_PUSH)
+						end
+					end
+					-- back to his own damage, unless his gear changed meanwhile (CrewService set the new gun's)
+					if before and weapon.Parent and weapon:GetAttribute(DAMAGE_ATTRIBUTE) == before * T.RAGE_MULT then
+						weapon:SetAttribute(DAMAGE_ATTRIBUTE, before)
+					end
 				end)
+			end
+		elseif key == "Jester" then -- the Joker's laughing gas
+			if ready and foe and foeDist <= T.GAS_RANGE then
+				cd[key] = now + T.GAS_EVERY
+				play(member, ai, "CrewThrow")
+				sound(root, SOUND.laugh)
+				local at = foe.rootPart.Position
+				task.delay(T.SMOKE_AT, function()
+					if not ai.destroyed then
+						lob(hand(ai), at, Color3.fromRGB(110, 40, 160), Enum.Material.Metal, 0.45, function(spot)
+							flash(spot, GAS, 8)
+							smoke(EnemyAI, spot, GAS, T.GAS_SECONDS, T.GAS_RADIUS)
+						end)
+					end
+				end)
+				ctx.news(owner, `{member.name}: why so serious?`)
+			end
+		elseif key == "Chemist" then -- Heisenberg's blue flask
+			if ready and foe and foeDist <= T.FLASK_RANGE then
+				cd[key] = now + T.FLASK_EVERY
+				play(member, ai, "CrewThrow")
+				local at = foe.rootPart.Position
+				task.delay(T.FLASK_AT, function()
+					if ai.destroyed then
+						return
+					end
+					lob(hand(ai), at, METH_BLUE, Enum.Material.Glass, 0.45, function(spot)
+						flash(spot, METH_BLUE, T.FLASK_RADIUS * 1.6)
+						local cloud = puff(spot, METH_BLUE, 6, 30)
+						sound(cloud, SOUND.glass)
+						sound(cloud, SOUND.boom, 0.5)
+						Debris:AddItem(cloud, 5)
+						for _, e in hostiles(EnemyAI, ai, spot, T.FLASK_RADIUS) do
+							e.humanoid:TakeDamage(T.FLASK_DAMAGE)
+							stun(e, T.FLASK_STUN)
+						end
+					end)
+				end)
+				ctx.news(owner, `{member.name}: say my name.`)
+			end
+		elseif key == "TheDon" then -- an offer he can't refuse
+			if ready then
+				local best, bestD = nil, T.OFFER_RANGE
+				for e in EnemyAI._activeEnemies do
+					local body = e.character
+					if up(e) and body:GetAttribute("Faction") == "Criminal" and body:GetAttribute("WitnessRole") == nil
+						and ai:_hostileTo(body)
+					then
+						local d = (e.rootPart.Position - root.Position).Magnitude
+						if d <= bestD then
+							best, bestD = e, d
+						end
+					end
+				end
+				if best then
+					cd[key] = now + T.OFFER_EVERY
+					ctx.burst(ai, GOLD)
+					offer(EnemyAI, owner, best)
+					ctx.news(owner, `{member.name} made him an offer he can't refuse.`)
+				end
+			end
+		elseif key == "BabaYaga" then -- John Wick: dash after dash
+			if ready and foe and foeDist <= T.WICK_RANGE then
+				local near = hostiles(EnemyAI, ai, root.Position, T.WICK_RANGE)
+				table.sort(near, function(a, b)
+					return (a.rootPart.Position - root.Position).Magnitude < (b.rootPart.Position - root.Position).Magnitude
+				end)
+				cd[key] = now + T.WICK_EVERY
+				local top = Instance.new("Attachment")
+				top.Position = Vector3.new(0, 1, 0)
+				local bottom = Instance.new("Attachment")
+				bottom.Position = Vector3.new(0, -1, 0)
+				local trail = Instance.new("Trail")
+				trail.Attachment0, trail.Attachment1 = top, bottom
+				trail.Color = ColorSequence.new(Color3.fromRGB(25, 25, 30))
+				trail.Transparency = NumberSequence.new(0.2, 1)
+				trail.Lifetime = 0.3
+				top.Parent, bottom.Parent, trail.Parent = root, root, root
+				local span = math.min(#near, T.WICK_TARGETS) * T.WICK_GAP + 0.5
+				Debris:AddItem(top, span)
+				Debris:AddItem(bottom, span)
+				Debris:AddItem(trail, span)
+				task.spawn(function()
+					for i = 1, math.min(#near, T.WICK_TARGETS) do
+						local e = near[i]
+						if ai.destroyed then
+							return
+						end
+						if up(e) then
+							play(member, ai, "CrewDash")
+							sound(root, SOUND.whoosh, 0.6)
+							dash(ai, e, e.humanoid.MaxHealth) -- "downs": a hit worth all its health
+							task.wait(T.WICK_GAP)
+						end
+					end
+				end)
+				ctx.news(owner, `{member.name} is back.`)
+			end
+		elseif key == "BigTony" then -- Tony Montana's grenade launcher
+			if ready and foe and foeDist <= T.VOLLEY_RANGE then
+				cd[key] = now + T.VOLLEY_EVERY
+				local target = foe
+				task.spawn(function()
+					for _ = 1, T.VOLLEY_SHOTS do
+						if ai.destroyed then
+							return
+						end
+						local aim = if up(target) then target.rootPart.Position else nil
+						if not aim then
+							local next = hostiles(EnemyAI, ai, root.Position, T.VOLLEY_RANGE)[1]
+							if not next then
+								return
+							end
+							target, aim = next, next.rootPart.Position
+						end
+						ai:_faceTowards(aim)
+						local spot = aim + Vector3.new(math.random(-30, 30) / 10, -1.5, math.random(-30, 30) / 10)
+						lob(hand(ai), spot, Color3.fromRGB(60, 75, 45), Enum.Material.Metal, 0.5, function(at)
+							blast(EnemyAI, ai, at, T.VOLLEY_RADIUS, T.VOLLEY_DAMAGE, T.VOLLEY_PUSH)
+						end)
+						task.wait(T.VOLLEY_GAP)
+					end
+				end)
+				ctx.news(owner, `{member.name}: say hello to my little friend!`)
+			end
+		elseif key == "Goldie" then -- Agent 47: a ghost, and so are you
+			local character = owner.Character
+			if ready and stars >= 1 and ownerRoot and character then
+				local seen = false
+				for e in EnemyAI._activeEnemies do
+					if up(e) and e.character:GetAttribute("Faction") == "Police" and e.character:GetAttribute("WitnessRole") ~= "Guard"
+						and (e.target == owner or (e.rootPart.Position - ownerRoot.Position).Magnitude <= T.GHOST_RANGE)
+					then
+						seen = true
+						if e.target == owner then
+							e:_stopFiring()
+							e.target = nil
+						end
+					end
+				end
+				if seen then
+					cd[key] = now + T.GHOST47_EVERY
+					ctx.burst(ai, Color3.new(1, 1, 1))
+					sound(root, SOUND.whoosh, 0.5)
+					vanish(EnemyAI, ai, T.GHOST47_SECONDS)
+					fade(character, 0.6, T.GHOST47_SECONDS)
+					character:SetAttribute("Ghosted", true)
+					task.delay(T.GHOST47_SECONDS, function()
+						if character.Parent then
+							character:SetAttribute("Ghosted", nil)
+						end
+					end)
+					ctx.news(owner, `{member.name}: you're a ghost for {T.GHOST47_SECONDS} s.`)
+				end
+			end
+		elseif key == "TheBoss" then -- Arthur Morgan's Dead Eye
+			if ready and foe and foeDist <= T.DEADEYE_RANGE then
+				local eye = root.Position + Vector3.new(0, 1.5, 0)
+				local marks = {}
+				for _, e in hostiles(EnemyAI, ai, root.Position, T.DEADEYE_RANGE) do
+					rayParams.FilterDescendantsInstances = { ai.character, e.character }
+					if #marks < T.DEADEYE_MARKS and not Workspace:Raycast(eye, e.rootPart.Position - eye, rayParams) then
+						table.insert(marks, e)
+					end
+				end
+				if #marks > 0 then
+					cd[key] = now + T.DEADEYE_EVERY
+					sound(root, SOUND.heart, 1)
+					for _, e in marks do
+						outline(e.character, RAGE_RED, 0.7, T.DEADEYE_AIM + #marks * T.DEADEYE_GAP + 0.3)
+					end
+					ai:_stopMoving()
+					ai.moveLockUntil = os.clock() + T.DEADEYE_AIM + #marks * T.DEADEYE_GAP
+					local fireSound = ai.weapon and ai.weapon:FindFirstChildWhichIsA("Sound", true)
+					task.delay(T.DEADEYE_AIM, function()
+						for _, e in marks do
+							if ai.destroyed then
+								return
+							end
+							if up(e) then
+								ai:_faceTowards(e.rootPart.Position)
+								tracer(hand(ai), e.rootPart.Position, Color3.fromRGB(255, 90, 60))
+								if fireSound then
+									sound(root, (fireSound :: Sound).SoundId, 0.8)
+								end
+								e.humanoid:TakeDamage(damageOf(ai) * T.DEADEYE_MULT) -- every shot hits
+							end
+							task.wait(T.DEADEYE_GAP)
+						end
+					end)
+					ctx.news(owner, `{member.name}: Dead Eye.`)
+				end
 			end
 		elseif key == "Glitch" then
 			if ready and ownerRoot and robbingAt(owner) then
@@ -498,6 +874,10 @@ function CrewAbilities.step(owner: Player, crew: { any }, now: number, ctx: any)
 				hidden = true
 			end
 		end
+	end
+	local character = owner.Character
+	if character and character:GetAttribute("Ghosted") then -- Agent 47's ghost
+		hidden = true
 	end
 	if owner:GetAttribute("CameraHidden") ~= (hidden or nil) then
 		owner:SetAttribute("CameraHidden", hidden or nil)

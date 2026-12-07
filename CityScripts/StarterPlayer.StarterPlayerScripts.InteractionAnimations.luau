@@ -14,16 +14,20 @@ local player = Players.LocalPlayer
 
 -- While held (ActionText, lower case, contains the pattern): Register = prying the drawer open, then scooping; ATM = a
 -- device into the card slot, then hacking the keypad and pulling the cash (2026-12-05, developer: "Remake the robbing
--- cash register animation, atm gets their own animation"); Kneel = down on a knee, then working.
+-- cash register animation, atm gets their own animation"); Kneel = down on a knee, then working; Hack = a phone read in
+-- both hands. Then what the hand holds (ReplicatedStorage.HeldProps, put there by the server so everyone sees it; 2026-12-08,
+-- developer: "Add props to animation such as cash to robbing registers, id cards to atms"): in the first part, in the
+-- loop. Slot machines (Crack Open) are pried and scooped like a register (2026-12-08).
 local HOLDS = {
-	{ "rob register", "Register" }, { "rob atm", "ATM" }, { "rip out", "ATM" }, { "rob thing", "Register" },
-	{ "steal supplies", "Register" },
-	{ "crack safe", "Kneel" }, { "attach c4", "Kneel" }, { "pick lock", "Kneel" }, { "deposit", "Kneel" },
+	{ "rob register", "Register", nil, "Cash" }, { "rob atm", "ATM", "IdCard", "Cash" }, { "rip out", "ATM" },
+	{ "rob thing", "Register", nil, "Cash" }, { "crack open", "Register", nil, "Cash" }, { "steal supplies", "Register" },
+	{ "crack safe", "Kneel" }, { "attach c4", "Kneel", "C4", "C4" }, { "pick lock", "Kneel" }, { "deposit", "Kneel" },
+	{ "hack camera", "Hack", nil, "Phone" },
 }
 -- Once triggered: a one-shot.
 local TRIGGERED = { { "pick up", "PickUp" }, { "steal supplies", "PickUp" } }
--- While open (ScreenGui.Enabled).
-local MINIGAMES = { LockpickGui = "Kneel", HackCodeGui = "Type", WordScrambleGui = "Type" }
+-- While open (ScreenGui.Enabled): the kind and the prop. The code from the hacked computer is read off a phone.
+local MINIGAMES = { LockpickGui = { "Kneel" }, HackCodeGui = { "Hack", "Phone" }, WordScrambleGui = { "Type" } }
 -- The action lock (developer 2026-11-20: "tween them into the place and fixate their character in that spot"; picker
 -- "Locked until it ends"): the character eases to STAND_MIN..STAND_MAX studs from the object, facing it, over
 -- TWEEN_SECONDS, and the movement controls are off until the hold ends or the minigame closes.
@@ -47,14 +51,25 @@ local function getAnimator(): Animator?
 	return found
 end
 
-local function kindOf(prompt: ProximityPrompt, list): string?
+-- The kind, then the props of its first part and its loop.
+local function kindOf(prompt: ProximityPrompt, list): (string?, string?, string?)
 	local text = string.lower(prompt.ActionText)
 	for _, entry in list do
 		if string.find(text, entry[1], 1, true) then
-			return entry[2]
+			return entry[2], entry[3], entry[4]
 		end
 	end
 	return nil
+end
+
+-- The prop in the hand, or none: asked of the server only when it changes.
+local request = ReplicatedStorage:WaitForChild("HeldProps"):WaitForChild("Request") :: RemoteEvent
+local held: string? = nil
+local function hold(name: string?)
+	if name ~= held then
+		held = name
+		request:FireServer(name)
+	end
 end
 
 local controls: any = nil
@@ -130,6 +145,7 @@ end
 
 local function stop()
 	unlock()
+	hold(nil)
 	generation += 1
 	for _, track in playing do
 		track:Stop(0.2)
@@ -156,7 +172,7 @@ local INTRO = {
 	ATM = { "ATMOpen", "ATM" },
 }
 
-local function start(kind: string)
+local function start(kind: string, introProp: string?, loopProp: string?)
 	if current == kind then
 		return
 	end
@@ -164,21 +180,25 @@ local function start(kind: string)
 	current = kind
 	local intro = INTRO[kind]
 	if not intro then
+		hold(loopProp)
 		loop(kind)
 		return
 	end
 	local a = getAnimator()
 	local down = a and Clips.track(a, intro[1], cache)
 	if not down then
+		hold(loopProp)
 		loop(intro[2])
 		return
 	end
+	hold(introProp)
 	down.Looped = false
 	down:Play(0.15)
 	table.insert(playing, down)
 	local mine = generation
 	task.delay(math.max(0.2, (if down.Length > 0 then down.Length else 0.7) - 0.1), function()
 		if generation == mine then
+			hold(loopProp)
 			loop(intro[2])
 		end
 	end)
@@ -196,10 +216,10 @@ local function minigameOpen(): boolean
 end
 
 ProximityPromptService.PromptButtonHoldBegan:Connect(function(prompt)
-	local kind = kindOf(prompt, HOLDS)
+	local kind, introProp, loopProp = kindOf(prompt, HOLDS)
 	if kind then
 		holding = prompt
-		start(kind)
+		start(kind, introProp, loopProp)
 		lock(prompt)
 	end
 end)
@@ -228,7 +248,8 @@ end)
 
 -- Minigames keep their clip going while open.
 local playerGui = player:WaitForChild("PlayerGui")
-for name, kind in MINIGAMES do
+for name, spec in MINIGAMES do
+	local kind, prop = spec[1], spec[2]
 	task.spawn(function()
 		local screen = playerGui:WaitForChild(name, 30)
 		if not (screen and screen:IsA("ScreenGui")) then
@@ -236,7 +257,7 @@ for name, kind in MINIGAMES do
 		end
 		screen:GetPropertyChangedSignal("Enabled"):Connect(function()
 			if screen.Enabled then
-				start(kind)
+				start(kind, nil, prop)
 				lock(nil)
 			elseif current == kind and not holding then
 				stop()
@@ -247,5 +268,6 @@ end
 
 player.CharacterAdded:Connect(function()
 	stop()
+	held = nil -- (the old character's prop went with it)
 	holding = nil
 end)

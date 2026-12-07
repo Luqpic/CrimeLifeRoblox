@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, robbery, ui, prompts, shared]
-updated: 2026-12-05
+updated: 2026-12-08
 sources: ["CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Figma-ProximityPrompt-Redesign.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/Figma-ProximityPrompt-Redesign.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Prompt-Size-And-Ring-Starts-Empty.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Prompt-Liquid-Fill-And-Animations.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Prompt-Liquid-Shape-And-Hover-Lift.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Prompt-Circle-Liquid-And-Glow.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Prompt-Closes-When-Disabled.md"]
 ---
 
@@ -64,3 +64,19 @@ A prompt with `ShowIfPlayerAttribute` shows only to players who have that attrib
 
 ## Register and ATM clips (2026-12-05)
 `InteractionAnimations` plays an intro then its loop (`INTRO`): Register = RegisterOpen then Register ("rob register", "rob thing", "steal supplies"), ATM = ATMOpen then ATM ("rob atm", "rip out"), Kneel as before. Clips in `Combat.Clips`: CrimeRegisterOpen 128067376296781, CrimeRegisterLoop 101184137161568, CrimeATMHack 129665113168110, CrimeATMLoop 126060298340458 (Route C, `Blender/_skill/CrimeLife/Civilians/rob_clips.py`). [[70 Batches/2026-12-05 Police Stacking Stomp Cam Rob Clips Muggings Fleeing Drivers Lifts|2026-12-05 Police Stacking Stomp Cam Rob Clips Muggings Fleeing Drivers Lifts]]
+
+## Props in the robbery clips (2026-12-07 night)
+- **How it works:**
+  - While a robbery clip plays, `InteractionAnimations` asks the server for a prop (`ReplicatedStorage.HeldProps.Request`).
+  - `ServerScriptService.HeldPropsServer` accepts only the four robbery props or nil. It checks for a live character and is rate limited.
+  - The prop is welded in the hand, so everyone sees it.
+- **The props:**
+  - cash at registers;
+  - the ID card, then cash, at ATMs;
+  - the C4 on the kneel;
+  - a phone on a hack (`Combat.Clips` `Hack` = DeviceBrowse);
+  - slot machines (Crack Open) pried and scooped like a register, with the cash.
+- **Safe:** a correct code plays a 1.6 s cash scoop with a stack in the hand (`Safe:TrySubmitCode`, `HeldProps.flash`).
+- **Release:** releasing the prompt clears the prop. Spamming the remote ends with no prop.
+- **Grips:** in `HeldProps.GRIPS`, measured on the clips. Blocky fists are a stud wide, so a grip inside the fist hides the prop ([[Physics and Character Traps]]).
+- **Test:** `HeldProps_Test`. [[70 Batches/2026-12-07 Night Real Names Idles Props Police Crew Polish|2026-12-07 Night Real Names Idles Props Police Crew Polish]]

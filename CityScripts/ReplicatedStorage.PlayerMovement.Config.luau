@@ -10,7 +10,11 @@ return {
 	-- play instead). The feet slip by a fifth to a quarter of the speed for it. Climb and Swim use Roblox's own scale.
 	-- 2026-12-02 (sprint remake, Player_SprintR4): the new Sprint's planted foot moves 18 studs/s on a 2.192-stud
 	-- hip-to-sole rig = 16.4 on this 2.0 base, so it plays at its feet's speed (about 2.1x at the 38 sprint; was 38).
-	BaseSpeed = { Walk = 3, Jog = 12, Run = 20, Sprint = 16.4, Climb = 5, Swim = 12 },
+	-- 2026-12-08 (developer: "Remake the sprinting animation of the player, I like the civilian's runs"): Sprint is the
+	-- civilians' run (Animate2's run clip, 136801098480203), SprintLegs its legs-only copy. Its high-knee stride plants
+	-- the foot at only 10.4 studs/s, so a feet-true sprint would be 3.7x (about 10 steps a second); it plays at the
+	-- civilians' own ratio instead (1x at their 19 studs/s run), 2x at the 38 sprint.
+	BaseSpeed = { Walk = 3, Jog = 12, Run = 20, Sprint = 19, Climb = 5, Swim = 12 },
 	-- the clips were measured on a rig whose hip joint sits 2.0 studs above the sole; base speeds scale by the avatar's
 	-- own hip-to-sole height over this
 	RigLegLength = 2.0,

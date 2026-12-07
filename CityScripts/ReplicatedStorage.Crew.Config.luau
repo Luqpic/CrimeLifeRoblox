@@ -3,6 +3,7 @@
 -- are the weapon crate's (ReplicatedStorage.Gacha.Config; developer picker 2026-12-06 "Same prices, own recruit keys");
 -- its keys and pity counters are its own. Pure: no services, so Crew_Test drives it.
 local Gacha = require(script.Parent.Parent:WaitForChild("Gacha"):WaitForChild("Config"))
+local HeldProps = require(script.Parent.Parent:WaitForChild("HeldProps")) -- (holdProp only)
 
 local Config = {}
 
@@ -11,46 +12,50 @@ export type Character = { key: string, name: string, rarity: string, role: strin
 -- (nil = the first); gear: a weapon the owner owns that fits Config.GEAR_RULE (nil = Config.defaultGear). B4 (2026-12-06).
 export type Member = { stars: number, level: number, xp: number, name: string?, orders: string?, target: string?, gear: string? }
 
--- The 25 characters (Crew Roster Plan, first draft; their looks come in B6), then the 10 icons (2026-12-07): film and TV
--- criminals by look, under homage names (developer picker "Homage names": no real character names). `key` is the saved
--- id: never rename one players may own.
+-- 35 iconic film, TV and game criminals (2026-12-07 night, developer: "switch all the crew into real tv show, movies and
+-- game criminals ... our key selling point"; picker "For now we use real names, later we will change to Homage names").
+-- `key` is the saved id and never changes: each slot of the first 25 (Crew Roster Plan) took a new character of its tier
+-- whose role fits its ability, so a player who owned "Rookie" now owns Lamar. The names are only here.
+-- (The 25 originals were Rookie, Brick, Twitch, Penny, Lookout Lou, Sparky, Mumbles, Dozer, Glitch, Knuckles, Echo, Patch,
+-- Slick, Vinnie, Whisper, Ace, Blaze, Viper, Professor, Tank Tina, Rocket, Ghost, The Boss, Goldie, Titan.)
 Config.CHARACTERS = {
-	{ key = "Rookie", name = "Rookie", rarity = "Common", role = "All-rounder", plus = "Cheap to upgrade", minus = "Average at everything" },
-	{ key = "Brick", name = "Brick", rarity = "Common", role = "Bruiser", plus = "High HP, melee", minus = "Slow, can't use guns", ability = "Shoves police back" },
-	{ key = "Twitch", name = "Twitch", rarity = "Common", role = "Runner", plus = "Fast", minus = "Low HP" },
-	{ key = "Penny", name = "Penny", rarity = "Common", role = "Register thief", plus = "Robs registers fast", minus = "Can't fight" },
-	{ key = "LookoutLou", name = "Lookout Lou", rarity = "Common", role = "Lookout", plus = "Warns when police are near", minus = "Low damage" },
-	{ key = "Sparky", name = "Sparky", rarity = "Common", role = "Shooter", plus = "Good accuracy", minus = "Slow to reload" },
-	{ key = "Mumbles", name = "Mumbles", rarity = "Common", role = "Driver", plus = "Drives getaway cars", minus = "Weak on foot" },
-	{ key = "Dozer", name = "Dozer", rarity = "Common", role = "Tank", plus = "Very high HP", minus = "Very slow, can't rob", ability = "Draws police fire" },
-	{ key = "Glitch", name = "Glitch", rarity = "Rare", role = "Hacker", plus = "Hacks faster", minus = "Low HP, no melee", ability = "Blinds one camera" },
-	{ key = "Knuckles", name = "Knuckles", rarity = "Rare", role = "Brawler", plus = "Strong melee combo", minus = "Can't use guns", ability = "Stuns on the third hit" },
-	{ key = "Echo", name = "Echo", rarity = "Rare", role = "Distraction", plus = "Pulls police aggro", minus = "Low damage", ability = "Decoy noise" },
-	{ key = "Patch", name = "Patch", rarity = "Rare", role = "Medic", plus = "Heals the crew slowly", minus = "Low damage", ability = "Revives a downed member once" },
-	{ key = "Slick", name = "Slick", rarity = "Rare", role = "Safecracker", plus = "Opens safes faster", minus = "Slow" },
-	{ key = "Vinnie", name = "Vinnie", rarity = "Rare", role = "Heavy shooter", plus = "High damage", minus = "Slow, loud" },
-	{ key = "Whisper", name = "Whisper", rarity = "Rare", role = "Stealth", plus = "Quiet, unseen crouched", minus = "Low HP", ability = "Hidden from cameras" },
-	{ key = "Ace", name = "Ace", rarity = "Rare", role = "Marksman", plus = "Long-range accuracy", minus = "Weak up close" },
-	{ key = "Blaze", name = "Blaze", rarity = "Epic", role = "Demolition", plus = "Breaks doors faster", minus = "Hurts own crew up close", ability = "Smoke grenade" },
-	{ key = "Viper", name = "Viper", rarity = "Epic", role = "Assassin", plus = "Bonus damage from behind", minus = "Low HP", ability = "Dash strike" },
-	{ key = "Professor", name = "Professor", rarity = "Epic", role = "Mastermind", plus = "Shortens robbery puzzles", minus = "Can't fight", ability = "Shows the vault code" },
-	{ key = "TankTina", name = "Tank Tina", rarity = "Epic", role = "Shield", plus = "Riot shield blocks shots", minus = "Slow, melee only", ability = "Covers you" },
-	{ key = "Rocket", name = "Rocket", rarity = "Epic", role = "Getaway ace", plus = "Cars go faster", minus = "Weak on foot", ability = "Shakes off a pursuer" },
-	{ key = "Ghost", name = "Ghost", rarity = "Epic", role = "Infiltrator", plus = "Opens the Bank vault faster", minus = "Fragile", ability = "Turns invisible briefly" },
-	{ key = "TheBoss", name = "The Boss", rarity = "Legendary", role = "Leader", plus = "Buffs the crew's damage", minus = "Expensive to upgrade", ability = "Rally: heals and speeds the crew" },
-	{ key = "Goldie", name = "Goldie", rarity = "Legendary", role = "Money maker", plus = "More cash from robberies", minus = "Takes a cut, weak", ability = "Doubles one ATM" },
-	{ key = "Titan", name = "Titan", rarity = "Legendary", role = "Juggernaut", plus = "Huge HP and damage", minus = "Slowest, can't rob", ability = "Ground slam" },
-	-- the icons (2026-12-07); each reuses a built ability (Config.ABILITY_OF)
-	{ key = "Jester", name = "Jester", rarity = "Legendary", role = "Agent of chaos", plus = "High damage", minus = "Low HP", ability = "Decoy pulls police away" },
-	{ key = "Chemist", name = "The Chemist", rarity = "Legendary", role = "Chemist", plus = "Accurate shooter", minus = "Low HP", ability = "Smoke bomb" },
-	{ key = "TheDon", name = "The Don", rarity = "Legendary", role = "Family boss", plus = "Buffs the crew's damage", minus = "Slow", ability = "Rally: heals and speeds the crew" },
-	{ key = "BabaYaga", name = "Baba Yaga", rarity = "Legendary", role = "Hitman", plus = "Huge damage and accuracy", minus = "Low HP", ability = "Dash strike" },
-	{ key = "BigTony", name = "Big Tony", rarity = "Legendary", role = "Heavy gunner", plus = "High HP and damage", minus = "Slow, loud", ability = "Draws police fire" },
-	{ key = "Mayhem", name = "Mayhem", rarity = "Epic", role = "Brawler", plus = "Fast melee combo", minus = "Can't use guns", ability = "Stuns on the third hit" },
-	{ key = "RazorTom", name = "Razor Tom", rarity = "Epic", role = "Bookmaker", plus = "More cash from robberies", minus = "Low damage", ability = "Doubles one ATM" },
-	{ key = "RedMask", name = "Red Mask", rarity = "Epic", role = "Heist robber", plus = "Quiet, unseen crouched", minus = "Low HP", ability = "Hidden from cameras" },
-	{ key = "Nitro", name = "Nitro", rarity = "Epic", role = "Getaway driver", plus = "Tough", minus = "Slow on foot", ability = "Shakes off a pursuer" },
-	{ key = "Jackdaw", name = "Jackdaw", rarity = "Epic", role = "Pirate captain", plus = "Fast", minus = "Low damage", ability = "Turns invisible briefly" },
+	{ key = "Rookie", name = "Lamar", rarity = "Common", role = "All-rounder", plus = "Cheap to upgrade", minus = "Average at everything" },
+	{ key = "Brick", name = "Denver", rarity = "Common", role = "Bruiser", plus = "High HP, melee", minus = "Slow, can't use guns", ability = "Shoves police back" },
+	{ key = "Twitch", name = "Badger", rarity = "Common", role = "Runner", plus = "Fast", minus = "Low HP" },
+	{ key = "Penny", name = "Harry", rarity = "Common", role = "Register thief", plus = "Robs registers fast", minus = "Can't fight" },
+	{ key = "LookoutLou", name = "Skinny Pete", rarity = "Common", role = "Lookout", plus = "Warns when police are near", minus = "Low damage" },
+	{ key = "Sparky", name = "Ryder", rarity = "Common", role = "Shooter", plus = "Good accuracy", minus = "Slow to reload" },
+	{ key = "Mumbles", name = "Fredo", rarity = "Common", role = "Driver", plus = "Drives getaway cars", minus = "Weak on foot" },
+	{ key = "Dozer", name = "Marv", rarity = "Common", role = "Tank", plus = "Very high HP", minus = "Very slow, can't rob", ability = "Draws police fire" },
+	{ key = "Glitch", name = "Jesse Pinkman", rarity = "Rare", role = "Hacker", plus = "Hacks faster", minus = "Low HP, no melee", ability = "Blinds one camera" },
+	{ key = "Knuckles", name = "Arthur Shelby", rarity = "Rare", role = "Brawler", plus = "Strong melee combo", minus = "Can't use guns", ability = "Stuns on the third hit" },
+	{ key = "Echo", name = "Franklin", rarity = "Rare", role = "Distraction", plus = "Pulls police aggro", minus = "Low damage", ability = "Decoy noise" },
+	{ key = "Patch", name = "Saul Goodman", rarity = "Rare", role = "Fixer", plus = "Heals the crew slowly", minus = "Low damage", ability = "Revives a downed member once" },
+	{ key = "Slick", name = "Berlin", rarity = "Rare", role = "Safecracker", plus = "Opens safes faster", minus = "Slow" },
+	{ key = "Vinnie", name = "Big Smoke", rarity = "Rare", role = "Heavy shooter", plus = "High damage", minus = "Slow, loud" },
+	{ key = "Whisper", name = "Tokyo", rarity = "Rare", role = "Stealth", plus = "Quiet, unseen crouched", minus = "Low HP", ability = "Hidden from cameras" },
+	{ key = "Ace", name = "Niko Bellic", rarity = "Rare", role = "Marksman", plus = "Long-range accuracy", minus = "Weak up close" },
+	{ key = "Blaze", name = "Michael De Santa", rarity = "Epic", role = "Demolition", plus = "Breaks doors faster", minus = "Hurts own crew up close", ability = "Smoke grenade" },
+	{ key = "Viper", name = "Tommy Vercetti", rarity = "Epic", role = "Assassin", plus = "Bonus damage from behind", minus = "Low HP", ability = "Dash strike" },
+	{ key = "Professor", name = "The Professor", rarity = "Epic", role = "Mastermind", plus = "Shortens robbery puzzles", minus = "Can't fight", ability = "Shows the vault code" },
+	{ key = "TankTina", name = "Tony Soprano", rarity = "Epic", role = "Enforcer", plus = "Takes the hits for you", minus = "Slow, melee only", ability = "Covers you" },
+	{ key = "Rocket", name = "CJ", rarity = "Epic", role = "Getaway ace", plus = "Cars go faster", minus = "Weak on foot", ability = "Shakes off a pursuer" },
+	{ key = "Ghost", name = "Gus Fring", rarity = "Epic", role = "Infiltrator", plus = "Opens the Bank vault faster", minus = "Fragile", ability = "Turns invisible briefly" },
+	{ key = "TheBoss", name = "Arthur Morgan", rarity = "Legendary", role = "Outlaw", plus = "Buffs the crew's damage", minus = "Expensive to upgrade", ability = "Dead Eye: 4 marked shots that never miss" },
+	{ key = "Goldie", name = "Agent 47", rarity = "Legendary", role = "Silent assassin", plus = "Deadly accurate", minus = "Fragile", ability = "Ghost: unseen by police and cameras" },
+	{ key = "Titan", name = "Trevor Philips", rarity = "Legendary", role = "Juggernaut", plus = "Huge HP and damage", minus = "Slowest, can't rob", ability = "Rampage: double damage and knockback" },
+	-- the icons (2026-12-07): the Legendaries have their own signature ability (2026-12-07 night, Crew.CrewAbilities),
+	-- the Epics reuse a built one (Config.ABILITY_OF)
+	{ key = "Jester", name = "Joker", rarity = "Legendary", role = "Agent of chaos", plus = "High damage", minus = "Low HP", ability = "Laughing gas: police can't shoot" },
+	{ key = "Chemist", name = "Heisenberg", rarity = "Legendary", role = "Chemist", plus = "Accurate shooter", minus = "Low HP", ability = "Blue flask: a chemical blast" },
+	{ key = "TheDon", name = "Don Corleone", rarity = "Legendary", role = "Family boss", plus = "Tough", minus = "Slow", ability = "The offer: a gang member fights for you" },
+	{ key = "BabaYaga", name = "John Wick", rarity = "Legendary", role = "Hitman", plus = "Huge damage and accuracy", minus = "Low HP", ability = "Dash: takes down up to 3 enemies" },
+	{ key = "BigTony", name = "Tony Montana", rarity = "Legendary", role = "Heavy gunner", plus = "High HP and damage, draws fire", minus = "Slow, loud", ability = "Little friend: a grenade volley" },
+	{ key = "Mayhem", name = "Harley Quinn", rarity = "Epic", role = "Brawler", plus = "Fast melee combo", minus = "Can't use guns", ability = "Stuns on the third hit" },
+	{ key = "RazorTom", name = "Thomas Shelby", rarity = "Epic", role = "Bookmaker", plus = "More cash from robberies", minus = "Low damage", ability = "Doubles one ATM" },
+	{ key = "RedMask", name = "Danny Ocean", rarity = "Epic", role = "Heist planner", plus = "Quiet, unseen crouched", minus = "Low HP", ability = "Hidden from cameras" },
+	{ key = "Nitro", name = "Dom Toretto", rarity = "Epic", role = "Getaway driver", plus = "Tough", minus = "Slow on foot", ability = "Shakes off a pursuer" },
+	{ key = "Jackdaw", name = "Jack Sparrow", rarity = "Epic", role = "Pirate captain", plus = "Fast", minus = "Low damage", ability = "Turns invisible briefly" },
 } :: { Character }
 
 -- The letters on a recruit's card until its portrait (B6): "Glitch" G, "Tank Tina" TT.
@@ -295,40 +300,41 @@ end
 export type Look = { s: number, p: number, h: number?, hat: number?, face: number?, neck: number?, back: number?,
 	skin: number, width: number?, height: number? }
 Config.LOOKS = {
-	Rookie = { s = 15915039862, p = 129458426, h = 9243976603, hat = 12803855954, skin = 2 }, -- white tee, jeans, red cap
-	Brick = { s = 12859984269, p = 12598481285, h = 4773873546, hat = 16150927739, skin = 7, width = 1.15 }, -- vest, cargos, beanie
-	Twitch = { s = 17893223401, p = 17585422148, h = 9243995099, hat = 12920022570, skin = 0, width = 0.9 }, -- tracksuit, headphones
-	Penny = { s = 6704178614, p = 14978311000, h = 5318404973, back = 12246126589, skin = 4 }, -- pink tracksuit, backpack
-	LookoutLou = { s = 5901722218, p = 3940700599, h = 9244033194, hat = 14462497, face = 51245241, skin = 3 }, -- windbreaker, cap, shades
-	Sparky = { s = 4400144263, p = 382538503, h = 9244014391, face = 4936055418, skin = 1 }, -- red windbreaker, retro shades
-	Mumbles = { s = 8819330728, p = 13063157758, h = 6823338112, hat = 6810623653, skin = 6 }, -- jersey hoodie, backwards cap
-	Dozer = { s = 9024906110, p = 6824930378, h = 11207845538, neck = 4369396289, skin = 8, width = 1.25, height = 1.08 },
-	Glitch = { s = 96510469, p = 5727974213, h = 15089852977, hat = 6904816146, skin = 0 }, -- black hoodie, gamer headphones
-	Knuckles = { s = 6726897383, p = 398635338, h = 7193452166, hat = 3210191970, skin = 5, width = 1.1 }, -- hoodie, black cap
-	Echo = { s = 8897094086, p = 7704298975, h = 15728271241, hat = 8571437919, skin = 2 }, -- blue hoodie, headphones
-	Patch = { s = 12542424922, p = 117436666145142, h = 13251126488, back = 8210597039, skin = 5 }, -- all white, a bag
-	Slick = { s = 6570558718, p = 12735179868, h = 9244021842, neck = 5355321395, skin = 3 }, -- blazer, slacks, chain
-	Vinnie = { s = 6688743465, p = 12380638156, h = 7193405096, hat = 5972859807, skin = 9, width = 1.12 }, -- puffer, beanie
-	Whisper = { s = 4380261167, p = 91321960147976, h = 13856173456, neck = 7491833580, skin = 1, width = 0.92 }, -- all black
-	Ace = { s = 92702770045569, p = 15990040030, h = 9174354743, face = 15028865476, skin = 6 }, -- zip-up, shades
-	Blaze = { s = 1431276681, p = 5556878025, h = 6441570748, back = 9120660502, skin = 2 }, -- red flannel, big backpack
-	Viper = { s = 6365455814, p = 13925546056, h = 6441556987, skin = 7, width = 0.95 }, -- black techwear
-	Professor = { s = 6618059208, p = 17611613734, h = 7193419595, face = 4197739997, skin = 4 }, -- cardigan, reading glasses
-	TankTina = { s = 6870740544, p = 9546752162, h = 13251161977, skin = 6, width = 1.2 }, -- puffer gilet
-	Rocket = { s = 16861359268, p = 6549747367, h = 9244131570, hat = 6829037334, skin = 3 }, -- orange tracksuit, cap
-	Ghost = { s = 1175311558, p = 470337900, h = 376526888, skin = 0, width = 0.92 }, -- all white
-	TheBoss = { s = 7285439133, p = 6861834587, h = 9243992729, hat = 5102415222, skin = 5, height = 1.05 }, -- black suit, hat
-	Goldie = { s = 1080387085, p = 93927860480576, h = 11597599236, neck = 4846578500, skin = 3 }, -- white blazer, pendant
-	Titan = { s = 6279935515, p = 88290463293318, h = 12432342407, skin = 8, width = 1.3, height = 1.15 }, -- puffer, biggest
+	-- the 25 slots' new characters (2026-12-07 night), Avatar Shop items by character name, picked by thumbnail
+	Rookie = { s = 2617868625, p = 9963232056, h = 12094575759, skin = 9 }, -- Lamar: green tee and chain, short dreads
+	Brick = { s = 5162159542, p = 5167301634, hat = 111596370016845, skin = 3, width = 1.15 }, -- Denver: red jumpsuit, Dali mask
+	Twitch = { s = 6744196931, p = 3963288475, h = 111895842100871, hat = 18927174337, face = 96842327519524, skin = 1, width = 0.9 }, -- Badger: hoodie, beanie, beard
+	Penny = { s = 98915710147508, p = 73991169510175, h = 17859879278, hat = 12051951936, skin = 3 }, -- Harry (Home Alone): coat, black beanie
+	LookoutLou = { s = 16810345630, p = 5713111421, h = 107754740488210, hat = 137529656030702, skin = 1, width = 0.88, height = 1.05 }, -- Skinny Pete
+	Sparky = { s = 5759897485, p = 5759899055, h = 17859879278, hat = 14462497, face = 107424871427411, skin = 8 }, -- Ryder: cap, aviators
+	Mumbles = { s = 72724150220223, p = 14053149530, h = 75350603646027, face = 125296917511418, skin = 2 }, -- Fredo: three-piece, mustache
+	Dozer = { s = 87402337782650, p = 129274802755040, h = 100199420486417, skin = 1, width = 0.95, height = 1.12 }, -- Marv (Home Alone), tall
+	Glitch = { s = 17896540101, p = 14972878868, h = 118122971099393, hat = 17024190851, skin = 1 }, -- Jesse Pinkman: hoodie, beanie, baggy jeans (2026-12-08)
+	Knuckles = { s = 12296027561, p = 12296034098, h = 135701758740514, face = 140354436749422, skin = 1, width = 1.1 }, -- Arthur Shelby
+	Echo = { s = 132823581149380, p = 14294197470, h = 84738378822492, skin = 8 }, -- Franklin: green and white jacket
+	Patch = { s = 10677768848, p = 10746933182, h = 96617176340254, skin = 2 }, -- Saul Goodman: grey suit, loud tie, comb-over
+	Slick = { s = 6279905499, p = 5167301634, h = 72356233084125, face = 136781932550953, skin = 2 }, -- Berlin: jumpsuit and suit, goatee
+	Vinnie = { s = 1730215555, p = 1730217669, h = 17859879278, hat = 114139072462798, face = 13423332579, skin = 9, width = 1.3 }, -- Big Smoke
+	Whisper = { s = 5167303058, p = 5167301634, h = 77920227960052, skin = 2, width = 0.92 }, -- Tokyo: red jumpsuit, black bob
+	Ace = { s = 1010617329, p = 12471995195, h = 105799680427835, face = 119093588856459, skin = 2 }, -- Niko Bellic: jacket, buzz cut
+	Blaze = { s = 97714313687551, p = 70984957112543, h = 72356233084125, skin = 2 }, -- Michael De Santa: grey suit
+	Viper = { s = 124132326974181, p = 5897767066, h = 71148076046937, skin = 3 }, -- Tommy Vercetti: Hawaiian shirt, jeans
+	Professor = { s = 81582514521319, p = 14053149530, h = 88160915367872, hat = 106409413642590, face = 96842327519524, skin = 2 }, -- The Professor
+	TankTina = { s = 13722434551, p = 15560900936, h = 118538226182844, skin = 3, width = 1.25 }, -- Tony Soprano: bowling shirt, balding
+	Rocket = { s = 81477127861270, p = 8063129167, h = 17859879278, skin = 8 }, -- CJ: white ribbed tank, blue jeans (his San Andreas default, 2026-12-08)
+	Ghost = { s = 10264752799, p = 14053149530, face = 107180219010431, skin = 7 }, -- Gus Fring: Pollos shirt and tie, glasses; bald
+	TheBoss = { s = 13566061366, p = 13566086883, h = 100199420486417, hat = 86623491199468, face = 96842327519524, skin = 2 }, -- Arthur Morgan
+	Goldie = { s = 6727323681, p = 6314331243, skin = 1, height = 1.04 }, -- Agent 47: black suit, red tie; bald
+	Titan = { s = 102614192714452, p = 74120731315926, h = 118538226182844, face = 119093588856459, skin = 2, width = 1.1, height = 1.03 }, -- Trevor
 	Jester = { s = 121482281509706, p = 11394132756, h = 6995506044, face = 15230039096, skin = 0 }, -- purple suit, green hair, clown face
 	Chemist = { s = 107010493778401, p = 9564266051, hat = 16125335835, face = 72464627038195, skin = 2 }, -- pork pie and shades, goatee
 	TheDon = { s = 4057671967, p = 16839368361, h = 128977425250405, face = 130614891529816, skin = 3, height = 1.03 }, -- tux, rose
 	BabaYaga = { s = 4850822395, p = 4128128295, h = 91885259763321, face = 4995497755, skin = 2 }, -- black suit, long hair, stubble
 	BigTony = { s = 86077032689305, p = 4788264977, h = 93415801256469, skin = 4 }, -- white suit, red shirt
 	Mayhem = { s = 6303229244, p = 6303247203, h = 72314113490658, skin = 0 }, -- red and black diamonds, pigtails
-	RazorTom = { s = 13977457465, p = 13977371312, h = 6505853283, hat = 118338186275464, skin = 1 }, -- three-piece, flat cap
-	RedMask = { s = 5162159542, p = 5167301634, hat = 111596370016845, skin = 3 }, -- red jumpsuit, painter's mask and hood
-	Nitro = { s = 85182195583343, p = 10567403270, neck = 129055253489985, skin = 6, width = 1.2 }, -- white tank, cross chain
+	RazorTom = { s = 13977457465, p = 13977371312, hat = 118338186275464, skin = 1 }, -- three-piece, flat cap (no hair: the undercut hid the cap, 2026-12-08)
+	RedMask = { s = 14777330407, p = 14053149530, h = 105799680427835, skin = 3 }, -- Danny Ocean: black suit, open collar
+	Nitro = { s = 85182195583343, p = 10567403270, neck = 129055253489985, skin = 4, width = 1.2 }, -- white tank, cross chain (tan: 6 read orange on the bare arms, 2026-12-08)
 	Jackdaw = { s = 5992730458, p = 4901317948, h = 118017309853334, face = 121575537832873, skin = 3 }, -- pirate hat and dreads
 } :: { [string]: Look }
 
@@ -357,7 +363,7 @@ Config.TRAITS = {
 	Rocket = { hp = 0.8, damage = 0.8 },
 	Ghost = { hp = 0.65 },
 	TheBoss = { hp = 1.2 },
-	Goldie = { hp = 0.7, damage = 0.7 },
+	Goldie = { hp = 0.75, damage = 1.3, accuracy = 1.4 }, -- Agent 47 (2026-12-07 night)
 	Titan = { hp = 2.5, damage = 1.5, speed = 0.7 },
 	Jester = { hp = 0.8, damage = 1.35 },
 	Chemist = { hp = 0.85, accuracy = 1.4 },
@@ -382,14 +388,9 @@ Config.PATCH_EVERY = 2
 Config.PATCH_RANGE = 30
 Config.PATCH_REVIVE = 15 -- s: a member downed while Patch is up is back this soon instead of BACK_AFTER, once a life
 Config.BOSS_DAMAGE = 1.15 -- every other member's damage while The Boss is out (an open city slot, not training)
-Config.RALLY_EVERY = 40 -- s between rallies, only while The Boss is fighting
-Config.RALLY_RANGE = 40
-Config.RALLY_HEAL = 0.3 -- of max health
-Config.RALLY_SPEED = 1.25
-Config.RALLY_SECONDS = 6
 Config.LOU_RANGE = 120 -- studs from the owner; only while the owner is wanted
 Config.LOU_COOLDOWN = 20
-Config.GOLDIE_BONUS = 0.2 -- of each robbery the owner banks while Goldie is out
+Config.GOLDIE_BONUS = 0.2 -- of each robbery the owner banks while Thomas Shelby is out (Goldie's in B6)
 Config.TAUNT_RANGE = 60
 
 -- ===== Crew against crew (B7, 2026-12-07; Crew.TurfService, Crew.ChallengeService, Crew.Rivals) =====
@@ -417,7 +418,7 @@ Config.CHALLENGE_LEAVE_PAD = 25
 Config.CHALLENGE_TAKE = 0.1 -- of the loser's cash to the winner
 Config.CHALLENGE_XP = 150 -- player XP for winning
 Config.CHALLENGE_COOLDOWN = 10 -- s between one player's challenges
-Config.GOLDIE_ATM_EVERY = 300 -- s: Goldie doubles one street ATM, then waits
+Config.GOLDIE_ATM_EVERY = 300 -- s: Thomas Shelby doubles one street ATM, then waits
 -- every ability line is built (the clip ones in Crew.CrewAbilities, 2026-12-06); a new character's goes SOON until it is
 Config.ABILITY_LIVE = {
 	Patch = true, TheBoss = true, Dozer = true, Brick = true, Glitch = true, Knuckles = true, Echo = true, Whisper = true,
@@ -426,15 +427,108 @@ Config.ABILITY_LIVE = {
 	RedMask = true, Nitro = true, Jackdaw = true,
 } :: { [string]: boolean }
 
--- The icons (2026-12-07, developer picker "reused abilities") run the ability of the character named here; every
--- ability check goes through Config.ability, so a key not listed is its own ability.
+-- The Epic icons (2026-12-07, developer picker "reused abilities") run the ability of the character named here; every
+-- ability check goes through Config.ability, so a key not listed is its own ability. The Legendaries are their own
+-- since 2026-12-07 night, and Thomas Shelby runs his own money (Agent 47 took Goldie's slot).
 Config.ABILITY_OF = {
-	Jester = "Echo", Chemist = "Blaze", TheDon = "TheBoss", BabaYaga = "Viper", BigTony = "Dozer", Mayhem = "Knuckles",
-	RazorTom = "Goldie", RedMask = "Whisper", Nitro = "Rocket", Jackdaw = "Ghost",
+	Mayhem = "Knuckles", RedMask = "Whisper", Nitro = "Rocket", Jackdaw = "Ghost",
 } :: { [string]: string }
 
 function Config.ability(key: string): string
 	return Config.ABILITY_OF[key] or key
+end
+
+-- Each member's idle (2026-12-08, developer: "Add an animation for all idles of the crew"): an idle from Roblox's own
+-- avatar animation packs (each pack's Idle holds two, 1 and 2; Roblox-made, so they play in any experience), matched to
+-- the character. A calm member standing still puts its weapon away and plays it (CrewService `relax`); the crate reveal,
+-- the crew menu line-up and the admin CREW viewer play it too (Config.idleAnimation).
+Config.IDLE = {
+	-- Legendary
+	Jester = "10921071918", -- Cartoony 1: the Joker's springy showman
+	Chemist = "10921117521", -- Knight 1: Heisenberg, upright and still
+	TheDon = "10921101664", -- Elder 1: the old Don, hands behind
+	BabaYaga = "10921155160", -- Ninja 1: John Wick, ready to fight
+	BigTony = "10921288909", -- Superhero 1: Tony Montana's chest out
+	Titan = "10921330408", -- Werewolf 1: Trevor, hunched and feral
+	Goldie = "10921118894", -- Knight 2: Agent 47, composed
+	TheBoss = "10921272275", -- Stylish 1: Arthur Morgan's easy weight shift
+	-- Epic
+	Mayhem = "10921054344", -- Bubbly 1: Harley Quinn
+	RazorTom = "10921232093", -- Oldschool 2: Thomas Shelby, still
+	Professor = "10921258489", -- Rthro 2: The Professor, thinking
+	Nitro = "10921290167", -- Superhero 2: Dom Toretto, arms crossed
+	Jackdaw = "750781874", -- Pirate 1: Jack Sparrow's sway
+	Viper = "10921273958", -- Stylish 2: Tommy Vercetti
+	Rocket = "10921259953", -- Rthro 1: CJ
+	Blaze = "10921117521", -- Knight 1: Michael De Santa
+	TankTina = "10921288909", -- Superhero 1: Tony Soprano, the boss's stance
+	Ghost = "10921316709", -- Vampire 2: Gus Fring, composed
+	RedMask = "10921259953", -- Rthro 1: Danny Ocean
+	-- Rare
+	Glitch = "10921072875", -- Cartoony 2: Jesse Pinkman, restless
+	Patch = "10921258489", -- Rthro 2: Saul Goodman
+	Echo = "10921259953", -- Rthro 1: Franklin
+	Ace = "10921230744", -- Oldschool 1: Niko Bellic
+	Whisper = "10921155867", -- Ninja 2: Tokyo
+	Slick = "10921315373", -- Vampire 1: Berlin's flourish
+	Knuckles = "10921333667", -- Werewolf 2: Arthur Shelby, the brawler
+	Vinnie = "10921102574", -- Elder 2: Big Smoke
+	-- Common
+	Rookie = "10921072875", -- Cartoony 2: Lamar
+	Brick = "10921288909", -- Superhero 1: Denver
+	Twitch = "10921301576", -- Toy 1: Badger
+	Penny = "10921232093", -- Oldschool 2: Harry
+	LookoutLou = "10921302207", -- Toy 2: Skinny Pete
+	Sparky = "10921273958", -- Stylish 2: Ryder
+	Mumbles = "10921101664", -- Elder 1: Fredo
+	Dozer = "10921290167", -- Superhero 2: Marv
+} :: { [string]: string }
+
+-- "rbxassetid://<id>" of member `key`'s idle, or nil (then the shared idle plays).
+function Config.idleAnimation(key: string): string?
+	local id = Config.IDLE[key]
+	return if id then "rbxassetid://" .. id else nil
+end
+
+-- The prop idles (2026-12-08, developer picker "Crew idles (counting cash, coin flip, phone, cards, a flask for
+-- Heisenberg)"): the member holds `prop` (ReplicatedStorage.HeldProps, built from parts) on `part`, `grip` from the hand to the prop's
+-- pivot, and plays `clip` (an arm layer, looped; Route C, Blender crew_idle_clips.py) over its idle. `joint`: the prop
+-- hangs on a Motor6D named after it that the clip keys (the coin's flight). Phone: the civilians' phone, read in both
+-- hands (Combat.Clips DeviceBrowse; the civilians' phoneEar lifted this rig's hand over its head), the screen to the eyes.
+local PHONE = { prop = "Phone", part = "RightHand", clip = "115684067438169",
+	grip = CFrame.new(-0.551, -0.164, -0.099) * CFrame.fromEulerAnglesXYZ(2.1538, 0.5581, 2.0151) }
+-- (grips measured 2026-12-08 on the clip in Studio: each prop upright on the fist at its hold frame; the flask halfway
+-- between the lowered and the raised hand, 20 degrees off upright at either)
+Config.PROP_IDLE = {
+	BigTony = { prop = "Cash", part = "LeftHand", clip = "124016184747627",
+		grip = CFrame.new(-0.092, 0.3, -0.671) * CFrame.fromEulerAnglesXYZ(-1.4044, 1.1082, 0.2823) },
+	RazorTom = { prop = "Coin", part = "RightHand", clip = "84730596679991", joint = true,
+		grip = CFrame.new(0.152, 0.063, -0.645) * CFrame.fromEulerAnglesXYZ(1.8454, -0.6438, -1.2816) },
+	RedMask = { prop = "Cards", part = "LeftHand", clip = "91526035001411",
+		grip = CFrame.new(-0.12, 0.292, -0.666) * CFrame.fromEulerAnglesXYZ(-1.4603, 1.0661, 0.3418) },
+	Chemist = { prop = "Flask", part = "RightHand", clip = "100335728267416",
+		grip = CFrame.new(0.642, 0.058, -1.316) * CFrame.fromEulerAnglesXYZ(-1.9825, -0.7737, -0.6435) },
+	Professor = PHONE,
+	Patch = PHONE,
+} :: { [string]: { prop: string, part: string, grip: CFrame, clip: string, joint: boolean? } }
+
+-- Puts member `key`'s idle prop in `model`'s hand and plays its clip (priority Action, faded in); returns both to undo,
+-- or nil when it has none or the model lacks the hand or an Animator.
+function Config.holdProp(model: Model, key: string): (Model?, AnimationTrack?)
+	local spec = Config.PROP_IDLE[key]
+	local humanoid = model:FindFirstChildOfClass("Humanoid")
+	local animator = humanoid and humanoid:FindFirstChildOfClass("Animator")
+	local prop = spec and animator and HeldProps.attach(model, spec.prop, spec.part, spec.grip, spec.joint)
+	if not (spec and prop) then
+		return nil, nil
+	end
+	local animation = Instance.new("Animation")
+	animation.AnimationId = "rbxassetid://" .. spec.clip
+	local track = (animator :: Animator):LoadAnimation(animation)
+	track.Priority = Enum.AnimationPriority.Action
+	track.Looped = true
+	track:Play(0.3)
+	return prop, track
 end
 
 -- Health and damage multipliers of member `key`: level and stars, its trait, and The Boss's lift to the others.

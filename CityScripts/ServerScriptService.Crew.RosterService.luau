@@ -17,7 +17,8 @@
 -- cash on a timer that runs offline (one at a time, away from the crew meanwhile; `rush` finishes it for cash). Level
 -- and stars scale health and damage (Config.statMult, applied by Crew.CrewService). News for the menu: the player
 -- attribute CrewNews ("text|n"). `start` wires the timer loop and the XP sources (Crew.CrewServer calls it).
--- B6: traits into the slot's health and damage (Config.memberStats, The Boss lifts the others), Goldie's cash share.
+-- B6: traits into the slot's health and damage (Config.memberStats, The Boss lifts the others), the cash share (Goldie's
+-- in B6, Thomas Shelby's since 2026-12-07 night).
 local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -531,7 +532,7 @@ end
 -- thread dies with the caller's script).
 local newsCount = 0
 local newsPending: { [Player]: { string } } = {}
-local goldieAtm: { [Player]: number } = {} -- os.clock() when Goldie can double an ATM again
+local goldieAtm: { [Player]: number } = {} -- os.clock() when Thomas Shelby can double an ATM again
 local function news(player: Player, text: string)
 	local lines = newsPending[player]
 	if lines then
@@ -541,7 +542,7 @@ local function news(player: Player, text: string)
 	end
 end
 
-RosterService.news = news -- (Crew.CrewService: Lookout Lou, The Boss's rally)
+RosterService.news = news -- (Crew.CrewService: Lookout Lou, and Crew.CrewAbilities' news)
 
 local function nameOf(state: State, key: string): string
 	local member = state.roster[key]
@@ -644,7 +645,7 @@ function RosterService.manage(player: Player, action: unknown, a: unknown, b: un
 end
 
 -- A member with `ability` (Config.ability: its own key, or the one an icon reuses) out in one of the owner's open city
--- slots (not away training), and its key; or nil (B6: Goldie, The Boss; the icons 2026-12-07).
+-- slots (not away training), and its key; or nil (B6: The Boss; Thomas Shelby's money since 2026-12-07 night).
 local function outInCity(player: Player, state: State, ability: string): (Config.Member?, string?)
 	local isOpen = open(player, state)
 	for slot = 1, Config.FOLLOWERS do
@@ -730,9 +731,9 @@ function RosterService.start()
 	-- a banked robbery: XP to each member in the owner's city slots (not one away training)
 	local HeistEvents = require(ServerScriptService.Heist.Services.HeistEvents) :: any
 	HeistEvents.connect(function(kind: string, _location: string, player: Player, amount: number?)
-		if kind == "atm" then -- Goldie: an ATM pays double while she is out, once per GOLDIE_ATM_EVERY
+		if kind == "atm" then -- Thomas Shelby: an ATM pays double while he is out, once per GOLDIE_ATM_EVERY
 			local state, cash, paid = states[player], cashOf(player), math.floor(tonumber(amount) or 0)
-			local goldie = state and select(2, outInCity(player, state, "Goldie")) -- (its key: the name in the news)
+			local goldie = state and select(2, outInCity(player, state, "RazorTom")) -- (its key: the name in the news)
 			if state and goldie and cash and paid > 0 and os.clock() >= (goldieAtm[player] or 0) then
 				goldieAtm[player] = os.clock() + Config.GOLDIE_ATM_EVERY
 				cash.Value += paid
@@ -744,10 +745,10 @@ function RosterService.start()
 		if not state then
 			return
 		end
-		-- Goldie (B6): a share more of the job while she is out
+		-- Thomas Shelby (Goldie's in B6; Agent 47 took that slot, 2026-12-07 night): a share more of the job while he is out
 		local cash = cashOf(player)
 		local bonus = math.floor((tonumber(amount) or 0) * Config.GOLDIE_BONUS)
-		local _, goldie = outInCity(player, state, "Goldie")
+		local _, goldie = outInCity(player, state, "RazorTom")
 		if cash and bonus > 0 and goldie then
 			cash.Value += bonus
 			news(player, `{nameOf(state, goldie)} got you ${bonus} more from the job.`)

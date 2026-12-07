@@ -1,7 +1,7 @@
 ---
 type: trap
 tags: [trap, ui, billboard, surfacegui, prompts]
-updated: 2026-12-06
+updated: 2026-12-08
 sources: ["CLAUDE.md (Known traps)", "70 Batches/FPS System/FPS-Dialogue-Responses-Clickable-Fix.md", "70 Batches/FPS System/FPS-Billboard-Scale-And-Cash-Drop-System.md", "70 Batches/Robbery System/Prompt-Closes-When-Disabled.md", "OBT Vault/50 Engine Traps/Billboard and World GUI Traps.md (generic traps)"]
 ---
 
@@ -63,6 +63,9 @@ Parented to the BillboardGui itself, a UIScale 0.5 halved an Offset-sized child 
 
 ## The MCP mouse tool does not press a BillboardGui button (2026-12-03)
 `user_mouse_input` clicks at the billboard's projected screen point (by coordinates or `instance_path`) did not fire the cuff prompt's button (five tries), and `user_keyboard_input` lands 15 to 23 s late. A flow behind a world-space button cannot be walked by the tools; test its pure parts (the pin maths) and ask the developer for the live run. [[70 Batches/2026-12-03 Cinematic Lights Casino Staff Cuff Puzzle|2026-12-03 Cinematic Lights Casino Staff Cuff Puzzle]]
+
+## A ViewportFrame inside a SurfaceGui draws nothing (2026-12-08)
+The crate stage's card faces (a SurfaceGui, Face Back, `LightInfluence` 0) were to show a 3D bust. A ViewportFrame there drew only its border: no character, no plain test part, not even a green `BackgroundColor3`. The same copy in a ScreenGui drew at once. Show 3D characters in a ScreenGui (the reveal panel) or as real parts in the world (the pedestal hero). [[70 Batches/2026-12-07 Night Real Names Idles Props Police Crew Polish|2026-12-07 Night Real Names Idles Props Police Crew Polish]]
 
 ## A kit-skinned plate ignores its frame colour (2026-12-06)
 `UI.Kit` lays a `KitSkin` image over the frames its `KitMap` rule names. A piece like `FillRed` is a fixed picture: the crew plate's fill, set green on the server and green on the client, still drew red. To recolour a skinned frame, map it to a `*White` piece with `TINT` (the image then takes the frame's own `BackgroundColor3`); for a copy of a shared plate, rename the copy (here `CrewGUI`) and give it its own `Billboard:<name>` rule, so the original keeps its look. [[70 Batches/2026-12-06 Crew B2 One Follower|2026-12-06 Crew B2 One Follower]]

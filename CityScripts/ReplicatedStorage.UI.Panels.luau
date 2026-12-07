@@ -37,6 +37,9 @@ local HUD: { [string]: { except: { [string]: boolean }? } } = {
 	BlasterTouchGui = {},
 	HeistHUD = { except = { Toast = true } },
 	StealthVignette = { except = { Vignette = true } },
+	-- the turf card, a challenge invite and the first-join how-to card (2026-12-08: the card says "Hire a crew: CREW, top
+	-- left", and was left sticking out behind the crew menu that button opens)
+	CrewFightGui = {},
 }
 local HUD_OUT = TweenInfo.new(0.24, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
 local HUD_IN = TweenInfo.new(0.34, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)

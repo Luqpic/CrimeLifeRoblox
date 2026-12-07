@@ -23,6 +23,7 @@ local Workspace = game:GetService("Workspace")
 
 local CrewConfig = require(ReplicatedStorage:WaitForChild("Crew"):WaitForChild("Config"))
 local CrewStage = require(ReplicatedStorage.Crew:WaitForChild("CrewStage"))
+local CrewPortrait = require(ReplicatedStorage.Crew:WaitForChild("Portrait"))
 local Gacha = require(ReplicatedStorage:WaitForChild("Gacha"):WaitForChild("Config"))
 local UI = ReplicatedStorage:WaitForChild("UI")
 local Effects = require(UI:WaitForChild("Effects"))
@@ -211,6 +212,26 @@ local function statusOf(slot: number, member: any, key: string): (string, string
 	return ORDER_STATUS[CrewConfig.orderOf(member, slot)] or "FOLLOWING YOU", GREEN
 end
 
+-- A member's still 3D bust, round, in `holder` (2026-12-08, crew polish: the portraits came); `letters` show instead
+-- while its look is missing or the spot is empty (nil key).
+local function face(holder: GuiObject, letters: GuiObject, key: string?)
+	local view = holder:FindFirstChild("Portrait")
+	if view and view:GetAttribute("Key") == key then
+		return
+	end
+	if view then
+		view:Destroy()
+	end
+	local new = if key then CrewPortrait.fill(holder, key, false, 0.35) else nil
+	if new then
+		new:SetAttribute("Key", key)
+		local corner = Instance.new("UICorner")
+		corner.CornerRadius = UDim.new(0.5, 0)
+		corner.Parent = new
+	end
+	letters.Visible = new == nil
+end
+
 local function paintCard(slot: number, list: { string }, members: { [string]: any })
 	local card = cardOf(slot)
 	local c = card :: any
@@ -224,6 +245,7 @@ local function paintCard(slot: number, list: { string }, members: { [string]: an
 		c.Portrait.Letters.Text = CrewConfig.badge(character.name)
 		c.Portrait.Letters.TextColor3 = Gacha.COLORS[character.rarity] or Color3.new(1, 1, 1)
 		c.Portrait.Ring.Color = Gacha.COLORS[character.rarity] or Color3.new(1, 1, 1)
+		face(c.Portrait, c.Portrait.Letters, key)
 		local status, colour = statusOf(slot, member, key)
 		c.Status.RichText = true
 		c.Status.Text = `<font color="{colour}">{status}</font>`
@@ -232,6 +254,7 @@ local function paintCard(slot: number, list: { string }, members: { [string]: an
 		c.Portrait.Letters.Text = "+"
 		c.Portrait.Letters.TextColor3 = Color3.new(1, 1, 1)
 		c.Portrait.Ring.Color = Color3.fromHex(GREY)
+		face(c.Portrait, c.Portrait.Letters, nil)
 		c.Status.Text = "EMPTY · TAP TO PICK"
 	else
 		local why, price = lockOf(slot)
@@ -239,6 +262,7 @@ local function paintCard(slot: number, list: { string }, members: { [string]: an
 		c.Portrait.Letters.Text = "🔒"
 		c.Portrait.Letters.TextColor3 = Color3.new(1, 1, 1)
 		c.Portrait.Ring.Color = Color3.fromHex(GREY)
+		face(c.Portrait, c.Portrait.Letters, nil)
 		c.Status.RichText = true
 		c.Status.Text = if price then `<font color="{GOLD}">BUY ${commas(price)}</font>`
 			elseif CrewConfig.SLOT_LEVEL[slot] then `LEVEL {CrewConfig.SLOT_LEVEL[slot]}`
@@ -391,7 +415,9 @@ local function clearGrid()
 	end
 end
 
-local function addTile(order: number, name: string, sub: string, onPick: () -> (), letters: string?, colour: Color3?, icon: string?): TextButton
+-- `key`: a member's tile, its bust in the icon's spot (its letters while its look is missing).
+local function addTile(order: number, name: string, sub: string, onPick: () -> (), letters: string?, colour: Color3?, icon: string?,
+	key: string?): TextButton
 	local tile = tileTemplate:Clone()
 	local t = tile :: any
 	tile.Name = "Tile" .. order
@@ -403,14 +429,35 @@ local function addTile(order: number, name: string, sub: string, onPick: () -> (
 	t.Letters.Text = letters or ""
 	t.Letters.TextColor3 = colour or Color3.new(1, 1, 1)
 	t.Icon.Image = icon or ""
+	if key then
+		face(t.Icon, t.Letters, key)
+	end
 	tile.Parent = grid
 	Effects.bind(tile)
 	tile.Activated:Connect(onPick)
 	return tile
 end
 
+-- Where the one in the sheet stands in the line-up: a slot is its own number; another character, its place after them.
+local function posOf(): number
+	for i, entry in line do
+		if (viewKey and entry.slot == nil and entry.key == viewKey) or (not viewKey and entry.slot == selected) then
+			return i
+		end
+	end
+	return 1
+end
+
+-- The line-up's arrows, hidden while the picker covers the line-up (2026-12-08: ">" showed on top of the picker).
+local function paintArrows()
+	local pos = posOf()
+	;(root :: any).Prev.Visible = pos > 1 and not pickerMode
+	;(root :: any).Next.Visible = pos < #line and not pickerMode
+end
+
 local function closePicker()
 	pickerMode = nil
+	paintArrows()
 	picker.Visible = false
 	sheet.Visible = true
 	clearGrid()
@@ -420,6 +467,7 @@ local function openPicker(mode: string)
 	local list, members = slots(), roster()
 	clearGrid()
 	pickerMode = mode
+	paintArrows()
 	local p = picker :: any
 	local first: GuiObject? = nil
 	if mode == "member" then
@@ -448,7 +496,7 @@ local function openPicker(mode: string)
 					if manage("swap", selected, key) then
 						closePicker()
 					end
-				end, CrewConfig.badge(character.name), Gacha.COLORS[character.rarity])
+				end, CrewConfig.badge(character.name), Gacha.COLORS[character.rarity], nil, key)
 			first = first or tile
 		end
 		if restricted then
@@ -459,7 +507,7 @@ local function openPicker(mode: string)
 					local tile = addTile(100 + i, string.upper(character.name),
 						`<font color="{GOLD}">{if member then "+1 ★" else "HIRE"} ${commas(price)}</font>`, function()
 							manage("hire", character.key)
-						end, CrewConfig.badge(character.name), Gacha.COLORS[character.rarity])
+						end, CrewConfig.badge(character.name), Gacha.COLORS[character.rarity], nil, character.key)
 					first = first or tile
 				end
 			end
@@ -508,15 +556,6 @@ local function openPicker(mode: string)
 end
 
 -------------------------------------------------------------------------------------------------- refresh
--- Where the one in the sheet stands in the line-up: a slot is its own number; another character, its place after them.
-local function posOf(): number
-	for i, entry in line do
-		if (viewKey and entry.slot == nil and entry.key == viewKey) or (not viewKey and entry.slot == selected) then
-			return i
-		end
-	end
-	return 1
-end
 
 refreshAll = function()
 	if not isOpen then
@@ -534,10 +573,8 @@ refreshAll = function()
 	paintCount(list, members)
 	line = CrewStage.order(list, members, slotOpen)
 	CrewStage.paint(line)
-	local pos = posOf()
-	CrewStage.focus(pos)
-	;(root :: any).Prev.Visible = pos > 1
-	;(root :: any).Next.Visible = pos < #line
+	CrewStage.focus(posOf())
+	paintArrows()
 	if pickerMode == "member" then
 		openPicker("member") -- (a hire changes the list)
 	end

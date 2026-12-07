@@ -40,6 +40,8 @@ local Tactics = require(ServerScriptService.Enemy.Scripts.Tactics)
 local EnemyMoves = require(ServerScriptService.Enemy.Scripts.EnemyMoves)
 local PoliceBrain = require(ServerScriptService.Wanted.PoliceBrain)
 local Arrests = require(ServerScriptService.Wanted.Arrests)
+local Clips = require(ReplicatedStorage.Combat.Clips)
+local HeldProps = require(ReplicatedStorage.HeldProps)
 
 local taggedEvent = ServerScriptService.Blaster.Events.Tagged
 
@@ -219,6 +221,13 @@ function EnemyAI.new(
 	return self
 end
 
+-- An Animation for a clip id given as digits or as a full content id.
+local function animationFor(id: string): Animation
+	local animation = Instance.new("Animation")
+	animation.AnimationId = if string.match(id, "^%d+$") then "rbxassetid://" .. id else id
+	return animation
+end
+
 function EnemyAI:_setupAnimations()
 	-- Shoot/reload come from the Tool's own Animations folder through the shared controller -- the
 	-- same third-person animations a player's character plays, on the shared priority scheme.
@@ -239,9 +248,14 @@ function EnemyAI:_setupAnimations()
 	local animator = self.humanoid:FindFirstChildOfClass("Animator")
 		or Instance.new("Animator", self.humanoid)
 
+	--
+	-- A template's own clips (2026-12-08, police sets; extended by attribute): AnimIdle, AnimWalk and AnimRun (an id) play
+	-- in place of the player's, AnimHit (ids, comma separated) on a flinch (_flinch), and Holster puts the gun away on
+	-- patrol (setHolstered). No death clip: see _enterDead. The crew's own idles come as AnimIdle too.
 	self.locomotionTracks = {}
 	for _, setName in { "idle", "walk", "run" } do
-		local animation = locomotionAnimations.get(setName)
+		local own = self.character:GetAttribute("Anim" .. string.upper(string.sub(setName, 1, 1)) .. string.sub(setName, 2))
+		local animation = if type(own) == "string" and own ~= "" then animationFor(own) else locomotionAnimations.get(setName)
 		if animation then
 			local track = animator:LoadAnimation(animation)
 			track.Priority = AnimationPriorities.Locomotion
@@ -250,6 +264,49 @@ function EnemyAI:_setupAnimations()
 		end
 	end
 	self.currentLocomotionSet = nil :: string?
+
+	self.hitTracks = {}
+	local hits = self.character:GetAttribute("AnimHit")
+	if type(hits) == "string" then
+		for id in string.gmatch(hits, "%d+") do
+			local track = animator:LoadAnimation(animationFor(id))
+			track.Priority = Enum.AnimationPriority.Action2 -- over the weapon's Hold (Action): a torso-only clip, the arms ride it
+			track.Looped = false
+			table.insert(self.hitTracks, track)
+		end
+	end
+	self.holsters = self.character:GetAttribute("Holster") == true
+end
+
+-- The gun away (on) or out (2026-12-08; was the crew's relax, CrewService): the weapon's Hold clip fades so the idle and
+-- walk show the arms, and the weapon's parts hide (their own transparency kept in HolsterShown). Safe every think.
+function EnemyAI:setHolstered(on: boolean)
+	if (self.holstered == true) == on or not self.weapon then
+		return
+	end
+	self.holstered = on
+	if not on then
+		self:_dropEmote() -- (no notepad or flashlight with the gun out)
+	end
+	local controller = self.animationController
+	local hold = controller and controller.animationTracks and controller.animationTracks.Idle
+	if hold then
+		hold:AdjustWeight(if on then 0.001 else 1, if on then 0.3 else 0.12)
+	end
+	for _, part in self.weapon:GetDescendants() do
+		if part:IsA("BasePart") or part:IsA("Decal") or part:IsA("Texture") then
+			if on then
+				part:SetAttribute("HolsterShown", part.Transparency)
+				part.Transparency = 1
+			else
+				local shown = part:GetAttribute("HolsterShown")
+				if shown ~= nil then
+					part.Transparency = shown
+					part:SetAttribute("HolsterShown", nil)
+				end
+			end
+		end
+	end
 end
 
 -- ============================================================================
@@ -1270,6 +1327,10 @@ function EnemyAI:_flinch(now: number)
 		return
 	end
 	self.flinchedAt = now
+	local hits = self.hitTracks
+	if hits and #hits > 0 then
+		hits[math.random(#hits)]:Play(0.05)
+	end
 	if self.sightSince then
 		self.sightSince = math.min(now, self.sightSince + Combat.FLINCH_FOCUS_SETBACK)
 	end
@@ -1290,6 +1351,7 @@ function EnemyAI:_setState(newState: string)
 	-- facing on with AutoRotate off, so a chase that began from them ran with the body turned away. Attack takes it
 	-- again on its next think (_faceTowards).
 	self:_releaseFacing()
+	self:_dropEmote()
 	if self.state == STATE.Attack then
 		self:_stopFiring()
 		-- Leaving Attack ends its cover, its flank side and its tactic.
@@ -1361,6 +1423,8 @@ function EnemyAI:_enterDead()
 		end)
 	end
 
+	-- (2026-12-08: no death clip for the police sets. A dead Humanoid's Animator stops, so a clip started here stays at
+	-- time 0 and weight 0; the death is the ragdoll and the shot's push.)
 	if Constants.DEATH_ANIMATION_ID ~= "" then
 		pcall(function()
 			local animator = self.humanoid:FindFirstChildOfClass("Animator")
@@ -1492,24 +1556,56 @@ function EnemyAI:_patrolPoint(): Vector3?
 end
 
 -- A patrol stop is an emote: police check the radio (the earpiece clip, everyone hears the squelch) or look round,
--- the rest look round (Roblox's own idle look, 507766666).
+-- the rest look round (Roblox's own idle look, 507766666). An officer with the gun away (Holster) also writes in the
+-- ticket book, and has the props out (2026-12-08, picker "Police (handcuffs, radio, flashlight, ticket notepad)"): the
+-- radio to the mouth, the notepad in both hands, the flashlight on a look round. Each for the clip's length (seconds).
+local EMOTE_PROPS = { radio = { "Radio", 2.5 }, ticket = { "Notepad", 3.2 }, look = { "Flashlight", 4.3 } }
 function EnemyAI:_patrolEmote(now: number)
 	local animator = self.humanoid:FindFirstChildOfClass("Animator")
 	if not animator then
 		return
 	end
-	local radio = self:_faction() == POLICE_FACTION and now >= (self.radioCheckAt or 0) and math.random() < 0.6
+	local police = self:_faction() == POLICE_FACTION
+	local radio = police and now >= (self.radioCheckAt or 0) and math.random() < 0.6
+	local ticket = police and not radio and self.holstered and math.random() < 0.5
 	local anim = Instance.new("Animation")
-	anim.AnimationId = if radio then PoliceBrain.RADIO_ANIMATION else Constants.PATROL_LOOK_ANIMATION
+	anim.AnimationId = if radio then PoliceBrain.RADIO_ANIMATION
+		elseif ticket then Clips.ids.DeviceBrowse
+		else Constants.PATROL_LOOK_ANIMATION
 	local ok, track = pcall(animator.LoadAnimation, animator, anim)
-	if ok and track then
-		track.Priority = Enum.AnimationPriority.Action
-		track.Looped = false
-		track:Play(0.2)
+	if not (ok and track) then
+		return
 	end
+	self:_dropEmote()
+	track.Priority = Enum.AnimationPriority.Action
+	track.Looped = false
+	track:Play(0.2)
+	self.emoteTrack = track
 	if radio then
 		self.radioCheckAt = now + 25 + math.random() * 35
 		self.character:SetAttribute("Radio", workspace:GetServerTimeNow())
+	end
+	local spec = police and self.holstered and EMOTE_PROPS[if radio then "radio" elseif ticket then "ticket" else "look"]
+	local prop = spec and HeldProps.attach(self.character, spec[1])
+	if prop then
+		self.emoteProp = prop
+		task.delay(spec[2], function()
+			if self.emoteProp == prop then
+				self:_dropEmote()
+			end
+		end)
+	end
+end
+
+-- A patrol stop's clip and its prop, gone (the clip's end, leaving Patrol, the gun out).
+function EnemyAI:_dropEmote()
+	local track, prop = self.emoteTrack, self.emoteProp
+	self.emoteTrack, self.emoteProp = nil, nil
+	if track and track.IsPlaying then
+		track:Stop(0.15)
+	end
+	if prop then
+		prop:Destroy()
 	end
 end
 
@@ -1871,6 +1967,16 @@ function EnemyAI:think(now: number)
 	-- its gun away (Attack then walks up and cuffs them: _thinkArrest).
 	if self:_faction() == POLICE_FACTION then
 		Arrests.holdCuffs(self, (self.state == STATE.Chase or self.state == STATE.Attack) and Arrests.wants(self, self.target))
+	end
+	-- Holster (2026-12-08, police sets): a template with Holster walks its patrol with the gun away and draws it the moment
+	-- it has a target or leaves Patrol; while the cuffs are out they keep the gun hidden themselves. On the radio for backup
+	-- (PoliceBrain.startRadio) any officer has the gun away and the radio out.
+	if self.radioUntil and os.clock() < self.radioUntil then
+		if not self.cuffsOut then
+			self:setHolstered(true)
+		end
+	elseif self.holsters and not self.cuffsOut then
+		self:setHolstered(self.state == STATE.Patrol and self.target == nil)
 	end
 
 	-- Personal space (2026-12-05 evening, developer: "There were bugs in the overhead of the criminals", two Thugs' name

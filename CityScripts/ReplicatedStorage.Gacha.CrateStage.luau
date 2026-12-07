@@ -19,6 +19,7 @@ local Kit = require(UI:WaitForChild("Kit"))
 local CinematicBars = require(UI:WaitForChild("CinematicBars"))
 local UiParticles = require(UI:WaitForChild("UiParticles"))
 local WeaponIcons = require(UI:WaitForChild("WeaponIconsDiagonal")) :: { [string]: string }
+local CrewPortrait = require(ReplicatedStorage:WaitForChild("Crew"):WaitForChild("Portrait"))
 
 local player = Players.LocalPlayer
 
@@ -35,6 +36,11 @@ local REVEAL_AT = Vector3.new(0, 6.2, 10.2) -- the winner's spot, close to the c
 local GOLD = Color3.fromRGB(255, 210, 80)
 local RANK = { Common = 1, Rare = 2, Epic = 3, Legendary = 4 }
 local BLOCK_ACTION = "CrateStageBlock"
+local RING_LIME = Color3.fromRGB(120, 170, 35)
+-- A recruit's entrance (2026-12-08, crew polish): the camera on the pedestal, and a sting by tier (APM Music, licensed
+-- for any experience): a short tag for Common and Rare, a heist brass hit for Epic, the 1812 Overture's sting for Legendary.
+local HERO_CAM = CFrame.lookAt(Vector3.new(0, 4.3, 7.6), Vector3.new(0, 3.5, 0))
+local STINGS = { Common = "9039712090", Rare = "9039712094", Epic = "9045298695", Legendary = "9045751375" }
 
 local folder: Folder? = nil
 local crate: Model? = nil
@@ -92,7 +98,7 @@ local function buildRoom()
 	-- the lime trim: a disc just under the pedestal's top, a little wider, so only its rim shows (a full neon disc bloomed
 	-- into a yellow floor)
 	block("Ring", Vector3.new(0.16, 9.5, 9.5), CFrame.new(0, PEDESTAL_TOP - 0.3, 0) * CFrame.Angles(0, 0, math.rad(90)),
-		Color3.fromRGB(120, 170, 35), Enum.Material.Neon, Enum.PartType.Cylinder)
+		RING_LIME, Enum.Material.Neon, Enum.PartType.Cylinder)
 	local key = block("KeyLight", Vector3.new(1, 1, 1), CFrame.new(0, 20, 6), deep)
 	key.Transparency = 1
 	local spot = Instance.new("SpotLight")
@@ -270,7 +276,9 @@ local function paintFace(card: Part, result: any)
 		stroke.Parent = t
 		t.Parent = face
 	end
-	if result.badge then -- (crew B3, 2026-12-06: a recruit's letters until its portrait; the controller adds them)
+	-- a recruit: its letters (crew B3). A ViewportFrame draws nothing in this SurfaceGui (seen 2026-12-08), so the
+	-- character itself steps out onto the pedestal after the flip (CrateStage.hero) and the reveal panel shows it.
+	if result.badge then
 		text(result.badge, 0.4, 0.42, color, 3)
 	end
 	text(string.upper(result.weapon or result.name or "?"), 0.78, 0.11, Color3.new(1, 1, 1), 4)
@@ -422,8 +430,11 @@ function CrateStage.play(results: { any }, crateName: string, cancelled: () -> b
 	cinemaGui(true)
 	-- a roll again: the last roll's cards go, the lights go back to blue
 	for _, child in (folder :: Folder):GetChildren() do
-		if child.Name == "Card" then
+		if child.Name == "Card" or child.Name == "Hero" or child.Name == "HeroLight" then
 			child:Destroy()
+		end
+		if child.Name == "Ring" and child:IsA("BasePart") then
+			child.Color = RING_LIME
 		end
 		local light = child:FindFirstChild("RimLight")
 		if light and light:IsA("PointLight") then
@@ -674,8 +685,104 @@ function CrateStage.play(results: { any }, crateName: string, cancelled: () -> b
 	if cancelled() then
 		return false
 	end
+
+	-- 7. a recruit steps out (2026-12-08, crew polish): one roll's recruit, or a ten's best when it is Epic or Legendary,
+	-- rises through the pedestal playing its own idle with its prop, under a light in its tier's colour, to its tier's
+	-- sting; the cards drop away and the camera comes in.
+	local hero = if #results == 1 then results[1] elseif bestRank >= 3 then best else nil
+	if hero and hero.key then
+		local still = {}
+		for _, i in order do
+			table.insert(still, cards[i])
+		end
+		CrateStage.hero(hero, still)
+		wait_(if (RANK[hero.rarity] or 1) >= 4 then 2.6 else 1.9)
+		if cancelled() then
+			return false
+		end
+	end
 	hideSkip() -- the bars stay through the reveal (leave() takes them away)
 	return true
+end
+
+-- The entrance itself (step 7 of play): `result` a recruit, `cards` the face-up cards to clear away.
+function CrateStage.hero(result: any, cards: { Part })
+	if not folder then
+		return
+	end
+	local model, lift = CrewPortrait.copy(result.key, true)
+	if not model then
+		return
+	end
+	local color = Config.COLORS[result.rarity] or GOLD
+	local rank = RANK[result.rarity] or 1
+	for _, c in cards do
+		if c.Parent then
+			TweenService:Create(c, TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
+				CFrame = c.CFrame + Vector3.new(0, -9, 0),
+				Size = CARD * 0.5,
+			}):Play()
+		end
+	end
+	if crate then
+		crate:Destroy()
+		crate = nil
+	end
+	-- the tier light: the pedestal's ring and a spot from above in the tier's colour
+	local ring = (folder :: Folder):FindFirstChild("Ring")
+	if ring and ring:IsA("BasePart") then
+		ring.Color = color
+	end
+	local lamp = block("HeroLight", Vector3.new(1, 1, 1), CFrame.new(0, 13, 3), color)
+	lamp.Transparency = 1
+	local spot = Instance.new("SpotLight")
+	spot.Face = Enum.NormalId.Bottom
+	spot.Angle = 38
+	spot.Range = 22
+	spot.Brightness = 0
+	spot.Color = color
+	spot.Shadows = true
+	spot.Parent = lamp
+	TweenService:Create(spot, TweenInfo.new(0.5), { Brightness = 2 + rank * 1.5 }):Play()
+	-- the character, facing the camera (+Z), rises through the pedestal
+	model.Name = "Hero"
+	local stand = ORIGIN * CFrame.new(0, PEDESTAL_TOP, 0) * CFrame.Angles(0, math.pi, 0) * lift
+	model:PivotTo(stand * CFrame.new(0, -5.5, 0))
+	model.Parent = folder
+	CrewPortrait.animate(model, result.key)
+	local rise = Instance.new("NumberValue")
+	rise.Changed:Connect(function(v)
+		if model.Parent then
+			model:PivotTo(stand * CFrame.new(0, -5.5 * (1 - v), 0))
+		end
+	end)
+	local up = TweenService:Create(rise, TweenInfo.new(0.55, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Value = 1 })
+	up.Completed:Once(function()
+		rise:Destroy()
+	end)
+	up:Play()
+	glide(HERO_CAM, 0.6)
+	local fxPart = (folder :: Folder):FindFirstChild("Fx") :: Part
+	local flash = fxPart:FindFirstChild("Flash") :: PointLight
+	local sparks = fxPart:FindFirstChild("Sparks") :: ParticleEmitter
+	fxPart.Position = at(Vector3.new(0, PEDESTAL_TOP + 0.5, 0))
+	sparks.Color = ColorSequence.new(color)
+	sparks:Emit(10 + rank * 12)
+	flash.Color = color
+	flash.Brightness = 4 + rank * 2
+	TweenService:Create(flash, TweenInfo.new(1.2), { Brightness = 1.2 }):Play()
+	local sting = Instance.new("Sound")
+	sting.SoundId = "rbxassetid://" .. (STINGS[result.rarity] or STINGS.Common)
+	sting.Volume = 0.3 + rank * 0.07
+	sting.Parent = workspace.CurrentCamera
+	sting:Play()
+	sting.Ended:Once(function()
+		sting:Destroy()
+	end)
+	if rank >= 4 then
+		shake(1.6, 0.45)
+		UiParticles.rain("Coin", Color3.new(1, 1, 1), 1.6, 24)
+	end
 end
 
 return CrateStage

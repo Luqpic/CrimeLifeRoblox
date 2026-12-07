@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, police, wanted, npc-ai, heists, hud]
-updated: 2026-12-06
+updated: 2026-12-08
 sources: ["70 Batches/2026-11-17 Known Issues Pass.md", "70 Batches/2026-11-17 Police and Wanted.md", "70 Batches/2026-11-17 Police Slow Fill.md", "CrimeLifeRoblox/docs/superpowers/specs/2026-11-17-police-and-wanted-design.md", "CrimeLifeRoblox/docs/superpowers/plans/2026-11-17-police-and-wanted.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-17-police-and-wanted/progress.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-17-police-and-wanted/task-1-report.md to task-6-report.md", "CrimeLifeRoblox/CityMerge/police/final-run.md", "CrimeLifeRoblox/CityScripts/ReplicatedStorage.Wanted.Constants.luau", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-1-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-1-review.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-2-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/progress.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -164,3 +164,24 @@ Cars chase a driving player from 2 stars (1 / 3 / 4 / 6 at 2 / 3 / 4 / 5); the s
 Police and a player's crew fight only while that player has 1 star or more (`EnemyAI._hostileTo`, `EnemyAI.crewWanted`). Police still take a wanted player before a crew member. Measured: with 2 stars, a crew member killed an officer in 12 s; with 0, the two stood side by side.
 
 Not built yet: a crew kill raising its owner's heat (planned in [[Crew Roster Plan]]). [[Crew]] [[70 Batches/2026-12-06 Crew B2 One Follower|2026-12-06 Crew B2 One Follower]]
+
+## Police and Armed Police clip sets, holster, props (2026-12-07 night)
+- **Clips by template attribute** (`EnemyAI`, extended by attribute; any enemy template can use them):
+  - `AnimIdle`, `AnimWalk` and `AnimRun` (ids) play in place of the player's clips;
+  - `AnimHit` (ids, comma separated) plays one on a flinch (`_flinch`).
+- **The two sets:**
+  - `Police`: Superhero idle `616111295`, Rthro walk `2510202577` and run `2510198475`.
+  - `Armed Police`: Knight idle `657595757`, walk `657552124` and run `657564596`.
+  - Both use the hit clips `85933268132047`, `126077796148090` and `133193844201567`.
+- **Unchanged:**
+  - shoot and reload are the weapons' clips;
+  - cuffing is the Arrests clip;
+  - the death is the ragdoll (a dead Humanoid's Animator stops, so a death clip never plays: [[Physics and Character Traps]]).
+- **Holster:** a template with `Holster` (Police) patrols with the gun away (`EnemyAI:setHolstered`) and draws it the moment it chases. `think` keeps it away while calm.
+- **Props on patrol stops** (`EMOTE_PROPS`, `ReplicatedStorage.HeldProps`):
+  - the radio at the mouth on the radio emote and on the backup call (`PoliceBrain`, gun away for the call);
+  - the ticket notepad (holstered Police only);
+  - the flashlight on the look-around.
+
+  `_dropEmote` removes only the emote's own prop.
+- **Test:** `PoliceAnims_Test`. [[70 Batches/2026-12-07 Night Real Names Idles Props Police Crew Polish|2026-12-07 Night Real Names Idles Props Police Crew Polish]]
