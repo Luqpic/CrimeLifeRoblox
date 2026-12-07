@@ -9,6 +9,14 @@ sources: [".superpowers/sdd/2026-11-17-known-issues-pass/progress.md", ".superpo
 
 The product calls for **CrimeLife Tycoon**: the game made by merging FPS System, Robbery System and the tycoon building into Crimelife City. Evidence: [[Tycoon Market Research 2026-11]] and [[Four Places Survey 2026-11-14]]. The design is `docs/superpowers/specs/2026-11-14-crimelife-tycoon-design.md`, approved by the developer on 2026-11-14 ("Approve design"). Build plans are written one phase at a time in `docs/superpowers/plans/`.
 
+## 2026-12-07: the admin CREW tab, picks and Claude's calls to confirm
+[[70 Batches/2026-12-07 Admin Character Preview|2026-12-07 Admin Character Preview]]:
+- **Picked by the developer:** all 35 crew; a grid with a big viewer; the idle clip with drag; an owner-only GIVE to the player picked on PLAYERS.
+- **The tab is CREW**, not CHARACTERS: the game's own word for them.
+- **GIVE never mints cash:** at 5 stars it stays at 5, with no extra cash, unlike a crate roll.
+- **One animated copy:** tiles stand still; the big copy goes when the panel closes.
+- **PROFESSOR's tile name is 13 px**, under the 14 px floor, so the word doesn't break.
+
 ## 2026-12-07: the 10 icons, picks and Claude's calls to confirm
 [[70 Batches/2026-12-07 Crew Icons|2026-12-07 Crew Icons]]:
 - **Picked by the developer:** crew recruits; homage names, never the real character names; film and TV only (no game characters); Epic and Legendary reusing the built abilities; crate odds unchanged.

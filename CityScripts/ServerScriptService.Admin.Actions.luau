@@ -19,6 +19,7 @@ local Config = require(script.Parent.Config)
 local LEVEL_CAP = require(ReplicatedStorage.Leveling.Constants).LEVEL_CAP
 local WALK_BASELINE = require(ReplicatedStorage.Movement.Constants).WALK_SPEED_BASELINE
 local MAX_CASH_CREDIT = require(ReplicatedStorage.HeistShared.Config).MaxCashCredit
+local CrewConfig = require(ReplicatedStorage.Crew.Config)
 
 local ADMIN_TAG = "AdminSpawned"
 local NO_CHARACTER = "No character right now."
@@ -515,6 +516,27 @@ Actions.list = {
 			end
 			ctx.broadcast("Everyone got a free crate roll!")
 			return true, `A free roll for {given} players.`
+		end,
+	},
+	-- The CREW tab's GIVE (2026-12-07, developer pickers "Crew 35", "Give to selected player"): a crew character joins the
+	-- target's roster the way a crate roll gives it (Crew.RosterService.adminGive owns it).
+	giveCrew = {
+		role = "owner",
+		target = true,
+		validate = function(args)
+			if type(args.key) == "string" and CrewConfig.byKey[args.key] then
+				return { key = args.key }
+			end
+			return nil, "Pick a crew character."
+		end,
+		run = function(ctx, _admin, a)
+			local stars, owned = ctx.roster.adminGive(a.target, a.key)
+			if not stars then
+				return false, "Their crew data is still loading."
+			end
+			local name = CrewConfig.byKey[a.key].name
+			return true, if owned then `{targetName(a.target)}: {name} at {stars} stars.`
+				else `{targetName(a.target)}: {name} joined their crew.`
 		end,
 	},
 	heal = {

@@ -9,7 +9,7 @@ sources: ["[[2026-12-06 Crew B2 One Follower]]", "[[2026-12-06 Crew B3 Roster an
 
 **Skills:** `roblox-npc-ai`, `roblox-game-systems`, `roblox-physics`, `roblox-monetization` (load these for work here)
 
-A player's own criminal crew: NPCs who follow you, ride in your car and fight police and gangs. Built in phases from [[Crew Roster Plan]]. **Built so far: B2 one follower, B3 the roster and recruit crate, B4 the crew menu, B5 training and levels, B6 the 25 characters with every ability (2026-12-06), B7 turfs and challenges (2026-12-07), the 10 icons (2026-12-07).** Next: portraits, "rob with me".
+A player's own criminal crew: NPCs who follow you, ride in your car and fight police and gangs. Built in phases from [[Crew Roster Plan]]. **Built so far: B2 one follower, B3 the roster and recruit crate, B4 the crew menu, B5 training and levels, B6 the 25 characters with every ability (2026-12-06), B7 turfs and challenges (2026-12-07), the 10 icons (2026-12-07).** The admin panel's CREW tab previews all 35 in 3D and gives one to a player (`RosterService.adminGive`, [[70 Batches/2026-12-07 Admin Character Preview|2026-12-07 Admin Character Preview]]). Next: portraits, "rob with me".
 
 ## Where it lives
 | Thing | Path |

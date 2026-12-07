@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, admin, security, ui, city]
-updated: 2026-11-30
+updated: 2026-12-07
 sources: [".superpowers/sdd/2026-11-20-admin-anim-thirdperson/admin-design.md", ".superpowers/sdd/2026-11-20-admin-anim-thirdperson/task-3-4-report.md", ".superpowers/sdd/2026-11-20-admin-anim-thirdperson/task-3-4-review.md", ".superpowers/sdd/2026-11-20-admin-anim-thirdperson/task-3-security-review.md", "CityMerge/after-import.md (Admin blocks, 2026-11-20)", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -31,7 +31,7 @@ A staff panel on **F2** with four tabs down the left: PLAYERS, HEISTS, ME, SERVE
 - `ServerStorage.AdminPanel`: `AdminPanelGui` (ScreenGui, `Sibling`, DisplayOrder 25, 760 x 480 panel, `FitScale` UIScale, `AdminPanelController` and `Config` inside) and `AdminHudGui` (the ADMIN button and the touch fly UP and DOWN). Built by `CityMerge/builds/2026-11-20-admin-panel-gui.luau` (re-runnable). **Non-admin clients never receive the code**: `AdminService` clones both GUIs into a role holder's `PlayerGui` and removes them on role loss.
 - **In Edit both GUIs live in StarterGui, switched off** (Edit is the truth, [[2026-11-20 Edit Rigs on Every Spawner]]). `AdminService` moves them back into `ServerStorage.AdminPanel` first thing at server start, switches them on, and still clones them only to admins. To look at the panel in Edit: tick `Enabled` on `AdminPanelGui` and `Visible` on its `Panel` frame; untick both before saving.
 - Hooks in the owning scripts: `LevelingService` (`setLevel`), `WeaponShopService` (`giveFree`), `BankInstance:ResetCooldown` registered by `HeistServer`, `SlowFoodsServer`, `Gas2GoServer`, `NewsStationServer`, `WantedService.setStars`, `PoliceDispatcher.spawnLoose`. Logic stays with the owner; the admin code calls through `Hooks`.
-- Tests: `ServerStorage.UnitTest.Cases.AdminRoles_Test` (9) and `Admin_Test` (17 after the fixes).
+- Tests: `ServerStorage.UnitTest.Cases.AdminRoles_Test` (9) and `Admin_Test` (17 after the fixes; 18 since `giveCrew`, 2026-12-07).
 - Retired: `ServerStorage.CityQuarantine.AdminReplaced.AdminLevelController` (disabled, account number replaced by 0).
 
 ## How it works
@@ -71,7 +71,24 @@ For the player picked on PLAYERS: give or take free rolls (`giveRolls`, up to `R
 ## CRATES toggle for the recruit crate (2026-12-06, crew B3)
 `More.Crate` (CRATE: WEAPONS / RECRUITS; More is now two rows, 70 px) sends `recruits = true` with `giveRolls`, `giveKeys` and `resetPity` (validated by `crateAmount`; `ctx.roster` is `Crew.RosterService`, its `adminAdjust` and `resetPity`). The info line shows that crate's free rolls, keys and pity. `forceNextRoll` stays on the weapon crate. No new actions (the owner-only count is unchanged). [[70 Batches/2026-12-06 Crew B3 Roster and Recruit Crate|2026-12-06 Crew B3 Roster and Recruit Crate]]
 
+## CREW tab (2026-12-07)
+All 35 crew characters in 3D, for looking at them in game. Layout:
+- **Grid**: one still head-and-chest tile each, the name in its tier's colour.
+- **Viewer**: the picked character big, playing the idle clip in a `WorldModel`, turned by mouse or touch drag.
+- **Under the viewer**: tier and role, plus and minus, the ability, "FOR: <player picked on PLAYERS>".
+- **GIVE**: `giveCrew`, owner only, through `Crew.RosterService.adminGive`. A new character comes in at 1 star; an owned one gets +1 star; no cash past 5 stars.
+
+How it is built:
+- The tiles and the template (`Templates.CrewTile`) are built in Edit.
+- The 3D fills from `ReplicatedStorage.CrewLooks` the first time the tab shows (Play only: the looks are built at server start).
+- The animated copy is destroyed on close.
+- A Crew.Config character with no tile gets one cloned from the template.
+- 23 owner-only actions; `Admin_Test` 18 cases.
+
+[[70 Batches/2026-12-07 Admin Character Preview|2026-12-07 Admin Character Preview]]
+
 ## History
+- 2026-12-07: the CREW tab (3D preview of the 35 crew, idle clip, drag, GIVE). [[70 Batches/2026-12-07 Admin Character Preview|2026-12-07 Admin Character Preview]]
 - 2026-11-30: layout pass (taller panel, aligned edges, Casino card), pop and fade, ADMIN above CRATES. [[2026-11-30 Arrow Crates Crouch Guards Transitions Puzzles]]
 - 2026-11-20: built and reviewed in one night (31 actions, panel, hooks, 25 specs, then 26 after the fixes); fixes for a role lost mid-session, spectate after a respawn, a quadratic text pattern, the staff-naming attribute, the god-guard leak, kick and ban filter fallback and the announce gap. Saved as place versions 21 and 23. [[2026-11-20 Admin Animations Third Person]]
 

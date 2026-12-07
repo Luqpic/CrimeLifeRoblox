@@ -436,6 +436,10 @@ return {
 		{ "Panel.Pages.SERVER.Stats", "Well" },
 		{ "Panel.Pages.CRATES.Info", "Well" }, -- the CRATES tab (2026-12-01)
 		{ "Panel.Pages.CRATES.ForceHolder.ForceList", "Well" },
+		-- the CREW tab (2026-12-07): the 3D tiles (picked = SlotSelected, by BackgroundTransparency) and the viewer's well
+		{ "Panel.Pages.CREW.Grid.*", "Card", with(stateByTransparency("SlotSelected", "Card"), ALWAYS) },
+		{ "Templates.CrewTile", "Card", ALWAYS },
+		{ "Panel.Pages.CREW.Viewer.Stage", "Well", ALWAYS },
 		{ "Panel.Pages.*.*", "Well", { only = "TextBox" } },
 		{ "Panel.Pages.*.*.*", "Well", { only = "TextBox" } },
 		{ "Panel.Pages.*.*.*.*", "Well", { only = "TextBox" } },

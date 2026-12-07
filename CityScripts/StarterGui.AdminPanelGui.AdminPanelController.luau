@@ -9,6 +9,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
+local TextService = game:GetService("TextService")
 local Workspace = game:GetService("Workspace")
 
 local gui = script.Parent
@@ -629,6 +630,230 @@ wire(cratesPage.More.FreeRollAll, function()
 	end
 end)
 
+-- ---------------------------------------------------------------- CREW
+-- 2026-12-07 (developer: "create a frame that shows a 3d preview of all the characters. So I can see it in game";
+-- pickers "Crew 35", "Grid + big viewer", "Idle clip + drag", "Give to selected player"). Every crew character as a
+-- still 3D tile (built in Edit, one per Crew.Config character; a missing one is cloned from Templates.CrewTile), and the
+-- picked one big, playing the idle in a WorldModel, turned by drag. The looks are ReplicatedStorage.CrewLooks
+-- (Crew.CrewService builds them at server start). The big copy goes when the panel closes. GIVE (owner only) adds the
+-- picked character to the player picked on PLAYERS (Admin.Actions giveCrew).
+
+local CrewConfig = require(ReplicatedStorage:WaitForChild("Crew"):WaitForChild("Config"))
+local RARITY_COLORS = require(ReplicatedStorage:WaitForChild("Gacha"):WaitForChild("Config")).COLORS
+local locomotionAnimations = require(ReplicatedStorage:WaitForChild("Movement"):WaitForChild("Scripts")
+	:WaitForChild("locomotionAnimations")) :: any
+local crewPage = pages.CREW
+local crewGrid = crewPage.Grid
+local crewViewer = crewPage.Viewer
+local bigView = crewViewer.Stage.View :: ViewportFrame
+local bigWorld = bigView:WaitForChild("WorldModel") :: WorldModel
+local TRAIT_GREEN, TRAIT_ORANGE, ABILITY_GOLD = "#9BE15D", "#FF9F6B", "#FFD35A" -- (the crew sheet's)
+local TILE_TURN = 0.35 -- radians: the tiles stand a little turned, a three-quarter portrait
+local TURN_PER_PIXEL = 0.015
+local crewKey = CrewConfig.CHARACTERS[1].key
+local crewBig: Model? = nil
+local crewLift = CFrame.identity -- the big copy standing at the origin facing the camera; the drag turns it about Y
+local crewTurn = 0
+local crewBuilt = false
+
+local function crewLook(key: string): Model?
+	local looks = ReplicatedStorage:FindFirstChild("CrewLooks")
+	local look = looks and looks:FindFirstChild("Crew_" .. key)
+	return if look and look:IsA("Model") then look else nil
+end
+
+-- A copy for a viewport, feet on the origin and facing the camera (-Z) once pivoted to the returned CFrame. No name or
+-- health bar, no state machine; `animated` keeps only the root anchored so an Animator can pose the rest.
+local function viewCopy(look: Model, animated: boolean): (Model?, CFrame)
+	local model = look:Clone()
+	local humanoid = model:FindFirstChildOfClass("Humanoid")
+	local root = model:FindFirstChild("HumanoidRootPart")
+	if not (humanoid and root and root:IsA("BasePart")) then
+		model:Destroy()
+		return nil, CFrame.identity
+	end
+	humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+	humanoid.HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff
+	humanoid.EvaluateStateMachine = false
+	for _, d in model:GetDescendants() do
+		if d:IsA("BasePart") then
+			d.Anchored = d == root or not animated
+		end
+	end
+	return model, CFrame.new(0, humanoid.HipHeight + root.Size.Y / 2, 0) * root.CFrame:ToObjectSpace(model:GetPivot())
+end
+
+-- Points a viewport's camera at a model from the front: the whole body, or a head-and-chest portrait.
+local function aim(view: ViewportFrame, model: Model, portrait: boolean)
+	local cam = view.CurrentCamera or Instance.new("Camera")
+	cam.FieldOfView = 30
+	cam.Parent = view
+	view.CurrentCamera = cam
+	local box, size = model:GetBoundingBox()
+	local top = box.Position.Y + size.Y / 2
+	-- (the whole body sits a little high, so the "DRAG TO TURN" hint stays under its feet)
+	local focusY = if portrait then top - size.Y * 0.27 else box.Position.Y - size.Y * 0.08
+	local half = if portrait then size.Y * 0.3 else size.Y * 0.62
+	local distance = half / math.tan(math.rad(cam.FieldOfView / 2))
+	cam.CFrame = CFrame.lookAt(Vector3.new(0, focusY, -distance), Vector3.new(0, focusY, 0))
+end
+
+local function fillTile(key: string)
+	local tile = crewGrid:FindFirstChild("Tile_" .. key)
+	local look = crewLook(key)
+	if not (tile and look) or tile.View:FindFirstChildOfClass("Model") then
+		return
+	end
+	local model, lift = viewCopy(look, false)
+	if model then
+		model:PivotTo(CFrame.Angles(0, TILE_TURN, 0) * lift)
+		model.Parent = tile.View
+		aim(tile.View, model, true)
+	end
+end
+
+local function showCrew(key: string)
+	local character = CrewConfig.byKey[key]
+	if not character then
+		return
+	end
+	crewKey = key
+	for _, tile in crewGrid:GetChildren() do
+		if tile:IsA("Frame") then
+			tile.BackgroundTransparency = if tile.Name == "Tile_" .. key then 0 else 1 -- (Kit: 0 = SlotSelected)
+		end
+	end
+	local colour = (RARITY_COLORS[character.rarity] or Color3.new(1, 1, 1)):ToHex()
+	crewViewer.Title.Text = string.upper(character.name)
+	crewViewer.Tier.Text = `<font color="#{colour}">{string.upper(character.rarity)}</font> · {string.upper(character.role)}`
+	crewViewer.Traits.Text = `<font color="{TRAIT_GREEN}">+ {character.plus}</font>    <font color="{TRAIT_ORANGE}">− {character.minus}</font>`
+	crewViewer.Ability.Text = if character.ability then `<font color="{ABILITY_GOLD}">ABILITY: {character.ability}</font>`
+		else "" -- (the Commons have none)
+	if crewBig then
+		crewBig:Destroy()
+		crewBig = nil
+	end
+	local look = crewLook(key)
+	local model, lift = if look then viewCopy(look, true) else nil, CFrame.identity
+	crewViewer.Stage.Hint.Text = if model then "DRAG TO TURN" else "LOADING"
+	if not model then
+		return
+	end
+	crewBig, crewLift, crewTurn = model, lift, 0
+	model:PivotTo(lift)
+	model.Parent = bigWorld
+	aim(bigView, model, false)
+	local humanoid = model:FindFirstChildOfClass("Humanoid") :: Humanoid
+	local animator = humanoid:FindFirstChildOfClass("Animator") or Instance.new("Animator")
+	animator.Parent = humanoid
+	local idle = locomotionAnimations.get("idle")
+	if idle then
+		local animation = Instance.new("Animation")
+		animation.AnimationId = idle.AnimationId
+		local ok, track = pcall((animator :: Animator).LoadAnimation, animator :: Animator, animation)
+		if ok then
+			track.Priority = Enum.AnimationPriority.Core
+			track.Looped = true
+			track:Play(0)
+		end
+	end
+end
+
+-- A tile name wraps onto two lines, but a word wider than the box would break mid-word ("KNUCKLE / S"): its TextSize
+-- steps down until the widest word fits (PROFESSOR, 13).
+local function fitWords(label: TextLabel)
+	local pad = label:FindFirstChildOfClass("UIPadding")
+	local room = label.Size.X.Offset - (if pad then pad.PaddingLeft.Offset + pad.PaddingRight.Offset else 0)
+	local function widest(): number
+		local most = 0
+		for word in string.gmatch(label.Text, "%S+") do
+			most = math.max(most, TextService:GetTextSize(word, label.TextSize, Enum.Font.FredokaOne, Vector2.new(1000, 100)).X)
+		end
+		return most
+	end
+	while widest() > room and label.TextSize > 10 do
+		label.TextSize -= 1
+	end
+end
+
+local function buildCrew()
+	for i, character in CrewConfig.CHARACTERS do
+		local tile = crewGrid:FindFirstChild("Tile_" .. character.key) or templates.CrewTile:Clone()
+		tile.Name = "Tile_" .. character.key
+		tile.LayoutOrder = i
+		tile.Title.Text = string.upper(character.name)
+		fitWords(tile.Title)
+		tile.Title.TextColor3 = RARITY_COLORS[character.rarity] or Color3.new(1, 1, 1)
+		tile.Parent = crewGrid
+		wire(tile.Hit, function()
+			showCrew(character.key)
+		end)
+	end
+	local looks = ReplicatedStorage:WaitForChild("CrewLooks", 30)
+	if not looks then
+		return
+	end
+	looks.ChildAdded:Connect(function(look)
+		local key = string.match(look.Name, "^Crew_(.+)$")
+		if key then
+			fillTile(key)
+			if key == crewKey and not crewBig and panel.Visible then
+				showCrew(key)
+			end
+		end
+	end)
+	for _, character in CrewConfig.CHARACTERS do
+		fillTile(character.key)
+	end
+end
+
+refreshers.CREW = function()
+	local row = selectedRow()
+	crewViewer.ForWho.Text = if row then `FOR: {string.upper(row.displayName)}` else "FOR: PICK A PLAYER ON THE PLAYERS TAB"
+	if not crewBuilt then
+		crewBuilt = true
+		buildCrew()
+	end
+	if not crewBig then
+		showCrew(crewKey)
+	end
+end
+
+local function dropCrewBig()
+	if crewBig then
+		crewBig:Destroy()
+		crewBig = nil
+	end
+end
+
+-- Drag (mouse or touch) on the big view turns the character about its feet.
+local crewDrag: InputObject? = nil
+local crewDragX = 0
+bigView.Active = true -- (sinks the press, so the drag never turns the play camera)
+bigView.InputBegan:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+		crewDrag, crewDragX = input, input.Position.X
+	end
+end)
+UserInputService.InputChanged:Connect(function(input)
+	if not (crewDrag and crewBig) then
+		return
+	end
+	if input == crewDrag or input.UserInputType == Enum.UserInputType.MouseMovement then
+		crewTurn += (input.Position.X - crewDragX) * TURN_PER_PIXEL
+		crewDragX = input.Position.X
+		crewBig:PivotTo(CFrame.Angles(0, crewTurn, 0) * crewLift)
+	end
+end)
+UserInputService.InputEnded:Connect(function(input)
+	if input == crewDrag or input.UserInputType == Enum.UserInputType.MouseButton1 then
+		crewDrag = nil
+	end
+end)
+wire(crewViewer.Give, function()
+	act("giveCrew", { target = selectedId, key = crewKey })
+end)
+
 -- ---------------------------------------------------------------- tabs, open and close
 
 local PageTransitions = require(ReplicatedStorage.UI:WaitForChild("Transitions"))
@@ -695,6 +920,7 @@ local function close()
 	end
 	panel.Visible = false
 	weaponList.Visible = false
+	dropCrewBig() -- (the CREW tab's animated copy; it comes back on the next show)
 	MenuFovBlur.close()
 	if savedMouseIcon ~= nil then
 		UserInputService.MouseIconEnabled = savedMouseIcon

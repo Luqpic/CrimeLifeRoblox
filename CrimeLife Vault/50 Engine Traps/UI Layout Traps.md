@@ -1,7 +1,7 @@
 ---
 type: trap
 tags: [trap, ui, layout, gui]
-updated: 2026-12-06
+updated: 2026-12-07
 sources: ["CLAUDE.md (Known traps)", "70 Batches/FPS System/*.md and 70 Batches/Robbery System/*.md (cited per trap)", "OBT Vault/50 Engine Traps/UI Layout Traps.md (generic traps)"]
 ---
 
@@ -233,3 +233,6 @@ Scaling a rounded fill's width below its height squeezes the pill art into a ver
 
 ## TextScaled capped at the old size drew smaller text under a UIScale (2026-12-07)
 Crew slot titles at TextSize 15 inside the CrewGui UIScale (1.28): switched to `TextScaled` with a `UITextSizeConstraint` of max 15, "SLOT 2" drew 45 px wide instead of 56, so every title shrank. Keep the fixed size and step it down only while `TextFits` is false (`fitText` in CrewController); `TextFits` updates in the same frame. [[70 Batches/2026-12-07 Crew Icons|2026-12-07 Crew Icons]]
+
+## A wrapped one-word name breaks mid-word, and TextFits still reads true (2026-12-07)
+With `TextWrapped`, a word wider than the box is split across lines: the admin CREW tile read "KNUCKLE / S" while `TextFits` was true (it fitted the box in two lines). Measure the widest word with `TextService:GetTextSize` against the box less its padding and step `TextSize` down until it fits (`fitWords` in AdminPanelController). [[70 Batches/2026-12-07 Admin Character Preview|2026-12-07 Admin Character Preview]]

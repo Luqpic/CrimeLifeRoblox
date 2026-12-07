@@ -327,6 +327,18 @@ function RosterService.adminAdjust(player: Player, field: string, delta: number)
 	return s[field]
 end
 
+-- The admin panel's GIVE (CREW tab, 2026-12-07): `key` joins the roster the way a crate roll gives it (new, or one more
+-- star), never cash past 5 stars. Returns its stars and whether it was owned already; nil while the roster loads.
+function RosterService.adminGive(player: Player, key: string): (number?, boolean)
+	local state = states[player]
+	if not (state and Config.byKey[key]) then
+		return nil, false
+	end
+	local stars, duplicate = Config.recruit(state.roster, key)
+	settle(player, state, true)
+	return stars, duplicate
+end
+
 function RosterService.resetPity(player: Player): boolean
 	local state = states[player]
 	if not state then

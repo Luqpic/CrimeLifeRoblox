@@ -50,6 +50,7 @@ return function(t)
 				giveWeapon = function(_p, _name) count("giveWeapon") return true, "given" end,
 				heists = {},
 			},
+			roster = { adminGive = function(_p, _key) count("adminGive") return 1, false end },
 		}
 		s.d = Actions.newDispatcher(s.ctx)
 		function s.call(p, action, args)
@@ -86,8 +87,9 @@ return function(t)
 				refused(s.call(s.helper, name, { target = PLAYER }), R.ownerOnly)
 			end
 		end
-		-- 22 since the crate tools (giveRolls, giveKeys, forceNextRoll, resetPity, freeRollAll); 17 before
-		expect.equal(ownerOnly, 22)
+		-- 23 since giveCrew (2026-12-07); 22 since the crate tools (giveRolls, giveKeys, forceNextRoll, resetPity,
+		-- freeRollAll); 17 before
+		expect.equal(ownerOnly, 23)
 		expect.equal(next(s.calls), nil)
 		expect.equal(#s.d.log, 0)
 	end)
@@ -199,6 +201,16 @@ return function(t)
 		for _, scope in { "everything", 1 } do
 			expect.falsy(Actions.list.clearEnemies.validate({ scope = scope }, "owner"))
 		end
+	end)
+
+	t.test("giveCrew takes a known crew key only and goes through the roster (2026-12-07)", function()
+		local s = setup()
+		for _, key in { "NoSuchCrew", "", 7, NAN, Instance.new("Model") } do
+			refused(s.call(s.owner, "giveCrew", { target = PLAYER, key = key }))
+		end
+		expect.equal(s.calls.adminGive, nil)
+		expect.equal(s.call(s.owner, "giveCrew", { target = PLAYER, key = "Jester" }).ok, true)
+		expect.equal(s.calls.adminGive, 1)
 	end)
 
 	t.test("text is a string, not empty and not too long", function()

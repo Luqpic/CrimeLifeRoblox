@@ -10,7 +10,10 @@ sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs 
 **Read this first after a context compaction.** It holds the request in progress, every answer the developer gave, what is done and what is next. Update it after each step. When a part is finished, it moves to a batch note in `70 Batches/` and the line here says so.
 
 
-## NEWEST request (2026-12-07): ten iconic film and TV criminals as crew recruits. DONE, see [[70 Batches/2026-12-07 Crew Icons|2026-12-07 Crew Icons]]
+## NEWEST request (2026-12-07): a 3D preview of all the characters in the admin panel. DONE, see [[70 Batches/2026-12-07 Admin Character Preview|2026-12-07 Admin Character Preview]]
+Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-07 Admin Character Preview|2026-12-07 Admin Character Preview (prompt)]]. Not saved (the developer saves), never publish.
+
+## Earlier request (2026-12-07): ten iconic film and TV criminals as crew recruits. DONE, see [[70 Batches/2026-12-07 Crew Icons|2026-12-07 Crew Icons]]
 Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-07 Crew Icons|2026-12-07 Crew Icons (prompt)]]. Not saved (the developer saves), never publish.
 
 ## Earlier request (2026-12-05 evening): ten bugs, worker civilians, stars on entering a robbery, then the crew system (all phases). IN PROGRESS

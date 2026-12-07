@@ -77,6 +77,7 @@ The full wording of each request is in [[Original Prompts]]; every picker answer
 - **The tycoon is parked:** "Nevermind, skip the tycoon. I want to spend more time sharpening what's outside of the tycoon right now" (2026-11-17). Study it, plan it later (2026-11-30). When it returns: OBT's BUILD menu ("we won't be using buttons since we are reusing OBT's build mechanics"), "no need to do temporary caps", keep the exterior and "modify them to the plot size but don't remove", explain everything to the new builder.
 - **The casino has no betting** (2026-11-14).
 - **Iconic criminals draw players:** "I want some iconic criminals from the movies and tv shows or games, that would definitely boost some attraction ... Characters has to be iconic ... Use the marketplace to find the appropiate accessories and clothing" (2026-12-07). Picks: crew recruits, homage names, no game characters. [[70 Batches/2026-12-07 Crew Icons|2026-12-07 Crew Icons]]
+- **See the characters in game:** "For admin GUI, create a frame that shows a 3d preview of all the characters. So I can see it in game" (2026-12-07). Picks: all 35 crew, grid and big viewer, idle and drag, owner-only GIVE. [[70 Batches/2026-12-07 Admin Character Preview|2026-12-07 Admin Character Preview]]
 
 ## Robberies and police
 - **Puzzles are fair:** pattern memory starts "atleast 1 second" after opening and is "forgiving"; word puzzles have hints; titles and logos never "awkward" (2026-12-01).
