@@ -318,7 +318,7 @@ local function onDied(member: Member)
 	local back = CrewService.BACK_AFTER
 	-- Patch (B6): a member downed while Patch is up is back in PATCH_REVIVE s, once each life of Patch
 	for _, other in CrewService.crews[member.owner] or {} do
-		if other ~= member and other.key == "Patch" and other.ai and not other.ai.destroyed and not other.reviveUsed then
+		if other ~= member and CrewConfig.ability(other.key) == "Patch" and other.ai and not other.ai.destroyed and not other.reviveUsed then
 			other.reviveUsed = true
 			back = CrewConfig.PATCH_REVIVE
 			RosterService.news(member.owner, `{other.name} is patching up {member.name}: back in 0:{back}.`)
@@ -399,7 +399,7 @@ local function dress(model: Model, look: CrewConfig.Look)
 		(d :: any)[prop] = ""
 	end
 	d.Shirt, d.Pants, d.GraphicTShirt = look.s, look.p, 0
-	d.HairAccessory = tostring(look.h)
+	d.HairAccessory = if look.h then tostring(look.h) else "" -- (nil: bald, the icons 2026-12-07)
 	for key, prop in ACCESSORY_PROPS do
 		local id = (look :: any)[key]
 		if id then
@@ -673,7 +673,8 @@ local function abilities(owner: Player, crew: { [number]: Member }, now: number)
 			member.rallyUntil = nil
 			ai.config.walkSpeed, ai.config.chaseSpeed = member.baseWalk, member.baseChase
 		end
-		if member.key == "Patch" and now >= (member.nextAt or 0) then
+		local ability = CrewConfig.ability(member.key) -- (an icon runs a built ability, 2026-12-07)
+		if ability == "Patch" and now >= (member.nextAt or 0) then
 			member.nextAt = now + CrewConfig.PATCH_EVERY
 			for _, other in crew do
 				local otherAi = alive(other)
@@ -682,7 +683,7 @@ local function abilities(owner: Player, crew: { [number]: Member }, now: number)
 					humanoid.Health = math.min(humanoid.MaxHealth, humanoid.Health + humanoid.MaxHealth * CrewConfig.PATCH_HEAL)
 				end
 			end
-		elseif member.key == "TheBoss" and ai.target ~= nil and now >= (member.rallyAt or 0) then
+		elseif ability == "TheBoss" and ai.target ~= nil and now >= (member.rallyAt or 0) then
 			member.rallyAt = now + CrewConfig.RALLY_EVERY
 			for _, other in crew do
 				local otherAi = alive(other)
@@ -696,7 +697,7 @@ local function abilities(owner: Player, crew: { [number]: Member }, now: number)
 				end
 			end
 			RosterService.news(owner, `{member.name} rallies the crew!`)
-		elseif member.key == "LookoutLou" and now >= (member.nextAt or 0) then
+		elseif ability == "LookoutLou" and now >= (member.nextAt or 0) then
 			member.nextAt = now + 1
 			local near = (tonumber(owner:GetAttribute("WantedStars")) or 0) >= 1 and policeNear(owner)
 			if near and not member.louNear and now >= (member.louAt or 0) then

@@ -142,17 +142,24 @@ return function(t)
 		-- B3 (2026-12-06): the roster and the recruit crate (Crew.Config)
 		local CrewConfig = require(ReplicatedStorage.Crew.Config)
 
-		t.test("characters: 25, keys unique, 8 Common 8 Rare 6 Epic 3 Legendary", function()
-			expect.equal(#CrewConfig.CHARACTERS, 25)
+		t.test("characters: 35, keys unique, 8 Common 8 Rare 11 Epic 8 Legendary (the 10 icons 2026-12-07)", function()
+			expect.equal(#CrewConfig.CHARACTERS, 35)
 			local count = 0
 			for _ in CrewConfig.byKey do
 				count += 1
 			end
-			expect.equal(count, 25)
+			expect.equal(count, 35)
 			expect.equal(#CrewConfig.byRarity.Common, 8)
 			expect.equal(#CrewConfig.byRarity.Rare, 8)
-			expect.equal(#CrewConfig.byRarity.Epic, 6)
-			expect.equal(#CrewConfig.byRarity.Legendary, 3)
+			expect.equal(#CrewConfig.byRarity.Epic, 11)
+			expect.equal(#CrewConfig.byRarity.Legendary, 8)
+			-- each icon reuses a built ability of one of the first 25, never another icon's alias
+			for key, ability in CrewConfig.ABILITY_OF do
+				expect.truthy(CrewConfig.byKey[key] and CrewConfig.byKey[ability] and CrewConfig.ABILITY_OF[ability] == nil)
+				expect.truthy(CrewConfig.ABILITY_LIVE[ability])
+			end
+			expect.equal(CrewConfig.ability("TheDon"), "TheBoss")
+			expect.equal(CrewConfig.ability("Patch"), "Patch")
 		end)
 
 		t.test("slots: 1 from the start (B7), 2 at level 5, 3 at 15, 4 and 5 bought in order", function()
@@ -279,10 +286,10 @@ return function(t)
 			for _ in CrewConfig.LOOKS do
 				looks += 1
 			end
-			expect.equal(looks, 25)
+			expect.equal(looks, 35)
 			for _, character in CrewConfig.CHARACTERS do
 				local look = CrewConfig.LOOKS[character.key]
-				expect.truthy(look and look.s and look.p and look.h and look.skin)
+				expect.truthy(look and look.s and look.p and look.skin) -- (h nil: bald, The Chemist, Red Mask, Nitro)
 				expect.falsy(civilian[`{look.s},{look.p}`]) -- (a civilian never wears a crew member's whole outfit)
 				expect.falsy(shirts[look.s]) -- every crew shirt its own
 				shirts[look.s] = true

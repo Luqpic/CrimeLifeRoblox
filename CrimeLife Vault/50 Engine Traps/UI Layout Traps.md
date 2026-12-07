@@ -230,3 +230,6 @@ The kit's 4 + 4 px padding on a 10 px health number left 2 px of text: give smal
 ## A pill fill shrunk by width turns into an upright capsule (2026-12-03)
 Scaling a rounded fill's width below its height squeezes the pill art into a vertical capsule ("the health GUI goes sideways"). Keep the fill at the track's width inside a `ClipsDescendants` holder and move or clip it instead. [[2026-12-03 Eight Bug Fixes and Street Civilians]]
 - **A GUI position is not a camera pixel**: `AbsolutePosition` is measured below the top bar even with `IgnoreGuiInset` on a `DeviceSafeInsets` ScreenGui; framing the camera into a GUI rectangle sat 58 px too high until `GuiService:GetGuiInset()` was added. Input positions and `ScreenPointToRay` use the GUI's space; `ViewportPointToRay` the camera's. [[70 Batches/2026-12-06 Crew Preview Line-Up|2026-12-06 Crew Preview Line-Up]]
+
+## TextScaled capped at the old size drew smaller text under a UIScale (2026-12-07)
+Crew slot titles at TextSize 15 inside the CrewGui UIScale (1.28): switched to `TextScaled` with a `UITextSizeConstraint` of max 15, "SLOT 2" drew 45 px wide instead of 56, so every title shrank. Keep the fixed size and step it down only while `TextFits` is false (`fitText` in CrewController); `TextFits` updates in the same frame. [[70 Batches/2026-12-07 Crew Icons|2026-12-07 Crew Icons]]

@@ -9,6 +9,15 @@ sources: [".superpowers/sdd/2026-11-17-known-issues-pass/progress.md", ".superpo
 
 The product calls for **CrimeLife Tycoon**: the game made by merging FPS System, Robbery System and the tycoon building into Crimelife City. Evidence: [[Tycoon Market Research 2026-11]] and [[Four Places Survey 2026-11-14]]. The design is `docs/superpowers/specs/2026-11-14-crimelife-tycoon-design.md`, approved by the developer on 2026-11-14 ("Approve design"). Build plans are written one phase at a time in `docs/superpowers/plans/`.
 
+## 2026-12-07: the 10 icons, picks and Claude's calls to confirm
+[[70 Batches/2026-12-07 Crew Icons|2026-12-07 Crew Icons]]:
+- **Picked by the developer:** crew recruits; homage names, never the real character names; film and TV only (no game characters); Epic and Legendary reusing the built abilities; crate odds unchanged.
+- **No actor likeness:** generic Avatar Shop faces; the look carries the icon.
+- **Odds per character fall:** with the tier odds unchanged, each Legendary is 3/8 and each Epic 6/11 as likely as before.
+- **Shared abilities stack, except the boss lift:** an icon and its original both act; the damage lift is one lift while any The Boss-type member is out.
+- **Mayhem is melee only with the Crowbar** (the Baseball Bat is sold, so not a free default).
+- **"Captain Jackdaw" is "Jackdaw"** (role "Pirate captain") so the slot card stays readable.
+
 ## 2026-12-07: crew B7 and the quests gone, Claude's calls to confirm
 [[70 Batches/2026-12-07 Crew B7 Turfs Challenges Scrap Quests|2026-12-07 Crew B7 Turfs Challenges Scrap Quests]]:
 - **Turfs:**

@@ -196,3 +196,6 @@ To run `KitMap` against a GUI in Edit without the module cache, a clone left unp
 
 ## A thread a script starts dies with that script (2026-12-06 night)
 `task.defer` (or `task.spawn`, `task.delay`) run from a module belongs to the script that called it. A temporary test Script that called `RosterService.news` and was destroyed killed the deferred flush, so the queue's "pending" entry stayed and every later news line for that player was dropped. Work that must finish (a flush, a cleanup) runs from a thread or connection the long-lived service owns (here a Heartbeat in `start()`), never from the caller's. [[70 Batches/2026-12-06 Crew B6 Characters Looks Traits Abilities|2026-12-06 Crew B6 Characters Looks Traits Abilities]]
+
+## An if-expression keeps one value of a multiple return (2026-12-07)
+`local _, key = if state then outInCity(...) else nil` left `key` nil: an if-expression yields only the first value of a call. Use `select(2, f(...))` or call outside the if. Caught by the ATM walk before the push. [[70 Batches/2026-12-07 Crew Icons|2026-12-07 Crew Icons]]

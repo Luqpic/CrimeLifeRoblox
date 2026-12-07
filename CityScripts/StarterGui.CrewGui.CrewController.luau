@@ -59,6 +59,18 @@ local function defaultGear(key: string): string
 	return CrewConfig.defaultGear(key) or DEFAULT_GEAR
 end
 local HOLD_TO_FIRE = 1.2
+
+-- A name too long for its box ("Lookout Lou", a 20-letter rename) steps its TextSize down from the label's own size
+-- until it fits, instead of wrapping out of the card (2026-12-07; TextScaled with a size cap ignored the menu's UIScale
+-- and shrank every title).
+local function fitText(label: TextLabel)
+	local base = label:GetAttribute("BaseTextSize") or label.TextSize
+	label:SetAttribute("BaseTextSize", base)
+	label.TextSize = base
+	while not label.TextFits and label.TextSize > 9 do
+		label.TextSize -= 1
+	end
+end
 local GREEN, ORANGE, GOLD, GREY = "#9BE15D", "#FF9F6B", "#FFD35A", "#5D6474"
 local ORDER_STATUS = { Follow = "FOLLOWING YOU", Guard = "GUARDING BASE", Hold = "HOLDING A SPOT", StayOut = "STAYING OUT OF FIGHTS" }
 local RANK = { Common = 1, Rare = 2, Epic = 3, Legendary = 4 }
@@ -232,6 +244,7 @@ local function paintCard(slot: number, list: { string }, members: { [string]: an
 			elseif CrewConfig.SLOT_LEVEL[slot] then `LEVEL {CrewConfig.SLOT_LEVEL[slot]}`
 			else string.upper((string.gsub(why, "%.$", "")))
 	end
+	fitText(c.Title) -- (back to full size for "SLOT n" after a long name)
 end
 
 -------------------------------------------------------------------------------------------------- the sheet
@@ -385,6 +398,7 @@ local function addTile(order: number, name: string, sub: string, onPick: () -> (
 	tile.LayoutOrder = order
 	tile.Visible = true
 	t.Title.Text = name
+	fitText(t.Title)
 	t.Sub.Text = sub
 	t.Letters.Text = letters or ""
 	t.Letters.TextColor3 = colour or Color3.new(1, 1, 1)

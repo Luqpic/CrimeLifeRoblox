@@ -10,7 +10,10 @@ sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs 
 **Read this first after a context compaction.** It holds the request in progress, every answer the developer gave, what is done and what is next. Update it after each step. When a part is finished, it moves to a batch note in `70 Batches/` and the line here says so.
 
 
-## NEWEST request (2026-12-05 evening): ten bugs, worker civilians, stars on entering a robbery, then the crew system (all phases). IN PROGRESS
+## NEWEST request (2026-12-07): ten iconic film and TV criminals as crew recruits. DONE, see [[70 Batches/2026-12-07 Crew Icons|2026-12-07 Crew Icons]]
+Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-07 Crew Icons|2026-12-07 Crew Icons (prompt)]]. Not saved (the developer saves), never publish.
+
+## Earlier request (2026-12-05 evening): ten bugs, worker civilians, stars on entering a robbery, then the crew system (all phases). IN PROGRESS
 Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-05 Evening Stomp Facing Death Cam Cuff View Worker Civilians Crew Build|2026-12-05 Evening Stomp Facing Death Cam Cuff View Worker Civilians Crew Build]]. Save the local file after each part (allowed), mirrors, commit; never publish.
 Part A (bugs and changes): DONE, see [[70 Batches/2026-12-05 Evening Stomp Facing Death Cam Cuff View Worker Civilians|2026-12-05 Evening Stomp Facing Death Cam Cuff View Worker Civilians]]
 - [x] 1. Stomp/finisher with a weapon out: the character never turns with the camera (and nothing else turns it mid-move).

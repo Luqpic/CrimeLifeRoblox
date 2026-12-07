@@ -11,8 +11,9 @@ export type Character = { key: string, name: string, rarity: string, role: strin
 -- (nil = the first); gear: a weapon the owner owns that fits Config.GEAR_RULE (nil = Config.defaultGear). B4 (2026-12-06).
 export type Member = { stars: number, level: number, xp: number, name: string?, orders: string?, target: string?, gear: string? }
 
--- The 25 characters (Crew Roster Plan, first draft; their looks come in B6). `key` is the saved id: never rename one
--- players may own.
+-- The 25 characters (Crew Roster Plan, first draft; their looks come in B6), then the 10 icons (2026-12-07): film and TV
+-- criminals by look, under homage names (developer picker "Homage names": no real character names). `key` is the saved
+-- id: never rename one players may own.
 Config.CHARACTERS = {
 	{ key = "Rookie", name = "Rookie", rarity = "Common", role = "All-rounder", plus = "Cheap to upgrade", minus = "Average at everything" },
 	{ key = "Brick", name = "Brick", rarity = "Common", role = "Bruiser", plus = "High HP, melee", minus = "Slow, can't use guns", ability = "Shoves police back" },
@@ -39,6 +40,17 @@ Config.CHARACTERS = {
 	{ key = "TheBoss", name = "The Boss", rarity = "Legendary", role = "Leader", plus = "Buffs the crew's damage", minus = "Expensive to upgrade", ability = "Rally: heals and speeds the crew" },
 	{ key = "Goldie", name = "Goldie", rarity = "Legendary", role = "Money maker", plus = "More cash from robberies", minus = "Takes a cut, weak", ability = "Doubles one ATM" },
 	{ key = "Titan", name = "Titan", rarity = "Legendary", role = "Juggernaut", plus = "Huge HP and damage", minus = "Slowest, can't rob", ability = "Ground slam" },
+	-- the icons (2026-12-07); each reuses a built ability (Config.ABILITY_OF)
+	{ key = "Jester", name = "Jester", rarity = "Legendary", role = "Agent of chaos", plus = "High damage", minus = "Low HP", ability = "Decoy pulls police away" },
+	{ key = "Chemist", name = "The Chemist", rarity = "Legendary", role = "Chemist", plus = "Accurate shooter", minus = "Low HP", ability = "Smoke bomb" },
+	{ key = "TheDon", name = "The Don", rarity = "Legendary", role = "Family boss", plus = "Buffs the crew's damage", minus = "Slow", ability = "Rally: heals and speeds the crew" },
+	{ key = "BabaYaga", name = "Baba Yaga", rarity = "Legendary", role = "Hitman", plus = "Huge damage and accuracy", minus = "Low HP", ability = "Dash strike" },
+	{ key = "BigTony", name = "Big Tony", rarity = "Legendary", role = "Heavy gunner", plus = "High HP and damage", minus = "Slow, loud", ability = "Draws police fire" },
+	{ key = "Mayhem", name = "Mayhem", rarity = "Epic", role = "Brawler", plus = "Fast melee combo", minus = "Can't use guns", ability = "Stuns on the third hit" },
+	{ key = "RazorTom", name = "Razor Tom", rarity = "Epic", role = "Bookmaker", plus = "More cash from robberies", minus = "Low damage", ability = "Doubles one ATM" },
+	{ key = "RedMask", name = "Red Mask", rarity = "Epic", role = "Heist robber", plus = "Quiet, unseen crouched", minus = "Low HP", ability = "Hidden from cameras" },
+	{ key = "Nitro", name = "Nitro", rarity = "Epic", role = "Getaway driver", plus = "Tough", minus = "Slow on foot", ability = "Shakes off a pursuer" },
+	{ key = "Jackdaw", name = "Jackdaw", rarity = "Epic", role = "Pirate captain", plus = "Fast", minus = "Low damage", ability = "Turns invisible briefly" },
 } :: { Character }
 
 -- The letters on a recruit's card until its portrait (B6): "Glitch" G, "Tank Tina" TT.
@@ -166,7 +178,7 @@ Config.NAME_MAX = 20
 -- What a member may carry, from its trade-off ("can't use guns", "melee only", "no melee"): Melee or Guns; nil anything.
 -- Melee-only members default to the Crowbar (every player's starting weapon, never sold); the rest to the template's
 -- pistol (defaultGear nil). Found in the B4 test, 2026-12-06: the gear picker offered Knuckles guns.
-Config.GEAR_RULE = { Brick = "Melee", Knuckles = "Melee", TankTina = "Melee", Glitch = "Guns" } :: { [string]: string }
+Config.GEAR_RULE = { Brick = "Melee", Knuckles = "Melee", TankTina = "Melee", Glitch = "Guns", Mayhem = "Melee" } :: { [string]: string }
 
 function Config.defaultGear(key: string): string?
 	return if Config.GEAR_RULE[key] == "Melee" then "Crowbar" else nil
@@ -274,12 +286,13 @@ function Config.statMult(level: number, stars: number): number
 	return 1 + Config.STAT_PER_LEVEL * (math.max(level, 1) - 1) + Config.STAT_PER_STAR * (math.clamp(stars, 1, Config.MAX_STARS) - 1)
 end
 
--- ===== The 25 characters: looks, traits and abilities (B6, 2026-12-06 night) =====
+-- ===== The characters: looks, traits and abilities (B6, 2026-12-06 night; the 10 icons 2026-12-07) =====
 -- Looks: a classic shirt, pants, a hair and at most two accessories, all items the civilians' catalog outfits already
 -- load (ServerScriptService.Civilians.AvatarPool: screened, kid-safe), recombined so no crew look is a civilian's
 -- (Crew_Test checks it). skin: CivilianService's 0-based tone; width / height scale the body. Crew.CrewService puts
 -- them on the Offender rig once per character.
-export type Look = { s: number, p: number, h: number, hat: number?, face: number?, neck: number?, back: number?,
+-- The icons' items (2026-12-07) are Avatar Shop items picked by thumbnail and checked on the rig; h nil: bald.
+export type Look = { s: number, p: number, h: number?, hat: number?, face: number?, neck: number?, back: number?,
 	skin: number, width: number?, height: number? }
 Config.LOOKS = {
 	Rookie = { s = 15915039862, p = 129458426, h = 9243976603, hat = 12803855954, skin = 2 }, -- white tee, jeans, red cap
@@ -307,6 +320,16 @@ Config.LOOKS = {
 	TheBoss = { s = 7285439133, p = 6861834587, h = 9243992729, hat = 5102415222, skin = 5, height = 1.05 }, -- black suit, hat
 	Goldie = { s = 1080387085, p = 93927860480576, h = 11597599236, neck = 4846578500, skin = 3 }, -- white blazer, pendant
 	Titan = { s = 6279935515, p = 88290463293318, h = 12432342407, skin = 8, width = 1.3, height = 1.15 }, -- puffer, biggest
+	Jester = { s = 121482281509706, p = 11394132756, h = 6995506044, face = 15230039096, skin = 0 }, -- purple suit, green hair, clown face
+	Chemist = { s = 107010493778401, p = 9564266051, hat = 16125335835, face = 72464627038195, skin = 2 }, -- pork pie and shades, goatee
+	TheDon = { s = 4057671967, p = 16839368361, h = 128977425250405, face = 130614891529816, skin = 3, height = 1.03 }, -- tux, rose
+	BabaYaga = { s = 4850822395, p = 4128128295, h = 91885259763321, face = 4995497755, skin = 2 }, -- black suit, long hair, stubble
+	BigTony = { s = 86077032689305, p = 4788264977, h = 93415801256469, skin = 4 }, -- white suit, red shirt
+	Mayhem = { s = 6303229244, p = 6303247203, h = 72314113490658, skin = 0 }, -- red and black diamonds, pigtails
+	RazorTom = { s = 13977457465, p = 13977371312, h = 6505853283, hat = 118338186275464, skin = 1 }, -- three-piece, flat cap
+	RedMask = { s = 5162159542, p = 5167301634, hat = 111596370016845, skin = 3 }, -- red jumpsuit, painter's mask and hood
+	Nitro = { s = 85182195583343, p = 10567403270, neck = 129055253489985, skin = 6, width = 1.2 }, -- white tank, cross chain
+	Jackdaw = { s = 5992730458, p = 4901317948, h = 118017309853334, face = 121575537832873, skin = 3 }, -- pirate hat and dreads
 } :: { [string]: Look }
 
 -- Traits: each strength and trade-off that is a number, as multipliers (1 when absent) on top of level and stars;
@@ -336,6 +359,16 @@ Config.TRAITS = {
 	TheBoss = { hp = 1.2 },
 	Goldie = { hp = 0.7, damage = 0.7 },
 	Titan = { hp = 2.5, damage = 1.5, speed = 0.7 },
+	Jester = { hp = 0.8, damage = 1.35 },
+	Chemist = { hp = 0.85, accuracy = 1.4 },
+	TheDon = { hp = 1.2, speed = 0.85 },
+	BabaYaga = { hp = 0.85, damage = 1.4, accuracy = 1.4 },
+	BigTony = { hp = 1.7, damage = 1.3, speed = 0.85, taunt = true },
+	Mayhem = { hp = 0.9, damage = 1.15, speed = 1.15 },
+	RazorTom = { damage = 0.8 },
+	RedMask = { hp = 0.8 },
+	Nitro = { hp = 1.4, speed = 0.9 },
+	Jackdaw = { damage = 0.8, speed = 1.15 },
 } :: { [string]: Trait }
 
 function Config.trait(key: string): Trait
@@ -389,12 +422,25 @@ Config.GOLDIE_ATM_EVERY = 300 -- s: Goldie doubles one street ATM, then waits
 Config.ABILITY_LIVE = {
 	Patch = true, TheBoss = true, Dozer = true, Brick = true, Glitch = true, Knuckles = true, Echo = true, Whisper = true,
 	Blaze = true, Viper = true, Professor = true, TankTina = true, Rocket = true, Ghost = true, Goldie = true, Titan = true,
+	Jester = true, Chemist = true, TheDon = true, BabaYaga = true, BigTony = true, Mayhem = true, RazorTom = true,
+	RedMask = true, Nitro = true, Jackdaw = true,
 } :: { [string]: boolean }
+
+-- The icons (2026-12-07, developer picker "reused abilities") run the ability of the character named here; every
+-- ability check goes through Config.ability, so a key not listed is its own ability.
+Config.ABILITY_OF = {
+	Jester = "Echo", Chemist = "Blaze", TheDon = "TheBoss", BabaYaga = "Viper", BigTony = "Dozer", Mayhem = "Knuckles",
+	RazorTom = "Goldie", RedMask = "Whisper", Nitro = "Rocket", Jackdaw = "Ghost",
+} :: { [string]: string }
+
+function Config.ability(key: string): string
+	return Config.ABILITY_OF[key] or key
+end
 
 -- Health and damage multipliers of member `key`: level and stars, its trait, and The Boss's lift to the others.
 function Config.memberStats(key: string, level: number, stars: number, bossOut: boolean?): (number, number)
 	local base, trait = Config.statMult(level, stars), Config.trait(key)
-	local boss = if bossOut and key ~= "TheBoss" then Config.BOSS_DAMAGE else 1
+	local boss = if bossOut and Config.ability(key) ~= "TheBoss" then Config.BOSS_DAMAGE else 1
 	return base * (trait.hp or 1), base * (trait.damage or 1) * boss
 end
 

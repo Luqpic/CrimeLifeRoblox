@@ -2,14 +2,14 @@
 type: system
 tags: [system, crew, npc-ai, enemies]
 updated: 2026-12-07
-sources: ["[[2026-12-06 Crew B2 One Follower]]", "[[2026-12-06 Crew B3 Roster and Recruit Crate]]", "[[2026-12-06 Crew B4 Crew Menu]]", "[[2026-12-06 Crew B5 Training and Upgrades]]", "[[2026-12-06 Crew B6 Characters Looks Traits Abilities]]", "[[Crew Roster Plan]]", "CrimeLifeRoblox/CityScripts/ServerScriptService.Crew.CrewService.luau"]
+sources: ["[[2026-12-06 Crew B2 One Follower]]", "[[2026-12-06 Crew B3 Roster and Recruit Crate]]", "[[2026-12-06 Crew B4 Crew Menu]]", "[[2026-12-06 Crew B5 Training and Upgrades]]", "[[2026-12-06 Crew B6 Characters Looks Traits Abilities]]", "[[2026-12-07 Crew Icons]]", "[[Crew Roster Plan]]", "CrimeLifeRoblox/CityScripts/ServerScriptService.Crew.CrewService.luau"]
 ---
 
 # Crew
 
 **Skills:** `roblox-npc-ai`, `roblox-game-systems`, `roblox-physics`, `roblox-monetization` (load these for work here)
 
-A player's own criminal crew: NPCs who follow you, ride in your car and fight police and gangs. Built in phases from [[Crew Roster Plan]]. **Built so far: B2 one follower, B3 the roster and recruit crate, B4 the crew menu, B5 training and levels, B6 the 25 characters with every ability (2026-12-06), B7 turfs and challenges (2026-12-07).** Next: portraits, "rob with me".
+A player's own criminal crew: NPCs who follow you, ride in your car and fight police and gangs. Built in phases from [[Crew Roster Plan]]. **Built so far: B2 one follower, B3 the roster and recruit crate, B4 the crew menu, B5 training and levels, B6 the 25 characters with every ability (2026-12-06), B7 turfs and challenges (2026-12-07), the 10 icons (2026-12-07).** Next: portraits, "rob with me".
 
 ## Where it lives
 | Thing | Path |
@@ -34,7 +34,7 @@ A player's own criminal crew: NPCs who follow you, ride in your car and fight po
 - **HUD:** `StarterGui.CrewFightGui` (turf, fight, invite and how-to-play cards); map pins per turf.
 - **Slots and new players:** slot 1 is open from the start; a new profile has one free recruit roll.
 **Roster and slots** (B3, `Crew.Config` + `RosterService`).
-- 25 characters (8 Common, 8 Rare, 6 Epic, 3 Legendary), one of each per player: a duplicate is a star (1 to 5), past 5 the weapon crate's duplicate cash.
+- 35 characters (8 Common, 8 Rare, 11 Epic, 8 Legendary; the last 10 are the icons), one of each per player: a duplicate is a star (1 to 5), past 5 the weapon crate's duplicate cash.
 - Five slots: 1 opens once the guided first robbery is over (or skipped, or a profile from before it), 2 at level 5, 3 at level 15, 4 ($15,000) and 5 ($50,000) bought in order (`BuySlot`, from the crew menu's locked cards).
 - Slots 1 to 3 come out with you; 4 and 5 guard your plot (posts in a line of five at the plot, `homeSpot`).
 - Empty open slots take the best members in no slot (`autofill`), on a recruit, a level up or the end of the guided robbery.
@@ -73,7 +73,7 @@ A player's own criminal crew: NPCs who follow you, ride in your car and fight po
 - **Rename:** TextService-filtered (public chat), 20 characters; "" resets.
 - **Orders** (`Config.ORDERS`): Follow; Guard base (stands at its plot post); Hold spot (where you stood; not saved across a rejoin); Stay out (`ai.peaceful`: starts no fight, does not fire back). Slots 4 and 5 always guard.
 - **Fights first** (`Config.TARGETS`, `EnemyAI:_findHostileNpc`'s `rank`): nearest, police, gangs (Criminal faction), weakest (health, then distance), protect me (nearest to the owner).
-- **Gear:** a weapon the owner owns, shared by type, never the RPG, and of a kind its trade-off allows (`Config.GEAR_RULE`: Brick, Knuckles, Tank Tina melee only with the Crowbar as default; Glitch guns only); the rest default to the template's M1911 (`EnemyRig.build`'s weapon).
+- **Gear:** a weapon the owner owns, shared by type, never the RPG, and of a kind its trade-off allows (`Config.GEAR_RULE`: Brick, Knuckles, Tank Tina, Mayhem melee only with the Crowbar as default; Glitch guns only); the rest default to the template's M1911 (`EnemyRig.build`'s weapon).
 - **Swap:** any roster member into an open slot; one already slotted trades places.
 - **Fire:** a 1.2 s hold; refunds `Config.refund` (rarity base, a quarter more per star past the first); the slot refills with the best free member.
 - **Hire** (restricted players only, `GachaAllowed` false): `Config.HIRE_PRICE` 1,500 / 4,000 / 12,000 / 45,000; owned already, a star up.
@@ -87,7 +87,8 @@ A player's own criminal crew: NPCs who follow you, ride in your car and fight po
 - **News:** the player attribute `CrewNews` ("line\nline|n") shows a CREW notification per line (level ups, B6 abilities). `RosterService.news` queues; a Heartbeat in `start()` sends each frame's lines at once ([[Streaming and Replication Traps]]).
 
 **Characters** (B6, [[70 Batches/2026-12-06 Crew B6 Characters Looks Traits Abilities|2026-12-06 Crew B6 Characters Looks Traits Abilities]]):
-- **Looks** (`Config.LOOKS`): shirt, pants, hair, up to two accessories, a skin tone and a body scale, all from the civilians' catalog items; no civilian's shirt and pants pair, one shirt each. Built once at start (`buildLooks`, pcalled; a failed look warns and the member wears the Offender).
+- **Looks** (`Config.LOOKS`): shirt, pants, hair, up to two accessories, a skin tone and a body scale, all from the civilians' catalog items; no civilian's shirt and pants pair, one shirt each. Built once at start (`buildLooks`, pcalled; a failed look warns and the member wears the Offender). `h` (hair) is optional: nil is bald, and `dress` clears the hair.
+- **The icons** (2026-12-07, [[70 Batches/2026-12-07 Crew Icons|2026-12-07 Crew Icons]]): Jester, The Chemist, The Don, Baba Yaga, Big Tony (Legendary); Mayhem, Razor Tom, Red Mask, Nitro, Jackdaw (Epic). Homage names, Avatar Shop items. Each runs a built ability: `Config.ABILITY_OF` (Jester Echo, Chemist Blaze, TheDon TheBoss, BabaYaga Viper, BigTony Dozer, Mayhem Knuckles, RazorTom Goldie, RedMask Whisper, Nitro Rocket, Jackdaw Ghost). **Every ability check goes through `Config.ability(key)`** (CrewService, CrewAbilities, `RosterService.outInCity`, `memberStats`): a new ability check that compares `member.key` directly misses the icons.
 - **Traits** (`Config.TRAITS`, `memberStats`): health, damage, speed (walk and chase) and accuracy (aim errors divided) multiply on top of level and stars; `noFight` is forced peaceful; `taunt` sets `Taunt` = 60 and police take that member first while its owner is wanted (`EnemyAI:_findTaunter`).
 - **Abilities without clips** (`CrewService.abilities`): Patch heals 2 % every 2 s within 30 studs and revives a downed member in 15 s once per life; The Boss lifts the others' damage 15 % while out and, fighting, rallies every 40 s (heal 30 %, speed × 1.25 for 6 s within 40 studs); Lookout Lou warns once when police come within 120 studs while the owner is wanted (20 s apart); Goldie adds 20 % to a banked robbery (`RosterService`). Lines not built read "· SOON" in the sheet (`Config.ABILITY_LIVE`; all 16 built since 2026-12-06).
 - **Abilities with clips and at robberies** (`Crew.CrewAbilities.step`, after `abilities` each tick, numbers in `TUNING`): Brick shove, Knuckles' third-hit uppercut, Echo's decoy, Blaze's smoke, Viper's dash strike, Titan's slam (EnemyAI's `StunnedUntil` plus Dazed; pushes by pivot steps), Tank Tina's shield cover (`Taunt`), Rocket's shake-off (owner `ShakeOff`, read by `Traffic.PoliceCars`), Ghost's 5 s `CrewHidden` (`EnemyAI:_hostileTo`), Glitch blinds a casino or NewsStation camera while the owner robs, Professor tells the safe code (`HeistEvents.codes`), Whisper's `CameraHidden` while the owner crouches near her (`CasinoCamera:Update`). Goldie doubles a street ATM every 5 min (`RosterService`, `HeistEvents` "atm"). Clips: `Combat.Clips` uses `CrewShove` to `CrewBrace`. [[70 Batches/2026-12-06 Crew Ability Clips|2026-12-06 Crew Ability Clips]]
@@ -100,6 +101,7 @@ Measured 2026-12-06: about 0.25 ms of server time a second per member (18 member
 ## Traps
 - A kit-skinned plate ignores its frame colour; see [[Billboard and World GUI Traps]].
 - Run the suites from the right context; see [[Unit Test Runner]].
+- A name longer than the slot card wraps out of it: titles go through `fitText` (CrewController), not `TextScaled` ([[UI Layout Traps]]).
 
 ## History
 - 2026-12-03: planned ([[Crew Roster Plan]]).
@@ -110,3 +112,4 @@ Measured 2026-12-06: about 0.25 ms of server time a second per member (18 member
 - 2026-12-06 night: B5 training and levels ([[70 Batches/2026-12-06 Crew B5 Training and Upgrades|2026-12-06 Crew B5 Training and Upgrades]]).
 - 2026-12-06: the 13 clip and robbery abilities, 7 clips ([[70 Batches/2026-12-06 Crew Ability Clips|2026-12-06 Crew Ability Clips]]).
 - 2026-12-06 night: B6 looks, traits and the abilities without clips ([[70 Batches/2026-12-06 Crew B6 Characters Looks Traits Abilities|2026-12-06 Crew B6 Characters Looks Traits Abilities]]).
+- 2026-12-07: the 10 icons ([[70 Batches/2026-12-07 Crew Icons|2026-12-07 Crew Icons]]).

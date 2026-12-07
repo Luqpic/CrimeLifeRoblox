@@ -10,6 +10,12 @@ sources: [".superpowers/sdd/2026-11-17-known-issues-pass/progress.md", ".superpo
 Harvested on 2026-11-14 (city items added the same day; 2026-11-15 items from [[2026-11-15 FPS Systems Into City]] added; 2026-11-16 items from [[2026-11-16 Robbery Systems Into City]]; 2026-11-17 items from [[2026-11-17 Police and Wanted]] and [[2026-11-17 Known Issues Pass]]; 2026-11-18 items from [[2026-11-18 Open Items Pass]]; 2026-11-20 items from [[2026-11-20 Admin Animations Third Person]]) from every change log whose `Status:` or Notes say not verified, needs a person, follow-up or later. Each item names its source; the date is the source's date. When an item closes, remove it here and say so in the batch note. Systems: [[Systems MOC]]. How to re-check: [[Regression Suite]].
 
 ## Needs the developer
+- **After the 10 icons (2026-12-07).**
+  1. Open CREW and walk the line-up: say if each icon reads as its icon (Jester, The Chemist, The Don, Baba Yaga, Big Tony, Mayhem, Razor Tom, Red Mask, Nitro, Jackdaw), and which item to swap.
+  2. Make the 10 portraits in Google Flow (prompts in the report) and send them to upload; the cards show letters until then.
+  3. Confirm Claude's calls in [[CrimeLife Tycoon Decisions]] (odds per character fall, the boss lift not stacking, Mayhem melee, "Jackdaw").
+  4. On a phone: the crew cards with a long name (The Chemist, Lookout Lou).
+  [[70 Batches/2026-12-07 Crew Icons|2026-12-07 Crew Icons]]
 - **After crew B7 and the quests gone (2026-12-07).**
   1. **A 2-player test (Start with 2 players):**
      - Both bring a crew into one turf: the crews fight and shoot the rival player.

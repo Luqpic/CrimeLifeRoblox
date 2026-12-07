@@ -302,7 +302,7 @@ function CrewAbilities.step(owner: Player, crew: { any }, now: number, ctx: any)
 			continue
 		end
 		member.cd = member.cd or {}
-		local cd, key, root = member.cd, member.key, ai.rootPart
+		local cd, key, root = member.cd, CrewConfig.ability(member.key), ai.rootPart -- (the icons run a built one, 2026-12-07)
 		local ready = now >= (cd[key] or 0)
 		local foe = ai.target and enemyOf(EnemyAI, ai.target)
 		local foeDist = foe and (foe.rootPart.Position - root.Position).Magnitude or math.huge

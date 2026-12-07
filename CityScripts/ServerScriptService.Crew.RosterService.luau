@@ -631,15 +631,17 @@ function RosterService.manage(player: Player, action: unknown, a: unknown, b: un
 	return okAction, message
 end
 
--- The member `key` out in one of the owner's open city slots (not away training), or nil (B6: Goldie, The Boss).
-local function outInCity(player: Player, state: State, key: string): Config.Member?
+-- A member with `ability` (Config.ability: its own key, or the one an icon reuses) out in one of the owner's open city
+-- slots (not away training), and its key; or nil (B6: Goldie, The Boss; the icons 2026-12-07).
+local function outInCity(player: Player, state: State, ability: string): (Config.Member?, string?)
 	local isOpen = open(player, state)
 	for slot = 1, Config.FOLLOWERS do
-		if state.slots[slot] == key and isOpen(slot) and key ~= state.trainKey then
-			return state.roster[key]
+		local key = state.slots[slot]
+		if key ~= "" and Config.ability(key) == ability and isOpen(slot) and key ~= state.trainKey and state.roster[key] then
+			return state.roster[key], key
 		end
 	end
-	return nil
+	return nil, nil
 end
 
 -- What Crew.CrewService needs about the member in `slot`, or nil (no member, a closed slot, or away training): its key,
@@ -718,10 +720,11 @@ function RosterService.start()
 	HeistEvents.connect(function(kind: string, _location: string, player: Player, amount: number?)
 		if kind == "atm" then -- Goldie: an ATM pays double while she is out, once per GOLDIE_ATM_EVERY
 			local state, cash, paid = states[player], cashOf(player), math.floor(tonumber(amount) or 0)
-			if state and cash and paid > 0 and outInCity(player, state, "Goldie") and os.clock() >= (goldieAtm[player] or 0) then
+			local goldie = state and select(2, outInCity(player, state, "Goldie")) -- (its key: the name in the news)
+			if state and goldie and cash and paid > 0 and os.clock() >= (goldieAtm[player] or 0) then
 				goldieAtm[player] = os.clock() + Config.GOLDIE_ATM_EVERY
 				cash.Value += paid
-				news(player, `{nameOf(state, "Goldie")} doubled that ATM: ${paid} more.`)
+				news(player, `{nameOf(state, goldie)} doubled that ATM: ${paid} more.`)
 			end
 			return
 		end
@@ -732,9 +735,10 @@ function RosterService.start()
 		-- Goldie (B6): a share more of the job while she is out
 		local cash = cashOf(player)
 		local bonus = math.floor((tonumber(amount) or 0) * Config.GOLDIE_BONUS)
-		if cash and bonus > 0 and outInCity(player, state, "Goldie") then
+		local _, goldie = outInCity(player, state, "Goldie")
+		if cash and bonus > 0 and goldie then
 			cash.Value += bonus
-			news(player, `{nameOf(state, "Goldie")} got you ${bonus} more from the job.`)
+			news(player, `{nameOf(state, goldie)} got you ${bonus} more from the job.`)
 		end
 		local isOpen = open(player, state)
 		for slot = 1, Config.FOLLOWERS do

@@ -76,6 +76,7 @@ The full wording of each request is in [[Original Prompts]]; every picker answer
 - **Shape (2026-11-14 pickers):** an open-city crime game; base plus open-city heists; the player is a criminal; **police are NPCs only** (confirmed again 2026-11-30); first-person with a third-person toggle; six players a server; PvP in the city, bases safe; heists are the main income.
 - **The tycoon is parked:** "Nevermind, skip the tycoon. I want to spend more time sharpening what's outside of the tycoon right now" (2026-11-17). Study it, plan it later (2026-11-30). When it returns: OBT's BUILD menu ("we won't be using buttons since we are reusing OBT's build mechanics"), "no need to do temporary caps", keep the exterior and "modify them to the plot size but don't remove", explain everything to the new builder.
 - **The casino has no betting** (2026-11-14).
+- **Iconic criminals draw players:** "I want some iconic criminals from the movies and tv shows or games, that would definitely boost some attraction ... Characters has to be iconic ... Use the marketplace to find the appropiate accessories and clothing" (2026-12-07). Picks: crew recruits, homage names, no game characters. [[70 Batches/2026-12-07 Crew Icons|2026-12-07 Crew Icons]]
 
 ## Robberies and police
 - **Puzzles are fair:** pattern memory starts "atleast 1 second" after opening and is "forgiving"; word puzzles have hints; titles and logos never "awkward" (2026-12-01).
