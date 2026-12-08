@@ -122,6 +122,12 @@ A player's own criminal crew: NPCs who follow you, ride in your car and fight po
 
 **Own crew is not a target for you.** These skip crew members: the stomp, finish and takedown picks (`CombatActions`), the finisher mark (`FinisherClient`), the stealth vignette, and `Finishers.request`.
 
+## Menu icons, firing, own weapons, one each (2026-12-08 evening)
+- **Icons:** every crew menu button is an icon over one word from `Crew.Config.MENU` (`icon`: an `UI.Icons` name, `word`: the label). `CrewController.tile(button, key, word?, picture?)` sets the text and the `KitIcon` attribute; `UI.Kit` draws the tile. To add or revamp an icon: add it to `UI.Icons`, point its `MENU` entry at it. The developer will revamp them ([[GUI Revamp Icon Prompts]]).
+- **Firing:** hold FIRE (a tap says to hold). `fireSelected` asks `CrewStage.dismiss()`: the front member waves you off (emote 507770239, `WAVE_OFF` 0.9 s), turns, droops its neck and walks out at `SULK` 0.45 pace; the card fades out and back to the empty slot. If the server refuses, the line-up repaints.
+- **Own weapons:** `Config.OWN_WEAPON` gives each Legendary a locked game gun (Kiryu: `ServerStorage.CrewWeapons.Fists`). Gear shows SIGNATURE with the weapon's picture; a tap explains, no picker.
+- **One each:** `Config.oneEach` lets an owned weapon go to one member only; the others carry `defaultGear` (the free pistol, or the crowbar for a brawler). The player keeps theirs. [[70 Batches/2026-12-08 Evening Turf Blocks Crew Menu Icons Own Weapons Civilian Faces|2026-12-08 Evening Turf Blocks Crew Menu Icons Own Weapons Civilian Faces]]
+
 ## Cost
 Measured 2026-12-06: about 0.25 ms of server time a second per member (18 members: 4.56 ms/s of think time). The heartbeat went from 0.80 to 0.99 ms on average. Table in [[2026-12-06 Crew B2 One Follower]].
 
@@ -134,6 +140,7 @@ Measured 2026-12-06: about 0.25 ms of server time a second per member (18 member
 - `HeldProps` finds its prop models among its own children: a fresh clone of it (the Edit cache trick) attaches nothing once the clone is destroyed; require the real module.
 - Slots 2 and 3 open by the player's `Level` attribute, not the profile: set it in Play tests.
 - A name longer than the slot card wraps out of it: titles go through `fitText` (CrewController), not `TextScaled` ([[UI Layout Traps]]).
+- Hints shown while the menu is open use `report(false, …)` (the red card): `NotificationController.show` waits for the panel to close ([[UI Layout Traps]]).
 
 ## History
 - 2026-12-03: planned ([[Crew Roster Plan]]).
@@ -147,3 +154,4 @@ Measured 2026-12-06: about 0.25 ms of server time a second per member (18 member
 - 2026-12-07: the 10 icons ([[70 Batches/2026-12-07 Crew Icons|2026-12-07 Crew Icons]]).
 - 2026-12-08: the turf look, UGC moves for all 45, prop grips, phone packs, ten more (three healers), marketplace faces, Blender VFX ([[70 Batches/2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew|2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]).
 - 2026-12-07 night: real names, own idles, prop idles, the Legendary eight, the crate hero, busts and the crew fade ([[70 Batches/2026-12-07 Night Real Names Idles Props Police Crew Polish|2026-12-07 Night Real Names Idles Props Police Crew Polish]]).
+- 2026-12-08 evening: icon menu, the walk-off, own weapons, one weapon each, melee members swing ([[70 Batches/2026-12-08 Evening Turf Blocks Crew Menu Icons Own Weapons Civilian Faces|2026-12-08 Evening Turf Blocks Crew Menu Icons Own Weapons Civilian Faces]]).

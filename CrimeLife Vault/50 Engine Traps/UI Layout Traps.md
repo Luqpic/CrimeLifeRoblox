@@ -1,7 +1,7 @@
 ---
 type: trap
 tags: [trap, ui, layout, gui]
-updated: 2026-12-07
+updated: 2026-12-08
 sources: ["CLAUDE.md (Known traps)", "70 Batches/FPS System/*.md and 70 Batches/Robbery System/*.md (cited per trap)", "OBT Vault/50 Engine Traps/UI Layout Traps.md (generic traps)"]
 ---
 
@@ -236,3 +236,9 @@ Crew slot titles at TextSize 15 inside the CrewGui UIScale (1.28): switched to `
 
 ## A wrapped one-word name breaks mid-word, and TextFits still reads true (2026-12-07)
 With `TextWrapped`, a word wider than the box is split across lines: the admin CREW tile read "KNUCKLE / S" while `TextFits` was true (it fitted the box in two lines). Measure the widest word with `TextService:GetTextSize` against the box less its padding and step `TextSize` down until it fits (`fitWords` in AdminPanelController). [[70 Batches/2026-12-07 Admin Character Preview|2026-12-07 Admin Character Preview]]
+
+## A notification sent while a panel is open waits for it to close (2026-12-08 evening)
+`NotificationController.show` queues the message while `Panels.current()` is set, so a hint from inside the crew menu showed only after it closed. Inside a panel, use `NotificationController.error` (the crew menu's `report(false, …)`), which shows at once. [[70 Batches/2026-12-08 Evening Turf Blocks Crew Menu Icons Own Weapons Civilian Faces|2026-12-08 Evening Turf Blocks Crew Menu Icons Own Weapons Civilian Faces]]
+
+## Kit labels lose 8 px a side (2026-12-08 evening)
+`Kit.apply` pads a label 8 px on X: a 48-wide caption wrapped "ORDE / RS". Give captions their width plus 16 and `TextWrapped = false`; icon tile words get 1 px.

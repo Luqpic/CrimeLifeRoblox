@@ -297,6 +297,53 @@ return function(t)
 			end
 		end)
 
+		t.test("weapons (2026-12-08 evening): each Legendary's own, real and fitting; one member per weapon; melee swings in reach", function()
+			for _, c in CrewConfig.CHARACTERS do
+				local own = CrewConfig.OWN_WEAPON[c.key]
+				expect.equal(own ~= nil, c.rarity == "Legendary")
+				if own then
+					local SS = game:GetService("ServerStorage")
+					local tool = SS.Weapons:FindFirstChild(own) or SS.CrewWeapons:FindFirstChild(own)
+					expect.truthy(tool and tool:IsA("Tool"))
+					expect.truthy(CrewConfig.gearFits(c.key, tool:GetAttribute("Category")))
+					expect.equal(CrewConfig.defaultGear(c.key), own)
+				end
+			end
+			local roster = { Rookie = { stars = 1, level = 1, xp = 0, gear = "AK47" }, Brick = { stars = 1, level = 1, xp = 0 },
+				Glitch = { stars = 1, level = 1, xp = 0, gear = "Glock 17" } }
+			expect.equal(CrewConfig.giveGear(roster, "Brick", "AK47"), "Rookie")
+			expect.equal(roster.Brick.gear, "AK47")
+			expect.equal(roster.Rookie.gear, nil)
+			expect.equal(CrewConfig.giveGear(roster, "Rookie", "Deagle"), nil)
+			local saved = { Rookie = { stars = 1, level = 1, xp = 0, gear = "AK47" }, Brick = { stars = 1, level = 1, xp = 0, gear = "AK47" } }
+			CrewConfig.oneEach(saved, { "Brick", "", "", "", "" })
+			expect.equal(saved.Brick.gear, "AK47") -- the slotted one keeps it
+			expect.equal(saved.Rookie.gear, nil)
+			local crowbar = game:GetService("ServerStorage").Weapons.Crowbar
+			local ai = setmetatable({ weapon = crowbar, config = { engageRangeFraction = 0.1 } }, EnemyAI)
+			expect.truthy(ai:_engageRange() >= 5) -- the gunman's 0.1 would be 0.6 studs: never in reach
+		end)
+
+		t.test("turf blocks (2026-12-08 evening): each turf a box with its gang's pad inside; a gang keeps to its box", function()
+			local keepOut = workspace:FindFirstChild("PatrolKeepOut")
+			local pads = workspace:FindFirstChild("EnemySpawns")
+			if keepOut and pads then -- (the city place only)
+				for _, def in CrewConfig.TURFS do
+					local region = keepOut:FindFirstChild(def.region)
+					local pad = pads:FindFirstChild((def.region:gsub("^GangTurf_", "")))
+					expect.truthy(region and pad)
+					local at = region.CFrame:PointToObjectSpace(pad.Position)
+					expect.truthy(math.abs(at.X) <= region.Size.X / 2 and math.abs(at.Z) <= region.Size.Z / 2)
+					expect.truthy(region.Size.X <= 300 and region.Size.Z <= 520) -- a block, not the old 400 x 400 squares
+				end
+			end
+			local ai = setmetatable({ spawnPosition = Vector3.zero, config = { leashRadius = 70,
+				leashBox = { cframe = CFrame.new(), half = Vector3.new(10, 0, 20) } } }, EnemyAI)
+			expect.equal(ai:_leashed(Vector3.new(50, 3, 0)), Vector3.new(10, 3, 0))
+			expect.equal(ai:_leashed(Vector3.new(-5, 3, 15)), Vector3.new(-5, 3, 15))
+			expect.equal(ai:_leashed(Vector3.new(-30, 0, -60)), Vector3.new(-10, 0, -20))
+		end)
+
 		t.test("levels (B5): XP fills levels to the rarity cap; training cost and time grow by level; stats by level and stars", function()
 			local m = { stars = 1, level = 1, xp = 0 }
 			expect.equal(CrewConfig.xpToNext(1), 75)
@@ -462,6 +509,46 @@ return function(t)
 			expect.falsy((m:FindFirstChild("Head") :: BasePart).Anchored)
 			expect.equal((m:FindFirstChildOfClass("Humanoid") :: Humanoid).DisplayDistanceType, Enum.HumanoidDisplayDistanceType.None)
 			m:Destroy()
+		end)
+
+		-- (2026-12-08 evening) the menu's icon tiles come from one list; civilians wear the crew's animated heads
+		t.test("icons and civilian faces (2026-12-08 evening): MENU names real icons; every pose is real FACS; civilian moods", function()
+			local CrewConfig = require(ReplicatedStorage.Crew.Config)
+			local Icons = require(ReplicatedStorage.UI.Icons)
+			for _, key in { "Follow", "Guard", "Hold", "StayOut", "Nearest", "Police", "Gangs", "Weakest", "Protect", "Rename",
+				"Gear", "Own", "Train", "Training", "Swap", "Buy", "Recruit", "Fire" } do
+				local entry = CrewConfig.MENU[key]
+				expect.truthy(entry and typeof(Icons[entry.icon]) == "string")
+			end
+			for _, key in CrewConfig.ORDERS do
+				expect.truthy(CrewConfig.MENU[key])
+			end
+			for _, key in CrewConfig.TARGETS do
+				expect.truthy(CrewConfig.MENU[key])
+			end
+			local Faces = require(ReplicatedStorage.Crew.Faces)
+			local controls = Instance.new("FaceControls")
+			for _, pose in Faces.POSES do
+				for prop, value in pose do
+					expect.truthy(pcall(function()
+						(controls :: any)[prop] = value
+					end))
+				end
+			end
+			controls:Destroy()
+			local civ = Instance.new("Model")
+			civ:SetAttribute("CivMood", "grumpy")
+			expect.equal(Faces.civilian(10, 0, civ), "grumpy")
+			civ:SetAttribute("Act", "laugh")
+			expect.equal(Faces.civilian(10, 0, civ), "smile")
+			civ:SetAttribute("Scared", true)
+			expect.equal(Faces.civilian(10, 0, civ), "scared")
+			expect.equal(Faces.civilian(10, 11, civ), "wince")
+			civ:SetAttribute("Scared", false)
+			civ:SetAttribute("Act", nil)
+			civ:SetAttribute("CivMood", "shy")
+			expect.equal(Faces.civilian(10, 0, civ), "tired")
+			civ:Destroy()
 		end)
 	end)
 	EnemyAI.crewWanted = savedWanted

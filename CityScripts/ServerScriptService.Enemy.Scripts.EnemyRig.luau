@@ -98,11 +98,13 @@ end
 -- prepared, health and speeds from the template's attributes, the EnemyGUI nameplate reading `label`
 -- (upper-cased), tag Constants.ENEMY_TAG and attribute EnemyTemplate = the template's name. Returns the
 -- character, its weapon and its config, or nil (with a warning) for an unusable template. `weaponName` (a crew member's
--- gear, crew B4 2026-12-06) swaps the template's Tool for that one from ServerStorage.Weapons.
+-- gear, crew B4 2026-12-06) swaps the template's Tool for that one from ServerStorage.Weapons (or ServerStorage.CrewWeapons,
+-- the crew-only ones: Kiryu's Fists, 2026-12-08 evening).
 function EnemyRig.build(template: Model, label: string, weaponName: string?): (Model?, Tool?, any)
 	local character = template:Clone()
 	character.Name = "Enemy"
-	local gear = weaponName and ServerStorage.Weapons:FindFirstChild(weaponName)
+	local crewOnly = ServerStorage:FindFirstChild("CrewWeapons")
+	local gear = weaponName and (ServerStorage.Weapons:FindFirstChild(weaponName) or crewOnly and crewOnly:FindFirstChild(weaponName))
 	if gear and gear:IsA("Tool") then
 		for _, tool in character:GetChildren() do
 			if tool:IsA("Tool") then

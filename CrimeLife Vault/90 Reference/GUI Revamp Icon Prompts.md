@@ -1,7 +1,7 @@
 ---
 type: reference
 tags: [ui, revamp, icons, prompts, google-flow]
-updated: 2026-12-01
+updated: 2026-12-08
 sources: ["[[2026-11-30 Full GUI Revamp]] (developer: \"for the icons, just give me the promtp and I will use google flow for it\")", "the GUI inventory in [[Current Work]]"]
 ---
 
@@ -73,3 +73,17 @@ The developer generates the icons in Google Flow from these prompts; Claude keys
 | IconSettings | a gear | steel grey | settings (future) |
 
 Weapons keep their own side-profile PNGs from the loadout art (2026-11-28 rule); these are category icons only.
+
+## Crew menu icons (2026-12-08 evening)
+The developer: "I plan to add more icons and revamp the exisiting ones". Same style line as above. After generating, Claude adds each to `UI.Icons` and points its entry in `Crew.Config.MENU` at it. Placeholders now in use are in brackets. [[70 Batches/2026-12-08 Evening Turf Blocks Crew Menu Icons Own Weapons Civilian Faces|2026-12-08 Evening Turf Blocks Crew Menu Icons Own Weapons Civilian Faces]]
+
+| File name | {SUBJECT} | {ACCENT} | MENU key (placeholder) |
+|---|---|---|---|
+| IconCrewFollow | two footprints walking forward with a small gold arrow behind them | white | Follow (Getaway) |
+| IconCrewHold | a small flag planted in a patch of ground with a gold pin at its base | flag red | Hold (Map) |
+| IconCrewPassive | a white flag on a short pole, waving | soft white | StayOut / PASSIVE (EyeClosed) |
+| IconCrewPolice | a police badge, a gold star shield with a navy centre | police blue (#2F6BFF) | Police (PlayerCard) |
+| IconCrewWeakest | a cracked heart with a tiny downward arrow | blood red | Weakest (Bullet) |
+| IconCrewProtect | a shield standing in front of a simple head-and-shoulders silhouette | royal blue | Protect (Friends) |
+| IconCrewFire | an open door with a figure walking out through it | exit red | Fire (Duffel) |
+| IconCrewSignature | a clenched fist with gold knuckle highlights | fiery orange | Own / SIGNATURE (Melee) |

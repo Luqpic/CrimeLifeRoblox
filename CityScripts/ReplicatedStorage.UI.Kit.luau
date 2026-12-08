@@ -474,13 +474,54 @@ end
 local function liftText(o: GuiObject, label: TextLabel)
 	local padding = label:FindFirstChildWhichIsA("UIPadding")
 	local skin = o:FindFirstChild("KitSkin")
-	if not padding or not (skin and (skin:IsA("ImageLabel") or skin:IsA("ImageButton"))) then
-		return
+	if not padding or not (skin and (skin:IsA("ImageLabel") or skin:IsA("ImageButton"))) or o:GetAttribute("KitIcon") then
+		return -- (an icon tile places its own label: iconTile)
 	end
 	local shift = lipShift(o:GetAttribute("KitPiece"))
 	local top = padding.PaddingTop.Offset
 	local extra = if shift then math.floor(2 * shift * (skin :: ImageLabel).SliceScale + 0.5) else 0
 	padding.PaddingBottom = UDim.new(0, top + extra)
+end
+
+-- Icon tiles (2026-12-08 evening, developer: "It looks very cluttered. I'd prefer we have icons"): an element with a
+-- KitIcon attribute (an image id) draws that picture on its face and its text as a one-word label under it; with no
+-- text the picture fills the face. A controller swaps the picture by setting the attribute.
+local function iconTile(o: GuiObject, label: TextLabel)
+	local id = o:GetAttribute("KitIcon")
+	local icon = o:FindFirstChild("KitIcon") :: ImageLabel?
+	if typeof(id) ~= "string" or id == "" then
+		if icon then
+			icon:Destroy()
+			fill(label, o)
+		end
+		return
+	end
+	if not icon then
+		local n = Instance.new("ImageLabel")
+		n.Name = "KitIcon"
+		n.BackgroundTransparency = 1
+		n.Active = false
+		n.ScaleType = Enum.ScaleType.Fit
+		n.AnchorPoint = Vector2.new(0.5, 0)
+		n.Parent = o
+		icon = n
+	end
+	local picture = icon :: ImageLabel
+	picture.Image = id
+	picture.ZIndex = label.ZIndex
+	local worded = o.Text ~= ""
+	picture.Position = UDim2.fromScale(0.5, if worded then 0.08 else 0.1)
+	picture.Size = UDim2.fromScale(0.86, if worded then 0.5 else 0.66)
+	if worded then
+		label.AnchorPoint = Vector2.zero
+		label.Position = UDim2.fromScale(0, 0.54)
+		label.Size = UDim2.fromScale(1, 0.32)
+		local padding = label:FindFirstChildWhichIsA("UIPadding")
+		if padding then
+			padding.PaddingLeft, padding.PaddingRight = UDim.new(0, 1), UDim.new(0, 1)
+			padding.PaddingTop, padding.PaddingBottom = UDim.new(), UDim.new()
+		end
+	end
 end
 
 -- Redraw a skinned element's own text above its skin.
@@ -516,7 +557,13 @@ local function mirrorText(o: TextLabel | TextButton)
 	end
 	Kit.text(label)
 	liftText(o, label)
+	iconTile(o, label)
 	if once(o, "mirror") then
+		local function tile()
+			iconTile(o, label)
+		end
+		o:GetPropertyChangedSignal("Text"):Connect(tile)
+		o:GetAttributeChangedSignal("KitIcon"):Connect(tile)
 		for _, prop in { "Text", "RichText", "TextColor3", "TextSize", "TextScaled", "TextWrapped", "TextTransparency" } do
 			o:GetPropertyChangedSignal(prop :: any):Connect(sync)
 		end

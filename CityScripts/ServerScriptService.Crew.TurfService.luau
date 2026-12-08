@@ -81,12 +81,20 @@ local function hold(turf: Turf, held: boolean)
 end
 
 -- The turf's floor (2026-12-08, turf look): the median ground under its edges, read here once where the whole map is
--- (a client streams). Edges cross roads, plots and a few roofs (40 to 55 studs up): the median is the street.
-local function floorOf(region: BasePart): number
+-- (a client streams). Since the evening each turf is one block of one ground with its gang's pad on open ground in it: the
+-- ground under the pad (a block's edges are lined with buildings: the median was a roof, 37 studs up); the median without one.
+local function floorOf(region: BasePart, points: { Instance }): number
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
-	params.FilterDescendantsInstances = { region.Parent :: Instance }
+	params.FilterDescendantsInstances = { region.Parent :: Instance, table.unpack(points) }
 	params.RespectCanCollide = true
+	for _, point in points do
+		local at = if point:IsA("BasePart") then point.Position elseif point:IsA("Attachment") then point.WorldPosition else nil
+		local hit = at and Workspace:Raycast(at + Vector3.new(0, 2, 0), Vector3.new(0, -12, 0), params)
+		if hit then
+			return hit.Position.Y
+		end
+	end
 	local c, s = region.Position, region.Size
 	local ys = {}
 	for i = 0, 39 do
@@ -213,8 +221,6 @@ function TurfService.start()
 		info:SetAttribute("Name", def.name)
 		info:SetAttribute("Center", region.Position)
 		info:SetAttribute("Size", region.Size)
-		info:SetAttribute("Floor", math.round(floorOf(region) * 10) / 10)
-		info.Parent = folder
 		local turf: Turf = { id = def.id, name = def.name, region = region, points = {}, owner = nil, taker = nil,
 			progress = 0, info = info, held = false }
 		for _, point in CollectionService:GetTagged(SPAWN_POINT_TAG) do
@@ -223,6 +229,8 @@ function TurfService.start()
 				table.insert(turf.points, point)
 			end
 		end
+		info:SetAttribute("Floor", math.round(floorOf(region, turf.points) * 10) / 10)
+		info.Parent = folder
 		table.insert(turfs, turf)
 		publish(turf)
 	end

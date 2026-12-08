@@ -367,4 +367,13 @@ Claude's calls (the Task 1 gate G1 to G12 in `CityMerge/phase3/classification.md
 - **Faces from one creator's series** (unhoIygraiI's classic heads; Claude's call) so all 45 match the block bodies. Reactions per the picker: blink, frown, grin, wince, crate smile.
 - **Ability VFX from Blender sheets through client-played markers** (pickers: all four groups). Ruling: the old engine visuals were removed when the markers went in, so nothing shows until the upload. Cost if wrong: a few blank effects while the upload waits.
 
+## 2026-12-08 evening: turf blocks, menu icons, own weapons, civilian faces
+- **Turf: six blocks, gangs move in** (picker). Claude chose one block of one ground per gang (the boxes in `Workspace.PatrolKeepOut`), moved its pads and rigs inside and leashed it 4 studs in from the edge. The shine went to about half (Claude's call). [[70 Batches/2026-12-08 Evening Turf Blocks Crew Menu Icons Own Weapons Civilian Faces|2026-12-08 Evening Turf Blocks Crew Menu Icons Own Weapons Civilian Faces]]
+- **Crew menu: an icon over one small word** (picker), all from `Crew.Config.MENU`, so a new or revamped icon is one line.
+- **Firing: walks off sulking** (picker). Ruling: Roblox's wave emote 507770239 plus a scripted head droop and a slow walk, so no new clip was made. Cost if wrong: one new clip later.
+- **Legendary weapons: game guns, locked** (picker); Kiryu fights bare-handed. `Config.OWN_WEAPON`: TheBoss Magnum Revolver, Goldie Silenced Pistol, Titan Sawed-Off 870, Jester Glock 17, Chemist M249, TheDon Snub Revolver, BabaYaga Competition Pistol, BigTony M16A1, Dragon Fists, Phantom Compact Pistol.
+- **Unarmed members: the free pistol or crowbar** (picker). **A lent weapon: you keep it, one member each** (picker).
+- **Civilian faces, plus personalities** (picker). Claude's call on the moods: friendly and chatty rest cheerful, grumpy grumpy, shy tired. Cost if wrong: a table in `Crew.Faces.REST`.
+- **Melee reach** (Claude's call): melee engages at 0.9 of its reach whatever the template says (`MELEE_ENGAGE_FRACTION`).
+
 Related: [[Economy and Progression Decisions]], [[Robbery Decisions]], [[Decisions MOC]].

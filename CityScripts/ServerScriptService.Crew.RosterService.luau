@@ -138,6 +138,7 @@ ProfileGateway.registerHydrator(function(player, profile)
 			end
 		end
 	end
+	Config.oneEach(roster, slots) -- one member per weapon (2026-12-08 evening), for a save from before
 	local state = {
 		roster = roster,
 		slots = slots,
@@ -481,11 +482,17 @@ function ACTIONS.target(player, state, key, target)
 	return true, Config.TARGET_LABEL[target] .. " FIRST"
 end
 
--- Gear is shared by type (picker): any number of members can carry the one Shotgun the owner owns. "" = the default.
+-- One member per weapon (2026-12-08 evening, developer: "a weapon can only be used by a single crew, not all crew at once";
+-- picker "Yes, you keep it": the owner's own hotbar is untouched): giving a weapon takes it off whoever had it, who goes
+-- back to the default. A Legendary keeps its own (Config.OWN_WEAPON). "" = the default.
 function ACTIONS.gear(player, state, key, weapon)
 	local member = typeof(key) == "string" and state.roster[key]
 	if not member then
 		return false, "Not in your roster."
+	end
+	local own = Config.OWN_WEAPON[key]
+	if own then
+		return false, `{Config.byKey[key].name} only uses the {own}.`
 	end
 	if weapon == "" then
 		member.gear = nil
@@ -498,8 +505,9 @@ function ACTIONS.gear(player, state, key, weapon)
 	if not ok then
 		return false, why
 	end
-	member.gear = weapon
-	return true, `Carries the {weapon}.`
+	local from = Config.giveGear(state.roster, key, weapon)
+	return true, if from then `Carries the {weapon}, taken from {state.roster[from].name or Config.byKey[from].name}.`
+		else `Carries the {weapon}.`
 end
 
 -- Restricted players only: hire character `key` for cash (Config.HIRE_PRICE); owned already, a star up.
@@ -681,7 +689,8 @@ function RosterService.slotMember(player: Player, slot: number): SlotMember?
 		key = key,
 		order = order,
 		target = member.target or "Nearest",
-		gear = if member.gear and gearAllowed(player, key, member.gear) then member.gear else Config.defaultGear(key),
+		gear = if not Config.OWN_WEAPON[key] and member.gear and gearAllowed(player, key, member.gear) then member.gear
+			else Config.defaultGear(key),
 		name = nameOf(state, key),
 		hold = hold,
 		health = health,

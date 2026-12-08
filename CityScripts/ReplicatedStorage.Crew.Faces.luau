@@ -4,6 +4,9 @@
 -- the ability, wince when hit, smile in the crate reveal). The head comes from Config.LOOKS (`head`, put on by
 -- Crew.CrewService's dress, marked OwnFace so NpcFaces leaves it alone); its FaceControls are posed here, client side
 -- only (start(), CrewFacesRunner): the server only says Aware (EnemyAI) and AbilityAt (Crew.CrewAbilities).
+-- Civilians wear the same heads since 2026-12-08 evening (developer: "Give civilians animated faces too"; picker "Plus
+-- personalities", Civilians.CivilianService): they blink, look scared when robbed or shot at (Scared), smile through a
+-- chat (Act: talk, laugh, wave; Mode talk: talking to you), and rest in a mood of their own from how they talk (CivMood).
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
@@ -18,10 +21,19 @@ Faces.POSES = {
 	wince = { LeftEyeClosed = 0.8, RightEyeClosed = 0.8, LeftNoseWrinkler = 0.7, RightNoseWrinkler = 0.7,
 		LeftLipStretcher = 0.7, RightLipStretcher = 0.7, LeftBrowLowerer = 0.6, RightBrowLowerer = 0.6 },
 	smile = { LeftLipCornerPuller = 0.7, RightLipCornerPuller = 0.7, LeftCheekRaiser = 0.4, RightCheekRaiser = 0.4 },
+	scared = { LeftInnerBrowRaiser = 1, RightInnerBrowRaiser = 1, LeftOuterBrowRaiser = 0.6, RightOuterBrowRaiser = 0.6,
+		LeftEyeUpperLidRaiser = 0.8, RightEyeUpperLidRaiser = 0.8, LeftLipStretcher = 0.6, RightLipStretcher = 0.6, JawDrop = 0.3 },
+	grumpy = { LeftBrowLowerer = 0.5, RightBrowLowerer = 0.5, LeftLipCornerDown = 0.4, RightLipCornerDown = 0.4,
+		ChinRaiser = 0.4 },
+	cheerful = { LeftLipCornerPuller = 0.4, RightLipCornerPuller = 0.4, LeftCheekRaiser = 0.2, RightCheekRaiser = 0.2 },
+	tired = { LeftEyeClosed = 0.45, RightEyeClosed = 0.45, LeftInnerBrowRaiser = 0.3, RightInnerBrowRaiser = 0.3 },
 } :: { [string]: { [string]: number } }
 Faces.BLINK = { every = { 2, 5 }, hold = 0.12 } -- a blink every 2 to 5 s, eyes shut for 0.12 s
 Faces.WINCE = 0.5 -- s after a hit
 Faces.GRIN = 1.5 -- s after an ability
+-- a civilian's resting face, by how it talks (Civilians.CivilianService.MOODS)
+Faces.REST = { friendly = "cheerful", chatty = "cheerful", grumpy = "grumpy", shy = "tired" } :: { [string]: string }
+Faces.SMILE_ACTS = { talk = true, laugh = true, wave = true } :: { [string]: boolean }
 Faces.RANGE = 80 -- studs from the camera; farther faces are too small to read and stay as they are
 Faces.HZ = 15
 
@@ -53,6 +65,18 @@ function Faces.mood(now: number, winceUntil: number, grinUntil: number, aware: b
 		return "frown"
 	end
 	return "neutral"
+end
+
+-- A civilian's pose: a hit beats a fright, a fright beats a chat, a chat beats its resting mood.
+function Faces.civilian(now: number, winceUntil: number, model: Instance): string
+	if now < winceUntil then
+		return "wince"
+	elseif model:GetAttribute("Scared") == true then
+		return "scared"
+	elseif Faces.SMILE_ACTS[model:GetAttribute("Act") :: any] or model:GetAttribute("Mode") == "talk" then
+		return "smile"
+	end
+	return Faces.REST[model:GetAttribute("CivMood") :: any] or "neutral"
 end
 
 function Faces.controls(model: Instance): FaceControls?
@@ -145,7 +169,8 @@ function Faces.start()
 				state.nextBlink = now + rng:NextNumber(Faces.BLINK.every[1], Faces.BLINK.every[2])
 			end
 			local blink = now < state.blinkUntil
-			local mood = Faces.mood(now, state.winceUntil, state.grinUntil, model:GetAttribute("Aware") == true)
+			local mood = if model:GetAttribute("CivMood") ~= nil then Faces.civilian(now, state.winceUntil, model)
+				else Faces.mood(now, state.winceUntil, state.grinUntil, model:GetAttribute("Aware") == true)
 			local shown = mood .. (if blink then "*" else "")
 			if shown ~= state.shown then
 				state.shown = shown

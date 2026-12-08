@@ -363,14 +363,25 @@ end
 -- attack from a distance)"; picker "Their 70-stud wander circle"): an enemy whose config has leashRadius (EnemySpawner
 -- sets it for the gangs) never walks further than that from its spawn point; a goal beyond it moves onto the edge,
 -- from where it still fires at a target in range.
+-- A gang on a turf (config.leashBox, 2026-12-08 evening) keeps to its turf's box the same way: a goal outside moves onto
+-- the box's edge.
 function EnemyAI:_leashed(point: Vector3): Vector3
 	local radius = self.config.leashRadius
 	if not radius then
 		return point
 	end
 	-- (2026-11-30, picker "Chase while they see you") a melee member that saw its target lately chases further out
-	if self.leashSlackUntil and os.clock() < self.leashSlackUntil then
-		radius += Tactics.MELEE_CHASE_SLACK
+	local slack = if self.leashSlackUntil and os.clock() < self.leashSlackUntil then Tactics.MELEE_CHASE_SLACK else 0
+	radius += slack
+	local box = self.config.leashBox
+	if box then
+		local p = box.cframe:PointToObjectSpace(point)
+		local hx, hz = box.half.X + slack, box.half.Z + slack
+		if math.abs(p.X) <= hx and math.abs(p.Z) <= hz then
+			return point
+		end
+		local edge = box.cframe:PointToWorldSpace(Vector3.new(math.clamp(p.X, -hx, hx), p.Y, math.clamp(p.Z, -hz, hz)))
+		return Vector3.new(edge.X, point.Y, edge.Z)
 	end
 	local home = self.spawnPosition
 	local flat = Vector3.new(point.X - home.X, 0, point.Z - home.Z)
@@ -576,6 +587,9 @@ end
 -- number. See Constants.ENGAGE_RANGE_FRACTION for why a fraction of it is used.
 function EnemyAI:_engageRange(): number
 	local range = self.weapon:GetAttribute(BlasterConstants.RANGE_ATTRIBUTE) or 0
+	if self:_isMelee() then
+		return range * math.max(self.config.engageRangeFraction, Constants.MELEE_ENGAGE_FRACTION)
+	end
 	return range * self.config.engageRangeFraction
 end
 
@@ -1537,7 +1551,7 @@ function EnemyAI:_patrolPoint(): Vector3?
 	for _ = 1, 6 do
 		local angle = math.random() * math.pi * 2
 		local distance = 12 + math.random() * math.max((self.patrolRadius or Constants.PATROL_RADIUS) - 12, 1)
-		local point = self.spawnPosition + Vector3.new(math.cos(angle) * distance, 0, math.sin(angle) * distance)
+		local point = self:_leashed(self.spawnPosition + Vector3.new(math.cos(angle) * distance, 0, math.sin(angle) * distance))
 		local way = Vector3.new(point.X - here.X, 0, point.Z - here.Z)
 		if way.Magnitude >= 15 then
 			local eye = point + Vector3.new(0, 2.5, 0)

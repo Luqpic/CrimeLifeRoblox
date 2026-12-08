@@ -70,11 +70,11 @@ local function motes(part: BasePart, rate: number, speed: number, life: number):
 	glow.SpreadAngle = Vector2.new(12, 12)
 	glow.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.4), NumberSequenceKeypoint.new(0.25, 1.8),
 		NumberSequenceKeypoint.new(1, 0) })
-	glow.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.2, 0.15),
+	glow.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.2, 0.55),
 		NumberSequenceKeypoint.new(1, 1) })
-	glow.LightEmission = 1
+	glow.LightEmission = 0.5
 	glow.LightInfluence = 0
-	glow.Brightness = 1.5
+	glow.Brightness = 0.75
 	glow.Parent = part
 	local spark = Instance.new("ParticleEmitter")
 	spark.Name = "Sparks"
@@ -90,9 +90,9 @@ local function motes(part: BasePart, rate: number, speed: number, life: number):
 	spark.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.3, 2.6),
 		NumberSequenceKeypoint.new(1, 0) })
 	spark.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.1), NumberSequenceKeypoint.new(1, 1) })
-	spark.LightEmission = 1
+	spark.LightEmission = 0.5
 	spark.LightInfluence = 0
-	spark.Brightness = 3
+	spark.Brightness = 1.5
 	spark.Parent = part
 	return { glow, spark }
 end
@@ -136,10 +136,11 @@ function TurfLook.build(info: Instance, parent: Instance): Look?
 		beam.Width0, beam.Width1 = (b - a).Magnitude, (b - a).Magnitude
 		beam.FaceCamera = false
 		beam.Segments = 1
-		beam.LightEmission = 1
+		-- half the shine of 2026-12-08 (developer, that evening: "lower the gradient's shine opacity")
+		beam.LightEmission = 0.5
 		beam.LightInfluence = 0
 		beam.Brightness = 1
-		beam.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.25), NumberSequenceKeypoint.new(0.3, 0.65),
+		beam.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.62), NumberSequenceKeypoint.new(0.3, 0.83),
 			NumberSequenceKeypoint.new(1, 1) })
 		beam.Parent = holder
 		table.insert(beams, beam)

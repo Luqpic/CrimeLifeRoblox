@@ -251,3 +251,12 @@ The UGC phone idles move the whole body: played as an Action on a walking charac
 
 ## A FaceCamera-off Beam's width runs along its attachments' Y axis (2026-12-08)
 A turf wall built as a Beam lay flat on the floor until each attachment's Y axis pointed along the edge: the width spreads along that axis, and the Beam faces its Z. [[70 Batches/2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew|2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]
+
+## A turf pad jumps back to its preview rig at runtime (2026-12-08 evening)
+`EditRig.take(marker, lift)` moves each `EnemySpawns` pad onto its preview rig's pivot when the server starts. A pad moved in Edit without its rig snaps back (the Offender pad did). Move the rig, or snap the pad to it. [[70 Batches/2026-12-08 Evening Turf Blocks Crew Menu Icons Own Weapons Civilian Faces|2026-12-08 Evening Turf Blocks Crew Menu Icons Own Weapons Civilian Faces]]
+
+## A floor taken as the median of points lands on a roof (2026-12-08 evening)
+A city block's edges are lined with buildings: the median height of its points was a roof 37 studs up. Raycast down under a known ground point (the pad) instead, with `RespectCanCollide = true` so the invisible road light strips (`SurfaceLightRoad`, CanCollide off) don't count.
+
+## A melee weapon on a gun template never swings (2026-12-08 evening)
+`engageRange = range x engageRangeFraction`: the gunman template's 0.1 suits a 100+ stud gun but gives a 6-stud crowbar 0.6 studs, so the NPC stands off and never swings. Melee now uses at least `MELEE_ENGAGE_FRACTION`.

@@ -187,6 +187,30 @@ Config.ORDERS = { "Follow", "Guard", "Hold", "StayOut" }
 Config.ORDER_LABEL = { Follow = "FOLLOW ME", Guard = "GUARD BASE", Hold = "HOLD SPOT", StayOut = "STAY OUT" }
 Config.TARGETS = { "Nearest", "Police", "Gangs", "Weakest", "Protect" }
 Config.TARGET_LABEL = { Nearest = "NEAREST", Police = "POLICE", Gangs = "GANGS", Weakest = "WEAKEST", Protect = "PROTECT ME" }
+-- The menu's icon tiles (2026-12-08 evening, developer: "I'd prefer we have icons (note that down, I plan to add more
+-- icons and revamp the existing ones)"; picker "Icon, tiny label"). ONE list: each button's picture (a UI.Icons name)
+-- and its one-word label. To add or revamp an icon, upload it into UI.Icons and change the name here; nothing else.
+-- Gear shows the member's weapon's own picture (UI.WeaponIconsDiagonal), "Weapons" when it has none.
+Config.MENU = {
+	Follow = { icon = "Getaway", word = "FOLLOW" },
+	Guard = { icon = "Admin", word = "GUARD" },
+	Hold = { icon = "Map", word = "HOLD" },
+	StayOut = { icon = "EyeClosed", word = "PASSIVE" },
+	Nearest = { icon = "Aim", word = "NEAREST" },
+	Police = { icon = "PlayerCard", word = "POLICE" },
+	Gangs = { icon = "Skull", word = "GANGS" },
+	Weakest = { icon = "Bullet", word = "WEAKEST" },
+	Protect = { icon = "Friends", word = "PROTECT" },
+	Rename = { icon = "Spray", word = "" },
+	Gear = { icon = "Weapons", word = "GEAR" },
+	Own = { icon = "Melee", word = "SIGNATURE" }, -- a Legendary's own weapon, locked (picture: the weapon's, else this)
+	Train = { icon = "LevelUp", word = "TRAIN" },
+	Training = { icon = "Timer", word = "" }, -- (label: the time left)
+	Swap = { icon = "Players", word = "SWAP" },
+	Buy = { icon = "Cash", word = "BUY" },
+	Recruit = { icon = "Crates", word = "RECRUIT" },
+	Fire = { icon = "Duffel", word = "FIRE" },
+} :: { [string]: { icon: string, word: string } }
 -- Firing refunds cash by rarity, a quarter more for each star past the first (picker "Cash by rarity").
 Config.FIRE_REFUND = { Common = 60, Rare = 150, Epic = 400, Legendary = 1000 } :: { [string]: number }
 -- Restricted players (no paid random items) hire a chosen character for cash; a duplicate is a star, as from the crate.
@@ -198,8 +222,61 @@ Config.NAME_MAX = 20
 Config.GEAR_RULE = { Brick = "Melee", Knuckles = "Melee", TankTina = "Melee", Glitch = "Guns", Mayhem = "Melee",
 	Prowler = "Melee", MadDog = "Melee", Dragon = "Melee" } :: { [string]: string }
 
+-- The Legendaries' own weapons (2026-12-08 evening, developer: "legendary characters have their own weapons, no need to
+-- reuse a weapon from your loadout"; picker "Game guns, locked"): a fitting weapon the game already has, fixed to the
+-- character: no gear picker, nothing to own. Kiryu's Fists are crew only (ServerStorage.CrewWeapons).
+Config.OWN_WEAPON = {
+	TheBoss = "Magnum Revolver", -- Arthur Morgan's Cattleman
+	Goldie = "Silenced Pistol", -- Agent 47's Silverballer
+	Titan = "Sawed-Off 870", -- Trevor
+	Jester = "Glock 17", -- the Joker's bank-job Glock
+	Chemist = "M249", -- Heisenberg's machine gun in the trunk
+	TheDon = "Snub Revolver", -- the Corleone .38
+	BabaYaga = "Competition Pistol", -- John Wick's race-gun Glock
+	BigTony = "M16A1", -- "say hello to my little friend"
+	Dragon = "Fists", -- Kiryu Kazuma
+	Phantom = "Compact Pistol", -- Lupin's Walther
+} :: { [string]: string }
+
 function Config.defaultGear(key: string): string?
-	return if Config.GEAR_RULE[key] == "Melee" then "Crowbar" else nil
+	return Config.OWN_WEAPON[key] or if Config.GEAR_RULE[key] == "Melee" then "Crowbar" else nil
+end
+
+-- One member per weapon (2026-12-08 evening, developer: "a weapon can only be used by a single crew, not all crew at
+-- once"): hands `weapon` to roster member `key`, taking it off any other member, who goes back to the default; returns
+-- that other member's key, or nil.
+function Config.giveGear(roster: { [string]: Member }, key: string, weapon: string): string?
+	local from = nil
+	for otherKey, other in roster do
+		if otherKey ~= key and other.gear == weapon then
+			other.gear = nil
+			from = otherKey
+		end
+	end
+	roster[key].gear = weapon
+	return from
+end
+
+-- The same rule over a saved roster from before it: each weapon stays with its first carrier in slot order, then any.
+function Config.oneEach(roster: { [string]: Member }, slots: { string })
+	local carried, seen = {}, {}
+	local function keep(key: string)
+		local member = roster[key]
+		if member and member.gear and not seen[key] then
+			seen[key] = true
+			if carried[member.gear] then
+				member.gear = nil
+			else
+				carried[member.gear] = true
+			end
+		end
+	end
+	for _, key in slots do
+		keep(key)
+	end
+	for key in roster do
+		keep(key)
+	end
 end
 
 -- May member `key` carry a weapon of `category` (a weapon Tool's or catalog entry's Category attribute)?
@@ -437,8 +514,12 @@ Config.GOLDIE_BONUS = 0.2 -- of each robbery the owner banks while Thomas Shelby
 Config.TAUNT_RANGE = 60
 
 -- ===== Crew against crew (B7, 2026-12-07; Crew.TurfService, Crew.ChallengeService, Crew.Rivals) =====
--- The gangs' turfs: the 400 x 400 GangTurf squares round each gang's pad (Workspace.PatrolKeepOut, set in Edit, also
--- what keeps police patrols out). `region` names the square, `name` is what the HUD and the map say.
+-- The gangs' turfs: the GangTurf boxes round each gang's pad (Workspace.PatrolKeepOut, set in Edit, also what keeps police
+-- patrols out and what a gang stays inside, EnemySpawner leashBox). Since 2026-12-08 evening (developer: "the gradient
+-- needs to stick within one box of area ... cannot cross the road, be in 2 different grounds") each is one city block:
+-- one ground (a park's terrain or one BaseBrick), no road, 6 studs in from its edge, the pad moved inside (picker "Gangs
+-- move in"). They were 400 x 400 squares across roads and plots. `region` names the box, `name` is what the HUD and the
+-- map say.
 Config.TURFS = {
 	{ id = "Thug", region = "GangTurf_ThugSpawner", name = "THUGS" },
 	{ id = "Offender", region = "GangTurf_OffenderSpawner", name = "OFFENDERS" },

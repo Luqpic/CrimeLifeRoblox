@@ -202,3 +202,7 @@ To run `KitMap` against a GUI in Edit without the module cache, a clone left unp
 
 ## A test clone of a module loses what lives under it (2026-12-08)
 Cloning a module to dodge the Edit require cache breaks it when it uses `script.Parent` (an unparented clone fails) or its own children (`HeldProps`' prop models go with the clone). Clone it into the same folder, or require the real module in Play. `multi_edit` also chokes on a large JSON edit: use `execute_luau` with a plain find and replace on `Source`. [[70 Batches/2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew|2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]
+
+## `table.unpack` mid-constructor gives one value; FACS names differ (2026-12-08 evening)
+- `{ table.unpack(a), table.unpack(b) }` keeps only `a[1]` and all of `b`: only the last expression in a constructor expands. Loop over both lists instead.
+- FaceControls' eye lid raisers are `LeftEyeUpperLidRaiser` / `RightEyeUpperLidRaiser`, not `LeftUpperLidRaiser`; setting a wrong name errors inside the face loop. `Crew_Test` sets every pose property on a FaceControls. [[70 Batches/2026-12-08 Evening Turf Blocks Crew Menu Icons Own Weapons Civilian Faces|2026-12-08 Evening Turf Blocks Crew Menu Icons Own Weapons Civilian Faces]]

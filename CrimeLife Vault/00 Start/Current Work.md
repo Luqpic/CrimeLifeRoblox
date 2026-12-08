@@ -10,7 +10,16 @@ sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs 
 **Read this first after a context compaction.** It holds the request in progress, every answer the developer gave, what is done and what is next. Update it after each step. When a part is finished, it moves to a batch note in `70 Batches/` and the line here says so.
 
 
-## NEWEST request (2026-12-08): turf look, UGC animations, prop grips, phone pose, Blender VFX, 10 more characters. DONE except the VFX upload, see [[70 Batches/2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew|2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]
+## NEWEST request (2026-12-08 evening): turf blocks, crew menu icons, fire animation, Legendary own weapons, one weapon per member, Kazuma fix, civilian faces. DONE except the VFX upload, see [[70 Batches/2026-12-08 Evening Turf Blocks Crew Menu Icons Own Weapons Civilian Faces|2026-12-08 Evening Turf Blocks Crew Menu Icons Own Weapons Civilian Faces]]
+Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-08 Evening Turf Blocks Crew Menu Icons Fire Animation Own Weapons Kazuma Civilian Faces|2026-12-08 Evening Turf Blocks Crew Menu Icons Fire Animation Own Weapons Kazuma Civilian Faces]]. **Save the local file after each verified part; never publish.**
+- [x] 1. Kazuma: no fight animation (find the cause, check all 45). His VFX wait on the sheet upload (Studio 401; this evening the auto-mode classifier refused `upload_image`).
+- [x] 2. Turf: shine to about half; six new turfs, each one city block (one ground, no road crossing); each gang's spawns move inside its block.
+- [x] 3. Crew menu: icons with a one-word label from one swappable list; firing plays a walk-off in the line-up, the card fades.
+- [x] 4. Legendary own weapons: a fitting game gun each (Kiryu fists), locked, no gear picker.
+- [x] 5. One weapon per member: an owned weapon goes to one member; the rest carry the free pistol or crowbar; the player keeps theirs.
+- [x] 6. Civilian animated faces: the crew's classic heads, random, skin matched; blink, scared, smile chatting, a resting mood each.
+
+## Earlier request (2026-12-08): turf look, UGC animations, prop grips, phone pose, Blender VFX, 10 more characters. DONE except the VFX upload, see [[70 Batches/2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew|2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]
 Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-08 Turf Look UGC Animations Prop Grips Phone Pose Blender VFX 10 Characters|2026-12-08 Turf Look UGC Animations Prop Grips Phone Pose Blender VFX 10 Characters]]. **Save the local file after each verified part; never publish.**
 UGC pack clips load and play on NPCs (tested 2026-12-08 in Play: WYRE Jolly idle, the adidas Community pack).
 - [x] 1. Turf: a gradient light wall plus rising particles, coloured by holder; the holder's head (or the skull) on the map pin and an overhead.

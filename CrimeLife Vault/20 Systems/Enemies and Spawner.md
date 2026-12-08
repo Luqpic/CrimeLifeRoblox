@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, enemies, npc-ai, fps]
-updated: 2026-12-06
+updated: 2026-12-08
 sources: ["70 Batches/2026-11-17 Known Issues Pass.md", "70 Batches/2026-11-17 Police and Wanted.md", "CLAUDE.md (Instance tree, Systems)", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Enemy-AI-6-Types.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Enemy-Roster-Rework-3-New-Recruits.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Miss-Tracers-And-Spawn-Cap.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/Enemy-Spread-Spawn-Rate-And-Slot-Click-Equip.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Clustered-Enemies-Stop-Attacking.md", "CrimeLifeRoblox/CrimeLife Vault/90 Reference/Original Prompts/FPSSystem/FPS-Enemy-AI-6-Types.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-1-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-1-review.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -179,3 +179,8 @@ A player's crew members are `EnemyAI`s of faction `Crew` ([[Crew]]).
 - **Shots.** `canDamageHumanoid`: a crew member never hurts a player and no player's shot hurts it.
 - **Finishers.** `Finishers.request` refuses a crew member.
 [[70 Batches/2026-12-06 Crew B2 One Follower|2026-12-06 Crew B2 One Follower]]
+
+## Turf blocks and melee reach (2026-12-08 evening)
+- Each gang's turf is one block of one ground: a box in `Workspace.PatrolKeepOut` (`GangTurf_<Gang>Spawner`). `EnemySpawner` hands the box that holds the spawn to the config as `leashBox`; `EnemyAI:_leashed` and `_patrolPoint` keep the gang `LEASH_BOX_INSET` (4) studs inside it. `TurfService.floorOf` reads the ground under the pad.
+- A pad follows its preview rig (`EditRig.take`): move both in Edit ([[Physics and Character Traps]]).
+- Melee engages at `MELEE_ENGAGE_FRACTION` (0.9) of its reach whatever the template's `engageRangeFraction` (the gunman's 0.1 left crew brawlers at 0.6 studs, never swinging). [[70 Batches/2026-12-08 Evening Turf Blocks Crew Menu Icons Own Weapons Civilian Faces|2026-12-08 Evening Turf Blocks Crew Menu Icons Own Weapons Civilian Faces]]

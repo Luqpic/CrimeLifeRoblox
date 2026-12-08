@@ -30,6 +30,7 @@ local Effects = require(UI:WaitForChild("Effects"))
 local Panels = require(UI:WaitForChild("Panels"))
 local Transitions = require(UI:WaitForChild("Transitions"))
 local WeaponIcons = require(UI:WaitForChild("WeaponIconsDiagonal")) :: { [string]: string }
+local Icons = require(UI:WaitForChild("Icons")) :: { [string]: string }
 local NotificationController = require(ReplicatedStorage:WaitForChild("Modules"):WaitForChild("NotificationController"))
 local UpgradeConfig = require(ReplicatedStorage:WaitForChild("Weapons"):WaitForChild("UpgradeConfig"))
 
@@ -60,6 +61,14 @@ local function defaultGear(key: string): string
 	return CrewConfig.defaultGear(key) or DEFAULT_GEAR
 end
 local HOLD_TO_FIRE = 1.2
+
+-- An icon tile (2026-12-08 evening, picker "Icon, tiny label"): its picture and one-word label from CrewConfig.MENU, the
+-- one list the developer swaps icons in; `word` and `picture` override them (a price, the member's own weapon). Kit draws it.
+local function tile(button: TextButton, key: string, word: string?, picture: string?)
+	local entry = CrewConfig.MENU[key]
+	button.Text = word or entry.word
+	button:SetAttribute("KitIcon", picture or Icons[entry.icon])
+end
 
 -- A name too long for its box ("Lookout Lou", a 20-letter rename) steps its TextSize down from the label's own size
 -- until it fits, instead of wrapping out of the card (2026-12-07; TextScaled with a size cap ignored the menu's UIScale
@@ -328,7 +337,7 @@ local function paintView(key: string, list: { string }, members: { [string]: any
 		s.Stars.Text = starsText(member.stars or 1)
 		s.Info.Text = infoOf(key, member)
 		s.Traits.Text = traitsOf(key)
-		s.Swap.Text = if slot then `TO SLOT {slot}` else "SWAP"
+		tile(s.Swap, "Swap", if slot then `TO SLOT {slot}` else nil)
 		s.Swap.Visible = slot ~= nil
 	else
 		local restricted = player:GetAttribute("GachaAllowed") ~= true
@@ -337,7 +346,11 @@ local function paintView(key: string, list: { string }, members: { [string]: any
 		s.Info.Text = `<font color="{hexOf(character.rarity)}">{string.upper(character.rarity)}</font> · NOT IN YOUR CREW`
 		s.Traits.Text = if restricted then "Hire them for cash to find out who it is."
 			else "Recruit them from the crate to find out who it is."
-		s.Swap.Text = if restricted then `HIRE ${commas(CrewConfig.HIRE_PRICE[character.rarity])}` else "RECRUIT"
+		if restricted then
+			tile(s.Swap, "Buy", `HIRE ${commas(CrewConfig.HIRE_PRICE[character.rarity])}`)
+		else
+			tile(s.Swap, "Recruit")
+		end
 		s.Swap.Visible = true
 	end
 end
@@ -366,15 +379,20 @@ local function paintSheet(list: { string }, members: { [string]: any })
 		local level, cap = member.level or 1, CrewConfig.capOf(key)
 		s.Info.Text = infoOf(key, member)
 		local trainKey, trainLeft = training()
-		s.Train.Text = if trainKey == key then "TRAINING\n" .. clock(trainLeft)
-			elseif level >= cap then "MAX\nLEVEL"
-			elseif trainKey then "TRAIN\nBUSY"
-			else `TRAIN\n${commas(CrewConfig.trainCost(key, level))}`
+		if trainKey == key then
+			tile(s.Train, "Training", clock(trainLeft))
+		else
+			tile(s.Train, "Train", if level >= cap then "MAX LEVEL" elseif trainKey then "BUSY"
+				else `TRAIN ${commas(CrewConfig.trainCost(key, level))}`)
+		end
 		s.Traits.Text = traitsOf(key)
 		setPills(s.Orders, CrewConfig.orderOf(member, selected))
 		setPills(s.Targets, if CrewConfig.TARGET_LABEL[member.target] then member.target else "Nearest")
-		s.Gear.Text = "GEAR: " .. string.upper(if typeof(member.gear) == "string" then member.gear else defaultGear(key))
-		s.Swap.Text = "SWAP"
+		-- the weapon's own picture; a Legendary's own weapon is locked (2026-12-08 evening, picker "Game guns, locked")
+		local own = CrewConfig.OWN_WEAPON[key]
+		local gear = own or if typeof(member.gear) == "string" then member.gear else defaultGear(key)
+		tile(s.Gear, if own then "Own" else "Gear", nil, WeaponIcons[gear])
+		tile(s.Swap, "Swap")
 		s.Swap.Visible = true
 		fireFill.Size = UDim2.fromScale(0, 1)
 	elseif isOpenSlot then
@@ -382,7 +400,7 @@ local function paintSheet(list: { string }, members: { [string]: any })
 		s.Stars.Text = ""
 		s.Info.Text = "EMPTY"
 		s.Traits.Text = if next(members) then "Pick a member from your roster." else "Recruit members from the crate: RECRUIT, top left."
-		s.Swap.Text = "PICK"
+		tile(s.Swap, "Swap", "PICK")
 		s.Swap.Visible = next(members) ~= nil or player:GetAttribute("GachaAllowed") ~= true
 	else
 		local why, price = lockOf(selected)
@@ -390,7 +408,11 @@ local function paintSheet(list: { string }, members: { [string]: any })
 		s.Stars.Text = ""
 		s.Info.Text = "LOCKED"
 		s.Traits.Text = why
-		s.Swap.Text = if price then `BUY ${commas(price)}` else "SWAP"
+		if price then
+			tile(s.Swap, "Buy", `BUY ${commas(price)}`)
+		else
+			tile(s.Swap, "Swap")
+		end
 		s.Swap.Visible = price ~= nil
 	end
 end
@@ -700,6 +722,16 @@ for slot = 1, CrewConfig.SLOTS do
 	end)
 end
 
+for _, b in { s.Rename, s.Fire, s.Train, s.Gear, s.Swap } do
+	tile(b, b.Name)
+end
+for _, row in { s.Orders, s.Targets } do
+	for _, b in row:GetChildren() do
+		if b:IsA("TextButton") and CrewConfig.MENU[b.Name] then
+			tile(b, b.Name)
+		end
+	end
+end
 for _, b in s.Orders:GetChildren() do
 	if b:IsA("TextButton") then
 		bind(b, function()
@@ -745,6 +777,12 @@ bind(s.Swap, function()
 	openPicker("member")
 end)
 bind(s.Gear, function()
+	local key = slots()[selected]
+	local own = key and CrewConfig.OWN_WEAPON[key]
+	if own then
+		report(false, `{displayName(key, roster()[key])} only uses the {own}.`) -- (now: show() waits for the menu to close)
+		return
+	end
 	openPicker("gear")
 end)
 -- The prompt: a name to type (rename), or a yes to spend cash (train, rush: B5).
@@ -846,6 +884,7 @@ end)
 Effects.bindClose((root :: any).Close)
 ;((root :: any).Close :: GuiButton).Activated:Connect(close)
 
+local fireSelected: () -> ()
 -- FIRE: held for HOLD_TO_FIRE (mouse, touch, or A on a pad); let go early and nothing happens.
 local holdStart: number? = nil
 local function startHold()
@@ -854,9 +893,32 @@ local function startHold()
 	end
 end
 local function stopHold()
+	if holdStart and os.clock() - holdStart < 0.3 then
+		report(false, "Hold FIRE to let them go.")
+	end
 	holdStart = nil
 	fireFill.Size = UDim2.fromScale(0, 1)
 end
+-- Fired (2026-12-08 evening, picker "Walks off sulking"): in the line-up the member waves you off and walks out
+-- (CrewStage.dismiss, before the roster changes), and its slot card fades out and back in empty. Refused: it comes back.
+function fireSelected()
+	local slot = selected
+	local key = slots()[slot]
+	if not key then
+		return
+	end
+	local walked = viewKey == nil and CrewStage.dismiss()
+	local card = cardOf(slot)
+	Transitions.fade(card, 1, 0.3)
+	task.spawn(function()
+		local ok = manage("fire", key)
+		if not ok and walked then
+			refreshAll()
+		end
+		Transitions.fade(card, 0, 0.3)
+	end)
+end
+
 fireButton.InputBegan:Connect(function(input)
 	if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch
 		or input.KeyCode == Enum.KeyCode.ButtonA then
@@ -902,7 +964,7 @@ RunService.RenderStepped:Connect(function()
 		fireFill.Size = UDim2.fromScale(math.min(t, 1), 1)
 		if t >= 1 then
 			stopHold()
-			manage("fire", slots()[selected])
+			fireSelected()
 		end
 	end
 	if os.clock() - lastTick >= 1 then

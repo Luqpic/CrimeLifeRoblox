@@ -48,6 +48,7 @@ local Sight = require(ServerScriptService.Wanted.Sight)
 local RagdollController = require(ReplicatedStorage.Modules.RagdollController)
 local locomotionAnimations = require(ReplicatedStorage.Movement.Scripts.locomotionAnimations) :: any
 local HeldProps = require(ReplicatedStorage.HeldProps)
+local CrewConfig = require(ReplicatedStorage.Crew.Config)
 
 local CivilianService = {}
 
@@ -1194,6 +1195,7 @@ end
 
 -- Plays the activity `key` (looped unless it is an emote), stopping the one before; nil just stops.
 local function play(civ: any, key: string?)
+	civ.model:SetAttribute("Act", key) -- (its face smiles through a talk, a laugh, a wave: Crew.Faces)
 	local current = civ.activity
 	if current and current.IsPlaying then
 		current:Stop(0.25)
@@ -2512,14 +2514,24 @@ local function describe(entry: any): HumanoidDescription
 	return d
 end
 
--- The look of pool entry `entry` as a civilian body: classic head, no animation pack or emotes, the scale evened out
+-- Animated faces (2026-12-08 evening, developer: "Give civilians animated faces too"; picker "Plus personalities"): each
+-- civilian wears one of the crew's heads (the classic-style marketplace dynamic heads of Crew.Config.LOOKS), drawn at
+-- random, tinted by its skin (HeadColor); marked OwnFace, so NpcFaces leaves it and Crew.Faces moves it (client).
+local HEADS: { number } = {}
+for _, look in CrewConfig.LOOKS do
+	if look.head and not table.find(HEADS, look.head) then
+		table.insert(HEADS, look.head)
+	end
+end
+
+-- The look of pool entry `entry` as a civilian body: one of the crew's heads (HEADS), no animation pack or emotes, the scale evened out
 -- (a little height spread), the scripts out, no name or health bar over it. Returns the model and its hair meshes;
 -- nil when it could not be built.
 function CivilianService._build(entry: any): (Model?, { string }?)
 	local ok, model, ownFace = pcall(function()
 		local d = describe(entry)
 		local hasFace = d.Face ~= 0
-		d.Head = 0
+		d.Head = if #HEADS > 0 then HEADS[math.random(#HEADS)] else 0
 		for _, prop in { "IdleAnimation", "WalkAnimation", "RunAnimation", "JumpAnimation", "FallAnimation",
 			"ClimbAnimation", "SwimAnimation", "MoodAnimation" } do
 			(d :: any)[prop] = 0
@@ -2550,7 +2562,9 @@ function CivilianService._build(entry: any): (Model?, { string }?)
 	humanoid.HealthDisplayType = Enum.HumanoidHealthDisplayType.AlwaysOff
 	humanoid.NameDisplayDistance = 0
 	humanoid.DisplayName = " "
-	if head and not ownFace then
+	if head and head:FindFirstChildOfClass("FaceControls") then
+		head:SetAttribute("OwnFace", true) -- (an animated head: Crew.Faces)
+	elseif head and not ownFace then
 		-- no face of their own: NpcFaces gives a calm one and a scared one (the default smile goes, or the two overlap)
 		local smile = head:FindFirstChildOfClass("Decal")
 		if smile then

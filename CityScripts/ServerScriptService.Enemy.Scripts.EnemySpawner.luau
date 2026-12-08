@@ -234,6 +234,17 @@ function trySpawn(): boolean
 	-- Gang areas (2026-11-20 night, developer: criminals "never leave their designated area"; picker "Their 70-stud wander
 	-- circle"): it never walks further than PATROL_RADIUS from its spawn point (EnemyAI:_leashed).
 	config.leashRadius = Constants.PATROL_RADIUS
+	-- A gang on a turf (2026-12-08 evening, Crew.TurfService; picker "Gangs move in") keeps to its turf's box instead:
+	-- the GangTurf square in Workspace.PatrolKeepOut round its pad, one city block.
+	local keepOut = Workspace:FindFirstChild("PatrolKeepOut")
+	for _, region in if keepOut then keepOut:GetChildren() else {} do
+		local at = region:IsA("BasePart") and region.CFrame:PointToObjectSpace(spawnPosition)
+		if at and math.abs(at.X) <= region.Size.X / 2 and math.abs(at.Z) <= region.Size.Z / 2 then
+			config.leashBox = { cframe = region.CFrame, half = Vector3.new(region.Size.X / 2 - Constants.LEASH_BOX_INSET, 0,
+				region.Size.Z / 2 - Constants.LEASH_BOX_INSET) }
+			break
+		end
+	end
 	EnemyAI.new(character, weapon, spawnPosition, onEnemyDied, config)
 
 	pendingCounts[enemyType] -= 1

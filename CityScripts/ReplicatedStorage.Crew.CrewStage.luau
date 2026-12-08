@@ -40,6 +40,8 @@ local RANK = { Common = 1, Rare = 2, Epic = 3, Legendary = 4 }
 local SHOW = { Brick = "CrewShove", Knuckles = "CrewUppercut", Echo = "CrewWhistle", Blaze = "CrewThrow",
 	Viper = "CrewDash", Titan = "CrewSlam", TankTina = "CrewBrace" } -- (Combat.Clips uses)
 local WAVE, CHEER = "rbxassetid://507770239", "rbxassetid://507770677" -- Roblox's emotes, for the rest
+local WAVE_OFF = 0.9 -- s a fired member waves you off before it turns and goes (dismiss)
+local SULK = 0.45 -- its pace, of WALK
 
 local ORDER: { [string]: number } = {}
 for i, character in CrewConfig.CHARACTERS do
@@ -52,7 +54,7 @@ export type Entry = { slot: number?, key: string?, locked: boolean }
 -- x: studs to the screen's right of the Center; goal: where it walks to; wait: s before it starts; leaving: gone at goal.
 type Actor = { model: Model, id: string, key: string, locked: boolean, lift: CFrame, animator: Animator?,
 	tracks: { [string]: AnimationTrack }, x: number, goal: number, wait: number, leaving: boolean, turn: number,
-	face: number }
+	face: number, pace: number?, heading: number? }
 
 local isOpen = false
 local room: Model? = nil
@@ -369,12 +371,20 @@ local function stepActor(actor: Actor, dt: number): boolean -- false: gone
 	end
 	local w = walkTrack(actor)
 	if actor.x ~= actor.goal then
+		if actor.heading then -- (a fired one: it faced you while it waved; now it turns and goes)
+			actor.face, actor.heading = actor.heading :: number, nil
+			local wave = actor.tracks[WAVE]
+			if wave then
+				wave:Stop(0.3)
+			end
+		end
+		local speed = WALK * (actor.pace or 1)
 		if w and not w.IsPlaying then
 			w:Play(0.1)
-			w:AdjustSpeed(WALK / WALK_CLIP_SPEED)
+			w:AdjustSpeed(speed / WALK_CLIP_SPEED)
 		end
 		local d = actor.goal - actor.x
-		actor.x = if math.abs(d) <= WALK * dt then actor.goal else actor.x + math.sign(d) * WALK * dt
+		actor.x = if math.abs(d) <= speed * dt then actor.goal else actor.x + math.sign(d) * speed * dt
 		if actor.x == actor.goal then
 			if actor.leaving then
 				actor.model:Destroy()
@@ -531,6 +541,34 @@ function CrewStage.open(rect: () -> (Vector2, Vector2), picked: (number) -> (), 
 			end
 		end))
 	end
+	return true
+end
+
+-- Fired (2026-12-08 evening, developer: "when you fire them, make an animation for it, not just disappear"; picker
+-- "Walks off sulking"): the one in front waves you off (Roblox's wave, quick), turns and trudges out of sight at SULK
+-- pace, head down. Call before the roster changes (the refresh then finds nobody at the mark and leaves the walker be).
+-- False: nobody to fire on the mark.
+function CrewStage.dismiss(): boolean
+	local actor = front
+	if not (isOpen and actor) or actor.locked then
+		return false
+	end
+	front = nil
+	measure()
+	stand(actor)
+	local wave = load(actor, WAVE, Enum.AnimationPriority.Action4, false)
+	if wave then
+		wave:Play(0.1)
+		wave:AdjustSpeed(1.6)
+	end
+	walk(actor, 0, edges.left, WAVE_OFF, true)
+	actor.heading, actor.face, actor.pace = actor.face, 0, SULK
+	local neck = actor.model:FindFirstChild("Neck", true)
+	if neck and neck:IsA("Motor6D") then
+		neck.C0 *= CFrame.Angles(math.rad(-22), 0, 0)
+	end
+	place(actor)
+	table.insert(gone, actor)
 	return true
 end
 

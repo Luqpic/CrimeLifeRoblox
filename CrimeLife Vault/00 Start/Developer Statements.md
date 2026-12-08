@@ -253,6 +253,13 @@ The full wording of each request is in [[Original Prompts]]; every picker answer
 - VFX: "I don't like the roblox particles. Connect to Blender, find references in pinterest of explosion, particles, anime VFX and whatnot, then use and adjust to your judgement in blender then export it to roblox".
 - Roster: "Add 10 more characters, we can have healers too". Faces: "can you use teh animated faces from teh marketplace". [[90 Reference/Original Prompts/Tycoon/2026-12-08 Turf Look UGC Animations Prop Grips Phone Pose Blender VFX 10 Characters|prompt]] [[70 Batches/2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew|2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]
 
+## Turf blocks, crew menu, own weapons, civilian faces (2026-12-08 evening)
+- Turf: "lower the gradient's shine opacity"; "Ignore my last comment about making the previous lcoations as teh turf. This time, I want you to choose the turf but with the requirement that teh gradient needs to stick within one box of area. For example, it cannot cross the road, be in 2 different grounds".
+- Crew menu: "It looks very cluttered. I'd prefer we have icons (note that down, I plan to add more icons and revamp the exisiting ones)". The one list is `Crew.Config.MENU`.
+- Firing: "when you fire them, make an animation for it, not just disappear".
+- Weapons: "legendary characters have their own weapons, no need to reuse a weapon from your loadout"; "a weapon can only be used by a single crew, not all crew at once".
+- Civilians: "Give civilians animated faces too". [[90 Reference/Original Prompts/Tycoon/2026-12-08 Evening Turf Blocks Crew Menu Icons Fire Animation Own Weapons Kazuma Civilian Faces|prompt]] [[70 Batches/2026-12-08 Evening Turf Blocks Crew Menu Icons Own Weapons Civilian Faces|2026-12-08 Evening Turf Blocks Crew Menu Icons Own Weapons Civilian Faces]]
+
 ## Player text and content
 - No dash as punctuation in player text (OBT rule, 2026-10-25, carried over). [[Player-Facing Text]]
 - Keep blood non-realistic; ask before anything that could raise the maturity label. [[Content Maturity Rules]]
@@ -263,6 +270,8 @@ The full wording of each request is in [[Original Prompts]]; every picker answer
 |---|---|---|
 | 2026-12-08 | Held props sat at the wrong angle in the hand | "it's not placed properly at teh right orientation of the hand" |
 | 2026-12-08 | The phone clips bent the legs and twisted the hands | "the legs are so weird and the hands orientation isn't correct" |
+| 2026-12-08 evening | Kazuma had no effects and never threw a punch | "when I got Kazuma, I didn't see any VFX and he wasn't doing any fighting animation. Please fix this and check if other characters face this problem" |
+| 2026-12-08 evening | The crew menu was a wall of text buttons | "It looks very cluttered" |
 | 2026-12-03 | The death cause went in the sentence under the banner, the banner stayed a word, no roast lines | "I meant write teh cause of death in teh yellow banner and the ragebait lines below it" |
 | 2026-12-03 | The arrests batch shipped officers firing at a cuffed suspect, police on a starless player and a puzzle with 0.05 to 0.09 s windows | "The surrounding police still try to shoot at me while I am handcuffed" / "I feel like the cuff minigame was undoable" |
 | 2026-11-30 | New ATMs, registers, chip stacks, obby pads and glow markers added to the casino instead of wiring what was there | "WHY DO YOU HAVE TO ADD NEW ATMS WHEN THERES ALREADY AN ATM, STOP CREATING NEW OBJECST OMG I AM GETTING FRUSTRATED" |

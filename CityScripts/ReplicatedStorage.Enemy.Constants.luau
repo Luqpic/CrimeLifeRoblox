@@ -47,6 +47,10 @@ local Constants = {
 	-- fraction of it is used. This fraction is the one judgement call in the AI's ranges: at 1.0 an
 	-- enemy opens fire from across the entire map the instant it has line of sight.
 	ENGAGE_RANGE_FRACTION = 0.1,
+	-- A melee weapon's `range` is its swing reach, not a hitscan ceiling: it engages at this much of it, whatever the
+	-- template sets for guns (2026-12-08 evening: crew on the gunman's template carried a crowbar, engaged at 0.6 studs
+	-- and never swung; the Thug and Security templates already set 0.9).
+	MELEE_ENGAGE_FRACTION = 0.9,
 	-- Stop closing in at this fraction of the engagement range, so enemies hold a firing line
 	-- instead of walking into the player's face.
 	PREFERRED_RANGE_FRACTION = 0.6,
@@ -80,6 +84,8 @@ local Constants = {
 	-- Enemies wander to random reachable points around their spawn point rather than following
 	-- authored waypoint chains -- see EnemyAI.md for why this was chosen for this map.
 	PATROL_RADIUS = 70,
+	-- A gang on a turf walks no nearer than this to its turf's edge (EnemySpawner leashBox, 2026-12-08 evening).
+	LEASH_BOX_INSET = 4,
 	-- At a patrol destination it walks straight on to the next one (2026-12-03, developer: "they only stop to emote");
 	-- PATROL_DWELL_CHANCE of the time it stops for PATROL_DWELL_DURATION s and emotes (police radio, or the look round).
 	PATROL_DWELL_CHANCE = 0.2,

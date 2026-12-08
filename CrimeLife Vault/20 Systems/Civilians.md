@@ -59,6 +59,9 @@ About 40 civilians live over the whole city, at least 10 round each player. No t
 - A weld into a civilian's assembly (a prop in the hand, `Seat:Sit`) puts it back on automatic network ownership: the main loop re-claims it every 0.15 s; without that a nearby client runs it and runs stutter at every waypoint. [[Physics and Character Traps]]
 - The nav mesh threads gaps a body can't pass (Gas2Go's freezer aisle): `walkTo` gives up on no progress; never lengthen `STALL_SECONDS` back to the 5 s waypoint timeout. [[Physics and Character Traps]]
 
+## Animated faces and moods (2026-12-08 evening)
+Each civilian wears a random crew classic head (`HEADS`, from `Crew.Config.LOOKS`), tinted to its skin and marked `OwnFace`, so `Crew.Faces` (CrewFacesRunner, 15 Hz within 80 studs) poses it and `NpcFaces` leaves it alone. `Faces.civilian` picks, in order: wince when hit, `scared` while `Scared`, `smile` through `Act` talk, laugh or wave (set by `play()`) or `Mode` talk, else `Faces.REST[CivMood]` (friendly and chatty cheerful, grumpy grumpy, shy tired). The heads are not split male and female. [[70 Batches/2026-12-08 Evening Turf Blocks Crew Menu Icons Own Weapons Civilian Faces|2026-12-08 Evening Turf Blocks Crew Menu Icons Own Weapons Civilian Faces]]
+
 ## History
 - 2026-12-04: ragdoll knockdowns, trips and falls, the down mode, traffic drivers' looks. [[70 Batches/2026-12-04 Driving Feel Traffic Police Cars Ragdoll Civilians|2026-12-04 Driving Feel Traffic Police Cars Ragdoll Civilians]]
 - 2026-12-03 (round 4): one place each, stuck walks give up, Gas2Go shelves, busy landmarks, gunfire, run from the wanted, server ownership re-claimed, public tables and Bank chairs. [[70 Batches/2026-12-03 Vault Door Death Lines Lively Civilians Glitch Hunt|2026-12-03 Vault Door Death Lines Lively Civilians Glitch Hunt]]
