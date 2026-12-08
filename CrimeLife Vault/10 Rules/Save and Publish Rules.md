@@ -1,7 +1,7 @@
 ---
 type: rule
 tags: [rule, save, publish, studio]
-updated: 2026-11-30
+updated: 2026-12-09
 sources: ["OBT Vault/10 Rules/Save and Publish Rules.md (adapted)", "70 Batches/FPS System/FPS-Persistence-Phase-3.md", "70 Batches/FPS System/FPS-RPG-Gamepass-Launcher.md"]
 ---
 
@@ -15,7 +15,7 @@ sources: ["OBT Vault/10 Rules/Save and Publish Rules.md (adapted)", "70 Batches/
 - **Every report ends with the save state**, normally **"NOT saved / NOT published"** ([[Reporting Rules]]).
 - **Remind the developer to save** at the end of a batch when Studio changed.
 - **Stop Play before an Edit change or a save.** Edit is where changes persist.
-- **The git commit is not a save.** `Batch: <topic>` commits the vault and the `.luau` mirrors; the place itself lives in Studio. Do not push unless asked.
+- **The git commit is not a save.** `Batch: <topic>` commits the vault and the `.luau` mirrors; the place itself lives in Studio. **Push every major change** (each batch commit) to `origin main` (developer, 2026-12-09: "Yes push, from now on. You push every major change"). Pushing the repo is not publishing the game: never publish.
 
 ## Exception: one night, 2026-11-15
 
