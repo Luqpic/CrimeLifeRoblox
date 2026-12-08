@@ -29,6 +29,14 @@ return function(t)
 	end
 
 	local ok, err = pcall(function()
+		t.test("a crew member's marketplace head (OwnFace, 2026-12-08) is left alone", function()
+			local model, head = npc(true)
+			head:SetAttribute("OwnFace", true)
+			expect.falsy(NpcFaces.dress(model, true))
+			expect.equal(head.Transparency, 0)
+			expect.truthy(head:FindFirstChildOfClass("FaceControls") ~= nil and head:FindFirstChild("ClassicHead") == nil)
+		end)
+
 		t.test("a default head is hidden under a classic head (no collision, no queries)", function()
 			local model, head = npc(true)
 			expect.truthy(NpcFaces.dress(model, true))

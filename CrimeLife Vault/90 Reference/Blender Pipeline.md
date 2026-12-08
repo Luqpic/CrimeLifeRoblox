@@ -1,13 +1,13 @@
 ---
 type: reference
 tags: [reference, pipeline, blender]
-updated: 2026-12-02
-sources: ["Roblox-Claude-Workflow.md §10, §10.1, §10.3", "Blender/ (listing 2026-11-14)", "CrimeLifeRoblox/FPSSystem/Blaster/BuildNewPistolsShotguns.luau", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Eight-New-Pistols-And-Shotguns.md"]
+updated: 2026-12-08
+sources: ["[[2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]", "Roblox-Claude-Workflow.md §10, §10.1, §10.3", "Blender/ (listing 2026-11-14)", "CrimeLifeRoblox/FPSSystem/Blaster/BuildNewPistolsShotguns.luau", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Eight-New-Pistols-And-Shotguns.md"]
 ---
 
 # Blender Pipeline
 
-**Not yet used in CrimeLife.** `Documents/Roblox/Blender/` holds another project's rigs, previews and kits; nothing in it is CrimeLife's (listing 2026-11-14). CrimeLife builds its weapons in Studio from raw imported meshes staged in Workspace with a Luau build script ([[Add a Gun]]) and animates viewmodels in code ([[Animation Pipeline]]). This note keeps the generic method for when a Blender job comes up. Skill: `roblox-blender-modelling` (meshes), `roblox-characters-animation` (clips).
+**Used in CrimeLife since 2026-12-08 for VFX flipbooks:** `CrimeLifeRoblox/tools/vfx/build_vfx.py` renders the anime effect sheets headless (`/Applications/Blender.app/Contents/MacOS/Blender -b --python build_vfx.py -- <out dir> [Effect ...]`; 16 frames of 256 px tiled 4x4 by ffmpeg; EEVEE, orthographic, transparent film, Standard view, a toon material) into `Documents/Roblox/Blender/CrimeLife_VFX/`; played by `Combat.AnimeFX` ([[World Look and Lighting]], [[70 Batches/2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew|2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]). Before that it was not used in CrimeLife: `Documents/Roblox/Blender/` holds another project's rigs, previews and kits; nothing in it is CrimeLife's (listing 2026-11-14). CrimeLife builds its weapons in Studio from raw imported meshes staged in Workspace with a Luau build script ([[Add a Gun]]) and animates viewmodels in code ([[Animation Pipeline]]). This note keeps the generic method for when a Blender job comes up. Skill: `roblox-blender-modelling` (meshes), `roblox-characters-animation` (clips).
 
 ## Purpose
 

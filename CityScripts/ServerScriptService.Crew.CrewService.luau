@@ -32,6 +32,7 @@ local ServerStorage = game:GetService("ServerStorage")
 local Workspace = game:GetService("Workspace")
 
 local CrewConfig = require(ReplicatedStorage.Crew.Config)
+local AnimeFX = require(ReplicatedStorage.Combat.AnimeFX)
 local DAMAGE_ATTRIBUTE = require(ReplicatedStorage.Blaster.Constants).DAMAGE_ATTRIBUTE
 local ENEMY_TAG = require(ReplicatedStorage.Enemy.Constants).ENEMY_TAG
 local RosterService = require(script.Parent.RosterService)
@@ -344,14 +345,20 @@ local function onDied(member: Member)
 	member.ai = nil
 	member.moving = nil
 	local back = CrewService.BACK_AFTER
-	-- Patch (B6): a member downed while Patch is up is back in PATCH_REVIVE s, once each life of Patch
+	-- a healer with a revive (B6 Patch, 2026-12-08 Polly Gray; Config.HEALERS) up: back that soon, once each life of
+	-- the healer; the fastest one up does it
+	local medic
 	for _, other in CrewService.crews[member.owner] or {} do
-		if other ~= member and CrewConfig.ability(other.key) == "Patch" and other.ai and not other.ai.destroyed and not other.reviveUsed then
-			other.reviveUsed = true
-			back = CrewConfig.PATCH_REVIVE
-			RosterService.news(member.owner, `{other.name} is patching up {member.name}: back in 0:{back}.`)
-			break
+		local healer = CrewConfig.HEALERS[CrewConfig.ability(other.key)]
+		if other ~= member and healer and healer.revive and other.ai and not other.ai.destroyed and not other.reviveUsed
+			and healer.revive < back
+		then
+			medic, back = other, healer.revive
 		end
+	end
+	if medic then
+		medic.reviveUsed = true
+		RosterService.news(member.owner, `{medic.name} is patching up {member.name}: back in {back} s.`)
 	end
 	member.backAt = os.clock() + back
 	member.owner:SetAttribute(`CrewBack{member.index}`, Workspace:GetServerTimeNow() + back)
@@ -438,11 +445,23 @@ local function dress(model: Model, look: CrewConfig.Look)
 	d.HeadColor, d.TorsoColor, d.LeftArmColor, d.RightArmColor, d.LeftLegColor, d.RightLegColor =
 		skin, skin, skin, skin, skin, skin
 	d.WidthScale, d.DepthScale, d.HeightScale = look.width or 1, look.width or 1, look.height or 1
+	if look.head then
+		d.Head = look.head -- its marketplace dynamic head (2026-12-08), tinted by HeadColor
+	end
 	humanoid:ApplyDescription(d)
-	-- The rig's visible head is the template's block head welded over the mesh head (Head.ClassicHead, with the
-	-- face decal); the description doesn't colour it, so it stayed light orange on every skin (2026-12-08).
-	local classic = model.Head:FindFirstChild("ClassicHead")
-	if classic and classic:IsA("BasePart") then
+	-- The template's visible head is a block head welded over the mesh head (Head.ClassicHead, NpcFaces, with the face
+	-- decal). A look with its own head shows that one instead, marked OwnFace: NpcFaces leaves it alone and Crew.Faces
+	-- poses its FaceControls. Without one the block head stays, coloured (the description doesn't, 2026-12-08).
+	local head = model:FindFirstChild("Head")
+	local classic = head and head:FindFirstChild("ClassicHead")
+	if look.head and head and head:IsA("BasePart") and head:FindFirstChildOfClass("FaceControls") then
+		if classic then
+			classic:Destroy()
+		end
+		head.Transparency = 0
+		head:SetAttribute("RandomFace", nil)
+		head:SetAttribute("OwnFace", true)
+	elseif classic and classic:IsA("BasePart") then
 		classic.Color = skin
 	end
 end
@@ -514,7 +533,11 @@ local function spawnMember(member: Member, at: Vector3?)
 	character:SetAttribute("CrewOwner", owner.UserId)
 	character:SetAttribute("EnemyTemplate", "Crew") -- (no gang kill counts: quests, weapon XP)
 	character:SetAttribute("CrewKey", member.key) -- (its kills give it crew XP, Crew.RosterService)
-	character:SetAttribute("AnimIdle", CrewConfig.idleAnimation(member.key)) -- its own idle (2026-12-08, EnemyAI's AnimIdle)
+	-- its own idle, walk and run (2026-12-08, a marketplace pack each: Config.MOTION; EnemyAI's AnimIdle, AnimWalk, AnimRun)
+	local idle, walk, run = CrewConfig.motion(member.key)
+	character:SetAttribute("AnimIdle", idle)
+	character:SetAttribute("AnimWalk", walk)
+	character:SetAttribute("AnimRun", run)
 	member.baseHealth = config.maxHealth
 	member.baseDamage = tonumber(weapon:GetAttribute(DAMAGE_ATTRIBUTE))
 	config.leashRadius = nil
@@ -658,22 +681,12 @@ local function alive(member: Member): any?
 end
 CrewService.alive = alive -- (Crew.TurfService, Crew.ChallengeService)
 
+-- Anime sparkles round a member (a vanish, an offer, a heal; Combat.AnimeFX, 2026-12-08).
 local function burst(ai: any, colour: Color3)
 	local root = ai.rootPart
-	if not root then
-		return
+	if root then
+		AnimeFX.at(root.Position, "Sparkles", colour, 6)
 	end
-	local emitter = Instance.new("ParticleEmitter")
-	emitter.Color = ColorSequence.new(colour)
-	emitter.LightEmission = 0.6
-	emitter.Size = NumberSequence.new(0.5, 0)
-	emitter.Lifetime = NumberRange.new(0.5, 0.8)
-	emitter.Speed = NumberRange.new(6, 10)
-	emitter.SpreadAngle = Vector2.new(180, 180)
-	emitter.Rate = 0
-	emitter.Parent = root
-	emitter:Emit(18)
-	Debris:AddItem(emitter, 1.5)
 end
 
 -- Police (not heist guards) alive within LOU_RANGE of the owner.
@@ -694,7 +707,9 @@ local function policeNear(owner: Player): boolean
 	return false
 end
 
--- Patch heals the crew near it; Lookout Lou warns the owner, while wanted, when police come near. (Patch's revive:
+local HEAL_GREEN = Color3.fromRGB(110, 235, 130)
+
+-- The healers (Config.HEALERS) heal the crew near them (a green ring and sparkles on each hurt one); Lookout Lou warns the owner, while wanted, when police come near. (Patch's revive:
 -- onDied; Thomas Shelby's share: Crew.RosterService; drawing fire: EnemyAI:_findTaunter. The Boss's rally went when
 -- Arthur Morgan took the slot with Dead Eye, 2026-12-07 night: Crew.CrewAbilities.)
 local function abilities(owner: Player, crew: { [number]: Member }, now: number)
@@ -704,13 +719,17 @@ local function abilities(owner: Player, crew: { [number]: Member }, now: number)
 			continue
 		end
 		local ability = CrewConfig.ability(member.key) -- (an icon runs a built ability, 2026-12-07)
-		if ability == "Patch" and now >= (member.nextAt or 0) then
-			member.nextAt = now + CrewConfig.PATCH_EVERY
+		local healer = CrewConfig.HEALERS[ability] -- (Patch, Nairobi, Polly Gray, Poison Ivy)
+		if healer and now >= (member.nextAt or 0) then
+			member.nextAt = now + healer.every
 			for _, other in crew do
 				local otherAi = alive(other)
-				if otherAi and (otherAi.rootPart.Position - ai.rootPart.Position).Magnitude <= CrewConfig.PATCH_RANGE then
+				if otherAi and (otherAi.rootPart.Position - ai.rootPart.Position).Magnitude <= healer.range then
 					local humanoid = otherAi.humanoid
-					humanoid.Health = math.min(humanoid.MaxHealth, humanoid.Health + humanoid.MaxHealth * CrewConfig.PATCH_HEAL)
+					if humanoid.Health < humanoid.MaxHealth then -- the heal shows on a hurt one only (2026-12-08)
+						AnimeFX.at(otherAi.rootPart.Position, "Heal", HEAL_GREEN, 5)
+					end
+					humanoid.Health = math.min(humanoid.MaxHealth, humanoid.Health + humanoid.MaxHealth * healer.heal)
 				end
 			end
 		elseif ability == "LookoutLou" and now >= (member.nextAt or 0) then

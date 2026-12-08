@@ -130,6 +130,14 @@ return function(t)
 			expect.equal(TurfService.taker({ 101 }, 0, 101), nil) -- already theirs
 			expect.equal(TurfService.taker({ 202 }, 0, 101), 202) -- the owner's crew gone from it
 			expect.equal(TurfService.taker({}, 0, 101), nil)
+			-- the turf's look (2026-12-08): whose colour and words a viewer sees
+			local TurfLook = require(ReplicatedStorage.Crew.TurfLook)
+			expect.equal(TurfLook.side(0, 101), "gang")
+			expect.equal(TurfLook.side(101, 101), "mine")
+			expect.equal(TurfLook.side(202, 101), "other")
+			expect.equal(TurfLook.label(0, "", "Thugs", 101), "THUGS")
+			expect.equal(TurfLook.label(101, "Ana", "Thugs", 101), "YOUR TURF")
+			expect.equal(TurfLook.label(202, "Ana", "Thugs", 101), "ANA")
 			local outcome = require(ServerScriptService.Crew.ChallengeService).outcome
 			expect.equal(outcome(3, 2, false), nil)
 			expect.equal(outcome(2, 0, false), "a")
@@ -142,17 +150,23 @@ return function(t)
 		-- B3 (2026-12-06): the roster and the recruit crate (Crew.Config)
 		local CrewConfig = require(ReplicatedStorage.Crew.Config)
 
-		t.test("characters: 35, keys unique, 8 Common 8 Rare 11 Epic 8 Legendary (the 10 icons 2026-12-07)", function()
-			expect.equal(#CrewConfig.CHARACTERS, 35)
+		t.test("characters: 45, keys unique, 10 Common 11 Rare 14 Epic 10 Legendary (the icons 2026-12-07, ten more 2026-12-08)", function()
+			expect.equal(#CrewConfig.CHARACTERS, 45)
 			local count = 0
 			for _ in CrewConfig.byKey do
 				count += 1
 			end
-			expect.equal(count, 35)
-			expect.equal(#CrewConfig.byRarity.Common, 8)
-			expect.equal(#CrewConfig.byRarity.Rare, 8)
-			expect.equal(#CrewConfig.byRarity.Epic, 11)
-			expect.equal(#CrewConfig.byRarity.Legendary, 8)
+			expect.equal(count, 45)
+			expect.equal(#CrewConfig.byRarity.Common, 10)
+			expect.equal(#CrewConfig.byRarity.Rare, 11)
+			expect.equal(#CrewConfig.byRarity.Epic, 14)
+			expect.equal(#CrewConfig.byRarity.Legendary, 10)
+			-- the healers (2026-12-08): each a real character, a sane heal; Patch and Polly Gray revive, Polly faster
+			for key, healer in CrewConfig.HEALERS do
+				expect.truthy(CrewConfig.byKey[key] and healer.heal > 0 and healer.heal <= 0.05 and healer.range >= 20)
+			end
+			expect.truthy(CrewConfig.HEALERS.Tarot.revive < CrewConfig.HEALERS.Patch.revive)
+			expect.equal(CrewConfig.HEALERS.Stitches.revive, nil)
 			-- each icon reuses a built ability of one of the first 25, never another icon's alias
 			for key, ability in CrewConfig.ABILITY_OF do
 				expect.truthy(CrewConfig.byKey[key] and CrewConfig.byKey[ability] and CrewConfig.ABILITY_OF[ability] == nil)
@@ -167,12 +181,16 @@ return function(t)
 			expect.equal(CrewConfig.ability("RazorTom"), "RazorTom")
 		end)
 
-		t.test("idles (2026-12-08): every character has its own idle, an asset id; no stray keys", function()
+		t.test("moves (2026-12-08): every character has its own idle, walk and run, asset ids; no stray keys", function()
 			for _, def in CrewConfig.CHARACTERS do
 				local id = CrewConfig.idleAnimation(def.key)
 				expect.truthy(id and string.match(id, "^rbxassetid://%d+$"))
+				local idle, walk, run = CrewConfig.motion(def.key)
+				for _, clip in { idle, walk, run } do
+					expect.truthy(string.match(tostring(clip), "^%d+$"))
+				end
 			end
-			for key in CrewConfig.IDLE do
+			for key in CrewConfig.MOTION do
 				expect.truthy(CrewConfig.byKey[key])
 			end
 			expect.equal(CrewConfig.idleAnimation("Nobody"), nil)
@@ -305,6 +323,28 @@ return function(t)
 			expect.truthy(math.abs(CrewConfig.statMult(11, 3) - 1.5) < 1e-9)
 		end)
 
+		t.test("faces (2026-12-08): a hit beats an ability beats a fight; a pose sets the controls, a blink shuts both eyes", function()
+			local Faces = require(game:GetService("ReplicatedStorage").Crew.Faces)
+			expect.equal(Faces.mood(1, 2, 2, true), "wince")
+			expect.equal(Faces.mood(1, 0, 2, true), "grin")
+			expect.equal(Faces.mood(1, 0, 0, true), "frown")
+			expect.equal(Faces.mood(1, 0, 0, false), "neutral")
+			local model = Instance.new("Model")
+			local head = Instance.new("Part")
+			head.Name = "Head"
+			head.Parent = model
+			local controls = Instance.new("FaceControls")
+			controls.Parent = head
+			expect.falsy(Faces.pose(model, "smile")) -- not a crew face (no OwnFace): left alone
+			head:SetAttribute("OwnFace", true)
+			expect.truthy(Faces.pose(model, "smile"))
+			expect.truthy(math.abs(controls.LeftLipCornerPuller - 0.7) < 1e-3 and controls.LeftEyeClosed == 0)
+			expect.truthy(Faces.pose(model, "frown", true))
+			expect.truthy(controls.LeftLipCornerPuller == 0 and controls.LeftBrowLowerer > 0.5)
+			expect.truthy(controls.LeftEyeClosed == 1 and controls.RightEyeClosed == 1)
+			model:Destroy()
+		end)
+
 		t.test("characters (B6): a look and a sane trait each, no look a civilian's; stats with the trait and The Boss", function()
 			local AvatarPool = require(game:GetService("ServerScriptService").Civilians.AvatarPool)
 			local civilian, shirts, looks = {}, {}, 0
@@ -314,10 +354,11 @@ return function(t)
 			for _ in CrewConfig.LOOKS do
 				looks += 1
 			end
-			expect.equal(looks, 35)
+			expect.equal(looks, 45)
 			for _, character in CrewConfig.CHARACTERS do
 				local look = CrewConfig.LOOKS[character.key]
 				expect.truthy(look and look.s and look.p and look.skin) -- (h nil: bald, The Chemist, Red Mask, Nitro)
+				expect.truthy(typeof(look.head) == "number") -- a marketplace dynamic head each (2026-12-08)
 				expect.falsy(civilian[`{look.s},{look.p}`]) -- (a civilian never wears a crew member's whole outfit)
 				expect.falsy(shirts[look.s]) -- every crew shirt its own
 				shirts[look.s] = true

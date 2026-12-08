@@ -190,22 +190,22 @@ local function breakApart(car: Model, centre: Vector3)
 end
 
 local function boom(centre: Vector3)
-	local explosion = Instance.new("Explosion") -- the look and the bang only: no push, no broken joints
+	local explosion = Instance.new("Explosion") -- unseen, no push, no broken joints: the camera shake's cue (the look is the
+	-- anime Blast on the RPGBlast below, Combat.AnimeFX, 2026-12-08)
 	explosion.Position = centre
 	explosion.BlastRadius = BLAST_RADIUS
 	explosion.BlastPressure = 0
 	explosion.DestroyJointRadiusPercent = 0
 	explosion.ExplosionType = Enum.ExplosionType.NoCraters
+	explosion.Visible = false
 	explosion.Parent = workspace
 	local blast = ReplicatedStorage:FindFirstChild("Blaster") and ReplicatedStorage.Blaster.Objects:FindFirstChild("RPGBlast")
 	if blast then
 		local b = blast:Clone() :: BasePart
 		b.Position = centre
+		b:SetAttribute("FXAt", workspace:GetServerTimeNow())
+		b:SetAttribute("FXSize", 22) -- a car: bigger than a rocket's
 		b.Parent = workspace
-		local flash = b:FindFirstChildOfClass("ParticleEmitter")
-		if flash then
-			flash:Emit(40)
-		end
 		Debris:AddItem(b, 3)
 	end
 	local template = ReplicatedStorage:FindFirstChild("HeistShared")

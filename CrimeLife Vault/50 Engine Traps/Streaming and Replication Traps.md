@@ -1,8 +1,8 @@
 ---
 type: trap
 tags: [trap, streaming, replication, network]
-updated: 2026-12-06
-sources: ["CLAUDE.md (Known traps)", "70 Batches/FPS System/FPS-Monetization-Cosmetics-Spec.md", "70 Batches/FPS System/Notification-Blank-Card-ZIndexBehavior.md", "70 Batches/FPS System/FPS-RPG-Gamepass-Launcher.md", "70 Batches/FPS System/FPS-Persistence-Phase-3.md", "OBT Vault/50 Engine Traps/Streaming and Replication Traps.md (generic traps)", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
+updated: 2026-12-08
+sources: ["[[2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]", "CLAUDE.md (Known traps)", "70 Batches/FPS System/FPS-Monetization-Cosmetics-Spec.md", "70 Batches/FPS System/Notification-Blank-Card-ZIndexBehavior.md", "70 Batches/FPS System/FPS-RPG-Gamepass-Launcher.md", "70 Batches/FPS System/FPS-Persistence-Phase-3.md", "OBT Vault/50 Engine Traps/Streaming and Replication Traps.md (generic traps)", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
 # Streaming and Replication Traps
@@ -83,3 +83,12 @@ The server's cause attributes usually arrived 56 ms after the client's `Died`, b
 
 ## CharacterAppearanceLoaded never fires on the client for a dressed character (2026-12-05 evening)
 By the time a client sees another player's (or its own) character, the server has usually dressed it already, and the client gets no `CharacterAppearanceLoaded`. Client code that waits for the outfit waits for the WrapLayers or Accessories to arrive (`DescendantAdded`) and settles a moment instead. [[70 Batches/2026-12-05 Evening Stomp Facing Death Cam Cuff View Worker Civilians|2026-12-05 Evening Stomp Facing Death Cam Cuff View Worker Civilians]]
+
+## A server ParticleEmitter:Emit() never reaches the clients (2026-12-08)
+A burst emitted from server code shows nothing for players; only an emitter left `Enabled` with a `Rate` replicates its particles. For one-shot effects the server drops a tagged marker part with attributes and each client builds the emitters and emits (`Combat.AnimeFX`). [[70 Batches/2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew|2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]
+
+## A client can't read a far turf's ground (2026-12-08)
+A client only has the streamed-in map, so raycasts for a far turf's floor miss. The server measures it once at start and publishes it (`TurfService` `Floor`). [[70 Batches/2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew|2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]
+
+## A service that republishes from its own state overwrites a test write (2026-12-08)
+`TurfService` rewrites `OwnerId` from its own table each tick, so setting it on the Configuration from the server undoes itself. Test a holder's colours by setting the attribute on the client. [[70 Batches/2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew|2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]

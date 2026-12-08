@@ -1,8 +1,8 @@
 ---
 type: system
 tags: [system, map, minimap, routes, onboarding, phase-1]
-updated: 2026-12-01
-sources: ["[[2026-11-30 Phase 1 First Minute]] (batch note and prompt)", "CrimeLifeRoblox/CityScripts/StarterGui.CityMapGui.CityMapController.luau", "CrimeLifeRoblox/CityScripts/ServerScriptService.CityMap.*.luau", "Claude Design canvas 'City Map': https://claude.ai/artifact/CJr5CqvMLZy1QWQmybDXap"]
+updated: 2026-12-08
+sources: ["[[2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]", "[[2026-11-30 Phase 1 First Minute]] (batch note and prompt)", "CrimeLifeRoblox/CityScripts/StarterGui.CityMapGui.CityMapController.luau", "CrimeLifeRoblox/CityScripts/ServerScriptService.CityMap.*.luau", "Claude Design canvas 'City Map': https://claude.ai/artifact/CJr5CqvMLZy1QWQmybDXap"]
 ---
 
 # City Map and Navigation
@@ -56,3 +56,6 @@ The route is drawn from the point you are heading for (`route.next`), plus a hea
 
 ## Inner frames and the flicker (2026-12-01 late night)
 The right column: `RobberiesWell` and `PeopleWell` (kit Wells, ALWAYS) fill it to the legend; rows 486 x 62; pills share the width (HorizontalFlex Fill). A route redraw now swaps only the lines (`clearLines`): it used to hide the minimap's edge marker, destroy its badge (remade a quarter second later) and set GuidePoint nil and back on every point passed. `resetEdge` runs on a new target or a cleared route. [[2026-12-01 Inner Frames Cash Icons Rarity Radar NPC Bars Gun Swap]]
+
+## Turf pins with the holder's head (2026-12-08)
+`CityMapController`: a claimed turf's pin shows the holder's headshot in a ringed bubble over the tag's left end, green for yours and gold for another player's (`Crew.TurfLook.COLOR`); a gang turf keeps the skull. [[70 Batches/2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew|2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]

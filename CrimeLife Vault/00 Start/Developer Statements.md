@@ -245,6 +245,14 @@ The full wording of each request is in [[Original Prompts]]; every picker answer
 - "Add an animation for all idles of the crew"; "Each legendary have their own special abilities with VFX (find creator store or create it)"; "Add props to aniamtion such as cash to robbing registers, id cards to atms, ect."; "Polish up the crew module"; "Remake teh sprinting animation of the player, I like the civilian's runs."; "Police force all have their own respective animations (idle, shoot, run, ect.)". Pickers: Marketplace clips plus Route C ("don't worry about usage and I will open blender"), Police + Armed Police, all four prop groups, all four polish areas, "Save after each part".
 - Looks: "ensure they look as 1:1 to their fictional self ... No awkward designs"; "pick the most accurate or appropiate shirt and pants, ensure their style is leaning more to cartoon like than realism (no outline, ect.)"; "ensure teh skin tone matches woth their heads, and hands". [[90 Reference/Original Prompts/Tycoon/2026-12-07 Night Real Icons Animations Props Police Crew Polish|prompt]] [[70 Batches/2026-12-07 Night Real Names Idles Props Police Crew Polish|2026-12-07 Night Real Names Idles Props Police Crew Polish]]
 
+## Turf look, UGC moves, grips, phones, VFX, ten more, faces (2026-12-08)
+- Turf: "add particles (find from creator store) that rises from the ground of the turf or the gradient with light and with an icon on the map and the overworld overheadGUI that shows the logo of a player's head when claimed. Shows another logo when it isn't".
+- Animations: "I'm not a big fan of the roblox animations, I want you to use the UGC animations from the marketplace (roblox animations made by other people). Redo for all of them"; civilians: "just a random mixture (no fictional and weird UGC animations since they're just ordinary people)".
+- Props: "For the items carried in hands, it's not placed properly at teh right orientation of the hand".
+- Phones: "the legs are so weird and the hands orientation isn't correct. Make a different pose".
+- VFX: "I don't like the roblox particles. Connect to Blender, find references in pinterest of explosion, particles, anime VFX and whatnot, then use and adjust to your judgement in blender then export it to roblox".
+- Roster: "Add 10 more characters, we can have healers too". Faces: "can you use teh animated faces from teh marketplace". [[90 Reference/Original Prompts/Tycoon/2026-12-08 Turf Look UGC Animations Prop Grips Phone Pose Blender VFX 10 Characters|prompt]] [[70 Batches/2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew|2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]
+
 ## Player text and content
 - No dash as punctuation in player text (OBT rule, 2026-10-25, carried over). [[Player-Facing Text]]
 - Keep blood non-realistic; ask before anything that could raise the maturity label. [[Content Maturity Rules]]
@@ -253,6 +261,8 @@ The full wording of each request is in [[Original Prompts]]; every picker answer
 - **2026-12-02: crates vanished in every Studio test** (PolicyService restricts paid random items in Studio; the crate gate hid them): test the game as a player sees it after any monetisation or policy change. [[2026-12-02 Crates Thug Facing Guard Baton Finishers]]
 | Date | What went wrong | The developer's words |
 |---|---|---|
+| 2026-12-08 | Held props sat at the wrong angle in the hand | "it's not placed properly at teh right orientation of the hand" |
+| 2026-12-08 | The phone clips bent the legs and twisted the hands | "the legs are so weird and the hands orientation isn't correct" |
 | 2026-12-03 | The death cause went in the sentence under the banner, the banner stayed a word, no roast lines | "I meant write teh cause of death in teh yellow banner and the ragebait lines below it" |
 | 2026-12-03 | The arrests batch shipped officers firing at a cuffed suspect, police on a starless player and a puzzle with 0.05 to 0.09 s windows | "The surrounding police still try to shoot at me while I am handcuffed" / "I feel like the cuff minigame was undoable" |
 | 2026-11-30 | New ATMs, registers, chip stacks, obby pads and glow markers added to the casino instead of wiring what was there | "WHY DO YOU HAVE TO ADD NEW ATMS WHEN THERES ALREADY AN ATM, STOP CREATING NEW OBJECST OMG I AM GETTING FRUSTRATED" |

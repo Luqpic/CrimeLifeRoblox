@@ -1,8 +1,8 @@
 ---
 type: system
 tags: [system, lighting, world, cinematic]
-updated: 2026-12-03
-sources: ["70 Batches/2026-12-02 Police Squad AI Golden Hour Robbery Triggers.md", "70 Batches/2026-12-03 Cinematic Lights Casino Staff Cuff Puzzle.md", "CityMerge/builds/2026-12-03-interior-lights.luau"]
+updated: 2026-12-08
+sources: ["[[2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]", "70 Batches/2026-12-02 Police Squad AI Golden Hour Robbery Triggers.md", "70 Batches/2026-12-03 Cinematic Lights Casino Staff Cuff Puzzle.md", "CityMerge/builds/2026-12-03-interior-lights.luau"]
 ---
 
 # World Look and Lighting
@@ -38,3 +38,9 @@ The city's fixed golden hour, the film grade, the soft far blur and the interior
 
 ## The death blur's focus (2026-12-03, round 4)
 `DeathScreen` now also tweens `DepthOfField.FocusDistance` (80 in Edit) to 0 and restores it; with the focus left at 80 a death after a run was not blurred. [[70 Batches/2026-12-03 Vault Door Death Lines Lively Civilians Glitch Hunt|2026-12-03 Vault Door Death Lines Lively Civilians Glitch Hunt]]
+
+## Anime VFX from Blender (2026-12-08)
+- **Sheets:** `CrimeLifeRoblox/tools/vfx/build_vfx.py` (headless Blender) renders 4x4 flipbooks with a toon material: Explosion, Puff, Impact, Sparkle, Slash, Flame, Ring (`Documents/Roblox/Blender/CrimeLife_VFX/`).
+- **`Combat.AnimeFX`:** recipes of sheet layers; `at` (server) drops a tagged, invisible, anchored marker with FX, FXColor, FXSize, FXSeconds, FXAt; `AnimeFXRunner` (client) builds the emitters on it and emits (`Grid4x4`, `OneShot`, LightInfluence 0 for flat anime colour); markers older than their life are skipped. `aura` is a replicated Flame emitter.
+- **Extend:** a new effect is a recipe in `AnimeFX.RECIPES`; a new sheet is a `build_vfx.py` effect, uploaded once, its id in `SHEETS`.
+- **Turf walls** (`Crew.TurfLook`): Beams with LightEmission, motes from Rei's Particle Pack. [[70 Batches/2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew|2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]

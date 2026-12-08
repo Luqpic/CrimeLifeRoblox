@@ -8,18 +8,21 @@ local Clips = require(script.Parent:WaitForChild("Combat"):WaitForChild("Clips")
 
 local HeldProps = {}
 
--- Each prop's default hand and grip (hand to the prop's pivot), set on a bench in Play with each clip frozen
--- (2026-12-08): Cash on CrimeRegisterLoop, IdCard on CrimeATMHack, C4 on RepairLoop, Phone and Notepad on DeviceBrowse,
--- Radio on PoliceBrain.RADIO_ANIMATION (the right hand goes to the ear: the radio stands in front of the fist, at the
--- mouth), Flashlight on the patrol look round. Blocky hands are a stud wide: a grip inside the fist hides the prop.
+-- Each prop's default hand and grip (hand to the prop's pivot). Redone 2026-12-08 (developer: "the items carried in hands,
+-- it's not placed properly at the right orientation of the hand"): each grip is built in the body's frame at the clip's
+-- hold frame (Cash flat along the fingers on CrimeRegisterLoop; IdCard flat, out of the fingers into the slot on
+-- CrimeATMHack; C4 level under the kneeling hand on RepairLoop; Phone and Notepad between both hands, screen to the face,
+-- on DeviceBrowse (the UGC texting idle); Radio above the fist, grille to the mouth, on PoliceBrain.RADIO_ANIMATION;
+-- Flashlight in the fist, lens forward, on the patrol look round), then read back in hand space and checked on camera.
+-- Blocky hands are a stud wide: a prop sits out of the fingers or above the fist, never inside it.
 HeldProps.GRIPS = {
-	Cash = { part = "RightHand", grip = CFrame.new(0, -0.3, -0.15) },
-	IdCard = { part = "RightHand", grip = CFrame.new(0, -0.4, -0.25) },
-	C4 = { part = "RightHand", grip = CFrame.new(0, -0.55, -0.15) },
-	Phone = { part = "RightHand", grip = CFrame.new(-0.551, -0.164, -0.099) * CFrame.fromEulerAnglesXYZ(2.1538, 0.5581, 2.0151) },
-	Notepad = { part = "RightHand", grip = CFrame.new(-0.551, -0.164, -0.099) * CFrame.fromEulerAnglesXYZ(2.1538, 0.5581, 2.0151) },
-	Radio = { part = "RightHand", grip = CFrame.new(-0.538, 0.195, 0.397) * CFrame.fromEulerAnglesXYZ(-1.4427, -0.1443, 3.0773) },
-	Flashlight = { part = "LeftHand", grip = CFrame.new(0, -0.3, -0.45) },
+	Cash = { part = "RightHand", grip = CFrame.new(0, -0.5, 0) * CFrame.fromEulerAnglesXYZ(1.5708, 0, -2.3131) },
+	IdCard = { part = "RightHand", grip = CFrame.new(0, -0.4, 0) * CFrame.fromEulerAnglesXYZ(1.5708, 0, 2.7941) },
+	C4 = { part = "RightHand", grip = CFrame.new(0, -0.38, 0) * CFrame.fromEulerAnglesXYZ(-2.9439, 1.1087, -3.0661) },
+	Phone = { part = "RightHand", grip = CFrame.new(-0.161, -0.305, -0.043) * CFrame.fromEulerAnglesXYZ(-0.3728, 0.6248, -1.5516) },
+	Notepad = { part = "RightHand", grip = CFrame.new(-0.161, -0.305, -0.043) * CFrame.fromEulerAnglesXYZ(-0.3728, 0.6248, -1.5516) },
+	Radio = { part = "RightHand", grip = CFrame.new(-0.201, -0.012, 0.42) * CFrame.fromEulerAnglesXYZ(-1.1908, 0.4754, 2.9565) },
+	Flashlight = { part = "LeftHand", grip = CFrame.new(-0.003, -0.238, -0.119) * CFrame.fromEulerAnglesXYZ(-0.1493, 0.0265, 0.2807) },
 } :: { [string]: { part: string, grip: CFrame } }
 
 local TAG = "HeldProp" -- on each attached prop: its name

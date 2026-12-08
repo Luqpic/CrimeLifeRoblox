@@ -7,6 +7,7 @@
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(script.Parent:WaitForChild("Config"))
+local Faces = require(script.Parent:WaitForChild("Faces"))
 
 local Portrait = {}
 
@@ -77,6 +78,7 @@ function Portrait.animate(model: Model, key: string)
 		end
 	end
 	Config.holdProp(model, key)
+	Faces.pose(model, "smile") -- glad to join (the crate reveal, 2026-12-08)
 end
 
 -- A ViewportFrame ("Portrait") filling `holder` with member `key`: animated (in a WorldModel, the whole body, its idle

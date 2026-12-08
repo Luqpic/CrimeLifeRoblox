@@ -1,8 +1,8 @@
 ---
 type: trap
 tags: [trap, luau, scripting, signals]
-updated: 2026-12-06
-sources: [".superpowers/sdd/2026-11-17-police-and-wanted/task-1-report.md", ".superpowers/sdd/2026-11-17-police-and-wanted/task-2-report.md", ".superpowers/sdd/2026-11-17-police-and-wanted/task-4-report.md", "docs/superpowers/plans/2026-09-23-persistence-phase-3.md (The medium)", "70 Batches/FPS System/FPS-Spraypaint-Phase-2.md", "70 Batches/FPS System/FPS-Persistence-Phase-3.md", "70 Batches/FPS System/Notification-Queue-While-Panel-Open.md", "70 Batches/Robbery System/Puzzle-Prompt-Guard-Cash-Logo-And-GUI-Fades.md", "70 Batches/FPS System/FPS-Knife-Bleed-Melee.md", "70 Batches/FPS System/FPS-New-Guns-Missing-MuzzleAttachment-Fix.md", "70 Batches/FPS System/FPS-Enemy-Search-State-Spin-Fix.md", "70 Batches/Robbery System/Performance-Optimization-And-Unification.md", "OBT Vault/50 Engine Traps/Luau and Scripting Traps.md (generic traps)", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
+updated: 2026-12-08
+sources: ["[[2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]", ".superpowers/sdd/2026-11-17-police-and-wanted/task-1-report.md", ".superpowers/sdd/2026-11-17-police-and-wanted/task-2-report.md", ".superpowers/sdd/2026-11-17-police-and-wanted/task-4-report.md", "docs/superpowers/plans/2026-09-23-persistence-phase-3.md (The medium)", "70 Batches/FPS System/FPS-Spraypaint-Phase-2.md", "70 Batches/FPS System/FPS-Persistence-Phase-3.md", "70 Batches/FPS System/Notification-Queue-While-Panel-Open.md", "70 Batches/Robbery System/Puzzle-Prompt-Guard-Cash-Logo-And-GUI-Fades.md", "70 Batches/FPS System/FPS-Knife-Bleed-Melee.md", "70 Batches/FPS System/FPS-New-Guns-Missing-MuzzleAttachment-Fix.md", "70 Batches/FPS System/FPS-Enemy-Search-State-Spin-Fix.md", "70 Batches/Robbery System/Performance-Optimization-And-Unification.md", "OBT Vault/50 Engine Traps/Luau and Scripting Traps.md (generic traps)", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
 # Luau and Scripting Traps
@@ -199,3 +199,6 @@ To run `KitMap` against a GUI in Edit without the module cache, a clone left unp
 
 ## An if-expression keeps one value of a multiple return (2026-12-07)
 `local _, key = if state then outInCity(...) else nil` left `key` nil: an if-expression yields only the first value of a call. Use `select(2, f(...))` or call outside the if. Caught by the ATM walk before the push. [[70 Batches/2026-12-07 Crew Icons|2026-12-07 Crew Icons]]
+
+## A test clone of a module loses what lives under it (2026-12-08)
+Cloning a module to dodge the Edit require cache breaks it when it uses `script.Parent` (an unparented clone fails) or its own children (`HeldProps`' prop models go with the clone). Clone it into the same folder, or require the real module in Play. `multi_edit` also chokes on a large JSON edit: use `execute_luau` with a plain find and replace on `Source`. [[70 Batches/2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew|2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]

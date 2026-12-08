@@ -68,10 +68,8 @@ local Constants = {
 	-- Studs/s for a projectile weapon's round. One value for BOTH the client's flying model and the
 	-- server's explosion delay, so the blast lands the moment the rocket arrives.
 	PROJECTILE_SPEED = 250,
-	-- The explosive round's flash (ShotResolver.explode): Blaster.Objects.RPGBlast's emitter is switched on
-	-- at RPG_BLAST_RATE particles/s for RPG_BLAST_EMIT_SECONDS, and the blast is removed after RPG_BLAST_LIFETIME s.
-	RPG_BLAST_RATE = 60,
-	RPG_BLAST_EMIT_SECONDS = 0.25,
+	-- The explosive round's blast (ShotResolver.explode): Blaster.Objects.RPGBlast, a Combat.AnimeFX marker (the
+	-- anime Blast, played by each client, 2026-12-08), removed after RPG_BLAST_LIFETIME s.
 	RPG_BLAST_LIFETIME = 2,
 	-- On a weapon's mesh part: hidden while the weapon is empty (the RPG's loaded rocket).
 	HIDE_WHEN_EMPTY_ATTRIBUTE = "HideWhenEmpty",

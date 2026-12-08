@@ -1,8 +1,8 @@
 ---
 type: trap
 tags: [trap, camera, input, prompts, mouse]
-updated: 2026-12-06
-sources: ["CLAUDE.md (Known traps)", "70 Batches/FPS System/Enemy-Spread-Spawn-Rate-And-Slot-Click-Equip.md", "70 Batches/FPS System/Enemies-Climbing-Each-Other-And-Nameplate-Gap.md", "70 Batches/FPS System/FPS-Hotbar-Icon-Clash-And-Drag-Drop-Feel.md", "70 Batches/FPS System/FPS-Landing-Jolt-Root-Cause.md", "70 Batches/FPS System/FPS-Dialogue-Responses-Clickable-Fix.md", "OBT Vault/50 Engine Traps/Camera and Input Traps.md (generic traps)", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-3-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/progress.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
+updated: 2026-12-08
+sources: ["[[2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]", "CLAUDE.md (Known traps)", "70 Batches/FPS System/Enemy-Spread-Spawn-Rate-And-Slot-Click-Equip.md", "70 Batches/FPS System/Enemies-Climbing-Each-Other-And-Nameplate-Gap.md", "70 Batches/FPS System/FPS-Hotbar-Icon-Clash-And-Drag-Drop-Feel.md", "70 Batches/FPS System/FPS-Landing-Jolt-Root-Cause.md", "70 Batches/FPS System/FPS-Dialogue-Responses-Clickable-Fix.md", "OBT Vault/50 Engine Traps/Camera and Input Traps.md (generic traps)", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-3-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/progress.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
 # Camera and Input Traps
@@ -118,3 +118,6 @@ With the default `Exclusivity` (OnePerButton) the engine shows one ProximityProm
 A Spherecast for camera collision with only the players' characters excluded also hits NPCs, cars and props: an officer 2 studs from a busted player held the death camera inside the player's head. Treat only anchored world as a wall (`AssemblyRootPart.Anchored`) and add anything else to the filter and cast again. [[70 Batches/2026-12-05 Evening Stomp Facing Death Cam Cuff View Worker Civilians|2026-12-05 Evening Stomp Facing Death Cam Cuff View Worker Civilians]]
 - **A scripted camera that lerps from `camera.CFrame` inherits any shake**: `UI.CameraShake` adds its offset at `Camera + 2`, so a menu camera stepping from the current CFrame drifts with it. Keep the camera's own CFrame and assign it each frame. [[70 Batches/2026-12-06 Crew Preview Line-Up|2026-12-06 Crew Preview Line-Up]]
 - **A mouse button's `InputObject.Position` can stay where it went down**: a synthetic drag ended with the press position, so a swipe read as a tap. Track the pointer with `InputChanged` (MouseMovement or Touch) during the press. [[70 Batches/2026-12-06 Crew Preview Line-Up|2026-12-06 Crew Preview Line-Up]]
+
+## Studio may not render an MCP Play session (2026-12-08)
+Some Play sessions run with the client camera stuck near (0, 8, 5) and `screen_capture` hanging or "Target is not reachable"; a session can also lose its player (the server sees none). Set the camera Scriptable near the subject from the Client datamodel, verify by data, and restart Play for a dead session. [[70 Batches/2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew|2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]

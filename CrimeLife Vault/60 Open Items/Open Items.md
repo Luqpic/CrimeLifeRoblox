@@ -10,6 +10,13 @@ sources: [".superpowers/sdd/2026-11-17-known-issues-pass/progress.md", ".superpo
 Harvested on 2026-11-14 (city items added the same day; 2026-11-15 items from [[2026-11-15 FPS Systems Into City]] added; 2026-11-16 items from [[2026-11-16 Robbery Systems Into City]]; 2026-11-17 items from [[2026-11-17 Police and Wanted]] and [[2026-11-17 Known Issues Pass]]; 2026-11-18 items from [[2026-11-18 Open Items Pass]]; 2026-11-20 items from [[2026-11-20 Admin Animations Third Person]]) from every change log whose `Status:` or Notes say not verified, needs a person, follow-up or later. Each item names its source; the date is the source's date. When an item closes, remove it here and say so in the batch note. Systems: [[Systems MOC]]. How to re-check: [[Regression Suite]].
 
 ## Needs the developer
+- **After the turf, UGC moves, faces and VFX batch (2026-12-08).** [[70 Batches/2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew|2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]
+  1. **Upload the VFX (blocks the effects):** sign in to Studio again (its uploads answer 401), or approve `Documents/Roblox/Blender/CrimeLife_VFX` in Assistant Settings, MCP Permissions. Claude then uploads the seven sheets, fills `Combat.AnimeFX.SHEETS` and checks every effect live. Until then crew ability effects, the RPG blast and the car explosion show nothing (`AnimeFX_Test` fails 2 cases on purpose).
+  2. **Moves:** walk the crew line-up and the city. Say which character's UGC pack doesn't fit (ids in `Crew.Config.MOTION`), and whether the police and civilian packs read right.
+  3. **Faces:** say which head doesn't suit its character (`head` in `Config.LOOKS`).
+  4. **The ten:** hire them (admin GIVE) and fight. Say if Kiryu's Heat, Lupin's card and Ivy's Bloom feel right, and the three healers' pace.
+  5. **Turf:** take a turf; check the wall, the motes, the overhead and the map pin on a phone.
+  6. **Grips and phones:** check the props and the two phone poses in the crew, a robbery and on the street.
 - **After the real-name crew, idles, props and police sets (2026-12-07 night).**
   1. **Looks:** walk all 35 in the CREW line-up or the admin CREW tab (F2). Say which face, outfit or skin isn't 1:1 with the character, and which item to swap (ids in `Crew.Config.LOOKS`).
   2. **Abilities:** hire the Legendary eight (admin GIVE) and start a fight with a gang and with the police. Say if each VFX, sound and cooldown reads right:

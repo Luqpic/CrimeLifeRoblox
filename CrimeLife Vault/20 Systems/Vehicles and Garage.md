@@ -1,8 +1,8 @@
 ---
 type: system
 tags: [system, vehicles, garage, ui]
-updated: 2026-12-06
-sources: ["70 Batches/2026-12-03 Civilians Round 2 Weapons Cars.md", "70 Batches/2026-12-01 Big Batch Cinematic Crates Cars Puzzles Optimisation.md", "OBT studio-mirror/ReplicatedStorage/Vehicles/Chassis.lua (ported)"]
+updated: 2026-12-08
+sources: ["[[2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]", "70 Batches/2026-12-03 Civilians Round 2 Weapons Cars.md", "70 Batches/2026-12-01 Big Batch Cinematic Crates Cars Puzzles Optimisation.md", "OBT studio-mirror/ReplicatedStorage/Vehicles/Chassis.lua (ported)"]
 ---
 
 # Vehicles and Garage
@@ -83,3 +83,6 @@ The car takes the drag's yaw change since the last frame (`carDragSeen`): it use
 
 ## Crew passengers (2026-12-06)
 When the owner sits in a car (any seat of a model with a `DriveSeat`), their crew members within 40 studs take its free passenger `Seat`s. They play PoliceCars' seated clip and hold their AI (no fights from the seat), and get out with a jump when the owner leaves that car. A seat a crew member holds is taken for other players' Ride prompts (open item). Driving with a crew member aboard was not measured. [[Crew]] [[70 Batches/2026-12-06 Crew B2 One Follower|2026-12-06 Crew B2 One Follower]]
+
+## The car explosion is an anime marker (2026-12-08)
+`CarHealth.boom` clones `RPGBlast` with FXSize 22 and `FXAt` (the Blender Blast recipe, `Combat.AnimeFX`); the engine Explosion stays but is invisible, as the camera shake's cue; the bang is unchanged. Shows nothing until the sheets are uploaded. [[70 Batches/2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew|2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]

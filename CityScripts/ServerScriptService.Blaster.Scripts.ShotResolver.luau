@@ -492,23 +492,16 @@ local function explode(shooter: Player | Model, weapon: Tool, position: Vector3,
 	local shooterIsPlayer = shooter:IsA("Player")
 	local shooterCharacter = if shooterIsPlayer then (shooter :: Player).Character else shooter
 
-	-- The flash only: a particle burst (Blaster.Objects.RPGBlast), not an engine Explosion, whose own
-	-- bang cannot be turned off and played under the weapon's Impact sound below. Damage, knockback and
-	-- credit are all done by hand further down, as before. The emitter is switched on for a moment
-	-- rather than Emit()ted, because a property change replicates to every client.
+	-- The look only: Blaster.Objects.RPGBlast, a Combat.AnimeFX marker each client plays as the anime Blast
+	-- (2026-12-08; a server Emit() doesn't reach clients), not an engine Explosion, whose own bang cannot be
+	-- turned off and played under the weapon's Impact sound below. Damage, knockback and credit are all done
+	-- by hand further down, as before.
 	local blastTemplate = ReplicatedStorage.Blaster.Objects:FindFirstChild("RPGBlast")
 	if blastTemplate then
 		local blast = blastTemplate:Clone()
 		blast.Position = position
+		blast:SetAttribute("FXAt", Workspace:GetServerTimeNow())
 		blast.Parent = Workspace
-		local flash = blast:FindFirstChildOfClass("ParticleEmitter")
-		if flash then
-			flash.Rate = Constants.RPG_BLAST_RATE
-			flash.Enabled = true
-			task.delay(Constants.RPG_BLAST_EMIT_SECONDS, function()
-				flash.Enabled = false
-			end)
-		end
 		Debris:AddItem(blast, Constants.RPG_BLAST_LIFETIME)
 	end
 

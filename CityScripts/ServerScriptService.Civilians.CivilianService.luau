@@ -47,6 +47,7 @@ local PolicePatrols = require(ServerScriptService.Wanted.PolicePatrols)
 local Sight = require(ServerScriptService.Wanted.Sight)
 local RagdollController = require(ReplicatedStorage.Modules.RagdollController)
 local locomotionAnimations = require(ReplicatedStorage.Movement.Scripts.locomotionAnimations) :: any
+local HeldProps = require(ReplicatedStorage.HeldProps)
 
 local CivilianService = {}
 
@@ -117,7 +118,10 @@ local SIT_CHANCE, SIT_RANGE = 0.2, 100
 CivilianService.CLIPS = {
 	scared = "95444455430597",
 	handsUp = "114053985703924",
-	phone = "127977691958193",
+	-- a call standing still (2026-12-08, developer: "For those animation using phone, redo it. the legs are so weird and
+	-- the hands orientation isn't correct. Make a different pose"; picker "a UGC phone pack"): the idle of "On the Phone"
+	-- (PointAnimations, a marketplace pack), our phone in the hand (PHONE_GRIP; play)
+	phone = "93519552651482",
 	-- Roblox's own (the default Animate's)
 	wave = "507770239",
 	point = "507770453",
@@ -132,11 +136,26 @@ CivilianService.CLIPS = {
 	browse = "85352700280223", -- reading a shelf, reaching up to one
 	tray = "103694171041945", -- both arms only: forearms level under a tray (over the walk), Action2
 	carry = "93241589040779", -- the right arm only: a bag or a suitcase by its handle (over the walk), Action2
-	-- (2026-12-05 night, Civilians/crawl_clips.py) the right hand at the ear on a call, arm only (over the walk), Action2
-	phoneEar = "135264942525369",
 	eat = "104741776523278", -- waist, neck and arms, seated at a table (over the sit), Action2
 }
 local CLIPS = CivilianService.CLIPS
+
+-- Their walk (2026-12-08, developer: "I want you to use the UGC animations from the marketplace"; picker: "For Civilians,
+-- I suggest just a random mixture (no fictional and weird UGC animations since they're just ordinary people)"): each
+-- civilian draws one marketplace pack's { idle, walk, run }, everyday packs only (checked on a line-up; the "Realistic
+-- Male" of Animations Bundles walked with its arms up at the shoulders and is out). The jump stays the shared one.
+CivilianService.GAITS = {
+	{ "128667162266929", "71715888050370", "125200286119976" }, -- Realistic Male 01 (MocapAnimations)
+	{ "134538921082307", "138750446163608", "81311490572258" }, -- Realistic Male 02 (MocapAnimations)
+	{ "102108639085000", "113074961771435", "131373539770808" }, -- Realistic Male, Natural (Juno's)
+	{ "134153668148454", "118489787648873", "109492899924947" }, -- Casual Animation Pack (Juno's)
+	{ "125515604067144", "131949077761147", "116150102695740" }, -- Casual Animation Pack (C4rpye's)
+	{ "91488699877958", "88733671900903", "129689885491504" }, -- Realistic Animation Pack (R15 Animation Pack)
+}
+-- A phone carrier's: "On the Phone" (PointAnimations), the phone at the ear standing, walking and running. Its grip is
+-- The Saul's (Crew.Config PROP_IDLE.Patch, same clip): the phone at the cheek below the fist.
+CivilianService.PHONE_GAIT = { "93519552651482", "101571725364264", "111725151651609" }
+local PHONE_GRIP = CFrame.new(-0.455, -0.106, 0.251) * CFrame.fromEulerAnglesXYZ(-1.5707, 0, -0.8135)
 local ONE_SHOT = { wave = true, point = true, cheer = true, laugh = true }
 local REACTION = { scared = true, handsUp = true, phone = true }
 local HOLD = { tray = true, carry = true, eat = true } -- a second layer over the activity (civ.hold)
@@ -154,13 +173,16 @@ CivilianService.PROPS = {
 	-- the street's own (2026-12-05 night, developer: "Add more props to civilians, than just suitcases"; picker: phone
 	-- and coffee, shopping bags, backpack and handbag, umbrella and newspaper). Phone and coffee are built from parts; the
 	-- rest are Creator Store geometry (Source attribute on each template). `worn`: on the body, never dropped in a fright.
-	-- held to the ear (the phoneEar clip lifts the hand there): along the hand, the screen to the cheek
-	Phone = { part = "RightHand", grip = CFrame.new(0, -0.3, -0.12) * CFrame.Angles(0, math.rad(90), 0), clip = "phoneEar" },
-	Coffee = { part = "RightHand", grip = CFrame.new(0, -0.22, -0.24), clip = "carry" },
-	HandbagBeige = { part = "RightHand", grip = CFrame.new(0, -0.78, 0), clip = "carry" },
-	HandbagBlue = { part = "RightHand", grip = CFrame.new(0, -0.78, 0), clip = "carry" },
+	-- held to the ear: its carrier walks on the phone (PHONE_GAIT; 2026-12-08, was an arm clip over the walk)
+	Phone = { part = "RightHand", grip = PHONE_GRIP, gait = CivilianService.PHONE_GAIT },
+	-- (2026-12-08, developer: "the items carried in hands, it's not placed properly at the right orientation of the
+	-- hand"; checked on camera at the carry clip's hold frame) the cup upright in front of the knuckles (its model's axis
+	-- is X, the lid at +X), the handbag's width along the stride (not into the leg), the paper folded at the side by its spine
+	Coffee = { part = "RightHand", grip = CFrame.new(-0.033, -0.345, -0.522) * CFrame.fromEulerAnglesXYZ(-1.7098, -1.4487, -0.0515), clip = "carry" },
+	HandbagBeige = { part = "RightHand", grip = CFrame.new(-0.095, -0.771, 0.067) * CFrame.fromEulerAnglesXYZ(1.4318, 1.4487, -1.5193), clip = "carry" },
+	HandbagBlue = { part = "RightHand", grip = CFrame.new(-0.095, -0.771, 0.067) * CFrame.fromEulerAnglesXYZ(1.4318, 1.4487, -1.5193), clip = "carry" },
 	Umbrella = { part = "RightHand", grip = CFrame.new(0, -1.18, 0), clip = "carry" },
-	Newspaper = { part = "RightHand", grip = CFrame.new(0, -0.58, 0) * CFrame.Angles(math.rad(90), 0, 0), clip = "carry" },
+	Newspaper = { part = "RightHand", grip = CFrame.new(-0.067, -0.544, 0.048) * CFrame.fromEulerAnglesXYZ(3.0538, 0.0063, -1.4489), clip = "carry" },
 	Backpack = { accessory = true, worn = true }, -- an Accessory: on the BodyBackAttachment
 }
 -- What a civilian carries from the street, each with its share (about 6 in 10 carry something; the Bank and the Casino
@@ -993,6 +1015,27 @@ local function track(civ: any, key: string): AnimationTrack?
 	return result
 end
 
+-- `ids` (a GAITS entry: idle, walk, run) as civ's locomotion, the old tracks gone; the next updateLocomotion plays it.
+local function setGait(civ: any, ids: { string })
+	for i, set in { "idle", "walk", "run" } do
+		local old = civ.locoTracks[set]
+		if old then
+			old:Stop(0.2)
+			task.delay(0.25, old.Destroy, old)
+		end
+		local animation = Instance.new("Animation")
+		animation.AnimationId = "rbxassetid://" .. ids[i]
+		local ok, t = pcall(civ.animator.LoadAnimation, civ.animator, animation)
+		animation:Destroy()
+		if ok then
+			t.Priority = Enum.AnimationPriority.Core
+			t.Looped = true
+		end
+		civ.locoTracks[set] = if ok then t else nil
+	end
+	civ.loco, civ.locoRate = nil, nil
+end
+
 -- The second layer (a HOLD clip over the activity: a tray, a bag, eating); nil stops it.
 local function hold(civ: any, key: string?)
 	local current = civ.hold
@@ -1064,6 +1107,9 @@ local function giveProp(civ: any, name: string)
 	prop.Parent = civ.model
 	civ.prop, civ.propName = prop, name
 	hold(civ, spec.clip)
+	if spec.gait then
+		setGait(civ, spec.gait)
+	end
 	if name == "Tray" then
 		-- arm lengths differ per avatar: once the tray clip has faded in, lift or lower the tray so it rests on the
 		-- hands (2026-12-03, the fixed grip sank 0.2 to 0.5 into them on real avatars)
@@ -1103,6 +1149,9 @@ local function dropProp(civ: any, drop: boolean?)
 	local prop = civ.prop
 	civ.prop, civ.propName = nil, nil
 	hold(civ, nil)
+	if spec and spec.gait and civ.gait then
+		setGait(civ, civ.gait) -- (off the phone: their own walk again)
+	end
 	if not prop then
 		return
 	end
@@ -1150,6 +1199,10 @@ local function play(civ: any, key: string?)
 		current:Stop(0.25)
 	end
 	civ.activity = nil
+	if civ.callPhone then
+		civ.callPhone:Destroy()
+		civ.callPhone = nil
+	end
 	if not key or civ.dead then
 		return
 	end
@@ -1158,6 +1211,9 @@ local function play(civ: any, key: string?)
 		t.Looped = not ONE_SHOT[key]
 		t:Play(0.25)
 		civ.activity = t
+		if key == "phone" and not civ.prop then
+			civ.callPhone = HeldProps.attach(civ.model, "Phone", "RightHand", PHONE_GRIP) -- (a carrier's is already there)
+		end
 	end
 end
 
@@ -1411,7 +1467,11 @@ local function idle(civ: any, token: number)
 			return
 		end
 	end
-	play(civ, pick(AMBIENT))
+	local clip = pick(AMBIENT)
+	if clip == "phone" and civ.prop and civ.propName ~= "Phone" then
+		clip = "lookAround" -- (no call with a bag or a cup in that hand)
+	end
+	play(civ, clip)
 	if math.random() < 0.3 then
 		say(civ, if os.clock() < civ.nervousUntil then "nervous" else "street")
 	end
@@ -2663,14 +2723,14 @@ local function enlist(model: Model, humanoid: Humanoid, root: BasePart, look: an
 		grudge = {}, nervousUntil = 0, backedAt = nil, hold = nil, prop = nil, propName = nil, carryUntil = 0,
 		seatSpot = nil, machine = nil, idleAt = nil, seedLoc = seedLoc, visiting = seedLoc, seatChat = nil,
 	}
-	for _, set in { "idle", "walk", "run", "jump" } do
-		local animation = locomotionAnimations.get(set)
-		if animation then
-			local t = animator:LoadAnimation(animation)
-			t.Priority = if set == "jump" then Enum.AnimationPriority.Movement else Enum.AnimationPriority.Core
-			t.Looped = set ~= "jump"
-			civ.locoTracks[set] = t
-		end
+	civ.gait = CivilianService.GAITS[math.random(#CivilianService.GAITS)]
+	setGait(civ, civ.gait)
+	local jump = locomotionAnimations.get("jump")
+	if jump then
+		local t = animator:LoadAnimation(jump)
+		t.Priority = Enum.AnimationPriority.Movement
+		t.Looped = false
+		civ.locoTracks.jump = t
 	end
 	humanoid.StateChanged:Connect(function(_, new)
 		local jump = civ.locoTracks.jump

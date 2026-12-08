@@ -7,8 +7,8 @@
 -- has to beat the ones there, not an endless stream (measured 2026-12-07). A held turf pays TURF_CASH and TURF_HOLD_XP every TURF_PAY_EVERY, and it stays yours until a rival
 -- crew takes it the same way or you leave the server. Inside a turf, sides are rivals (Crew.Rivals): the attribute Turf
 -- (the turf's id) on each Player and crew model standing in one is set here.
--- For the HUD and the map: ReplicatedStorage.Crew.Turfs.<id> (a Configuration) with Name, Center, Size, OwnerId,
--- OwnerName, TakerId and Progress (0 to 1).
+-- For the HUD, the map and the world look (Crew.TurfLook): ReplicatedStorage.Crew.Turfs.<id> (a Configuration) with
+-- Name, Center, Size, Floor, OwnerId, OwnerName, TakerId and Progress (0 to 1).
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -78,6 +78,28 @@ local function hold(turf: Turf, held: boolean)
 	for _, point in turf.points do
 		point:SetAttribute("TurfHeld", if held then true else nil)
 	end
+end
+
+-- The turf's floor (2026-12-08, turf look): the median ground under its edges, read here once where the whole map is
+-- (a client streams). Edges cross roads, plots and a few roofs (40 to 55 studs up): the median is the street.
+local function floorOf(region: BasePart): number
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = { region.Parent :: Instance }
+	params.RespectCanCollide = true
+	local c, s = region.Position, region.Size
+	local ys = {}
+	for i = 0, 39 do
+		local t, edge = (i % 10 + 0.5) / 10 - 0.5, i // 10
+		local off = if edge == 0 then Vector3.new(t * s.X, 0, -s.Z / 2) elseif edge == 1 then Vector3.new(s.X / 2, 0, t * s.Z)
+			elseif edge == 2 then Vector3.new(-t * s.X, 0, s.Z / 2) else Vector3.new(-s.X / 2, 0, -t * s.Z)
+		local hit = Workspace:Raycast(Vector3.new(c.X + off.X, c.Y + s.Y / 2, c.Z + off.Z), Vector3.new(0, -s.Y - 60, 0), params)
+		if hit then
+			table.insert(ys, hit.Position.Y)
+		end
+	end
+	table.sort(ys)
+	return if #ys > 0 then ys[#ys // 2 + 1] else c.Y - s.Y / 2
 end
 
 local function grantXp(player: Player, amount: number)
@@ -191,6 +213,7 @@ function TurfService.start()
 		info:SetAttribute("Name", def.name)
 		info:SetAttribute("Center", region.Position)
 		info:SetAttribute("Size", region.Size)
+		info:SetAttribute("Floor", math.round(floorOf(region) * 10) / 10)
 		info.Parent = folder
 		local turf: Turf = { id = def.id, name = def.name, region = region, points = {}, owner = nil, taker = nil,
 			progress = 0, info = info, held = false }

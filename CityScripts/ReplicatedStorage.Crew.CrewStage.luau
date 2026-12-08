@@ -37,10 +37,6 @@ local TURN = 0.22 -- s to turn to the camera on the mark
 local OFF = 1.8 -- studs past the screen's edge (half a body and a little) before one counts as gone
 local SHADOW = Color3.fromRGB(16, 16, 20)
 local RANK = { Common = 1, Rare = 2, Epic = 3, Legendary = 4 }
--- a standing loop over the idle, spread across the cast by roster order ("" = the idle alone). The civilians' own:
--- wait (a queue's weight shifts and looks), lookAround (Roblox's), DeviceBrowse (Combat.Clips), phoneEar (arm only).
-local LOOPS = { "", "rbxassetid://136136651335781", "rbxassetid://507766666", "rbxassetid://115684067438169", "",
-	"rbxassetid://135264942525369" }
 local SHOW = { Brick = "CrewShove", Knuckles = "CrewUppercut", Echo = "CrewWhistle", Blaze = "CrewThrow",
 	Viper = "CrewDash", Titan = "CrewSlam", TankTina = "CrewBrace" } -- (Combat.Clips uses)
 local WAVE, CHEER = "rbxassetid://507770239", "rbxassetid://507770677" -- Roblox's emotes, for the rest
@@ -56,7 +52,7 @@ export type Entry = { slot: number?, key: string?, locked: boolean }
 -- x: studs to the screen's right of the Center; goal: where it walks to; wait: s before it starts; leaving: gone at goal.
 type Actor = { model: Model, id: string, key: string, locked: boolean, lift: CFrame, animator: Animator?,
 	tracks: { [string]: AnimationTrack }, x: number, goal: number, wait: number, leaving: boolean, turn: number,
-	face: number, loop: AnimationTrack? }
+	face: number }
 
 local isOpen = false
 local room: Model? = nil
@@ -229,9 +225,12 @@ local function showOff(actor: Actor)
 	end
 end
 
+-- its own walk (Crew.Config.MOTION, 2026-12-08 r2), else the shared one
 local function walkTrack(actor: Actor): AnimationTrack?
-	local walk = locomotionAnimations.get("walk")
-	return walk and load(actor, walk.AnimationId, Enum.AnimationPriority.Movement, true)
+	local _, own = CrewConfig.motion(actor.key)
+	local shared = locomotionAnimations.get("walk")
+	local id = if own then "rbxassetid://" .. own else shared and shared.AnimationId
+	return id and load(actor, id, Enum.AnimationPriority.Movement, true)
 end
 
 local function newActor(key: string, locked: boolean): Actor?
@@ -261,7 +260,7 @@ local function newActor(key: string, locked: boolean): Actor?
 	end
 	local lift = CFrame.new(0, humanoid.HipHeight + root.Size.Y / 2, 0) * root.CFrame:ToObjectSpace(model:GetPivot())
 	local actor: Actor = { model = model, id = key .. (if locked then "?" else ""), key = key, locked = locked, lift = lift,
-		animator = nil, tracks = {}, x = 0, goal = 0, wait = 0, leaving = false, turn = 0, face = 0, loop = nil }
+		animator = nil, tracks = {}, x = 0, goal = 0, wait = 0, leaving = false, turn = 0, face = 0 }
 	model.Name = "Suspect"
 	model.Parent = folder
 	local animator = humanoid:FindFirstChildOfClass("Animator")
@@ -270,8 +269,7 @@ local function newActor(key: string, locked: boolean): Actor?
 		;(animator :: Animator).Parent = humanoid
 	end
 	actor.animator = animator
-	-- its own idle (Crew.Config.IDLE, 2026-12-08), which is also its standing loop; the shared idle and LOOPS only for
-	-- a character without one
+	-- its own idle (Crew.Config.MOTION, a marketplace pack, 2026-12-08); the shared idle only for a character without one
 	local own = CrewConfig.idleAnimation(key)
 	local shared = locomotionAnimations.get("idle")
 	local idle = own or (shared and shared.AnimationId)
@@ -282,8 +280,6 @@ local function newActor(key: string, locked: boolean): Actor?
 	if not locked then
 		CrewConfig.holdProp(model, key) -- its idle prop (cash, coin, cards, flask, phone), if it has one
 	end
-	local loop = if own then "" else LOOPS[(ORDER[key] or 1) % #LOOPS + 1]
-	actor.loop = if loop ~= "" then load(actor, loop, Enum.AnimationPriority.Action, true) else nil
 	return actor
 end
 
@@ -291,9 +287,6 @@ end
 local function walk(actor: Actor, from: number, goal: number, wait: number, leaving: boolean)
 	actor.x, actor.goal, actor.wait, actor.leaving, actor.turn = from, goal, wait, leaving, 0
 	actor.face = if goal > from then math.rad(90) else math.rad(-90) -- (to the screen's right: its left turned to us)
-	if actor.loop then
-		actor.loop:Stop(0.15)
-	end
 	place(actor)
 end
 
@@ -304,9 +297,6 @@ local function stand(actor: Actor)
 	local w = walkTrack(actor)
 	if w and w.IsPlaying then
 		w:Stop(0.1)
-	end
-	if actor.loop and not actor.loop.IsPlaying then
-		actor.loop:Play(0.2)
 	end
 	place(actor)
 end
@@ -402,9 +392,6 @@ local function stepActor(actor: Actor, dt: number): boolean -- false: gone
 		actor.face = from * (actor.turn / (actor.turn + dt))
 		if actor.turn == 0 then
 			actor.face = 0
-			if actor.loop then
-				actor.loop:Play(0.3)
-			end
 			showOff(actor)
 		end
 		place(actor)

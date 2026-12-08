@@ -140,6 +140,9 @@ function NpcFaces.dress(model: Instance, still: boolean?): boolean
 	if not (head and head:IsA("BasePart")) then
 		return false
 	end
+	if head:GetAttribute("OwnFace") then
+		return false -- a crew member's marketplace head (Crew.Faces poses it, 2026-12-08)
+	end
 	if not head:FindFirstChildOfClass("FaceControls") and not head:GetAttribute("RandomFace") then
 		return false -- a head that already has its own face (the map's prop dummies)
 	end

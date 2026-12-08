@@ -24,6 +24,13 @@
 --   Goldie     Agent 47: while you're wanted with police near, you and he go unseen by police and cameras a while
 --              (the character's Ghosted attribute: Movement.Stealth.noticeRange gives 0, CameraHidden for cameras)
 --   TheBoss    Arthur Morgan: Dead Eye; marks up to DEADEYE_MARKS hostiles in sight, then a shot at each that never misses
+-- The ten more (2026-12-08): their Legendaries' signatures, and Poison Ivy's bloom (the healing itself is Config.HEALERS):
+--   Dragon     Kiryu Kazuma: Heat; an uppercut on his target, then a blue dragon aura: double damage, half the damage
+--              taken, hostiles near him thrown back and dazed each second
+--   Phantom    Lupin III: a calling card; a smoke bomb at his feet dazes the hostiles round him, the gang members' cash
+--              goes to you, he vanishes and strikes his target from the smoke
+--   Thorn      Poison Ivy: a bloom when one of the crew near her is hurt or hostiles close in: the crew near her healed
+--              at once, the hostiles round her rooted (dazed)
 -- Thomas Shelby's double ATM and robbery share are Crew.RosterService's (StreetATMs fires HeistEvents "atm").
 -- A stun is EnemyAI's own (the root's StunnedUntil, os.clock): no firing, no moving; the victim plays Dazed.
 local CollectionService = game:GetService("CollectionService")
@@ -33,6 +40,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
 
+local AnimeFX = require(ReplicatedStorage.Combat.AnimeFX)
 local Clips = require(ReplicatedStorage.Combat.Clips)
 local CrewConfig = require(ReplicatedStorage.Crew.Config)
 local DAMAGE_ATTRIBUTE = require(ReplicatedStorage.Blaster.Constants).DAMAGE_ATTRIBUTE
@@ -63,6 +71,11 @@ CrewAbilities.TUNING = {
 	RAGE_EVERY = 35, RAGE_SECONDS = 8, RAGE_MULT = 2, RAGE_REACH = 8, RAGE_PUSH = 4,
 	GHOST_RANGE = 80, GHOST47_EVERY = 60, GHOST47_SECONDS = 10,
 	DEADEYE_RANGE = 70, DEADEYE_EVERY = 30, DEADEYE_MARKS = 4, DEADEYE_MULT = 3, DEADEYE_AIM = 1.2, DEADEYE_GAP = 0.25,
+	-- the ten more (2026-12-08)
+	HEAT_RANGE = 10, HEAT_EVERY = 35, HEAT_SECONDS = 8, HEAT_MULT = 2, HEAT_GUARD = 0.5, HEAT_OPENER = 3, HEAT_REACH = 7,
+	HEAT_PUSH = 5, HEAT_STUN = 0.8,
+	CARD_RANGE = 30, CARD_EVERY = 30, CARD_RADIUS = 14, CARD_STUN = 3, CARD_CASH = 25, CARD_MAX = 4, CARD_HIDE = 2,
+	BLOOM_EVERY = 30, BLOOM_BELOW = 0.6, BLOOM_HEAL = 0.3, BLOOM_RADIUS = 14, BLOOM_ROOT = 3,
 }
 local T = CrewAbilities.TUNING
 local CAMERA_TAGS = { "CasinoCamera", "NewsStationCamera" }
@@ -71,6 +84,9 @@ local GAS = Color3.fromRGB(120, 220, 90)
 local METH_BLUE = Color3.fromRGB(60, 190, 255)
 local RAGE_RED = Color3.fromRGB(255, 40, 30)
 local GOLD = Color3.fromRGB(255, 200, 60)
+local DRAGON_BLUE = Color3.fromRGB(70, 150, 255)
+local IVY_GREEN = Color3.fromRGB(90, 210, 90)
+local CARD_WHITE = Color3.fromRGB(245, 240, 255)
 -- (all load in Studio, 2026-12-08)
 local SOUND = {
 	laugh = "rbxassetid://1601659619", -- Creator Store "Evil Laugh"
@@ -183,22 +199,10 @@ local function damageOf(ai: any): number
 	return (weapon and tonumber(weapon:GetAttribute(DAMAGE_ATTRIBUTE))) or 10
 end
 
-local function puff(at: Vector3, colour: Color3, size: number, count: number): BasePart
-	local part = Instance.new("Part")
-	part.Anchored, part.CanCollide, part.CanQuery, part.CanTouch = true, false, false, false
-	part.Transparency, part.Size, part.Position = 1, Vector3.one, at
-	local emitter = Instance.new("ParticleEmitter")
-	emitter.Color = ColorSequence.new(colour)
-	emitter.Size = NumberSequence.new(size * 0.6, size)
-	emitter.Transparency = NumberSequence.new(0.2, 1)
-	emitter.Lifetime = NumberRange.new(1.5, 3)
-	emitter.Speed = NumberRange.new(3, 8)
-	emitter.SpreadAngle = Vector2.new(180, 30)
-	emitter.Rate = 0
-	emitter.Parent = part
-	part.Parent = Workspace
-	emitter:Emit(count)
-	return part
+-- A cloud of the anime puff (Combat.AnimeFX, 2026-12-08) at `at`, `size` studs, in `colour`; lasting `seconds` if
+-- given. Returns its marker (a sound can ride it).
+local function puff(at: Vector3, colour: Color3, size: number, seconds: number?): BasePart
+	return AnimeFX.at(at, "Smoke", colour, size, seconds)
 end
 
 local function sound(parent: Instance, id: string, volume: number?)
@@ -209,15 +213,9 @@ local function sound(parent: Instance, id: string, volume: number?)
 	Debris:AddItem(s, 6)
 end
 
--- A neon ball at `at` that swells to `size` and fades: a blast's flash.
+-- An anime impact flash with a puff at `at`, `size` studs, in `colour` (a flask bursting, a power coming on).
 local function flash(at: Vector3, colour: Color3, size: number)
-	local ball = Instance.new("Part")
-	ball.Anchored, ball.CanCollide, ball.CanQuery, ball.CanTouch = true, false, false, false
-	ball.Shape, ball.Material, ball.Color = Enum.PartType.Ball, Enum.Material.Neon, colour
-	ball.Size, ball.Position, ball.Transparency = Vector3.one, at, 0.15
-	ball.Parent = Workspace
-	TweenService:Create(ball, TweenInfo.new(0.35, Enum.EasingStyle.Quad), { Size = Vector3.one * size, Transparency = 1 }):Play()
-	Debris:AddItem(ball, 0.4)
+	AnimeFX.at(at, "Flash", colour, size)
 end
 
 -- A thrown thing (the Joker's canister, Heisenberg's flask, Tony's grenades) on an arc from `from` to `to` over
@@ -247,16 +245,16 @@ local function hand(ai: any): Vector3
 	return if arm then arm.Position else ai.rootPart.Position + Vector3.new(0, 1.5, 0)
 end
 
--- A blast at `at`: the engine's explosion look (no physics: BlastPressure 0, no joints broken), the heists' boom, then
--- `damage` and a push to the hostiles of `ai` within `radius`.
+-- A blast at `at`: the anime explosion (Combat.AnimeFX Blast), the heists' boom, then `damage` and a push to the
+-- hostiles of `ai` within `radius`. An unseen engine Explosion stays as CameraShakeClient's cue (no physics:
+-- BlastPressure 0, no joints broken).
 local function blast(EnemyAI: any, ai: any, at: Vector3, radius: number, damage: number, push: number)
 	local boom = Instance.new("Explosion")
 	boom.Position, boom.BlastRadius, boom.BlastPressure, boom.DestroyJointRadiusPercent = at, radius, 0, 0
 	boom.ExplosionType = Enum.ExplosionType.NoCraters
+	boom.Visible = false
 	boom.Parent = Workspace
-	local cloud = puff(at, Color3.fromRGB(70, 65, 60), 5, 20)
-	sound(cloud, SOUND.boom, 0.7)
-	Debris:AddItem(cloud, 5)
+	sound(AnimeFX.at(at, "Blast", nil, radius * 1.4), SOUND.boom, 0.7)
 	for _, e in hostiles(EnemyAI, ai, at, radius) do
 		e.humanoid:TakeDamage(damage)
 		knock(e, at, push)
@@ -289,10 +287,7 @@ end
 -- while it lasts. A stunned enemy neither moves nor fires (EnemyAI's StunnedUntil).
 local function smoke(EnemyAI: any, at: Vector3, colour: Color3?, seconds: number?, radius: number?)
 	local last, reach = seconds or T.SMOKE_SECONDS, radius or T.SMOKE_RADIUS
-	local part = puff(at, colour or SMOKE, 9, 40)
-	local emitter = part:FindFirstChildOfClass("ParticleEmitter") :: ParticleEmitter
-	emitter.Rate = 25
-	Debris:AddItem(part, last + 3)
+	puff(at, colour or SMOKE, 9, last)
 	task.spawn(function()
 		for _ = 1, last do
 			for e in EnemyAI._activeEnemies do
@@ -305,7 +300,6 @@ local function smoke(EnemyAI: any, at: Vector3, colour: Color3?, seconds: number
 			end
 			task.wait(1)
 		end
-		emitter.Enabled = false
 	end)
 end
 
@@ -330,6 +324,7 @@ local function dash(ai: any, e: any, damage: number?)
 		end
 		if up(e) then
 			e.humanoid:TakeDamage(damage or damageOf(ai) * T.DASH_MULT)
+			AnimeFX.at(goalRoot.Position, "Slash", nil, 7)
 		end
 	end)
 end
@@ -407,6 +402,36 @@ local function offer(EnemyAI: any, owner: Player, e: any)
 	end)
 end
 
+-- A rage on `ai` for `seconds` (Trevor's, Kiryu's Heat): an outline and anime flames (AnimeFX.aura) in `colour`, its
+-- weapon's damage times `mult`, and each second the hostiles within `reach` pushed `push` studs (and dazed `daze` s). The
+-- weapon goes back to its own damage after, unless its gear changed meanwhile (CrewService set the new gun's).
+local function rage(EnemyAI: any, ai: any, colour: Color3, seconds: number, mult: number, reach: number, push: number,
+	daze: number?)
+	local root = ai.rootPart
+	outline(ai.character, colour, 0.55, seconds)
+	AnimeFX.aura(ai.character:FindFirstChild("UpperTorso") or root, colour, seconds)
+	local weapon = ai.weapon
+	local before = weapon and tonumber(weapon:GetAttribute(DAMAGE_ATTRIBUTE))
+	if before then
+		weapon:SetAttribute(DAMAGE_ATTRIBUTE, before * mult)
+	end
+	for _ = 1, seconds do
+		task.wait(1)
+		if ai.destroyed then
+			break
+		end
+		for _, e in hostiles(EnemyAI, ai, root.Position, reach) do
+			knock(e, root.Position, push)
+			if daze then
+				stun(e, daze)
+			end
+		end
+	end
+	if before and weapon.Parent and weapon:GetAttribute(DAMAGE_ATTRIBUTE) == before * mult then
+		weapon:SetAttribute(DAMAGE_ATTRIBUTE, before)
+	end
+end
+
 -- Tank Tina's shield: a riot shield held in front of the chest while she braces.
 local function shieldOn(ai: any): BasePart?
 	local torso = ai.character:FindFirstChild("UpperTorso") :: BasePart?
@@ -463,6 +488,7 @@ function CrewAbilities.step(owner: Player, crew: { any }, now: number, ctx: any)
 		member.cd = member.cd or {}
 		local cd, key, root = member.cd, CrewConfig.ability(member.key), ai.rootPart -- (the icons run a built one, 2026-12-07)
 		local ready = now >= (cd[key] or 0)
+		local cdBefore = cd[key]
 		local foe = ai.target and enemyOf(EnemyAI, ai.target)
 		local foeDist = foe and (foe.rootPart.Position - root.Position).Magnitude or math.huge
 		if key == "Brick" then
@@ -473,6 +499,7 @@ function CrewAbilities.step(owner: Player, crew: { any }, now: number, ctx: any)
 					if not ai.destroyed and up(foe) then
 						knock(foe, root.Position, T.SHOVE_PUSH)
 						stun(foe, T.SHOVE_STUN)
+						AnimeFX.at(foe.rootPart.Position, "Hit", nil, 5)
 					end
 				end)
 			end
@@ -496,6 +523,7 @@ function CrewAbilities.step(owner: Player, crew: { any }, now: number, ctx: any)
 						if not ai.destroyed and up(target) then
 							target.humanoid:TakeDamage(damageOf(ai))
 							stun(target, T.UPPERCUT_STUN)
+							AnimeFX.at(target.rootPart.Position + Vector3.new(0, 1, 0), "Hit", nil, 5)
 						end
 					end)
 				end
@@ -614,36 +642,13 @@ function CrewAbilities.step(owner: Player, crew: { any }, now: number, ctx: any)
 					if ai.destroyed then
 						return
 					end
-					Debris:AddItem(puff(root.Position - Vector3.new(0, 2.5, 0), Color3.fromRGB(150, 130, 105), 4, 30), 4)
-					flash(root.Position - Vector3.new(0, 2, 0), RAGE_RED, 14)
+					AnimeFX.at(root.Position - Vector3.new(0, 2, 0), "Slam", RAGE_RED, T.SLAM_RANGE * 1.6)
 					for _, e in hostiles(EnemyAI, ai, root.Position, T.SLAM_RANGE) do
 						e.humanoid:TakeDamage(T.SLAM_DAMAGE)
 						knock(e, root.Position, T.SLAM_PUSH)
 						stun(e, T.SLAM_STUN)
 					end
-					outline(ai.character, RAGE_RED, 0.55, T.RAGE_SECONDS)
-					local fire = Instance.new("Fire")
-					fire.Color, fire.SecondaryColor, fire.Size, fire.Heat = RAGE_RED, Color3.fromRGB(255, 150, 40), 6, 4
-					fire.Parent = ai.character:FindFirstChild("UpperTorso") or root
-					Debris:AddItem(fire, T.RAGE_SECONDS)
-					local weapon = ai.weapon
-					local before = weapon and tonumber(weapon:GetAttribute(DAMAGE_ATTRIBUTE))
-					if before then
-						weapon:SetAttribute(DAMAGE_ATTRIBUTE, before * T.RAGE_MULT)
-					end
-					for _ = 1, T.RAGE_SECONDS do
-						task.wait(1)
-						if ai.destroyed then
-							break
-						end
-						for _, e in hostiles(EnemyAI, ai, root.Position, T.RAGE_REACH) do
-							knock(e, root.Position, T.RAGE_PUSH)
-						end
-					end
-					-- back to his own damage, unless his gear changed meanwhile (CrewService set the new gun's)
-					if before and weapon.Parent and weapon:GetAttribute(DAMAGE_ATTRIBUTE) == before * T.RAGE_MULT then
-						weapon:SetAttribute(DAMAGE_ATTRIBUTE, before)
-					end
+					rage(EnemyAI, ai, RAGE_RED, T.RAGE_SECONDS, T.RAGE_MULT, T.RAGE_REACH, T.RAGE_PUSH)
 				end)
 			end
 		elseif key == "Jester" then -- the Joker's laughing gas
@@ -673,10 +678,9 @@ function CrewAbilities.step(owner: Player, crew: { any }, now: number, ctx: any)
 					end
 					lob(hand(ai), at, METH_BLUE, Enum.Material.Glass, 0.45, function(spot)
 						flash(spot, METH_BLUE, T.FLASK_RADIUS * 1.6)
-						local cloud = puff(spot, METH_BLUE, 6, 30)
+						local cloud = puff(spot, METH_BLUE, 6)
 						sound(cloud, SOUND.glass)
 						sound(cloud, SOUND.boom, 0.5)
-						Debris:AddItem(cloud, 5)
 						for _, e in hostiles(EnemyAI, ai, spot, T.FLASK_RADIUS) do
 							e.humanoid:TakeDamage(T.FLASK_DAMAGE)
 							stun(e, T.FLASK_STUN)
@@ -831,11 +835,103 @@ function CrewAbilities.step(owner: Player, crew: { any }, now: number, ctx: any)
 									sound(root, (fireSound :: Sound).SoundId, 0.8)
 								end
 								e.humanoid:TakeDamage(damageOf(ai) * T.DEADEYE_MULT) -- every shot hits
+								AnimeFX.at(e.rootPart.Position, "Hit", RAGE_RED, 4)
 							end
 							task.wait(T.DEADEYE_GAP)
 						end
 					end)
 					ctx.news(owner, `{member.name}: Dead Eye.`)
+				end
+			end
+		elseif key == "Dragon" then -- Kiryu Kazuma's Heat
+			if ready and foe and foeDist <= T.HEAT_RANGE then
+				cd[key] = now + T.HEAT_EVERY
+				play(member, ai, "CrewUppercut")
+				local target = foe
+				task.delay(T.UPPERCUT_AT, function()
+					if not ai.destroyed and up(target) then
+						target.humanoid:TakeDamage(damageOf(ai) * T.HEAT_OPENER)
+						AnimeFX.at(target.rootPart.Position + Vector3.new(0, 1, 0), "Hit", DRAGON_BLUE, 8)
+						knock(target, root.Position, T.HEAT_PUSH)
+						stun(target, T.HEAT_STUN * 2)
+					end
+				end)
+				flash(root.Position, DRAGON_BLUE, 12)
+				sound(root, SOUND.whoosh, 0.7)
+				-- half of every hit while it lasts given back (HealthChanged fires again for the refund: equal, so passed)
+				local humanoid = ai.humanoid
+				local last = humanoid.Health
+				local guard = humanoid.HealthChanged:Connect(function(health: number)
+					if health < last and health > 0 then
+						last = health + (last - health) * T.HEAT_GUARD
+						humanoid.Health = last
+					else
+						last = health
+					end
+				end)
+				task.spawn(function()
+					rage(EnemyAI, ai, DRAGON_BLUE, T.HEAT_SECONDS, T.HEAT_MULT, T.HEAT_REACH,
+						T.HEAT_PUSH, T.HEAT_STUN)
+					guard:Disconnect()
+				end)
+				ctx.news(owner, `{member.name}: the Dragon of Dojima.`)
+			end
+		elseif key == "Phantom" then -- Lupin III's calling card
+			if ready and foe and foeDist <= T.CARD_RANGE then
+				cd[key] = now + T.CARD_EVERY
+				local at = root.Position
+				AnimeFX.at(at, "Card", CARD_WHITE, 10)
+				sound(root, SOUND.whoosh, 0.7)
+				local stolen = 0
+				for _, e in hostiles(EnemyAI, ai, at, T.CARD_RADIUS) do
+					stun(e, T.CARD_STUN)
+					if e.character:GetAttribute("Faction") == "Criminal" and stolen < T.CARD_CASH * T.CARD_MAX then
+						stolen += T.CARD_CASH -- (a gang member's; police only dazed)
+					end
+				end
+				local stats = owner:FindFirstChild("leaderstats")
+				local cash = stats and stats:FindFirstChild("Cash")
+				if stolen > 0 and cash and cash:IsA("ValueBase") then
+					(cash :: any).Value += stolen
+				end
+				vanish(EnemyAI, ai, T.CARD_HIDE)
+				local target = foe
+				task.delay(T.CARD_HIDE * 0.6, function()
+					if not ai.destroyed and up(target) then
+						play(member, ai, "CrewDash")
+						dash(ai, target)
+					end
+				end)
+				ctx.news(owner, if stolen > 0 then `{member.name} left his calling card: ${stolen} lifted.`
+					else `{member.name} left his calling card.`)
+			end
+		elseif key == "Thorn" then -- Poison Ivy's bloom
+			if ready then
+				local healer = CrewConfig.HEALERS.Thorn
+				local hurt = {}
+				for _, other in crew do
+					local otherAi = ctx.alive(other)
+					if otherAi and (otherAi.rootPart.Position - root.Position).Magnitude <= healer.range then
+						table.insert(hurt, otherAi)
+					end
+				end
+				local low = false
+				for _, otherAi in hurt do
+					low = low or otherAi.humanoid.Health < otherAi.humanoid.MaxHealth * T.BLOOM_BELOW
+				end
+				local near = hostiles(EnemyAI, ai, root.Position, T.BLOOM_RADIUS)
+				if low or #near > 0 then
+					cd[key] = now + T.BLOOM_EVERY
+					AnimeFX.at(root.Position - Vector3.new(0, 1, 0), "Bloom", IVY_GREEN, T.BLOOM_RADIUS * 2)
+					for _, otherAi in hurt do
+						local humanoid = otherAi.humanoid
+						humanoid.Health = math.min(humanoid.MaxHealth, humanoid.Health + humanoid.MaxHealth * T.BLOOM_HEAL)
+						ctx.burst(otherAi, IVY_GREEN)
+					end
+					for _, e in near do
+						stun(e, T.BLOOM_ROOT)
+					end
+					ctx.news(owner, `{member.name}: let it bloom.`)
 				end
 			end
 		elseif key == "Glitch" then
@@ -873,6 +969,9 @@ function CrewAbilities.step(owner: Player, crew: { any }, now: number, ctx: any)
 			then
 				hidden = true
 			end
+		end
+		if cd[key] ~= cdBefore and (cd[key] or 0) > now then -- it just used its ability: the grin (Crew.Faces, 2026-12-08)
+			ai.character:SetAttribute("AbilityAt", Workspace:GetServerTimeNow())
 		end
 	end
 	local character = owner.Character

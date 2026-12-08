@@ -2,7 +2,7 @@
 type: trap
 tags: [trap, physics, character, humanoid, raycast]
 updated: 2026-12-08
-sources: ["70 Batches/FPS System/FPS-Carried-Weapons-Absorbed-Hits.md", "70 Batches/FPS System/FPS-Clustered-Enemies-Stop-Attacking.md", "70 Batches/FPS System/Enemies-Climbing-Each-Other-And-Nameplate-Gap.md", "70 Batches/FPS System/FPS-Shotgun-Kill-Knockback.md", "70 Batches/FPS System/FPS-RPG-Gamepass-Launcher.md", "70 Batches/FPS System/FPS-Viewmodel-KeyframeSequence-Export.md", "70 Batches/FPS System/FPS-Knife-Bleed-Melee.md", "70 Batches/FPS System/FPS-Baton-Stun-Becomes-A-Stagger.md", "OBT Vault/50 Engine Traps/Physics and Character Traps.md (generic traps)", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-1-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-2-report.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
+sources: ["[[2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]", "70 Batches/FPS System/FPS-Carried-Weapons-Absorbed-Hits.md", "70 Batches/FPS System/FPS-Clustered-Enemies-Stop-Attacking.md", "70 Batches/FPS System/Enemies-Climbing-Each-Other-And-Nameplate-Gap.md", "70 Batches/FPS System/FPS-Shotgun-Kill-Knockback.md", "70 Batches/FPS System/FPS-RPG-Gamepass-Launcher.md", "70 Batches/FPS System/FPS-Viewmodel-KeyframeSequence-Export.md", "70 Batches/FPS System/FPS-Knife-Bleed-Melee.md", "70 Batches/FPS System/FPS-Baton-Stun-Becomes-A-Stagger.md", "OBT Vault/50 Engine Traps/Physics and Character Traps.md (generic traps)", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-1-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-2-report.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
 # Physics and Character Traps
@@ -242,3 +242,12 @@ A beat point within 8 to 14 studs of an upstairs post can be in the air over the
 - **Blocky fists are a stud wide, so a prop gripped inside the fist vanishes.** A radio showed only its antenna, and a flashlight disappeared into the pistol grip. Grip the prop in front of or on top of the fist, measured at the clip's hold frame with the clip frozen on a bench rig (`HeldProps.GRIPS`).
 - **A prop model with unwelded parts falls apart in the hand.** Only the part welded to the hand follows; the rest stays behind or drops. `HeldProps.attach` welds every part to the main part and makes them massless and non-colliding.
 [[70 Batches/2026-12-07 Night Real Names Idles Props Police Crew Polish|2026-12-07 Night Real Names Idles Props Police Crew Polish]]
+
+## FaceControls names are per side (2026-12-08)
+A dynamic head's `FaceControls` has `LeftNoseWrinkler`, `LeftLipCornerPuller`, `LeftEyeClosed` and so on (with the Right twins), not `NoseWrinkler`; `JawDrop` and `LipPresser` are single. [[70 Batches/2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew|2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]
+
+## Full-body idles freeze a walker's legs (2026-12-08)
+The UGC phone idles move the whole body: played as an Action on a walking character they hold its legs. Play them only while it stands relaxed (the crew's `relax`), or as the character's whole gait (civilians' `PHONE_GAIT`). [[70 Batches/2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew|2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]
+
+## A FaceCamera-off Beam's width runs along its attachments' Y axis (2026-12-08)
+A turf wall built as a Beam lay flat on the floor until each attachment's Y axis pointed along the edge: the width spreads along that axis, and the Beam faces its Z. [[70 Batches/2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew|2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]

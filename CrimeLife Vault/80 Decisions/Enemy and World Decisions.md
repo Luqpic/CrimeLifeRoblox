@@ -2,7 +2,7 @@
 type: decision
 tags: [decision, enemies, npc, movement]
 updated: 2026-12-08
-sources: ["CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Enemy-Roster-Rework-3-New-Recruits.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Sprint-Landing-Dead-Stop.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-All-Landings-Dead-Stop.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Quest-Givers-Law-Enforcement-Outfits.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Miss-Tracers-And-Spawn-Cap.md"]
+sources: ["[[2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Enemy-Roster-Rework-3-New-Recruits.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Sprint-Landing-Dead-Stop.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-All-Landings-Dead-Stop.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Quest-Givers-Law-Enforcement-Outfits.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Miss-Tracers-And-Spawn-Cap.md"]
 ---
 
 # Enemy and World Decisions
@@ -61,3 +61,8 @@ Calls about enemies, NPCs and how the player moves. The code is in [[Enemies and
 
 ## 2026-12-05 evening: personal space
 - Claude's call (from the developer's doubled-overhead screenshot): no two enemies stand within 2.2 studs; a guard on its post walks on. [[70 Batches/2026-12-05 Evening Stomp Facing Death Cam Cuff View Worker Civilians|2026-12-05 Evening Stomp Facing Death Cam Cuff View Worker Civilians]]
+
+## 2026-12-08: UGC moves, turf look
+- **UGC packs for crew, police and civilians** (developer: "use the UGC animations from the marketplace ... Redo for all of them"); civilians draw from six everyday packs only (developer's picker words); the player's sprint stays (picker). [[70 Batches/2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew|2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]
+- **Turf look per viewer, built on the client** (Claude's call): colours differ by who looks, so the server only publishes `Floor`. Cost if wrong: none; a server-built wall would need one per player.
+- **Phones from UGC packs** (picker "a UGC phone pack"): Texting for The Professor and the hack, On the Phone for Saul and civilians.

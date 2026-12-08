@@ -9,7 +9,9 @@ Clips.ids = {
 	Choked = "rbxassetid://84852849800147", -- hands at the throat, legs kicking (the takedown's victim)
 	RepairKneel = "rbxassetid://121944371724979", -- down onto one knee, working at something in front
 	RepairLoop = "rbxassetid://90730140087815", -- kneeling, working it in a loop
-	DeviceBrowse = "rbxassetid://115684067438169", -- a device held in front, scrolled
+	-- a phone in both hands at the chest (2026-12-08: the UGC "Phone Texting" idle, dvdko Animations, bundle 63383364374504;
+	-- the Route C clip it replaced bent the legs)
+	DeviceBrowse = "rbxassetid://135965585030273",
 	-- The Crime* set (Blender, uploaded 2026-11-20):
 	CrimeRegister = "rbxassetid://86275032162106", -- grabbing cash from a drawer, hands in turn
 	CrimeType = "rbxassetid://94136719654492", -- typing at a desk

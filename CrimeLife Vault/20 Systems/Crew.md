@@ -2,7 +2,7 @@
 type: system
 tags: [system, crew, npc-ai, enemies]
 updated: 2026-12-08
-sources: ["[[2026-12-06 Crew B2 One Follower]]", "[[2026-12-06 Crew B3 Roster and Recruit Crate]]", "[[2026-12-06 Crew B4 Crew Menu]]", "[[2026-12-06 Crew B5 Training and Upgrades]]", "[[2026-12-06 Crew B6 Characters Looks Traits Abilities]]", "[[2026-12-07 Crew Icons]]", "[[2026-12-07 Night Real Names Idles Props Police Crew Polish]]", "[[Crew Roster Plan]]", "CrimeLifeRoblox/CityScripts/ServerScriptService.Crew.CrewService.luau"]
+sources: ["[[2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]", "[[2026-12-06 Crew B2 One Follower]]", "[[2026-12-06 Crew B3 Roster and Recruit Crate]]", "[[2026-12-06 Crew B4 Crew Menu]]", "[[2026-12-06 Crew B5 Training and Upgrades]]", "[[2026-12-06 Crew B6 Characters Looks Traits Abilities]]", "[[2026-12-07 Crew Icons]]", "[[2026-12-07 Night Real Names Idles Props Police Crew Polish]]", "[[Crew Roster Plan]]", "CrimeLifeRoblox/CityScripts/ServerScriptService.Crew.CrewService.luau"]
 ---
 
 # Crew
@@ -25,6 +25,9 @@ A player's own criminal crew: NPCs who follow you, ride in your car and fight po
 | Save | profile `crew*` fields ([[Persistence and Saves]]) |
 | 3D portraits | `ReplicatedStorage.Crew.Portrait`: look, copy, aim, animate and fill a ViewportFrame; used by the crate (`Gacha.CrateStage`, `CrateGui.CrateController`), the crew menu (slot cards, picker tiles) and the admin CREW tab |
 | Hand props | `ReplicatedStorage.HeldProps` (models and grips, `attach`, `clear`); the crew's in `Config.PROP_IDLE` |
+| Turf look | `ReplicatedStorage.Crew.TurfLook` (client: walls, motes, overhead), run by `StarterPlayerScripts.TurfVisuals`; `TurfService` publishes each turf's `Floor` |
+| Faces | `ReplicatedStorage.Crew.Faces` (FaceControls poses and the mood pick), run by `StarterPlayerScripts.CrewFacesRunner` |
+| Ability VFX | `ReplicatedStorage.Combat.AnimeFX` (Blender flipbook recipes, markers), played by `StarterPlayerScripts.AnimeFXRunner` |
 | Crew fade | `StarterPlayer.StarterPlayerScripts.CrewFade`: your own member covering you on screen fades for you |
 | Demo switch | Workspace attribute `CrewDemo`: that many Rookies per player instead of the roster (a load test; at most 18; nil or 0: the roster; off in the saved place) |
 
@@ -37,7 +40,7 @@ A player's own criminal crew: NPCs who follow you, ride in your car and fight po
 - **HUD:** `StarterGui.CrewFightGui` (turf, fight, invite and how-to-play cards); map pins per turf.
 - **Slots and new players:** slot 1 is open from the start; a new profile has one free recruit roll.
 **Roster and slots** (B3, `Crew.Config` + `RosterService`).
-- 35 characters (8 Common, 8 Rare, 11 Epic, 8 Legendary; the last 10 are the icons), one of each per player: a duplicate is a star (1 to 5), past 5 the weapon crate's duplicate cash.
+- 45 characters (10 Common, 11 Rare, 14 Epic, 10 Legendary; the ten after Jack Sparrow came 2026-12-08), one of each per player: a duplicate is a star (1 to 5), past 5 the weapon crate's duplicate cash.
 - Five slots: 1 opens once the guided first robbery is over (or skipped, or a profile from before it), 2 at level 5, 3 at level 15, 4 ($15,000) and 5 ($50,000) bought in order (`BuySlot`, from the crew menu's locked cards).
 - Slots 1 to 3 come out with you; 4 and 5 guard your plot (posts in a line of five at the plot, `homeSpot`).
 - Empty open slots take the best members in no slot (`autofill`), on a recruit, a level up or the end of the guided robbery.
@@ -94,14 +97,22 @@ A player's own criminal crew: NPCs who follow you, ride in your car and fight po
 - **The icons** (2026-12-07, [[70 Batches/2026-12-07 Crew Icons|2026-12-07 Crew Icons]]): the last 10 keys (Jester to Jackdaw), Avatar Shop items.
 - **Real names** (2026-12-07 night, [[70 Batches/2026-12-07 Night Real Names Idles Props Police Crew Polish|2026-12-07 Night Real Names Idles Props Police Crew Polish]]): all 35 carry the real TV, film and game names (Lamar, Jesse Pinkman, Thomas Shelby, Joker...; the list is in the batch note). **The keys are unchanged** (`Goldie` is Agent 47, `Rookie` is Lamar), so saved rosters need no remap and the homage names later are a data edit of `name`. 26 new Avatar Shop looks; `dress` paints the welded block head (`Head.ClassicHead`) with the look's skin (the description leaves it light orange). Four Epic icons still reuse a built ability: `Config.ABILITY_OF` (Mayhem Knuckles, RedMask Whisper, Nitro Rocket, Jackdaw Ghost). **Every ability check goes through `Config.ability(key)`** (CrewService, CrewAbilities, `RosterService.outInCity`, `memberStats`): a new ability check that compares `member.key` directly misses the icons.
 - **Traits** (`Config.TRAITS`, `memberStats`): health, damage, speed (walk and chase) and accuracy (aim errors divided) multiply on top of level and stars; `noFight` is forced peaceful; `taunt` sets `Taunt` = 60 and police take that member first while its owner is wanted (`EnemyAI:_findTaunter`).
-- **Abilities without clips** (`CrewService.abilities`): Patch heals 2 % every 2 s within 30 studs and revives a downed member in 15 s once per life; The Boss (Arthur Morgan) lifts the others' damage 15 % while out (the rally went 2026-12-07 night: he has Dead Eye); Lookout Lou warns once when police come within 120 studs while the owner is wanted (20 s apart); Thomas Shelby (`RazorTom`, Goldie's until 2026-12-07 night) adds 20 % to a banked robbery (`RosterService`). Lines not built read "· SOON" in the sheet (`Config.ABILITY_LIVE`; all 16 built since 2026-12-06).
+- **Abilities without clips** (`CrewService.abilities`): the healers in `Config.HEALERS` (Saul 2 % every 2 s within 30 studs and a 15 s revive; since 2026-12-08 Nairobi, Polly Gray with an 8 s revive, Poison Ivy) heal everyone near them with a green pulse, the fastest revive up wins, once per healer life; The Boss (Arthur Morgan) lifts the others' damage 15 % while out (the rally went 2026-12-07 night: he has Dead Eye); Lookout Lou warns once when police come within 120 studs while the owner is wanted (20 s apart); Thomas Shelby (`RazorTom`, Goldie's until 2026-12-07 night) adds 20 % to a banked robbery (`RosterService`). Lines not built read "· SOON" in the sheet (`Config.ABILITY_LIVE`; all 16 built since 2026-12-06).
 - **Abilities with clips and at robberies** (`Crew.CrewAbilities.step`, after `abilities` each tick, numbers in `TUNING`): Brick shove, Knuckles' third-hit uppercut, Echo's decoy, Blaze's smoke, Viper's dash strike, Titan's slam (EnemyAI's `StunnedUntil` plus Dazed; pushes by pivot steps), Tank Tina's shield cover (`Taunt`), Rocket's shake-off (owner `ShakeOff`, read by `Traffic.PoliceCars`), Ghost's 5 s `CrewHidden` (`EnemyAI:_hostileTo`), Glitch blinds a casino or NewsStation camera while the owner robs, Professor tells the safe code (`HeistEvents.codes`), Whisper's `CameraHidden` while the owner crouches near her (`CasinoCamera:Update`). Thomas Shelby doubles a street ATM every 5 min (`RosterService`, `HeistEvents` "atm"). Clips: `Combat.Clips` uses `CrewShove` to `CrewBrace`. [[70 Batches/2026-12-06 Crew Ability Clips|2026-12-06 Crew Ability Clips]]
 - **The Legendary eight** (2026-12-07 night, `CrewAbilities`, own keys, VFX made in code): Joker's laughing gas (stun, can't shoot), Heisenberg's blue flask (blast and stun), Don Corleone's offer (a gang member joins for 15 s), John Wick's dash (downs up to 3), Tony Montana's grenade volley, Trevor's rampage (slam, 2x damage, push), Agent 47's ghost (`Ghosted`: `Stealth.noticeRange` 0, `CameraHidden`), Arthur Morgan's Dead Eye (4 marked shots that never miss). Numbers and cooldowns in `TUNING` and the batch note.
 
-**Idles and props** (2026-12-07 night):
-- **Own idle:** `Config.IDLE`, one of Roblox's pack idles per character, through EnemyAI's `AnimIdle`; the crate, line-up and admin viewer use `Config.idleAnimation`.
+**Idles, moves and props** (2026-12-07 night; moves 2026-12-08):
+- **Own moves:** `Config.MOTION` (`Config.IDLE` until 2026-12-08), one UGC marketplace pack's `{ idle, walk, run }` per character, through EnemyAI's `AnimIdle`, `AnimWalk`, `AnimRun` (`Config.motion`); the crate, line-up and admin viewer play the idle (`Config.idleAnimation`), the line-up walk the pack walk.
 - **Relaxed:** calm and still for `RELAX_AFTER` (1.5 s), a member puts the gun away (`EnemyAI:setHolstered`) and plays its idle; it draws the moment it sets off (`follow`, `keepPost`) or fights.
 - **Prop idles:** `Config.PROP_IDLE` and `Config.holdProp`: Tony Montana's cash count, Thomas Shelby's coin flip (a `Coin` Motor6D the clip keys), Danny Ocean's cards, Heisenberg's flask, Saul and The Professor's phones. Arm layers at Action over the idle; Route C clips (`Blender/_skill/CrimeLife/Civilians/crew_idle_clips.py`).
+
+**The ten more** (2026-12-08, [[70 Batches/2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew|2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]): Nairobi, Sweet, Polly Gray, Mike Ehrmantraut, Catwoman, Poison Ivy, Goro Majima, Hans Gruber, Kiryu Kazuma, Lupin III. Mike, Catwoman, Majima and Gruber reuse built abilities (`ABILITY_OF`); Kiryu's Heat (opener, blue aura, half damage taken; shares `rage` with Trevor), Lupin's Calling card (daze, $25 a gang member) and Ivy's Bloom (heal 30 %, root) are new in `CrewAbilities` (`TUNING` `HEAT_*`, `CARD_*`, `BLOOM_*`).
+
+**Faces** (2026-12-08): each look's `head` is a marketplace dynamic head (unhoIygraiI's classic series), put on by `dress`, tinted the skin, the model marked `OwnFace` (`NpcFaces` skips it). `Crew.Faces` poses FaceControls within 80 studs: blink every 2 to 5 s, frown while `Aware`, grin after an ability (`AbilityAt`), wince when hit; `Portrait` smiles in the crate.
+
+**Ability VFX** (2026-12-08): every crew effect is a `Combat.AnimeFX` recipe (Blender flipbooks); the server drops a tagged marker and each client plays it. Live once the sheet ids are in `AnimeFX.SHEETS` (blocked on the upload, [[Open Items]]).
+
+**Turf look** (2026-12-08): `Crew.TurfLook` gives each turf a light wall up its edges with rising motes (Rei's Particle Pack textures) and an overhead with the holder's head (the skull while the gang holds it), red for the gang, green yours, gold another player's; the city map's turf pins show the same head and colour.
 
 **Crate reveal** (2026-12-07 night): a single roll, or a ten with an Epic or better best, ends on a hero step: the character rises on the pedestal with its idle and prop, the ring and a spotlight in the tier colour, sparks, a tier sting (APM, `CrateStage` `STINGS`), shake and coins for a Legendary. The reveal card plays the character; the ten grid shows still busts. The card faces on the stage keep letters (a ViewportFrame draws nothing in that SurfaceGui).
 
@@ -120,6 +131,8 @@ Measured 2026-12-06: about 0.25 ms of server time a second per member (18 member
 - `ai.currentLocomotionSet` lags the real velocity by about a second: test `member.moving` (set in `follow` and `keepPost`), not the set, for anything that must react at once (the prop drop).
 - The looks in `ReplicatedStorage.CrewLooks` are named `Crew_<key>`.
 - Studio Play starts each session with an empty roster: give members with `RosterService.adminGive` and `manage("swap")` from a temporary server Script (an `execute_luau` require is a separate module copy), and set `Level` 20 for slots 2 and 3.
+- `HeldProps` finds its prop models among its own children: a fresh clone of it (the Edit cache trick) attaches nothing once the clone is destroyed; require the real module.
+- Slots 2 and 3 open by the player's `Level` attribute, not the profile: set it in Play tests.
 - A name longer than the slot card wraps out of it: titles go through `fitText` (CrewController), not `TextScaled` ([[UI Layout Traps]]).
 
 ## History
@@ -132,4 +145,5 @@ Measured 2026-12-06: about 0.25 ms of server time a second per member (18 member
 - 2026-12-06: the 13 clip and robbery abilities, 7 clips ([[70 Batches/2026-12-06 Crew Ability Clips|2026-12-06 Crew Ability Clips]]).
 - 2026-12-06 night: B6 looks, traits and the abilities without clips ([[70 Batches/2026-12-06 Crew B6 Characters Looks Traits Abilities|2026-12-06 Crew B6 Characters Looks Traits Abilities]]).
 - 2026-12-07: the 10 icons ([[70 Batches/2026-12-07 Crew Icons|2026-12-07 Crew Icons]]).
+- 2026-12-08: the turf look, UGC moves for all 45, prop grips, phone packs, ten more (three healers), marketplace faces, Blender VFX ([[70 Batches/2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew|2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]).
 - 2026-12-07 night: real names, own idles, prop idles, the Legendary eight, the crate hero, busts and the crew fade ([[70 Batches/2026-12-07 Night Real Names Idles Props Police Crew Polish|2026-12-07 Night Real Names Idles Props Police Crew Polish]]).

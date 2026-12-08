@@ -1,8 +1,8 @@
 ---
 type: trap
 tags: [trap, sound, assets, animation, images]
-updated: 2026-12-03
-sources: ["CLAUDE.md (Known traps)", "70 Batches/FPS System/FPS-Fall-Animation-Dead-Asset.md", "70 Batches/FPS System/FPS-Figma-1to1-Image-Export-And-Font-Fix.md", "70 Batches/FPS System/FPS-Skins-Card-Preview-Hover-Feedback-Vip-On-Hold.md", "70 Batches/FPS System/FPS-Viewmodel-KeyframeSequence-Export.md", "70 Batches/Robbery System/Slice-Transparency-And-Anchor-Fixes.md", "70 Batches/FPS System/FPS-Weapon-Icon-Decals.md", "CrimeLifeRoblox/FPSSystem/ViewmodelAnimations/README.md", "OBT Vault/50 Engine Traps/Sound and Asset Traps.md (generic traps)", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-3-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/progress.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
+updated: 2026-12-08
+sources: ["[[2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]", "CLAUDE.md (Known traps)", "70 Batches/FPS System/FPS-Fall-Animation-Dead-Asset.md", "70 Batches/FPS System/FPS-Figma-1to1-Image-Export-And-Font-Fix.md", "70 Batches/FPS System/FPS-Skins-Card-Preview-Hover-Feedback-Vip-On-Hold.md", "70 Batches/FPS System/FPS-Viewmodel-KeyframeSequence-Export.md", "70 Batches/Robbery System/Slice-Transparency-And-Anchor-Fixes.md", "70 Batches/FPS System/FPS-Weapon-Icon-Decals.md", "CrimeLifeRoblox/FPSSystem/ViewmodelAnimations/README.md", "OBT Vault/50 Engine Traps/Sound and Asset Traps.md (generic traps)", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-3-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/progress.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
 # Sound and Asset Traps
@@ -93,3 +93,15 @@ Catalog hairs come in colour variants that share `MeshId` and `TextureID` (the c
 
 ## Catalog search: v2 with assetTypeIds; details in Studio (2026-12-03)
 The catalog v1 search with `Category` / `Subcategory` answered 400; v2 with `assetTypeIds` works. The batch item-details POST answered 429 again and again: read prices in Studio with `MarketplaceService:GetProductInfoAsync` instead. [[70 Batches/2026-12-03 Arrests Death Causes Unique Civilians|2026-12-03 Arrests Death Causes Unique Civilians]]
+
+## Uploads answer 401 after a network drop (2026-12-08)
+After Studio lost Roblox for a while (SslConnectFail, timeouts), its uploads (`upload_image`) answered 401 "User is not authenticated" while everything else worked; the fix is signing in to Studio again. The Open Cloud route needs the file's folder approved in Assistant Settings, MCP Permissions. Never copy files around either rule. [[70 Batches/2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew|2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]
+
+## A Roblox outage skips ApplyDescription silently (2026-12-08)
+While roblox.com is unreachable, `ApplyDescription` leaves the template's clothes on with no warning, and sounds fail to load. Check from the shell (`curl` to roblox.com) before debugging the code. [[70 Batches/2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew|2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]
+
+## The catalog web API throttles a sweep; Studio's search doesn't (2026-12-08)
+`catalog.roblox.com` answered 429 for 30 min after a sweep. `AvatarEditorService:SearchCatalog` in Studio worked (about 12 to 16 searches, then a pause; 4 s apart) and its results carry each bundle's items, so no detail calls are needed. [[70 Batches/2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew|2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]
+
+## Bench every UGC pack before using it (2026-12-08)
+Of the marketplace packs tried: one idle failed to load entirely (a thief pack), a cat pack walked on all fours, a grandpa pack leaned 30° and ran at walking pace, one "Realistic Male" walked with the arms up. Some old clothing images exist but never render on the rig. Pose every pack's idle, walk and run on a rig and look before writing an id. [[70 Batches/2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew|2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]

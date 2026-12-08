@@ -153,7 +153,9 @@ end
 
 -- The gangs' turfs (crew phase B7, 2026-12-07, in place of the quest givers; ReplicatedStorage.Crew.Turfs from
 -- Crew.TurfService): a pin each with the gang's name in red, the holder's in gold, YOUR TURF in green; a tap routes there.
-local TURF_GANG, TURF_MINE = Color3.fromRGB(255, 96, 96), Color3.fromRGB(155, 225, 93)
+-- The skull while the gang holds it, the holder's head once a player does (2026-12-08; colours from Crew.TurfLook, the
+-- turf's look in the world).
+local TurfLook = require(ReplicatedStorage:WaitForChild("Crew"):WaitForChild("TurfLook"))
 task.spawn(function()
 	local turfs = ReplicatedStorage:WaitForChild("Crew"):WaitForChild("Turfs", 60)
 	for _, info in (if turfs then turfs:GetChildren() else {}) do
@@ -167,13 +169,31 @@ task.spawn(function()
 				pin:Destroy()
 			end
 			table.clear(pins)
-			local ownerId = info:GetAttribute("OwnerId") or 0
+			local ownerId = tonumber(info:GetAttribute("OwnerId")) or 0
 			local text = if ownerId == player.UserId then "YOUR TURF"
 				elseif ownerId ~= 0 then string.upper(tostring(info:GetAttribute("OwnerName")))
 				else tostring(info:GetAttribute("Name"))
-			local color = if ownerId == player.UserId then TURF_MINE elseif ownerId ~= 0 then C.gold else TURF_GANG
+			local color = TurfLook.COLOR[TurfLook.side(ownerId, player.UserId)]
 			for _, art in { mapArt, miniArt } do
-				table.insert(pins, tagPin(art.Pins, text, color, center, "turf:" .. info.Name, "Skull"))
+				local pin = tagPin(art.Pins, text, color, center, "turf:" .. info.Name, "Skull")
+				local icon = pin:FindFirstChild("Icon")
+				if ownerId ~= 0 and icon and icon:IsA("ImageLabel") then
+					-- the head: a ringed bubble a little bigger than the tag, so a face reads at map size
+					icon.Image = TurfLook.headshot(ownerId)
+					icon.ScaleType = Enum.ScaleType.Crop
+					icon.Size = UDim2.fromOffset(TAG_ICON + 8, TAG_ICON + 8)
+					icon.Position -= UDim2.fromOffset(6, 0)
+					icon.BackgroundColor3 = C.panel
+					icon.BackgroundTransparency = 0
+					local round = Instance.new("UICorner")
+					round.CornerRadius = UDim.new(1, 0)
+					round.Parent = icon
+					local ring = Instance.new("UIStroke")
+					ring.Color = color
+					ring.Thickness = 1.5
+					ring.Parent = icon
+				end
+				table.insert(pins, pin)
 			end
 		end
 		paint()

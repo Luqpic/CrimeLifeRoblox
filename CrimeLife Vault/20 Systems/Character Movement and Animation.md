@@ -2,7 +2,7 @@
 type: system
 tags: [system, animation, movement, roll, ledge, city]
 updated: 2026-12-08
-sources: [".superpowers/sdd/2026-11-20-admin-anim-thirdperson/progress.md", ".superpowers/sdd/2026-11-20-admin-anim-thirdperson/task-1-report.md", ".superpowers/sdd/2026-11-20-admin-anim-thirdperson/task-1-review.md", "CityMerge/after-import.md (Task 1 and Task 1 review fixes, 2026-11-20)", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
+sources: ["[[2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]", ".superpowers/sdd/2026-11-20-admin-anim-thirdperson/progress.md", ".superpowers/sdd/2026-11-20-admin-anim-thirdperson/task-1-report.md", ".superpowers/sdd/2026-11-20-admin-anim-thirdperson/task-1-review.md", "CityMerge/after-import.md (Task 1 and Task 1 review fixes, 2026-11-20)", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
 # Character Movement and Animation
@@ -65,3 +65,8 @@ With the shoulder view on (the root faces the camera), `Movement` blends the dir
 - **Why not feet-true:** the high-knee stride plants the foot at only 10.4 studs/s, so a feet-true rate would be 3.7x, about 10 steps a second.
 
 [[70 Batches/2026-12-07 Night Real Names Idles Props Police Crew Polish|2026-12-07 Night Real Names Idles Props Police Crew Polish]]
+
+## UGC packs, grips and phone poses (2026-12-08)
+- **UGC packs everywhere but the player:** crew (`Crew.Config.MOTION`), police (`EnemyTemplates` attributes) and civilians (`CivilianService.GAITS`) play marketplace packs by other creators, each checked upright on a rig line-up first. The player's sprint (the civilians' run) is kept.
+- **Phones:** "Phone Texting" (dvdko Animations) is `Combat.Clips.DeviceBrowse` (The Professor, the robbery hack), "On the Phone" (PointAnimations) is Saul's and the civilians' call. Full-body idles like these only play while the character stands relaxed.
+- **Grips:** every `HeldProps` grip and crew `PROP_IDLE` grip was rebuilt at the clip's hold frame in the body's frame and read back in hand space. Method: pose a bench rig at that frame, place the prop by eye on camera, read `hand.CFrame:ToObjectSpace(prop)`. [[70 Batches/2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew|2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]

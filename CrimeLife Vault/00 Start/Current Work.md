@@ -10,7 +10,18 @@ sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs 
 **Read this first after a context compaction.** It holds the request in progress, every answer the developer gave, what is done and what is next. Update it after each step. When a part is finished, it moves to a batch note in `70 Batches/` and the line here says so.
 
 
-## NEWEST request (2026-12-07 night): real-name icons for all 35 crew, crew idles, Legendary signature abilities with VFX, prop moves, crew polish, the civilian run as sprint, police animation sets. DONE, see [[70 Batches/2026-12-07 Night Real Names Idles Props Police Crew Polish|2026-12-07 Night Real Names Idles Props Police Crew Polish]]
+## NEWEST request (2026-12-08): turf look, UGC animations, prop grips, phone pose, Blender VFX, 10 more characters. DONE except the VFX upload, see [[70 Batches/2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew|2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]
+Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-08 Turf Look UGC Animations Prop Grips Phone Pose Blender VFX 10 Characters|2026-12-08 Turf Look UGC Animations Prop Grips Phone Pose Blender VFX 10 Characters]]. **Save the local file after each verified part; never publish.**
+UGC pack clips load and play on NPCs (tested 2026-12-08 in Play: WYRE Jolly idle, the adidas Community pack).
+- [x] 1. Turf: a gradient light wall plus rising particles, coloured by holder; the holder's head (or the skull) on the map pin and an overhead.
+- [x] 2. UGC clips: crew idles, walk and run; Police and Armed Police; civilians (an ordinary mix).
+- [x] 3. Prop grips: each held item at the hand's right orientation.
+- [x] 4. Phone pose: a UGC phone pack for Saul, The Professor and the robbery hack.
+- [x] 5. 10 new characters (2 Common, 3 Rare, 3 Epic, 2 Legendary; 3 healers): looks, idles, abilities.
+- [x] 6. Blender VFX from Pinterest references: Legendary, healer, Rare and Epic, weapon explosions. (Built and wired; **the upload is blocked**: Studio's upload answers 401. After the developer signs in again: upload the 7 sheets in `Documents/Roblox/Blender/CrimeLife_VFX`, fill `Combat.AnimeFX.SHEETS`, check live.)
+- [x] 7. Animated faces: a marketplace dynamic head per character, skin matched; blink plus reactions (fight, ability, hit, reveal) through FaceControls.
+
+## Earlier request (2026-12-07 night): real-name icons for all 35 crew, crew idles, Legendary signature abilities with VFX, prop moves, crew polish, the civilian run as sprint, police animation sets. DONE, see [[70 Batches/2026-12-07 Night Real Names Idles Props Police Crew Polish|2026-12-07 Night Real Names Idles Props Police Crew Polish]]
 Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-07 Night Real Icons Animations Props Police Crew Polish|2026-12-07 Night Real Icons Animations Props Police Crew Polish]]. **Save the local file after each verified part (allowed)**, mirrors, vault, one commit per part; never publish. The developer is asleep: build to the end, no questions.
 Clips: Roblox's own Marketplace animations first, Route C (`animate-roblox-characters`, GUI Blender, the developer opens it) for the rest.
 - [x] 1. Roster: 35 real-name icons (the 10 current icons renamed too; homage names come later). Looks from the Avatar Shop; keys kept (only names changed), so saved rosters need no map.

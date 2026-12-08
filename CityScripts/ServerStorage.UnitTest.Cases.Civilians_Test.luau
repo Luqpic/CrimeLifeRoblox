@@ -72,8 +72,17 @@ return function(t)
 			expect.equal(string.match(id, "^%d+$") ~= nil and id ~= "0", true)
 		end
 		for _, spec in CivilianService.PROPS do
-			-- (a worn prop, the backpack, has no hold clip: 2026-12-05 night)
-			expect.equal(if spec.clip == nil then spec.worn == true else CivilianService.CLIPS[spec.clip] ~= nil, true)
+			-- (a worn prop, the backpack, has no hold clip: 2026-12-05 night; the phone walks on its own gait: 2026-12-08)
+			expect.equal(if spec.clip == nil then spec.worn == true or spec.gait ~= nil else CivilianService.CLIPS[spec.clip] ~= nil, true)
+		end
+		-- the walks (2026-12-08, marketplace packs): idle, walk and run, asset ids
+		local gaits = table.clone(CivilianService.GAITS)
+		table.insert(gaits, CivilianService.PHONE_GAIT)
+		for _, gait in gaits do
+			expect.equal(#gait, 3)
+			for _, id in gait do
+				expect.equal(string.match(id, "^%d+$") ~= nil, true)
+			end
 		end
 		local props = game:GetService("ServerStorage"):FindFirstChild("CivilianProps")
 		for name in CivilianService.PROPS do

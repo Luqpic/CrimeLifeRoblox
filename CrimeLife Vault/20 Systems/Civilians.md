@@ -1,8 +1,8 @@
 ---
 type: system
 tags: [system, civilians, npc-ai, dialogue, animation]
-updated: 2026-12-06
-sources: ["70 Batches/2026-12-03 Eight Bug Fixes and Street Civilians.md", "70 Batches/2026-12-03 Civilians Round 2 Weapons Cars.md", "CrimeLifeRoblox/CityScripts/ServerScriptService.Civilians.CivilianService.luau", "CrimeLifeRoblox/CityScripts/ServerScriptService.Civilians.AvatarPool.luau", "CrimeLifeRoblox/CityScripts/StarterPlayer.StarterPlayerScripts.CivilianClient.luau"]
+updated: 2026-12-08
+sources: ["[[2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]", "70 Batches/2026-12-03 Eight Bug Fixes and Street Civilians.md", "70 Batches/2026-12-03 Civilians Round 2 Weapons Cars.md", "CrimeLifeRoblox/CityScripts/ServerScriptService.Civilians.CivilianService.luau", "CrimeLifeRoblox/CityScripts/ServerScriptService.Civilians.AvatarPool.luau", "CrimeLifeRoblox/CityScripts/StarterPlayer.StarterPlayerScripts.CivilianClient.luau"]
 ---
 
 # Civilians
@@ -118,3 +118,9 @@ Developer: Criminal Life's ragdoll civilians (pickers: thrown by cars, knocked d
 - `CivilianService.WORKERS` maps the worker tags to their location (BankClerk Bank, Cashier and SlowFoodsManager SlowFoods, Gas2GoCashier Gas2Go, NewsWorker NewsStation, CasinoCashier Casino). The first hit on one (the Damaged handler) calls `CivilianService.adopt(model)`: unanchored, `Adopted` set, the `Witness` tag removed, enlisted (`enlist`, shared with `spawnAt`) and run like any civilian: hit reactions, the crawl, the stomp, begging, kill pay, crimes.
 - An adopted worker first runs to its building's entrance (`civ.workExit`), jumping on Jump waypoints (street civilians still never jump), then flees. A dead worker's body stays (no `remove`) until its post restocks.
 - `crime(player, at, range, impacts, victim)`: the victim is never picked to phone the police (street civilians too). [[70 Batches/2026-12-05 Evening Stomp Facing Death Cam Cuff View Worker Civilians|2026-12-05 Evening Stomp Facing Death Cam Cuff View Worker Civilians]]
+
+## UGC gaits, the phone call, prop grips, faces kept clear (2026-12-08)
+- **Gaits:** `CivilianService.GAITS`, six everyday UGC marketplace packs (`{ idle, walk, run }`); each civilian draws one (`setGait`). The developer: "For Civilians, I suggest just a random mixture (no fictional and weird UGC animations since they're just ordinary people)". The jump stays shared.
+- **Phone:** a carrier walks on "On the Phone" (PointAnimations, `PHONE_GAIT`, idle, walk and run) with the phone at the cheek (`PHONE_GRIP`, Saul's); the old `phoneEar` arm clip is gone. A standing call (`phone` clip, same pack) puts a phone in the hand (`civ.callPhone`) and is skipped while that hand holds a bag or a cup; off the phone, the civilian's own gait comes back.
+- **Grips:** the coffee cup upright (its model's axis is X), the handbag's width along the stride, the newspaper folded at the side.
+- `NpcFaces` skips a model marked `OwnFace` (the crew's marketplace heads). [[70 Batches/2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew|2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]

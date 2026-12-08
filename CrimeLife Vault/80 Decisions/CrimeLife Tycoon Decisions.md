@@ -2,7 +2,7 @@
 type: decision
 tags: [decision, tycoon, merge, crimelife-tycoon]
 updated: 2026-12-08
-sources: [".superpowers/sdd/2026-11-17-known-issues-pass/progress.md", ".superpowers/sdd/2026-11-17-police-and-wanted/progress.md", "CrimeLifeRoblox/docs/superpowers/specs/2026-11-17-police-and-wanted-design.md", ".superpowers/sdd/2026-11-16-robbery-systems-into-city/progress.md", "CrimeLifeRoblox/CityMerge/phase3/classification.md", ".superpowers/sdd/2026-11-15-fps-systems-into-city/progress.md", "The developer's request and answers in the 2026-11-14 planning session", "CrimeLife Vault/90 Reference/Tycoon Market Research 2026-11.md", "CrimeLife Vault/90 Reference/Four Places Survey 2026-11-14.md"]
+sources: ["[[2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]", ".superpowers/sdd/2026-11-17-known-issues-pass/progress.md", ".superpowers/sdd/2026-11-17-police-and-wanted/progress.md", "CrimeLifeRoblox/docs/superpowers/specs/2026-11-17-police-and-wanted-design.md", ".superpowers/sdd/2026-11-16-robbery-systems-into-city/progress.md", "CrimeLifeRoblox/CityMerge/phase3/classification.md", ".superpowers/sdd/2026-11-15-fps-systems-into-city/progress.md", "The developer's request and answers in the 2026-11-14 planning session", "CrimeLife Vault/90 Reference/Tycoon Market Research 2026-11.md", "CrimeLife Vault/90 Reference/Four Places Survey 2026-11-14.md"]
 ---
 
 # CrimeLife Tycoon Decisions
@@ -361,5 +361,10 @@ Claude's calls (the Task 1 gate G1 to G12 in `CityMerge/phase3/classification.md
 - **Ruling, final review (Claude's call): one fix wave tags the Illegal Supplier and the clerk and cashier templates `Invulnerable`:** robbing them is the design, killing them for XP is a farm; the Bank guards stay damageable. Cost if wrong: clerks cannot be shot, which no heist step needs.
 - **Ruling, final review (Claude's call): the four scripts use the city's `safePlayerAdded`** (`HeistServer`, `LocationServer`, `SuppliesServer`, `GamepassManager`). Cost if wrong: none.
 - **Ruling, final review (Claude's call): `GamepassManager:PlayerOwnsGamepass` skips writing false over a cached true** (the deferred race). Cost if wrong: none.
+## 2026-12-08: ten more characters, faces, VFX
+- **The ten** (pickers: Claude picks, real names, 2 / 3 / 3 / 2, three healers): Nairobi, Sweet, Polly Gray, Mike Ehrmantraut, Catwoman, Poison Ivy, Goro Majima, Hans Gruber, Kiryu Kazuma, Lupin III. Healers are Nairobi (Common), Polly Gray (Rare, fast revive), Poison Ivy (Epic, Bloom). [[70 Batches/2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew|2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]
+- **Ruling (Claude's call): four of the ten reuse built abilities** (Mike the camera, Catwoman the stealth, Majima the dash, Gruber the vault code), as the Epic icons did. Cost if wrong: four new abilities later.
+- **Faces from one creator's series** (unhoIygraiI's classic heads; Claude's call) so all 45 match the block bodies. Reactions per the picker: blink, frown, grin, wince, crate smile.
+- **Ability VFX from Blender sheets through client-played markers** (pickers: all four groups). Ruling: the old engine visuals were removed when the markers went in, so nothing shows until the upload. Cost if wrong: a few blank effects while the upload waits.
 
 Related: [[Economy and Progression Decisions]], [[Robbery Decisions]], [[Decisions MOC]].
