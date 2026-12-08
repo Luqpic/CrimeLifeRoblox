@@ -66,3 +66,7 @@ Calls about enemies, NPCs and how the player moves. The code is in [[Enemies and
 - **UGC packs for crew, police and civilians** (developer: "use the UGC animations from the marketplace ... Redo for all of them"); civilians draw from six everyday packs only (developer's picker words); the player's sprint stays (picker). [[70 Batches/2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew|2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]
 - **Turf look per viewer, built on the client** (Claude's call): colours differ by who looks, so the server only publishes `Floor`. Cost if wrong: none; a server-built wall would need one per player.
 - **Phones from UGC packs** (picker "a UGC phone pack"): Texting for The Professor and the hack, On the Phone for Saul and civilians.
+
+## 2026-12-08 late: optimisation
+- Picked: "Small far-away cuts (Recommended)" (lag: low FPS all the time plus short freezes, on PC).
+- Claude's calls: far civilians and cars hidden past 300 studs (170 on phones), not removed; every mesh on Automatic fidelity; no shadow on tiny or invisible parts; faces of police, criminals and others are Roblox heads swapped in Edit, not live. [[70 Batches/2026-12-08 Late Grey Arms Roblox Heads Ten Finishers Optimisation|2026-12-08 Late Grey Arms Roblox Heads Ten Finishers Optimisation]]

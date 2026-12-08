@@ -16,6 +16,9 @@
 --             Combat.Clips use, on his Animator) reaches its time; the clip can start late here (loading, the network),
 --             so a timer from the server ran ahead of it. Without the clip in 1 s, by the clock. The finisher clips are
 --             preloaded at join.
+--   move      (2026-12-08, it replaced blows) FinishFx("Move", model, finisher, key, hitSound, swingSound): the move's
+--             sound cues, blow VFX and, on the finisher's screen, its name stamp, each on its frame of this screen's
+--             copy of the clip (Combat.FinisherMoves: thirteen moves and the stomp)
 local CollectionService = game:GetService("CollectionService")
 local Debris = game:GetService("Debris")
 local Players = game:GetService("Players")
@@ -30,6 +33,7 @@ local CameraShake = require(UI:WaitForChild("CameraShake"))
 local CinematicBars = require(UI:WaitForChild("CinematicBars"))
 local fxRemote = ReplicatedStorage:WaitForChild("Combat"):WaitForChild("Remotes"):WaitForChild("FinishFx") :: RemoteEvent
 local Clips = require(ReplicatedStorage.Combat:WaitForChild("Clips")) :: any
+local FinisherMoves = require(ReplicatedStorage.Combat:WaitForChild("FinisherMoves")) :: any
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
@@ -274,6 +278,73 @@ local function impact(model: Model, heavy: boolean, soundId: string, finisher: P
 	end
 end
 
+------------------------------------------------------------------------------------------------ the name stamp
+-- (2026-12-08, picker extra "Move name stamp"): the move's name slammed onto the finisher's own screen on the last blow,
+-- tilted, a FINISHER tag over it, scaled to the screen (phones first: a third of the way down, clear of the thumbstick
+-- and the buttons, the text bounded); then it fades. Its own ScreenGui, kept through the cinematic's hideOthers.
+local STAMP_GUI = "FinisherStamp"
+local STAMP_GOLD = Color3.fromRGB(255, 206, 64)
+
+local function stampLabel(parent: Instance, text: string, y: number, height: number, color: Color3, max: number, stroke: number): TextLabel
+	local label = Instance.new("TextLabel")
+	label.BackgroundTransparency = 1
+	label.Position = UDim2.fromScale(0, y)
+	label.Size = UDim2.fromScale(1, height)
+	label.FontFace = Font.new(Kit.FONT)
+	label.Text = text
+	label.TextColor3 = color
+	label.TextScaled = true
+	label.Parent = parent
+	local bound = Instance.new("UITextSizeConstraint")
+	bound.MaxTextSize = max
+	bound.MinTextSize = Kit.MIN_TEXT
+	bound.Parent = label
+	local outline = Instance.new("UIStroke")
+	outline.Color = Kit.OUTLINE
+	outline.Thickness = stroke
+	outline.LineJoinMode = Enum.LineJoinMode.Round
+	outline.Parent = label
+	return label
+end
+
+local function stamp(name: string)
+	local old = playerGui:FindFirstChild(STAMP_GUI)
+	if old then
+		old:Destroy()
+	end
+	local gui = Instance.new("ScreenGui")
+	gui.Name = STAMP_GUI
+	gui.IgnoreGuiInset = true
+	gui.ResetOnSpawn = false
+	gui.DisplayOrder = 60
+	local holder = Instance.new("Frame")
+	holder.AnchorPoint = Vector2.new(0.5, 0.5)
+	holder.Position = UDim2.fromScale(0.5, 0.3)
+	holder.Size = UDim2.fromScale(0.86, 0.2)
+	holder.BackgroundTransparency = 1
+	holder.Rotation = -5
+	holder.Parent = gui
+	local cap = Instance.new("UISizeConstraint")
+	cap.MaxSize = Vector2.new(760, 170)
+	cap.Parent = holder
+	local scale = Instance.new("UIScale")
+	scale.Scale = 1.8
+	scale.Parent = holder
+	local tag = stampLabel(holder, "FINISHER", 0, 0.28, STAMP_GOLD, 30, 2)
+	local title = stampLabel(holder, name, 0.26, 0.74, Color3.new(1, 1, 1), 86, 4)
+	gui.Parent = playerGui
+	TweenService:Create(scale, TweenInfo.new(0.22, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+	task.delay(1.6, function()
+		local fade = TweenInfo.new(0.35)
+		for _, label in { tag, title } do
+			TweenService:Create(label, fade, { TextTransparency = 1 }):Play()
+			TweenService:Create(label:FindFirstChildOfClass("UIStroke") :: UIStroke, fade, { Transparency = 1 }):Play()
+		end
+		TweenService:Create(scale, fade, { Scale = 0.9 }):Play()
+		Debris:AddItem(gui, 0.4)
+	end)
+end
+
 ------------------------------------------------------------------------------------------------ camera
 local CAMERA_STEP = "FinisherCamera"
 local shot: { model: Model, started: number, length: number, side: number, reach: number, stomp: boolean? }? = nil
@@ -427,23 +498,43 @@ local function begin(model: Model, seconds: number, stomp: boolean?)
 		end
 	end
 	CinematicBars.set("Finisher", true)
-	CinematicBars.hideOthers("Finisher", true)
+	CinematicBars.hideOthers("Finisher", true, { [STAMP_GUI] = true })
 	RunService:BindToRenderStep(CAMERA_STEP, Enum.RenderPriority.Camera.Value + 1, step) -- (the shake adds on at +2)
 	task.delay(seconds, endShot, model)
 end
 
------------------------------------------------------------------------------------------------- blows in sync
-local function blows(model: Model, finisher: Player?, use: string, times: { number }, soundId: string)
+------------------------------------------------------------------------------------------------ the move, in sync
+-- FinishFx("Move", model, finisher, key, hitSound, swingSound) (2026-12-08; "Blows" until then): every sound cue, blow
+-- VFX and the stamp of the move (Combat.FinisherMoves; key: a move's number or "Stomp") when THIS screen's copy of the
+-- finisher's clip (on his Animator) reaches its frame, so the slow motion stretches them too (and drops the sounds'
+-- pitch). The clip can start late here (loading, the network): a timer from the server ran ahead of it (2026-12-05).
+-- Without the clip in SEARCH s, by the clock (a sound then late by more than LATE s is skipped, not bunched up with
+-- the next). "hit" and "swing" cues are the weapon's own sounds (a punch and a whoosh if it
+-- has none).
+local FALLBACK = { hit = "rbxassetid://9113570289", swing = "rbxassetid://9126229255" }
+local SEARCH, LATE = 0.3, 0.2
+
+local function asset(id: string): string
+	return if string.match(id, "^%d+$") then "rbxassetid://" .. id else id
+end
+
+local function playMove(model: Model, finisher: Player?, key: any, hitId: string, swingId: string)
+	local move = FinisherMoves.get(key)
+	local use = FinisherMoves.use(key)
+	if not (move and use) then
+		return
+	end
 	local id = Clips.id(use)
 	local received = os.clock()
 	local character = finisher and finisher.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	local animator = humanoid and humanoid:FindFirstChildOfClass("Animator")
 	local track: AnimationTrack? = nil
-	while not track and os.clock() - received < 1 do
+	while not track and os.clock() - received < SEARCH do
 		if animator and id then
 			for _, t in animator:GetPlayingAnimationTracks() do
-				if t.Animation and t.Animation.AnimationId == id then
+				-- (loaded only: a clip that never loads here sits at 0 s, and the clock takes over)
+				if t.Animation and t.Animation.AnimationId == id and t.Length > 0 then
 					track = t
 					break
 				end
@@ -453,32 +544,82 @@ local function blows(model: Model, finisher: Player?, use: string, times: { numb
 			RunService.Heartbeat:Wait()
 		end
 	end
-	for i, at in times do
+	local stomp = key == "Stomp"
+	local last = move.impacts[#move.impacts]
+	local events: { { any } } = {}
+	for _, cue in move.cues do
+		table.insert(events, { cue[1], "cue", cue })
+	end
+	for i, frame in move.impacts do
+		table.insert(events, { frame, "impact", i == #move.impacts })
+	end
+	if finisher == player then
+		table.insert(events, { last, "stamp" })
+	end
+	table.sort(events, function(a, b)
+		return a[1] < b[1]
+	end)
+	local tokens = { hit = if hitId ~= "" then hitId else FALLBACK.hit, swing = if swingId ~= "" then swingId else FALLBACK.swing }
+	for _, event in events do
+		local frame = event[1]
+		local late = false
 		if track then
-			while track.IsPlaying and track.TimePosition < at do
+			while track.IsPlaying and track.TimePosition * FinisherMoves.FPS < frame do
 				RunService.Heartbeat:Wait()
 			end
+			if not track.IsPlaying then
+				return -- (stopped early: the finisher died or left)
+			end
 		else
-			local left = at - (os.clock() - received)
+			local left = FinisherMoves.at(move, frame) - (os.clock() - received)
 			if left > 0 then
 				task.wait(left)
 			end
+			late = left < -LATE
 		end
-		if model.Parent then
-			impact(model, i == #times, soundId, finisher, use == "Stomp")
+		if not model.Parent then
+			return
+		end
+		if event[2] == "cue" then
+			local cue = event[3]
+			local root = character and character:FindFirstChild("HumanoidRootPart")
+			local at = if cue[5] == "player" and root then root
+				else model:FindFirstChild(if stomp then "UpperTorso" else "Head") or model.PrimaryPart
+			local slowed = track ~= nil and track.Speed < 0.9
+			if at and not late then
+				sound(asset(tokens[cue[2]] or cue[2]), at, cue[3], cue[4] * (if slowed then 0.8 else 1))
+			end
+		elseif event[2] == "impact" then
+			impact(model, event[3], "", finisher, stomp)
+		else
+			stamp(move.name)
 		end
 	end
 end
 
--- the finisher clips loaded before they are first needed (one loaded late started late on this screen)
+-- the finisher clips and their sounds loaded before they are first needed (one loaded late started late on this screen)
 task.spawn(function()
-	local list = {}
-	for _, use in { "Finish1", "Finish2", "Finish3", "Finished1", "Finished2", "Finished3", "Stomp", "Crawl", "GetUpFront" } do
+	local list: { any } = {}
+	local uses = { "Stomp", "Crawl", "GetUpFront" }
+	for n in FinisherMoves.MOVES do
+		table.insert(uses, "Finish" .. n)
+		table.insert(uses, "Finished" .. n)
+	end
+	for _, use in uses do
 		local id = Clips.id(use)
 		if id then
 			local a = Instance.new("Animation")
 			a.AnimationId = id
 			table.insert(list, a)
+		end
+	end
+	local seen = {}
+	for _, move in { FinisherMoves.STOMP, table.unpack(FinisherMoves.MOVES) } do
+		for _, cue in move.cues do
+			if not seen[cue[2]] and string.match(cue[2], "^%d+$") then
+				seen[cue[2]] = true
+				table.insert(list, asset(cue[2]))
+			end
 		end
 	end
 	pcall(function()
@@ -505,15 +646,9 @@ fxRemote.OnClientEvent:Connect(function(kind: unknown, model: unknown, a: unknow
 	if typeof(model) ~= "Instance" or not model:IsA("Model") then
 		return
 	end
-	if kind == "Blows" and type(b) == "string" and type(c) == "table" then
+	if kind == "Move" then
 		local finisher = if typeof(a) == "Instance" and a:IsA("Player") then a else nil
-		local times = {}
-		for _, t in c :: { any } do
-			if type(t) == "number" and t >= 0 and t < 10 then
-				table.insert(times, t)
-			end
-		end
-		task.spawn(blows, model, finisher, b, times, if type(d) == "string" then d else "")
+		task.spawn(playMove, model, finisher, b, if type(c) == "string" then c else "", if type(d) == "string" then d else "")
 	elseif kind == "Impact" then
 		impact(model, a == true, if type(b) == "string" then b else "", if typeof(c) == "Instance" and c:IsA("Player") then c else nil)
 	elseif kind == "Begin" and type(a) == "number" and a > 0 and a < 10 then

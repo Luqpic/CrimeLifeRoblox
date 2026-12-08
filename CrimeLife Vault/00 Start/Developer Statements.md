@@ -267,6 +267,12 @@ The full wording of each request is in [[Original Prompts]]; every picker answer
 - Faces: "For the civilians, I want the roblox animated faces (the one with meshes) from teh creator store. Apply this to the NPC clerks and cashiers and managers too"; "Get a vareity of them from teh head catalogs" (the Marketplace Heads category); "Also apply to the crew recruitments". Heads come from the catalog, varied, not one creator's series.
 - Sweet: "sweet's animation is weird, find something else for him". [[70 Batches/2026-12-08 Night Marketplace Heads Civilians Workers Crew Sweet Moves|2026-12-08 Night Marketplace Heads Civilians Workers Crew Sweet Moves]]
 
+## Grey arms, Roblox heads, ten finishers, optimisation (2026-12-08 late)
+- "The clerks are bugged when robbed, tehir arms gets greyed, Fix this and find any related issues to it".
+- Faces: "for teh animated faces of heads, I prefer they use the ones under roblox, they're mor eexpressive. Apply it to civilians, cops, criminals and whatnot". Roblox's own heads, everyone.
+- "Create 10 more finishers, I want a vareity of finishers and esnure all finishers have their sound sync to teh aniamtion. Get creative with it, maybe someone willpost on tiktokt about it and make our game viral".
+- "do heavy optimisation, my game was quite laggy when I playtested it". [[70 Batches/2026-12-08 Late Grey Arms Roblox Heads Ten Finishers Optimisation|2026-12-08 Late Grey Arms Roblox Heads Ten Finishers Optimisation]]
+
 ## Player text and content
 - No dash as punctuation in player text (OBT rule, 2026-10-25, carried over). [[Player-Facing Text]]
 - Keep blood non-realistic; ask before anything that could raise the maturity label. [[Content Maturity Rules]]

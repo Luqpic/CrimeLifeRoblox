@@ -1,177 +1,109 @@
--- NPC faces (2026-11-20 night). Every NPC's head (Roblox's default dynamic head, which carries FaceControls, or one
--- already dressed: attribute RandomFace) is hidden, keeping its joints, hats and hitbox, and a visual-only classic head
--- (Part + Head SpecialMesh, no collision, no queries, massless) is welded on in its place with a classic face decal.
--- The face follows the NPC's mood (developer, after the first silly set: "more serious faces ... angry, fearful and
--- whatnot when it comes to the police and criminals ... NPCs ... neutral or happy faces but when they are in robbed
--- state, they give fearful or scared face"; picker "Reacts to the fight"):
---   fighters (a Faction attribute: gangs, police, guards): serious, angry while they have a target (EnemyAI's Aware),
---     scared when wounded (Finishers' Wounded) or below HURT_SHARE of their health;
---   civilians (tagged Witness, no Faction: cashiers, clerks, managers, news workers): calm, scared while their place is
---     robbed (NPCReactionAnimator's Scared);
---   everyone else (quest givers, the supplier): serious.
--- Each NPC draws one face per mood from POOLS each time it appears (kept on the head as Face_<mood>). Player characters
--- are never touched. The Edit rigs and templates are dressed in Edit too; start() (NpcFacesRunner) dresses every NPC that
--- enters the Workspace and follows its mood.
+-- NPC faces (2026-11-20 night; Roblox's own dynamic heads since 2026-12-08 late, developer: "for the animated faces of
+-- heads, I prefer they use the ones under roblox, they're more expressive. Apply it to civilians, cops, criminals and
+-- whatnot"). Every NPC rig and template in the place wears a Roblox dynamic head drawn from its role's list:
+--   police (Faction Police: police, armed police, security), criminals (any other Faction), civilians (Witness or
+--   Civilian with no head of their own: the robbery fallbacks), everyone else (the illegal supplier).
+-- dress() swaps the rig's real Head through the Humanoid (ApplyDescriptionAsync, the body's own colours kept): a head
+-- welded over a hidden one shows its texture white, the skin tint only reaches a real body part (Engine Trap,
+-- 2026-12-08). It runs in Edit, rig by rig: the swap makes a new Head instance and takes about 0.4 s, too slow and too
+-- disruptive for a live NPC whose AI holds its head. The head is marked OwnFace, so Crew.Faces (client) poses it like
+-- the crew's: blinks, a frown in a fight, a wince when hit, scared when wounded or robbed. start() (NpcFacesRunner)
+-- marks any other NPC's animated head the same way. Heads of their own (crew, civilians, robbery workers) and heads
+-- with a face of their own (prop dummies) are left alone; player characters are never touched.
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local Workspace = game:GetService("Workspace")
 
 local NpcFaces = {}
 
--- Image ids. calm: Roblox classic faces (Smile, Chill, Good Intentioned, Joyful Smile, Freckles, Man Face, Stare); the
--- others: free Creator Store face decals picked by eye on a test head (transparent, classic style), 2026-11-20 night.
-NpcFaces.POOLS = {
-	calm = { 144080495, 7074749, 7317606, 209713384, 12145059, 83017053, 8560915 },
-	serious = { 315622231, 18636752982, 75329801173437, 27457322, 868473744, 2741886140, 67505878, 13726863904 },
-	angry = { 304904077, 41675658, 6733187, 873240105, 1928771830, 92923204057753, 110991019542836 },
-	scared = { 308541535, 288918235, 17104347268, 100410801422239, 121602047, 186465390, 1088101607 },
-}
-NpcFaces.HURT_SHARE = 0.3
-
-local MOODS = {
-	fighter = { "serious", "angry", "scared" },
-	civilian = { "calm", "scared" },
-	other = { "serious" },
+-- Roblox dynamic heads (creator Roblox; asset ids), picked by thumbnail 2026-12-08 late, each checked to load with
+-- FaceControls and take the skin tint. None is a crew member's (Crew_Test).
+NpcFaces.HEADS = {
+	-- Skeptic, Suspicious, Drill Sergeant, Secret Service, Chill McCool, Hut Hut Hike!, Daring Beard, Furious George
+	police = { 14532846222, 13692956122, 113711018795336, 127362126459173, 138629924353464, 13692942131, 97709344552035,
+		85263717490387 },
+	-- Bad Dog, Sneaky Steve, Just Trouble, Mischievous, Troublemaker, Meanie, Evil Skeptic, Punk Face, Bandage, Slick
+	-- Fang, Grr!, The Big Dog, It's Go Time!, Silver Punk Face, Bluffing
+	criminal = { 97428175809716, 82338169245404, 111481431844333, 84987410068512, 76400441982455, 84930555025211,
+		88871634439416, 113079082964778, 135342343158385, 14478101144, 13702615195, 99138878800007, 14525047012,
+		83506696853331, 133805065130462 },
+	-- Friendly Smile, Cheerful Hello, Joyful Smile, Stay Positive
+	civilian = { 13692975981, 71779342356507, 12954264879, 11822739674 },
+	other = { 87433619747584 }, -- Smith McCool
 }
 
 local rng = Random.new()
-local wired = setmetatable({}, { __mode = "k" }) -- [Model] = true once its mood signals are connected
 
 function NpcFaces.roleOf(model: Instance): string
-	if model:GetAttribute("Faction") ~= nil then
-		return "fighter"
-	end
-	if CollectionService:HasTag(model, "Witness") or CollectionService:HasTag(model, "Civilian") then
-		return "civilian" -- (street civilians, Civilians.CivilianService, 2026-12-03)
+	local faction = model:GetAttribute("Faction")
+	if faction == "Police" then
+		return "police"
+	elseif faction ~= nil then
+		return "criminal"
+	elseif CollectionService:HasTag(model, "Witness") or CollectionService:HasTag(model, "Civilian") then
+		return "civilian"
 	end
 	return "other"
 end
 
-function NpcFaces.moodOf(model: Instance): string
-	local role = NpcFaces.roleOf(model)
-	if role == "civilian" then
-		return if model:GetAttribute("Scared") then "scared" else "calm"
-	elseif role == "fighter" then
-		local humanoid = model:FindFirstChildOfClass("Humanoid")
-		local hurt = humanoid ~= nil and humanoid.MaxHealth > 0 and humanoid.Health / humanoid.MaxHealth < NpcFaces.HURT_SHARE
-		if hurt or model:GetAttribute("Wounded") then
-			return "scared"
-		end
-		return if model:GetAttribute("Aware") then "angry" else "serious"
-	end
-	return "serious"
-end
-
-local function classicHead(head: BasePart): BasePart
-	local classic = head:FindFirstChild("ClassicHead")
-	if classic and classic:IsA("BasePart") then
-		return classic
-	end
-	for _, child in head:GetChildren() do
-		if child:IsA("FaceControls") then
-			child:Destroy()
-		end
-	end
-	head.Transparency = 1
-	local part = Instance.new("Part")
-	part.Name = "ClassicHead"
-	part.Size = Vector3.new(2, 1, 1)
-	part.Color = head.Color
-	part.Material = Enum.Material.SmoothPlastic
-	part.CanCollide = false
-	part.CanQuery = false
-	part.CanTouch = false
-	part.Massless = true
-	part.CFrame = head.CFrame
-	local mesh = Instance.new("SpecialMesh")
-	mesh.MeshType = Enum.MeshType.Head
-	mesh.Scale = Vector3.one * head.Size.Y -- the classic head (a 2x1x1 part, the Head mesh) as tall as the hidden one
-	mesh.Parent = part
-	local weld = Instance.new("WeldConstraint")
-	weld.Part0 = head
-	weld.Part1 = part
-	weld.Parent = part
-	local decal = Instance.new("Decal")
-	decal.Name = "face"
-	decal.Face = Enum.NormalId.Front
-	decal.Parent = part
-	part.Parent = head
-	head:SetAttribute("RandomFace", true)
-	return part
-end
-
--- Shows the face of `model`'s current mood (a dressed NPC); false when it has none.
-function NpcFaces.apply(model: Instance): boolean
-	local head = model:FindFirstChild("Head")
-	local classic = head and head:FindFirstChild("ClassicHead")
-	local decal = classic and classic:FindFirstChild("face")
-	local id = head and head:GetAttribute("Face_" .. NpcFaces.moodOf(model))
-	if not (decal and decal:IsA("Decal") and typeof(id) == "number") then
-		return false
-	end
-	decal.Texture = "rbxassetid://" .. id
-	return true
-end
-
-local function wire(model: Model)
-	if wired[model] then
-		return
-	end
-	wired[model] = true
-	local function refresh()
-		NpcFaces.apply(model)
-	end
-	for _, name in { "Aware", "Wounded", "Scared" } do
-		model:GetAttributeChangedSignal(name):Connect(refresh)
-	end
-	local humanoid = model:FindFirstChildOfClass("Humanoid")
-	if humanoid then
-		humanoid.HealthChanged:Connect(refresh)
-	end
-end
-
--- Gives `model` a classic head and a face for each of its moods, shows the current one and (unless `still`, the Edit
--- pass) follows its mood from then on. False when it is a player's character or has no default head.
-function NpcFaces.dress(model: Instance, still: boolean?): boolean
+-- An NPC (not a player) whose head is Roblox's default animated head, not one of its own yet.
+local function defaultHead(model: Instance): BasePart?
 	if not model:IsA("Model") or Players:GetPlayerFromCharacter(model) then
-		return false
+		return nil
 	end
 	local head = model:FindFirstChild("Head")
-	if not (head and head:IsA("BasePart")) then
+	if head and head:IsA("BasePart") and head:FindFirstChildOfClass("FaceControls") and not head:GetAttribute("OwnFace") then
+		return head
+	end
+	return nil
+end
+
+-- Edit: swaps `model`'s head for a Roblox head of its role (`id` to choose one), keeping its clothes, accessories and
+-- colours. Yields. False when it is a player's character, has a head of its own, or has no animated head.
+function NpcFaces.dress(model: Instance, id: number?): boolean
+	local head = defaultHead(model)
+	local humanoid = head and model:FindFirstChildOfClass("Humanoid")
+	if not humanoid then
 		return false
 	end
-	if head:GetAttribute("OwnFace") then
-		return false -- a crew member's marketplace head (Crew.Faces poses it, 2026-12-08)
+	local pool = NpcFaces.HEADS[NpcFaces.roleOf(model)]
+	local d = humanoid:GetAppliedDescription()
+	d.Head = id or pool[rng:NextInteger(1, #pool)]
+	-- the colours the body shows now (a rig's stored description can hold stale ones: the grey arms, 2026-12-08)
+	for prop, part in { HeadColor = "Head", TorsoColor = "UpperTorso", LeftArmColor = "LeftUpperArm",
+		RightArmColor = "RightUpperArm", LeftLegColor = "LeftUpperLeg", RightLegColor = "RightUpperLeg" } do
+		local p = model:FindFirstChild(part)
+		if p and p:IsA("BasePart") then
+			(d :: any)[prop] = p.Color
+		end
 	end
-	if not head:FindFirstChildOfClass("FaceControls") and not head:GetAttribute("RandomFace") then
-		return false -- a head that already has its own face (the map's prop dummies)
+	if not pcall(humanoid.ApplyDescriptionAsync, humanoid, d) then
+		return false
 	end
-	classicHead(head)
-	for _, mood in MOODS[NpcFaces.roleOf(model)] do
-		local pool = NpcFaces.POOLS[mood]
-		head:SetAttribute("Face_" .. mood, pool[rng:NextInteger(1, #pool)])
+	local new = model:FindFirstChild("Head")
+	if not (new and new:FindFirstChildOfClass("FaceControls")) then
+		return false
 	end
-	NpcFaces.apply(model)
-	if not still then
-		wire(model)
-	end
+	new:SetAttribute("OwnFace", true)
 	return true
 end
 
+-- Run time: an NPC that still has the default animated head gets its face posed too (Crew.Faces).
 function NpcFaces.start()
+	local function mark(model: Instance?)
+		local head = model and defaultHead(model)
+		if head then
+			head:SetAttribute("OwnFace", true)
+		end
+	end
 	Workspace.DescendantAdded:Connect(function(descendant)
 		if descendant:IsA("Humanoid") then
-			task.defer(function()
-				local model = descendant.Parent
-				if model and model.Parent then
-					NpcFaces.dress(model)
-				end
-			end)
+			task.defer(mark, descendant.Parent)
 		end
 	end)
 	for _, descendant in Workspace:GetDescendants() do
-		if descendant:IsA("Humanoid") and descendant.Parent then
-			NpcFaces.dress(descendant.Parent)
+		if descendant:IsA("Humanoid") then
+			mark(descendant.Parent)
 		end
 	end
 end

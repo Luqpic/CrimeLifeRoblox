@@ -31,17 +31,53 @@ return function(t)
 		expect.near((enemyCFrame.Position - Vector3.new(10, 3, 0)).Magnitude, 0, 1e-4)
 	end)
 
-	t.test("MOVES: every finisher's blows land before its kill, and the clips are listed (2026-12-02)", function()
-		local Clips = require(game:GetService("ReplicatedStorage").Combat.Clips)
-		expect.equal(#Finishers.MOVES, 3)
+	t.test("MOVES: thirteen, blows before the launch, the clips listed, the stamps clean (2026-12-08)", function()
+		local ReplicatedStorage = game:GetService("ReplicatedStorage")
+		local Clips = require(ReplicatedStorage.Combat.Clips)
+		local FinisherMoves = require(ReplicatedStorage.Combat.FinisherMoves)
+		expect.equal(#Finishers.MOVES, 13)
+		local names = {}
 		for n, move in Finishers.MOVES do
 			for _, frame in move.impacts do
-				expect.truthy(frame < move.length and frame < move.kill)
+				expect.truthy(frame < move.length and frame <= move.launch)
 			end
+			expect.truthy(move.launch < move.length)
+			for _, cue in move.cues do
+				expect.truthy(cue[1] >= 0 and cue[1] < move.length)
+				expect.truthy(cue[2] == "hit" or cue[2] == "swing" or string.match(cue[2], "^%d+$") ~= nil)
+			end
+			local from, to = FinisherMoves.slowWindow(move)
+			expect.truthy(from < to and to <= move.launch)
+			expect.equal(string.find(move.name, " - ", 1, true), nil) -- (player text: no dash as punctuation)
+			expect.equal(names[move.name], nil)
+			names[move.name] = true
 			expect.truthy(Clips.id("Finish" .. n))
 			expect.truthy(Clips.id("Finished" .. n))
 		end
 		expect.truthy(Clips.id("Dazed"))
+		expect.truthy(Clips.id("Film"))
+		expect.equal(FinisherMoves.get("Stomp"), FinisherMoves.STOMP)
+		expect.equal(FinisherMoves.use("Stomp"), "Stomp")
+		expect.equal(FinisherMoves.use(4), "Finish4")
+		expect.near(FinisherMoves.at(Finishers.MOVES[5], 0), 0, 1e-6)
+		expect.truthy(FinisherMoves.duration(Finishers.MOVES[5]) > Finishers.MOVES[5].length / FinisherMoves.FPS)
+	end)
+
+	t.test("pick: the weapon's own moves, unarmed for anyone, never the same twice running (2026-12-08)", function()
+		local FinisherMoves = require(game:GetService("ReplicatedStorage").Combat.FinisherMoves)
+		local random = Random.new(7)
+		local seen: { [number]: number } = {}
+		for _ = 1, 600 do
+			local n = FinisherMoves.pick("Fire Axe", nil, random) :: number
+			seen[n] = (seen[n] or 0) + 1
+		end
+		expect.truthy((seen[10] or 0) > 0 and (seen[12] or 0) > 0) -- TIMBER!, SPIN TO WIN
+		expect.equal(seen[11], nil) -- SLICE AND DICE: a blade only
+		for _ = 1, 200 do
+			local n = FinisherMoves.pick(nil, nil, random) :: number
+			expect.truthy(Finishers.MOVES[n].unarmed == true) -- no melee weapon at all: hands only
+			expect.truthy(FinisherMoves.pick("Knife", n, random) ~= n)
+		end
 	end)
 
 	t.test("stomp only while crawling; who goes down (2026-12-05 late)", function()

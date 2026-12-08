@@ -44,3 +44,7 @@ The city's fixed golden hour, the film grade, the soft far blur and the interior
 - **`Combat.AnimeFX`:** recipes of sheet layers; `at` (server) drops a tagged, invisible, anchored marker with FX, FXColor, FXSize, FXSeconds, FXAt; `AnimeFXRunner` (client) builds the emitters on it and emits (`Grid4x4`, `OneShot`, LightInfluence 0 for flat anime colour); markers older than their life are skipped. `aura` is a replicated Flame emitter.
 - **Extend:** a new effect is a recipe in `AnimeFX.RECIPES`; a new sheet is a `build_vfx.py` effect, uploaded once, its id in `SHEETS`.
 - **Turf walls** (`Crew.TurfLook`): Beams with LightEmission, motes from Rei's Particle Pack. [[70 Batches/2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew|2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]
+
+## Far cuts and mesh detail (2026-12-08 late)
+- Every MeshPart in the place uses `RenderFidelity` Automatic (34,301 were Precise); 4,210 tiny or invisible parts cast no shadow.
+- `StarterPlayerScripts.FarCuts` (client): civilians and traffic cars past 300 studs (170 on touch) hidden with `LocalTransparencyModifier`; on touch also no shadows on props under 4 studs and half the particle rate. Aerial view 2.06 M to 932 k triangles, 1,388 to 908 draw batches. [[70 Batches/2026-12-08 Late Grey Arms Roblox Heads Ten Finishers Optimisation|2026-12-08 Late Grey Arms Roblox Heads Ten Finishers Optimisation]]

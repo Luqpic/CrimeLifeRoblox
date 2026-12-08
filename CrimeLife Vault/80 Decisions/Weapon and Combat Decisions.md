@@ -1,7 +1,7 @@
 ---
 type: decision
 tags: [decision, weapons, combat, melee]
-updated: 2026-12-05
+updated: 2026-12-08
 sources: ["CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Remove-Sniper.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Loadout-Melee-Shotgun-Sniper.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Loadout-Expansion-10-New-Guns.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Shotgun-Kill-Knockback.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Knife-Bleed-Melee.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Eight-New-Pistols-And-Shotguns.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Kill-Toast-Title-Buy-To-Equip-Knife-Backstab.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-RPG-Gamepass-Launcher.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Viewmodel-KeyframeSequence-Export.md", "CLAUDE.md (How to work in this project, rule 7)"]
 ---
 
@@ -55,3 +55,7 @@ Calls about guns, melee and how hits land. The code is in [[Weapons and Blaster]
 ## 2026-12-05 night: crawl and stomp
 - Picked: "Crawl away, then get up" (civilians, police, gangs; police and gangs hold fire; up after about 8 s), "Finisher prompt on bodies" (the stomp, same reward and bonus as a finisher), "Animation skill, GIFs after".
 - Claude's calls: a downed body sits at 5 health so any hit kills it through the normal damage path (credit, XP, cash, heat unchanged); police and gangs go down at 30 %, once a life, unless the wound roll took them; knocked-down bodies are stompable too; civilians can be stomped. Aim glide: ease in and out over 0.4 s (the earlier OBT Quint-out read as a snap). [[70 Batches/2026-12-05 Night Bugs Crawl Stomp Armed Police Civilian Props|2026-12-05 Night Bugs Crawl Stomp Armed Police Civilian Props]]
+
+## 2026-12-08 late: ten more finishers
+- Picked: "Blender scripts (Recommended)"; styles Cinematic action, Comedic meme, Weapon-specific, Unarmed brawl, bloodless; on every finisher Slow-mo last hit, Move name stamp, Ragdoll launch, Civilians film it.
+- Claude's calls: FORE! (golf drive) dropped for AURA FARM (the hammer grip can't aim a club at a low ball); the held weapon's moves weigh 2; never the same move twice running; the stamp only on the finisher's screen; SLICE AND DICE's pass-through, SPIN TO WIN's 0.175 gap and HEADBUTT's fists in the vest accepted. [[70 Batches/2026-12-08 Late Grey Arms Roblox Heads Ten Finishers Optimisation|2026-12-08 Late Grey Arms Roblox Heads Ten Finishers Optimisation]]

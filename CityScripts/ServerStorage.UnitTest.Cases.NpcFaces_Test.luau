@@ -1,86 +1,80 @@
--- NPC faces (2026-11-20 night): a default dynamic head is hidden under a welded classic head; the face follows the
--- mood (fighters serious / angry / scared, civilians calm / scared); a head with its own face is left alone.
+-- NPC faces (2026-11-20 night; Roblox dynamic heads since 2026-12-08 late): every NPC rig and template wears a Roblox
+-- dynamic head of its role (its real Head, so the skin tint shows), marked OwnFace for Crew.Faces; a head of its own and
+-- a head with its own face are left alone.
 return function(t)
 	local CollectionService = game:GetService("CollectionService")
+	local ReplicatedStorage = game:GetService("ReplicatedStorage")
 	local ServerScriptService = game:GetService("ServerScriptService")
+	local Workspace = game:GetService("Workspace")
 	local NpcFaces = require(ServerScriptService.NpcFaces)
 	local expect = t.expect
 
-	local made = {}
-	local function npc(dynamic: boolean): (Model, BasePart, Humanoid)
+	local function npc(dynamic: boolean): (Model, BasePart)
 		local model = Instance.new("Model")
 		local head = Instance.new("Part")
 		head.Name = "Head"
-		head.Size = Vector3.new(1.16, 1.18, 1.16)
-		head.Anchored = true
-		head.Position = Vector3.new(0, 6000, 0)
 		head.Parent = model
 		if dynamic then
 			Instance.new("FaceControls").Parent = head
 		end
-		local humanoid = Instance.new("Humanoid")
-		humanoid.Parent = model
-		table.insert(made, model)
-		return model, head, humanoid
-	end
-	local function faceOf(head: BasePart): number?
-		local decal = head:FindFirstChild("ClassicHead") and head.ClassicHead:FindFirstChild("face") :: Decal
-		return decal and tonumber(decal.Texture:match("%d+"))
+		Instance.new("Humanoid").Parent = model
+		return model, head
 	end
 
-	local ok, err = pcall(function()
-		t.test("a crew member's marketplace head (OwnFace, 2026-12-08) is left alone", function()
-			local model, head = npc(true)
-			head:SetAttribute("OwnFace", true)
-			expect.falsy(NpcFaces.dress(model, true))
-			expect.equal(head.Transparency, 0)
-			expect.truthy(head:FindFirstChildOfClass("FaceControls") ~= nil and head:FindFirstChild("ClassicHead") == nil)
-		end)
-
-		t.test("a default head is hidden under a classic head (no collision, no queries)", function()
-			local model, head = npc(true)
-			expect.truthy(NpcFaces.dress(model, true))
-			expect.equal(head.Transparency, 1)
-			expect.equal(head:FindFirstChildOfClass("FaceControls"), nil)
-			local classic = head:FindFirstChild("ClassicHead") :: BasePart
-			expect.truthy(classic ~= nil and not classic.CanCollide and not classic.CanQuery and classic.Massless)
-			expect.truthy(NpcFaces.dress(model, true)) -- dressed again (a respawned copy): the same classic head
-			expect.equal(#head:GetChildren(), 1)
-		end)
-
-		t.test("a fighter is serious, angry with a target, scared when hurt", function()
-			local model, head, humanoid = npc(true)
-			model:SetAttribute("Faction", "Criminal")
-			NpcFaces.dress(model, true)
-			expect.truthy(table.find(NpcFaces.POOLS.serious, faceOf(head)) ~= nil)
-			model:SetAttribute("Aware", true)
-			NpcFaces.apply(model)
-			expect.truthy(table.find(NpcFaces.POOLS.angry, faceOf(head)) ~= nil)
-			humanoid.Health = humanoid.MaxHealth * 0.2
-			NpcFaces.apply(model)
-			expect.truthy(table.find(NpcFaces.POOLS.scared, faceOf(head)) ~= nil)
-		end)
-
-		t.test("a civilian is calm, scared while robbed", function()
-			local model, head = npc(true)
-			CollectionService:AddTag(model, "Witness")
-			NpcFaces.dress(model, true)
-			expect.truthy(table.find(NpcFaces.POOLS.calm, faceOf(head)) ~= nil)
-			model:SetAttribute("Scared", true)
-			NpcFaces.apply(model)
-			expect.truthy(table.find(NpcFaces.POOLS.scared, faceOf(head)) ~= nil)
-		end)
-
-		t.test("a head with its own face is left alone", function()
-			local model, head = npc(false)
-			expect.falsy(NpcFaces.dress(model, true))
-			expect.equal(head:FindFirstChild("ClassicHead"), nil)
-		end)
+	t.test("each role has its own list: police, criminals, civilians, everyone else; none a crew head", function()
+		local cases = {
+			police = function(m: Model) m:SetAttribute("Faction", "Police") end,
+			criminal = function(m: Model) m:SetAttribute("Faction", "Criminal") end,
+			civilian = function(m: Model) CollectionService:AddTag(m, "Witness") end,
+			other = function(_m: Model) end,
+		}
+		for role, setup in cases do
+			local model = npc(true)
+			setup(model)
+			expect.equal(NpcFaces.roleOf(model), role)
+			model:Destroy()
+		end
+		local crew = {}
+		for _, look in require(ReplicatedStorage.Crew.Config).LOOKS do
+			if look.head then
+				crew[look.head] = true
+			end
+		end
+		for _, ids in NpcFaces.HEADS do
+			expect.truthy(#ids > 0)
+			for _, id in ids do
+				expect.falsy(crew[id])
+			end
+		end
 	end)
-	for _, model in made do
-		model:Destroy()
-	end
-	if not ok then
-		error(err, 0)
-	end
+
+	t.test("a head of its own and a head with its own face are left alone", function()
+		local own, head = npc(true)
+		head:SetAttribute("OwnFace", true)
+		expect.falsy(NpcFaces.dress(own))
+		local prop = npc(false)
+		expect.falsy(NpcFaces.dress(prop))
+		own:Destroy()
+		prop:Destroy()
+	end)
+
+	t.test("every NPC rig in the world wears its own animated head, tinted like its arms (no grey arms)", function()
+		local bad = {}
+		for _, humanoid in Workspace:GetDescendants() do
+			local model = humanoid.Parent
+			if humanoid:IsA("Humanoid") and model and model:GetAttribute("Faction") ~= "Crew"
+				and not game:GetService("Players"):GetPlayerFromCharacter(model) then
+				local head = model:FindFirstChild("Head")
+				local arm = model:FindFirstChild("RightUpperArm")
+				if head and head:IsA("BasePart") and head:FindFirstChildOfClass("FaceControls") then
+					local skin = arm and arm:IsA("BasePart") and arm.Color
+					if not head:GetAttribute("OwnFace") or head:FindFirstChild("ClassicHead")
+						or (skin and (skin.R - head.Color.R) ^ 2 + (skin.G - head.Color.G) ^ 2 > 0.002) then
+						table.insert(bad, model:GetFullName())
+					end
+				end
+			end
+		end
+		expect.equal(table.concat(bad, ", "), "")
+	end)
 end

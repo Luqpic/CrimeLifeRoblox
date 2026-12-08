@@ -9,6 +9,9 @@
 -- developer: "Apply this to the NPC clerks and cashiers and managers too"): anyone with no Faction (not a fighter) blinks,
 -- looks scared when robbed or shot at (Scared), smiles through a chat (Act: talk, laugh, wave; Mode talk: talking to
 -- you), and rests in a mood of their own from how they talk (CivMood; neutral without one).
+-- Police, criminals and the other NPCs since 2026-12-08 late (developer: "I prefer they use the ones under roblox ...
+-- Apply it to civilians, cops, criminals and whatnot"): NpcFaces gives them a Roblox dynamic head in Edit (marked
+-- OwnFace); a fighter frowns in a fight, winces when hit and looks scared while wounded.
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
@@ -57,10 +60,13 @@ do
 	end
 end
 
--- The pose for a member's state: a hit beats an ability, an ability beats a fight.
-function Faces.mood(now: number, winceUntil: number, grinUntil: number, aware: boolean): string
+-- The pose for a member's state: a hit beats an ability, an ability beats a fight; wounded (dazed, Finishers) looks
+-- scared.
+function Faces.mood(now: number, winceUntil: number, grinUntil: number, aware: boolean, wounded: boolean?): string
 	if now < winceUntil then
 		return "wince"
+	elseif wounded then
+		return "scared"
 	elseif now < grinUntil then
 		return "grin"
 	elseif aware then
@@ -172,7 +178,8 @@ function Faces.start()
 			end
 			local blink = now < state.blinkUntil
 			local mood = if model:GetAttribute("Faction") == nil then Faces.civilian(now, state.winceUntil, model)
-				else Faces.mood(now, state.winceUntil, state.grinUntil, model:GetAttribute("Aware") == true)
+				else Faces.mood(now, state.winceUntil, state.grinUntil, model:GetAttribute("Aware") == true,
+					model:GetAttribute("Wounded") == true)
 			local shown = mood .. (if blink then "*" else "")
 			if shown ~= state.shown then
 				state.shown = shown

@@ -155,3 +155,6 @@ Measured 2026-12-06: about 0.25 ms of server time a second per member (18 member
 - 2026-12-08: the turf look, UGC moves for all 45, prop grips, phone packs, ten more (three healers), marketplace faces, Blender VFX ([[70 Batches/2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew|2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]).
 - 2026-12-07 night: real names, own idles, prop idles, the Legendary eight, the crate hero, busts and the crew fade ([[70 Batches/2026-12-07 Night Real Names Idles Props Police Crew Polish|2026-12-07 Night Real Names Idles Props Police Crew Polish]]).
 - 2026-12-08 evening: icon menu, the walk-off, own weapons, one weapon each, melee members swing ([[70 Batches/2026-12-08 Evening Turf Blocks Crew Menu Icons Own Weapons Civilian Faces|2026-12-08 Evening Turf Blocks Crew Menu Icons Own Weapons Civilian Faces]]).
+
+## Roblox heads (2026-12-08 late)
+All 45 `Config.LOOKS` heads are Roblox's own dynamic heads, one per character by thumbnail (named at the end of each line); none is a civilian's or an NPC's (`Crew_Test`). `Crew.Faces.mood` also looks scared while `Wounded`. [[70 Batches/2026-12-08 Late Grey Arms Roblox Heads Ten Finishers Optimisation|2026-12-08 Late Grey Arms Roblox Heads Ten Finishers Optimisation]]

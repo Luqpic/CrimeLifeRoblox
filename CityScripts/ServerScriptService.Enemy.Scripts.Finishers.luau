@@ -24,14 +24,26 @@
 -- once (FinishFx "Blows": the model, the player, the clip's use, the times, the sound) and each plays a blow when its own
 -- copy of the player's clip reaches it (a clip can start late on a screen that loads it); the server starts the clips
 -- only once they have loaded here, so its kill lines up with them too.
+-- Thirteen moves (2026-12-08, developer: "Create 10 more finishers, I want a vareity of finishers and esnure all finishers
+-- have their sound sync to teh aniamtion. Get creative with it"): the moves, their names, frames, launches and sound cues
+-- are Combat.FinisherMoves. One is picked for the melee weapon (unarmed moves for anyone, a weapon's own moves weighted
+-- up, never the player's last one twice). Each runs on a timeline at the clips' speed: the last blow in slow motion
+-- (both clips slowed), then on its launch frame the enemy goes limp, is pushed off (a ragdoll launch: straight up, flung
+-- back, spun away) and dies; the player plays on to the end of its clip (claps, a bow, a shoulder brush) and is released.
+-- FinishFx "Move" (the model, the player, the move, the weapon's hit and swing sounds) tells every client, which plays
+-- the move's sounds, hit VFX and the name stamp on its own copy of the clip; calm civilians nearby film it
+-- (Civilians.CivilianService.film).
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
+local RunService = game:GetService("RunService")
 local ServerStorage = game:GetService("ServerStorage")
 
 local EnemyConstants = require(ReplicatedStorage.Enemy.Constants)
 local Clips = require(ReplicatedStorage.Combat.Clips)
+local FinisherMoves = require(ReplicatedStorage.Combat.FinisherMoves)
+local RagdollController = require(ReplicatedStorage.Modules.RagdollController) :: any
 
 local Finishers = {}
 
@@ -51,21 +63,11 @@ Finishers.CHOKE_SECONDS = 1.6
 -- studs behind the enemy's root (1.6 until 2026-12-02, developer: "the silent kill (choke), I want the player to get
 -- closer to the enemy"; the two torsos are 1 stud deep, so 1.15 leaves a hair between them)
 Finishers.CHOKE_BEHIND = 1.15
--- The three moves (round 3, 2026-12-02 night: Blender/_skill/CrimeLife/Finishers/finish1-3.py GAP, IMPACTS, P_LEN,
--- KILL; 30 fps; frames here count from 0, time = frame / FPS): studs between the two roots, the frames each blow lands
--- on, the length of the player's clip (in frames) and the enemy's Kill frame (it lies still on the ground and the
--- player is back on the ready hold). Round 2's afternoon values were 4.4 / 4.0 / 4.6 studs, kills 88 / 102 / 92.
-Finishers.FPS = 30
-Finishers.MOVES = {
-	{ gap = 3.1, impacts = { 21 }, length = 70, kill = 65 }, -- the forehand sweep
-	{ gap = 3.3, impacts = { 12, 45 }, length = 82, kill = 75 }, -- a forehand, then a charged backhand
-	{ gap = 3.3, impacts = { 23 }, length = 76, kill = 67 }, -- the called-shot home run
-}
+-- The moves: Combat.FinisherMoves (the first three's frames were here until 2026-12-08, `kill` now `launch`).
+Finishers.FPS = FinisherMoves.FPS
+Finishers.MOVES = FinisherMoves.MOVES
 Finishers.PROP_FALLBACK = "Baseball Bat" -- ServerStorage.Weapons: in the hand of a player who owns no melee weapon
 Finishers.STOMP_REACH = 1.55 -- studs ahead of the root the heel lands (crawl_clips.py: the plant at frame 13)
-Finishers.STOMP_HIT = 13 / 30
-Finishers.STOMP_LENGTH = 30 / 30
-local STOMP_SOUND = "rbxassetid://9113568338" -- Pro Sound Effects "Boxing Hits 9" (NpcHitReact's body thud)
 local Downed = require(script.Parent:WaitForChild("Downed")) :: any
 local MELEE_ATTRIBUTE = "meleeHitEffect" -- (Blaster.Constants.MELEE_HIT_EFFECT_ATTRIBUTE: set on every melee weapon)
 
@@ -100,6 +102,7 @@ end
 local rolled: { [Humanoid]: boolean } = setmetatable({}, { __mode = "k" }) :: any
 local dazedTracks: { [Humanoid]: AnimationTrack } = setmetatable({}, { __mode = "k" }) :: any
 local lastRequest: { [Player]: number } = {}
+local lastMove: { [Player]: number } = {}
 local random = Random.new()
 
 local function aiFor(humanoid: Humanoid): any?
@@ -355,6 +358,101 @@ local function loaded(track: AnimationTrack)
 	end
 end
 
+-- The weapon's own sounds for the move's "hit" and "swing" cues: its Hit... sound (the Knife has two) and its Swing, else
+-- Shoot1 (the melee weapons' swing). "" for none.
+local function weaponSounds(tool: Tool?): (string, string)
+	local hit, swing = "", ""
+	for _, d in (if tool then tool:GetDescendants() else {}) do
+		if d:IsA("Sound") then
+			if hit == "" and string.sub(d.Name, 1, 3) == "Hit" then
+				hit = d.SoundId
+			elseif d.Name == "Swing" or (d.Name == "Shoot1" and swing == "") then
+				swing = d.SoundId
+			end
+		end
+	end
+	return hit, swing
+end
+
+-- Runs `move`'s clock on Heartbeat at the clips' speed: the slow motion through the last blow (every track in `tracks`
+-- slowed alike), `onLaunch` on the launch frame, `onEnd` at the end of the player's clip; both at once when `alive`
+-- turns false (the player dead or gone, the body gone).
+local function timeline(move: any, tracks: { AnimationTrack }, alive: () -> boolean, onLaunch: () -> (), onEnd: () -> ())
+	local slowFrom, slowTo = FinisherMoves.slowWindow(move)
+	local t, speed, launched = 0, 1, false
+	local function setSpeed(value: number)
+		speed = value
+		for _, track in tracks do
+			if track.IsPlaying then
+				track:AdjustSpeed(value)
+			end
+		end
+	end
+	local connection: RBXScriptConnection
+	connection = RunService.Heartbeat:Connect(function(dt: number)
+		t += dt * speed
+		local frame = t * FinisherMoves.FPS
+		local ok = alive()
+		if speed == 1 and not launched and frame >= slowFrom and frame < slowTo then
+			setSpeed(FinisherMoves.SLOW)
+		elseif speed ~= 1 and frame >= slowTo then
+			setSpeed(1)
+		end
+		if not launched and (frame >= move.launch or not ok) then
+			launched = true
+			task.spawn(onLaunch)
+		end
+		if frame >= move.length or not ok then
+			connection:Disconnect()
+			if speed ~= 1 then
+				setSpeed(1)
+			end
+			task.spawn(onEnd)
+		end
+	end)
+end
+
+-- Calm civilians nearby film it (picker extra "Civilians film it"; Civilians.CivilianService.film).
+local function filmed(at: Vector3, seconds: number)
+	local folder = ServerScriptService:FindFirstChild("Civilians")
+	local service = folder and folder:FindFirstChild("CivilianService")
+	if service then
+		local ok, CivilianService = pcall(require, service)
+		if ok and type(CivilianService) == "table" and CivilianService.film then
+			task.spawn(CivilianService.film, at, seconds)
+		end
+	end
+end
+
+-- The launch: the enemy goes limp in the pose its clip left it in, is pushed off (the move's push and spin, along
+-- `away` from the player and the player's `right`) and dies (EnemyAI's death then finds it limp already and only times
+-- the corpse).
+local function launch(player: Player, humanoid: Humanoid, enemyRoot: BasePart, enemyTrack: AnimationTrack, move: any,
+	away: Vector3, right: Vector3)
+	local model = humanoid.Parent :: Model
+	if enemyRoot.Parent then
+		enemyRoot.Anchored = false
+		RagdollController.ragdoll(model, { keepMomentum = true })
+		local push: Vector3? = move.push
+		local spin: Vector3? = move.spin
+		if push or spin then
+			local velocity = if push then away * push.X + Vector3.yAxis * push.Y + right * push.Z else Vector3.zero
+			local turn = if spin then right * spin.X + Vector3.yAxis * spin.Y + away * spin.Z else Vector3.zero
+			for _, part in model:GetDescendants() do
+				if part:IsA("BasePart") and not part:FindFirstAncestorOfClass("Tool") then
+					part.AssemblyLinearVelocity = velocity
+					part.AssemblyAngularVelocity = turn
+				end
+			end
+		end
+	end
+	enemyTrack:Stop(0.1)
+	model:SetAttribute("TakenDown", nil)
+	if humanoid.Health > 0 then
+		kill(player, humanoid, "Finish")
+	end
+end
+
 local function finisher(player: Player, humanoid: Humanoid, enemyRoot: BasePart, root: BasePart, own: Humanoid): boolean
 	local model = humanoid.Parent :: Model
 	local character = root.Parent :: Model
@@ -363,27 +461,29 @@ local function finisher(player: Player, humanoid: Humanoid, enemyRoot: BasePart,
 	if not (enemyAnimator and animator) then
 		return false
 	end
-	local n = random:NextInteger(1, #Finishers.MOVES)
-	local move = Finishers.MOVES[n]
-	local enemyTrack = Clips.track(enemyAnimator, "Finished" .. n, {})
-	local playerTrack = Clips.track(animator, "Finish" .. n, {})
-	if not (enemyTrack and playerTrack) then
-		return false
-	end
-	local killAt = move.kill / Finishers.FPS
-	model:SetAttribute("TakenDown", true)
-	takingDown(character)
-	enemyRoot:SetAttribute("StunnedUntil", math.max(enemyRoot:GetAttribute("StunnedUntil") or 0, os.clock() + killAt + 0.5))
-
-	-- the weapon: what was in hand goes away, a copy of a melee weapon goes in it
 	local previous = character:FindFirstChildOfClass("Tool")
 	local tool = meleeTool(player, character)
+	local n = FinisherMoves.pick(if tool then tool.Name else nil, lastMove[player], random)
+	local move = if n then FinisherMoves.MOVES[n] else nil
+	local enemyTrack = if move then Clips.track(enemyAnimator, "Finished" .. n, {}) else nil
+	local playerTrack = if move then Clips.track(animator, "Finish" .. n, {}) else nil
+	if not (move and enemyTrack and playerTrack) then
+		return false
+	end
+	lastMove[player] = n
+	local seconds = FinisherMoves.duration(move)
+	model:SetAttribute("TakenDown", true)
+	takingDown(character)
+	enemyRoot:SetAttribute("StunnedUntil", math.max(enemyRoot:GetAttribute("StunnedUntil") or 0, os.clock() + seconds + 0.5))
+
+	-- the weapon: what was in hand goes away; a copy of the melee weapon goes in it (none for an unarmed move)
 	own:UnequipTools()
-	local prop = if tool then holdCopy(tool, character) else nil
+	local armed = if move.unarmed then nil else tool
+	local prop = if armed then holdCopy(armed, character) else nil
 	-- the same weapon is not on the back at the same time (BackHolster's look-only copy of loadout slot 1)
 	local backHidden: { [BasePart]: number } = {}
 	local back = character:FindFirstChild("BackWeapon")
-	if tool and back and back:GetAttribute("Tool") == tool.Name then
+	if armed and back and back:GetAttribute("Tool") == armed.Name then
 		for _, d in back:GetDescendants() do
 			if d:IsA("BasePart") and d.Transparency < 1 then
 				backHidden[d] = d.Transparency
@@ -391,13 +491,7 @@ local function finisher(player: Player, humanoid: Humanoid, enemyRoot: BasePart,
 			end
 		end
 	end
-	local hitSoundId = "" -- the weapon's own hit sound (named Hit..., the Knife has two)
-	for _, d in (if tool then tool:GetDescendants() else {}) do
-		if d:IsA("Sound") and string.sub(d.Name, 1, 3) == "Hit" then
-			hitSoundId = d.SoundId
-			break
-		end
-	end
+	local hitSoundId, swingSoundId = weaponSounds(armed)
 
 	-- both on their marks, facing each other, on the enemy's floor
 	local dir = clearDirection(enemyRoot, root, model, character, move.gap)
@@ -420,19 +514,16 @@ local function finisher(player: Player, humanoid: Humanoid, enemyRoot: BasePart,
 	loaded(enemyTrack)
 	enemyTrack:Play(0.12)
 	playerTrack:Play(0.12)
-	ReplicatedStorage.Combat.Remotes.FinishFx:FireClient(player, "Begin", model, killAt + 0.35)
-	local times = {}
-	for _, frame in move.impacts do
-		table.insert(times, frame / Finishers.FPS)
-	end
-	ReplicatedStorage.Combat.Remotes.FinishFx:FireAllClients("Blows", model, player, "Finish" .. n, times, hitSoundId)
-	-- the player holds his last pose (the weapon up after the blow) until the enemy is down
-	task.delay(math.max(move.length - 1, 0) / Finishers.FPS, function()
-		if playerTrack.IsPlaying then
-			playerTrack:AdjustSpeed(0)
-		end
-	end)
-	task.delay(killAt, function()
+	local remotes = ReplicatedStorage.Combat.Remotes
+	remotes.FinishFx:FireClient(player, "Begin", model, seconds + 0.2)
+	remotes.FinishFx:FireAllClients("Move", model, player, n, hitSoundId, swingSoundId)
+	filmed(enemyRoot.Position, seconds)
+
+	timeline(move, { playerTrack, enemyTrack }, function()
+		return root.Parent ~= nil and own.Health > 0 and model.Parent ~= nil
+	end, function()
+		launch(player, humanoid, enemyRoot, enemyTrack, move, -dir, playerCFrame.RightVector)
+	end, function()
 		playerTrack:Stop(0.3)
 		if prop then
 			prop:Destroy()
@@ -445,15 +536,7 @@ local function finisher(player: Player, humanoid: Humanoid, enemyRoot: BasePart,
 		if root.Parent then
 			root.Anchored = false
 		end
-		if enemyRoot.Parent then
-			enemyRoot.Anchored = false
-			pcall(enemyRoot.SetNetworkOwner, enemyRoot, nil) -- back to the server (unanchoring sets it automatic)
-		end
-		model:SetAttribute("TakenDown", nil)
 		character:SetAttribute("TakingDown", nil)
-		if humanoid.Health > 0 then
-			kill(player, humanoid, "Finish")
-		end
 		if previous and previous.Parent and own.Health > 0 and character.Parent then
 			own:EquipTool(previous)
 		end
@@ -475,6 +558,7 @@ local function stomp(player: Player, humanoid: Humanoid, model: Model, root: Bas
 	if not (track and body) then
 		return false
 	end
+	local move = FinisherMoves.STOMP
 	model:SetAttribute("TakenDown", true)
 	takingDown(character)
 	Downed.hold(model) -- (it stays in its crawl pose, where it lies)
@@ -487,9 +571,13 @@ local function stomp(player: Player, humanoid: Humanoid, model: Model, root: Bas
 	track.Looped = false
 	loaded(track)
 	track:Play(0.1)
-	ReplicatedStorage.Combat.Remotes.FinishFx:FireClient(player, "Begin", model, Finishers.STOMP_HIT + 0.7, "Stomp")
-	ReplicatedStorage.Combat.Remotes.FinishFx:FireAllClients("Blows", model, player, "Stomp", { Finishers.STOMP_HIT }, STOMP_SOUND)
-	task.delay(Finishers.STOMP_HIT, function()
+	local remotes = ReplicatedStorage.Combat.Remotes
+	remotes.FinishFx:FireClient(player, "Begin", model, FinisherMoves.at(move, move.launch) + 0.7, "Stomp")
+	remotes.FinishFx:FireAllClients("Move", model, player, "Stomp", "", "")
+	filmed(body.Position, FinisherMoves.duration(move))
+	timeline(move, { track }, function()
+		return root.Parent ~= nil and own.Health > 0 and model.Parent ~= nil
+	end, function()
 		local enemyRoot = model.PrimaryPart
 		if enemyRoot then
 			enemyRoot.Anchored = false -- (held for the stomp: let the body fall as it dies)
@@ -497,8 +585,7 @@ local function stomp(player: Player, humanoid: Humanoid, model: Model, root: Bas
 		if humanoid.Health > 0 then
 			kill(player, humanoid, "Stomp")
 		end
-	end)
-	task.delay(Finishers.STOMP_LENGTH, function()
+	end, function()
 		if root.Parent then
 			root.Anchored = false
 		end
@@ -582,6 +669,7 @@ function Finishers.start()
 	end)
 	Players.PlayerRemoving:Connect(function(player)
 		lastRequest[player] = nil
+		lastMove[player] = nil
 	end)
 end
 

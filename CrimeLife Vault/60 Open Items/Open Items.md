@@ -10,6 +10,10 @@ sources: [".superpowers/sdd/2026-11-17-known-issues-pass/progress.md", ".superpo
 Harvested on 2026-11-14 (city items added the same day; 2026-11-15 items from [[2026-11-15 FPS Systems Into City]] added; 2026-11-16 items from [[2026-11-16 Robbery Systems Into City]]; 2026-11-17 items from [[2026-11-17 Police and Wanted]] and [[2026-11-17 Known Issues Pass]]; 2026-11-18 items from [[2026-11-18 Open Items Pass]]; 2026-11-20 items from [[2026-11-20 Admin Animations Third Person]]) from every change log whose `Status:` or Notes say not verified, needs a person, follow-up or later. Each item names its source; the date is the source's date. When an item closes, remove it here and say so in the batch note. Systems: [[Systems MOC]]. How to re-check: [[Regression Suite]].
 
 ## Needs the developer
+- **After the grey arms, Roblox heads, finishers and optimisation batch (2026-12-08 late).** [[70 Batches/2026-12-08 Late Grey Arms Roblox Heads Ten Finishers Optimisation|2026-12-08 Late Grey Arms Roblox Heads Ten Finishers Optimisation]]
+  1. **Sign in to Studio again.** Animations, most sounds and uploads answer 401 "User is not authenticated", so no finisher clip, the filming pose or a face played here. Then Claude watches all 13 finishers and a filming crowd (the phone on `FILM_GRIP`), and the VFX upload can go (still on hold).
+  2. **Phone:** set the Device Simulator to a phone; Claude checks the FINISHER stamp.
+  3. **The freezes:** the Mac had 23.7 of 24.6 GB of swap in use with two Studios open. Playtest with only Crimelife City open; if the short freezes stay, Claude profiles them.
 - **After the marketplace heads batch (2026-12-08 night).** [[70 Batches/2026-12-08 Night Marketplace Heads Civilians Workers Crew Sweet Moves|2026-12-08 Night Marketplace Heads Civilians Workers Crew Sweet Moves]]
   1. **Faces:** walk the crew line-up (admin CREW tab) and a few shops and streets; say which head doesn't suit its character or crowd (`head` in `Crew.Config.LOOKS`, `CivilianService.HEADS`).
   2. **Sweet:** recruit him and watch him follow (the NGC pack was checked on a still copy).

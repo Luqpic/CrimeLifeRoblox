@@ -137,6 +137,9 @@ CivilianService.CLIPS = {
 	tray = "103694171041945", -- both arms only: forearms level under a tray (over the walk), Action2
 	carry = "93241589040779", -- the right arm only: a bag or a suitcase by its handle (over the walk), Action2
 	eat = "104741776523278", -- waist, neck and arms, seated at a table (over the sit), Action2
+	-- filming a finisher on the phone (2026-12-08, Route C, Civilians/film_clips.py; MODES.film): both hands, chin
+	-- height, landscape, a slow re-aim left and right (loop, full body)
+	film = "137966278538313",
 }
 local CLIPS = CivilianService.CLIPS
 
@@ -157,7 +160,12 @@ CivilianService.GAITS = {
 CivilianService.PHONE_GAIT = { "93519552651482", "101571725364264", "111725151651609" }
 local PHONE_GRIP = CFrame.new(-0.455, -0.106, 0.251) * CFrame.fromEulerAnglesXYZ(-1.5707, 0, -0.8135)
 local ONE_SHOT = { wave = true, point = true, cheer = true, laugh = true }
-local REACTION = { scared = true, handsUp = true, phone = true }
+local REACTION = { scared = true, handsUp = true, phone = true, film = true }
+-- The phone held up to film (MODES.film): landscape across the front of both fists at chin height, its back (the
+-- camera) to the action, the screen tilted up to the eyes. Built in the root's frame on CivFilm's pose (Player_CivFilm.rbxmx,
+-- forward kinematics on the blocky rig: fists 1.6 studs out, meeting at the centre line, front faces at 2.05), then
+-- read back in RightHand space; the phone's back is flush on the fists.
+local FILM_GRIP = CFrame.new(0.03, -0.696, -0.376) * CFrame.fromEulerAnglesXYZ(1.1592, 0.1577, -0.4452)
 local HOLD = { tray = true, carry = true, eat = true } -- a second layer over the activity (civ.hold)
 local AMBIENT = { "lookAround", "wait", "phone", "point", "laugh", "lookAround", "wait" }
 
@@ -262,6 +270,9 @@ CivilianService.LINES = {
 	down = { "Ow, my back...", "What just happened?!", "I'm okay. I think.", "Who drives like that?!", "That really hurt." },
 	grudge = { "Stay away from me!", "Don't come any closer!", "Leave me alone!", "I know what you did!" },
 	nervous = { "Not now, please.", "I just want to go home.", "Please, keep your distance.", "I'm still shaking..." },
+	-- filming a finisher (MODES.film, 2026-12-08)
+	film = { "This is going viral!", "Are you seeing this?!", "Bro WHAT", "I'm posting this!", "No way, no way!",
+		"Chat, did you see that?!", "Somebody clip that!" },
 }
 local LINES = CivilianService.LINES
 
@@ -2217,6 +2228,69 @@ MODES.downed = function(civ: any, token: number)
 	setMode(civ, "flee", { from = civ.data.from or civ.root.Position, say = "hurt" })
 end
 
+-- Filming a finisher (2026-12-08, developer: "maybe someone will post on tiktok about it"; picker extra "Civilians film
+-- it"; CivilianService.film): stopped, turned to it, the phone up in both hands (the film clip, FILM_GRIP) until
+-- data.untilTime, a camera flash and a shutter now and then; then away from it (it was a killing).
+local FILM_RANGE, FILM_MAX = 45, 4
+local FILM_SHUTTER = "rbxassetid://9113678227"
+
+local function filmFlash(civ: any)
+	local phone = civ.callPhone :: Model?
+	local part = phone and (phone.PrimaryPart or phone:FindFirstChildWhichIsA("BasePart"))
+	if not part then
+		return
+	end
+	local light = Instance.new("PointLight")
+	light.Brightness = 8
+	light.Range = 10
+	light.Parent = part
+	local shutter = Instance.new("Sound")
+	shutter.SoundId = FILM_SHUTTER
+	shutter.Volume = 0.3
+	shutter.RollOffMinDistance = 6
+	shutter.RollOffMaxDistance = 40
+	shutter.Parent = part
+	shutter:Play()
+	task.delay(0.15, light.Destroy, light)
+	task.delay(2, shutter.Destroy, shutter)
+end
+
+MODES.film = function(civ: any, token: number)
+	local at: Vector3 = civ.data.at
+	face(civ, at)
+	play(civ, "film")
+	civ.callPhone = HeldProps.attach(civ.model, "Phone", "RightHand", FILM_GRIP) -- (play's next clip clears it)
+	say(civ, "film")
+	while os.clock() < civ.data.untilTime do
+		if not pause(civ, token, 0.5 + math.random() * 1.1) then
+			return
+		end
+		filmFlash(civ)
+	end
+	setMode(civ, "flee", { from = at, say = if math.random() < 0.4 then "panic" else nil })
+end
+
+-- Calm civilians within FILM_RANGE in sight of `at` (FILM_MAX at most, the nearest first, hands free: no prop but a
+-- backpack) stop and film what happens there for `seconds` (Enemy.Scripts.Finishers: a finisher, a stomp).
+function CivilianService.film(at: Vector3, seconds: number)
+	local near = {}
+	for _, civ in civs do
+		local head = civ.model:FindFirstChild("Head") :: BasePart?
+		local d = (civ.root.Position - at).Magnitude
+		if not civ.dead and head and d <= FILM_RANGE and CALM_MODE[civ.mode] and not civ.seatSpot
+			and (civ.prop == nil or civ.propName == "Backpack") and Sight.inSight(head.Position, at, folder) == true
+		then
+			table.insert(near, { civ, d })
+		end
+	end
+	table.sort(near, function(a, b)
+		return a[2] < b[2]
+	end)
+	for i = 1, math.min(#near, FILM_MAX) do
+		setMode(near[i][1], "film", { at = at, untilTime = os.clock() + seconds })
+	end
+end
+
 MODES.leave = function(civ: any, token: number)
 	local quiet = civ.data.quiet -- (a visitor done chatting inside, not a bystander of a robbery)
 	local speed = if quiet then WALK_SPEED else HURRY_SPEED
@@ -2285,9 +2359,10 @@ function CivilianService.crime(player: Player?, at: Vector3, range: number, impa
 		local d = (civ.root.Position - at).Magnitude
 		-- (not one lying on the ground: a downed one stayed down begging, 2026-12-05, and was picked to phone)
 		-- (nor the one just hit, `victim`: it runs; a hit cashier stood 9 s on the phone in front of its attacker, measured
-		-- 2026-12-05 evening)
+		-- 2026-12-05 evening; nor one filming a finisher, MODES.film: the kill at the launch stole the phone from the
+		-- clip, measured 2026-12-08)
 		if not civ.dead and civ ~= victim and head and d <= bestD and civ.mode ~= "handsUp" and civ.mode ~= "cower" and civ.mode ~= "call"
-			and civ.mode ~= "duck" and civ.mode ~= "down" and civ.mode ~= "downed" and Sight.inSight(head.Position, at, folder) == true
+			and civ.mode ~= "film" and civ.mode ~= "duck" and civ.mode ~= "down" and civ.mode ~= "downed" and Sight.inSight(head.Position, at, folder) == true
 		then
 			best, bestD = civ, d
 		end
@@ -2516,17 +2591,23 @@ end
 -- Animated faces (2026-12-08 evening, developer: "Give civilians animated faces too"; picker "Plus personalities"): each
 -- civilian wears a marketplace dynamic head drawn at random, tinted by its skin (HeadColor); marked OwnFace, so NpcFaces
 -- leaves it and Crew.Faces moves it (client). The heads (2026-12-08 night, developer, with a screenshot of the Marketplace
--- Heads category: "Get a variety of them from the head catalogs"): everyday faces from many creators, picked by
--- thumbnail and checked to load with FaceControls and take the tint; none is a crew member's (Crew_Test checks it). n fits
--- anyone; m and f are drawn for that outfit style now and then (HEAD_STYLED); a stored player (no style) gets n.
+-- Heads category: "Get a variety of them from the head catalogs") everyday faces from many creators; since 2026-12-08
+-- late Roblox's own (developer: "I prefer they use the ones under roblox, they're more expressive"), picked by thumbnail
+-- and checked to load with FaceControls and take the tint; none is a crew member's (Crew_Test checks it). n fits anyone;
+-- m and f are drawn for that outfit style now and then (HEAD_STYLED); a stored player (no style) gets n.
 CivilianService.HEADS = {
-	n = { 107715306516114, 86614893016798, 114856081225962, 123534685616175, 96036827789917, 72155117274688, 81943134151814,
-		101132129817645, 108926731990667, 120382908110665, 115771546809448, 135884075515210, 104675573157304, 95960242642980,
-		90407696764141, 94134142076431, 110054302575115, 82276444213145, 107268863356374, 91969889475369, 99923436417230,
-		71639553527569, 91253258921651, 81483660065192, 123889374129057 },
-	m = { 139325709363146, 128316201825305, 99950716114425, 110162547872764, 97530120773496 },
-	f = { 82543434728196, 94770252683895, 78369512086109, 94944499828196, 95941329879989, 105604543437588, 109497969290308,
-		116445423567843, 113973996461710, 124931955420562 },
+	-- Dylan Default, Devon Default, Stevie Standard, Friendly Smile, Shiny Teeth, YAAAWWN, Braces, O_o, Mr. Chuckles,
+	-- :], :P, Glee, Whistle, Err..., Concerned, Bored, Freckles, Thinking, Hmmm..., Uh Oh, Toothy Grin, Cheerful Grin,
+	-- Awkward Grin, Heeeeeey..., Joyful Smile, Cheerful Hello, Alright, Joyous Surprise, Obvious Wink, Goofball
+	n = {
+		10687288296, 10723855306, 10638267973, 13692975981, 15554865353, 12946305202, 12945410659, 90451873203405,
+		119735386706067, 12937095639, 15093427659, 15555890394, 12992668217, 11308884165, 106621308776559, 132669881188022,
+		11244608373, 115319552103544, 117501539542427, 94018341473036, 92253557119526, 108997025427632, 136941665802161,
+		13691995281, 12954264879, 71779342356507, 104719952469759, 13821486499, 128699516652713, 121111747672465 },
+	-- Classic Male Face, Old Timer, Mysterious, Sir Rich McMoneyston, III, Sigmund, Daring Blonde Beard Face
+	m = { 11180212350, 113124428065996, 82341909053958, 137223968501825, 107792872043245, 87840847758855 },
+	-- Woman Face, Classic Female Face, Rosey Smile, Embarrassed, Freckled Cheeks
+	f = { 10725626210, 11159990982, 118329081640597, 76072415400788, 125847656534235 },
 }
 CivilianService.HEAD_STYLED = { m = 0.3, f = 0.7 } -- the share drawn from a style's own list
 
@@ -2541,9 +2622,8 @@ end
 -- (a little height spread), the scripts out, no name or health bar over it. Returns the model and its hair meshes;
 -- nil when it could not be built.
 function CivilianService._build(entry: any): (Model?, { string }?)
-	local ok, model, ownFace = pcall(function()
+	local ok, model = pcall(function()
 		local d = describe(entry)
-		local hasFace = d.Face ~= 0
 		d.Head = CivilianService.headFor(if type(entry) == "table" then entry.style else nil)
 		for _, prop in { "IdleAnimation", "WalkAnimation", "RunAnimation", "JumpAnimation", "FallAnimation",
 			"ClimbAnimation", "SwimAnimation", "MoodAnimation" } do
@@ -2554,7 +2634,7 @@ function CivilianService._build(entry: any): (Model?, { string }?)
 		d.HeightScale = 0.92 + math.random() * 0.12
 		d.WidthScale, d.DepthScale, d.HeadScale = 1, 1, 1
 		d.BodyTypeScale, d.ProportionScale = 0, 0
-		return Players:CreateHumanoidModelFromDescription(d, Enum.HumanoidRigType.R15), hasFace
+		return Players:CreateHumanoidModelFromDescription(d, Enum.HumanoidRigType.R15)
 	end)
 	if not ok or not model then
 		return nil
@@ -2576,14 +2656,7 @@ function CivilianService._build(entry: any): (Model?, { string }?)
 	humanoid.NameDisplayDistance = 0
 	humanoid.DisplayName = " "
 	if head and head:FindFirstChildOfClass("FaceControls") then
-		head:SetAttribute("OwnFace", true) -- (an animated head: Crew.Faces)
-	elseif head and not ownFace then
-		-- no face of their own: NpcFaces gives a calm one and a scared one (the default smile goes, or the two overlap)
-		local smile = head:FindFirstChildOfClass("Decal")
-		if smile then
-			smile:Destroy()
-		end
-		head:SetAttribute("RandomFace", true)
+		head:SetAttribute("OwnFace", true) -- (an animated head: Crew.Faces; a head that failed to load keeps its face)
 	end
 	model.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
 	local hairs = {}

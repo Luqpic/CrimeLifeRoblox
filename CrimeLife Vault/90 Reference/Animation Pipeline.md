@@ -1,7 +1,7 @@
 ---
 type: reference
 tags: [reference, pipeline, animation, viewmodel, blender]
-updated: 2026-12-02
+updated: 2026-12-08
 sources: ["40 Tools/Animation Skill and Blender MCP.md", "CrimeLifeRoblox/FPSSystem/ViewmodelAnimations/README.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Viewmodel-KeyframeSequence-Export.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Viewmodel-Animation-Linear-Easing.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Viewmodel-Hands-Off-Weapon.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Melee-Viewmodel-Swing.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Fall-Animation-Dead-Asset.md", "docs/GUIDE-Walker-Animation-Pipeline.md §0-§5, §7", "Roblox-Claude-Workflow.md §10.2"]
 ---
 
@@ -93,3 +93,12 @@ Seven clips in `animate_player.py` (section after the dazed loop, built only wit
 - **Measure, do not eyeball:** `render_pair.py --pairs "Name:PlayerClip:EnemyClip:gap"` with `--check` (weapon length inside the enemy per frame), `--probe f,f` (head centre, fist, blade, axis-to-head distance), `--self` (inside the player's own head or chest), the FLOOR line (under the floor); `--behind --bodies` for the chokehold (arms and chest inside the victim); `--stills "Name:f,f"`, `--view side|back`. `animate_player.py --fit NAME:FRAME:HEAD:WANT` searches shoulder, elbow and roll for an impact (`FIT_XS`, `FIT_ZS`, `FIT_ES` lo,hi,step; `FIT_R`, `FIT_W`; `FIT_UP`, `FIT_RIGHT` bounds; `FIT_D` contact distance; `FIT_AIM "fist:blade"` for a wind-up); `--cmp NAME:FRAME` compares a live pose with the baked one.
 - **Traps:** the bones' local X runs the other way (+ folds the elbow, - cocks the hand; `fk_axes_check.py`); a fitted shoulder is absolute but keys add onto `STANCE` (key it through `_rs`); a body rolled about the hips with bent legs lands upside down (fall by `Root X`); a comment at the end of a key line can swallow the next key; a contact under 0.8 studs from a block head's centre clips its edge when the weapon lies level.
 - **Out:** `export.py -- Player --anims-only`, `make_rbxmx.py`, `split_motor_anims.py <file> Player_Motor6D Player`, `upload_anims.py 4998611 --prefix Player_Crime` (new names only). Previews in `Blender/Player/preview_finish/` (index.html). [[2026-12-02 Crates Thug Facing Guard Baton Finishers]]
+
+## Ten more finishers (2026-12-08 late)
+- Route: `Blender/_skill/CrimeLife/Finishers/finish4.py` to `finish13.py` on the city rigs (`Finishers_work.blend`), exported by `make_ks.py [Clip ...]` (markers at Blender frame - 1: one blow `Impact`, several `Impact1..n`, `Launch`) to `_enemies/Player/Player_<Clip>R3.rbxmx`, uploaded by `upload_anims.py 4998611 --prefix Player_CrimeFinish` (resumable; ids in `_enemies/ids.json`). The bystanders' CivFilm: `Civilians/film_clips.py`.
+- **Traps:**
+  - `civ.py` monkey-patches the shared `clipspec.build`; another module loaded in the same Blender session (`getup_clips`) re-patched it, and SPARTAN KICK's leg stopped lifting. Check `CS.build` before a build.
+  - The hammer grip can't point a club down at a low target (25 degrees up at best): no golf swing.
+  - An arm solved on its own (no previous elbow) lands about 0.4 studs high.
+  - Keyed yaw takes the short way round: a spin wound up -274 degrees instead of +86 and swept the bat through the enemy. Key the yaw climbing continuously (to 386 for a full turn plus 26).
+  - In the pair review sheets the pink rig is the enemy. [[70 Batches/2026-12-08 Late Grey Arms Roblox Heads Ten Finishers Optimisation|2026-12-08 Late Grey Arms Roblox Heads Ten Finishers Optimisation]]

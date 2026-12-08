@@ -206,3 +206,6 @@ Cloning a module to dodge the Edit require cache breaks it when it uses `script.
 ## `table.unpack` mid-constructor gives one value; FACS names differ (2026-12-08 evening)
 - `{ table.unpack(a), table.unpack(b) }` keeps only `a[1]` and all of `b`: only the last expression in a constructor expands. Loop over both lists instead.
 - FaceControls' eye lid raisers are `LeftEyeUpperLidRaiser` / `RightEyeUpperLidRaiser`, not `LeftUpperLidRaiser`; setting a wrong name errors inside the face loop. `Crew_Test` sets every pose property on a FaceControls. [[70 Batches/2026-12-08 Evening Turf Blocks Crew Menu Icons Own Weapons Civilian Faces|2026-12-08 Evening Turf Blocks Crew Menu Icons Own Weapons Civilian Faces]]
+
+## A service's live state isn't in an `execute_luau` require (2026-12-08 late)
+Like the test hydrators ([[Unit Test Runner]]), a module required from `execute_luau` is a fresh copy: `CivilianService.civs` was empty though 39 civilians walked, so `film` found no one. Drive a live check through the real path instead, here `Combat.Remotes.Finish:FireServer(model, "Finish")` from the Client datamodel. [[70 Batches/2026-12-08 Late Grey Arms Roblox Heads Ten Finishers Optimisation|2026-12-08 Late Grey Arms Roblox Heads Ten Finishers Optimisation]]

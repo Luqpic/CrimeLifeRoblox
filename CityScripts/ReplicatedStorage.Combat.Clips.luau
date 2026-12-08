@@ -36,6 +36,30 @@ Clips.ids = {
 	CrimeFinished2 = "rbxassetid://73254531248627", -- staggers, then falls onto its back
 	CrimeFinish3 = "rbxassetid://99266728375343", -- a one-handed called-shot home run, a high finish, feet planted
 	CrimeFinished3 = "rbxassetid://117321896435983", -- launched back and spun, a step, onto its back
+	-- Ten more (2026-12-08, Blender finish4-13.py, uploaded as Player_Crime*R3; names, frames, launches and sound cues in
+	-- Combat.FinisherMoves): the enemy's clip ends where the ragdoll takes over (its Launch marker).
+	CrimeFinish4 = "rbxassetid://101253904097460", -- SLAP OF SHAME: two slaps, a "one moment" wind-up, the big one, three claps
+	CrimeFinished4 = "rbxassetid://132780299316159",
+	CrimeFinish5 = "rbxassetid://119791226885188", -- TO THE MOON: a deep crouch, the uppercut, shading the eyes to watch it go
+	CrimeFinished5 = "rbxassetid://117624252794436",
+	CrimeFinish6 = "rbxassetid://98938467602776", -- HEADBUTT x3: by the collar, three headbutts, rubs its own forehead
+	CrimeFinished6 = "rbxassetid://95007223317484",
+	CrimeFinish7 = "rbxassetid://115815798568709", -- SPARTAN KICK: the knee chambered high, the sole to the chest, a shoulder brush
+	CrimeFinished7 = "rbxassetid://91968100129096",
+	CrimeFinish8 = "rbxassetid://73691496077968", -- ONE INCH PUNCH: the fist on the chest, a snap of the hips, a bow
+	CrimeFinished8 = "rbxassetid://114027704763075",
+	CrimeFinish9 = "rbxassetid://92912411405942", -- FLICK OF DISRESPECT: a flick to the forehead, it tips back like a plank
+	CrimeFinished9 = "rbxassetid://80584299007028",
+	CrimeFinish10 = "rbxassetid://76904177950806", -- TIMBER! (Fire Axe): two chops at the leg, it falls like a tree
+	CrimeFinished10 = "rbxassetid://122855383163182",
+	CrimeFinish11 = "rbxassetid://103627096261988", -- SLICE AND DICE (Machete, Knife): four slashes, the flick, the late fall
+	CrimeFinished11 = "rbxassetid://100671312412829",
+	CrimeFinish12 = "rbxassetid://126496565884468", -- SPIN TO WIN (bat-like weapons): a full pirouette into the home run
+	CrimeFinished12 = "rbxassetid://139969722571313",
+	CrimeFinish13 = "rbxassetid://122929546028554", -- AURA FARM: arms crossed, the stare; it faints. Never touched
+	CrimeFinished13 = "rbxassetid://139831183038837",
+	-- a bystander filming a finisher on the phone, both hands, chin height (2026-12-08, Route C, Civilians/film_clips.py)
+	CivFilm = "rbxassetid://137966278538313",
 	-- Civilians' own reactions (Route C, 2026-12-03, Blender/_skill/CrimeLife/Civilians/arrest_clips.py), upper body:
 	CivHitBack = "rbxassetid://140167554675583", -- thrown back, arms up, recovering
 	CivHitSpin = "rbxassetid://105498019780427", -- the shoulders spun away, an arm flung
@@ -78,6 +102,17 @@ Clips.uses = {
 	Finished1 = { "CrimeFinished1" }, -- and the enemy's
 	Finished2 = { "CrimeFinished2" },
 	Finished3 = { "CrimeFinished3" },
+	Finish4 = { "CrimeFinish4" }, Finished4 = { "CrimeFinished4" }, -- (2026-12-08: Combat.FinisherMoves 4-13)
+	Finish5 = { "CrimeFinish5" }, Finished5 = { "CrimeFinished5" },
+	Finish6 = { "CrimeFinish6" }, Finished6 = { "CrimeFinished6" },
+	Finish7 = { "CrimeFinish7" }, Finished7 = { "CrimeFinished7" },
+	Finish8 = { "CrimeFinish8" }, Finished8 = { "CrimeFinished8" },
+	Finish9 = { "CrimeFinish9" }, Finished9 = { "CrimeFinished9" },
+	Finish10 = { "CrimeFinish10" }, Finished10 = { "CrimeFinished10" },
+	Finish11 = { "CrimeFinish11" }, Finished11 = { "CrimeFinished11" },
+	Finish12 = { "CrimeFinish12" }, Finished12 = { "CrimeFinished12" },
+	Finish13 = { "CrimeFinish13" }, Finished13 = { "CrimeFinished13" },
+	Film = { "CivFilm" }, -- a bystander filming a finisher (Civilians.CivilianService MODES.film)
 	CivHit1 = { "CivHitBack" }, -- a civilian's hit (HitReaction picks one at random)
 	CivHit2 = { "CivHitSpin" },
 	CivHit3 = { "CivHitGut" },

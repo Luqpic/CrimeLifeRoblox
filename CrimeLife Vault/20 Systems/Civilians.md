@@ -127,3 +127,8 @@ Developer: Criminal Life's ragdoll civilians (pickers: thrown by cars, knocked d
 - **Phone:** a carrier walks on "On the Phone" (PointAnimations, `PHONE_GAIT`, idle, walk and run) with the phone at the cheek (`PHONE_GRIP`, Saul's); the old `phoneEar` arm clip is gone. A standing call (`phone` clip, same pack) puts a phone in the hand (`civ.callPhone`) and is skipped while that hand holds a bag or a cup; off the phone, the civilian's own gait comes back.
 - **Grips:** the coffee cup upright (its model's axis is X), the handbag's width along the stride, the newspaper folded at the side.
 - `NpcFaces` skips a model marked `OwnFace` (the crew's marketplace heads). [[70 Batches/2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew|2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]
+
+## Filming finishers, Roblox heads, skin-toned workers (2026-12-08 late)
+- `MODES.film` / `CivilianService.film(at, seconds)`: up to `FILM_MAX` 4 calm, standing civilians within `FILM_RANGE` 45 studs, holding nothing but a backpack and in sight, face the finisher, play CivFilm (137966278538313) with a phone in both hands (`FILM_GRIP`), shout a `LINES.film` line, flash (PointLight 0.15 s, shutter 9113678227) every 0.5 to 1.6 s, then flee. `crime` never picks a filming civilian to call the cops.
+- `HEADS` are Roblox's own dynamic heads (developer: "I prefer they use the ones under roblox").
+- The 12 robbery workers' limbs carry the head's skin tone (they were grey, 127, 127, 127, under a tinted head: the "grey arms when robbed"). [[70 Batches/2026-12-08 Late Grey Arms Roblox Heads Ten Finishers Optimisation|2026-12-08 Late Grey Arms Roblox Heads Ten Finishers Optimisation]]
