@@ -112,7 +112,7 @@ A player's own criminal crew: NPCs who follow you, ride in your car and fight po
 
 **Ability VFX** (2026-12-08): every crew effect is a `Combat.AnimeFX` recipe (Blender flipbooks); the server drops a tagged marker and each client plays it. Live once the sheet ids are in `AnimeFX.SHEETS` (blocked on the upload, [[Open Items]]).
 
-**Turf look** (2026-12-08): `Crew.TurfLook` gives each turf a light wall up its edges with rising motes (Rei's Particle Pack textures) and an overhead with the holder's head (the skull while the gang holds it), red for the gang, green yours, gold another player's; the city map's turf pins show the same head and colour.
+**Turf look** (2026-12-08): `Crew.TurfLook` gives each turf a light wall up its edges with rising motes (Rei's Particle Pack textures) and an overhead with the holder's head (the skull while the gang holds it), red for the gang, green yours, gold another player's; the city map's turf pins show the same head and colour. Since 2026-12-08 night the overhead is a 36 px badge (`TurfLook.BADGE`) with a 14 px label (`LABEL`), 110 studs up (`OVERHEAD_UP`): always smaller than a robbery marker (44 to 100 px) ([[70 Batches/2026-12-08 Night Turf Overhead Smaller and Higher|2026-12-08 Night Turf Overhead Smaller and Higher]]).
 
 **Crate reveal** (2026-12-07 night): a single roll, or a ten with an Epic or better best, ends on a hero step: the character rises on the pedestal with its idle and prop, the ring and a spotlight in the tier colour, sparks, a tier sting (APM, `CrateStage` `STINGS`), shake and coins for a Legendary. The reveal card plays the character; the ten grid shows still busts. The card faces on the stage keep letters (a ViewportFrame draws nothing in that SurfaceGui).
 

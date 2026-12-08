@@ -260,6 +260,9 @@ The full wording of each request is in [[Original Prompts]]; every picker answer
 - Weapons: "legendary characters have their own weapons, no need to reuse a weapon from your loadout"; "a weapon can only be used by a single crew, not all crew at once".
 - Civilians: "Give civilians animated faces too". [[90 Reference/Original Prompts/Tycoon/2026-12-08 Evening Turf Blocks Crew Menu Icons Fire Animation Own Weapons Kazuma Civilian Faces|prompt]] [[70 Batches/2026-12-08 Evening Turf Blocks Crew Menu Icons Own Weapons Civilian Faces|2026-12-08 Evening Turf Blocks Crew Menu Icons Own Weapons Civilian Faces]]
 
+## Turf overhead (2026-12-08 night)
+- "decrease teh overhead circular size and teh tlabel of teh turfs, their landmark markers aren't as prominent as teh robbery markers. And make their markers higher at the top". Turf markers stay quieter than robbery markers. [[70 Batches/2026-12-08 Night Turf Overhead Smaller and Higher|2026-12-08 Night Turf Overhead Smaller and Higher]]
+
 ## Player text and content
 - No dash as punctuation in player text (OBT rule, 2026-10-25, carried over). [[Player-Facing Text]]
 - Keep blood non-realistic; ask before anything that could raise the maturity label. [[Content Maturity Rules]]

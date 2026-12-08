@@ -20,7 +20,12 @@ local UITheme = require(ReplicatedStorage:WaitForChild("SharedSystems"):WaitForC
 local TurfLook = {}
 TurfLook.WALL_HEIGHT = 22
 TurfLook.SHOW_WITHIN = 700 -- studs from the camera to the turf's nearest point
-TurfLook.OVERHEAD_UP = 70 -- over the floor: clear of the tallest roofs in a turf (55)
+-- over the floor, clear of the tallest roofs in a turf (55). The badge stays smaller and higher than the robbery
+-- markers' (100 px; developer, 2026-12-08 evening: "decrease teh overhead circular size and teh tlabel of teh turfs,
+-- their landmark markers aren't as prominent as teh robbery markers. And make their markers higher at the top").
+TurfLook.OVERHEAD_UP = 110
+TurfLook.BADGE = 36 -- px (was 62): under the robbery markers' smallest (44, far away)
+TurfLook.LABEL = 14 -- px (was 18; the GUI floor)
 TurfLook.COLOR = {
 	gang = Color3.fromRGB(255, 96, 96),
 	mine = Color3.fromRGB(155, 225, 93),
@@ -165,20 +170,20 @@ function TurfLook.build(info: Instance, parent: Instance): Look?
 	board.AlwaysOnTop = true
 	board.LightInfluence = 0
 	board.MaxDistance = 2500
-	board.Size = UDim2.fromOffset(150, 96)
+	board.Size = UDim2.fromOffset(130, TurfLook.BADGE + TurfLook.LABEL + 8)
 	board.Parent = top
 	local badge = Instance.new("Frame")
 	badge.Name = "Badge"
 	badge.AnchorPoint = Vector2.new(0.5, 0)
 	badge.Position = UDim2.fromScale(0.5, 0)
-	badge.Size = UDim2.fromOffset(62, 62)
+	badge.Size = UDim2.fromOffset(TurfLook.BADGE, TurfLook.BADGE)
 	badge.BackgroundColor3 = UITheme.Color.panel
 	badge.Parent = board
 	local round = Instance.new("UICorner")
 	round.CornerRadius = UDim.new(1, 0)
 	round.Parent = badge
 	local ring = Instance.new("UIStroke")
-	ring.Thickness = 3
+	ring.Thickness = 2
 	ring.Parent = badge
 	local image = Instance.new("ImageLabel")
 	image.Name = "Logo"
@@ -195,9 +200,9 @@ function TurfLook.build(info: Instance, parent: Instance): Look?
 	label.BackgroundTransparency = 1
 	label.AnchorPoint = Vector2.new(0.5, 1)
 	label.Position = UDim2.fromScale(0.5, 1)
-	label.Size = UDim2.new(1, 0, 0, 26)
+	label.Size = UDim2.new(1, 0, 0, TurfLook.LABEL + 4)
 	label.FontFace = UITheme.Font.UI
-	label.TextSize = 18
+	label.TextSize = TurfLook.LABEL
 	label.TextStrokeTransparency = 0.35
 	label.TextStrokeColor3 = UITheme.Color.deep
 	label.TextTruncate = Enum.TextTruncate.AtEnd
