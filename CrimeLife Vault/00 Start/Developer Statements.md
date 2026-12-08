@@ -263,6 +263,10 @@ The full wording of each request is in [[Original Prompts]]; every picker answer
 ## Turf overhead (2026-12-08 night)
 - "decrease teh overhead circular size and teh tlabel of teh turfs, their landmark markers aren't as prominent as teh robbery markers. And make their markers higher at the top". Turf markers stay quieter than robbery markers. [[70 Batches/2026-12-08 Night Turf Overhead Smaller and Higher|2026-12-08 Night Turf Overhead Smaller and Higher]]
 
+## Marketplace heads, Sweet (2026-12-08 night)
+- Faces: "For the civilians, I want the roblox animated faces (the one with meshes) from teh creator store. Apply this to the NPC clerks and cashiers and managers too"; "Get a vareity of them from teh head catalogs" (the Marketplace Heads category); "Also apply to the crew recruitments". Heads come from the catalog, varied, not one creator's series.
+- Sweet: "sweet's animation is weird, find something else for him". [[70 Batches/2026-12-08 Night Marketplace Heads Civilians Workers Crew Sweet Moves|2026-12-08 Night Marketplace Heads Civilians Workers Crew Sweet Moves]]
+
 ## Player text and content
 - No dash as punctuation in player text (OBT rule, 2026-10-25, carried over). [[Player-Facing Text]]
 - Keep blood non-realistic; ask before anything that could raise the maturity label. [[Content Maturity Rules]]
@@ -271,6 +275,8 @@ The full wording of each request is in [[Original Prompts]]; every picker answer
 - **2026-12-02: crates vanished in every Studio test** (PolicyService restricts paid random items in Studio; the crate gate hid them): test the game as a player sees it after any monetisation or policy change. [[2026-12-02 Crates Thug Facing Guard Baton Finishers]]
 | Date | What went wrong | The developer's words |
 |---|---|---|
+| 2026-12-08 night | Civilian faces were the crew's heads, not a variety from the catalog | "When I say 3dfaces, I meant by heads under the marketplace from here. Get a vareity of them from teh head catalogs" |
+| 2026-12-08 night | Sweet floated on his toes when he walked | "sweet's animation is weird, find something else for him" |
 | 2026-12-08 | Held props sat at the wrong angle in the hand | "it's not placed properly at teh right orientation of the hand" |
 | 2026-12-08 | The phone clips bent the legs and twisted the hands | "the legs are so weird and the hands orientation isn't correct" |
 | 2026-12-08 evening | Kazuma had no effects and never threw a punch | "when I got Kazuma, I didn't see any VFX and he wasn't doing any fighting animation. Please fix this and check if other characters face this problem" |

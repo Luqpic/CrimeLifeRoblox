@@ -4,9 +4,11 @@
 -- the ability, wince when hit, smile in the crate reveal). The head comes from Config.LOOKS (`head`, put on by
 -- Crew.CrewService's dress, marked OwnFace so NpcFaces leaves it alone); its FaceControls are posed here, client side
 -- only (start(), CrewFacesRunner): the server only says Aware (EnemyAI) and AbilityAt (Crew.CrewAbilities).
--- Civilians wear the same heads since 2026-12-08 evening (developer: "Give civilians animated faces too"; picker "Plus
--- personalities", Civilians.CivilianService): they blink, look scared when robbed or shot at (Scared), smile through a
--- chat (Act: talk, laugh, wave; Mode talk: talking to you), and rest in a mood of their own from how they talk (CivMood).
+-- Civilians wear marketplace heads too since 2026-12-08 evening (developer: "Give civilians animated faces too"; picker
+-- "Plus personalities", Civilians.CivilianService), and the robbery workers since 2026-12-08 night (their Edit rigs;
+-- developer: "Apply this to the NPC clerks and cashiers and managers too"): anyone with no Faction (not a fighter) blinks,
+-- looks scared when robbed or shot at (Scared), smiles through a chat (Act: talk, laugh, wave; Mode talk: talking to
+-- you), and rests in a mood of their own from how they talk (CivMood; neutral without one).
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local Workspace = game:GetService("Workspace")
@@ -169,7 +171,7 @@ function Faces.start()
 				state.nextBlink = now + rng:NextNumber(Faces.BLINK.every[1], Faces.BLINK.every[2])
 			end
 			local blink = now < state.blinkUntil
-			local mood = if model:GetAttribute("CivMood") ~= nil then Faces.civilian(now, state.winceUntil, model)
+			local mood = if model:GetAttribute("Faction") == nil then Faces.civilian(now, state.winceUntil, model)
 				else Faces.mood(now, state.winceUntil, state.grinUntil, model:GetAttribute("Aware") == true)
 			local shown = mood .. (if blink then "*" else "")
 			if shown ~= state.shown then

@@ -48,7 +48,6 @@ local Sight = require(ServerScriptService.Wanted.Sight)
 local RagdollController = require(ReplicatedStorage.Modules.RagdollController)
 local locomotionAnimations = require(ReplicatedStorage.Movement.Scripts.locomotionAnimations) :: any
 local HeldProps = require(ReplicatedStorage.HeldProps)
-local CrewConfig = require(ReplicatedStorage.Crew.Config)
 
 local CivilianService = {}
 
@@ -2515,23 +2514,37 @@ local function describe(entry: any): HumanoidDescription
 end
 
 -- Animated faces (2026-12-08 evening, developer: "Give civilians animated faces too"; picker "Plus personalities"): each
--- civilian wears one of the crew's heads (the classic-style marketplace dynamic heads of Crew.Config.LOOKS), drawn at
--- random, tinted by its skin (HeadColor); marked OwnFace, so NpcFaces leaves it and Crew.Faces moves it (client).
-local HEADS: { number } = {}
-for _, look in CrewConfig.LOOKS do
-	if look.head and not table.find(HEADS, look.head) then
-		table.insert(HEADS, look.head)
-	end
+-- civilian wears a marketplace dynamic head drawn at random, tinted by its skin (HeadColor); marked OwnFace, so NpcFaces
+-- leaves it and Crew.Faces moves it (client). The heads (2026-12-08 night, developer, with a screenshot of the Marketplace
+-- Heads category: "Get a variety of them from the head catalogs"): everyday faces from many creators, picked by
+-- thumbnail and checked to load with FaceControls and take the tint; none is a crew member's (Crew_Test checks it). n fits
+-- anyone; m and f are drawn for that outfit style now and then (HEAD_STYLED); a stored player (no style) gets n.
+CivilianService.HEADS = {
+	n = { 107715306516114, 86614893016798, 114856081225962, 123534685616175, 96036827789917, 72155117274688, 81943134151814,
+		101132129817645, 108926731990667, 120382908110665, 115771546809448, 135884075515210, 104675573157304, 95960242642980,
+		90407696764141, 94134142076431, 110054302575115, 82276444213145, 107268863356374, 91969889475369, 99923436417230,
+		71639553527569, 91253258921651, 81483660065192, 123889374129057 },
+	m = { 139325709363146, 128316201825305, 99950716114425, 110162547872764, 97530120773496 },
+	f = { 82543434728196, 94770252683895, 78369512086109, 94944499828196, 95941329879989, 105604543437588, 109497969290308,
+		116445423567843, 113973996461710, 124931955420562 },
+}
+CivilianService.HEAD_STYLED = { m = 0.3, f = 0.7 } -- the share drawn from a style's own list
+
+function CivilianService.headFor(style: string?): number
+	local own = style and CivilianService.HEADS[style]
+	local pool = if own and math.random() < (CivilianService.HEAD_STYLED[style :: string] or 0) then own
+		else CivilianService.HEADS.n
+	return pool[math.random(#pool)]
 end
 
--- The look of pool entry `entry` as a civilian body: one of the crew's heads (HEADS), no animation pack or emotes, the scale evened out
+-- The look of pool entry `entry` as a civilian body: a head for its style (headFor), no animation pack or emotes, the scale evened out
 -- (a little height spread), the scripts out, no name or health bar over it. Returns the model and its hair meshes;
 -- nil when it could not be built.
 function CivilianService._build(entry: any): (Model?, { string }?)
 	local ok, model, ownFace = pcall(function()
 		local d = describe(entry)
 		local hasFace = d.Face ~= 0
-		d.Head = if #HEADS > 0 then HEADS[math.random(#HEADS)] else 0
+		d.Head = CivilianService.headFor(if type(entry) == "table" then entry.style else nil)
 		for _, prop in { "IdleAnimation", "WalkAnimation", "RunAnimation", "JumpAnimation", "FallAnimation",
 			"ClimbAnimation", "SwimAnimation", "MoodAnimation" } do
 			(d :: any)[prop] = 0

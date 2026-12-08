@@ -260,3 +260,6 @@ A city block's edges are lined with buildings: the median height of its points w
 
 ## A melee weapon on a gun template never swings (2026-12-08 evening)
 `engageRange = range x engageRangeFraction`: the gunman template's 0.1 suits a 100+ stud gun but gives a 6-stud crowbar 0.6 studs, so the NPC stands off and never swings. Melee now uses at least `MELEE_ENGAGE_FRACTION`.
+
+## A dynamic head applied outside the Workspace keeps its asset's position (2026-12-08 night)
+`Humanoid:ApplyDescription` on a model in ServerStorage swaps in the new head where its asset file left it: the 45 crew looks' heads sat 3.6 to 745 studs from the neck. A clone that is unanchored and simulated snaps back through its joints. An anchored copy (a ViewportFrame bust) keeps the head adrift, along with its hats, which hang on `AccessoryRigidConstraint`s (attachment pairs, no `Part0`), not welds. Fix: `head.CFrame = torso.CFrame * torsoNeck.CFrame * headNeck.CFrame:Inverse()`, then move every part joined to the head by the same delta (`CrewService.settleHead`). `ApplyDescriptionAsync` works on Edit rigs from `execute_luau`. [[70 Batches/2026-12-08 Night Marketplace Heads Civilians Workers Crew Sweet Moves|2026-12-08 Night Marketplace Heads Civilians Workers Crew Sweet Moves]]

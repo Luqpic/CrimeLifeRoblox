@@ -387,59 +387,61 @@ end
 -- (Crew_Test checks it). skin: CivilianService's 0-based tone; width / height scale the body. Crew.CrewService puts
 -- them on the Offender rig once per character.
 -- The icons' items (2026-12-07) are Avatar Shop items picked by thumbnail and checked on the rig; h nil: bald.
--- head: a marketplace dynamic head (2026-12-08, the developer's "animated faces from the marketplace"), all from one
--- creator's classic-style series (unhoIygraiI) so the 45 match, picked by face for each character; tinted by `skin`;
--- Crew.Faces poses it.
+-- head: a marketplace dynamic head (2026-12-08, the developer's "animated faces from the marketplace"); since 2026-12-08
+-- night (developer, with a screenshot of the Marketplace Heads category: "Get a variety of them from the head catalogs",
+-- "Also apply to the crew recruitments") a variety from many creators, an expressive face picked for each character
+-- (women's faces for the six women), none of them a civilian's (CivilianService.HEADS); tinted by `skin`; Crew.Faces
+-- poses it.
 export type Look = { s: number, p: number, h: number?, hat: number?, face: number?, neck: number?, back: number?,
 	skin: number, width: number?, height: number?, head: number? }
 Config.LOOKS = {
 	-- the 25 slots' new characters (2026-12-07 night), Avatar Shop items by character name, picked by thumbnail
-	Rookie = { head = 102907376387520, s = 2617868625, p = 9963232056, h = 12094575759, skin = 9 }, -- Lamar: green tee and chain, short dreads
-	Brick = { head = 18730740120, s = 5162159542, p = 5167301634, hat = 111596370016845, skin = 3, width = 1.15 }, -- Denver: red jumpsuit, Dali mask
-	Twitch = { head = 86171914605019, s = 6744196931, p = 3963288475, h = 111895842100871, hat = 18927174337, face = 96842327519524, skin = 1, width = 0.9 }, -- Badger: hoodie, beanie, beard
-	Penny = { head = 121987750916002, s = 98915710147508, p = 73991169510175, h = 17859879278, hat = 12051951936, skin = 3 }, -- Harry (Home Alone): coat, black beanie
-	LookoutLou = { head = 18738278995, s = 16810345630, p = 5713111421, h = 107754740488210, hat = 137529656030702, skin = 1, width = 0.88, height = 1.05 }, -- Skinny Pete
-	Sparky = { head = 113933182119185, s = 5759897485, p = 5759899055, h = 17859879278, hat = 14462497, face = 107424871427411, skin = 8 }, -- Ryder: cap, aviators
-	Mumbles = { head = 94956363542545, s = 72724150220223, p = 14053149530, h = 75350603646027, face = 125296917511418, skin = 2 }, -- Fredo: three-piece, mustache
-	Dozer = { head = 140696166668481, s = 87402337782650, p = 129274802755040, h = 100199420486417, skin = 1, width = 0.95, height = 1.12 }, -- Marv (Home Alone), tall
-	Glitch = { head = 81090367535177, s = 17896540101, p = 14972878868, h = 118122971099393, hat = 17024190851, skin = 1 }, -- Jesse Pinkman: hoodie, beanie, baggy jeans (2026-12-08)
-	Knuckles = { head = 18850403167, s = 12296027561, p = 12296034098, h = 135701758740514, face = 140354436749422, skin = 1, width = 1.1 }, -- Arthur Shelby
-	Echo = { head = 91384666833513, s = 132823581149380, p = 14294197470, h = 84738378822492, skin = 8 }, -- Franklin: green and white jacket
-	Patch = { head = 90421575407219, s = 10677768848, p = 10746933182, h = 96617176340254, skin = 2 }, -- Saul Goodman: grey suit, loud tie, comb-over
-	Slick = { head = 70424823775646, s = 6279905499, p = 5167301634, h = 72356233084125, face = 136781932550953, skin = 2 }, -- Berlin: jumpsuit and suit, goatee
-	Vinnie = { head = 79666607441891, s = 1730215555, p = 1730217669, h = 17859879278, hat = 114139072462798, face = 13423332579, skin = 9, width = 1.3 }, -- Big Smoke
-	Whisper = { head = 87373368299486, s = 5167303058, p = 5167301634, h = 77920227960052, skin = 2, width = 0.92 }, -- Tokyo: red jumpsuit, black bob
-	Ace = { head = 119597672551875, s = 1010617329, p = 12471995195, h = 105799680427835, face = 119093588856459, skin = 2 }, -- Niko Bellic: jacket, buzz cut
-	Blaze = { head = 134952268130853, s = 97714313687551, p = 70984957112543, h = 72356233084125, skin = 2 }, -- Michael De Santa: grey suit
-	Viper = { head = 106893645088827, s = 124132326974181, p = 5897767066, h = 71148076046937, skin = 3 }, -- Tommy Vercetti: Hawaiian shirt, jeans
-	Professor = { head = 97426049629653, s = 81582514521319, p = 14053149530, h = 88160915367872, hat = 106409413642590, face = 96842327519524, skin = 2 }, -- The Professor
-	TankTina = { head = 18507645909, s = 13722434551, p = 15560900936, h = 118538226182844, skin = 3, width = 1.25 }, -- Tony Soprano: bowling shirt, balding
-	Rocket = { head = 108577402292687, s = 81477127861270, p = 8063129167, h = 17859879278, skin = 8 }, -- CJ: white ribbed tank, blue jeans (his San Andreas default, 2026-12-08)
-	Ghost = { head = 18563192369, s = 10264752799, p = 14053149530, face = 107180219010431, skin = 7 }, -- Gus Fring: Pollos shirt and tie, glasses; bald
-	TheBoss = { head = 18702430513, s = 13566061366, p = 13566086883, h = 100199420486417, hat = 86623491199468, face = 96842327519524, skin = 2 }, -- Arthur Morgan
-	Goldie = { head = 85323532233099, s = 6727323681, p = 6314331243, skin = 1, height = 1.04 }, -- Agent 47: black suit, red tie; bald
-	Titan = { head = 84985156774320, s = 102614192714452, p = 74120731315926, h = 118538226182844, face = 119093588856459, skin = 2, width = 1.1, height = 1.03 }, -- Trevor
-	Jester = { head = 18877308834, s = 121482281509706, p = 11394132756, h = 6995506044, face = 15230039096, skin = 0 }, -- purple suit, green hair, clown face
-	Chemist = { head = 77106077196892, s = 107010493778401, p = 9564266051, hat = 16125335835, face = 72464627038195, skin = 2 }, -- pork pie and shades, goatee
-	TheDon = { head = 113950020031463, s = 4057671967, p = 16839368361, h = 128977425250405, face = 130614891529816, skin = 3, height = 1.03 }, -- tux, rose
-	BabaYaga = { head = 123196446076003, s = 4850822395, p = 4128128295, h = 91885259763321, face = 4995497755, skin = 2 }, -- black suit, long hair, stubble
-	BigTony = { head = 110969389810185, s = 86077032689305, p = 4788264977, h = 93415801256469, skin = 4 }, -- white suit, red shirt
-	Mayhem = { head = 95345222058655, s = 6303229244, p = 6303247203, h = 72314113490658, skin = 0 }, -- red and black diamonds, pigtails
-	RazorTom = { head = 88282472314345, s = 13977457465, p = 13977371312, hat = 118338186275464, skin = 1 }, -- three-piece, flat cap (no hair: the undercut hid the cap, 2026-12-08)
-	RedMask = { head = 102134261084528, s = 14777330407, p = 14053149530, h = 105799680427835, skin = 3 }, -- Danny Ocean: black suit, open collar
-	Nitro = { head = 18788417553, s = 85182195583343, p = 10567403270, neck = 129055253489985, skin = 4, width = 1.2 }, -- white tank, cross chain (tan: 6 read orange on the bare arms, 2026-12-08)
-	Jackdaw = { head = 75800181962292, s = 5992730458, p = 4901317948, h = 118017309853334, face = 121575537832873, skin = 3 }, -- pirate hat and dreads
+	Rookie = { head = 132895709691852, s = 2617868625, p = 9963232056, h = 12094575759, skin = 9 }, -- Lamar: green tee and chain, short dreads
+	Brick = { head = 107012242730810, s = 5162159542, p = 5167301634, hat = 111596370016845, skin = 3, width = 1.15 }, -- Denver: red jumpsuit, Dali mask
+	Twitch = { head = 81080148096906, s = 6744196931, p = 3963288475, h = 111895842100871, hat = 18927174337, face = 96842327519524, skin = 1, width = 0.9 }, -- Badger: hoodie, beanie, beard
+	Penny = { head = 78724506331098, s = 98915710147508, p = 73991169510175, h = 17859879278, hat = 12051951936, skin = 3 }, -- Harry (Home Alone): coat, black beanie
+	LookoutLou = { head = 138208137152071, s = 16810345630, p = 5713111421, h = 107754740488210, hat = 137529656030702, skin = 1, width = 0.88, height = 1.05 }, -- Skinny Pete
+	Sparky = { head = 119081880153921, s = 5759897485, p = 5759899055, h = 17859879278, hat = 14462497, face = 107424871427411, skin = 8 }, -- Ryder: cap, aviators
+	Mumbles = { head = 140718551043000, s = 72724150220223, p = 14053149530, h = 75350603646027, face = 125296917511418, skin = 2 }, -- Fredo: three-piece, mustache
+	Dozer = { head = 111471997706335, s = 87402337782650, p = 129274802755040, h = 100199420486417, skin = 1, width = 0.95, height = 1.12 }, -- Marv (Home Alone), tall
+	Glitch = { head = 129701612024358, s = 17896540101, p = 14972878868, h = 118122971099393, hat = 17024190851, skin = 1 }, -- Jesse Pinkman: hoodie, beanie, baggy jeans (2026-12-08)
+	Knuckles = { head = 94000675150577, s = 12296027561, p = 12296034098, h = 135701758740514, face = 140354436749422, skin = 1, width = 1.1 }, -- Arthur Shelby
+	Echo = { head = 72234215579543, s = 132823581149380, p = 14294197470, h = 84738378822492, skin = 8 }, -- Franklin: green and white jacket
+	Patch = { head = 121317798727711, s = 10677768848, p = 10746933182, h = 96617176340254, skin = 2 }, -- Saul Goodman: grey suit, loud tie, comb-over
+	Slick = { head = 131690709283980, s = 6279905499, p = 5167301634, h = 72356233084125, face = 136781932550953, skin = 2 }, -- Berlin: jumpsuit and suit, goatee
+	Vinnie = { head = 109072334351609, s = 1730215555, p = 1730217669, h = 17859879278, hat = 114139072462798, face = 13423332579, skin = 9, width = 1.3 }, -- Big Smoke
+	Whisper = { head = 103726953901056, s = 5167303058, p = 5167301634, h = 77920227960052, skin = 2, width = 0.92 }, -- Tokyo: red jumpsuit, black bob
+	Ace = { head = 124822924582732, s = 1010617329, p = 12471995195, h = 105799680427835, face = 119093588856459, skin = 2 }, -- Niko Bellic: jacket, buzz cut
+	Blaze = { head = 134506752524537, s = 97714313687551, p = 70984957112543, h = 72356233084125, skin = 2 }, -- Michael De Santa: grey suit
+	Viper = { head = 123101837351771, s = 124132326974181, p = 5897767066, h = 71148076046937, skin = 3 }, -- Tommy Vercetti: Hawaiian shirt, jeans
+	Professor = { head = 73038912069577, s = 81582514521319, p = 14053149530, h = 88160915367872, hat = 106409413642590, face = 96842327519524, skin = 2 }, -- The Professor
+	TankTina = { head = 128235830788776, s = 13722434551, p = 15560900936, h = 118538226182844, skin = 3, width = 1.25 }, -- Tony Soprano: bowling shirt, balding
+	Rocket = { head = 130396249852533, s = 81477127861270, p = 8063129167, h = 17859879278, skin = 8 }, -- CJ: white ribbed tank, blue jeans (his San Andreas default, 2026-12-08)
+	Ghost = { head = 74576647267018, s = 10264752799, p = 14053149530, face = 107180219010431, skin = 7 }, -- Gus Fring: Pollos shirt and tie, glasses; bald
+	TheBoss = { head = 120890505355201, s = 13566061366, p = 13566086883, h = 100199420486417, hat = 86623491199468, face = 96842327519524, skin = 2 }, -- Arthur Morgan
+	Goldie = { head = 77076161382706, s = 6727323681, p = 6314331243, skin = 1, height = 1.04 }, -- Agent 47: black suit, red tie; bald
+	Titan = { head = 131166494022792, s = 102614192714452, p = 74120731315926, h = 118538226182844, face = 119093588856459, skin = 2, width = 1.1, height = 1.03 }, -- Trevor
+	Jester = { head = 117842110131058, s = 121482281509706, p = 11394132756, h = 6995506044, face = 15230039096, skin = 0 }, -- purple suit, green hair, clown face
+	Chemist = { head = 84057525262855, s = 107010493778401, p = 9564266051, hat = 16125335835, face = 72464627038195, skin = 2 }, -- pork pie and shades, goatee
+	TheDon = { head = 115275589050377, s = 4057671967, p = 16839368361, h = 128977425250405, face = 130614891529816, skin = 3, height = 1.03 }, -- tux, rose
+	BabaYaga = { head = 134961673392463, s = 4850822395, p = 4128128295, h = 91885259763321, face = 4995497755, skin = 2 }, -- black suit, long hair, stubble
+	BigTony = { head = 77962313484313, s = 86077032689305, p = 4788264977, h = 93415801256469, skin = 4 }, -- white suit, red shirt
+	Mayhem = { head = 95063948684631, s = 6303229244, p = 6303247203, h = 72314113490658, skin = 0 }, -- red and black diamonds, pigtails
+	RazorTom = { head = 120036000471086, s = 13977457465, p = 13977371312, hat = 118338186275464, skin = 1 }, -- three-piece, flat cap (no hair: the undercut hid the cap, 2026-12-08)
+	RedMask = { head = 139469661658141, s = 14777330407, p = 14053149530, h = 105799680427835, skin = 3 }, -- Danny Ocean: black suit, open collar
+	Nitro = { head = 119721702670585, s = 85182195583343, p = 10567403270, neck = 129055253489985, skin = 4, width = 1.2 }, -- white tank, cross chain (tan: 6 read orange on the bare arms, 2026-12-08)
+	Jackdaw = { head = 128785882662568, s = 5992730458, p = 4901317948, h = 118017309853334, face = 121575537832873, skin = 3 }, -- pirate hat and dreads
 	-- the ten more (2026-12-08), Avatar Shop items by character name, picked by thumbnail
-	Stitches = { head = 78175958866188, s = 14959434606, p = 5167301634, h = 106446531270448, skin = 3 }, -- Nairobi: red jumpsuit, curly ponytail
-	Grove = { head = 74576647267018, s = 15497424297, p = 7017274851, h = 17859879278, skin = 9, width = 1.1 }, -- Sweet: Grove Street jersey, jeans
-	Tarot = { head = 140234039939766, s = 9439024548, p = 93511681664914, h = 77920227960052, skin = 1 }, -- Polly Gray: black dress and pearls, black bob
-	Cleaner = { head = 100856537099334, s = 14636445361, p = 129704221765019, skin = 1, height = 1.02 }, -- Mike Ehrmantraut: brown jacket, tan slacks; bald
-	Prowler = { head = 132669596380404, s = 14362959000, p = 14362971293, hat = 17349240942, skin = 1, width = 0.92 }, -- Catwoman: zipped catsuit, eared cowl
-	Thorn = { head = 132212967008927, s = 11435509251, p = 11435512301, h = 12981246617, skin = 0, width = 0.92 }, -- Poison Ivy: leaves, long red waves
-	MadDog = { head = 140383930280525, s = 14857433598, p = 14857409383, h = 107915642736022, face = 120691071963167, skin = 2 }, -- Goro Majima: snakeskin, eyepatch
-	Tower = { head = 82906876636564, s = 16942405024, p = 10746933182, h = 15670199205, face = 119093588856459, skin = 1 }, -- Hans Gruber: grey suit, stubble
-	Dragon = { head = 115276413199713, s = 17788071986, p = 17788074666, h = 15737517655, skin = 2, width = 1.1 }, -- Kiryu Kazuma: grey suit, maroon shirt
-	Phantom = { head = 78706539717842, s = 84080238410576, p = 139990055075671, h = 72356233084125, skin = 2, width = 0.92 }, -- Lupin III: red jacket, grey slacks
+	Stitches = { head = 137230772754401, s = 14959434606, p = 5167301634, h = 106446531270448, skin = 3 }, -- Nairobi: red jumpsuit, curly ponytail
+	Grove = { head = 115200022718655, s = 15497424297, p = 7017274851, h = 17859879278, skin = 9, width = 1.1 }, -- Sweet: Grove Street jersey, jeans
+	Tarot = { head = 120620028958096, s = 9439024548, p = 93511681664914, h = 77920227960052, skin = 1 }, -- Polly Gray: black dress and pearls, black bob
+	Cleaner = { head = 97918888237027, s = 14636445361, p = 129704221765019, skin = 1, height = 1.02 }, -- Mike Ehrmantraut: brown jacket, tan slacks; bald
+	Prowler = { head = 113771866947211, s = 14362959000, p = 14362971293, hat = 17349240942, skin = 1, width = 0.92 }, -- Catwoman: zipped catsuit, eared cowl
+	Thorn = { head = 114465602159176, s = 11435509251, p = 11435512301, h = 12981246617, skin = 0, width = 0.92 }, -- Poison Ivy: leaves, long red waves
+	MadDog = { head = 96610214052200, s = 14857433598, p = 14857409383, h = 107915642736022, face = 120691071963167, skin = 2 }, -- Goro Majima: snakeskin, eyepatch
+	Tower = { head = 84680844475883, s = 16942405024, p = 10746933182, h = 15670199205, face = 119093588856459, skin = 1 }, -- Hans Gruber: grey suit, stubble
+	Dragon = { head = 89619947078332, s = 17788071986, p = 17788074666, h = 15737517655, skin = 2, width = 1.1 }, -- Kiryu Kazuma: grey suit, maroon shirt
+	Phantom = { head = 113431717647235, s = 84080238410576, p = 139990055075671, h = 72356233084125, skin = 2, width = 0.92 }, -- Lupin III: red jacket, grey slacks
 } :: { [string]: Look }
 
 -- Traits: each strength and trade-off that is a number, as multipliers (1 when absent) on top of level and stars;
@@ -622,7 +624,9 @@ Config.MOTION = {
 	Cleaner = { "91488699877958", "88733671900903", "129689885491504" }, -- Realistic Animation Pack (R15 Animation Packs): Mike
 	Prowler = { "89228687472015", "85780500890659", "136698362963886" }, -- Sneaky Thief (Kursed): Catwoman
 	Stitches = { "117625266069216", "103586565419968", "96036455205684" }, -- GTA V Female (Legendary Emotes): Nairobi
-	Grove = { "78140546936059", "108431151167214", "84954403450337" }, -- Realistic Male Animation Pack (Animations Bundles): Sweet
+	-- Sweet (2026-12-08 night, developer: "sweet's animation is weird, find something else for him"; the Realistic Male
+	-- walk floated him on his toes, both feet 0.5 to 1.3 studs up, and bobbed him): grounded and upright in all three.
+	Grove = { "120200682930806", "84103049940688", "88888639001909" }, -- Gangster Animation Pack (NGC 1976): Sweet
 } :: { [string]: { string } }
 
 -- "rbxassetid://<id>" of member `key`'s idle, or nil (then the shared idle plays).

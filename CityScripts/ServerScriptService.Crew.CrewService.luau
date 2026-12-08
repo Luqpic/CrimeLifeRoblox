@@ -420,6 +420,37 @@ local SKIN = { Color3.fromRGB(255, 224, 196), Color3.fromRGB(241, 194, 160), Col
 	-- (CivilianService's tones, the same 0-based index the civilians' outfits use)
 local ACCESSORY_PROPS = { hat = "HatAccessory", face = "FaceAccessory", neck = "NeckAccessory", back = "BackAccessory" }
 local looks: { [string]: Model } = {}
+
+-- A look is dressed in ServerStorage, where nothing simulates: a new head stays where its asset left it (3 to 745 studs
+-- off, 2026-12-08 night), and the still copies (the crew menu's busts, the admin tiles) showed it there. Put it on the
+-- neck by the two NeckRigAttachments, and whatever is joined to it (hats, hair, glasses: AccessoryRigidConstraint) the
+-- same way.
+local function settleHead(model: Model)
+	local head, torso = model:FindFirstChild("Head"), model:FindFirstChild("UpperTorso")
+	local a = torso and torso:FindFirstChild("NeckRigAttachment")
+	local b = head and head:FindFirstChild("NeckRigAttachment")
+	if not (head and torso and head:IsA("BasePart") and torso:IsA("BasePart") and a and b and a:IsA("Attachment")
+		and b:IsA("Attachment")) then
+		return
+	end
+	local move = torso.CFrame * a.CFrame * b.CFrame:Inverse() * head.CFrame:Inverse()
+	head.CFrame = move * head.CFrame
+	local moved = { [head] = true, [torso] = true }
+	for _, joint in model:GetDescendants() do
+		local p0, p1
+		if joint:IsA("JointInstance") or joint:IsA("WeldConstraint") then
+			p0, p1 = joint.Part0, joint.Part1
+		elseif joint:IsA("RigidConstraint") then
+			p0, p1 = joint.Attachment0 and joint.Attachment0.Parent, joint.Attachment1 and joint.Attachment1.Parent
+		end
+		local other = if p1 == head then p0 elseif p0 == head then p1 else nil
+		if other and other:IsA("BasePart") and not moved[other] then
+			moved[other] = true
+			other.CFrame = move * other.CFrame
+		end
+	end
+end
+
 local function dress(model: Model, look: CrewConfig.Look)
 	local humanoid = model:FindFirstChildOfClass("Humanoid") :: Humanoid
 	for _, child in model:GetChildren() do
@@ -461,6 +492,7 @@ local function dress(model: Model, look: CrewConfig.Look)
 		head.Transparency = 0
 		head:SetAttribute("RandomFace", nil)
 		head:SetAttribute("OwnFace", true)
+		settleHead(model)
 	elseif classic and classic:IsA("BasePart") then
 		classic.Color = skin
 	end

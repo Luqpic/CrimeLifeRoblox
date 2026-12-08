@@ -550,6 +550,55 @@ return function(t)
 			expect.equal(Faces.civilian(10, 0, civ), "tired")
 			civ:Destroy()
 		end)
+		t.test("marketplace heads (2026-12-08 night): crew and civilian heads apart; looks' heads on the neck; workers wear one", function()
+			local CrewConfig = require(ReplicatedStorage.Crew.Config)
+			local CivilianService = require(game:GetService("ServerScriptService").Civilians.CivilianService) :: any
+			local Faces = require(ReplicatedStorage.Crew.Faces)
+			local crew = {}
+			for _, look in CrewConfig.LOOKS do
+				expect.falsy(crew[look.head]) -- one head per character
+				crew[look.head] = true
+			end
+			for _, list in CivilianService.HEADS do
+				for _, id in list do
+					expect.falsy(crew[id]) -- a civilian never wears a crew member's face
+				end
+			end
+			for _ = 1, 20 do
+				local f, n = CivilianService.headFor("f"), CivilianService.headFor(nil)
+				expect.truthy(table.find(CivilianService.HEADS.f, f) or table.find(CivilianService.HEADS.n, f))
+				expect.truthy(table.find(CivilianService.HEADS.n, n))
+			end
+			local looks = game:GetService("ServerStorage"):FindFirstChild("CrewLooks")
+			expect.truthy(looks)
+			for _, model in if looks then looks:GetChildren() else {} do
+				local head, torso = model:FindFirstChild("Head") :: BasePart, model:FindFirstChild("UpperTorso") :: BasePart
+				local a, b = torso:FindFirstChild("NeckRigAttachment") :: Attachment, head:FindFirstChild("NeckRigAttachment") :: Attachment
+				expect.truthy((head.Position - (torso.CFrame * a.CFrame * b.CFrame:Inverse()).Position).Magnitude < 0.05)
+				for _, joint in model:GetDescendants() do
+					if joint:IsA("RigidConstraint") and joint.Attachment0 and joint.Attachment1
+						and (joint.Attachment0.Parent == head or joint.Attachment1.Parent == head) then
+						expect.truthy((joint.Attachment0.WorldPosition - joint.Attachment1.WorldPosition).Magnitude < 0.05) -- hats on the head
+					end
+				end
+			end
+			local workers = 0
+			for _, tag in { "Cashier", "SlowFoodsManager", "Gas2GoCashier", "BankClerk", "CasinoCashier", "NewsWorker" } do
+				for _, model in CollectionService:GetTagged(tag) do
+					local head = model:FindFirstChild("Head")
+					if model:IsDescendantOf(workspace) and head then
+						workers += 1
+						expect.truthy(head:GetAttribute("OwnFace") and head:FindFirstChildOfClass("FaceControls"))
+					end
+				end
+			end
+			expect.truthy(workers > 0)
+			local worker = Instance.new("Model") -- (no CivMood, no Faction: a worker's face)
+			expect.equal(Faces.civilian(10, 0, worker), "neutral")
+			worker:SetAttribute("Scared", true)
+			expect.equal(Faces.civilian(10, 0, worker), "scared")
+			worker:Destroy()
+		end)
 	end)
 	EnemyAI.crewWanted = savedWanted
 	for _, model in made do

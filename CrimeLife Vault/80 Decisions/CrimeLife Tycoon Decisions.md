@@ -364,8 +364,14 @@ Claude's calls (the Task 1 gate G1 to G12 in `CityMerge/phase3/classification.md
 ## 2026-12-08: ten more characters, faces, VFX
 - **The ten** (pickers: Claude picks, real names, 2 / 3 / 3 / 2, three healers): Nairobi, Sweet, Polly Gray, Mike Ehrmantraut, Catwoman, Poison Ivy, Goro Majima, Hans Gruber, Kiryu Kazuma, Lupin III. Healers are Nairobi (Common), Polly Gray (Rare, fast revive), Poison Ivy (Epic, Bloom). [[70 Batches/2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew|2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]
 - **Ruling (Claude's call): four of the ten reuse built abilities** (Mike the camera, Catwoman the stealth, Majima the dash, Gruber the vault code), as the Epic icons did. Cost if wrong: four new abilities later.
-- **Faces from one creator's series** (unhoIygraiI's classic heads; Claude's call) so all 45 match the block bodies. Reactions per the picker: blink, frown, grin, wince, crate smile.
+- ~~**Faces from one creator's series**~~ (superseded 2026-12-08 night: a variety from the Heads catalog, below) (unhoIygraiI's classic heads; Claude's call) so all 45 match the block bodies. Reactions per the picker: blink, frown, grin, wince, crate smile.
 - **Ability VFX from Blender sheets through client-played markers** (pickers: all four groups). Ruling: the old engine visuals were removed when the markers went in, so nothing shows until the upload. Cost if wrong: a few blank effects while the upload waits.
+
+## 2026-12-08 night: marketplace heads, Sweet's moves
+- **Heads: a variety from the Marketplace Heads catalog** (the developer's screenshot: "Get a variety of them from the head catalogs"). Civilians and robbery workers get everyday faces, the crew expressive ones picked per character (women's faces for the six women); no head is in both (Claude's call, tested). [[70 Batches/2026-12-08 Night Marketplace Heads Civilians Workers Crew Sweet Moves|2026-12-08 Night Marketplace Heads Civilians Workers Crew Sweet Moves]]
+- **Ruling (Claude's call): civilian heads by outfit style.** Lists `n` (anyone), `m`, `f`; style f draws a woman's face 70 %, m a man's 30 %, else `n`. Cost if wrong: a face that doesn't fit an outfit now and then.
+- **Ruling (Claude's call): Sweet gets the NGC Gangster pack** over Confident Chill Guy (its run is its walk clip); the old Realistic Male walk floated him 0.5 to 1.3 studs. Cost if wrong: one line in `Config.MOTION`.
+- **Ruling (Claude's call): the head placement is fixed in `CrewService.dress`** (the one source), not in `Portrait.copy`. Cost if wrong: none.
 
 ## 2026-12-08 evening: turf blocks, menu icons, own weapons, civilian faces
 - **Turf: six blocks, gangs move in** (picker). Claude chose one block of one ground per gang (the boxes in `Workspace.PatrolKeepOut`), moved its pads and rigs inside and leashed it 4 studs in from the edge. The shine went to about half (Claude's call). [[70 Batches/2026-12-08 Evening Turf Blocks Crew Menu Icons Own Weapons Civilian Faces|2026-12-08 Evening Turf Blocks Crew Menu Icons Own Weapons Civilian Faces]]
