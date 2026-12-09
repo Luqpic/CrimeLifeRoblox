@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, vehicles, garage, ui]
-updated: 2026-12-08
+updated: 2026-12-09
 sources: ["[[2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]", "70 Batches/2026-12-03 Civilians Round 2 Weapons Cars.md", "70 Batches/2026-12-01 Big Batch Cinematic Crates Cars Puzzles Optimisation.md", "OBT studio-mirror/ReplicatedStorage/Vehicles/Chassis.lua (ported)"]
 ---
 
@@ -86,3 +86,6 @@ When the owner sits in a car (any seat of a model with a `DriveSeat`), their cre
 
 ## The car explosion is an anime marker (2026-12-08)
 `CarHealth.boom` clones `RPGBlast` with FXSize 22 and `FXAt` (the Blender Blast recipe, `Combat.AnimeFX`); the engine Explosion stays but is invisible, as the camera shake's cue; the bang is unchanged. Shows nothing until the sheets are uploaded. [[70 Batches/2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew|2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]
+
+## Parked on the ground (2026-12-09)
+`Vehicles.Placement.park(car)` stops a car and anchors it, first setting it down upright on its heading on the ground under it when there is more than `AIR` (0.8 studs) of air. `groundGap` measures that air. Ground ignores characters, cars and unanchored parts. `VehicleService` parks through it, and a 2 s sweep re-parks any anchored `PlayerCar` or `NpcCar` left in the air. [[70 Batches/2026-12-09 Overnight Stomp Crawl Finishers First Person Cuffs Turfs Cars Crew Looks Legend Damage|2026-12-09 Overnight Stomp Crawl Finishers First Person Cuffs Turfs Cars Crew Looks Legend Damage]]

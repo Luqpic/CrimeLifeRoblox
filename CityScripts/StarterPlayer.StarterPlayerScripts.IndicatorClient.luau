@@ -73,8 +73,10 @@ local function popNumber(head: BasePart, text: string, color: Color3, gradient: 
 	end)
 end
 
--- critLabel names the bonus ("Backstab!" for the Knife); absent, a bonus hit is a headshot.
-damageIndicatorEvent.OnClientEvent:Connect(function(humanoid: Humanoid, totalDamage: number, isHeadshot: boolean, critLabel: string?)
+-- critLabel names the bonus ("Backstab!" for the Knife); absent, a bonus hit is a headshot. colour: one hit by a
+-- Legendary of your crew (2026-12-09, Crew.CrewAbilities.signatureHit), in its colour, its label on a signature hit;
+-- not a running total.
+damageIndicatorEvent.OnClientEvent:Connect(function(humanoid: Humanoid, totalDamage: number, isHeadshot: boolean, critLabel: string?, colour: Color3?)
 	local character = humanoid.Parent
 	if not character then
 		return
@@ -82,6 +84,13 @@ damageIndicatorEvent.OnClientEvent:Connect(function(humanoid: Humanoid, totalDam
 
 	local head = character:FindFirstChild("Head")
 	if not (head and head:IsA("BasePart")) or typeof(totalDamage) ~= "number" then
+		return
+	end
+	if typeof(colour) == "Color3" then
+		if totalDamage > 0 then
+			popNumber(head, (if critLabel then critLabel .. " " else "") .. "-" .. totalDamage, colour,
+				ColorSequence.new(colour:Lerp(Color3.new(1, 1, 1), 0.55), colour))
+		end
 		return
 	end
 	local now = os.clock()

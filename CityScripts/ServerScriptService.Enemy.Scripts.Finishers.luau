@@ -18,8 +18,10 @@
 -- Stomp (2026-12-05 night, developer: "Add a stomp finisher (only happens when they are in the ground or crawling)";
 -- picker "Finisher prompt on bodies"): E on someone crawling (a civilian, police or a gang member downed by
 -- Enemy.Scripts.Downed; only crawling since 2026-12-05 late, picker "Only while crawling") within FINISH_RANGE: the
--- crawl freezes in its pose (Downed.hold), the player stands STOMP_REACH studs from its torso facing it and plays
--- Combat.Clips Stomp; the heel lands at STOMP_HIT s and kills it, with the same reward and bonus as a finisher.
+-- crawl freezes in its pose (Downed.hold), the player stands the move's gap from its torso facing it and plays the move's
+-- clip; its blow (FinisherMoves impacts, launch) kills it, with the same reward and bonus as a finisher. Since 2026-12-09
+-- one of six moves (FinisherMoves.GROUND: the stomp and five more, developer: "I want more crawling finishers, add
+-- more"), never the same twice running.
 -- Blows in sync (2026-12-05 late, developer: "sounds doesn't sync with finishers"): the blows' times go to every client
 -- once (FinishFx "Blows": the model, the player, the clip's use, the times, the sound) and each plays a blow when its own
 -- copy of the player's clip reaches it (a clip can start late on a screen that loads it); the server starts the clips
@@ -27,8 +29,8 @@
 -- Thirteen moves (2026-12-08, developer: "Create 10 more finishers, I want a vareity of finishers and esnure all finishers
 -- have their sound sync to teh aniamtion. Get creative with it"): the moves, their names, frames, launches and sound cues
 -- are Combat.FinisherMoves. One is picked for the melee weapon (unarmed moves for anyone, a weapon's own moves weighted
--- up, never the player's last one twice). Each runs on a timeline at the clips' speed: the last blow in slow motion
--- (both clips slowed), then on its launch frame the enemy goes limp, is pushed off (a ragdoll launch: straight up, flung
+-- up, never the player's last one twice). Each runs on a timeline at the clips' speed (no slow motion since 2026-12-09),
+-- and on its launch frame the enemy goes limp, is pushed off (a ragdoll launch: straight up, flung
 -- back, spun away) and dies; the player plays on to the end of its clip (claps, a bow, a shoulder brush) and is released.
 -- FinishFx "Move" (the model, the player, the move, the weapon's hit and swing sounds) tells every client, which plays
 -- the move's sounds, hit VFX and the name stamp on its own copy of the clip; calm civilians nearby film it
@@ -67,7 +69,6 @@ Finishers.CHOKE_BEHIND = 1.15
 Finishers.FPS = FinisherMoves.FPS
 Finishers.MOVES = FinisherMoves.MOVES
 Finishers.PROP_FALLBACK = "Baseball Bat" -- ServerStorage.Weapons: in the hand of a player who owns no melee weapon
-Finishers.STOMP_REACH = 1.55 -- studs ahead of the root the heel lands (crawl_clips.py: the plant at frame 13)
 local Downed = require(script.Parent:WaitForChild("Downed")) :: any
 local MELEE_ATTRIBUTE = "meleeHitEffect" -- (Blaster.Constants.MELEE_HIT_EFFECT_ATTRIBUTE: set on every melee weapon)
 
@@ -103,6 +104,7 @@ local rolled: { [Humanoid]: boolean } = setmetatable({}, { __mode = "k" }) :: an
 local dazedTracks: { [Humanoid]: AnimationTrack } = setmetatable({}, { __mode = "k" }) :: any
 local lastRequest: { [Player]: number } = {}
 local lastMove: { [Player]: number } = {}
+local lastGround: { [Player]: string } = {}
 local random = Random.new()
 
 local function aiFor(humanoid: Humanoid): any?
@@ -374,39 +376,21 @@ local function weaponSounds(tool: Tool?): (string, string)
 	return hit, swing
 end
 
--- Runs `move`'s clock on Heartbeat at the clips' speed: the slow motion through the last blow (every track in `tracks`
--- slowed alike), `onLaunch` on the launch frame, `onEnd` at the end of the player's clip; both at once when `alive`
--- turns false (the player dead or gone, the body gone).
-local function timeline(move: any, tracks: { AnimationTrack }, alive: () -> boolean, onLaunch: () -> (), onEnd: () -> ())
-	local slowFrom, slowTo = FinisherMoves.slowWindow(move)
-	local t, speed, launched = 0, 1, false
-	local function setSpeed(value: number)
-		speed = value
-		for _, track in tracks do
-			if track.IsPlaying then
-				track:AdjustSpeed(value)
-			end
-		end
-	end
+-- Runs `move`'s clock on Heartbeat at the clips' speed: `onLaunch` on the launch frame, `onEnd` at the end of the
+-- player's clip; both at once when `alive` turns false (the player dead or gone, the body gone).
+local function timeline(move: any, alive: () -> boolean, onLaunch: () -> (), onEnd: () -> ())
+	local t, launched = 0, false
 	local connection: RBXScriptConnection
 	connection = RunService.Heartbeat:Connect(function(dt: number)
-		t += dt * speed
+		t += dt
 		local frame = t * FinisherMoves.FPS
 		local ok = alive()
-		if speed == 1 and not launched and frame >= slowFrom and frame < slowTo then
-			setSpeed(FinisherMoves.SLOW)
-		elseif speed ~= 1 and frame >= slowTo then
-			setSpeed(1)
-		end
 		if not launched and (frame >= move.launch or not ok) then
 			launched = true
 			task.spawn(onLaunch)
 		end
 		if frame >= move.length or not ok then
 			connection:Disconnect()
-			if speed ~= 1 then
-				setSpeed(1)
-			end
 			task.spawn(onEnd)
 		end
 	end)
@@ -519,7 +503,7 @@ local function finisher(player: Player, humanoid: Humanoid, enemyRoot: BasePart,
 	remotes.FinishFx:FireAllClients("Move", model, player, n, hitSoundId, swingSoundId)
 	filmed(enemyRoot.Position, seconds)
 
-	timeline(move, { playerTrack, enemyTrack }, function()
+	timeline(move, function()
 		return root.Parent ~= nil and own.Health > 0 and model.Parent ~= nil
 	end, function()
 		launch(player, humanoid, enemyRoot, enemyTrack, move, -dir, playerCFrame.RightVector)
@@ -553,18 +537,20 @@ end
 local function stomp(player: Player, humanoid: Humanoid, model: Model, root: BasePart, own: Humanoid): boolean
 	local character = root.Parent :: Model
 	local animator = own:FindFirstChildOfClass("Animator")
-	local track = animator and Clips.track(animator, "Stomp", {})
+	local key = FinisherMoves.pickGround(lastGround[player], random)
+	local move = FinisherMoves.GROUND[key]
+	local track = animator and Clips.track(animator, key, {})
 	local body = (model:FindFirstChild("UpperTorso") or model.PrimaryPart) :: BasePart?
 	if not (track and body) then
 		return false
 	end
-	local move = FinisherMoves.STOMP
+	lastGround[player] = key
 	model:SetAttribute("TakenDown", true)
 	takingDown(character)
 	Downed.hold(model) -- (it stays in its crawl pose, where it lies)
 	local flat = Vector3.new(body.Position.X - root.Position.X, 0, body.Position.Z - root.Position.Z)
 	local dir = if flat.Magnitude > 0.2 then flat.Unit else Vector3.new(root.CFrame.LookVector.X, 0, root.CFrame.LookVector.Z).Unit
-	local at = Vector3.new(body.Position.X, root.Position.Y, body.Position.Z) - dir * Finishers.STOMP_REACH
+	local at = Vector3.new(body.Position.X, root.Position.Y, body.Position.Z) - dir * move.gap
 	root.Anchored = true
 	root.CFrame = CFrame.lookAt(at, at + dir)
 	track.Priority = Enum.AnimationPriority.Action4
@@ -572,20 +558,24 @@ local function stomp(player: Player, humanoid: Humanoid, model: Model, root: Bas
 	loaded(track)
 	track:Play(0.1)
 	local remotes = ReplicatedStorage.Combat.Remotes
-	remotes.FinishFx:FireClient(player, "Begin", model, FinisherMoves.at(move, move.launch) + 0.7, "Stomp")
-	remotes.FinishFx:FireAllClients("Move", model, player, "Stomp", "", "")
+	-- (the shot lasts the clip: the seat's thumbs up and the landing's hold come after the kill)
+	local shot = math.max(FinisherMoves.at(move, move.launch) + 0.7, FinisherMoves.duration(move))
+	remotes.FinishFx:FireClient(player, "Begin", model, shot, key)
+	remotes.FinishFx:FireAllClients("Move", model, player, key, "", "")
 	filmed(body.Position, FinisherMoves.duration(move))
-	timeline(move, { track }, function()
+	timeline(move, function()
 		return root.Parent ~= nil and own.Health > 0 and model.Parent ~= nil
 	end, function()
-		local enemyRoot = model.PrimaryPart
-		if enemyRoot then
-			enemyRoot.Anchored = false -- (held for the stomp: let the body fall as it dies)
-		end
 		if humanoid.Health > 0 then
 			kill(player, humanoid, "Stomp")
 		end
 	end, function()
+		-- (the body held to the end of the move, not let go on the kill: it slid a stud while the player sat on it,
+		-- 2026-12-09)
+		local enemyRoot = model.PrimaryPart
+		if enemyRoot then
+			enemyRoot.Anchored = false
+		end
 		if root.Parent then
 			root.Anchored = false
 		end
@@ -670,6 +660,7 @@ function Finishers.start()
 	Players.PlayerRemoving:Connect(function(player)
 		lastRequest[player] = nil
 		lastMove[player] = nil
+		lastGround[player] = nil
 	end)
 end
 

@@ -983,7 +983,80 @@ function CrewAbilities.step(owner: Player, crew: { any }, now: number, ctx: any)
 	end
 end
 
+-- ===== Legendary signature hits (2026-12-09) =====
+-- Developer: "for legendary characters, they have their own special damages for the weapons they use"; picker
+-- "Signature effect each": every hit a Legendary lands pops a number in its colour for its owner; every SIG_EVERY-th
+-- hit on one target is its signature: the label, a bonus on that hit, its themed VFX and its effect (stun: dazed;
+-- push: thrown back; splash: the hostiles round the target hurt too). Bloodless, like all of CrimeLife's hits.
+-- ShotResolver.hitHook calls signatureHit before the damage lands, so the bonus is in the hit (a kill is credited).
+CrewAbilities.SIG_EVERY = 3
+CrewAbilities.SIG_POP_GAP = 0.25 -- s: a plain hit pops at most this often per legend (Tony's bursts)
+CrewAbilities.SIGNATURE = {
+	TheBoss = { label = "DEAD EYE", colour = RAGE_RED, fx = "Hit", bonus = 0.6 }, -- Arthur Morgan's revolver
+	Goldie = { label = "SILENT", colour = Color3.fromRGB(235, 235, 245), fx = "Slash", bonus = 1 }, -- Agent 47
+	Titan = { label = "RAMPAGE", colour = Color3.fromRGB(255, 130, 30), fx = "Slam", bonus = 0.3, push = 6 }, -- Trevor
+	Jester = { label = "HA HA HA", colour = GAS, fx = "Smoke", bonus = 0.2, stun = 1.5 }, -- the Joker's laughing gas
+	Chemist = { label = "99.1%", colour = METH_BLUE, fx = "Flash", bonus = 0.5, stun = 1 }, -- Heisenberg's blue
+	TheDon = { label = "AN OFFER", colour = GOLD, fx = "Sparkles", bonus = 0.4, stun = 0.8 }, -- Don Corleone
+	BabaYaga = { label = "BABA YAGA", colour = Color3.fromRGB(255, 215, 0), fx = "Hit", bonus = 1 }, -- John Wick
+	BigTony = { label = "SAY HELLO", colour = Color3.fromRGB(255, 90, 40), fx = "Blast", bonus = 0.3, splash = 8 }, -- Tony
+	Dragon = { label = "DRAGON", colour = DRAGON_BLUE, fx = "Hit", bonus = 0.5, push = 5 }, -- Kiryu's fists
+	Phantom = { label = "CALLING CARD", colour = CARD_WHITE, fx = "Card", bonus = 0.3, stun = 1 }, -- Lupin's Walther
+} :: { [string]: { label: string, colour: Color3, fx: string, bonus: number, stun: number?, push: number?,
+	splash: number? } }
+local sigHits: { [Model]: { [Humanoid]: number } } = setmetatable({}, { __mode = "k" }) :: any
+local sigPopAt: { [Model]: number } = setmetatable({}, { __mode = "k" }) :: any
+
+-- The damage multiplier for a hit by `shooter` on `humanoid` (1 for anyone but a Legendary crew member), with its pop,
+-- VFX and effect. `damage` is the hit before the bonus; `at` where it landed.
+function CrewAbilities.signatureHit(shooter: Instance, humanoid: Humanoid, damage: number, at: Vector3): number
+	if not shooter:IsA("Model") then
+		return 1
+	end
+	local key = shooter:GetAttribute("CrewKey")
+	local sig = typeof(key) == "string" and CrewAbilities.SIGNATURE[key]
+	if not sig then
+		return 1
+	end
+	local counts = sigHits[shooter] or setmetatable({}, { __mode = "k" }) :: any
+	sigHits[shooter] = counts
+	counts[humanoid] = (counts[humanoid] or 0) + 1
+	local proc = counts[humanoid] % CrewAbilities.SIG_EVERY == 0
+	local mult = if proc then 1 + sig.bonus else 1
+	local owner = game:GetService("Players"):GetPlayerByUserId(tonumber(shooter:GetAttribute("CrewOwner")) or 0)
+	local now = os.clock()
+	if owner and (proc or now - (sigPopAt[shooter] or 0) >= CrewAbilities.SIG_POP_GAP) then
+		sigPopAt[shooter] = now
+		ReplicatedStorage.Blaster.Remotes.DamageIndicator:FireClient(owner, humanoid, math.round(damage * mult), proc,
+			if proc then sig.label else nil, sig.colour)
+	end
+	if not proc then
+		return mult
+	end
+	AnimeFX.at(at, sig.fx, sig.colour, if sig.fx == "Blast" then 9 else 6)
+	local EnemyAI = require(ServerScriptService.Enemy.Scripts.EnemyAI) :: any
+	local victim = enemyOf(EnemyAI, humanoid.Parent)
+	if victim and sig.stun then
+		stun(victim, sig.stun)
+	end
+	if victim and sig.push then
+		knock(victim, shooter:GetPivot().Position, sig.push)
+	end
+	local ai = sig.splash and enemyOf(EnemyAI, shooter)
+	if ai then
+		for _, e in hostiles(EnemyAI, ai, at, sig.splash :: number) do
+			if e.humanoid ~= humanoid then
+				e.humanoid:TakeDamage(damage * 0.4)
+				knock(e, at, 3)
+			end
+		end
+	end
+	return mult
+end
+
 function CrewAbilities.start()
+	local ShotResolver = require(ServerScriptService.Blaster.Scripts.ShotResolver) :: any
+	ShotResolver.hitHook = CrewAbilities.signatureHit
 	local HeistEvents = require(ServerScriptService.Heist.Services.HeistEvents) :: any
 	HeistEvents.connect(function(kind: string, location: string, player: Player)
 		if kind == "started" or kind == "bag" then

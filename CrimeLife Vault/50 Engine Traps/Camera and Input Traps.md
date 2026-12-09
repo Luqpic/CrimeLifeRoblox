@@ -1,7 +1,7 @@
 ---
 type: trap
 tags: [trap, camera, input, prompts, mouse]
-updated: 2026-12-08
+updated: 2026-12-09
 sources: ["[[2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]", "CLAUDE.md (Known traps)", "70 Batches/FPS System/Enemy-Spread-Spawn-Rate-And-Slot-Click-Equip.md", "70 Batches/FPS System/Enemies-Climbing-Each-Other-And-Nameplate-Gap.md", "70 Batches/FPS System/FPS-Hotbar-Icon-Clash-And-Drag-Drop-Feel.md", "70 Batches/FPS System/FPS-Landing-Jolt-Root-Cause.md", "70 Batches/FPS System/FPS-Dialogue-Responses-Clickable-Fix.md", "OBT Vault/50 Engine Traps/Camera and Input Traps.md (generic traps)", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-3-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/progress.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -121,3 +121,6 @@ A Spherecast for camera collision with only the players' characters excluded als
 
 ## Studio may not render an MCP Play session (2026-12-08)
 Some Play sessions run with the client camera stuck near (0, 8, 5) and `screen_capture` hanging or "Target is not reachable"; a session can also lose its player (the server sees none). Set the camera Scriptable near the subject from the Client datamodel, verify by data, and restart Play for a dead session. [[70 Batches/2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew|2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]
+
+## First person leaves your body invisible in a Scriptable shot (2026-12-09)
+In first person, Roblox's camera fades the character through `LocalTransparencyModifier`. It stops updating that once `Camera.CameraType` is Scriptable, so the fade stays at 1 and the player films an invisible self. This hit finishers, dialogue and every other cutscene shot. `CameraAuthority` puts the fade back to 0 on the character's own parts, accessories and face for as long as the camera is Scriptable. A new Scriptable shot needs nothing more. [[70 Batches/2026-12-09 Overnight Stomp Crawl Finishers First Person Cuffs Turfs Cars Crew Looks Legend Damage|2026-12-09 Overnight Stomp Crawl Finishers First Person Cuffs Turfs Cars Crew Looks Legend Damage]]

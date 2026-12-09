@@ -333,7 +333,7 @@ local function watchSeat(player: Player, car: Model)
 		if chassis.AssemblyLinearVelocity.Magnitude < 1 then
 			stillFor += dt
 			if stillFor >= PARK_AFTER then
-				chassis.Anchored = true
+				Placement.park(car) -- (on the ground: never anchored in the air)
 				stillFor = 0
 			end
 		else
@@ -518,4 +518,26 @@ Players.PlayerRemoving:Connect(function(player)
 	lastSpawn[player] = nil
 	lastCall[player] = nil
 	stateBudget[player] = nil
+end)
+
+-- Never left in the air (2026-12-09, developer: "Prevent cars from being in the air"): a parked car whose support went
+-- (it stopped on a car that drove off or was wrecked, or on a body) is set down on the ground again. Every SWEEP s,
+-- each anchored car, players' and NPCs' alike (Placement.park).
+local SWEEP = 2
+task.spawn(function()
+	while true do
+		task.wait(SWEEP)
+		for _, tag in { "PlayerCar", "NpcCar" } do
+			for _, car in CollectionService:GetTagged(tag) do
+				local chassis = car:FindFirstChild("Chassis")
+				if car:IsA("Model") and chassis and chassis:IsA("BasePart") and chassis.Anchored and car:IsDescendantOf(workspace)
+					and not car:GetAttribute("Wrecked") then
+					local _, gap = Placement.groundGap(car)
+					if gap and gap > Placement.AIR then
+						Placement.park(car)
+					end
+				end
+			end
+		end
+	end
 end)

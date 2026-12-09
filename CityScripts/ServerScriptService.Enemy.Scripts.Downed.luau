@@ -117,7 +117,8 @@ function Downed.start(model: Model, from: Vector3?, onUp: (() -> ())?): boolean
 	humanoid.Died:Once(function()
 		local s = states[model]
 		if s then
-			if s.held and root.Parent then
+			-- (a ground finisher lets it go itself at the end of its move: Enemy.Scripts.Finishers, 2026-12-09)
+			if s.held and root.Parent and model:GetAttribute("TakenDown") ~= true then
 				root.Anchored = false
 			end
 			finish(model, s)

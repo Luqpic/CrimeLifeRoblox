@@ -46,8 +46,6 @@ return function(t)
 				expect.truthy(cue[1] >= 0 and cue[1] < move.length)
 				expect.truthy(cue[2] == "hit" or cue[2] == "swing" or string.match(cue[2], "^%d+$") ~= nil)
 			end
-			local from, to = FinisherMoves.slowWindow(move)
-			expect.truthy(from < to and to <= move.launch)
 			expect.equal(string.find(move.name, " - ", 1, true), nil) -- (player text: no dash as punctuation)
 			expect.equal(names[move.name], nil)
 			names[move.name] = true
@@ -56,11 +54,47 @@ return function(t)
 		end
 		expect.truthy(Clips.id("Dazed"))
 		expect.truthy(Clips.id("Film"))
-		expect.equal(FinisherMoves.get("Stomp"), FinisherMoves.STOMP)
-		expect.equal(FinisherMoves.use("Stomp"), "Stomp")
 		expect.equal(FinisherMoves.use(4), "Finish4")
 		expect.near(FinisherMoves.at(Finishers.MOVES[5], 0), 0, 1e-6)
-		expect.truthy(FinisherMoves.duration(Finishers.MOVES[5]) > Finishers.MOVES[5].length / FinisherMoves.FPS)
+		-- (speed 1 throughout since 2026-12-09: no slow motion)
+		expect.near(FinisherMoves.duration(Finishers.MOVES[5]), Finishers.MOVES[5].length / FinisherMoves.FPS, 1e-6)
+	end)
+
+	t.test("GROUND: six moves on a body on the ground, their clips, any one never twice running (2026-12-09)", function()
+		local ReplicatedStorage = game:GetService("ReplicatedStorage")
+		local Clips = require(ReplicatedStorage.Combat.Clips)
+		local FinisherMoves = require(ReplicatedStorage.Combat.FinisherMoves)
+		expect.equal(#FinisherMoves.GROUND_KEYS, 6)
+		expect.equal(FinisherMoves.get("Stomp"), FinisherMoves.STOMP)
+		local names = {}
+		for _, key in FinisherMoves.GROUND_KEYS do
+			local move = FinisherMoves.GROUND[key]
+			expect.truthy(move and move.unarmed == true and move.gap > 1 and move.gap < 2)
+			expect.equal(FinisherMoves.get(key), move)
+			expect.equal(FinisherMoves.use(key), key)
+			expect.equal(FinisherMoves.isGround(key), true)
+			expect.truthy(Clips.id(key))
+			for _, frame in move.impacts do
+				expect.truthy(frame < move.length and frame <= move.launch)
+			end
+			for _, cue in move.cues do
+				expect.truthy(cue[1] >= 0 and cue[1] < move.length and string.match(cue[2], "^%d+$") ~= nil)
+			end
+			expect.equal(string.find(move.name, " - ", 1, true), nil)
+			expect.equal(names[move.name], nil)
+			names[move.name] = true
+		end
+		expect.equal(FinisherMoves.isGround(4), false)
+		expect.equal(FinisherMoves.get("Nope"), nil)
+		local random, seen, last = Random.new(3), {}, nil
+		for _ = 1, 300 do
+			local key = FinisherMoves.pickGround(last, random)
+			expect.truthy(key ~= last and FinisherMoves.GROUND[key] ~= nil)
+			seen[key], last = true, key
+		end
+		for _, key in FinisherMoves.GROUND_KEYS do
+			expect.truthy(seen[key])
+		end
 	end)
 
 	t.test("pick: the weapon's own moves, unarmed for anyone, never the same twice running (2026-12-08)", function()

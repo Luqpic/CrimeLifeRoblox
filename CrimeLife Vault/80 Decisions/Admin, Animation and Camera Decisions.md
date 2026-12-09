@@ -1,7 +1,7 @@
 ---
 type: decision
 tags: [decision, admin, animation, camera, third-person, workflow]
-updated: 2026-12-06
+updated: 2026-12-09
 sources: [".superpowers/sdd/2026-11-20-admin-anim-thirdperson/progress.md", ".superpowers/sdd/2026-11-20-admin-anim-thirdperson/admin-design.md", ".superpowers/sdd/2026-11-20-admin-anim-thirdperson/task-1-report.md", ".superpowers/sdd/2026-11-20-admin-anim-thirdperson/task-3-4-report.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -11,7 +11,8 @@ Calls from 2026-11-20 ([[2026-11-20 Admin Animations Third Person]]). The reques
 
 ## Animation route per clip (developer, 2026-12-02)
 - **Civilian reaction clips: "Reuse + skill for new" (picker, 2026-12-03).** Existing clips for activities, Route C for scared, get down, hands up and phone. GIFs go to the developer first; upload only after approval. The skill's one plan confirmation was folded into that GIF review. [[2026-12-03 Eight Bug Fixes and Street Civilians]]
-- **Ask which route makes each new clip.** After the `animate-roblox-characters` skill and the Blender MCP were installed, the developer answered the role picker with "Next time, can ask the user to choose which route/pipeline when making animation." No route is the default: every animation task opens with a picker (Route A code, Route B `_pipeline` scripts, Route C the skill). [[Animation Skill and Blender MCP]] [[2026-12-02 Animation Skill and Blender MCP]]
+- **Superseded 2026-12-09: animate-roblox-characters is the one route** (developer: "This will be our official route for aniamtion from now on"); no route picker. [[70 Batches/2026-12-09 Overnight Stomp Crawl Finishers First Person Cuffs Turfs Cars Crew Looks Legend Damage|2026-12-09 Overnight Stomp Crawl Finishers First Person Cuffs Turfs Cars Crew Looks Legend Damage]]
+- ~~**Ask which route makes each new clip.**~~ (2026-12-02 to 2026-12-09) After the `animate-roblox-characters` skill and the Blender MCP were installed, the developer answered the role picker with "Next time, can ask the user to choose which route/pipeline when making animation." No route is the default: every animation task opens with a picker (Route A code, Route B `_pipeline` scripts, Route C the skill). [[Animation Skill and Blender MCP]] [[2026-12-02 Animation Skill and Blender MCP]]
 - **Route C runs on Cautioned's Blender add-on v3.1.3 (2026-12-02, pickers).** The skill pins v2.6.3, which cannot read the .rbxm rigs today's RBXMonkey exports; importing a rig needs the developer's Roblox login in Blender. [[2026-12-02 Finisher and Dazed Rework With Animation Skill]]
 - **Every Route C clip passes the joint and contact QC (2026-12-02, the developer's animation quality audit brief).** Per frame: elbow a hinge 5-78 degrees, forearm roll inside the measured `roll_cap` for its bend, wrist -35 ulnar to +20 radial with no twist, knees, waist and neck in range (`qc.audit`); no part of a character inside another of its own beyond the rest overlap, none inside the other character, the weapon in neither (`pair_checks`); keys checked from front, side and three-quarter. Arms come from `arms.py` (the R15 arm model), in-betweens baked joint by joint. [[Animation Skill and Blender MCP]] [[2026-12-02 Finisher and Dazed Rework With Animation Skill]]
 

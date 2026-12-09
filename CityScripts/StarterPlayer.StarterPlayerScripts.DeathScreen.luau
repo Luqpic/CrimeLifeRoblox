@@ -108,8 +108,10 @@ local function setOtherGuisHidden(hidden: boolean)
 		-- recorded as off below and does not come back on at respawn (2026-12-02).
 		Panels.closeCurrent()
 		for _, child in playerGui:GetChildren() do
-			-- `gui` is this script's own ScreenGui; hiding it would hide the death screen itself.
-			if child:IsA("LayerCollector") and child ~= gui and previousEnabled[child] == nil then
+			-- `gui` is this script's own ScreenGui; hiding it would hide the death screen itself. The cinematic bars stay
+			-- (2026-12-09, developer: "Make the transition from being handcuffed ot the busted screen smooth"): the cuffed
+			-- view's bars vanished in one frame as BUSTED began; now they carry on and slide out with the cuffed view.
+			if child:IsA("LayerCollector") and child ~= gui and child.Name ~= "CinematicBars" and previousEnabled[child] == nil then
 				-- the logical state where UI.Transitions drives it: a GUI closed a moment ago is still on screen for its
 				-- fade-out and must be recorded as off
 				-- (one hideOthers holds off, the cuffed view, counts as on: it comes back after)

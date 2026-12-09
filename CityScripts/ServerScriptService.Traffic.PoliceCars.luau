@@ -38,6 +38,7 @@ local RoadGraph = require(script.Parent:WaitForChild("RoadGraph"))
 local CarDriver = require(script.Parent:WaitForChild("CarDriver"))
 local Chassis = require(ReplicatedStorage:WaitForChild("Vehicles"):WaitForChild("Chassis"))
 local CarLook = require(ReplicatedStorage.Vehicles:WaitForChild("CarLook"))
+local Placement = require(ReplicatedStorage.Vehicles:WaitForChild("Placement"))
 local CarHealth = require(ServerScriptService:WaitForChild("Vehicles"):WaitForChild("CarHealth")) :: any
 local PolicePatrols = require(ServerScriptService:WaitForChild("Wanted"):WaitForChild("PolicePatrols")) :: any
 local PoliceDispatcher = require(ServerScriptService.Wanted:WaitForChild("PoliceDispatcher")) :: any
@@ -592,7 +593,7 @@ local function settle(u: Unit, dt: number, now: number)
 		if chassis.AssemblyLinearVelocity.Magnitude < 0.5 then
 			u.stillSince = u.stillSince or now
 			if now - (u.stillSince :: number) > 2 then
-				chassis.Anchored = true
+				Placement.park(u.car) -- (on the ground: never anchored in the air)
 				u.car:SetAttribute("PhysicsBy", nil)
 			end
 		else
@@ -607,11 +608,12 @@ local function settle(u: Unit, dt: number, now: number)
 			return
 		end
 	end
-	-- (a car wedged into another one or a wall: the springs threw one parked car at 155 to 367 studs/s)
+	-- (a car wedged into another one or a wall: the springs threw one parked car at 155 to 367 studs/s; it is stopped and
+	-- set down on the ground under it, not frozen in the air)
 	if chassis.AssemblyLinearVelocity.Magnitude > FLUNG then
-		chassis.AssemblyLinearVelocity = Vector3.zero
-		chassis.AssemblyAngularVelocity = Vector3.zero
-		chassis.Anchored = true
+		u.sim:destroy()
+		u.sim = nil
+		Placement.park(u.car)
 		return
 	end
 	u.sim:step(dt, 0, 0, true, false)
@@ -620,7 +622,7 @@ local function settle(u: Unit, dt: number, now: number)
 		if now - (u.stillSince :: number) > 2 then
 			u.sim:destroy()
 			u.sim = nil
-			chassis.Anchored = true
+			Placement.park(u.car)
 		end
 	else
 		u.stillSince = nil

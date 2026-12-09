@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, camera, input]
-updated: 2026-12-06
+updated: 2026-12-09
 sources: ["CLAUDE.md (Systems, Known traps)", "CrimeLifeRoblox/FPSSystem/ViewmodelAnimations/BlasterController.luau", "CrimeLifeRoblox/FPSSystem/ViewmodelAnimations/ViewModelController.luau", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-UltimateUIPack-Effects-Integration.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Landing-Camera-Jolt.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Landing-Jolt-Root-Cause.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Rifle-Enemy-Balance-Death-Camera-Cleanup.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Monetization-Cosmetics-Spec.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Shared-UI-Effects-FOV-Blur-And-Sounds.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-3-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-3-review.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/progress.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -59,3 +59,6 @@ ADS zoom: 0.4 s Quad in-out (`AIM_IN_TIME`), the offset 0.36 s; ShoulderCamera's
 
 ## BodyFacing (2026-12-05 evening)
 `ReplicatedStorage.Modules.BodyFacing.owned(character)`: true while something scripted owns the body (`MoveAction`, `TakingDown`, `BodyLocked`, the player's `Cuffed`, an anchored root, PlatformStand). `ShoulderCamera` and `SmoothShiftLock` ask it before turning the body to the camera; the shoulder camera then also leaves the waist and neck alone. A new scripted move sets `BodyLocked` on the character while it runs (`InteractionAnimations` does for robbery holds). [[70 Batches/2026-12-05 Evening Stomp Facing Death Cam Cuff View Worker Civilians|2026-12-05 Evening Stomp Facing Death Cam Cuff View Worker Civilians]]
+
+## Your body in every Scriptable shot (2026-12-09)
+While the camera is Scriptable, `CameraAuthority` puts `LocalTransparencyModifier` back to 0 on the character's own parts, accessories and face. In first person, Roblox's camera had left it at 1, so finishers, dialogue, the crew and crate stages, the death screen and car shots filmed you invisible. Back holsters, pocket copies and Tools keep their own handling. A new first-person action needs nothing more. [[70 Batches/2026-12-09 Overnight Stomp Crawl Finishers First Person Cuffs Turfs Cars Crew Looks Legend Damage|2026-12-09 Overnight Stomp Crawl Finishers First Person Cuffs Turfs Cars Crew Looks Legend Damage]]

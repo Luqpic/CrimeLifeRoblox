@@ -38,8 +38,10 @@ function TurfService.taker(present: { number }, gang: number, owner: number?): n
 end
 
 local function inside(region: BasePart, at: Vector3): boolean
+	-- Height counts too since 2026-12-09: the Saboteurs' box sits under the east overpass, and a car on the deck above
+	-- is not on their turf.
 	local p = region.CFrame:PointToObjectSpace(at)
-	return math.abs(p.X) <= region.Size.X / 2 and math.abs(p.Z) <= region.Size.Z / 2
+	return math.abs(p.X) <= region.Size.X / 2 and math.abs(p.Y) <= region.Size.Y / 2 and math.abs(p.Z) <= region.Size.Z / 2
 end
 
 local function turfAt(at: Vector3): Turf?

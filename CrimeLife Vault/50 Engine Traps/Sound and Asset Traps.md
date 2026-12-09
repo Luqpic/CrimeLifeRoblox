@@ -1,7 +1,7 @@
 ---
 type: trap
 tags: [trap, sound, assets, animation, images]
-updated: 2026-12-08
+updated: 2026-12-09
 sources: ["[[2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]", "CLAUDE.md (Known traps)", "70 Batches/FPS System/FPS-Fall-Animation-Dead-Asset.md", "70 Batches/FPS System/FPS-Figma-1to1-Image-Export-And-Font-Fix.md", "70 Batches/FPS System/FPS-Skins-Card-Preview-Hover-Feedback-Vip-On-Hold.md", "70 Batches/FPS System/FPS-Viewmodel-KeyframeSequence-Export.md", "70 Batches/Robbery System/Slice-Transparency-And-Anchor-Fixes.md", "70 Batches/FPS System/FPS-Weapon-Icon-Decals.md", "CrimeLifeRoblox/FPSSystem/ViewmodelAnimations/README.md", "OBT Vault/50 Engine Traps/Sound and Asset Traps.md (generic traps)", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-3-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/progress.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -108,3 +108,6 @@ Of the marketplace packs tried: one idle failed to load entirely (a thief pack),
 
 ## A signed-out Studio plays no clip and says little (2026-12-08 late)
 When Studio's login lapses, animations, most sounds and uploads answer 401 ("User is not authenticated", "Authentication required to access Asset"). An `AnimationTrack` still loads and "plays" at `Length` 0, so code that waits on `TimePosition` waits forever: `FinisherClient` took such a track as found and never stamped or played a cue. Take a track only once `Length > 0`, else fall back to the clock. `KeyframeSequenceProvider:RegisterKeyframeSequence` tracks also stay at 0 there, and `InsertService:LoadLocalAsset` is refused to MCP code (RobloxScript capability): to read a clip's pose, parse its `.rbxmx` keyframes and chain the rig's Motor6Ds (`part1 = part0 * C0 * pose * C1:Inverse()`). [[70 Batches/2026-12-08 Late Grey Arms Roblox Heads Ten Finishers Optimisation|2026-12-08 Late Grey Arms Roblox Heads Ten Finishers Optimisation]]
+
+## A held image keeps its id on a re-upload (2026-12-09)
+The Explosion sheet (115996111330046) never loaded, while the six sheets uploaded with it did: `CreateEditableImageAsync` says "Failed to load texture". Uploading the same file again returned the same id, because uploads are matched by content. Never alter the bytes to get a new id past moderation. Fall back to an approved asset and ask the developer to check Creator Dashboard. Test a texture in Edit with `AssetService:CreateEditableImageAsync(Content.fromUri(id))`. [[70 Batches/2026-12-09 Overnight Stomp Crawl Finishers First Person Cuffs Turfs Cars Crew Looks Legend Damage|2026-12-09 Overnight Stomp Crawl Finishers First Person Cuffs Turfs Cars Crew Looks Legend Damage]]

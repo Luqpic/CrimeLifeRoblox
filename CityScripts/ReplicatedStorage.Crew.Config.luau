@@ -393,61 +393,70 @@ end
 -- "I prefer they use the ones under roblox, they're more expressive"), the one that fits each character by thumbnail
 -- (named at the end of each line; women's faces for the six women), none of them a civilian's (CivilianService.HEADS)
 -- or an NPC's (NpcFaces.HEADS); tinted by `skin`; Crew.Faces poses it.
-export type Look = { s: number, p: number, h: number?, hat: number?, face: number?, neck: number?, back: number?,
-	skin: number, width: number?, height: number?, head: number? }
+-- Accessories (2026-12-09, developer: "Each crew member needs to be unique and must not have the same accessories from
+-- other crew. Make it as accurate as possible while maintaining the roblox look. (seriously, stop using the same glass and
+-- find a more appropriate glass)"): each character's own hair and signature items from the Avatar Shop, chosen by
+-- thumbnail, no id on two characters (Crew_Test). A slot holds one id or several (glasses and a beard are both face).
+-- An item goes in the slot of its catalog type: many "hair" items are Face (42) or Hat (8) assets, and HairAccessory
+-- drops anything that is not Hair (41).
+export type Slot = number | { number }
+export type Look = { s: number, p: number, h: number?, hat: Slot?, face: Slot?, neck: Slot?, shoulder: Slot?,
+	front: Slot?, back: Slot?, waist: Slot?, skin: number, width: number?, height: number?, head: number? }
 Config.LOOKS = {
 	-- the 25 slots' new characters (2026-12-07 night), Avatar Shop items by character name, picked by thumbnail
-	Rookie = { head = 99892364304434, s = 2617868625, p = 9963232056, h = 12094575759, skin = 9 }, -- Lamar: green tee and chain, short dreads (head: Prankster)
-	Brick = { head = 12937204578, s = 5162159542, p = 5167301634, hat = 111596370016845, skin = 3, width = 1.15 }, -- Denver: red jumpsuit, Dali mask (head: Laughing Fun)
-	Twitch = { head = 13822633229, s = 6744196931, p = 3963288475, h = 111895842100871, hat = 18927174337, face = 96842327519524, skin = 1, width = 0.9 }, -- Badger: hoodie, beanie, beard (head: Huh?)
-	Penny = { head = 129714185728418, s = 98915710147508, p = 73991169510175, h = 17859879278, hat = 12051951936, skin = 3 }, -- Harry (Home Alone): coat, black beanie (head: Golden Bling Braces)
-	LookoutLou = { head = 13682077493, s = 16810345630, p = 5713111421, h = 107754740488210, hat = 137529656030702, skin = 1, width = 0.88, height = 1.05 }, -- Skinny Pete (head: Dizzy Face)
-	Sparky = { head = 101398692064661, s = 5759897485, p = 5759899055, h = 17859879278, hat = 14462497, face = 107424871427411, skin = 8 }, -- Ryder: cap, aviators (head: I Am Not Amused)
-	Mumbles = { head = 108310669562716, s = 72724150220223, p = 14053149530, h = 75350603646027, face = 125296917511418, skin = 2 }, -- Fredo: three-piece, mustache (head: Nervous)
-	Dozer = { head = 115499438051492, s = 87402337782650, p = 129274802755040, h = 100199420486417, skin = 1, width = 0.95, height = 1.12 }, -- Marv (Home Alone), tall (head: Friendly Grin)
-	Glitch = { head = 11308945948, s = 17896540101, p = 14972878868, h = 118122971099393, hat = 17024190851, skin = 1 }, -- Jesse Pinkman: hoodie, beanie, baggy jeans (2026-12-08) (head: Check It)
-	Knuckles = { head = 13821263793, s = 12296027561, p = 12296034098, h = 135701758740514, face = 140354436749422, skin = 1, width = 1.1 }, -- Arthur Shelby (head: ROAR!!!)
-	Echo = { head = 11236434712, s = 132823581149380, p = 14294197470, h = 84738378822492, skin = 8 }, -- Franklin: green and white jacket (head: Chill)
-	Patch = { head = 11163789916, s = 10677768848, p = 10746933182, h = 96617176340254, skin = 2 }, -- Saul Goodman: grey suit, loud tie, comb-over (head: The Winning Smile)
-	Slick = { head = 111385667345306, s = 6279905499, p = 5167301634, h = 72356233084125, face = 136781932550953, skin = 2 }, -- Berlin: jumpsuit and suit, goatee (head: Smug)
-	Vinnie = { head = 13682064263, s = 1730215555, p = 1730217669, h = 17859879278, hat = 114139072462798, face = 13423332579, skin = 9, width = 1.3 }, -- Big Smoke (head: Happy :D)
-	Whisper = { head = 120972839388604, s = 5167303058, p = 5167301634, h = 77920227960052, skin = 2, width = 0.92 }, -- Tokyo: red jumpsuit, black bob (head: Mildly Irritated Face)
-	Ace = { head = 96229607001945, s = 1010617329, p = 12471995195, h = 105799680427835, face = 119093588856459, skin = 2 }, -- Niko Bellic: jacket, buzz cut (head: Bad News Face)
-	Blaze = { head = 13820838786, s = 97714313687551, p = 70984957112543, h = 72356233084125, skin = 2 }, -- Michael De Santa: grey suit (head: Not Sure If...)
-	Viper = { head = 91988343407890, s = 124132326974181, p = 5897767066, h = 71148076046937, skin = 3 }, -- Tommy Vercetti: Hawaiian shirt, jeans (head: Daring)
-	Professor = { head = 92117550259162, s = 81582514521319, p = 14053149530, h = 88160915367872, hat = 106409413642590, face = 96842327519524, skin = 2 }, -- The Professor (head: Sophisticated Spectacles)
-	TankTina = { head = 84767188836438, s = 13722434551, p = 15560900936, h = 118538226182844, skin = 3, width = 1.25 }, -- Tony Soprano: bowling shirt, balding (head: Old Man Jenkins)
-	Rocket = { head = 13821330310, s = 81477127861270, p = 8063129167, h = 17859879278, skin = 8 }, -- CJ: white ribbed tank, blue jeans (his San Andreas default, 2026-12-08) (head: -_-)
-	Ghost = { head = 128202565043011, s = 10264752799, p = 14053149530, face = 107180219010431, skin = 7 }, -- Gus Fring: Pollos shirt and tie, glasses; bald (head: Friendly Trusting Smile)
-	TheBoss = { head = 140710522436831, s = 13566061366, p = 13566086883, h = 100199420486417, hat = 86623491199468, face = 96842327519524, skin = 2 }, -- Arthur Morgan (head: Fearless)
-	Goldie = { head = 13692947484, s = 6727323681, p = 6314331243, skin = 1, height = 1.04 }, -- Agent 47: black suit, red tie; bald (head: Stare)
-	Titan = { head = 136157998320514, s = 102614192714452, p = 74120731315926, h = 118538226182844, face = 119093588856459, skin = 2, width = 1.1, height = 1.03 }, -- Trevor (head: Gritty Bombo)
-	Jester = { head = 13822758815, s = 121482281509706, p = 11394132756, h = 6995506044, face = 15230039096, skin = 0 }, -- purple suit, green hair, clown face (head: Sinister)
-	Chemist = { head = 89187695892355, s = 107010493778401, p = 9564266051, hat = 16125335835, face = 72464627038195, skin = 2 }, -- pork pie and shades, goatee (head: Stink Eye)
-	TheDon = { head = 81215553746040, s = 4057671967, p = 16839368361, h = 128977425250405, face = 130614891529816, skin = 3, height = 1.03 }, -- tux, rose (head: Tango)
-	BabaYaga = { head = 74295716469720, s = 4850822395, p = 4128128295, h = 91885259763321, face = 4995497755, skin = 2 }, -- black suit, long hair, stubble (head: Serious Scar Face)
-	BigTony = { head = 74785198633210, s = 86077032689305, p = 4788264977, h = 93415801256469, skin = 4 }, -- white suit, red shirt (head: Red Serious Scar Face)
-	Mayhem = { head = 15938951781, s = 6303229244, p = 6303247203, h = 72314113490658, skin = 0 }, -- red and black diamonds, pigtails (head: Silly Fun)
-	RazorTom = { head = 139384042440431, s = 13977457465, p = 13977371312, hat = 118338186275464, skin = 1 }, -- three-piece, flat cap (no hair: the undercut hid the cap, 2026-12-08) (head: Serious Red Eye Scar)
-	RedMask = { head = 14474232253, s = 14777330407, p = 14053149530, h = 105799680427835, skin = 3 }, -- Danny Ocean: black suit, open collar (head: Winky)
-	Nitro = { head = 76823042879558, s = 85182195583343, p = 10567403270, neck = 129055253489985, skin = 4, width = 1.2 }, -- white tank, cross chain (tan: 6 read orange on the bare arms, 2026-12-08) (head: Toughguy)
-	Jackdaw = { head = 108948147871080, s = 5992730458, p = 4901317948, h = 118017309853334, face = 121575537832873, skin = 3 }, -- pirate hat and dreads (head: Up To Something)
+	Rookie = { head = 99892364304434, s = 2617868625, p = 9963232056, h = 12094575759, skin = 9 }, -- Lamar: short dreads, nothing else needed (head: Prankster)
+	Brick = { head = 12937204578, s = 5162159542, p = 5167301634, h = 18464549892, skin = 3, width = 1.15 }, -- Denver: short black curls; Dali mask skipped because it covers the face (head: Laughing Fun)
+	Twitch = { head = 13822633229, s = 6744196931, p = 3963288475, h = 111895842100871, hat = 18927174337, face = 15719426652, skin = 1, width = 0.9 }, -- Badger: dark knit cap, mustache and chin patch (head: Huh?)
+	Penny = { head = 129714185728418, s = 98915710147508, p = 73991169510175, h = 136056088509605, hat = 12051951936, skin = 3 }, -- Harry: dark knit beanie over brown hair (head: Golden Bling Braces)
+	LookoutLou = { head = 13682077493, s = 16810345630, p = 5713111421, h = 107754740488210, hat = 11238829016, skin = 1, width = 0.88, height = 1.05 }, -- Skinny Pete: short brown hair under a plain beanie (NY logo hat dropped) (head: Dizzy Face)
+	Sparky = { head = 101398692064661, s = 5759897485, p = 5759899055, h = 12395800986, hat = 4962837324, face = { 107424871427411, 140468746932375 }, skin = 8 }, -- Ryder: red cap, aviators, mustache and goatee (head: I Am Not Amused)
+	Mumbles = { head = 108310669562716, s = 72724150220223, p = 14053149530, h = 75350603646027, face = 79272969505767, skin = 2 }, -- Fredo: swept brown hair and thin mustache (old 'mustache' was eyebrows) (head: Nervous)
+	Dozer = { head = 115499438051492, s = 87402337782650, p = 129274802755040, h = 106964273235893, skin = 1, width = 0.95, height = 1.12 }, -- Marv: big messy dark brown hair (head: Friendly Grin)
+	Glitch = { head = 11308945948, s = 17896540101, p = 14972878868, h = 118122971099393, hat = 12938389484, skin = 1 }, -- Jesse Pinkman: buzzed hair and grey beanie (old hat was a ring shape) (head: Check It)
+	Knuckles = { head = 13821263793, s = 12296027561, p = 12296034098, h = 4374334355, face = 140354436749422, skin = 1, width = 1.1 }, -- Arthur Shelby: black undercut and thick handlebar mustache, no cap (head: ROAR!!!)
+	Echo = { head = 11236434712, s = 132823581149380, p = 14294197470, h = 84738378822492, skin = 8 }, -- Franklin: short tight fade (head: Chill)
+	Patch = { head = 11163789916, s = 10677768848, p = 10746933182, h = 96617176340254, skin = 2 }, -- Saul Goodman: comb-over (head: The Winning Smile)
+	Slick = { head = 111385667345306, s = 6279905499, p = 5167301634, h = 98525223240152, face = 18655536118, skin = 2 }, -- Berlin: slicked-back dark hair and goatee (head: Smug)
+	Vinnie = { head = 13682064263, s = 5849951352, p = 5849946291, hat = 14959839349, face = { 134181969589614, 129103898151118 }, skin = 9, width = 1.3 }, -- Big Smoke: bald, bowler, square glasses, goatee; green short-sleeve shirt over white, blue jeans (head: Happy :D)
+	Whisper = { head = 120972839388604, s = 5167303058, p = 5167301634, h = 5972947850, skin = 2, width = 0.92 }, -- Tokyo: black bob with bangs (head: Mildly Irritated Face)
+	Ace = { head = 96229607001945, s = 1010617329, p = 12471995195, h = 5592012007, face = 13682894484, skin = 2 }, -- Niko Bellic: short dark crop and heavy stubble, no extras (head: Bad News Face)
+	Blaze = { head = 13820838786, s = 97714313687551, p = 70984957112543, h = 122614673413653, face = 18385489818, skin = 2 }, -- Michael De Santa: swept-back greying hair and thin gold aviators (head: Not Sure If...)
+	Viper = { head = 91988343407890, s = 124132326974181, p = 5897767066, h = 71148076046937, face = 13682928709, skin = 3 }, -- Tommy Vercetti: short brown hair, light brown stubble (head: Daring)
+	Professor = { head = 92117550259162, s = 81582514521319, p = 14053149530, h = 13031974563, face = { 16729453752, 120966214228970 }, skin = 2 }, -- The Professor: thick black square glasses, short dark beard (head: Sophisticated Spectacles)
+	TankTina = { head = 84767188836438, s = 13722434551, p = 15560900936, h = 7611023035, neck = 4462039580, skin = 3, width = 1.25 }, -- Tony Soprano: thinning black hair and a gold chain (head: Old Man Jenkins)
+	Rocket = { head = 13821330310, s = 81477127861270, p = 8063129167, h = 13646692832, face = 97855197939627, neck = 13905362287, skin = 8 }, -- CJ: black buzz cut, thin mustache, light chain (head: -_-)
+	Ghost = { head = 128202565043011, s = 10264752799, p = 14053149530, face = 15395593663, skin = 7 }, -- Gus Fring: bald, thin wire rectangular glasses (head: Friendly Trusting Smile)
+	TheBoss = { head = 140710522436831, s = 13566061366, p = 13566086883, h = 12479255359, hat = 131849616403043, face = 13895692779, neck = 15343119229, skin = 2 }, -- Arthur Morgan: brown cowboy hat, stubble, red neckerchief, shaggy brown hair (head: Fearless)
+	Goldie = { head = 13692947484, s = 6727323681, p = 6314331243, skin = 1, height = 1.04 }, -- Agent 47: bald, the red tie is already on the shirt, nothing added (head: Stare)
+	Titan = { head = 136157998320514, s = 102614192714452, p = 74120731315926, h = 13571015548, face = 135894568251962, skin = 2, width = 1.1, height = 1.03 }, -- Trevor Philips: thin balding hair and rough stubble (head: Gritty Bombo)
+	Jester = { head = 13822758815, s = 121482281509706, p = 11394132756, h = 85388509487326, face = 15230039096, skin = 0 }, -- Joker: green slicked messy hair, clown face makeup (kept) (head: Sinister)
+	Chemist = { head = 89187695892355, s = 107010493778401, p = 9564266051, hat = 4875604683, face = { 17233139772, 102338104638146 }, skin = 2 }, -- Heisenberg: black pork pie hat, thin black rectangular glasses, black goatee, bald (head: Stink Eye)
+	TheDon = { head = 81215553746040, s = 4057671967, p = 16839368361, h = 128977425250405, face = 130614891529816, front = 91660469604072, skin = 3, height = 1.03 }, -- Don Corleone: grey slicked hair, grey mustache, red rose lapel pin (head: Tango)
+	BabaYaga = { head = 74295716469720, s = 4850822395, p = 4128128295, h = 91885259763321, face = 6351051364, skin = 2 }, -- John Wick: shoulder-length black hair kept, full short black beard (head: Serious Scar Face)
+	BigTony = { head = 74785198633210, s = 86077032689305, p = 4788264977, h = 93415801256469, skin = 4 }, -- Tony Montana: slicked black hair kept, scar belongs to the head (head: Red Serious Scar Face)
+	Mayhem = { head = 15938951781, s = 6303229244, p = 6303247203, h = 72314113490658, skin = 0 }, -- Harley Quinn: Blonde pigtails with pink and blue tips, exact match, kept (unique) (head: Silly Fun)
+	RazorTom = { head = 139384042440431, s = 13977457465, p = 13977371312, hat = 118338186275464, skin = 1 }, -- Thomas Shelby: Flat cap hides the undercut, kept (head: Serious Red Eye Scar)
+	RedMask = { head = 14474232253, s = 14777330407, p = 14053149530, face = 15969847159, skin = 3 }, -- Danny Ocean: Short brown hair replacing the shared buzz cut; no more accessories, Danny is plain (head: Winky)
+	Nitro = { head = 76823042879558, s = 85182195583343, p = 10567403270, neck = 129055253489985, skin = 4, width = 1.2 }, -- Dom Toretto: Bald with silver cross chain, kept (head: Toughguy)
+	Jackdaw = { head = 108948147871080, s = 5992730458, p = 4901317948, h = 118017309853334, face = 121575537832873, skin = 3 }, -- Jack Sparrow: Tricorn with bandana and beaded dreads in one, plus forked pirate beard, both kept (head: Up To Something)
 	-- the ten more (2026-12-08), Avatar Shop items by character name, picked by thumbnail
-	Stitches = { head = 95632914046000, s = 14959434606, p = 5167301634, h = 106446531270448, skin = 3 }, -- Nairobi: red jumpsuit, curly ponytail (head: Lady Lashes)
-	Grove = { head = 110880830101498, s = 15497424297, p = 7017274851, h = 17859879278, skin = 9, width = 1.1 }, -- Sweet: Grove Street jersey, jeans (head: Disapproving Unibrow)
-	Tarot = { head = 110555154231205, s = 9439024548, p = 93511681664914, h = 77920227960052, skin = 1 }, -- Polly Gray: black dress and pearls, black bob (head: Grandma's Lipstick)
-	Cleaner = { head = 107149502146344, s = 14636445361, p = 129704221765019, skin = 1, height = 1.02 }, -- Mike Ehrmantraut: brown jacket, tan slacks; bald (head: Tired Face)
-	Prowler = { head = 14719537379, s = 14362959000, p = 14362971293, hat = 17349240942, skin = 1, width = 0.92 }, -- Catwoman: zipped catsuit, eared cowl (head: :3)
-	Thorn = { head = 114031313320461, s = 11435509251, p = 11435512301, h = 12981246617, skin = 0, width = 0.92 }, -- Poison Ivy: leaves, long red waves (head: Miss Scarlet)
-	MadDog = { head = 75548133218243, s = 14857433598, p = 14857409383, h = 107915642736022, face = 120691071963167, skin = 2 }, -- Goro Majima: snakeskin, eyepatch (head: Friendly Pirate)
-	Tower = { head = 75853796532602, s = 16942405024, p = 10746933182, h = 15670199205, face = 119093588856459, skin = 1 }, -- Hans Gruber: grey suit, stubble (head: Sly Guy Face)
-	Dragon = { head = 10725826963, s = 17788071986, p = 17788074666, h = 15737517655, skin = 2, width = 1.1 }, -- Kiryu Kazuma: grey suit, maroon shirt (head: Man Face)
-	Phantom = { head = 12939347925, s = 84080238410576, p = 139990055075671, h = 72356233084125, skin = 2, width = 0.92 }, -- Lupin III: red jacket, grey slacks (head: Know-It-All Grin)
+	Stitches = { head = 95632914046000, s = 14959434606, p = 5167301634, hat = { 15920889970, 13694638343 }, skin = 3 }, -- Nairobi: Curly black high ponytail with gold hoops (head: Lady Lashes)
+	Grove = { head = 110880830101498, s = 15497424297, p = 7017274851, face = { 15597960489, 12967482479 }, skin = 9, width = 1.1 }, -- Sweet: Short black hair and goatee replacing shared buzz cut (head: Disapproving Unibrow)
+	Tarot = { head = 110555154231205, s = 9439024548, p = 93511681664914, face = 14414375925, neck = 14255470539, skin = 1 }, -- Polly Gray: Dark bob and pearls, replacing the shared bob (head: Grandma's Lipstick)
+	Cleaner = { head = 107149502146344, s = 14636445361, p = 129704221765019, skin = 1, height = 1.02 }, -- Mike Ehrmantraut: Bald, no glasses, none needed (head: Tired Face)
+	Prowler = { head = 14719537379, s = 14362959000, p = 14362971293, hat = 17349240942, skin = 1, width = 0.92 }, -- Catwoman: Cat-ear cowl kept; goggles skipped (optional) (head: :3)
+	Thorn = { head = 114031313320461, s = 11435509251, p = 11435512301, h = 12981246617, hat = 104234937398903, skin = 0, width = 0.92 }, -- Poison Ivy: Long red waves with ivy leaf crown (head: Miss Scarlet)
+	MadDog = { head = 75548133218243, s = 14857433598, p = 14857409383, h = 107915642736022, face = 120691071963167, skin = 2 }, -- Goro Majima: Majima hair and eyepatch, kept (head: Friendly Pirate)
+	Tower = { head = 75853796532602, s = 16942405024, p = 10746933182, h = 15670199205, face = 6351049364, skin = 1 }, -- Hans Gruber: Swept hair kept, trimmed beard replaces the shared stubble (head: Sly Guy Face)
+	Dragon = { head = 10725826963, s = 17788071986, p = 17788074666, h = 15737517655, skin = 2, width = 1.1 }, -- Kiryu Kazuma: Kiryu hair kept, grey suit kept (head: Man Face)
+	Phantom = { head = 12939347925, s = 84080238410576, p = 139990055075671, face = { 16725686557, 73318115800129 }, skin = 2, width = 0.92 }, -- Lupin III: Short dark hair with long sideburns, replacing shared hair (head: Know-It-All Grin)
 } :: { [string]: Look }
 
 -- Traits: each strength and trade-off that is a number, as multipliers (1 when absent) on top of level and stars;
 -- noFight: never starts or answers a fight ("Can't fight"); taunt: police in TAUNT_RANGE shoot it before its owner.
-export type Trait = { hp: number?, damage: number?, speed: number?, accuracy: number?, noFight: boolean?, taunt: boolean? }
+-- rate: swings a second, on a melee weapon (2026-12-09, Kiryu: "since he is a melee, make him faster").
+export type Trait = { hp: number?, damage: number?, speed: number?, accuracy: number?, rate: number?, noFight: boolean?,
+	taunt: boolean? }
 Config.TRAITS = {
 	Brick = { hp = 1.5, speed = 0.85 },
 	Twitch = { hp = 0.7, speed = 1.3 },
@@ -490,7 +499,7 @@ Config.TRAITS = {
 	Thorn = { hp = 0.75 },
 	MadDog = { hp = 0.85, damage = 1.2, speed = 1.15 },
 	Tower = { hp = 0.85, accuracy = 1.3 },
-	Dragon = { hp = 1.5, damage = 1.5 },
+	Dragon = { hp = 1.5, damage = 1.5, speed = 1.3, rate = 1.6 }, -- (faster on foot and with his fists, 2026-12-09)
 	Phantom = { hp = 0.85, accuracy = 1.4, speed = 1.15 },
 } :: { [string]: Trait }
 

@@ -1,7 +1,7 @@
 ---
 type: reference
 tags: [reference, index, prompts]
-updated: 2026-12-02
+updated: 2026-12-09
 sources: ["CrimeLifeRoblox/CrimeLife Vault/90 Reference/Original Prompts/ (listing and first headings, 2026-11-14)", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/ (listing)", "CLAUDE.md (How to work, rule 5)"]
 ---
 
@@ -182,5 +182,6 @@ The working ledger of the getaway change: briefs, reports, fix rounds, pre-chang
 | `Tycoon/2026-12-01 Big Batch Cinematic Crates Cars Puzzles Optimisation.md` | 211 | Admin roll controls, cinematic 3D crate stage with 3D cards, cars (store meshes, garage with OBT's full set, point-to-spawn), puzzles redrawn as layered pieces, weapon info page, synced fades, page transitions, live minimap, ammo readout, diagonal weapon images, heavy optimisation; 8 picker answers | [[2026-12-01 Big Batch Cinematic Crates Cars Puzzles Optimisation]] |
 | `Tycoon/2026-12-01 Gun Icons and Gacha Card Ring.md` | 210 | Weapon icons from Google Flow wired in everywhere; gacha as a clockwise 3D card ring with a flip reveal and drawn particle VFX; 4 picker answers | [[2026-12-01 Gun Icons and Gacha Card Ring]] |
 | `Tycoon/2026-12-08 Late Grey Arms Roblox Heads Ten Finishers Optimisation.md` | 520 | Robbed clerks' grey arms; Roblox's own animated heads on civilians, cops, criminals and the rest; 10 more finishers with sound synced to the animation, made to be clipped; heavy optimisation; 6 picker answers | [[70 Batches/2026-12-08 Late Grey Arms Roblox Heads Ten Finishers Optimisation|2026-12-08 Late Grey Arms Roblox Heads Ten Finishers Optimisation]] |
+| `Tycoon/2026-12-09 Overnight Stomp Crawl Finishers First Person Cuffs Turfs Cars Crew Looks Anims Legend Damage Kiryu.md` | 447 | Overnight list: fast stomp, more crawling finishers, first person in finishers, smooth cuffs to BUSTED, no slow-mo, turfs spread (Saboteurs under the bridge), no cars in the air, Big Smoke and unique crew accessories, cuff puzzle look, per-crew weapon animations, legendary damage, Kiryu VFX and speed; 7 picker answers; mid-task: animate-roblox-characters is the official animation route | [[70 Batches/2026-12-09 Overnight Stomp Crawl Finishers First Person Cuffs Turfs Cars Crew Looks Legend Damage|2026-12-09 Overnight Stomp Crawl Finishers First Person Cuffs Turfs Cars Crew Looks Legend Damage]] |
 
 Related: [[Docs Index]], [[Batch Log]], [[Reference MOC]].

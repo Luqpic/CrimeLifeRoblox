@@ -18,7 +18,7 @@
 --             preloaded at join.
 --   move      (2026-12-08, it replaced blows) FinishFx("Move", model, finisher, key, hitSound, swingSound): the move's
 --             sound cues, blow VFX and, on the finisher's screen, its name stamp, each on its frame of this screen's
---             copy of the clip (Combat.FinisherMoves: thirteen moves and the stomp)
+--             copy of the clip (Combat.FinisherMoves: thirteen moves and six on the ground)
 local CollectionService = game:GetService("CollectionService")
 local Debris = game:GetService("Debris")
 local Players = game:GetService("Players")
@@ -505,9 +505,8 @@ end
 
 ------------------------------------------------------------------------------------------------ the move, in sync
 -- FinishFx("Move", model, finisher, key, hitSound, swingSound) (2026-12-08; "Blows" until then): every sound cue, blow
--- VFX and the stamp of the move (Combat.FinisherMoves; key: a move's number or "Stomp") when THIS screen's copy of the
--- finisher's clip (on his Animator) reaches its frame, so the slow motion stretches them too (and drops the sounds'
--- pitch). The clip can start late here (loading, the network): a timer from the server ran ahead of it (2026-12-05).
+-- VFX and the stamp of the move (Combat.FinisherMoves; key: a move's number or a GROUND key) when THIS screen's copy of the
+-- finisher's clip (on his Animator) reaches its frame. The clip can start late here (loading, the network): a timer from the server ran ahead of it (2026-12-05).
 -- Without the clip in SEARCH s, by the clock (a sound then late by more than LATE s is skipped, not bunched up with
 -- the next). "hit" and "swing" cues are the weapon's own sounds (a punch and a whoosh if it
 -- has none).
@@ -544,7 +543,7 @@ local function playMove(model: Model, finisher: Player?, key: any, hitId: string
 			RunService.Heartbeat:Wait()
 		end
 	end
-	local stomp = key == "Stomp"
+	local stomp = FinisherMoves.isGround(key) -- (on the back: the torso)
 	local last = move.impacts[#move.impacts]
 	local events: { { any } } = {}
 	for _, cue in move.cues do
@@ -585,9 +584,8 @@ local function playMove(model: Model, finisher: Player?, key: any, hitId: string
 			local root = character and character:FindFirstChild("HumanoidRootPart")
 			local at = if cue[5] == "player" and root then root
 				else model:FindFirstChild(if stomp then "UpperTorso" else "Head") or model.PrimaryPart
-			local slowed = track ~= nil and track.Speed < 0.9
 			if at and not late then
-				sound(asset(tokens[cue[2]] or cue[2]), at, cue[3], cue[4] * (if slowed then 0.8 else 1))
+				sound(asset(tokens[cue[2]] or cue[2]), at, cue[3], cue[4])
 			end
 		elseif event[2] == "impact" then
 			impact(model, event[3], "", finisher, stomp)
@@ -600,7 +598,7 @@ end
 -- the finisher clips and their sounds loaded before they are first needed (one loaded late started late on this screen)
 task.spawn(function()
 	local list: { any } = {}
-	local uses = { "Stomp", "Crawl", "GetUpFront" }
+	local uses = { "Crawl", "GetUpFront", table.unpack(FinisherMoves.GROUND_KEYS) }
 	for n in FinisherMoves.MOVES do
 		table.insert(uses, "Finish" .. n)
 		table.insert(uses, "Finished" .. n)
@@ -614,7 +612,11 @@ task.spawn(function()
 		end
 	end
 	local seen = {}
-	for _, move in { FinisherMoves.STOMP, table.unpack(FinisherMoves.MOVES) } do
+	local moves = table.clone(FinisherMoves.MOVES)
+	for _, move in FinisherMoves.GROUND do
+		table.insert(moves, move)
+	end
+	for _, move in moves do
 		for _, cue in move.cues do
 			if not seen[cue[2]] and string.match(cue[2], "^%d+$") then
 				seen[cue[2]] = true
@@ -652,7 +654,7 @@ fxRemote.OnClientEvent:Connect(function(kind: unknown, model: unknown, a: unknow
 	elseif kind == "Impact" then
 		impact(model, a == true, if type(b) == "string" then b else "", if typeof(c) == "Instance" and c:IsA("Player") then c else nil)
 	elseif kind == "Begin" and type(a) == "number" and a > 0 and a < 10 then
-		begin(model, a, b == "Stomp")
+		begin(model, a, FinisherMoves.isGround(b))
 	end
 end)
 

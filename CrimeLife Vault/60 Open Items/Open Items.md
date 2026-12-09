@@ -1,7 +1,7 @@
 ---
 type: open
 tags: [open-items, bugs, watch-list]
-updated: 2026-12-08
+updated: 2026-12-09
 sources: [".superpowers/sdd/2026-11-17-known-issues-pass/progress.md", ".superpowers/sdd/2026-11-17-police-and-wanted/progress.md", "CrimeLifeRoblox/CityMerge/police/final-run.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/*.md (Status lines and Notes)", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/*.md (Status lines and Notes)", "CrimeLifeRoblox/docs/superpowers/specs/2026-09-23-persistence-phase-3-design.md", "CrimeLifeRoblox/docs/superpowers/specs/2026-09-23-renown-phase-2-design.md", ".superpowers/sdd/2026-11-18-open-items-pass/open-items-closure.md", ".superpowers/sdd/2026-11-18-open-items-pass/progress.md", ".superpowers/sdd/2026-11-18-open-items-pass/task-1-report.md to task-6-report.md", ".superpowers/sdd/2026-11-20-admin-anim-thirdperson/progress.md", ".superpowers/sdd/2026-11-20-admin-anim-thirdperson/task-1-report.md to task-3-4-report.md", ".superpowers/sdd/2026-11-20-admin-anim-thirdperson/task-1-review.md, task-2-review.md, task-3-4-review.md, task-3-security-review.md", "CityMerge/after-import.md (2026-11-20 blocks)"]
 ---
 
@@ -10,6 +10,16 @@ sources: [".superpowers/sdd/2026-11-17-known-issues-pass/progress.md", ".superpo
 Harvested on 2026-11-14 (city items added the same day; 2026-11-15 items from [[2026-11-15 FPS Systems Into City]] added; 2026-11-16 items from [[2026-11-16 Robbery Systems Into City]]; 2026-11-17 items from [[2026-11-17 Police and Wanted]] and [[2026-11-17 Known Issues Pass]]; 2026-11-18 items from [[2026-11-18 Open Items Pass]]; 2026-11-20 items from [[2026-11-20 Admin Animations Third Person]]) from every change log whose `Status:` or Notes say not verified, needs a person, follow-up or later. Each item names its source; the date is the source's date. When an item closes, remove it here and say so in the batch note. Systems: [[Systems MOC]]. How to re-check: [[Regression Suite]].
 
 ## Needs the developer
+- **After the overnight batch (2026-12-09).** [[70 Batches/2026-12-09 Overnight Stomp Crawl Finishers First Person Cuffs Turfs Cars Crew Looks Legend Damage|2026-12-09 Overnight Stomp Crawl Finishers First Person Cuffs Turfs Cars Crew Looks Legend Damage]]
+  1. **Finishers.** Down an enemy and finish it a few times:
+     - the stomp's speed;
+     - the five new ground moves;
+     - no slow motion;
+     - moves 4 to 13 remade (GIFs in `Blender/_skill/CrimeLife/Finishers/gif/`).
+  2. **First person.** Do one finisher in first person and check you see your character.
+  3. **Cuffs.** Get cuffed and lose the puzzle: check the pin-tumbler look and the shrink into BUSTED.
+  4. **Crew looks.** Open CREW and check the 45 looks, Big Smoke above all.
+  5. **Explosion sheet.** The Explosion VFX sheet (115996111330046) does not load. If it is rejected in Creator Dashboard, say whether to remake it. Until then, blasts use the Flame sheet.
 - **After the grey arms, Roblox heads, finishers and optimisation batch (2026-12-08 late).** [[70 Batches/2026-12-08 Late Grey Arms Roblox Heads Ten Finishers Optimisation|2026-12-08 Late Grey Arms Roblox Heads Ten Finishers Optimisation]]
   1. **Sign in to Studio again.** Animations, most sounds and uploads answer 401 "User is not authenticated", so no finisher clip, the filming pose or a face played here. Then Claude watches all 13 finishers and a filming crowd (the phone on `FILM_GRIP`), and the VFX upload can go (still on hold).
   2. **Phone:** set the Device Simulator to a phone; Claude checks the FINISHER stamp.

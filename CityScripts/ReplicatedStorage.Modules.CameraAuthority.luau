@@ -222,4 +222,46 @@ UserInputService:GetPropertyChangedSignal("MouseBehavior"):Connect(function()
 	end
 end)
 
+-- Your body shows in every cutscene shot (2026-12-09, developer: "When I am in first person and do finisher, I don't see
+-- my character. Please consider first person actions in the future"). First person fades the character
+-- (LocalTransparencyModifier, Roblox's camera) and Roblox stops updating that once the camera is Scriptable, so a
+-- finisher, dialogue, the crew or crate stage, the death screen or a car shot filmed you invisible. While the camera is
+-- Scriptable this puts the fade back to 0 on the character's own parts, accessories and face (the back-holster and
+-- pocket copies and Tools keep their own: BackHolsterClient and the viewmodel own those). Back on Custom, Roblox's camera
+-- fades it again in first person. Every Scriptable shot gets it: a new first-person action needs nothing more.
+local function ownedElsewhere(d: Instance, character: Model): boolean
+	local at = d.Parent
+	while at and at ~= character do
+		if at:IsA("Tool") or at.Name == "BackWeapon" or at.Name == "PocketWeapon" then
+			return true
+		end
+		at = at.Parent
+	end
+	return false
+end
+
+local bodyStep: RBXScriptConnection? = nil
+local function watchCameraType()
+	local scripted = camera.CameraType == Enum.CameraType.Scriptable
+	if scripted and not bodyStep then
+		bodyStep = RunService.RenderStepped:Connect(function()
+			local character = player.Character
+			local head = character and character:FindFirstChild("Head") :: BasePart?
+			if not (character and head and head.LocalTransparencyModifier > 0) then
+				return
+			end
+			for _, d in character:GetDescendants() do
+				if (d:IsA("BasePart") or d:IsA("Decal")) and d.LocalTransparencyModifier > 0 and not ownedElsewhere(d, character) then
+					d.LocalTransparencyModifier = 0
+				end
+			end
+		end)
+	elseif not scripted and bodyStep then
+		bodyStep:Disconnect()
+		bodyStep = nil
+	end
+end
+camera:GetPropertyChangedSignal("CameraType"):Connect(watchCameraType)
+watchCameraType()
+
 return CameraAuthority

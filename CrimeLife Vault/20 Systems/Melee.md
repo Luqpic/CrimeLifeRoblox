@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, melee, combat]
-updated: 2026-12-08
+updated: 2026-12-09
 sources: ["CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Knife-Bleed-Melee.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Baton-Stun-Becomes-A-Stagger.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Melee-Shop-View-And-Bleed-Effect.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Melee-Hit-And-LevelUp-VFX.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Crowbar-*.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Weaponary-Melee-Display-Fixes-And-Baton.md", "CrimeLifeRoblox/FPSSystem/Blaster/ShotResolver.luau", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-3-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-3-review.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/progress.md"]
 ---
 
@@ -113,3 +113,10 @@ A melee hit on a person plays only the weapon's own `Sounds.Hit`; the body thud 
 
 ## Hit sounds, no gun marker on melee (2026-12-05 evening)
 Crowbar Hit 111155812664366 (the axe's old one; the shop's, `EnemyTemplates.Thug` and the ThugSpawner's crowbars), Fire Axe Hit 9119746592 (Pro Sound Effects "Sword Hit 2"). `GuiController:showHitmarker` plays the laser-tag marker sound for guns only (a tool with the melee hit-effect attribute plays only its own Hit, and the headshot sound). [[70 Batches/2026-12-05 Evening Stomp Facing Death Cam Cuff View Worker Civilians|2026-12-05 Evening Stomp Facing Death Cam Cuff View Worker Civilians]]
+
+## Fast stomp, six ground finishers, clip speed (2026-12-09)
+- **The stomp.** It is remade: the knee is up at frame 5 and the heel lands on frame 7 (0.23 s, `Clips.CivStomp`).
+- **`FinisherMoves.GROUND`.** It holds the stomp and five more: HAMMER TIME, KNEE DROP, TAKE A SEAT, TAP DANCE and SUPERHERO LANDING (`Clips.Ground1` to `Ground5`, `Blender/_skill/CrimeLife/Civilians/ground_clips.py`). A crawling body gets one of the six, never the same one twice running, and is held until its move ends.
+- **Clip speed.** All finishers run at clip speed (no slow-mo last hit).
+- **Moves 4 to 13.** They were remade through animate-roblox-characters, with new gaps on moves 4, 5, 6, 9 and 10.
+[[70 Batches/2026-12-09 Overnight Stomp Crawl Finishers First Person Cuffs Turfs Cars Crew Looks Legend Damage|2026-12-09 Overnight Stomp Crawl Finishers First Person Cuffs Turfs Cars Crew Looks Legend Damage]]

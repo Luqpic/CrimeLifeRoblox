@@ -14,15 +14,15 @@ local Workspace = game:GetService("Workspace")
 local AnimeFX = {}
 
 AnimeFX.TAG = "AnimeFX"
--- the uploaded sheets ("" until uploaded: that layer plays nothing)
+-- the uploaded sheets (2026-12-09, Studio upload_image; "" would play nothing: why Kiryu showed no VFX until then)
 AnimeFX.SHEETS = {
-	Explosion = "",
-	Puff = "",
-	Impact = "",
-	Sparkle = "",
-	Slash = "",
-	Flame = "",
-	Ring = "",
+	Explosion = "rbxassetid://115996111330046",
+	Puff = "rbxassetid://124196932500389",
+	Impact = "rbxassetid://74392210539059",
+	Sparkle = "rbxassetid://133198506853370",
+	Slash = "rbxassetid://92306815826282",
+	Flame = "rbxassetid://135205324484782",
+	Ring = "rbxassetid://88058171984902",
 } :: { [string]: string }
 
 export type Layer = {
@@ -44,8 +44,11 @@ AnimeFX.RECIPES = {
 	-- a grenade (Tony's volley), the RPG, a car going up: a white flash, the fireball, smaller ones thrown out, smoke
 	Blast = {
 		{ sheet = "Impact", count = 1, size = 1.4, life = 0.3, light = 1, colour = Color3.fromRGB(255, 236, 190), z = 2 },
-		{ sheet = "Explosion", count = 1, size = 1, life = 0.9, colour = WHITE, z = 1 },
-		{ sheet = "Explosion", count = 3, size = 0.5, life = 0.8, speed = 10, spread = 100, colour = WHITE },
+		-- ponytail: the Explosion sheet (115996111330046) does not load yet (held by moderation since its 2026-12-09
+		-- upload; re-uploading it returns the same id), so the fireball is the Flame sheet tinted fire orange. Put
+		-- "Explosion" with colour WHITE back here once it loads (AssetService:CreateEditableImageAsync succeeds on it).
+		{ sheet = "Flame", count = 1, size = 1, life = 0.9, colour = Color3.fromRGB(255, 150, 60), z = 1 },
+		{ sheet = "Flame", count = 3, size = 0.5, life = 0.8, speed = 10, spread = 100, colour = Color3.fromRGB(255, 120, 40) },
 		{ sheet = "Puff", count = 5, size = 0.45, life = 1.3, speed = 12, spread = 180, colour = Color3.fromRGB(85, 80, 78) },
 	},
 	-- a blow landing (a shove, an uppercut, a Dead Eye shot)

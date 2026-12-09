@@ -1,7 +1,7 @@
 ---
 type: tool
 tags: [tools, mcp, testing, gotchas]
-updated: 2026-12-03
+updated: 2026-12-09
 sources: ["docs/superpowers/plans/2026-09-23-persistence-phase-3.md (The medium)", "70 Batches/FPS System/FPS-Skins-Card-Detached-And-Palette-Expansion.md", "70 Batches/FPS System/Notification-Card-Fix-And-Weapon-HUD-Move.md", "70 Batches/FPS System/FPS-Hotbar-Icon-Clash-And-Drag-Drop-Feel.md", "70 Batches/FPS System/FPS-Quest-Givers-Law-Enforcement-Outfits.md", "70 Batches/FPS System/FPS-Skins-Card-Sticky-Fix-Responsive-Scale-Budget.md", ".superpowers/sdd/uploaded-asset-ids.md", "OBT Vault/40 Tools/Studio MCP Gotchas.md (generic parts)"]
 ---
 
@@ -123,3 +123,9 @@ From Edit, WorldSpec fails "cashiers: expected 3, got 0": `SlowFoodsServer` tags
 - **Several `screen_capture` calls at once hang** (over 120 s, sent to the background), and a stopped one can leave the camera where it put it. Take captures one at a time.
 - **Looking along +Z, screen right is -X.** A line-up placed by X reads right to left; this once made the wrong pack look broken. Read part positions before judging a frame.
 - **`WaitForChild` on a client model that has not streamed in hangs `execute_luau`.** Pick a model the client already has (check its distance first), or pass a timeout. [[70 Batches/2026-12-08 Night Marketplace Heads Civilians Workers Crew Sweet Moves|2026-12-08 Night Marketplace Heads Civilians Workers Crew Sweet Moves]]
+
+## screen_capture can hang for the whole session (2026-12-09)
+`screen_capture` timed out after 120 s in Play, with or without a camera position. After that it hung in Edit too, and a Client `execute_luau` that preloaded images hung as well. The Server and Edit calls kept working. Stop the capture task, stop Play, and verify by read-back instead (accessory names, `CreateEditableImageAsync` on a texture, attribute and position reads). Note in the batch that nothing was seen on screen. [[70 Batches/2026-12-09 Overnight Stomp Crawl Finishers First Person Cuffs Turfs Cars Crew Looks Legend Damage|2026-12-09 Overnight Stomp Crawl Finishers First Person Cuffs Turfs Cars Crew Looks Legend Damage]]
+
+## A suite case that needs the game's own modules fails from the MCP thread (2026-12-09)
+Three `ProfileAdoption_Test` cases (a Police kill, and the two `CashService.hydrate` cases) read hydrators that the game's Scripts register. Run from `execute_luau` they get the MCP thread's module copies and fail. Run the suite from a temporary Script in ServerScriptService (it writes its result to an attribute), and it passes 473 / 473. Run in Edit, 16 Play-only cases fail by design. [[70 Batches/2026-12-09 Overnight Stomp Crawl Finishers First Person Cuffs Turfs Cars Crew Looks Legend Damage|2026-12-09 Overnight Stomp Crawl Finishers First Person Cuffs Turfs Cars Crew Looks Legend Damage]]

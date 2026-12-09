@@ -418,7 +418,8 @@ local SKIN = { Color3.fromRGB(255, 224, 196), Color3.fromRGB(241, 194, 160), Col
 	Color3.fromRGB(214, 161, 120), Color3.fromRGB(198, 140, 104), Color3.fromRGB(175, 118, 82),
 	Color3.fromRGB(150, 98, 66), Color3.fromRGB(124, 80, 52), Color3.fromRGB(98, 62, 42), Color3.fromRGB(72, 46, 32) }
 	-- (CivilianService's tones, the same 0-based index the civilians' outfits use)
-local ACCESSORY_PROPS = { hat = "HatAccessory", face = "FaceAccessory", neck = "NeckAccessory", back = "BackAccessory" }
+local ACCESSORY_PROPS = { hat = "HatAccessory", face = "FaceAccessory", neck = "NeckAccessory", shoulder = "ShouldersAccessory",
+	front = "FrontAccessory", back = "BackAccessory", waist = "WaistAccessory" }
 local looks: { [string]: Model } = {}
 
 -- A look is dressed in ServerStorage, where nothing simulates: a new head stays where its asset left it (3 to 745 studs
@@ -469,7 +470,7 @@ local function dress(model: Model, look: CrewConfig.Look)
 	for key, prop in ACCESSORY_PROPS do
 		local id = (look :: any)[key]
 		if id then
-			(d :: any)[prop] = tostring(id)
+			(d :: any)[prop] = if type(id) == "table" then table.concat(id, ",") else tostring(id) -- (a slot of several)
 		end
 	end
 	local skin = SKIN[look.skin % #SKIN + 1]
@@ -577,6 +578,7 @@ local function spawnMember(member: Member, at: Vector3?)
 	local trait = CrewConfig.trait(member.key)
 	config.walkSpeed *= trait.speed or 1
 	config.chaseSpeed *= trait.speed or 1
+	config.attackRate = trait.rate -- (EnemyAI:_shotCooldown, a melee swing's clip and hit)
 	if trait.accuracy and config.aim then
 		for name, degrees in config.aim do
 			if type(degrees) == "number" then

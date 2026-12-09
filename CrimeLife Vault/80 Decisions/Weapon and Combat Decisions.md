@@ -1,7 +1,7 @@
 ---
 type: decision
 tags: [decision, weapons, combat, melee]
-updated: 2026-12-08
+updated: 2026-12-09
 sources: ["CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Remove-Sniper.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Loadout-Melee-Shotgun-Sniper.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Loadout-Expansion-10-New-Guns.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Shotgun-Kill-Knockback.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Knife-Bleed-Melee.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Eight-New-Pistols-And-Shotguns.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Kill-Toast-Title-Buy-To-Equip-Knife-Backstab.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-RPG-Gamepass-Launcher.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Viewmodel-KeyframeSequence-Export.md", "CLAUDE.md (How to work in this project, rule 7)"]
 ---
 
@@ -59,3 +59,11 @@ Calls about guns, melee and how hits land. The code is in [[Weapons and Blaster]
 ## 2026-12-08 late: ten more finishers
 - Picked: "Blender scripts (Recommended)"; styles Cinematic action, Comedic meme, Weapon-specific, Unarmed brawl, bloodless; on every finisher Slow-mo last hit, Move name stamp, Ragdoll launch, Civilians film it.
 - Claude's calls: FORE! (golf drive) dropped for AURA FARM (the hammer grip can't aim a club at a low ball); the held weapon's moves weigh 2; never the same move twice running; the stamp only on the finisher's screen; SLICE AND DICE's pass-through, SPIN TO WIN's 0.175 gap and HEADBUTT's fists in the vest accepted. [[70 Batches/2026-12-08 Late Grey Arms Roblox Heads Ten Finishers Optimisation|2026-12-08 Late Grey Arms Roblox Heads Ten Finishers Optimisation]]
+
+## 2026-12-09 overnight: ground finishers, no slow motion, legendary signatures
+- Picked: 5 more ground finishers (6 with the stomp); "Signature effect each" for the Legendaries, bloodless.
+- **Claude's calls:**
+  - Every finisher runs at clip speed (the slow-mo last hit is gone, as asked). A ground finisher holds the body until its move ends.
+  - A Legendary's signature lands on every third hit on the same target (`CrewAbilities.SIG_EVERY`). It gets a bonus (0.2 to 1 ×) plus one effect: stun, push or splash. A plain hit pops its number at most every 0.25 s.
+  - Kiryu's melee rate (1.6) speeds both his swing clip and his cooldown.
+- [[70 Batches/2026-12-09 Overnight Stomp Crawl Finishers First Person Cuffs Turfs Cars Crew Looks Legend Damage|2026-12-09 Overnight Stomp Crawl Finishers First Person Cuffs Turfs Cars Crew Looks Legend Damage]]

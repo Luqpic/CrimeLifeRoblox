@@ -18,6 +18,12 @@
 -- gold line (glowing) for HOLDS[i] s and drops (pinTop); PICK sets it any time it glows (window about 0.85 s down to
 -- 0.6 s). The how-to sits under the title (Hint), the pins wait READY s before the clock starts
 -- (Constants.ARREST_PUZZLE_READY), and a click or tap counts when pressed, not on release (Activated fires on release).
+-- The look (2026-12-09, developer: "Fix the handcuffed GUI puzzle look"): a real pin tumbler, each slot a brass key pin
+-- under a steel driver pin and a coil spring (StarterGui.ArrestGui Slot<n>.Pin.Driver / Spring, the slot clipping
+-- them), a thin gold shear line over a soft band where the gap between the two pins must sit, a gold Marker over the
+-- active slot, and the how-to on two short lines. The panel pops in and shrinks away (FitScale) instead of cutting, so
+-- a lost puzzle eases into the BUSTED screen (developer: "Make the transition from being handcuffed ot the busted
+-- screen smooth"; DeathScreen keeps the cinematic bars through it).
 local ContextActionService = game:GetService("ContextActionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -46,6 +52,7 @@ local pickButton = panel:WaitForChild("Pick") :: TextButton
 local keysLabel = panel:WaitForChild("Keys") :: TextLabel
 local hintLabel = panel:WaitForChild("Hint") :: TextLabel
 local readyLabel = lock:WaitForChild("Ready") :: TextLabel
+local marker = lock:WaitForChild("Marker") :: Frame
 local promptKey = prompt:WaitForChild("Key") :: TextButton
 local promptFill = prompt:WaitForChild("Timer"):WaitForChild("Fill") :: Frame
 
@@ -63,8 +70,8 @@ local MISS_COST = 1 -- s off the puzzle clock per miss
 local RISE, DROP, WAIT = 0.35, 0.3, 0.45 -- s up to the line, back down, resting low
 local HOLDS = { 0.6, 0.5, 0.42, 0.35 } -- s each pin holds on the line, pin by pin
 local READY_TIME = Constants.ARREST_PUZZLE_READY -- s the pins wait before the clock starts
-local HOW_TO = "When a pin stops on the gold line and glows, PICK it.\nSet all 4 before time runs out. A miss costs 1 s."
-local IDLE = Color3.fromRGB(200, 205, 220)
+local HOW_TO = "PICK when a pin glows on the gold line.\nSet all 4 in time. A miss costs 1 s."
+local IDLE = Color3.fromRGB(205, 165, 90) -- brass
 local READY = Color3.fromRGB(255, 200, 60) -- the active pin while a PICK would set it
 local SET = Color3.fromRGB(120, 220, 80)
 local MISS = Color3.fromRGB(235, 80, 70)
@@ -127,6 +134,34 @@ local function settable(top: number): boolean
 	return math.abs(top - SHEAR) <= TOLERANCE
 end
 
+local fitTarget = 1
+local popToken = 0
+-- The panel grows in (open) or shrinks away and only then goes off (close): no cut either way.
+local function pop(open: boolean)
+	popToken += 1
+	local token = popToken
+	if open then
+		fitScale.Scale = fitTarget * 0.6
+		TweenService:Create(fitScale, TweenInfo.new(0.25, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = fitTarget }):Play()
+		return
+	end
+	local tween = TweenService:Create(fitScale, TweenInfo.new(0.22, Enum.EasingStyle.Back, Enum.EasingDirection.In), { Scale = 0 })
+	tween:Play()
+	tween.Completed:Once(function()
+		if token == popToken then
+			gui.Enabled = false
+		end
+	end)
+end
+
+local function markSlot(i: number)
+	local slot = lock:FindFirstChild("Slot" .. i) :: Frame?
+	marker.Visible = slot ~= nil
+	if slot then
+		marker.Position = UDim2.new(0, slot.Position.X.Offset + slot.Size.X.Offset / 2, 0, marker.Position.Y.Offset)
+	end
+end
+
 local function closePuzzle()
 	if not puzzle then
 		return
@@ -134,7 +169,7 @@ local function closePuzzle()
 	puzzle = nil
 	ContextActionService:UnbindAction(PICK_ACTION)
 	RunService:UnbindFromRenderStep(PICK_ACTION)
-	gui.Enabled = false
+	pop(false)
 	Panels.closed(PANEL_NAME)
 end
 
@@ -174,6 +209,7 @@ local function press()
 		pins[i].BackgroundColor3 = SET
 		hitSound:Play()
 		p.active += 1
+		markSlot(p.active)
 		if p.active > PINS then
 			finish(true)
 		end
@@ -189,8 +225,9 @@ local function fitToScreen()
 	local camera = Workspace.CurrentCamera
 	local vp = if camera then camera.ViewportSize else Vector2.new(1000, 700)
 	local w, h = gui:GetAttribute("DesignWidth") or 360, gui:GetAttribute("DesignHeight") or 410
-	fitScale.Scale = math.clamp(math.min(vp.X / (w + 40), vp.Y / (h + 40)), 0.5, 1.15)
+	fitTarget = math.clamp(math.min(vp.X / (w + 40), vp.Y / (h + 40)), 0.5, 1.15)
 end
+
 
 local function openPuzzle()
 	local phases = {}
@@ -206,10 +243,12 @@ local function openPuzzle()
 	keysLabel.Text = if kind == "pad" then "Press A" elseif kind == "keys" then "Press E, Space or click PICK" else "Tap PICK"
 	hintLabel.Text = HOW_TO
 	readyLabel.Visible = true
+	markSlot(1)
 	fitToScreen()
 	fit.Position = UDim2.fromScale(0.5, 0.5)
 	Panels.opened(PANEL_NAME, closePuzzle)
 	gui.Enabled = true
+	pop(true)
 	ContextActionService:BindActionAtPriority(PICK_ACTION, function(_, state)
 		if state == Enum.UserInputState.Begin then
 			press()

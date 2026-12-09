@@ -886,7 +886,7 @@ end
 -- plays for a player: BlasterController blocks a semi-auto weapon for 60/rateOfFire after a click.
 function EnemyAI:_shotCooldown(): number
 	local rateOfFire = self.weapon:GetAttribute(BlasterConstants.RATE_OF_FIRE_ATTRIBUTE) or 600
-	return 60 / math.max(rateOfFire, 1)
+	return 60 / math.max(rateOfFire, 1) / (self.config.attackRate or 1) -- (a crew trait's rate, 2026-12-09)
 end
 
 -- One swing, for a melee weapon (guns fire bursts since 2026-11-20: _gunTick, _startBurst).
@@ -1229,7 +1229,7 @@ function EnemyAI:_fireOnce(): boolean
 
 	if self.animationController then
 		pcall(function()
-			self.animationController:playShootAnimation()
+			self.animationController:playShootAnimation(nil, self.config.attackRate)
 		end)
 	end
 
@@ -1242,7 +1242,7 @@ function EnemyAI:_fireOnce(): boolean
 	-- Recoil still accumulates synchronously below, exactly as before: origin already has the
 	-- PREVIOUS shots' recoil baked in further up, so this shot's own kick has only ever affected
 	-- the next shot, deferred hit or not.
-	local swingDelay = weapon:GetAttribute(BlasterConstants.SWING_DELAY_ATTRIBUTE) or 0
+	local swingDelay = (weapon:GetAttribute(BlasterConstants.SWING_DELAY_ATTRIBUTE) or 0) / (self.config.attackRate or 1)
 	local character = self.character
 	local function resolveHit()
 		if self.destroyed or not character.Parent then

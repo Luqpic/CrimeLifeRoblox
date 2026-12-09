@@ -39,21 +39,22 @@ function CharacterAnimationController.new(blaster: Tool)
 end
 
 -- `animationName` is the variant the viewmodel just picked, so first and third person stay in sync.
-function CharacterAnimationController:playShootAnimation(animationName: string?)
+-- speed: the clip's playback speed (a crew trait's melee rate, 2026-12-09); 1 when nil.
+function CharacterAnimationController:playShootAnimation(animationName: string?, speed: number?)
 	if self.clips then -- one Fire clip for the category (the viewmodel's variant names are its own)
 		local track = self.animationTracks.Shoot
 		local now = os.clock()
 		local lowered = self.clips.RaiseToShoot and not self:raised(now)
 		self.lastShotAt = now
 		if track then
-			track:Play(if lowered then RAISE_FADE else 0)
+			track:Play(if lowered then RAISE_FADE else 0, 1, speed or 1)
 		end
 		return
 	end
 	if animationName then
 		local track = self.animationTracks[animationName]
 		if track then
-			track:Play(0)
+			track:Play(0, 1, speed or 1)
 		else
 			warn("[CharacterAnimationController] No animation named", animationName)
 		end

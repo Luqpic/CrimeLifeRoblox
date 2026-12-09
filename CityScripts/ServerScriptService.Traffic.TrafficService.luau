@@ -37,6 +37,7 @@ local CarDriver = require(script.Parent:WaitForChild("CarDriver"))
 local Chassis = require(ReplicatedStorage:WaitForChild("Vehicles"):WaitForChild("Chassis"))
 local CarLook = require(ReplicatedStorage:WaitForChild("Vehicles"):WaitForChild("CarLook"))
 local Catalog = require(ReplicatedStorage.Vehicles:WaitForChild("Catalog"))
+local Placement = require(ReplicatedStorage.Vehicles:WaitForChild("Placement"))
 local CarHealth = require(ServerScriptService:WaitForChild("Vehicles"):WaitForChild("CarHealth")) :: any
 local CivilianService = require(ServerScriptService:WaitForChild("Civilians"):WaitForChild("CivilianService")) :: any
 local PolicePatrols = require(ServerScriptService:WaitForChild("Wanted"):WaitForChild("PolicePatrols")) :: any
@@ -555,7 +556,7 @@ function knocked(c: Car, dt: number, now: number)
 		if chassis.AssemblyLinearVelocity.Magnitude < 0.5 then
 			c.stillSince = c.stillSince or now
 			if now - (c.stillSince :: number) > SETTLE_STILL then
-				chassis.Anchored = true
+				Placement.park(c.car) -- (on the ground: never anchored in the air)
 				c.car:SetAttribute("PhysicsBy", nil)
 			end
 		else
@@ -563,11 +564,12 @@ function knocked(c: Car, dt: number, now: number)
 		end
 		return
 	end
-	-- (wedged into something, the springs can throw a car: past FLUNG it is stopped where it is)
+	-- (wedged into something, the springs can throw a car: past FLUNG it is stopped and set down on the ground under it;
+	-- until 2026-12-09 it was frozen where it was, in the air)
 	if chassis.AssemblyLinearVelocity.Magnitude > FLUNG then
-		chassis.AssemblyLinearVelocity = Vector3.zero
-		chassis.AssemblyAngularVelocity = Vector3.zero
-		chassis.Anchored = true
+		sim:destroy()
+		c.sim = nil
+		Placement.park(c.car)
 		return
 	end
 	sim:step(dt, 0, 0, true, false)
@@ -576,7 +578,7 @@ function knocked(c: Car, dt: number, now: number)
 		if now - (c.stillSince :: number) > SETTLE_STILL then
 			sim:destroy()
 			c.sim = nil
-			chassis.Anchored = true
+			Placement.park(c.car)
 		end
 	else
 		c.stillSince = nil

@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, crew, npc-ai, enemies]
-updated: 2026-12-08
+updated: 2026-12-09
 sources: ["[[2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]", "[[2026-12-06 Crew B2 One Follower]]", "[[2026-12-06 Crew B3 Roster and Recruit Crate]]", "[[2026-12-06 Crew B4 Crew Menu]]", "[[2026-12-06 Crew B5 Training and Upgrades]]", "[[2026-12-06 Crew B6 Characters Looks Traits Abilities]]", "[[2026-12-07 Crew Icons]]", "[[2026-12-07 Night Real Names Idles Props Police Crew Polish]]", "[[Crew Roster Plan]]", "CrimeLifeRoblox/CityScripts/ServerScriptService.Crew.CrewService.luau"]
 ---
 
@@ -158,3 +158,13 @@ Measured 2026-12-06: about 0.25 ms of server time a second per member (18 member
 
 ## Roblox heads (2026-12-08 late)
 All 45 `Config.LOOKS` heads are Roblox's own dynamic heads, one per character by thumbnail (named at the end of each line); none is a civilian's or an NPC's (`Crew_Test`). `Crew.Faces.mood` also looks scared while `Wounded`. [[70 Batches/2026-12-08 Late Grey Arms Roblox Heads Ten Finishers Optimisation|2026-12-08 Late Grey Arms Roblox Heads Ten Finishers Optimisation]]
+
+## Unique looks, Legendary signatures, Kiryu, turfs (2026-12-09)
+- **Looks.** All 45 `Config.LOOKS` were redone from the Avatar Shop: each character's own hair and signature items, and no id on two characters (`Crew_Test`).
+  - A slot holds one id or a list (`Slot`); glasses plus a beard both go in face.
+  - An item goes in the slot of its catalog type: many "hair" items are Face (42) or Hat (8) assets.
+  - Big Smoke: bald, bowler, square glasses, goatee, a green short-sleeve shirt over white, blue jeans.
+- **Signature hits.** `CrewAbilities.SIGNATURE`: each Legendary's hits pop in its colour; every `SIG_EVERY` (3)rd hit on one target is its signature, with a label, a bonus, a VFX and one effect (stun, push or splash). Wired through `ShotResolver.hitHook`.
+- **Kiryu.** `TRAITS.Dragon`: speed 1.3, `rate` 1.6. `rate` becomes `config.attackRate`, which shortens `EnemyAI:_shotCooldown` and speeds the swing clip (`CharacterAnimationController:playShootAnimation(name, speed)`).
+- **Turfs.** The six turfs are spread out, with the Saboteurs under the CityHighway1 east overpass. `TurfService.inside` checks height, so the deck above is not the turf.
+[[70 Batches/2026-12-09 Overnight Stomp Crawl Finishers First Person Cuffs Turfs Cars Crew Looks Legend Damage|2026-12-09 Overnight Stomp Crawl Finishers First Person Cuffs Turfs Cars Crew Looks Legend Damage]]

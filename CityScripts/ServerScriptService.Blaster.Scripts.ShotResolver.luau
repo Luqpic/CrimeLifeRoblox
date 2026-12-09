@@ -168,6 +168,8 @@ local function flingRagdoll(taggedHumanoid: Humanoid, direction: Vector3, speed:
 end
 
 local ShotResolver = {}
+-- (shooter, humanoid, damage, at) -> the hit's damage multiplier, for an NPC shooter: Crew.CrewAbilities sets it
+ShotResolver.hitHook = nil :: ((Instance, Humanoid, number, Vector3) -> number)?
 
 -- The server's crouch (Movement.Scripts.Stealth), looked up once; nil where the place has no Stealth.
 local stealthModule: any = nil
@@ -749,6 +751,12 @@ function ShotResolver.resolveShot(request: ShotRequest): ShotResult
 			local level = victim and victim:GetAttribute("Level")
 			appliedDamage = Combat.npcDamage(appliedDamage, (rayResult.position - origin.Position).Magnitude,
 				if typeof(level) == "number" then level else nil)
+		end
+
+		-- A Legendary crew member's signature hit (2026-12-09, Crew.CrewAbilities.signatureHit sets the hook): its bonus,
+		-- pop, VFX and effect.
+		if not shooterIsPlayer and ShotResolver.hitHook then
+			appliedDamage *= ShotResolver.hitHook(shooter, taggedHumanoid, appliedDamage, rayResult.position)
 		end
 
 		-- Apply damage and fire any relevant events. The attacker passed to Tagged/Eliminated is a

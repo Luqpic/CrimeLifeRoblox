@@ -90,4 +90,68 @@ function Placement.check(key: string, at: Vector3, yaw: number, from: Vector3, e
 	return true, pivot + Vector3.new(0, lift, 0), nil, lift
 end
 
+-- Parking on the ground (2026-12-09, developer: "Prevent cars from being in the air"). Every place that parks a car
+-- (anchors it once it is still, or stops a car the springs flung) goes through `park`: it was anchored where it stood,
+-- so a car frozen mid-flight, or still on top of a car or a body that later left, hung in the air (measured: a crashed
+-- traffic car anchored 23 studs over a road). Not ground: characters, other cars and unanchored parts.
+local REST_DOWN = 150 -- studs below the car's top searched for ground
+Placement.AIR = 0.8 -- studs of air under the car's lowest point that count as in the air
+local restParams = RaycastParams.new()
+restParams.FilterType = Enum.RaycastFilterType.Exclude
+restParams.RespectCanCollide = true
+local function notGround(part: BasePart): Instance?
+	local model = part:FindFirstAncestorOfClass("Model")
+	while model do
+		if model:FindFirstChildOfClass("Humanoid") or model:FindFirstChild("Chassis") then
+			return model
+		end
+		model = model:FindFirstAncestorOfClass("Model")
+	end
+	return if part.Anchored or part:IsA("Terrain") then nil else part
+end
+
+-- The ground's height under `car` and the air between it and the car's lowest point, or nil with no ground below.
+function Placement.groundGap(car: Model): (number?, number?)
+	local cf, size = car:GetBoundingBox()
+	local filter: { Instance } = { car }
+	local from = Vector3.new(cf.X, cf.Y + size.Y / 2 + 1, cf.Z)
+	for _ = 1, 6 do
+		restParams.FilterDescendantsInstances = filter
+		local hit = workspace:Raycast(from, Vector3.new(0, -REST_DOWN, 0), restParams)
+		if not hit then
+			return nil, nil
+		end
+		local other = notGround(hit.Instance :: BasePart)
+		if not other then
+			return hit.Position.Y, (cf.Y - size.Y / 2) - hit.Position.Y
+		end
+		table.insert(filter, other)
+	end
+	return nil, nil
+end
+
+-- Stops `car` and anchors it; in the air, it is first set down upright on its own heading on the ground under it.
+function Placement.park(car: Model)
+	local chassis = car:FindFirstChild("Chassis") :: BasePart?
+	if not chassis then
+		return
+	end
+	chassis.AssemblyLinearVelocity = Vector3.zero
+	chassis.AssemblyAngularVelocity = Vector3.zero
+	local groundY, gap = Placement.groundGap(car)
+	if groundY and gap and gap > Placement.AIR then
+		local pivot = car:GetPivot()
+		local flat = pivot.LookVector * Vector3.new(1, 0, 1)
+		if flat.Magnitude < 0.1 then
+			flat = pivot.UpVector * Vector3.new(1, 0, 1) -- nose straight down or up
+		end
+		flat = if flat.Magnitude > 1e-3 then flat.Unit else Vector3.zAxis
+		local upright = CFrame.lookAt(pivot.Position, pivot.Position + flat)
+		car:PivotTo(upright)
+		local cf, size = car:GetBoundingBox()
+		car:PivotTo(upright + Vector3.new(0, groundY - (cf.Y - size.Y / 2), 0))
+	end
+	chassis.Anchored = true
+end
+
 return Placement

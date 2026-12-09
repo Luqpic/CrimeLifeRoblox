@@ -392,6 +392,25 @@ return function(t)
 			model:Destroy()
 		end)
 
+		t.test("accessories: no hair or accessory id on two characters, valid slots (2026-12-09)", function()
+			local owner: { [number]: string } = {}
+			local slots = { "h", "hat", "face", "neck", "shoulder", "front", "back", "waist" }
+			for key, look in CrewConfig.LOOKS do
+				for field in look :: any do
+					expect.truthy(table.find(slots, field) or table.find({ "head", "s", "p", "skin", "width", "height" }, field))
+				end
+				for _, slot in slots do
+					local value = (look :: any)[slot]
+					for _, id in (if type(value) == "table" then value elseif value then { value } else {}) do
+						expect.truthy(type(id) == "number" and id > 0)
+						expect.equal(owner[id], nil) -- (the developer: "must not have the same accessories from other crew")
+						owner[id] = key
+					end
+				end
+			end
+			expect.equal(CrewConfig.LOOKS.Vinnie.h, nil) -- Big Smoke: bald under the bowler
+		end)
+
 		t.test("characters (B6): a look and a sane trait each, no look a civilian's; stats with the trait and The Boss", function()
 			local AvatarPool = require(game:GetService("ServerScriptService").Civilians.AvatarPool)
 			local civilian, shirts, looks = {}, {}, 0

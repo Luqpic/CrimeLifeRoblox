@@ -1,16 +1,19 @@
 --!strict
 -- The finishers' moves (2026-12-08, developer: "Create 10 more finishers, I want a vareity of finishers and esnure all
 -- finishers have their sound sync to teh aniamtion. Get creative with it, maybe someone willpost on tiktokt about it";
--- pickers: cinematic action, comedic meme, weapon-specific, unarmed brawl; bloodless; on every move a slow-mo last hit, the
--- move's name stamped on the screen, a ragdoll launch, and civilians filming it). Shared: the server
+-- pickers: cinematic action, comedic meme, weapon-specific, unarmed brawl; bloodless; on every move the move's name
+-- stamped on the screen, a ragdoll launch, and civilians filming it). No slow motion since 2026-12-09 (developer: "remove
+-- teh slow mo last hit, just return back to teh normal speed"): every clip plays at speed 1 throughout. Shared: the server
 -- (Enemy.Scripts.Finishers) picks a move and runs its timeline, each client (FinisherClient) plays its sounds, hit VFX and
 -- stamp when ITS copy of the player's clip reaches the frame (a clip can start late on a screen that loads it).
 -- Clips: Combat.Clips uses "Finish" .. n (the player) and "Finished" .. n (the enemy), made in Blender
--- (Blender/_skill/CrimeLife/Finishers/finish<n>.py, 30 fps; finish4-13 on 2026-12-08). Frames here count from 0
+-- (Blender/_skill/CrimeLife/Finishers/finish<n>.py, 30 fps; finish4-13 on 2026-12-08, remade 2026-12-09 through the
+-- animate-roblox-characters skill: gaps 4, 5, 6, 9 and 10 widened so the arms clear the bodies; 13 has its hands at
+-- its belt, not crossed). Frames here count from 0
 -- (time = frame / FPS; a Blender frame is one more).
 --   name     the stamp (no " - " in it: player text)
 --   gap      studs between the two roots
---   impacts  each blow's frame: the hit VFX; the last is the slow-mo's
+--   impacts  each blow's frame: the hit VFX
 --   length   the player's clip, in frames: the player is released at its end
 --   launch   the frame the enemy goes limp, is pushed and dies (1-3: its clip's Kill, lying still on the ground)
 --   unarmed  no weapon in the hand (the held tool goes away for the move)
@@ -22,9 +25,6 @@
 local FinisherMoves = {}
 
 FinisherMoves.FPS = 30
-FinisherMoves.SLOW = 0.3 -- the clips' speed through the last blow
-FinisherMoves.SLOW_BEFORE = 6 -- frames of slow-mo before the last blow
-FinisherMoves.SLOW_AFTER = 3 -- and after it (never past the launch: physics cannot be slowed)
 FinisherMoves.WEAPON_WEIGHT = 2 -- a move made for the weapon in hand comes up this many times as often
 
 export type Cue = { any }
@@ -39,7 +39,6 @@ export type Move = {
 	push: Vector3?,
 	spin: Vector3?,
 	cues: { Cue },
-	use: string?,
 }
 
 FinisherMoves.MOVES = {
@@ -71,7 +70,7 @@ FinisherMoves.MOVES = {
 		},
 	},
 	{ -- 4
-		name = "SLAP OF SHAME", gap = 2.6, impacts = { 11, 25, 51 }, length = 86, launch = 51, unarmed = true, push = Vector3.new(14, 18, -8), spin = Vector3.new(0, 14, 0),
+		name = "SLAP OF SHAME", gap = 2.9, impacts = { 11, 25, 51 }, length = 86, launch = 51, unarmed = true, push = Vector3.new(14, 18, -8), spin = Vector3.new(0, 14, 0),
 		cues = {
 			{ 8, "9126228631", 0.5, 1.3, "player" },
 			{ 11, "9114771792", 1, 1 },
@@ -85,7 +84,7 @@ FinisherMoves.MOVES = {
 		},
 	},
 	{ -- 5
-		name = "TO THE MOON", gap = 2.4, impacts = { 25 }, length = 72, launch = 25, unarmed = true, push = Vector3.new(3, 105, 0), spin = Vector3.new(3, 0, 0),
+		name = "TO THE MOON", gap = 2.6, impacts = { 25 }, length = 72, launch = 25, unarmed = true, push = Vector3.new(3, 105, 0), spin = Vector3.new(3, 0, 0),
 		cues = {
 			{ 20, "9126229255", 0.8, 0.8, "player" },
 			{ 25, "9113568908", 1.2, 0.9 },
@@ -94,7 +93,7 @@ FinisherMoves.MOVES = {
 		},
 	},
 	{ -- 6
-		name = "HEADBUTT x3", gap = 2.4, impacts = { 13, 27, 43 }, length = 78, launch = 43, unarmed = true, push = Vector3.new(34, 14, 0), spin = Vector3.new(-4, 0, 0),
+		name = "HEADBUTT x3", gap = 2.7, impacts = { 13, 27, 43 }, length = 78, launch = 43, unarmed = true, push = Vector3.new(34, 14, 0), spin = Vector3.new(-4, 0, 0),
 		cues = {
 			{ 13, "9113570289", 0.9, 0.85 },
 			{ 27, "9113568426", 1, 0.8 },
@@ -123,7 +122,7 @@ FinisherMoves.MOVES = {
 		},
 	},
 	{ -- 9
-		name = "FLICK OF DISRESPECT", gap = 2.3, impacts = { 23 }, length = 72, launch = 47, unarmed = true, push = Vector3.new(4, -12, 0),
+		name = "FLICK OF DISRESPECT", gap = 2.9, impacts = { 23 }, length = 72, launch = 47, unarmed = true, push = Vector3.new(4, -12, 0),
 		cues = {
 			{ 23, "9114627278", 0.9, 1.4 },
 			{ 23, "9125484526", 0.4, 1.3 },
@@ -133,7 +132,7 @@ FinisherMoves.MOVES = {
 		},
 	},
 	{ -- 10
-		name = "TIMBER!", gap = 2.8, impacts = { 17, 33 }, length = 84, launch = 61, weapons = { "Fire Axe" }, push = Vector3.new(0, -12, 0),
+		name = "TIMBER!", gap = 3.0, impacts = { 17, 33 }, length = 84, launch = 61, weapons = { "Fire Axe" }, push = Vector3.new(0, -12, 0),
 		cues = {
 			{ 14, "swing", 0.8, 1, "player" },
 			{ 17, "hit", 1.1, 0.95 },
@@ -183,43 +182,104 @@ FinisherMoves.MOVES = {
 	},
 } :: { Move }
 
--- The stomp on a body crawling on the ground (2026-12-05 night): Combat.Clips Stomp, the heel lands on frame 13.
+-- The stomp on a body crawling on the ground (2026-12-05 night): Combat.Clips Stomp. Remade 2026-12-09 (developer: "The
+-- stomp animation felt slow, at least make the stomp strike fast"): the knee is up at frame 5 and the heel lands on frame
+-- 7, 2 frames later (was 5 frames after the knee); 21 frames in all (was 29). (Blender frames 6, 8 and 22.)
 FinisherMoves.STOMP = {
-	name = "STOMPED", gap = 1.55, impacts = { 13 }, length = 30, launch = 13, unarmed = true, use = "Stomp",
+	name = "STOMPED", gap = 1.55, impacts = { 7 }, length = 21, launch = 7, unarmed = true,
 	cues = {
-		{ 9, "9126228631", 0.5, 0.9, "player" },
-		{ 13, "9113568338", 1.1, 1 },
-		{ 13, "9125484526", 0.5, 1.1 },
+		{ 5, "9126228631", 0.5, 1.1, "player" },
+		{ 7, "9113568338", 1.1, 1 },
+		{ 7, "9125484526", 0.5, 1.1 },
 	},
 } :: Move
 
--- A move by its key: a number (MOVES) or "Stomp".
+-- On a body on the ground (crawling): the stomp and five more (2026-12-09, developer: "I want more crawling finishers,
+-- add more"; picker: 5; Blender/_skill/CrimeLife/Civilians/ground_clips.py, the official animation route). A key here is
+-- also its Combat.Clips use. gap: the player's root to the body's UpperTorso, where the blow lands (the clip's contact,
+-- studs ahead of the root). Any one of them, never the same twice running (Enemy.Scripts.Finishers).
+FinisherMoves.GROUND = {
+	Stomp = FinisherMoves.STOMP,
+	Ground1 = { -- both fists hammered down onto the back from a kneel
+		name = "HAMMER TIME", gap = 1.5, impacts = { 21 }, length = 43, launch = 21, unarmed = true,
+		cues = {
+			{ 17, "9126229255", 0.8, 0.85, "player" },
+			{ 21, "9113568338", 1.2, 0.9 },
+			{ 21, "9125484367", 0.6, 1 },
+		},
+	},
+	Ground2 = { -- the knee driven down onto the back, then a double biceps flex on it
+		name = "KNEE DROP", gap = 1.35, impacts = { 8 }, length = 39, launch = 8, unarmed = true,
+		cues = {
+			{ 4, "9126228631", 0.5, 1.2, "player" },
+			{ 8, "9113568338", 1.1, 0.95 },
+			{ 8, "9125484526", 0.6, 1 },
+		},
+	},
+	Ground3 = { -- a hop, sat on the back, a thumbs up to the camera, a hop off
+		name = "TAKE A SEAT", gap = 1.3, impacts = { 14 }, length = 51, launch = 14, unarmed = true,
+		cues = {
+			{ 9, "9126228631", 0.35, 1.4, "player" },
+			{ 14, "9113568338", 1, 0.8 },
+			{ 40, "9126228631", 0.3, 1.5, "player" },
+		},
+	},
+	Ground4 = { -- three quick stomps, right, left, right
+		name = "TAP DANCE", gap = 1.55, impacts = { 6, 14, 23 }, length = 39, launch = 23, unarmed = true,
+		cues = {
+			{ 6, "9113568338", 0.7, 1.15 },
+			{ 14, "9113568338", 0.8, 1.1 },
+			{ 21, "9126228631", 0.5, 1.1, "player" },
+			{ 23, "9113568338", 1.2, 0.95 },
+			{ 23, "9125484526", 0.5, 1.1 },
+		},
+	},
+	Ground5 = { -- a jump, down onto one knee with the fist on the back, held for the camera
+		name = "SUPERHERO LANDING", gap = 1.5, impacts = { 20 }, length = 51, launch = 20, unarmed = true,
+		cues = {
+			{ 8, "9126229255", 0.7, 1.1, "player" },
+			{ 20, "9113568338", 1.2, 0.85 },
+			{ 20, "9125484367", 1, 0.8 },
+		},
+	},
+} :: { [string]: Move }
+FinisherMoves.GROUND_KEYS = { "Stomp", "Ground1", "Ground2", "Ground3", "Ground4", "Ground5" }
+
+-- A move by its key: a number (MOVES) or a GROUND key.
 function FinisherMoves.get(key: unknown): Move?
-	if key == "Stomp" then
-		return FinisherMoves.STOMP
+	if type(key) == "string" then
+		return FinisherMoves.GROUND[key]
 	end
 	return if type(key) == "number" then FinisherMoves.MOVES[key] else nil
 end
 
 -- The Combat.Clips use of a move's player clip.
 function FinisherMoves.use(key: unknown): string?
-	if key == "Stomp" then
-		return "Stomp"
+	if type(key) == "string" then
+		return if FinisherMoves.GROUND[key] then key else nil
 	end
 	return if type(key) == "number" and FinisherMoves.MOVES[key] then "Finish" .. key else nil
 end
 
--- The frames the slow-mo runs between.
-function FinisherMoves.slowWindow(move: Move): (number, number)
-	local last = move.impacts[#move.impacts]
-	return math.max(0, last - FinisherMoves.SLOW_BEFORE), math.min(last + FinisherMoves.SLOW_AFTER, move.launch)
+-- Is it a move on a body on the ground?
+function FinisherMoves.isGround(key: unknown): boolean
+	return type(key) == "string" and FinisherMoves.GROUND[key] ~= nil
 end
 
--- Real seconds from the start to `frame`, the slow-mo included.
-function FinisherMoves.at(move: Move, frame: number): number
-	local from, to = FinisherMoves.slowWindow(move)
-	local slowed = math.clamp(frame, from, to) - from
-	return frame / FinisherMoves.FPS + slowed / FinisherMoves.FPS * (1 / FinisherMoves.SLOW - 1)
+-- A ground move, never `last` (the player's previous one).
+function FinisherMoves.pickGround(last: string?, random: Random): string
+	local keys = FinisherMoves.GROUND_KEYS
+	local skip = if last then table.find(keys, last) else nil
+	local n = random:NextInteger(1, if skip then #keys - 1 else #keys)
+	if skip and n >= skip then
+		n += 1
+	end
+	return keys[n]
+end
+
+-- Real seconds from the start to `frame`.
+function FinisherMoves.at(_move: Move, frame: number): number
+	return frame / FinisherMoves.FPS
 end
 
 -- Real seconds to the end of the player's clip.

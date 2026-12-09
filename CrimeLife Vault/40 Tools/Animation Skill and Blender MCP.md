@@ -1,7 +1,7 @@
 ---
 type: tool
 tags: [tool, skills, animation, blender, mcp]
-updated: 2026-12-08
+updated: 2026-12-09
 sources: ["70 Batches/2026-12-02 Finisher and Dazed Rework With Animation Skill.md", ".claude/skills/animate-roblox-characters/SKILL.md and references/*.md (github.com/dillydog580/animate-roblox-characters, commit 9f73625)", ".mcp.json", "OBT Vault/40 Tools/Animation Skill and Blender MCP.md (same setup)", "70 Batches/2026-12-02 Animation Skill and Blender MCP.md"]
 ---
 
@@ -9,9 +9,9 @@ sources: ["70 Batches/2026-12-02 Finisher and Dazed Rework With Animation Skill.
 
 The `animate-roblox-characters` skill hand-keys **one** Roblox R6 or R15 clip at a time in an open Blender window that Claude drives through the Blender MCP: inspect the rig, plan the key poses, block, polish curves in the Graph Editor, audit loops and foot contacts, export `.rbxanim` (Motor6D rigs) or FBX (skinned rigs), and render a GIF preview. It is Route C in [[Animation Pipeline]], next to the code-authored viewmodel motion (Route A) and the scripted, headless Blender `_pipeline` (Route B); it replaces neither.
 
-## Pick the route first (developer, 2026-12-02)
+## The official route (developer, 2026-12-09)
 
-Every animation task opens with a picker: which route makes this clip? The developer: "Next time, can ask the user to choose which route/pipeline when making animation." No route is the default. Decision: [[Admin, Animation and Camera Decisions]].
+Every clip goes through this skill. The developer, 2026-12-09: "remake the last 10 finishers wiht our blender skill /animate-roblox-characters This will be our official route for aniamtion from now on". There is no route picker any more. It replaced the 2026-12-02 rule ("Next time, can ask the user to choose which route/pipeline when making animation"). Routes A and B below stay as history and for what this skill cannot make (the first-person viewmodel motion is code). Decision: [[Admin, Animation and Camera Decisions]]. First use: finishers 4 to 13, [[70 Batches/2026-12-09 Overnight Stomp Crawl Finishers First Person Cuffs Turfs Cars Crew Looks Legend Damage|2026-12-09 Overnight Stomp Crawl Finishers First Person Cuffs Turfs Cars Crew Looks Legend Damage]].
 
 | | Route C: skill (`animate-roblox-characters`) | Route B: script (`Blender/_pipeline`) | Route A: code |
 |---|---|---|---|
@@ -48,7 +48,7 @@ CrimeLife's rules win ([[Roblox Skills]]).
 | Motion style | Exaggerated, stylized Roblox motion | Route B clip rules: faithful to the rig; one-shots start and end on the idle's first pose; attacks move the upper body only ([[Animation Pipeline]]) |
 | Planted feet | Drift up to 0.02 studs | Feet flat, 0.00 above the floor in planted moves, measured |
 | Rig | Studio rig builder R15, or the user's character | The city's own character rig, never a stock dummy |
-| Questions | One confirmation after the plan and key poses | Route picker up front ([[Ask First Then Build]]); the plan confirmation is the developer's OK before keys |
+| Questions | One confirmation after the plan and key poses | No route picker since 2026-12-09 (the skill is the route); the plan confirmation is the developer's OK before keys, or the overnight go-ahead |
 | Saving and publishing | Asks for publish permission when needed | Never publish; the developer saves ([[Save and Publish Rules]]) |
 | Phones | Not covered | Clips that drive touch-visible actions are checked on the emulator like any batch ([[Phone Testing]]) |
 
@@ -124,3 +124,14 @@ Related: [[Animation Pipeline]] · [[Roblox Skills]] · [[Tools MOC]]
 - **A legs-only copy without Blender:** the stock rig uses AnimationConstraints, so read Attachment0 and Attachment1 as C0 and C1. Pull the legs joints' keyframes out of Studio as quaternions and write a KeyframeSequence with `make_ks`'s pose writer, then upload. Done for `SprintLegs`, from the civilians' run.
 - [[70 Batches/2026-12-07 Night Real Names Idles Props Police Crew Polish|2026-12-07 Night Real Names Idles Props Police Crew Polish]]
 
+## Learned remaking finishers 4 to 13 (2026-12-09)
+- **Block R15 arms can't cross the chest.** Crossed arms clipped 0.5 studs, and a search found 0.206 at best. Hands on the hips clip as well. Use hands at the belt with the thumbs in (finisher 13).
+- **Keep a limb in one mode for the whole clip.** An arm that switches FK to IK between keys pops or flips (101 to 157 degrees on finisher 12's left arm). Keep the free arm FK throughout.
+- **The thighs touch at the crotch when the hips yaw.** The R15 thigh blocks always meet there, about 0.07 studs, hidden. Accept it; don't chase it.
+- **The solver clamps a swing's direction `b`, so `swing_hit` can miss.** Re-measure the hand and the bat tip (`HAND`, `BAT`) after any change to an impact key. Finisher 12 missed by 0.36 studs until then.
+- **Body checks count the enemy's gear.** The vest, mask and tactical knife are counted. Lower its arms or stagger it rather than move the blade through them.
+- **A forward push needs `hold`.** A keyfix's forward push only holds with `hold`. A smoothed push swings a held blade, so use `keep_hand` with it.
+- **Reloading the specs.** `importlib.reload` keeps stale module attributes. Re-exec the spec file when a constant is renamed or removed.
+- **Blender temp textures.** Temp textures are cleaned away between sessions, so re-make review materials. The bat mesh sits on RightHand. The `rf` flex does nothing.
+- **The MCP namespace is per call.** Re-import the modules in every `execute_blender_code`.
+[[70 Batches/2026-12-09 Overnight Stomp Crawl Finishers First Person Cuffs Turfs Cars Crew Looks Legend Damage|2026-12-09 Overnight Stomp Crawl Finishers First Person Cuffs Turfs Cars Crew Looks Legend Damage]]

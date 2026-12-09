@@ -274,6 +274,16 @@ The full wording of each request is in [[Original Prompts]]; every picker answer
 - "Create 10 more finishers, I want a vareity of finishers and esnure all finishers have their sound sync to teh aniamtion. Get creative with it, maybe someone willpost on tiktokt about it and make our game viral".
 - "do heavy optimisation, my game was quite laggy when I playtested it". [[70 Batches/2026-12-08 Late Grey Arms Roblox Heads Ten Finishers Optimisation|2026-12-08 Late Grey Arms Roblox Heads Ten Finishers Optimisation]]
 
+## Overnight: finishers, first person, cuffs, turfs, cars, crew (2026-12-09)
+- Finishers: "The stomp animation felt slow, atleasts make teh stomp strike fast. Not slowmo when it lands"; "I want more crawling finishers, add more"; "remove teh slow mo last hit, just return back to teh normal speed". Finishers run at clip speed.
+- **First person:** "When I am in first person and do finisher, I don't see my character. Please consider first person actions in the future". Every scripted shot shows your own body ([[Camera Authority]]); check first person for any new action.
+- Cuffs: "Make the transition from being handcuffed ot the busted screen smooth"; "Fix the handcuffed GUI puzzle look".
+- Turfs: "spread out the turfs more, move some under the bridge, I think that's a good spot. Move the saboteurs". Cars: "Prevent cars from being in the air".
+- Crew looks: "Each crew member needs to be unique and must not have the same accessories from other crew. Make it as accurate as possible while maintainig the roblox look. (seriously, stop using teh same glass and find a more appropiate glass)"; Big Smoke "more like videogame character counterpart".
+- Crew combat: "Each crew member has their own sets of animation for holding rifles, pistols, melee and whatnot. for legendary characters, they also have their own custom animations. (ensure similar to their idle animaiton)"; "for legendary characters, they have their own special damages for teh weapons they use"; Kiryu "since he is a melee. make him fasteer".
+- **Animation route:** "remake the last 10 finishers wiht our blender skill /animate-roblox-characters This will be our official route for aniamtion from now on". No route picker any more.
+- Repo: "Yes push, from now on. You push every major change". [[90 Reference/Original Prompts/Tycoon/2026-12-09 Overnight Stomp Crawl Finishers First Person Cuffs Turfs Cars Crew Looks Anims Legend Damage Kiryu|prompt]] [[70 Batches/2026-12-09 Overnight Stomp Crawl Finishers First Person Cuffs Turfs Cars Crew Looks Legend Damage|2026-12-09 Overnight Stomp Crawl Finishers First Person Cuffs Turfs Cars Crew Looks Legend Damage]]
+
 ## Player text and content
 - No dash as punctuation in player text (OBT rule, 2026-10-25, carried over). [[Player-Facing Text]]
 - Keep blood non-realistic; ask before anything that could raise the maturity label. [[Content Maturity Rules]]

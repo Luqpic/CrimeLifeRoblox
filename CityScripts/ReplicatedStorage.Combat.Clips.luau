@@ -71,7 +71,13 @@ Clips.ids = {
 	GetUpFront = "rbxassetid://111525987826309", -- face down: push-up, hands and knees, one knee, stand
 	-- (2026-12-05 night, Blender/_skill/CrimeLife/Civilians/crawl_clips.py)
 	CivCrawl = "rbxassetid://106404834402258", -- a wounded crawl on the belly, in place, 1.2 s loop (Enemy.Scripts.Downed)
-	CivStomp = "rbxassetid://104787083803484", -- the stomp finisher, the player's side: the heel lands at 0.43 s
+	CivStomp = "rbxassetid://104787083803484", -- the stomp finisher, the player's side: the heel lands at 0.23 s (frame 7, 2026-12-09)
+	-- the ground finishers (2026-12-09, Blender/_skill/CrimeLife/Civilians/ground_clips.py; Combat.FinisherMoves.GROUND)
+	CivGround1 = "rbxassetid://92706324957092", -- HAMMER TIME: both fists down on the back at 0.7 s
+	CivGround2 = "rbxassetid://95000561651071", -- KNEE DROP: the knee lands at 0.27 s, then a flex
+	CivGround3 = "rbxassetid://121743019224815", -- TAKE A SEAT: sat on the back at 0.47 s, a thumbs up, a hop off
+	CivGround4 = "rbxassetid://103167689317447", -- TAP DANCE: stomps at 0.2, 0.47 and 0.77 s
+	CivGround5 = "rbxassetid://83393090096969", -- SUPERHERO LANDING: the fist on the back at 0.67 s
 	-- crew abilities (2026-12-06, Blender/_skill/CrimeLife/Civilians/crew_clips.py; the right hand keeps the Tool)
 	CrewShove = "rbxassetid://78638477937117", -- Brick: a two-handed shove, the push lands at 0.37 s (upper body)
 	CrewUppercut = "rbxassetid://84649742417799", -- Knuckles: a left uppercut, the blow at 0.37 s (upper body)
@@ -124,6 +130,11 @@ Clips.uses = {
 	GetUpFront = { "GetUpFront" },
 	Crawl = { "CivCrawl" }, -- (2026-12-05 night) downed and crawling away: civilians, police and gangs
 	Stomp = { "CivStomp" }, -- the stomp on someone on the ground (Enemy.Scripts.Finishers)
+	Ground1 = { "CivGround1" }, -- (the ground finishers, Enemy.Scripts.Finishers)
+	Ground2 = { "CivGround2" }, -- (the ground finishers, Enemy.Scripts.Finishers)
+	Ground3 = { "CivGround3" }, -- (the ground finishers, Enemy.Scripts.Finishers)
+	Ground4 = { "CivGround4" }, -- (the ground finishers, Enemy.Scripts.Finishers)
+	Ground5 = { "CivGround5" }, -- (the ground finishers, Enemy.Scripts.Finishers)
 	CrewShove = { "CrewShove" }, -- (crew, Crew.CrewAbilities)
 	CrewUppercut = { "CrewUppercut" }, -- (crew, Crew.CrewAbilities)
 	CrewWhistle = { "CrewWhistle" }, -- (crew, Crew.CrewAbilities)

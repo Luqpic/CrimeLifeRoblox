@@ -1,7 +1,7 @@
 ---
 type: decision
 tags: [decision, vehicles, traffic, police, civilians]
-updated: 2026-12-05
+updated: 2026-12-09
 sources: ["The developer's pickers, 2026-12-04: [[90 Reference/Original Prompts/Tycoon/2026-12-04 Driving Feel Traffic Police Cars Ragdoll Civilians|the prompt]]"]
 ---
 
@@ -41,3 +41,7 @@ Two machines each simulating one of two colliding cars cannot make them push eac
 ## 2026-12-05 night: picks and calls
 - Picked: your car takes half of the damage it deals to a car; running people over costs it little (1 a person).
 - Claude's calls: loose NPC cars roll free where a client runs them (a held-still car froze and stalled the player); the server keeps the handbrake for knocked cars nobody is near (they park). [[70 Batches/2026-12-05 Night Bugs Crawl Stomp Armed Police Civilian Props|2026-12-05 Night Bugs Crawl Stomp Armed Police Civilian Props]]
+
+## 2026-12-09: never anchored in the air (Claude's call)
+- Every place that parks a car (anchors it when still, or stops a flung one) goes through `Vehicles.Placement.park`, which sets it down upright on the ground under it first.
+- A 2 s sweep re-parks any anchored car whose support left: another car drove off, or the body under it went. Ground excludes characters, other cars and unanchored parts. [[70 Batches/2026-12-09 Overnight Stomp Crawl Finishers First Person Cuffs Turfs Cars Crew Looks Legend Damage|2026-12-09 Overnight Stomp Crawl Finishers First Person Cuffs Turfs Cars Crew Looks Legend Damage]]
