@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, audio, ui]
-updated: 2026-12-09
+updated: 2026-12-10
 sources: ["[[2026-12-09 Sound Pass House UI Set]]", "[[2026-12-09 Sound Overhaul earshot Voices]]", "[[90 Reference/Original Prompts/Tycoon/2026-12-09 Car Exit Logos Own Car Crew Robs Sound Pass VoiceStudio]]", "CrimeLifeRoblox/Art/Audio/", "CrimeLifeRoblox/CityScripts/ReplicatedStorage.UI.Sounds.luau", "CrimeLifeRoblox/CityScripts/ReplicatedStorage.UI.SoundIds.luau", "CrimeLifeRoblox/CityScripts/ReplicatedStorage.UI.VoiceLines.luau"]
 ---
 
@@ -9,21 +9,21 @@ sources: ["[[2026-12-09 Sound Pass House UI Set]]", "[[2026-12-09 Sound Overhaul
 
 **Skills:** `roblox-audio`, `roblox-ui` (load these for work here)
 
-The game's sounds and where each comes from. Since 2026-12-09 evening the whole game is on our own sounds: every gun, melee weapon, door, alarm, robbery prop, car, siren, finisher, grunt, menu click and stinger; none of the old library ids is left in a script or a placed Sound (checked by sweep, [[2026-12-09 Sound Overhaul earshot Voices]]). The footsteps are the one family kept (the developer did not pick "Footsteps remade").
+**Since 2026-12-10 every SFX comes from Openverse** ([[70 Batches/2026-12-10 Openverse Sound Revamp|2026-12-10 Openverse Sound Revamp]]; developer: "find from this ... openverse. Apply to all SFX"). `Art/Audio/openverse.py` searches CC0, public-domain and CC BY sound effects (nearly all Freesound), cuts each recording into events, has earshot's listening model rank the cuts against the slot's description, and writes the best over the slot's file. 158 slots come from Openverse; 13 keep their earlier sound (no recording scored +2): Baton_Hit, RPG_Equip, Open, Busted, Wasted, PuzzleSuccess, FinisherStamp, WantedUp, WantedClear, CrewRecruit and three footstep jump sets. CC BY sources are credited on the player card (SOUND CREDITS, `UI.SoundCredits`, no links in game); every source and its page is in `Art/Audio/OV/credits.json`, and every choice and its score in `OV/chosen.json`.
 
-| Family | Made by | Folder |
+The table below names each family's folder; "made by" is how the file was first made (the earshot and synth batch, [[2026-12-09 Sound Overhaul earshot Voices]]). Each slot's file is now Openverse's unless kept.
+
+| Family | Made by (before 2026-12-10) | Folder |
 |---|---|---|
-| UI stingers (rewards, level up, reveals, cash out, BUSTED, puzzles, timers) | Synthesized: `Art/Audio/synth_ui.py` | `Art/Audio/UI` |
-| Menu foley (Hover, Click, Back, Tab, Open, Close, Confirm, Toggle, Notify, Alert, Denied, Type, Equip, Pickup, Drop) | earshot's ui set: a key, a page, a drawer, a shutter, knocks | `Art/Audio/SFX/UIFoley` |
-| Weapons (62 weapons, 216 files) | Shots synthesized (`weapons.py shot()`); mechanics, swings and hits from earshot | `Art/Audio/SFX/Weapons` |
-| World (doors, vaults, alarms, sirens, radio, cars, props, bodies, finishers, grunts) | earshot, or synthesized where it has no such thing (alarm bell, bank alarm, sirens, radio, engine, lift hum); grunts in VoiceStudio | `Art/Audio/SFX/World` |
-| Ambience beds | earshot (`city/street`, `city/distant`, `room_tone/quiet`, `cafe/busy` with slot chimes, a low-passed underground) | `Art/Audio/SFX/Ambience` |
-| Voices (police, gangs, 45 crew characters) | VoiceStudio, original designed voices | `Art/Audio/Voices` |
-
-**earshot** (github.com/Leonxlnx/earshot, Leon Lin, MIT): renders sounds from code, the realistic ones learned from CC0 / public-domain recordings; what it renders is ours for any use. Installed as a uv tool with its listening models (`uv tool install "earshot[images,listen,measure] @ ..."`, about 2.2 GB in `~/.cache/earshot`). Every new sound was scored with `earshot rank "<description>" files` (its CLAP model); the numbers are in the batch note.
+| UI stingers | Synthesized: `synth_ui.py` | `Art/Audio/UI` |
+| Menu sounds | earshot's ui set | `Art/Audio/SFX/UIFoley` |
+| Weapons | Synthesized shots, earshot mechanics and melee | `Art/Audio/SFX/Weapons` |
+| World | earshot, synthesis, VoiceStudio grunts | `Art/Audio/SFX/World` |
+| Ambience | earshot | `Art/Audio/SFX/Ambience` |
+| Footsteps (new 2026-12-10) | Openverse only; `foot_luau.py` writes the Footsteps system's Default lists | `Art/Audio/SFX/Footsteps` |
 
 ## Pipeline (all in `Art/Audio/`)
-1. **Make:** `synth_ui.py` (UI), `weapons.py` (weapons), `world.py [World|UIFoley|Ambience]`, `voices.py [Voice ...]` (voices), `voices.py --grunts`. Python runs as `uv run --no-project --with numpy --with scipy [--with soundfile] python ...`.
+1. **Make:** `openverse.py [slot ...]` (every SFX since 2026-12-10; `Footsteps` by name; `--again` redoes a chosen slot; `OV/exclude.json` bars recordings), `foot_luau.py` (footstep lists). The older makers stay for kept slots: `synth_ui.py`, `weapons.py`, `world.py`. Python runs as `uv run --no-project --with numpy --with scipy [--with soundfile] python ...`.
 2. **Upload:** `python3 upload_audio.py 4998611 <Folder>` (Open Cloud Assets API, the group, key in `~/.roblox_key`). Resumable through `ids.json` ("<Folder>/<Name>"). `--update Name` uploads a changed file as a **new** asset (Open Cloud: "Updating Audio is not supported yet") and keeps the old id in `ids_replaced.json`. The account is ID verified: 2,000 audio uploads a month (about 400 used on 2026-12-09).
 3. **Generate:** `python3 gen_luau.py` writes `UI.SoundIds` (every house sound by name; UIFoley overrides the synthesized UI of the same name; world names; ambience as `Amb<Name>`), `UI.VoiceLines` (each voice's file id and each line's start and length) and `Crew.Lines` (each crew character's lines by event). Never edit those three by hand.
 4. **Push** the generated modules and any script that changed; Sound objects placed in the world are re-pointed by id in Studio (the maps are in the batch note).

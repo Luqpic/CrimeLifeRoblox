@@ -10,6 +10,10 @@ sources: [".superpowers/sdd/2026-11-17-known-issues-pass/progress.md", ".superpo
 Harvested on 2026-11-14 (city items added the same day; 2026-11-15 items from [[2026-11-15 FPS Systems Into City]] added; 2026-11-16 items from [[2026-11-16 Robbery Systems Into City]]; 2026-11-17 items from [[2026-11-17 Police and Wanted]] and [[2026-11-17 Known Issues Pass]]; 2026-11-18 items from [[2026-11-18 Open Items Pass]]; 2026-11-20 items from [[2026-11-20 Admin Animations Third Person]]) from every change log whose `Status:` or Notes say not verified, needs a person, follow-up or later. Each item names its source; the date is the source's date. When an item closes, remove it here and say so in the batch note. Systems: [[Systems MOC]]. How to re-check: [[Regression Suite]].
 
 ## Needs the developer
+- **After the Openverse sound revamp (2026-12-10).** [[70 Batches/2026-12-10 Openverse Sound Revamp|2026-12-10 Openverse Sound Revamp]]
+  1. **Listen:** guns (each class), melee, doors, alarms, the car engine, footsteps on grass, concrete, wood and metal, the menus and the ambience. Say what to swap (`Art/Audio/openverse.py <slot> --again`, or bar a recording in `OV/exclude.json`).
+  2. **Kept (nothing scored):** Baton hits, RPG equip, menu Open, BUSTED, WASTED, puzzle success, finisher stamp, wanted up and clear, crew recruit, three jump sets. Other search words could find them.
+  3. **Credits:** the player card's SOUND CREDITS lists the CC BY sounds without links (Roblox rules); say if they should go somewhere else.
 - **After the crew AI pass (2026-12-10).** [[70 Batches/2026-12-10 Crew AI Bodyguard Revive Commands Strip Outlines|2026-12-10 Crew AI Bodyguard Revive Commands Strip Outlines]]
   1. **A real heist with your crew:** rob the Bank with three members: do they fight the vault guards, follow you through the vault teleporter, and help at a terminal ("<name> is helping")? Run the obby: does anyone fall, or get put beside you in smoke?
   2. **Revive:** with your crew near, take a killing hit: you crawl; does someone pick you up in about 3 s? Is once a minute right, and 20 s to bleed out?

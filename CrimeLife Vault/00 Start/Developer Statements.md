@@ -295,7 +295,8 @@ The full wording of each request is in [[Original Prompts]]; every picker answer
 - Voices: "Remove the voice line, they are hideous."
 - Crew: "The crew member AI is kinda stupid"; "one of them totally disappeared despite me telling them to follow me"; "they need to be professional in Obbies and puzzles"; "the crew didn't even help me" (guards after the lasers); "if a crew can't fight, don't give them weapons"; "I just don't feel teh crew being useful especially when I am robbing places or having PVP with the police ... Overcome this."
 - UI: "the health bar and overhead gUI isn't vertically centered on top"; "The manager at slowfoods had a humanoid viewer, hide teh label"; "add highlights to ... every Humanoid in teh game".
-- Car: "teh car had no sound". [[90 Reference/Original Prompts/Tycoon/2026-12-10 Remove Voices Openverse SFX Car Sound Crew AI Overheads Highlights|prompt]] [[70 Batches/2026-12-10 Crew AI Bodyguard Revive Commands Strip Outlines|2026-12-10 Crew AI Bodyguard Revive Commands Strip Outlines]]
+- Car: "teh car had no sound".
+- Sound: "for sound, find from this https://github.com/WordPress/openverse.git Apply to all SFX, you are in charge of revamping teh whole sound effects and design of teh game" (picker "Also CC BY (credits list)"). [[70 Batches/2026-12-10 Openverse Sound Revamp|2026-12-10 Openverse Sound Revamp]] [[90 Reference/Original Prompts/Tycoon/2026-12-10 Remove Voices Openverse SFX Car Sound Crew AI Overheads Highlights|prompt]] [[70 Batches/2026-12-10 Crew AI Bodyguard Revive Commands Strip Outlines|2026-12-10 Crew AI Bodyguard Revive Commands Strip Outlines]]
 
 ## Player text and content
 - No dash as punctuation in player text (OBT rule, 2026-10-25, carried over). [[Player-Facing Text]]

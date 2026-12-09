@@ -6,3 +6,7 @@ graphify-out/
 # Audio: raw voice takes are a cache (Art/Audio/voices.py remakes them); the packed files and SFX are the masters
 Art/Audio/Voices/raw/
 __pycache__/
+
+# Openverse downloads and cuts are caches (Art/Audio/openverse.py fetches and cuts them again)
+Art/Audio/OV/cache/
+Art/Audio/OV/cuts/

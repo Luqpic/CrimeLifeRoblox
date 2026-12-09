@@ -62,3 +62,6 @@ Calls about panels, the HUD, toasts and the camera. The code is in [[HUD and UI 
 
 ## Outlines and the crew strip (2026-12-10)
 [[70 Batches/2026-12-10 Crew AI Bodyguard Revive Commands Strip Outlines|2026-12-10 Crew AI Bodyguard Revive Commands Strip Outlines]]. Outlines are occluded (no seeing through walls in fights) and capped at 24 of Roblox's 31 Highlights. The crew strip lives top left (under MENU on touch) so the thumbstick and fire buttons stay clear; its buttons hold a 44 px touch target.
+
+## Sound credits (2026-12-10)
+[[70 Batches/2026-12-10 Openverse Sound Revamp|2026-12-10 Openverse Sound Revamp]]. The CC BY sounds are credited on your own player card (SOUND CREDITS), title, creator and licence, "trimmed and levelled", without links: Roblox does not allow off-platform links in an experience. The links stay in `Art/Audio/OV/credits.json`.

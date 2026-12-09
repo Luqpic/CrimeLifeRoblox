@@ -28,14 +28,14 @@ local SOUND_DATA : { [string]: {[string]: any}} = {
 	--	Looped = true,
 	--},
 	Died = {
-		SoundId = "rbxassetid://107415170308285",
+		SoundId = "rbxassetid://112437427056898",
 	},
 	FreeFalling = {
-		SoundId = "rbxassetid://104360085655807",
+		SoundId = "rbxassetid://95880984361169",
 		Looped = true,
 	},
 	GettingUp = {
-		SoundId = "rbxassetid://81855516360747",
+		SoundId = "rbxassetid://86958877432595",
 	},
 	Jumping = {
 		SoundId = "rbxasset://sounds/action_jump.mp3",
@@ -49,7 +49,7 @@ local SOUND_DATA : { [string]: {[string]: any}} = {
 	--	Pitch = 1.85,
 	--},
 	Splash = {
-		SoundId = "rbxassetid://128916204100482",
+		SoundId = "rbxassetid://97496394103654",
 	},
 	Swimming = {
 		SoundId = "rbxasset://sounds/action_swim.mp3",
@@ -64,14 +64,14 @@ local AUDIOPLAYER_DATA : { [string]: {[string]: any}} = {
 	--	Looping = true,
 	--},
 	Died = {
-		AssetId = "rbxassetid://107415170308285",
+		AssetId = "rbxassetid://112437427056898",
 	},
 	FreeFalling = {
-		AssetId = "rbxassetid://104360085655807",
+		AssetId = "rbxassetid://95880984361169",
 		Looping = true,
 	},
 	GettingUp = {
-		AssetId = "rbxassetid://81855516360747",
+		AssetId = "rbxassetid://86958877432595",
 	},
 	Jumping = {
 		AssetId = "rbxasset://sounds/action_jump.mp3",
@@ -85,7 +85,7 @@ local AUDIOPLAYER_DATA : { [string]: {[string]: any}} = {
 	--	PlaybackSpeed = 1.85,
 	--},
 	Splash = {
-		AssetId = "rbxassetid://128916204100482",
+		AssetId = "rbxassetid://97496394103654",
 	},
 	Swimming = {
 		AssetId = "rbxasset://sounds/action_swim.mp3",

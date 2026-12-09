@@ -1,4 +1,961 @@
 {
+ "SFX/Ambience/Bank": [
+  "rbxassetid://140101367241935"
+ ],
+ "SFX/Ambience/Casino": [
+  "rbxassetid://126375214250811"
+ ],
+ "SFX/Ambience/City": [
+  "rbxassetid://130519666854880"
+ ],
+ "SFX/Ambience/CityFar": [
+  "rbxassetid://116323864448734"
+ ],
+ "SFX/Ambience/Park": [
+  "rbxassetid://135173702338849"
+ ],
+ "SFX/Ambience/Underpass": [
+  "rbxassetid://90290532495698"
+ ],
+ "SFX/UIFoley/Alert": [
+  "rbxassetid://93360176522190"
+ ],
+ "SFX/UIFoley/Back": [
+  "rbxassetid://122610070010848"
+ ],
+ "SFX/UIFoley/Click": [
+  "rbxassetid://107209901687181"
+ ],
+ "SFX/UIFoley/Close": [
+  "rbxassetid://138402093099743"
+ ],
+ "SFX/UIFoley/Confirm": [
+  "rbxassetid://91719796197366"
+ ],
+ "SFX/UIFoley/Denied": [
+  "rbxassetid://96734975149049"
+ ],
+ "SFX/UIFoley/Drop": [
+  "rbxassetid://134078951066842"
+ ],
+ "SFX/UIFoley/Equip": [
+  "rbxassetid://122330622501064"
+ ],
+ "SFX/UIFoley/Hover": [
+  "rbxassetid://131276273839718"
+ ],
+ "SFX/UIFoley/Notify": [
+  "rbxassetid://132744856332969"
+ ],
+ "SFX/UIFoley/Pickup": [
+  "rbxassetid://119272448364050"
+ ],
+ "SFX/UIFoley/Tab": [
+  "rbxassetid://99068256695308"
+ ],
+ "SFX/UIFoley/Toggle": [
+  "rbxassetid://120872065956021"
+ ],
+ "SFX/UIFoley/Type": [
+  "rbxassetid://137290613760948"
+ ],
+ "SFX/Weapons/Ak47_Shot1": [
+  "rbxassetid://107299452576811"
+ ],
+ "SFX/Weapons/Ak47_Shot2": [
+  "rbxassetid://126735715932773"
+ ],
+ "SFX/Weapons/Ak47_Shot3": [
+  "rbxassetid://121316890149966"
+ ],
+ "SFX/Weapons/Akm_Shot1": [
+  "rbxassetid://124702129829077"
+ ],
+ "SFX/Weapons/Akm_Shot2": [
+  "rbxassetid://91438553825669"
+ ],
+ "SFX/Weapons/Akm_Shot3": [
+  "rbxassetid://98090348667883"
+ ],
+ "SFX/Weapons/Amb17_Shot1": [
+  "rbxassetid://72576796939927"
+ ],
+ "SFX/Weapons/Amb17_Shot2": [
+  "rbxassetid://123943280188898"
+ ],
+ "SFX/Weapons/Amb17_Shot3": [
+  "rbxassetid://102113897866019"
+ ],
+ "SFX/Weapons/Aps_Shot1": [
+  "rbxassetid://76830538312747"
+ ],
+ "SFX/Weapons/Aps_Shot2": [
+  "rbxassetid://106204463209577"
+ ],
+ "SFX/Weapons/Aps_Shot3": [
+  "rbxassetid://75487810569609"
+ ],
+ "SFX/Weapons/Ar18_Shot1": [
+  "rbxassetid://129004918236079"
+ ],
+ "SFX/Weapons/Ar18_Shot2": [
+  "rbxassetid://125521776972845"
+ ],
+ "SFX/Weapons/Ar18_Shot3": [
+  "rbxassetid://99642231456056"
+ ],
+ "SFX/Weapons/ArCarbine_Shot1": [
+  "rbxassetid://131364204513601"
+ ],
+ "SFX/Weapons/ArCarbine_Shot2": [
+  "rbxassetid://93093350642745"
+ ],
+ "SFX/Weapons/ArCarbine_Shot3": [
+  "rbxassetid://110646906237245"
+ ],
+ "SFX/Weapons/AugA3_Shot1": [
+  "rbxassetid://108155809991201"
+ ],
+ "SFX/Weapons/AugA3_Shot2": [
+  "rbxassetid://97158767147145"
+ ],
+ "SFX/Weapons/AugA3_Shot3": [
+  "rbxassetid://122127754919525"
+ ],
+ "SFX/Weapons/BaseballBat_Hit1": [
+  "rbxassetid://77063647638838"
+ ],
+ "SFX/Weapons/BaseballBat_Hit2": [
+  "rbxassetid://116916201856442"
+ ],
+ "SFX/Weapons/BaseballBat_Swing1": [
+  "rbxassetid://122450941142266"
+ ],
+ "SFX/Weapons/BaseballBat_Swing2": [
+  "rbxassetid://71610390922568"
+ ],
+ "SFX/Weapons/BaseballBat_Swing3": [
+  "rbxassetid://113516674866264"
+ ],
+ "SFX/Weapons/Baton_Swing1": [
+  "rbxassetid://134835036467835"
+ ],
+ "SFX/Weapons/Baton_Swing2": [
+  "rbxassetid://140529152611916"
+ ],
+ "SFX/Weapons/Baton_Swing3": [
+  "rbxassetid://82480556782634"
+ ],
+ "SFX/Weapons/BattleRifle_Shot1": [
+  "rbxassetid://127424783271450"
+ ],
+ "SFX/Weapons/BattleRifle_Shot2": [
+  "rbxassetid://116585975261011"
+ ],
+ "SFX/Weapons/BattleRifle_Shot3": [
+  "rbxassetid://136371891984132"
+ ],
+ "SFX/Weapons/BenelliM4_Shot1": [
+  "rbxassetid://131160359749229"
+ ],
+ "SFX/Weapons/BenelliM4_Shot2": [
+  "rbxassetid://71939673853171"
+ ],
+ "SFX/Weapons/BenelliM4_Shot3": [
+  "rbxassetid://103965284756630"
+ ],
+ "SFX/Weapons/ClassicRifle_Shot1": [
+  "rbxassetid://92155357490635"
+ ],
+ "SFX/Weapons/ClassicRifle_Shot2": [
+  "rbxassetid://88410562889123"
+ ],
+ "SFX/Weapons/ClassicRifle_Shot3": [
+  "rbxassetid://115717499768969"
+ ],
+ "SFX/Weapons/CompactPistol_Shot1": [
+  "rbxassetid://74039953079795"
+ ],
+ "SFX/Weapons/CompactPistol_Shot2": [
+  "rbxassetid://110482712208250"
+ ],
+ "SFX/Weapons/CompactPistol_Shot3": [
+  "rbxassetid://128290286937171"
+ ],
+ "SFX/Weapons/CompetitionPistol_Shot1": [
+  "rbxassetid://72394447077515"
+ ],
+ "SFX/Weapons/CompetitionPistol_Shot2": [
+  "rbxassetid://79587355381291"
+ ],
+ "SFX/Weapons/CompetitionPistol_Shot3": [
+  "rbxassetid://114242284398733"
+ ],
+ "SFX/Weapons/Crowbar_Hit1": [
+  "rbxassetid://89621680833254"
+ ],
+ "SFX/Weapons/Crowbar_Hit2": [
+  "rbxassetid://118970355731862"
+ ],
+ "SFX/Weapons/Crowbar_Swing1": [
+  "rbxassetid://126417784743187"
+ ],
+ "SFX/Weapons/Crowbar_Swing2": [
+  "rbxassetid://94606339412128"
+ ],
+ "SFX/Weapons/Crowbar_Swing3": [
+  "rbxassetid://88426028396373"
+ ],
+ "SFX/Weapons/Deagle_Shot1": [
+  "rbxassetid://118600952764934"
+ ],
+ "SFX/Weapons/Deagle_Shot2": [
+  "rbxassetid://119773375741608"
+ ],
+ "SFX/Weapons/Deagle_Shot3": [
+  "rbxassetid://130228523537593"
+ ],
+ "SFX/Weapons/Dmr_Shot1": [
+  "rbxassetid://72339289387162"
+ ],
+ "SFX/Weapons/Dmr_Shot2": [
+  "rbxassetid://111187456633132"
+ ],
+ "SFX/Weapons/Dmr_Shot3": [
+  "rbxassetid://100278884339978"
+ ],
+ "SFX/Weapons/DoubleBarrel_Shot1": [
+  "rbxassetid://119099438980987"
+ ],
+ "SFX/Weapons/DoubleBarrel_Shot2": [
+  "rbxassetid://121908318412422"
+ ],
+ "SFX/Weapons/DoubleBarrel_Shot3": [
+  "rbxassetid://128109137120701"
+ ],
+ "SFX/Weapons/FireAxe_Hit1": [
+  "rbxassetid://133316250760014"
+ ],
+ "SFX/Weapons/FireAxe_Hit2": [
+  "rbxassetid://116332686556576"
+ ],
+ "SFX/Weapons/FireAxe_Swing1": [
+  "rbxassetid://89255701550884"
+ ],
+ "SFX/Weapons/FireAxe_Swing2": [
+  "rbxassetid://135106709236980"
+ ],
+ "SFX/Weapons/FireAxe_Swing3": [
+  "rbxassetid://95538995269592"
+ ],
+ "SFX/Weapons/Fists_Hit1": [
+  "rbxassetid://124935454231037"
+ ],
+ "SFX/Weapons/Fists_Hit2": [
+  "rbxassetid://139670976995266"
+ ],
+ "SFX/Weapons/Fists_Swing1": [
+  "rbxassetid://114810003533895"
+ ],
+ "SFX/Weapons/Fists_Swing2": [
+  "rbxassetid://113189718388289"
+ ],
+ "SFX/Weapons/Fists_Swing3": [
+  "rbxassetid://133630216848441"
+ ],
+ "SFX/Weapons/FnP90_Shot1": [
+  "rbxassetid://103461043936870"
+ ],
+ "SFX/Weapons/FnP90_Shot2": [
+  "rbxassetid://86026807435336"
+ ],
+ "SFX/Weapons/FnP90_Shot3": [
+  "rbxassetid://77568138541620"
+ ],
+ "SFX/Weapons/Glock17_Shot1": [
+  "rbxassetid://93782598105055"
+ ],
+ "SFX/Weapons/Glock17_Shot2": [
+  "rbxassetid://98428969568586"
+ ],
+ "SFX/Weapons/Glock17_Shot3": [
+  "rbxassetid://95938275865711"
+ ],
+ "SFX/Weapons/Glock18_Shot1": [
+  "rbxassetid://71237630942769"
+ ],
+ "SFX/Weapons/Glock18_Shot2": [
+  "rbxassetid://139654775676094"
+ ],
+ "SFX/Weapons/Glock18_Shot3": [
+  "rbxassetid://73475792335631"
+ ],
+ "SFX/Weapons/Hcar_Shot1": [
+  "rbxassetid://113148362407606"
+ ],
+ "SFX/Weapons/Hcar_Shot2": [
+  "rbxassetid://139493762439774"
+ ],
+ "SFX/Weapons/Hcar_Shot3": [
+  "rbxassetid://78134347652040"
+ ],
+ "SFX/Weapons/HeavyPistol_Shot1": [
+  "rbxassetid://93434899062501"
+ ],
+ "SFX/Weapons/HeavyPistol_Shot2": [
+  "rbxassetid://127210735715084"
+ ],
+ "SFX/Weapons/HeavyPistol_Shot3": [
+  "rbxassetid://137024813727215"
+ ],
+ "SFX/Weapons/HkG3_Shot1": [
+  "rbxassetid://111046441751485"
+ ],
+ "SFX/Weapons/HkG3_Shot2": [
+  "rbxassetid://73714507257669"
+ ],
+ "SFX/Weapons/HkG3_Shot3": [
+  "rbxassetid://83375470075131"
+ ],
+ "SFX/Weapons/ItachaMag10_Shot1": [
+  "rbxassetid://104769291863411"
+ ],
+ "SFX/Weapons/ItachaMag10_Shot2": [
+  "rbxassetid://139067362655721"
+ ],
+ "SFX/Weapons/ItachaMag10_Shot3": [
+  "rbxassetid://134256023719037"
+ ],
+ "SFX/Weapons/Knife_Hit1": [
+  "rbxassetid://110367491872041"
+ ],
+ "SFX/Weapons/Knife_Hit2": [
+  "rbxassetid://100513079631636"
+ ],
+ "SFX/Weapons/Knife_Swing1": [
+  "rbxassetid://118621336846991"
+ ],
+ "SFX/Weapons/Knife_Swing2": [
+  "rbxassetid://107515737699557"
+ ],
+ "SFX/Weapons/Knife_Swing3": [
+  "rbxassetid://139102455736490"
+ ],
+ "SFX/Weapons/KrissVector_Shot1": [
+  "rbxassetid://110637632647037"
+ ],
+ "SFX/Weapons/KrissVector_Shot2": [
+  "rbxassetid://132729651620200"
+ ],
+ "SFX/Weapons/KrissVector_Shot3": [
+  "rbxassetid://113912813006530"
+ ],
+ "SFX/Weapons/M14Ebr_Shot1": [
+  "rbxassetid://129967046023442"
+ ],
+ "SFX/Weapons/M14Ebr_Shot2": [
+  "rbxassetid://81805342398536"
+ ],
+ "SFX/Weapons/M14Ebr_Shot3": [
+  "rbxassetid://82350330122611"
+ ],
+ "SFX/Weapons/M16A1_Shot1": [
+  "rbxassetid://103103940510656"
+ ],
+ "SFX/Weapons/M16A1_Shot2": [
+  "rbxassetid://115010837223509"
+ ],
+ "SFX/Weapons/M16A1_Shot3": [
+  "rbxassetid://96335492127893"
+ ],
+ "SFX/Weapons/M1911_Shot1": [
+  "rbxassetid://88425295738198"
+ ],
+ "SFX/Weapons/M1911_Shot2": [
+  "rbxassetid://131046555920204"
+ ],
+ "SFX/Weapons/M1911_Shot3": [
+  "rbxassetid://130537588015493"
+ ],
+ "SFX/Weapons/M249_Shot1": [
+  "rbxassetid://94153155633780"
+ ],
+ "SFX/Weapons/M249_Shot2": [
+  "rbxassetid://107068292952966"
+ ],
+ "SFX/Weapons/M249_Shot3": [
+  "rbxassetid://135442740366945"
+ ],
+ "SFX/Weapons/M45A1_Shot1": [
+  "rbxassetid://110566153894922"
+ ],
+ "SFX/Weapons/M45A1_Shot2": [
+  "rbxassetid://136603299117357"
+ ],
+ "SFX/Weapons/M45A1_Shot3": [
+  "rbxassetid://86083132033578"
+ ],
+ "SFX/Weapons/Mac10_Shot1": [
+  "rbxassetid://92230081747304"
+ ],
+ "SFX/Weapons/Mac10_Shot2": [
+  "rbxassetid://94457292022331"
+ ],
+ "SFX/Weapons/Mac10_Shot3": [
+  "rbxassetid://71045564274937"
+ ],
+ "SFX/Weapons/Machete_Hit1": [
+  "rbxassetid://102667340637566"
+ ],
+ "SFX/Weapons/Machete_Swing1": [
+  "rbxassetid://130856790076502"
+ ],
+ "SFX/Weapons/Machete_Swing2": [
+  "rbxassetid://131293131723388"
+ ],
+ "SFX/Weapons/Machete_Swing3": [
+  "rbxassetid://119478043740255"
+ ],
+ "SFX/Weapons/MachinePistol_Shot1": [
+  "rbxassetid://111748485397697"
+ ],
+ "SFX/Weapons/MachinePistol_Shot2": [
+  "rbxassetid://91921924239870"
+ ],
+ "SFX/Weapons/MachinePistol_Shot3": [
+  "rbxassetid://126061538403297"
+ ],
+ "SFX/Weapons/MagnumRevolver_Shot1": [
+  "rbxassetid://103247678277288"
+ ],
+ "SFX/Weapons/MagnumRevolver_Shot2": [
+  "rbxassetid://135529682219771"
+ ],
+ "SFX/Weapons/MagnumRevolver_Shot3": [
+  "rbxassetid://76690379014246"
+ ],
+ "SFX/Weapons/Mateba2006M_Shot1": [
+  "rbxassetid://73274839023327"
+ ],
+ "SFX/Weapons/Mateba2006M_Shot2": [
+  "rbxassetid://132000288915109"
+ ],
+ "SFX/Weapons/Mateba2006M_Shot3": [
+  "rbxassetid://129584395472994"
+ ],
+ "SFX/Weapons/Mossberg590_Shot1": [
+  "rbxassetid://78810119072480"
+ ],
+ "SFX/Weapons/Mossberg590_Shot2": [
+  "rbxassetid://122078784770016"
+ ],
+ "SFX/Weapons/Mossberg590_Shot3": [
+  "rbxassetid://135866793788522"
+ ],
+ "SFX/Weapons/Mp153_Shot1": [
+  "rbxassetid://80813736405157"
+ ],
+ "SFX/Weapons/Mp153_Shot2": [
+  "rbxassetid://100529929050240"
+ ],
+ "SFX/Weapons/Mp153_Shot3": [
+  "rbxassetid://140272713572115"
+ ],
+ "SFX/Weapons/Mp443_Shot1": [
+  "rbxassetid://96271566880210"
+ ],
+ "SFX/Weapons/Mp443_Shot2": [
+  "rbxassetid://103940246735908"
+ ],
+ "SFX/Weapons/Mp443_Shot3": [
+  "rbxassetid://92052690699075"
+ ],
+ "SFX/Weapons/Mp5Sd_Shot1": [
+  "rbxassetid://122906173701057"
+ ],
+ "SFX/Weapons/Mp5Sd_Shot2": [
+  "rbxassetid://112510771761183"
+ ],
+ "SFX/Weapons/Mp5Sd_Shot3": [
+  "rbxassetid://107739100344594"
+ ],
+ "SFX/Weapons/Mp5_Shot1": [
+  "rbxassetid://121269067518122"
+ ],
+ "SFX/Weapons/Mp5_Shot2": [
+  "rbxassetid://77213610171608"
+ ],
+ "SFX/Weapons/Mp5_Shot3": [
+  "rbxassetid://100881732151824"
+ ],
+ "SFX/Weapons/Mp9_Shot1": [
+  "rbxassetid://114163227286144"
+ ],
+ "SFX/Weapons/Mp9_Shot2": [
+  "rbxassetid://134736648105965"
+ ],
+ "SFX/Weapons/Mp9_Shot3": [
+  "rbxassetid://94185649015123"
+ ],
+ "SFX/Weapons/Pb_Shot1": [
+  "rbxassetid://106091264541286"
+ ],
+ "SFX/Weapons/Pb_Shot2": [
+  "rbxassetid://77915849209315"
+ ],
+ "SFX/Weapons/Pb_Shot3": [
+  "rbxassetid://137288362146612"
+ ],
+ "SFX/Weapons/Pistol_Charge": [
+  "rbxassetid://135940582138560"
+ ],
+ "SFX/Weapons/Pistol_Dry": [
+  "rbxassetid://126845345243823"
+ ],
+ "SFX/Weapons/Pistol_Equip": [
+  "rbxassetid://79946778985411"
+ ],
+ "SFX/Weapons/Pistol_MagIn": [
+  "rbxassetid://89430948997143"
+ ],
+ "SFX/Weapons/Pistol_MagOut": [
+  "rbxassetid://79259142140303"
+ ],
+ "SFX/Weapons/PumpAction_Shot1": [
+  "rbxassetid://110773417855180"
+ ],
+ "SFX/Weapons/PumpAction_Shot2": [
+  "rbxassetid://94264382811311"
+ ],
+ "SFX/Weapons/PumpAction_Shot3": [
+  "rbxassetid://102576224652884"
+ ],
+ "SFX/Weapons/RPG_Impact": [
+  "rbxassetid://91639611107859"
+ ],
+ "SFX/Weapons/RPG_Load": [
+  "rbxassetid://126358893615135"
+ ],
+ "SFX/Weapons/RPG_Shot1": [
+  "rbxassetid://102564101834686"
+ ],
+ "SFX/Weapons/Remington870_Shot1": [
+  "rbxassetid://124625276249304"
+ ],
+ "SFX/Weapons/Remington870_Shot2": [
+  "rbxassetid://123480180902742"
+ ],
+ "SFX/Weapons/Remington870_Shot3": [
+  "rbxassetid://129271291227056"
+ ],
+ "SFX/Weapons/Rifle_Charge": [
+  "rbxassetid://114896126606527"
+ ],
+ "SFX/Weapons/Rifle_Dry": [
+  "rbxassetid://77934444233639"
+ ],
+ "SFX/Weapons/Rifle_Equip": [
+  "rbxassetid://108938735033966"
+ ],
+ "SFX/Weapons/Rifle_MagIn": [
+  "rbxassetid://123848650967730"
+ ],
+ "SFX/Weapons/Rifle_MagOut": [
+  "rbxassetid://93837390011782"
+ ],
+ "SFX/Weapons/SW29_Shot1": [
+  "rbxassetid://125554001021432"
+ ],
+ "SFX/Weapons/SW29_Shot2": [
+  "rbxassetid://134930523363057"
+ ],
+ "SFX/Weapons/SW29_Shot3": [
+  "rbxassetid://114513665157464"
+ ],
+ "SFX/Weapons/SawedOff870_Shot1": [
+  "rbxassetid://112081441896683"
+ ],
+ "SFX/Weapons/SawedOff870_Shot2": [
+  "rbxassetid://130308752245218"
+ ],
+ "SFX/Weapons/SawedOff870_Shot3": [
+  "rbxassetid://127828314640805"
+ ],
+ "SFX/Weapons/ScarL_Shot1": [
+  "rbxassetid://93552677681891"
+ ],
+ "SFX/Weapons/ScarL_Shot2": [
+  "rbxassetid://98565143735902"
+ ],
+ "SFX/Weapons/ScarL_Shot3": [
+  "rbxassetid://97632285739912"
+ ],
+ "SFX/Weapons/Shotgun_Charge": [
+  "rbxassetid://97919298331658"
+ ],
+ "SFX/Weapons/Shotgun_Dry": [
+  "rbxassetid://106501365953161"
+ ],
+ "SFX/Weapons/Shotgun_Equip": [
+  "rbxassetid://80070654418226"
+ ],
+ "SFX/Weapons/Shotgun_MagIn": [
+  "rbxassetid://72810292552042"
+ ],
+ "SFX/Weapons/Shotgun_MagOut": [
+  "rbxassetid://89181090931916"
+ ],
+ "SFX/Weapons/SigM17_Shot1": [
+  "rbxassetid://121464146421615"
+ ],
+ "SFX/Weapons/SigM17_Shot2": [
+  "rbxassetid://124493105898008"
+ ],
+ "SFX/Weapons/SigM17_Shot3": [
+  "rbxassetid://77399280422291"
+ ],
+ "SFX/Weapons/SigMpx_Shot1": [
+  "rbxassetid://77795982563032"
+ ],
+ "SFX/Weapons/SigMpx_Shot2": [
+  "rbxassetid://115747354157338"
+ ],
+ "SFX/Weapons/SigMpx_Shot3": [
+  "rbxassetid://72910612684322"
+ ],
+ "SFX/Weapons/SilencedPistol_Shot1": [
+  "rbxassetid://76289156284636"
+ ],
+ "SFX/Weapons/SilencedPistol_Shot2": [
+  "rbxassetid://125741422449614"
+ ],
+ "SFX/Weapons/SilencedPistol_Shot3": [
+  "rbxassetid://73430803763807"
+ ],
+ "SFX/Weapons/SmartPistol_Shot1": [
+  "rbxassetid://93932741980510"
+ ],
+ "SFX/Weapons/SmartPistol_Shot2": [
+  "rbxassetid://104133184455005"
+ ],
+ "SFX/Weapons/SmartPistol_Shot3": [
+  "rbxassetid://87598345056432"
+ ],
+ "SFX/Weapons/SnubRevolver_Shot1": [
+  "rbxassetid://118439785947743"
+ ],
+ "SFX/Weapons/SnubRevolver_Shot2": [
+  "rbxassetid://86895947524854"
+ ],
+ "SFX/Weapons/SnubRevolver_Shot3": [
+  "rbxassetid://82978609829259"
+ ],
+ "SFX/Weapons/Spas12_Shot1": [
+  "rbxassetid://94661554602329"
+ ],
+ "SFX/Weapons/Spas12_Shot2": [
+  "rbxassetid://106843243748827"
+ ],
+ "SFX/Weapons/Spas12_Shot3": [
+  "rbxassetid://115154268986897"
+ ],
+ "SFX/Weapons/Spas13_Shot1": [
+  "rbxassetid://88277231600652"
+ ],
+ "SFX/Weapons/Spas13_Shot2": [
+  "rbxassetid://102327647517952"
+ ],
+ "SFX/Weapons/Spas13_Shot3": [
+  "rbxassetid://128205983788888"
+ ],
+ "SFX/Weapons/TacticalCarbine_Shot1": [
+  "rbxassetid://138856408554579"
+ ],
+ "SFX/Weapons/TacticalCarbine_Shot2": [
+  "rbxassetid://70886321923253"
+ ],
+ "SFX/Weapons/TacticalCarbine_Shot3": [
+  "rbxassetid://112189954676687"
+ ],
+ "SFX/Weapons/TrenchShotgun_Shot1": [
+  "rbxassetid://138795711531433"
+ ],
+ "SFX/Weapons/TrenchShotgun_Shot2": [
+  "rbxassetid://102840960783763"
+ ],
+ "SFX/Weapons/TrenchShotgun_Shot3": [
+  "rbxassetid://122784751638133"
+ ],
+ "SFX/Weapons/UspCompact_Shot1": [
+  "rbxassetid://108419090089497"
+ ],
+ "SFX/Weapons/UspCompact_Shot2": [
+  "rbxassetid://77605572584869"
+ ],
+ "SFX/Weapons/UspCompact_Shot3": [
+  "rbxassetid://115885563325941"
+ ],
+ "SFX/World/AlarmBell": [
+  "rbxassetid://113427674096949"
+ ],
+ "SFX/World/AlarmLoop": [
+  "rbxassetid://83320118068958"
+ ],
+ "SFX/World/BarrierSlide": [
+  "rbxassetid://86129093806167"
+ ],
+ "SFX/World/BodyFall": [
+  "rbxassetid://123119878285114"
+ ],
+ "SFX/World/BodyHit": [
+  "rbxassetid://91116429756553"
+ ],
+ "SFX/World/Brush": [
+  "rbxassetid://122756283257333"
+ ],
+ "SFX/World/ButtonPress": [
+  "rbxassetid://78054424897948"
+ ],
+ "SFX/World/Buzzer": [
+  "rbxassetid://133930901633960"
+ ],
+ "SFX/World/CarCrash": [
+  "rbxassetid://73484285195065"
+ ],
+ "SFX/World/Crouch": [
+  "rbxassetid://103722350368618"
+ ],
+ "SFX/World/Death1": [
+  "rbxassetid://107415170308285"
+ ],
+ "SFX/World/Death2": [
+  "rbxassetid://121821392466214"
+ ],
+ "SFX/World/Death3": [
+  "rbxassetid://109469515229322"
+ ],
+ "SFX/World/DoorClose": [
+  "rbxassetid://70620713521011"
+ ],
+ "SFX/World/DoorOpen": [
+  "rbxassetid://94574498037111"
+ ],
+ "SFX/World/EngineLoop": [
+  "rbxassetid://115545711788071"
+ ],
+ "SFX/World/Explosion": [
+  "rbxassetid://124410704729726"
+ ],
+ "SFX/World/ExplosionFar": [
+  "rbxassetid://80408171042455"
+ ],
+ "SFX/World/Fall": [
+  "rbxassetid://104360085655807"
+ ],
+ "SFX/World/FinBoom1": [
+  "rbxassetid://117717783742855"
+ ],
+ "SFX/World/FinBoom2": [
+  "rbxassetid://113002193112231"
+ ],
+ "SFX/World/FinClub1": [
+  "rbxassetid://111583066445399"
+ ],
+ "SFX/World/FinClub2": [
+  "rbxassetid://74899665443267"
+ ],
+ "SFX/World/FinFlick": [
+  "rbxassetid://72508335775653"
+ ],
+ "SFX/World/FinPunch1": [
+  "rbxassetid://102431664474808"
+ ],
+ "SFX/World/FinPunch2": [
+  "rbxassetid://118652283690369"
+ ],
+ "SFX/World/FinPunch3": [
+  "rbxassetid://100409922262079"
+ ],
+ "SFX/World/FinSlap": [
+  "rbxassetid://75864981536004"
+ ],
+ "SFX/World/FinSwish": [
+  "rbxassetid://132796142704700"
+ ],
+ "SFX/World/FinZoom": [
+  "rbxassetid://83780272960761"
+ ],
+ "SFX/World/GetUp": [
+  "rbxassetid://81855516360747"
+ ],
+ "SFX/World/GlassBreak": [
+  "rbxassetid://121738373401448"
+ ],
+ "SFX/World/Grunt1": [
+  "rbxassetid://86828049463077"
+ ],
+ "SFX/World/Grunt2": [
+  "rbxassetid://75896584971756"
+ ],
+ "SFX/World/Grunt3": [
+  "rbxassetid://73194906394584"
+ ],
+ "SFX/World/Grunt4": [
+  "rbxassetid://75978879684348"
+ ],
+ "SFX/World/Heartbeat": [
+  "rbxassetid://133234574172086"
+ ],
+ "SFX/World/Horn": [
+  "rbxassetid://130156997993686"
+ ],
+ "SFX/World/Jump": [
+  "rbxassetid://89996680083811"
+ ],
+ "SFX/World/Land": [
+  "rbxassetid://121089308928865"
+ ],
+ "SFX/World/LandHard": [
+  "rbxassetid://116749272403781"
+ ],
+ "SFX/World/Laugh": [
+  "rbxassetid://99898142356233"
+ ],
+ "SFX/World/LiftDing": [
+  "rbxassetid://101135876649232"
+ ],
+ "SFX/World/LiftHum": [
+  "rbxassetid://80629133835214"
+ ],
+ "SFX/World/LockedDoorOpen": [
+  "rbxassetid://124820752082176"
+ ],
+ "SFX/World/MetalClang": [
+  "rbxassetid://86408140163946"
+ ],
+ "SFX/World/RobKaching": [
+  "rbxassetid://105714245524665"
+ ],
+ "SFX/World/Shutter": [
+  "rbxassetid://103448637642576"
+ ],
+ "SFX/World/SirenLoop": [
+  "rbxassetid://98902127724499"
+ ],
+ "SFX/World/SirenShort": [
+  "rbxassetid://129302747192344"
+ ],
+ "SFX/World/Skid": [
+  "rbxassetid://138512754252062"
+ ],
+ "SFX/World/Splash": [
+  "rbxassetid://128916204100482"
+ ],
+ "SFX/World/Squelch": [
+  "rbxassetid://84720369545291"
+ ],
+ "SFX/World/SupplyDrop": [
+  "rbxassetid://112800625821557"
+ ],
+ "SFX/World/SupplyPickup": [
+  "rbxassetid://71517417104690"
+ ],
+ "SFX/World/VaultDoorOpen": [
+  "rbxassetid://114124316224024"
+ ],
+ "SFX/World/VaultLock": [
+  "rbxassetid://120468309585108"
+ ],
+ "SFX/World/Whoosh": [
+  "rbxassetid://84410693231563"
+ ],
+ "SFX/World/WoodSnap": [
+  "rbxassetid://96355821597871"
+ ],
+ "UI/BagFull": [
+  "rbxassetid://134093629287393"
+ ],
+ "UI/BagStart": [
+  "rbxassetid://117880489894396"
+ ],
+ "UI/Buy": [
+  "rbxassetid://90625949908563"
+ ],
+ "UI/CashGain": [
+  "rbxassetid://116109031206902"
+ ],
+ "UI/CashOut": [
+  "rbxassetid://75918290801752"
+ ],
+ "UI/CashPickup": [
+  "rbxassetid://126772347293112"
+ ],
+ "UI/CrateOpen": [
+  "rbxassetid://73459461452731"
+ ],
+ "UI/CrateTick": [
+  "rbxassetid://139812399473049"
+ ],
+ "UI/CrewLevelUp": [
+  "rbxassetid://136829933391108"
+ ],
+ "UI/HackChirp": [
+  "rbxassetid://134104038666646"
+ ],
+ "UI/Headshot": [
+  "rbxassetid://87223548591647"
+ ],
+ "UI/Hitmarker": [
+  "rbxassetid://75080642727519"
+ ],
+ "UI/KeypadBeep": [
+  "rbxassetid://135953326095136"
+ ],
+ "UI/KeypadOk": [
+  "rbxassetid://99615596052996"
+ ],
+ "UI/KeypadWrong": [
+  "rbxassetid://119492290684839"
+ ],
+ "UI/LevelUp": [
+  "rbxassetid://118173372051493"
+ ],
+ "UI/LockpickClick": [
+  "rbxassetid://124984741471865"
+ ],
+ "UI/PuzzleFail": [
+  "rbxassetid://129370429767776"
+ ],
+ "UI/RevealCommon": [
+  "rbxassetid://101438621806629"
+ ],
+ "UI/RevealEpic": [
+  "rbxassetid://120848946713817"
+ ],
+ "UI/RevealLegendary": [
+  "rbxassetid://76318839255098"
+ ],
+ "UI/RevealRare": [
+  "rbxassetid://134064707427619"
+ ],
+ "UI/Reward": [
+  "rbxassetid://77948767894498"
+ ],
+ "UI/TimerTick": [
+  "rbxassetid://77781630397997"
+ ],
+ "UI/TimerUrgent": [
+  "rbxassetid://140127977763449"
+ ],
+ "UI/Upgrade": [
+  "rbxassetid://75197732613333"
+ ],
+ "UI/WireCut": [
+  "rbxassetid://97575637838063"
+ ],
+ "UI/XpTick": [
+  "rbxassetid://107476724296896"
+ ],
  "Voices/Disrupters": [
   "rbxassetid://126096847632521"
  ],

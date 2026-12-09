@@ -1,0 +1,1554 @@
+{
+ "AlarmBell": {
+  "from": [
+   "2350b015-8676-4836-bc40-0a13be6857e1"
+  ],
+  "z": [
+   4.78
+  ]
+ },
+ "AlarmLoop": {
+  "from": [
+   "c5f03941-2a62-478b-8e68-b2a0d6df37a6"
+  ],
+  "z": [
+   4.89
+  ]
+ },
+ "Alert": {
+  "from": [
+   "821cb170-1316-4ff4-bc1b-95faab651f67"
+  ],
+  "z": [
+   4.12
+  ]
+ },
+ "Back": {
+  "from": [
+   "21e535dc-441c-414b-9d7b-f55ee752c7a9"
+  ],
+  "z": [
+   2.42
+  ]
+ },
+ "BagFull": {
+  "from": [
+   "f72f824e-60c6-48fa-a435-9901ffb4f880"
+  ],
+  "z": [
+   4.26
+  ]
+ },
+ "BagStart": {
+  "from": [
+   "64a65924-e435-46ad-9c8d-067b0c0a834d"
+  ],
+  "z": [
+   4.74
+  ]
+ },
+ "Bank": {
+  "from": [
+   "a72c0987-3e30-45e9-8a36-d3d39205dbd8"
+  ],
+  "z": [
+   4.67
+  ]
+ },
+ "BarrierSlide": {
+  "from": [
+   "03eefd9e-af9e-4505-9757-2596092c7a54"
+  ],
+  "z": [
+   5.36
+  ]
+ },
+ "BaseballBat_Hit": {
+  "from": [
+   "bfa46b87-159a-4580-9f1c-d080e79f33cf",
+   "03c53d6a-7bd9-4e04-b3dd-3e2e312f1ebf"
+  ],
+  "z": [
+   3.01,
+   2.41
+  ]
+ },
+ "BaseballBat_Swing": {
+  "from": [
+   "3904d54f-a58e-453e-b00b-1758973bc7ea",
+   "3be21d86-32b9-4a63-97ac-619dbe10d4af",
+   "e60ae405-8491-4ea3-a939-1f1a60917857"
+  ],
+  "z": [
+   4.87,
+   4.73,
+   4.39
+  ]
+ },
+ "Baton_Hit": {
+  "kept": "best z 1.41"
+ },
+ "Baton_Swing": {
+  "from": [
+   "7843f159-6886-426c-9d36-85f0d8d775f9",
+   "f1dc6045-7965-41de-87f8-4731d2583fd2",
+   "c13b364e-9ee9-40a5-a8f7-2ee14af565d3"
+  ],
+  "z": [
+   3.59,
+   3.36,
+   3.36
+  ]
+ },
+ "BodyFall": {
+  "from": [
+   "c9b55218-c985-49e4-9aec-d3eba1e980db"
+  ],
+  "z": [
+   4.22
+  ]
+ },
+ "BodyHit": {
+  "from": [
+   "78e01551-1b79-4e69-96dc-ed4bccf49a20"
+  ],
+  "z": [
+   4.53
+  ]
+ },
+ "Brush": {
+  "from": [
+   "76a079ba-6814-4f26-b425-d7a11f01dbe2"
+  ],
+  "z": [
+   4.37
+  ]
+ },
+ "Busted": {
+  "kept": "best z 1.27"
+ },
+ "ButtonPress": {
+  "from": [
+   "0a733d2c-826e-4e7a-8f9c-228bbd17b938"
+  ],
+  "z": [
+   2.7
+  ]
+ },
+ "Buy": {
+  "from": [
+   "223a8d23-3f42-44f6-a0c5-ab4aed60b8d0"
+  ],
+  "z": [
+   2.69
+  ]
+ },
+ "Buzzer": {
+  "from": [
+   "76f6cd6d-d2ad-40b9-81b7-a8920204fbb4"
+  ],
+  "z": [
+   4.35
+  ]
+ },
+ "CarCrash": {
+  "from": [
+   "edbbd371-2c7d-4e23-8ccc-becb6db1c9fa"
+  ],
+  "z": [
+   2.69
+  ]
+ },
+ "Carpet_Step": {
+  "from": [
+   "4fab210a-8055-45d5-9aa5-3965467fc996",
+   "8d942488-db96-4a21-9c7c-cd09d84dad42",
+   "65dcd900-b3d3-48a9-85d3-fac06468e41f",
+   "b95e03bd-7d7e-4cd2-85c6-d95b19da9707",
+   "2643a48b-297f-48f2-b680-3d9e4ebd389d",
+   "b1690492-cd44-456a-ba71-e6f52546b5a3",
+   "3ddd4d9f-9754-4309-a6d0-1461fc70c35e",
+   "72da248b-c9ce-48a3-b097-6605337ff2f3"
+  ],
+  "z": [
+   4.19,
+   4.07,
+   4.0,
+   4.0,
+   3.94,
+   3.86,
+   3.61,
+   3.58
+  ]
+ },
+ "CashGain": {
+  "from": [
+   "6b689584-cecf-46b3-b65d-818be8e405aa"
+  ],
+  "z": [
+   4.97
+  ]
+ },
+ "CashOut": {
+  "from": [
+   "4a7a8a4b-8e63-4e14-a183-4cb11218e3bb"
+  ],
+  "z": [
+   2.77
+  ]
+ },
+ "CashPickup": {
+  "from": [
+   "aba2a688-4863-47ce-8247-01ed627b4323"
+  ],
+  "z": [
+   4.81
+  ]
+ },
+ "Casino": {
+  "from": [
+   "e96c5f31-4b30-4120-98fc-8b737a18be04"
+  ],
+  "z": [
+   4.82
+  ]
+ },
+ "City": {
+  "from": [
+   "2c327441-5217-464f-bc6d-35fa34e3fc87"
+  ],
+  "z": [
+   4.02
+  ]
+ },
+ "CityFar": {
+  "from": [
+   "123eafd0-a1f4-4cf2-8297-3cb2fa881c58"
+  ],
+  "z": [
+   2.44
+  ]
+ },
+ "Click": {
+  "from": [
+   "641e51ef-a907-43cd-ad15-c38ebc58e38b"
+  ],
+  "z": [
+   2.1
+  ]
+ },
+ "Close": {
+  "from": [
+   "a7730854-dcb7-464f-816d-2e115a01eba9"
+  ],
+  "z": [
+   2.04
+  ]
+ },
+ "Concrete_Step": {
+  "from": [
+   "04d562fd-0439-47f8-8542-39e977c134d7",
+   "0222b15f-f42f-4328-b736-7fdfb8ef4f49",
+   "2a203a27-1c5a-4297-a12f-24d3923e4418",
+   "aab423cc-6b59-4d93-8d6f-28ef34424deb",
+   "17967387-ff81-4ce9-b45b-3330a4c3eead",
+   "87c5ad89-9a0f-435a-894f-96258519294a",
+   "833368e6-4d39-4d54-b49a-35fd85d295eb",
+   "04d562fd-0439-47f8-8542-39e977c134d7"
+  ],
+  "z": [
+   5.23,
+   4.76,
+   4.67,
+   4.63,
+   4.23,
+   4.09,
+   3.34,
+   5.0
+  ]
+ },
+ "Confirm": {
+  "from": [
+   "7e1bfcaf-b8bd-48c2-9d3b-d8fddc7328d7"
+  ],
+  "z": [
+   3.32
+  ]
+ },
+ "CrateOpen": {
+  "from": [
+   "d144c6d8-7e2e-44cc-a314-f6dbdfa2b5fa"
+  ],
+  "z": [
+   4.09
+  ]
+ },
+ "CrateTick": {
+  "from": [
+   "696aee6f-8a81-4142-a841-82c3b21a9aec"
+  ],
+  "z": [
+   2.83
+  ]
+ },
+ "CrewLevelUp": {
+  "from": [
+   "d81ea62b-8ecc-4e03-a808-0ce354c6f0da"
+  ],
+  "z": [
+   3.52
+  ]
+ },
+ "CrewRecruit": {
+  "kept": "no candidates"
+ },
+ "Crouch": {
+  "from": [
+   "809fba8f-1a72-436f-a975-e4680a3ce121"
+  ],
+  "z": [
+   3.82
+  ]
+ },
+ "Crowbar_Hit": {
+  "from": [
+   "da7c1163-66e7-434a-8bec-7e056cb7d972",
+   "65a5a67e-e9bf-4bc0-8abd-9789cfc2dea1"
+  ],
+  "z": [
+   2.6,
+   2.34
+  ]
+ },
+ "Crowbar_Swing": {
+  "from": [
+   "f1dc6045-7965-41de-87f8-4731d2583fd2",
+   "1fbddd97-208e-47a0-ba02-f59638f9b290",
+   "7843f159-6886-426c-9d36-85f0d8d775f9"
+  ],
+  "z": [
+   3.89,
+   3.79,
+   3.63
+  ]
+ },
+ "Death": {
+  "from": [
+   "847dc988-cb16-43b9-bb73-d2722cc80e3e",
+   "efce60aa-efa2-4be1-b51f-82598bda501a",
+   "4c49a2b8-fa63-47c2-9e86-66054724f25e"
+  ],
+  "z": [
+   5.45,
+   5.35,
+   5.3
+  ]
+ },
+ "Denied": {
+  "from": [
+   "cacc1448-9ae3-4c96-b8fb-0459181f06c4"
+  ],
+  "z": [
+   3.85
+  ]
+ },
+ "Dirt_Step": {
+  "from": [
+   "4389a285-0207-4d80-97ed-12af852d92d2",
+   "cf2b56e9-afac-4f56-819f-a01f4a4fea8f",
+   "103a0cfd-8bfc-46d1-b08a-144cd85e59df",
+   "997b94c2-6830-42c5-833c-e7267036f436",
+   "224899c6-cfe7-4dee-b2f4-749ff093f086",
+   "9047cfa5-d203-4289-be84-5bfe1df0c9b3",
+   "9a25bf00-060c-4649-b695-7abad5564a02",
+   "23fa7a1b-c8c4-4310-8078-0e897daf56fb"
+  ],
+  "z": [
+   6.4,
+   5.8,
+   5.41,
+   5.31,
+   5.25,
+   4.79,
+   4.79,
+   4.04
+  ]
+ },
+ "DoorClose": {
+  "from": [
+   "da4be3f8-8085-4462-a366-5a6f241edf83"
+  ],
+  "z": [
+   4.94
+  ]
+ },
+ "DoorOpen": {
+  "from": [
+   "da8b449d-7206-43e1-8778-8aa1a890780d"
+  ],
+  "z": [
+   3.96
+  ]
+ },
+ "Drop": {
+  "from": [
+   "992e0316-22e0-47cf-9e1e-936e836b2ed5"
+  ],
+  "z": [
+   3.63
+  ]
+ },
+ "EngineLoop": {
+  "from": [
+   "0beef91d-a6bf-4a31-bafe-67febcaa8755"
+  ],
+  "z": [
+   4.07
+  ]
+ },
+ "Equip": {
+  "from": [
+   "07a08acd-a80a-4323-8aa4-30754f5ea709"
+  ],
+  "z": [
+   2.51
+  ]
+ },
+ "Explosion": {
+  "from": [
+   "7f8e46f9-617f-4898-8fa2-5bd3084433bf"
+  ],
+  "z": [
+   4.56
+  ]
+ },
+ "ExplosionFar": {
+  "from": [
+   "5a70b37b-0a07-4a74-a4be-62d325c80943"
+  ],
+  "z": [
+   3.36
+  ]
+ },
+ "Fall": {
+  "from": [
+   "08de947d-b8da-4cd5-9f99-2ee7a9e74786"
+  ],
+  "z": [
+   2.38
+  ]
+ },
+ "FinBoom": {
+  "from": [
+   "4eefa3d1-d85b-422a-91dc-3ae12ee26d03",
+   "aaaa8275-dc5f-474d-a33f-0f2ecd983833"
+  ],
+  "z": [
+   4.14,
+   3.57
+  ]
+ },
+ "FinClub": {
+  "from": [
+   "03c53d6a-7bd9-4e04-b3dd-3e2e312f1ebf",
+   "bfa46b87-159a-4580-9f1c-d080e79f33cf"
+  ],
+  "z": [
+   2.55,
+   2.28
+  ]
+ },
+ "FinFlick": {
+  "from": [
+   "b7ae7822-8ec5-4a82-b6f8-d539b51caa61"
+  ],
+  "z": [
+   3.14
+  ]
+ },
+ "FinPunch": {
+  "from": [
+   "117fb482-12a0-4cdc-ae0a-30725a77ce5f",
+   "05188816-f6f9-4019-bd41-7b950279b114",
+   "b845914c-3c61-4cab-92bc-4ab215c4014e"
+  ],
+  "z": [
+   3.94,
+   3.79,
+   3.52
+  ]
+ },
+ "FinSlap": {
+  "from": [
+   "375fca78-d4ea-429f-9aa5-3801d9e51cf0"
+  ],
+  "z": [
+   4.23
+  ]
+ },
+ "FinSwish": {
+  "from": [
+   "518ead89-8e89-4614-b954-bb7a844f3c42"
+  ],
+  "z": [
+   4.79
+  ]
+ },
+ "FinZoom": {
+  "from": [
+   "3d0e8e5f-aba8-42af-aa5f-85859c4e07d2"
+  ],
+  "z": [
+   4.59
+  ]
+ },
+ "FinisherStamp": {
+  "kept": "no candidates"
+ },
+ "FireAxe_Hit": {
+  "from": [
+   "9cee8fc7-a313-4756-9ead-62db452d235a",
+   "94400083-394b-4c1c-bfc8-12d9568b9c67"
+  ],
+  "z": [
+   3.5,
+   3.38
+  ]
+ },
+ "FireAxe_Swing": {
+  "from": [
+   "59a4e896-b0be-4822-b16f-30ff70d98255",
+   "7751b6ef-7749-4d26-857f-b0e4c3e2a770",
+   "a5f20b2a-4b55-413d-9dff-de6a939c0210"
+  ],
+  "z": [
+   4.19,
+   3.94,
+   3.86
+  ]
+ },
+ "Fists_Hit": {
+  "from": [
+   "78e01551-1b79-4e69-96dc-ed4bccf49a20",
+   "8964b9c0-d5c5-47e3-97df-9a7c8b3a65ef"
+  ],
+  "z": [
+   4.53,
+   3.47
+  ]
+ },
+ "Fists_Swing": {
+  "from": [
+   "6f89faae-61ba-47fd-bd9e-a1a0b7c0f62f",
+   "d949ab89-7baa-4a79-8648-c429ecd5f269",
+   "d3884069-9894-4d58-90a3-2a5200c607a9"
+  ],
+  "z": [
+   4.45,
+   4.44,
+   4.34
+  ]
+ },
+ "GetUp": {
+  "from": [
+   "809fba8f-1a72-436f-a975-e4680a3ce121"
+  ],
+  "z": [
+   3.5
+  ]
+ },
+ "GlassBreak": {
+  "from": [
+   "9d967b1a-9c92-4434-9832-c19b10b2c9b9"
+  ],
+  "z": [
+   6.48
+  ]
+ },
+ "Glass_Step": {
+  "from": [
+   "ac414922-12db-4da7-b8ef-59e7ed9974f0",
+   "55111ec5-7baa-4523-b04a-30008e8164ad",
+   "147c3415-2a2e-462d-83a3-68424fedf639",
+   "62a3053b-1ce1-46d0-a09c-75921dae81c7",
+   "fc5771ee-505f-4f1f-b62e-42ccd88d046f",
+   "55111ec5-7baa-4523-b04a-30008e8164ad",
+   "147c3415-2a2e-462d-83a3-68424fedf639",
+   "55111ec5-7baa-4523-b04a-30008e8164ad"
+  ],
+  "z": [
+   3.59,
+   3.56,
+   3.15,
+   2.76,
+   2.28,
+   3.06,
+   2.46,
+   2.23
+  ]
+ },
+ "Grass_Step": {
+  "from": [
+   "d42e71eb-c9b5-425f-9ff8-d12f9f2fe0d5",
+   "5fdb54ce-4da8-4a6f-8e6b-bf56eed6e8fa",
+   "07267808-57db-49a9-ac35-9bf18f84932c",
+   "d704508d-407e-422d-bada-530d0e352d74",
+   "d42e71eb-c9b5-425f-9ff8-d12f9f2fe0d5",
+   "d42e71eb-c9b5-425f-9ff8-d12f9f2fe0d5",
+   "5fdb54ce-4da8-4a6f-8e6b-bf56eed6e8fa",
+   "5fdb54ce-4da8-4a6f-8e6b-bf56eed6e8fa"
+  ],
+  "z": [
+   4.79,
+   4.52,
+   3.8,
+   2.87,
+   4.18,
+   4.16,
+   4.14,
+   3.27
+  ]
+ },
+ "Gravel_Step": {
+  "from": [
+   "3c2c2253-f7ca-4271-af5b-4302633d950e",
+   "20f0f3e2-1575-47b3-9fe6-f952c143bae0",
+   "4d9dc400-8b7c-4daf-bd34-902afe3f1ac1",
+   "2f117f96-5061-4226-b076-0e9bbc347e28",
+   "c23d312f-388b-44b7-97e5-159039f31bdf",
+   "c074fe1c-0f20-4ad7-a776-7402e36ea878",
+   "3c2c2253-f7ca-4271-af5b-4302633d950e",
+   "3c2c2253-f7ca-4271-af5b-4302633d950e"
+  ],
+  "z": [
+   7.46,
+   5.87,
+   5.42,
+   5.03,
+   4.75,
+   3.15,
+   6.07,
+   6.03
+  ]
+ },
+ "Grunt": {
+  "from": [
+   "f97438ce-783d-4e74-b8a2-e6979c9b9a5e",
+   "44e0bfe0-d12a-43f1-aab0-971499e2981f",
+   "c4521c44-a604-45c9-a8d2-5d153f13c6f5",
+   "25d8f3a9-a33d-42ca-bb6c-573966cc9089"
+  ],
+  "z": [
+   6.77,
+   6.14,
+   5.91,
+   5.72
+  ]
+ },
+ "HackChirp": {
+  "from": [
+   "d03da1be-a8f2-49f3-a576-d4c4c5b2115f"
+  ],
+  "z": [
+   2.66
+  ]
+ },
+ "Hard_Jump": {
+  "kept": "no candidates"
+ },
+ "Hard_Land": {
+  "from": [
+   "e72edaa3-839a-43bb-a503-3a4328a3e9a6"
+  ],
+  "z": [
+   2.65
+  ]
+ },
+ "Headshot": {
+  "from": [
+   "b49c185d-5d81-4551-9bc1-e4d71dcf8a4e"
+  ],
+  "z": [
+   3.34
+  ]
+ },
+ "Heartbeat": {
+  "from": [
+   "c6036b4a-e3e7-4d1d-acbf-b0c22d87b065"
+  ],
+  "z": [
+   4.67
+  ]
+ },
+ "Hitmarker": {
+  "from": [
+   "b9e2d017-ac1a-4118-8b05-b9bd184858eb"
+  ],
+  "z": [
+   2.55
+  ]
+ },
+ "Horn": {
+  "from": [
+   "3aa40eff-5560-45e7-b5dc-3959ccf6aaad"
+  ],
+  "z": [
+   5.4
+  ]
+ },
+ "Hover": {
+  "from": [
+   "aa763a9d-65bd-4f53-b1ad-a38a4dc1e475"
+  ],
+  "z": [
+   2.78
+  ]
+ },
+ "Jump": {
+  "from": [
+   "c01a6f51-c949-4efe-858f-ce153eab6dc5"
+  ],
+  "z": [
+   2.4
+  ]
+ },
+ "KeypadBeep": {
+  "from": [
+   "a45055b8-f23a-430c-9d44-ecf22caec546"
+  ],
+  "z": [
+   3.79
+  ]
+ },
+ "KeypadOk": {
+  "from": [
+   "4d5735c5-0e08-41be-a985-de1c74c37711"
+  ],
+  "z": [
+   4.01
+  ]
+ },
+ "KeypadWrong": {
+  "from": [
+   "ab160561-5f39-407e-8ae4-c0a1deae1e10"
+  ],
+  "z": [
+   2.53
+  ]
+ },
+ "Knife_Hit": {
+  "from": [
+   "bc610829-5c62-4728-a66b-a8425ecbba55",
+   "ee669ed4-7cbf-4bac-a588-c163dee34c07"
+  ],
+  "z": [
+   3.21,
+   3.09
+  ]
+ },
+ "Knife_Swing": {
+  "from": [
+   "34ba7605-bc18-4609-909c-87e4dc25bba9",
+   "5b25b43d-9ffd-412f-999d-e153ef47e301",
+   "8a32cf36-6f55-4563-b3aa-a549c1d7dd5b"
+  ],
+  "z": [
+   4.8,
+   4.69,
+   4.46
+  ]
+ },
+ "Ladder_Step": {
+  "from": [
+   "06a18626-fd6a-4097-9ad6-3ccc1d06308b",
+   "37bee80e-2885-40ef-85f8-dea2c7e8fe48",
+   "4e56a028-a0c2-41cd-84c7-17286a95c901",
+   "bbad01cb-b261-4b0b-a03e-c775e44a7ffc",
+   "9aa0f296-6a77-43c6-9c1e-693c17e9d06d",
+   "06a18626-fd6a-4097-9ad6-3ccc1d06308b",
+   "06a18626-fd6a-4097-9ad6-3ccc1d06308b",
+   "06a18626-fd6a-4097-9ad6-3ccc1d06308b"
+  ],
+  "z": [
+   5.16,
+   4.93,
+   4.05,
+   3.26,
+   2.67,
+   5.12,
+   4.5,
+   4.33
+  ]
+ },
+ "Land": {
+  "from": [
+   "184eca82-09ca-406f-a5c9-4c4ed4485ea6"
+  ],
+  "z": [
+   5.52
+  ]
+ },
+ "LandHard": {
+  "from": [
+   "0c2e623a-093f-41bb-a14d-40c8ecb58647"
+  ],
+  "z": [
+   4.41
+  ]
+ },
+ "Laugh": {
+  "from": [
+   "304f78f0-df7f-455d-93f5-1b6792f38ab2"
+  ],
+  "z": [
+   4.32
+  ]
+ },
+ "LevelUp": {
+  "from": [
+   "ecc9e406-3ad2-4708-a3ef-1c6d5a153777"
+  ],
+  "z": [
+   3.0
+  ]
+ },
+ "LiftDing": {
+  "from": [
+   "a684f80d-b283-4a2c-a88f-3f7982f9dac9"
+  ],
+  "z": [
+   3.74
+  ]
+ },
+ "LiftHum": {
+  "from": [
+   "3ed42140-ff2d-419b-9512-da70a521cb1b"
+  ],
+  "z": [
+   4.55
+  ]
+ },
+ "LockedDoorOpen": {
+  "from": [
+   "3d8244bd-055f-41b4-88f8-c8e9cc47899d"
+  ],
+  "z": [
+   5.1
+  ]
+ },
+ "LockpickClick": {
+  "from": [
+   "a532e48f-6088-4aae-85e9-5da92edf3ba7"
+  ],
+  "z": [
+   2.88
+  ]
+ },
+ "Machete_Hit": {
+  "from": [
+   "186662f6-ab76-4e29-8fa5-13c59eb8c3a0"
+  ],
+  "z": [
+   2.0
+  ]
+ },
+ "Machete_Swing": {
+  "from": [
+   "e2c19433-7e91-4770-b19b-400e06263feb",
+   "518ead89-8e89-4614-b954-bb7a844f3c42",
+   "fccc71cd-0e8d-45a8-972a-894a9231bd72"
+  ],
+  "z": [
+   5.67,
+   5.54,
+   5.29
+  ]
+ },
+ "MetalClang": {
+  "from": [
+   "53291979-7e7d-4bcd-a50c-5b708d08f3e0"
+  ],
+  "z": [
+   3.52
+  ]
+ },
+ "Metal_Step": {
+  "from": [
+   "7c828c10-1485-452b-902d-4d4e93fb4518",
+   "cfcf1874-8b41-4b38-9674-8d4cb01a8c94",
+   "917f762e-20cd-4e92-b26f-4794c74f95eb",
+   "e5193fdb-7f80-4643-9268-fc1f44205178",
+   "7c828c10-1485-452b-902d-4d4e93fb4518",
+   "7c828c10-1485-452b-902d-4d4e93fb4518",
+   "7c828c10-1485-452b-902d-4d4e93fb4518"
+  ],
+  "z": [
+   4.51,
+   4.4,
+   4.06,
+   2.62,
+   4.42,
+   4.36,
+   3.75
+  ]
+ },
+ "Mud_Step": {
+  "from": [
+   "53e1f6e9-74ef-4dff-bae0-ca61de399cb6",
+   "11609177-f271-44ab-9a5d-1fd8914d1eb9",
+   "fe1fe32c-0d00-470a-94f6-2b24e09fdb85",
+   "fd9c8a29-b7b3-4272-b2ea-6bdbb1301004",
+   "2cc66416-8d31-4590-b8be-c3ff5948f83d",
+   "c224bb84-3e54-4d05-b4ee-53ee5b02e49f",
+   "53e1f6e9-74ef-4dff-bae0-ca61de399cb6",
+   "11609177-f271-44ab-9a5d-1fd8914d1eb9"
+  ],
+  "z": [
+   5.79,
+   5.32,
+   5.21,
+   5.16,
+   4.93,
+   4.24,
+   5.08,
+   4.8
+  ]
+ },
+ "Notify": {
+  "from": [
+   "1d6ba21a-7641-479c-980a-f894a043409e"
+  ],
+  "z": [
+   2.05
+  ]
+ },
+ "Open": {
+  "kept": "best z 1.90"
+ },
+ "Park": {
+  "from": [
+   "d38ae247-7b41-414b-b496-21b8e8673782"
+  ],
+  "z": [
+   4.01
+  ]
+ },
+ "Pickup": {
+  "from": [
+   "29cf62e9-9ace-4e8d-81c5-37cccc471aba"
+  ],
+  "z": [
+   3.6
+  ]
+ },
+ "Pistol_Charge": {
+  "from": [
+   "1cdefdfa-b80a-418a-b436-44b297e6f01f"
+  ],
+  "z": [
+   6.46
+  ]
+ },
+ "Pistol_Dry": {
+  "from": [
+   "7fed523f-b869-4669-afe0-e7a69fa16628"
+  ],
+  "z": [
+   3.0
+  ]
+ },
+ "Pistol_Equip": {
+  "from": [
+   "308022d6-9b6e-4c0e-8b4a-eb1238848da5"
+  ],
+  "z": [
+   2.85
+  ]
+ },
+ "Pistol_MagIn": {
+  "from": [
+   "92377284-3ad0-4010-bd27-c9eb2232f5cc"
+  ],
+  "z": [
+   5.88
+  ]
+ },
+ "Pistol_MagOut": {
+  "from": [
+   "60c1a38e-7445-4541-8af8-df42d6d2f92e"
+  ],
+  "z": [
+   5.55
+  ]
+ },
+ "PuzzleFail": {
+  "from": [
+   "a1053a2b-d9e4-4970-bc22-e7fe44703ac6"
+  ],
+  "z": [
+   4.99
+  ]
+ },
+ "PuzzleSuccess": {
+  "kept": "no candidates"
+ },
+ "RPG_Equip": {
+  "kept": "no candidates"
+ },
+ "RPG_Impact": {
+  "from": [
+   "8c54c9c2-618e-41fb-82b0-0d1a20bf0c23"
+  ],
+  "z": [
+   4.75
+  ]
+ },
+ "RPG_Load": {
+  "from": [
+   "bb7c431e-13fa-45bd-a82f-4a5b6e6fccd3"
+  ],
+  "z": [
+   3.43
+  ]
+ },
+ "RPG_Shot1": {
+  "from": [
+   "5c9fd94f-4259-42f2-b61e-28674680cc19"
+  ],
+  "z": [
+   5.4
+  ]
+ },
+ "RevealCommon": {
+  "from": [
+   "e75b58bd-a78c-4cf7-b53c-883c71684f1b"
+  ],
+  "z": [
+   2.11
+  ]
+ },
+ "RevealEpic": {
+  "from": [
+   "62da2629-6714-4bf8-9e99-8d5bd532591d"
+  ],
+  "z": [
+   3.01
+  ]
+ },
+ "RevealLegendary": {
+  "from": [
+   "d8c88876-19f3-44ac-af58-07b9a3315820"
+  ],
+  "z": [
+   3.83
+  ]
+ },
+ "RevealRare": {
+  "from": [
+   "4666ddc9-093b-41bd-9fbe-fc8fa141de97"
+  ],
+  "z": [
+   3.22
+  ]
+ },
+ "Reward": {
+  "from": [
+   "f3bb59f0-e401-46c8-a338-331a54f20576"
+  ],
+  "z": [
+   3.53
+  ]
+ },
+ "Rifle_Charge": {
+  "from": [
+   "c2bf7af6-830b-47c5-a56e-39205ebf69d8"
+  ],
+  "z": [
+   2.61
+  ]
+ },
+ "Rifle_Dry": {
+  "from": [
+   "7fed523f-b869-4669-afe0-e7a69fa16628"
+  ],
+  "z": [
+   2.86
+  ]
+ },
+ "Rifle_Equip": {
+  "from": [
+   "5c40b862-c489-43ad-b061-9cf43ee02fad"
+  ],
+  "z": [
+   3.1
+  ]
+ },
+ "Rifle_MagIn": {
+  "from": [
+   "da3cba6f-ef19-4157-b905-3aabcc438026"
+  ],
+  "z": [
+   5.03
+  ]
+ },
+ "Rifle_MagOut": {
+  "from": [
+   "b60ca0d3-c158-4c60-8ba7-44a70df2d2f2"
+  ],
+  "z": [
+   4.25
+  ]
+ },
+ "RobKaching": {
+  "from": [
+   "4a7a8a4b-8e63-4e14-a183-4cb11218e3bb"
+  ],
+  "z": [
+   4.27
+  ]
+ },
+ "Rubber_Step": {
+  "from": [
+   "e49ba5c3-4d3e-40da-8684-57b5c62cfc35",
+   "332299d5-7cda-4428-8471-642661a94055",
+   "27efc3fa-1699-4848-8f07-73a48ea9c2d6",
+   "136ce969-c268-474d-a9b6-898d6e31c327",
+   "d27f07b2-d4da-44c4-85ae-f0e98c066b4c",
+   "e337a624-7e45-4804-a2b3-df23051f0502",
+   "09ce0f86-cfc2-4057-bd6b-ad6a94925508",
+   "0774a455-580b-44d4-aeaa-efdd47a7ef7a"
+  ],
+  "z": [
+   4.99,
+   4.85,
+   4.53,
+   4.16,
+   4.04,
+   3.93,
+   3.92,
+   3.28
+  ]
+ },
+ "Sand_Step": {
+  "from": [
+   "6764b72f-b289-495a-8612-0d917d8f032a",
+   "e43ccf34-d446-4246-9ec1-bdf2b5498a48",
+   "30034193-7cb4-48b1-8d61-029ba45bd1b0",
+   "640b83b1-c718-49f6-bfa9-2c00d4f33bc0",
+   "9e83a012-d545-4977-8590-01b3010de056",
+   "eab7da63-4f04-4aaa-adca-1db7b07e5d11",
+   "db664250-77b8-49a8-be14-9f2118203514",
+   "c336d681-cf1d-4b82-a1b9-68bed45ab546"
+  ],
+  "z": [
+   4.14,
+   4.06,
+   4.01,
+   3.67,
+   3.66,
+   3.35,
+   3.27,
+   2.12
+  ]
+ },
+ "Shotgun_Charge": {
+  "from": [
+   "c84dbd5a-1d33-485d-8ee3-364ce4c41bd3"
+  ],
+  "z": [
+   6.61
+  ]
+ },
+ "Shotgun_Dry": {
+  "from": [
+   "201fb439-ef69-4349-98e5-17e3155ead4b"
+  ],
+  "z": [
+   2.99
+  ]
+ },
+ "Shotgun_Equip": {
+  "from": [
+   "4afdca63-1f61-49fb-b748-10b346882160"
+  ],
+  "z": [
+   2.42
+  ]
+ },
+ "Shotgun_MagIn": {
+  "from": [
+   "e8577e02-23a4-4ae1-aa6b-850d833590d9"
+  ],
+  "z": [
+   4.86
+  ]
+ },
+ "Shotgun_MagOut": {
+  "from": [
+   "e521ba45-842f-4e3a-8bbf-f65f737f5364"
+  ],
+  "z": [
+   3.9
+  ]
+ },
+ "Shutter": {
+  "from": [
+   "a5cb320c-8121-4e60-aba9-cfec8bf9d119"
+  ],
+  "z": [
+   4.27
+  ]
+ },
+ "SirenLoop": {
+  "from": [
+   "f4ec6f9e-86ff-429e-94ea-0805b8aa4bfb"
+  ],
+  "z": [
+   5.18
+  ]
+ },
+ "SirenShort": {
+  "from": [
+   "0451dc5a-8f92-4f53-9a8b-f2820dbfe777"
+  ],
+  "z": [
+   5.4
+  ]
+ },
+ "Skid": {
+  "from": [
+   "ddfb36dd-18a2-4adc-a0e9-dcdc93bbfed0"
+  ],
+  "z": [
+   4.08
+  ]
+ },
+ "Slosh_Step": {
+  "from": [
+   "53e1f6e9-74ef-4dff-bae0-ca61de399cb6",
+   "967aff04-0f75-4aff-bcd3-844918e37cd9",
+   "db263e4c-544d-47dd-a2ab-b804566b4790",
+   "093120f0-7950-496c-8e2b-75dd627c5c17",
+   "e6d07c62-486a-4e94-b541-30bc7cb0b634",
+   "53e1f6e9-74ef-4dff-bae0-ca61de399cb6",
+   "db263e4c-544d-47dd-a2ab-b804566b4790",
+   "53e1f6e9-74ef-4dff-bae0-ca61de399cb6"
+  ],
+  "z": [
+   5.93,
+   5.56,
+   5.4,
+   5.19,
+   4.22,
+   5.01,
+   4.98,
+   4.85
+  ]
+ },
+ "Snow_Step": {
+  "from": [
+   "81364dc4-dc1c-4302-9308-e981dd85a9ae",
+   "7879b7ad-92d5-4942-8ff8-9ed7ef69042d",
+   "391f5da6-7500-465e-9618-50b2a6984e97",
+   "0352cee2-cee8-4727-a664-41059940d0ef",
+   "eab7da63-4f04-4aaa-adca-1db7b07e5d11",
+   "81364dc4-dc1c-4302-9308-e981dd85a9ae",
+   "81364dc4-dc1c-4302-9308-e981dd85a9ae",
+   "81364dc4-dc1c-4302-9308-e981dd85a9ae"
+  ],
+  "z": [
+   6.19,
+   5.41,
+   5.23,
+   4.1,
+   3.11,
+   5.97,
+   5.47,
+   4.92
+  ]
+ },
+ "Soft_Jump": {
+  "kept": "no candidates"
+ },
+ "Soft_Land": {
+  "from": [
+   "e1d41654-f12c-4bce-a7b9-9dd21852514a",
+   "0c2e623a-093f-41bb-a14d-40c8ecb58647",
+   "51ac1aef-f589-4407-aa6f-1374f71081f1"
+  ],
+  "z": [
+   3.89,
+   3.83,
+   3.21
+  ]
+ },
+ "Splash": {
+  "from": [
+   "002ddd13-1f89-45ec-8e71-cf6f452b6307"
+  ],
+  "z": [
+   4.6
+  ]
+ },
+ "Squelch": {
+  "from": [
+   "4f4676af-022f-41f1-908d-7375d27703d9"
+  ],
+  "z": [
+   5.57
+  ]
+ },
+ "SupplyDrop": {
+  "from": [
+   "20a252a1-de58-4b87-9157-d83c6e3416cf"
+  ],
+  "z": [
+   4.76
+  ]
+ },
+ "SupplyPickup": {
+  "from": [
+   "64a65924-e435-46ad-9c8d-067b0c0a834d"
+  ],
+  "z": [
+   4.48
+  ]
+ },
+ "Tab": {
+  "from": [
+   "46e552bd-e2e9-44df-999f-e51983902e1b"
+  ],
+  "z": [
+   4.05
+  ]
+ },
+ "Tile_Step": {
+  "from": [
+   "759401df-7280-4bdc-8d36-66aeb878e3aa",
+   "c592cbac-fed6-4876-a637-aae69a1d2605",
+   "d078643f-b208-49c3-b998-58b12c7e1af4",
+   "352dbfd2-d20e-4434-aaa2-33eb24270c22",
+   "1acd0701-d910-44ed-b24c-5a7c59379d44",
+   "ad9a07da-798a-4cfe-987d-3b7c36ee83c9",
+   "c618d7ac-9f49-4b16-8bed-c0bccda81a50",
+   "66f3840c-a662-4886-a37a-9891c64709bf"
+  ],
+  "z": [
+   5.85,
+   4.87,
+   4.56,
+   4.33,
+   3.61,
+   3.59,
+   3.57,
+   3.42
+  ]
+ },
+ "TimerTick": {
+  "from": [
+   "b169dcdf-1050-4dda-a82f-9202fdb53d10"
+  ],
+  "z": [
+   3.11
+  ]
+ },
+ "TimerUrgent": {
+  "from": [
+   "5a7b0a43-8c4e-4846-80bc-02228774f1ca"
+  ],
+  "z": [
+   5.23
+  ]
+ },
+ "Toggle": {
+  "from": [
+   "533ed591-d19a-415a-9fa3-e1e70c7d1947"
+  ],
+  "z": [
+   2.82
+  ]
+ },
+ "Type": {
+  "from": [
+   "3057732f-6de3-4bfd-9503-419365a1a63c"
+  ],
+  "z": [
+   4.4
+  ]
+ },
+ "Underpass": {
+  "from": [
+   "c580cabf-3d5c-4913-bd81-0a655bd2585c"
+  ],
+  "z": [
+   3.1
+  ]
+ },
+ "Upgrade": {
+  "from": [
+   "d81ea62b-8ecc-4e03-a808-0ce354c6f0da"
+  ],
+  "z": [
+   4.94
+  ]
+ },
+ "VaultDoorOpen": {
+  "from": [
+   "4abcc968-b619-4457-916e-8b893cc78fe2"
+  ],
+  "z": [
+   5.22
+  ]
+ },
+ "VaultLock": {
+  "from": [
+   "4a3c771f-ba87-4931-9788-1b4dd5726540"
+  ],
+  "z": [
+   4.86
+  ]
+ },
+ "WantedClear": {
+  "kept": "best z -0.74"
+ },
+ "WantedUp": {
+  "kept": "best z 1.72"
+ },
+ "Wasted": {
+  "kept": "best z 1.44"
+ },
+ "Wet_Jump": {
+  "from": [
+   "ebad8d5c-3942-4b62-a2ad-7e634b784bf2",
+   "967aff04-0f75-4aff-bcd3-844918e37cd9",
+   "53e1f6e9-74ef-4dff-bae0-ca61de399cb6"
+  ],
+  "z": [
+   3.95,
+   3.48,
+   2.95
+  ]
+ },
+ "Wet_Land": {
+  "from": [
+   "0314d9ec-0c64-476c-982f-e3f2362df9bc"
+  ],
+  "z": [
+   4.3
+  ]
+ },
+ "Whoosh": {
+  "from": [
+   "d81d654b-d66e-44a8-98a3-3b97cadd3f8e"
+  ],
+  "z": [
+   4.81
+  ]
+ },
+ "WireCut": {
+  "from": [
+   "9e382fc0-1c16-424a-a660-d0e57778758e"
+  ],
+  "z": [
+   3.55
+  ]
+ },
+ "WoodSnap": {
+  "from": [
+   "62b8284f-93a9-47a5-b886-596ab3d28f8b"
+  ],
+  "z": [
+   3.65
+  ]
+ },
+ "Wood_Jump": {
+  "kept": "no candidates"
+ },
+ "Wood_Land": {
+  "from": [
+   "371002e5-20e7-458f-8ed6-db349b90c85e",
+   "0560c9ae-61a4-401c-8e87-8f043c1efbe7",
+   "371002e5-20e7-458f-8ed6-db349b90c85e"
+  ],
+  "z": [
+   4.86,
+   3.55,
+   4.56
+  ]
+ },
+ "Wood_Step": {
+  "from": [
+   "ce3d5d4a-59b9-424c-801e-00fb2aa11ce3",
+   "4358d759-1e9f-43b8-94b6-55c332da6b0c",
+   "9e7974cf-b998-4277-8c87-ebddbf93daee",
+   "b37057dc-ba68-48b5-8dd1-5fae421f17c1",
+   "97a4f784-892f-4865-b5c8-6bb78c599810",
+   "34d193b2-5992-48e2-919e-044e791b5b76",
+   "11e66316-fb1d-4a08-9061-77eae414e37e",
+   "05ebc3c7-461f-4305-8bf8-2b61f0bf12e0"
+  ],
+  "z": [
+   4.77,
+   4.75,
+   4.49,
+   4.46,
+   4.34,
+   3.77,
+   3.49,
+   3.47
+  ]
+ },
+ "XpTick": {
+  "from": [
+   "8d81faaa-ce99-4a41-a02d-7f8fa7796849"
+  ],
+  "z": [
+   2.41
+  ]
+ },
+ "gun Battle": {
+  "best": 5.69,
+  "cuts": 5,
+  "recordings": 5
+ },
+ "gun LMG": {
+  "best": 6.89,
+  "cuts": 12,
+  "recordings": 7
+ },
+ "gun PistolAuto": {
+  "best": 5.49,
+  "cuts": 5,
+  "recordings": 4
+ },
+ "gun PistolHeavy": {
+  "best": 5.49,
+  "cuts": 7,
+  "recordings": 6
+ },
+ "gun PistolLight": {
+  "best": 4.99,
+  "cuts": 13,
+  "recordings": 11
+ },
+ "gun Rifle": {
+  "best": 6.54,
+  "cuts": 9,
+  "recordings": 8
+ },
+ "gun SMG": {
+  "best": 6.93,
+  "cuts": 6,
+  "recordings": 6
+ },
+ "gun Shotgun": {
+  "best": 5.6,
+  "cuts": 14,
+  "recordings": 14
+ },
+ "gun Suppressed": {
+  "best": 5.32,
+  "cuts": 14,
+  "recordings": 14
+ }
+}

@@ -129,3 +129,6 @@ From Edit, WorldSpec fails "cashiers: expected 3, got 0": `SlowFoodsServer` tags
 
 ## A suite case that needs the game's own modules fails from the MCP thread (2026-12-09)
 Three `ProfileAdoption_Test` cases (a Police kill, and the two `CashService.hydrate` cases) read hydrators that the game's Scripts register. Run from `execute_luau` they get the MCP thread's module copies and fail. Run the suite from a temporary Script in ServerScriptService (it writes its result to an attribute), and it passes 473 / 473. Run in Edit, 16 Play-only cases fail by design. [[70 Batches/2026-12-09 Overnight Stomp Crawl Finishers First Person Cuffs Turfs Cars Crew Looks Legend Damage|2026-12-09 Overnight Stomp Crawl Finishers First Person Cuffs Turfs Cars Crew Looks Legend Damage]]
+
+## HttpService in a Play server context (2026-12-10)
+`execute_luau` in the Server datamodel during Play cannot fetch from the local mirror server ("Assistant HTTP permissions are not configured"); Edit can. Push in Edit, or paste a probe's source inline. [[70 Batches/2026-12-10 Openverse Sound Revamp|2026-12-10 Openverse Sound Revamp]]

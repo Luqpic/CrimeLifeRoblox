@@ -51,8 +51,8 @@ Config.HeartbeatRate = 10
 -- Sound instances on each object's attach part, same pattern as SlowFoods/
 -- the Bank, never constructed or read from this table at runtime.
 Config.Sounds = {
-	RegisterRob = "rbxassetid://105714245524665",
-	ATMRob = "rbxassetid://105714245524665",
+	RegisterRob = "rbxassetid://120062800365208",
+	ATMRob = "rbxassetid://120062800365208",
 }
 
 -- Debug stays mutable so integration runs can shorten the lifecycle, same
