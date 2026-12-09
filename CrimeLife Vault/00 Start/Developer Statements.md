@@ -284,6 +284,9 @@ The full wording of each request is in [[Original Prompts]]; every picker answer
 - **Animation route:** "remake the last 10 finishers wiht our blender skill /animate-roblox-characters This will be our official route for aniamtion from now on". No route picker any more.
 - Repo: "Yes push, from now on. You push every major change". [[90 Reference/Original Prompts/Tycoon/2026-12-09 Overnight Stomp Crawl Finishers First Person Cuffs Turfs Cars Crew Looks Anims Legend Damage Kiryu|prompt]] [[70 Batches/2026-12-09 Overnight Stomp Crawl Finishers First Person Cuffs Turfs Cars Crew Looks Legend Damage|2026-12-09 Overnight Stomp Crawl Finishers First Person Cuffs Turfs Cars Crew Looks Legend Damage]]
 
+## AI combat (2026-12-09 afternoon)
+- **AI fights must be lively:** "You need study and improve teh AI combat system, it feels sluggish, unresponsive and not chaotic enough"; "improve teh responsiveness of the combat between AI, find more ideas on how we can make teh ai combat feel more entertaining to watch". Between NPCs: no wind-up, everyone shoots, hit reactions, about 4 s a kill, strafing, lunges, no stacking, crew finishers, callouts, throwables. [[90 Reference/Original Prompts/Tycoon/2026-12-09 AI Combat Responsive Chaotic Entertaining|prompt]] [[70 Batches/2026-12-09 AI Combat Speed Movement Spectacle|2026-12-09 AI Combat Speed Movement Spectacle]]
+
 ## Player text and content
 - No dash as punctuation in player text (OBT rule, 2026-10-25, carried over). [[Player-Facing Text]]
 - Keep blood non-realistic; ask before anything that could raise the maturity label. [[Content Maturity Rules]]

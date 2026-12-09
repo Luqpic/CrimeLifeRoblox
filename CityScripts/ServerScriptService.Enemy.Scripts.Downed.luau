@@ -58,7 +58,9 @@ function Downed.willDown(model: Instance): boolean
 		return humanoid.Health <= humanoid.MaxHealth * Downed.CIVILIAN_AT
 	end
 	if CollectionService:HasTag(model, ENEMY_TAG) then
-		return not model:GetAttribute("Wounded") and humanoid.Health <= humanoid.MaxHealth * Downed.DOWN_AT
+		-- (never a player's crew member: its revive and defeat are Crew.CrewService's, 2026-12-09 afternoon)
+		return not model:GetAttribute("Wounded") and model:GetAttribute("Faction") ~= "Crew"
+			and humanoid.Health <= humanoid.MaxHealth * Downed.DOWN_AT
 	end
 	return false
 end
@@ -215,6 +217,21 @@ function Downed.listen()
 			return
 		end
 		local theirs = attacker.Character and attacker.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+		Downed.start(model, if theirs then theirs.Position else nil)
+	end)
+	-- An NPC's hit downs a gang member or an officer too (2026-12-09 afternoon, picker "Hit reactions between NPCs"; the
+	-- crew finish them, Crew.CrewService): Blaster's Tagged carries every shooter (Damaged only players'). (willDown leaves
+	-- the crew out.)
+	ServerScriptService.Blaster.Events.Tagged.Event:Connect(function(attacker: unknown, humanoid: unknown)
+		if typeof(attacker) ~= "Instance" or not attacker:IsA("Model") or typeof(humanoid) ~= "Instance"
+			or not humanoid:IsA("Humanoid") then
+			return
+		end
+		local model = humanoid.Parent
+		if not (model and model:IsA("Model")) or not CollectionService:HasTag(model, ENEMY_TAG) or not Downed.willDown(model) then
+			return
+		end
+		local theirs = attacker:FindFirstChild("HumanoidRootPart") :: BasePart?
 		Downed.start(model, if theirs then theirs.Position else nil)
 	end)
 end

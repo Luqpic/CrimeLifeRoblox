@@ -54,6 +54,23 @@ Combat.FALLOFF_MIN = 0.5
 Combat.ARMOR_PER_LEVEL = 0.004
 Combat.ARMOR_MAX = 0.25
 
+-- === NPC against NPC (2026-12-09 afternoon) ===
+-- Developer: "it feels sluggish, unresponsive and not chaotic enough ... improve teh responsiveness of the combat between
+-- AI"; pickers "Instant reactions", "Everyone shoots", "Hit reactions between NPCs", kill time "About 4 s".
+-- A gunfight with an NPC target (crew, gangs, police against each other) has no aim line and no shooter tokens (those
+-- are for the player's sake): NPC_REACTION before the first shot, NPC_SEMI_MIN_INTERVAL between semi-automatic shots,
+-- NPC_BURST_PAUSE_MIN to MAX between bursts; its hits deal NPC_VS_NPC_DAMAGE x (falloff kept). Fighting NPCs think every
+-- FIGHT_THINK_INTERVAL seconds (Constants.THINK_INTERVAL otherwise).
+Combat.NPC_REACTION = 0.15
+Combat.NPC_SEMI_MIN_INTERVAL = 0.25
+Combat.NPC_BURST_PAUSE_MIN = 0.25
+Combat.NPC_BURST_PAUSE_MAX = 0.5
+Combat.NPC_VS_NPC_DAMAGE = 2.5
+-- A player's crew member takes less (measured: at x2.5 four Smugglers dropped Agent 47 in 4.4 s and the crew of three in
+-- 10 s, before it could do much): NPC_ON_CREW_DAMAGE x.
+Combat.NPC_ON_CREW_DAMAGE = 1.5
+Combat.FIGHT_THINK_INTERVAL = 0.1
+
 -- === Out-of-combat regen ===
 -- REGEN_DELAY seconds after a character last lost health it heals REGEN_PER_SECOND of its max health a second,
 -- in REGEN_TICK steps, until full.
@@ -63,7 +80,17 @@ Combat.REGEN_TICK = 0.5
 
 local random = Random.new()
 
-function Combat.reactionTime(isAutomatic: boolean): number
+-- Whether `target` (an NPC's target: a Player, or an NPC's Model) is a player: the player-facing rules (aim line,
+-- tokens, the slower pace) apply only then.
+function Combat.atPlayer(target: unknown): boolean
+	return typeof(target) == "Instance" and target:IsA("Player")
+end
+
+-- `vsNpc`: the target is an NPC (NPC_REACTION, no aim line).
+function Combat.reactionTime(isAutomatic: boolean, vsNpc: boolean?): number
+	if vsNpc then
+		return Combat.NPC_REACTION
+	end
 	return if isAutomatic then Combat.REACTION_TIME_AUTO else Combat.REACTION_TIME_SEMI
 end
 
@@ -79,16 +106,21 @@ end
 
 -- Seconds between two shots of a burst: the weapon's own cooldown (60 / rateOfFire), and for a semi-automatic at
 -- least SEMI_MIN_INTERVAL.
-function Combat.shotInterval(isAutomatic: boolean, cooldown: number): number
-	return if isAutomatic then cooldown else math.max(cooldown, Combat.SEMI_MIN_INTERVAL)
+function Combat.shotInterval(isAutomatic: boolean, cooldown: number, vsNpc: boolean?): number
+	return if isAutomatic then cooldown
+		else math.max(cooldown, if vsNpc then Combat.NPC_SEMI_MIN_INTERVAL else Combat.SEMI_MIN_INTERVAL)
 end
 
 function Combat.burstShots(rng: Random?): number
 	return (rng or random):NextInteger(Combat.BURST_SHOTS_MIN, Combat.BURST_SHOTS_MAX)
 end
 
-function Combat.burstPause(rng: Random?): number
-	return Combat.BURST_PAUSE_MIN + (rng or random):NextNumber() * (Combat.BURST_PAUSE_MAX - Combat.BURST_PAUSE_MIN)
+function Combat.burstPause(rng: Random?, vsNpc: boolean?): number
+	local low, high = Combat.BURST_PAUSE_MIN, Combat.BURST_PAUSE_MAX
+	if vsNpc then
+		low, high = Combat.NPC_BURST_PAUSE_MIN, Combat.NPC_BURST_PAUSE_MAX
+	end
+	return low + (rng or random):NextNumber() * (high - low)
 end
 
 function Combat.rangeFalloff(distance: number): number
@@ -104,6 +136,11 @@ end
 function Combat.npcDamage(damage: number, distance: number, level: number?): number
 	local armor = if level then Combat.armor(level) else 0
 	return damage * Combat.rangeFalloff(distance) * (1 - armor)
+end
+
+-- What an NPC's hit of `damage` (falloff already in) does to another NPC (`onCrew`: a player's crew member).
+function Combat.npcOnNpc(damage: number, onCrew: boolean?): number
+	return damage * (if onCrew then Combat.NPC_ON_CREW_DAMAGE else Combat.NPC_VS_NPC_DAMAGE)
 end
 
 -- Health after `dt` seconds of regen, `sinceHurt` seconds after the last loss. Nothing while dead or full.

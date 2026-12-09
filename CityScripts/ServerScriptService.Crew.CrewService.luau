@@ -38,6 +38,7 @@ local ENEMY_TAG = require(ReplicatedStorage.Enemy.Constants).ENEMY_TAG
 local RosterService = require(script.Parent.RosterService)
 local CrewAbilities = require(script.Parent.CrewAbilities)
 local WeaponAnims = require(script.Parent.WeaponAnims)
+local Callouts = require(ServerScriptService.Enemy.Scripts.Callouts)
 
 local CrewService = {}
 CrewService.TEMPLATE = "Offender"
@@ -82,6 +83,8 @@ export type Member = {
 	prop: Model?, -- what it holds while relaxed, and that clip (Crew.Config.holdProp)
 	propTrack: AnimationTrack?,
 	calmSince: number?, -- when it last became calm and still (os.clock)
+	finishing: Model?, -- the downed or dazed hostile it is walking up to finish (`finishStep`)
+	fought: boolean?, -- it was fighting at the last tick (a cheer when the fight is over)
 }
 CrewService.crews = {} :: { [Player]: { [number]: Member } } -- by slot
 
@@ -784,6 +787,75 @@ end
 -- what Crew.CrewAbilities (the clip abilities, 2026-12-06) uses from here
 local ABILITY_CTX = { alive = alive, news = RosterService.news, ownerParts = ownerParts, burst = burst }
 
+-- Crew finishers (2026-12-09 afternoon, developer: "find more ideas on how we can make teh ai combat feel more entertaining
+-- to watch"; picker "Crew finishers": "A crew member walks up to a downed or dazed gang member and plays one of our
+-- finisher moves on them (the same clips you use)"): a hostile within FINISH_LOOK studs that is down and crawling or
+-- dazed (fighters leave it alone: EnemyAI.outOfFight) is claimed by one member (FINISH_CHANCE, rolled once a body), who
+-- runs to it and finishes it (Enemy.Scripts.Finishers.npcFinish). It gives up when the body gets up, dies, is finished
+-- by someone else or ends up FINISH_LOOK + 20 studs away. True while it is busy with one (the tick does nothing else).
+CrewService.FINISH_LOOK = 30
+CrewService.FINISH_CHANCE = 0.75
+local finishRolled: { [Model]: boolean } = setmetatable({}, { __mode = "k" }) :: any
+local finishClaimed: { [Model]: Member } = setmetatable({}, { __mode = "k" }) :: any
+
+local function finishStep(member: Member, ai: any, EnemyAI: any): boolean
+	local Finishers = require(ServerScriptService.Enemy.Scripts.Finishers) :: any
+	local now = os.clock()
+	local body = member.finishing
+	if body then
+		local humanoid = body:FindFirstChildOfClass("Humanoid")
+		local bodyRoot = body.PrimaryPart
+		local d = if bodyRoot then (bodyRoot.Position - ai.rootPart.Position).Magnitude else math.huge
+		if now < (ai.moveLockUntil or 0) and body:GetAttribute("TakenDown") == true then
+			return true -- its own move under way
+		end
+		if not (humanoid and bodyRoot and body.Parent) or not Finishers.npcCanFinish(body) or d > CrewService.FINISH_LOOK + 20 then
+			member.finishing = nil
+			finishClaimed[body] = nil
+			return false
+		end
+		if d <= Finishers.NPC_RANGE then
+			member.finishing = nil
+			finishClaimed[body] = nil
+			if Finishers.npcFinish(ai, humanoid) then
+				Callouts.say(ai.character, "Finish")
+				return true
+			end
+			return false
+		end
+		ai.moveLockUntil = now + CrewService.TICK + 0.1 -- (EnemyAI.think waits: this walk is the member's)
+		ai:_followPath(bodyRoot.Position, ai.config.chaseSpeed, now)
+		ai:_updateLocomotionAnimation()
+		return true
+	end
+	if ai.peaceful or ai.state == EnemyAI.State.Dead or now < (ai.moveLockUntil or 0) then
+		return false
+	end
+	local best, bestDistance = nil, CrewService.FINISH_LOOK
+	for _, e in EnemyAI.getLive() do
+		local model = e.character
+		if e ~= ai and not finishClaimed[model] and Finishers.npcCanFinish(model) and ai:_hostileTo(model) then
+			local d = (e.rootPart.Position - ai.rootPart.Position).Magnitude
+			if d <= bestDistance then
+				best, bestDistance = model, d
+			end
+		end
+	end
+	if not best then
+		return false
+	end
+	if finishRolled[best] == nil then
+		finishRolled[best] = math.random() < CrewService.FINISH_CHANCE
+	end
+	if not finishRolled[best] then
+		return false
+	end
+	finishClaimed[best] = member
+	member.finishing = best
+	relax(member, ai, false)
+	return true
+end
+
 local function tick(member: Member, EnemyAI: any)
 	local ai = member.ai
 	if not ai then
@@ -816,6 +888,16 @@ local function tick(member: Member, EnemyAI: any)
 	then
 		ai:_setState(EnemyAI.State.Patrol)
 	end
+	if finishStep(member, ai, EnemyAI) then
+		member.calmSince = nil
+		return
+	end
+	-- a cheer when its fight is over (2026-12-09 afternoon, picker "Callouts and taunts"; Enemy.Scripts.Callouts)
+	local fighting = ai.state == EnemyAI.State.Chase or ai.state == EnemyAI.State.Attack
+	if member.fought and not fighting and ai.target == nil then
+		Callouts.say(ai.character, "Cheer", 0.5)
+	end
+	member.fought = fighting
 	-- calm (no fight) and standing RELAX_AFTER s: the weapon goes away and the character's own idle shows
 	local calm = ai.state == EnemyAI.State.Patrol and ai.target == nil and ai.currentLocomotionSet == "idle"
 		and not member.moving

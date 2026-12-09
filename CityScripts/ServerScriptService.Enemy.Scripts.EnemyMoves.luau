@@ -31,6 +31,16 @@ EnemyMoves.ROLL_SPEED = 24
 EnemyMoves.DODGE_CHANCE = 0.3
 EnemyMoves.DODGE_COOLDOWN = 4
 EnemyMoves.COVER_ROLL_MIN = 6
+-- Melee lunges (2026-12-09 afternoon, picker "Melee lunges": a crowbar crew member chased a Smuggler for 9 s before its
+-- first swing): a melee fighter LUNGE_MIN to LUNGE_RANGE studs from its target dashes in over LUNGE_SECONDS to
+-- LUNGE_STOP short of it (the CrewDash clip: a low gather and a palm strike), at most once per LUNGE_COOLDOWN; it swings
+-- at once on arrival. Against an NPC the arrival is a shoulder charge: the target staggers CHARGE_STUN seconds.
+EnemyMoves.LUNGE_MIN = 5
+EnemyMoves.LUNGE_RANGE = 16
+EnemyMoves.LUNGE_SECONDS = 0.3
+EnemyMoves.LUNGE_STOP = 2.8
+EnemyMoves.LUNGE_COOLDOWN = 2.2
+EnemyMoves.CHARGE_STUN = 0.45
 
 type Cast = (Vector3, Vector3) -> RaycastResult?
 
@@ -253,6 +263,65 @@ function EnemyMoves.rollTo(ai: any, target: Vector3): boolean
 	task.delay(EnemyMoves.ROLL_SECONDS, function()
 		if not ai.destroyed and humanoid.Health > 0 and humanoid.WalkSpeed == EnemyMoves.ROLL_SPEED then
 			humanoid.WalkSpeed = ai.config.walkSpeed
+		end
+	end)
+	return true
+end
+
+-- Pure: how far a lunge from `from` at a target at `to` goes along the ground (nil: out of LUNGE_MIN to LUNGE_RANGE).
+function EnemyMoves.lungeReach(from: Vector3, to: Vector3): number?
+	local d = Vector3.new(to.X - from.X, 0, to.Z - from.Z).Magnitude
+	if d < EnemyMoves.LUNGE_MIN or d > EnemyMoves.LUNGE_RANGE then
+		return nil
+	end
+	return d - EnemyMoves.LUNGE_STOP
+end
+
+-- A melee fighter's lunge at `targetRoot` (see the top). True when it went; `onArrive` runs when it lands.
+function EnemyMoves.lunge(ai: any, targetRoot: BasePart, onArrive: (() -> ())?): boolean
+	local now = os.clock()
+	if busy(ai, now) or now - (ai.lastLunge or -math.huge) < EnemyMoves.LUNGE_COOLDOWN then
+		return false
+	end
+	local root: BasePart = ai.rootPart
+	local reach = EnemyMoves.lungeReach(root.Position, targetRoot.Position)
+	if not reach then
+		return false
+	end
+	local flat = Vector3.new(targetRoot.Position.X - root.Position.X, 0, targetRoot.Position.Z - root.Position.Z).Unit
+	local destination = root.Position + flat * reach
+	if ai._leashed then
+		destination = ai:_leashed(destination)
+	end
+	if worldCast(root.Position, destination - root.Position) or not worldCast(destination, -Vector3.yAxis * (EnemyMoves.ROOT_HEIGHT + 3)) then
+		return false -- a wall in the way, or no ground
+	end
+	ai.lastLunge = now + math.random() * 0.6 -- (two brawlers do not lunge in step)
+	ai.moveLockUntil = now + EnemyMoves.LUNGE_SECONDS
+	ai:_clearPath()
+	local humanoid: Humanoid = ai.humanoid
+	local speed = (destination - root.Position).Magnitude / EnemyMoves.LUNGE_SECONDS
+	humanoid.WalkSpeed = speed
+	humanoid:MoveTo(destination)
+	local animator = humanoid:FindFirstChildOfClass("Animator")
+	if animator then
+		ai.lungeTracks = ai.lungeTracks or {}
+		local Clips = require(ReplicatedStorage.Combat.Clips) :: any
+		local track = Clips.track(animator, "CrewDash", ai.lungeTracks)
+		if track then
+			track.Priority = Enum.AnimationPriority.Action3
+			track:Play(0.05, 1, 1.4)
+		end
+	end
+	task.delay(EnemyMoves.LUNGE_SECONDS, function()
+		if ai.destroyed or humanoid.Health <= 0 then
+			return
+		end
+		if humanoid.WalkSpeed == speed then
+			humanoid.WalkSpeed = ai.config.chaseSpeed
+		end
+		if onArrive then
+			onArrive()
 		end
 	end)
 	return true

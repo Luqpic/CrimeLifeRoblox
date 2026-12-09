@@ -78,3 +78,13 @@ Calls about guns, melee and how hits land. The code is in [[Weapons and Blaster]
   - The Legendaries keep their own weapon only: one carry each. Kiryu gets a guard and keeps the Fists' punches.
 - [[70 Batches/2026-12-09 Crew Weapon Animations|2026-12-09 Crew Weapon Animations]]
 
+## NPC fights (2026-12-09 afternoon)
+[[70 Batches/2026-12-09 AI Combat Speed Movement Spectacle|2026-12-09 AI Combat Speed Movement Spectacle]]. Picker answers: "Instant reactions", "Everyone shoots", "Hit reactions between NPCs", all four movement options,
+"Crew finishers", "Callouts and taunts", "Throwables", kill time "About 4 s".
+
+Claude's calls:
+- **Player rules stay for players:** the aim line, the two-shooter cap and the slower pace apply only when an NPC targets a player (`Combat.atPlayer`).
+- **The crew takes x1.5, not x2.5:** measured at x2.5, four Smugglers wiped the crew of three in 10 s.
+- **Downed and dazed bodies are left alone** by every fighter (`EnemyAI.outOfFight`), so a crew member (or the player) can finish them.
+- **Gangs move and throw at players too:** strafing, lunges and throws apply to every target, players included. A grenade's ring shows where it lands for the whole flight. The developer may restrict it to NPC targets.
+- **Gang grenades hurt civilians in them:** `canDamageHumanoid`, the same as their bullets.

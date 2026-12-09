@@ -1,8 +1,8 @@
 ---
 type: system
 tags: [system, enemies, npc-ai, fps]
-updated: 2026-12-08
-sources: ["70 Batches/2026-11-17 Known Issues Pass.md", "70 Batches/2026-11-17 Police and Wanted.md", "CLAUDE.md (Instance tree, Systems)", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Enemy-AI-6-Types.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Enemy-Roster-Rework-3-New-Recruits.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Miss-Tracers-And-Spawn-Cap.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/Enemy-Spread-Spawn-Rate-And-Slot-Click-Equip.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Clustered-Enemies-Stop-Attacking.md", "CrimeLifeRoblox/CrimeLife Vault/90 Reference/Original Prompts/FPSSystem/FPS-Enemy-AI-6-Types.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-1-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-1-review.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
+updated: 2026-12-09
+sources: ["[[2026-12-09 AI Combat Speed Movement Spectacle]]", "70 Batches/2026-11-17 Known Issues Pass.md", "70 Batches/2026-11-17 Police and Wanted.md", "CLAUDE.md (Instance tree, Systems)", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Enemy-AI-6-Types.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Enemy-Roster-Rework-3-New-Recruits.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Miss-Tracers-And-Spawn-Cap.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/Enemy-Spread-Spawn-Rate-And-Slot-Click-Equip.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Clustered-Enemies-Stop-Attacking.md", "CrimeLifeRoblox/CrimeLife Vault/90 Reference/Original Prompts/FPSSystem/FPS-Enemy-AI-6-Types.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-1-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-1-review.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
 # Enemies and Spawner
@@ -184,3 +184,19 @@ A player's crew members are `EnemyAI`s of faction `Crew` ([[Crew]]).
 - Each gang's turf is one block of one ground: a box in `Workspace.PatrolKeepOut` (`GangTurf_<Gang>Spawner`). `EnemySpawner` hands the box that holds the spawn to the config as `leashBox`; `EnemyAI:_leashed` and `_patrolPoint` keep the gang `LEASH_BOX_INSET` (4) studs inside it. `TurfService.floorOf` reads the ground under the pad.
 - A pad follows its preview rig (`EditRig.take`): move both in Edit ([[Physics and Character Traps]]).
 - Melee engages at `MELEE_ENGAGE_FRACTION` (0.9) of its reach whatever the template's `engageRangeFraction` (the gunman's 0.1 left crew brawlers at 0.6 studs, never swinging). [[70 Batches/2026-12-08 Evening Turf Blocks Crew Menu Icons Own Weapons Civilian Faces|2026-12-08 Evening Turf Blocks Crew Menu Icons Own Weapons Civilian Faces]]
+
+## NPC against NPC (2026-12-09 afternoon)
+Developer: "it feels sluggish, unresponsive and not chaotic enough". [[70 Batches/2026-12-09 AI Combat Speed Movement Spectacle|2026-12-09 AI Combat Speed Movement Spectacle]]
+- **Pace** (`Combat.NPC_*`, `Combat.atPlayer`): against an NPC target, no aim line, no shooter tokens, a 0.15 s reaction, semi-automatics at 0.25 s, bursts 0.25 to 0.5 s apart, cover rarer and shorter (`Tactics.NPC_COVER_*`). A fighting NPC thinks every `Combat.FIGHT_THINK_INTERVAL` 0.1 s. Players' rules unchanged.
+- **Damage** (Blaster `ShotResolver`): an NPC's hit on an ENEMY_TAG body x`NPC_VS_NPC_DAMAGE` 2.5, on a crew member x`NPC_ON_CREW_DAMAGE` 1.5. Its hit gets `HitReaction.react` as a player's does; `Downed` also listens to Tagged from NPC shooters (never a crew member: `willDown`).
+- **`EnemyAI.outOfFight(model)`:** a body that is Downed, Wounded or TakenDown is no target (`_findHostileNpc`, `_targetHumanoid`, `_isTargetDead`).
+- **Movement:**
+  - `_strafe(now, aim, everyMin, everyMax, step)` for every gunman holding its ground (Tactic `Strafe`) and the police suppressor;
+  - `_keepApart` in Chase and Attack (allies within 3 studs);
+  - `_lunge` for melee in Chase (`EnemyMoves.lunge`, `lungeReach`);
+  - `_extendLeash` for guns too (`Tactics.GUN_CHASE_SLACK` 40).
+- **Spectacle:**
+  - `Enemy.Scripts.Callouts`: gang and crew lines on the officers' bubble;
+  - `Enemy.Scripts.Throwables`: gang grenades and molotovs, with a ring tell; `lob` is shared with CrewAbilities;
+  - `Finishers.npcFinish` / `npcCanFinish`, driven by [[Crew]].
+- **Test:** `NpcFights_Test`.

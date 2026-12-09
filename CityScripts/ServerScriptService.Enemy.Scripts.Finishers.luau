@@ -411,7 +411,7 @@ end
 -- The launch: the enemy goes limp in the pose its clip left it in, is pushed off (the move's push and spin, along
 -- `away` from the player and the player's `right`) and dies (EnemyAI's death then finds it limp already and only times
 -- the corpse).
-local function launch(player: Player, humanoid: Humanoid, enemyRoot: BasePart, enemyTrack: AnimationTrack, move: any,
+local function launch(killIt: () -> (), humanoid: Humanoid, enemyRoot: BasePart, enemyTrack: AnimationTrack, move: any,
 	away: Vector3, right: Vector3)
 	local model = humanoid.Parent :: Model
 	if enemyRoot.Parent then
@@ -433,7 +433,7 @@ local function launch(player: Player, humanoid: Humanoid, enemyRoot: BasePart, e
 	enemyTrack:Stop(0.1)
 	model:SetAttribute("TakenDown", nil)
 	if humanoid.Health > 0 then
-		kill(player, humanoid, "Finish")
+		killIt()
 	end
 end
 
@@ -506,7 +506,9 @@ local function finisher(player: Player, humanoid: Humanoid, enemyRoot: BasePart,
 	timeline(move, function()
 		return root.Parent ~= nil and own.Health > 0 and model.Parent ~= nil
 	end, function()
-		launch(player, humanoid, enemyRoot, enemyTrack, move, -dir, playerCFrame.RightVector)
+		launch(function()
+			kill(player, humanoid, "Finish")
+		end, humanoid, enemyRoot, enemyTrack, move, -dir, playerCFrame.RightVector)
 	end, function()
 		playerTrack:Stop(0.3)
 		if prop then
@@ -581,6 +583,155 @@ local function stomp(player: Player, humanoid: Humanoid, model: Model, root: Bas
 		end
 		model:SetAttribute("TakenDown", nil)
 		character:SetAttribute("TakingDown", nil)
+	end)
+	return true
+end
+
+-- ================================================================================================ crew finishers
+-- A crew member finishes a hostile that is down and crawling (a ground move: the stomp and the five others) or dazed
+-- (a standing move, paired with the victim's clip), 2026-12-09 afternoon, picker "Crew finishers": "A crew member walks
+-- up to a downed or dazed gang member and plays one of our finisher moves on them (the same clips you use)".
+-- Crew.CrewService brings it within NPC_RANGE and calls this. Everyone sees the move (FinishFx "Move" with the member's
+-- model: its sounds and blows, Combat.FinisherMoves) and nearby civilians film it; no camera and no reward (those are a
+-- player's). The kill is the member's (Blaster's Tagged and Eliminated: its crew XP). A gun is put away for the move
+-- (an unarmed one); a melee weapon stays in hand and may get that weapon's own move.
+Finishers.NPC_RANGE = 6
+local npcLastMove: { [Model]: number } = setmetatable({}, { __mode = "k" }) :: any
+local npcLastGround: { [Model]: string } = setmetatable({}, { __mode = "k" }) :: any
+
+local function npcKill(attacker: Model, humanoid: Humanoid, kind: string)
+	local events = ServerScriptService.Blaster.Events
+	local amount = humanoid.Health
+	humanoid:TakeDamage(amount)
+	events.Tagged:Fire(attacker, humanoid, amount)
+	events.Eliminated:Fire(attacker, humanoid, amount, kind)
+end
+
+-- What `ai` may finish: a living ENEMY_TAG body crawling or dazed, not already being finished.
+function Finishers.npcCanFinish(model: Instance): boolean
+	local humanoid = model:FindFirstChildOfClass("Humanoid")
+	return humanoid ~= nil and humanoid.Health > 0 and model:GetAttribute("TakenDown") ~= true
+		and CollectionService:HasTag(model, EnemyConstants.ENEMY_TAG)
+		and (Finishers.onGround(model) or model:GetAttribute("Wounded") == true)
+end
+
+function Finishers.npcFinish(ai: any, humanoid: Humanoid): boolean
+	local model = humanoid.Parent
+	local character: Model = ai.character
+	local root: BasePart = ai.rootPart
+	local own: Humanoid = ai.humanoid
+	local enemyRoot = model and model:IsA("Model") and model.PrimaryPart
+	local animator = own:FindFirstChildOfClass("Animator")
+	if not (model and enemyRoot and animator) or own.Health <= 0 or not Finishers.npcCanFinish(model)
+		or (enemyRoot.Position - root.Position).Magnitude > Finishers.NPC_RANGE + 2
+	then
+		return false
+	end
+	model = model :: Model
+	ai.finishTracks = ai.finishTracks or {}
+	local remotes = ReplicatedStorage.Combat.Remotes
+	local function free()
+		if root.Parent then
+			root.Anchored = false
+		end
+		if not ai.destroyed then
+			ai:_releaseFacing()
+			ai:setHolstered(false)
+		end
+	end
+	ai:_stopMoving()
+
+	if Finishers.onGround(model) then
+		local key = FinisherMoves.pickGround(npcLastGround[character], random)
+		local move = FinisherMoves.GROUND[key]
+		local track = Clips.track(animator, key, ai.finishTracks)
+		local body = (model:FindFirstChild("UpperTorso") or model.PrimaryPart) :: BasePart?
+		if not (track and body) then
+			return false
+		end
+		npcLastGround[character] = key
+		local seconds = FinisherMoves.duration(move)
+		model:SetAttribute("TakenDown", true)
+		Downed.hold(model)
+		ai.moveLockUntil = os.clock() + seconds + 0.2
+		ai:setHolstered(true) -- (every ground move is unarmed)
+		local flat = Vector3.new(body.Position.X - root.Position.X, 0, body.Position.Z - root.Position.Z)
+		local dir = if flat.Magnitude > 0.2 then flat.Unit else Vector3.new(root.CFrame.LookVector.X, 0, root.CFrame.LookVector.Z).Unit
+		local at = Vector3.new(body.Position.X, root.Position.Y, body.Position.Z) - dir * move.gap
+		root.Anchored = true
+		root.CFrame = CFrame.lookAt(at, at + dir)
+		track.Priority = Enum.AnimationPriority.Action4
+		track.Looped = false
+		loaded(track)
+		track:Play(0.1)
+		remotes.FinishFx:FireAllClients("Move", model, character, key, "", "")
+		filmed(body.Position, seconds)
+		timeline(move, function()
+			return root.Parent ~= nil and own.Health > 0 and model.Parent ~= nil
+		end, function()
+			if humanoid.Health > 0 then
+				npcKill(character, humanoid, "Stomp")
+			end
+		end, function()
+			local enemyRootNow = model.PrimaryPart
+			if enemyRootNow then
+				enemyRootNow.Anchored = false
+			end
+			model:SetAttribute("TakenDown", nil)
+			free()
+		end)
+		return true
+	end
+
+	-- dazed: a standing move, both on their marks facing each other (as a player's finisher)
+	local enemyAnimator = humanoid:FindFirstChildOfClass("Animator")
+	local melee = ai.weapon and ai.weapon:GetAttribute(MELEE_ATTRIBUTE) ~= nil
+	local n = FinisherMoves.pick(if melee then ai.weapon.Name else nil, npcLastMove[character], random)
+	local move = if n then FinisherMoves.MOVES[n] else nil
+	local enemyTrack = if move and enemyAnimator then Clips.track(enemyAnimator, "Finished" .. n, {}) else nil
+	local ownTrack = if move then Clips.track(animator, "Finish" .. n, ai.finishTracks) else nil
+	if not (move and enemyTrack and ownTrack) then
+		return false
+	end
+	npcLastMove[character] = n
+	local seconds = FinisherMoves.duration(move)
+	model:SetAttribute("TakenDown", true)
+	enemyRoot:SetAttribute("StunnedUntil", math.max(enemyRoot:GetAttribute("StunnedUntil") or 0, os.clock() + seconds + 0.5))
+	ai.moveLockUntil = os.clock() + seconds + 0.2
+	if move.unarmed then
+		ai:setHolstered(true)
+	end
+	local hitSoundId, swingSoundId = weaponSounds(if move.unarmed then nil else ai.weapon)
+	local dir = clearDirection(enemyRoot, root, model, character, move.gap)
+	local floor = enemyRoot.Position.Y - enemyRoot.Size.Y / 2 - humanoid.HipHeight
+	local enemyCFrame, ownCFrame = Finishers.stand(enemyRoot.Position, dir, move.gap, floor + own.HipHeight + root.Size.Y / 2)
+	enemyRoot.Anchored = true
+	root.Anchored = true
+	enemyRoot.CFrame = enemyCFrame
+	root.CFrame = ownCFrame
+	dazedTracks[humanoid] = nil
+	for _, t in (enemyAnimator :: Animator):GetPlayingAnimationTracks() do
+		if t.Priority == Enum.AnimationPriority.Action4 then
+			t:Stop(0.12)
+		end
+	end
+	enemyTrack.Looped, ownTrack.Looped = false, false
+	ownTrack.Priority = Enum.AnimationPriority.Action4
+	loaded(ownTrack)
+	loaded(enemyTrack)
+	enemyTrack:Play(0.12)
+	ownTrack:Play(0.12)
+	remotes.FinishFx:FireAllClients("Move", model, character, n, hitSoundId, swingSoundId)
+	filmed(enemyRoot.Position, seconds)
+	timeline(move, function()
+		return root.Parent ~= nil and own.Health > 0 and model.Parent ~= nil
+	end, function()
+		launch(function()
+			npcKill(character, humanoid, "Finish")
+		end, humanoid, enemyRoot, enemyTrack, move, -dir, ownCFrame.RightVector)
+	end, function()
+		ownTrack:Stop(0.3)
+		free()
 	end)
 	return true
 end

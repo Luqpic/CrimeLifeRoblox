@@ -517,7 +517,7 @@ local function asset(id: string): string
 	return if string.match(id, "^%d+$") then "rbxassetid://" .. id else id
 end
 
-local function playMove(model: Model, finisher: Player?, key: any, hitId: string, swingId: string)
+local function playMove(model: Model, finisher: Player?, key: any, hitId: string, swingId: string, actor: Model?)
 	local move = FinisherMoves.get(key)
 	local use = FinisherMoves.use(key)
 	if not (move and use) then
@@ -525,7 +525,8 @@ local function playMove(model: Model, finisher: Player?, key: any, hitId: string
 	end
 	local id = Clips.id(use)
 	local received = os.clock()
-	local character = finisher and finisher.Character
+	-- (a crew member's finisher, 2026-12-09 afternoon: `actor` is its model, the clip is on its Animator)
+	local character = (finisher and finisher.Character) or actor
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	local animator = humanoid and humanoid:FindFirstChildOfClass("Animator")
 	local track: AnimationTrack? = nil
@@ -650,7 +651,8 @@ fxRemote.OnClientEvent:Connect(function(kind: unknown, model: unknown, a: unknow
 	end
 	if kind == "Move" then
 		local finisher = if typeof(a) == "Instance" and a:IsA("Player") then a else nil
-		task.spawn(playMove, model, finisher, b, if type(c) == "string" then c else "", if type(d) == "string" then d else "")
+		local actor = if typeof(a) == "Instance" and a:IsA("Model") then a else nil -- (a crew member, 2026-12-09)
+		task.spawn(playMove, model, finisher, b, if type(c) == "string" then c else "", if type(d) == "string" then d else "", actor)
 	elseif kind == "Impact" then
 		impact(model, a == true, if type(b) == "string" then b else "", if typeof(c) == "Instance" and c:IsA("Player") then c else nil)
 	elseif kind == "Begin" and type(a) == "number" and a > 0 and a < 10 then

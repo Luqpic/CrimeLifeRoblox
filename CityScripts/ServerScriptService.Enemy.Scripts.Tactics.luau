@@ -11,6 +11,10 @@ Tactics.COVER_CHANCE = 0.5 -- after each burst
 Tactics.COVER_RADII = { 6, 12 }
 Tactics.COVER_DIRECTIONS = 8
 Tactics.COVER_SECONDS = 2
+-- Against an NPC (2026-12-09 afternoon, developer: "sluggish ... not chaotic enough"): cover less often and shorter, so a
+-- gunfight between NPCs keeps moving.
+Tactics.NPC_COVER_CHANCE = 0.3
+Tactics.NPC_COVER_SECONDS = 1
 Tactics.COVER_HEIGHT = 1.5 -- above the root (chest): the target's view of this point must be blocked
 Tactics.GROUND_DEPTH = 6 -- below the root: a cover point needs ground
 Tactics.FLANK_MIN_DEGREES = 60
@@ -28,6 +32,9 @@ Tactics.POLICE_MAX_RANGE = 40
 -- they saw their target within MELEE_CHASE_MEMORY seconds and the target is no further out than that.
 Tactics.MELEE_CHASE_SLACK = 60
 Tactics.MELEE_CHASE_MEMORY = 6
+-- A gun member leaves its area too in a fight (2026-12-09 afternoon, picker "Gangs leave turf in a fight": two Smugglers
+-- piled into one spot at their block's edge, shooting nothing): up to GUN_CHASE_SLACK studs out, for the same memory.
+Tactics.GUN_CHASE_SLACK = 40
 
 function Tactics.shouldBackOff(health: number, maxHealth: number): boolean
 	return maxHealth > 0 and health > 0 and health < maxHealth * Tactics.BACK_OFF_FRACTION
@@ -84,8 +91,8 @@ function Tactics.policeSpacing(distance: number): string?
 end
 
 -- Whether a melee enemy's leash may stretch for a target at `target` (flat distance from `home`, leash `radius`).
-function Tactics.mayChaseOut(home: Vector3, target: Vector3, radius: number): boolean
-	return Vector3.new(target.X - home.X, 0, target.Z - home.Z).Magnitude <= radius + Tactics.MELEE_CHASE_SLACK
+function Tactics.mayChaseOut(home: Vector3, target: Vector3, radius: number, slack: number?): boolean
+	return Vector3.new(target.X - home.X, 0, target.Z - home.Z).Magnitude <= radius + (slack or Tactics.MELEE_CHASE_SLACK)
 end
 
 function Tactics.inAlertRange(spotter: Vector3, ally: Vector3): boolean

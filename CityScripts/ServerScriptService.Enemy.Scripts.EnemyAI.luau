@@ -39,6 +39,8 @@ local Stealth = require(ServerScriptService.Movement.Scripts.Stealth)
 local Tactics = require(ServerScriptService.Enemy.Scripts.Tactics)
 local EnemyMoves = require(ServerScriptService.Enemy.Scripts.EnemyMoves)
 local PoliceBrain = require(ServerScriptService.Wanted.PoliceBrain)
+local Callouts = require(ServerScriptService.Enemy.Scripts.Callouts)
+local Throwables = require(ServerScriptService.Enemy.Scripts.Throwables)
 local Arrests = require(ServerScriptService.Wanted.Arrests)
 local Clips = require(ReplicatedStorage.Combat.Clips)
 local HeldProps = require(ReplicatedStorage.HeldProps)
@@ -62,6 +64,13 @@ local EnemyAI = {}
 EnemyAI.__index = EnemyAI
 EnemyAI.State = STATE
 local SPACE = 2.2 -- studs: closer than this to another enemy on patrol, it steps aside (think)
+-- Gunmen strafe while they hold their ground (2026-12-09 afternoon, picker "Strafe and dodge"): a step of STRAFE_STEP
+-- studs every STRAFE_EVERY_MIN to MAX s, run (not walked) STRAFE_RUN_CHANCE of the time.
+local STRAFE_EVERY_MIN, STRAFE_EVERY_MAX, STRAFE_STEP, STRAFE_RUN_CHANCE = 0.9, 1.8, 4.5, 0.3
+-- Fighters keep apart too (2026-12-09 afternoon, picker "Spread out, no stacking"): in a fight, one within FIGHT_SPACE
+-- studs of another (flat, |dy| < 3, checked every FIGHT_SPACE_CHECK s) steps FIGHT_SPACE_STEP studs away for
+-- FIGHT_SPACE_HOLD s, still shooting.
+local FIGHT_SPACE, FIGHT_SPACE_CHECK, FIGHT_SPACE_STEP, FIGHT_SPACE_HOLD = 3, 0.3, 3.5, 0.35
 
 -- Every live enemy, plus a humanoid -> enemy lookup so the single shared Tagged connection below can
 -- find who was shot in O(1) instead of scanning.
@@ -80,6 +89,15 @@ local function getAimPosition(humanoid: Humanoid): Vector3?
 end
 
 -- A target is a Player or, for faction fights (2026-11-20), a hostile NPC's character Model.
+-- An NPC out of the fight (2026-12-09 afternoon): down and crawling (Enemy.Scripts.Downed), dazed (Finishers' Wounded)
+-- or being finished (TakenDown). Fighters leave it alone, as if dead: the crew walk up and finish it (Crew.CrewService),
+-- a player can too. Players' characters never carry these.
+local function outOfFight(model: Instance?): boolean
+	return model ~= nil and model:IsA("Model") and (model:GetAttribute("Downed") == true
+		or model:GetAttribute("Wounded") == true or model:GetAttribute("TakenDown") == true)
+end
+EnemyAI.outOfFight = outOfFight
+
 local function characterOf(target: any): Model?
 	if typeof(target) == "Instance" and target:IsA("Model") then
 		return target
@@ -371,7 +389,7 @@ function EnemyAI:_leashed(point: Vector3): Vector3
 		return point
 	end
 	-- (2026-11-30, picker "Chase while they see you") a melee member that saw its target lately chases further out
-	local slack = if self.leashSlackUntil and os.clock() < self.leashSlackUntil then Tactics.MELEE_CHASE_SLACK else 0
+	local slack = if self.leashSlackUntil and os.clock() < self.leashSlackUntil then (self.leashSlack or Tactics.MELEE_CHASE_SLACK) else 0
 	radius += slack
 	local box = self.config.leashBox
 	if box then
@@ -395,13 +413,16 @@ end
 -- Melee gang members leave their area to attack (developer, 2026-11-30; picker "Chase while they see you"): each think
 -- that sees the target stretches a melee member's leash by Tactics.MELEE_CHASE_SLACK for Tactics.MELEE_CHASE_MEMORY
 -- seconds, unless the target is further out than that; then the leash is back at once and it walks home. A gun member
--- keeps its circle and shoots from the edge.
+-- keeps its circle and shoots from the edge. Since 2026-12-09 afternoon (picker "Gangs leave turf in a fight") a gun member
+-- goes out too, Tactics.GUN_CHASE_SLACK studs.
 function EnemyAI:_extendLeash(targetPosition: Vector3)
 	local radius = self.config.leashRadius
-	if not radius or not self:_isMelee() then
+	if not radius then
 		return
 	end
-	self.leashSlackUntil = if Tactics.mayChaseOut(self.spawnPosition, targetPosition, radius)
+	local slack = if self:_isMelee() then Tactics.MELEE_CHASE_SLACK else Tactics.GUN_CHASE_SLACK
+	self.leashSlack = slack
+	self.leashSlackUntil = if Tactics.mayChaseOut(self.spawnPosition, targetPosition, radius, slack)
 		then os.clock() + Tactics.MELEE_CHASE_MEMORY
 		else nil
 end
@@ -634,7 +655,9 @@ function EnemyAI:_findHostileNpc(): (Model?, Humanoid?)
 	local rank = self.rank
 	local best, bestHumanoid, bestScore = nil, nil, math.huge
 	for other in activeEnemies do
-		if other == self or other.destroyed or other.state == STATE.Dead or not self:_hostileTo(other.character) then
+		if other == self or other.destroyed or other.state == STATE.Dead or outOfFight(other.character)
+			or not self:_hostileTo(other.character)
+		then
 			continue
 		end
 		local humanoid = other.humanoid
@@ -810,6 +833,8 @@ function EnemyAI:_setTarget(player: Player?)
 		self:_alertAllies(player :: Player)
 		if self:_faction() == POLICE_FACTION and typeof(player) == "Instance" and (player :: any):IsA("Player") then
 			PoliceBrain.say(self, "spot")
+		else
+			Callouts.say(self.character, "Spot", 0.6) -- (gangs and crew, 2026-12-09 afternoon)
 		end
 	end
 end
@@ -835,7 +860,7 @@ function EnemyAI:_targetHumanoid(): Humanoid?
 	end
 	local character = characterOf(player)
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-	if humanoid and humanoid.Health > 0 then
+	if humanoid and humanoid.Health > 0 and not outOfFight(character) then
 		return humanoid
 	end
 	return nil
@@ -850,7 +875,7 @@ function EnemyAI:_isTargetDead(): boolean
 	local player = self.target
 	local character = characterOf(player)
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-	return humanoid ~= nil and humanoid.Health <= 0
+	return humanoid ~= nil and (humanoid.Health <= 0 or outOfFight(character)) -- (down, dazed or being finished: as dead)
 end
 
 -- ============================================================================
@@ -1020,7 +1045,10 @@ end
 -- for Tactics.COVER_SECONDS. Then Attack's sight check sends it to Chase, which brings it out to shoot again after
 -- a fresh wind-up.
 function EnemyAI:_maybeTakeCover(targetHumanoid: Humanoid)
-	if Tactics.shouldBackOff(self.humanoid.Health, self.humanoid.MaxHealth) or math.random() >= Tactics.COVER_CHANCE then
+	local vsNpc = not Combat.atPlayer(self.target) -- (2026-12-09 afternoon: Tactics.NPC_COVER_*)
+	if Tactics.shouldBackOff(self.humanoid.Health, self.humanoid.MaxHealth)
+		or math.random() >= (if vsNpc then Tactics.NPC_COVER_CHANCE else Tactics.COVER_CHANCE)
+	then
 		return
 	end
 	local targetRoot = targetHumanoid.RootPart
@@ -1032,7 +1060,7 @@ function EnemyAI:_maybeTakeCover(targetHumanoid: Humanoid)
 	end)
 	if spot then
 		self.coverPoint = spot
-		self.coverUntil = os.clock() + Tactics.COVER_SECONDS
+		self.coverUntil = os.clock() + (if vsNpc then Tactics.NPC_COVER_SECONDS else Tactics.COVER_SECONDS)
 		self.pauseUntil = math.max(self.pauseUntil, self.coverUntil)
 		-- Roll there when it is far enough (2026-11-20, "Roll to reach cover").
 		if (spot - self.rootPart.Position).Magnitude >= EnemyMoves.COVER_ROLL_MIN then
@@ -1102,6 +1130,8 @@ function EnemyAI:_reload()
 	end
 	if self:_faction() == POLICE_FACTION and self.target then
 		PoliceBrain.say(self, "reload")
+	elseif self.target then
+		Callouts.say(self.character, "Reload", 0.5) -- (gangs and crew, 2026-12-09 afternoon)
 	end
 
 	-- Same attributes and the same reloadTime the player's reload uses, read off the same Tool.
@@ -1279,7 +1309,8 @@ function EnemyAI:_gunTick(now: number, targetHumanoid: Humanoid)
 	if self.weapon:GetAttribute(BlasterConstants.RELOADING_ATTRIBUTE) then
 		return
 	end
-	if not NpcFire.tokens:acquire(self.target, self) then
+	-- (2026-12-09 afternoon, picker "Everyone shoots": the two-shooter cap is for a player's sake; any number shoot an NPC)
+	if Combat.atPlayer(self.target) and not NpcFire.tokens:acquire(self.target, self) then
 		return
 	end
 	self:_startBurst(targetHumanoid)
@@ -1298,10 +1329,14 @@ function EnemyAI:_startBurst(targetHumanoid: Humanoid)
 		return not self.destroyed and self.fireGeneration == generation and self.state == STATE.Attack
 	end
 
+	-- An NPC target (2026-12-09 afternoon, picker "Instant reactions"): no aim line, Combat's NPC_ pace.
+	local vsNpc = not Combat.atPlayer(self.target)
 	task.spawn(function()
 		if not self.windupDone then
-			self.hideTell = NpcFire.showTell(self.weapon, targetHumanoid)
-			task.wait(Combat.reactionTime(self:_isAutomatic()))
+			if not vsNpc then
+				self.hideTell = NpcFire.showTell(self.weapon, targetHumanoid)
+			end
+			task.wait(Combat.reactionTime(self:_isAutomatic(), vsNpc))
 			if self.hideTell then
 				self.hideTell()
 				self.hideTell = nil
@@ -1309,7 +1344,7 @@ function EnemyAI:_startBurst(targetHumanoid: Humanoid)
 			self.windupDone = live()
 		end
 		local shots = Combat.burstShots()
-		local interval = Combat.shotInterval(self:_isAutomatic(), self:_shotCooldown())
+		local interval = Combat.shotInterval(self:_isAutomatic(), self:_shotCooldown(), vsNpc)
 		local fired = 0
 		while fired < shots and live() do
 			local hold = self.shotAfter - os.clock()
@@ -1326,7 +1361,7 @@ function EnemyAI:_startBurst(targetHumanoid: Humanoid)
 			end
 		end
 		NpcFire.tokens:releaseShooter(self)
-		self.pauseUntil = os.clock() + Combat.burstPause()
+		self.pauseUntil = os.clock() + Combat.burstPause(nil, vsNpc)
 		self.bursting = false
 		if fired > 0 and live() then
 			self:_maybeTakeCover(targetHumanoid)
@@ -1671,6 +1706,9 @@ function EnemyAI:_thinkChase(now: number)
 			self:_setState(STATE.Attack)
 			return
 		end
+		if self:_isMelee() and self:_lunge(targetHumanoid) then
+			return
+		end
 	elseif self.lastKnownPosition then
 		-- Lost sight and reached where the target was last seen: search there (2026-11-20). Chase used to go on
 		-- standing on that spot for as long as the target stayed in range ("Thugs freeze with health left").
@@ -1737,6 +1775,18 @@ function EnemyAI:_thinkAttack(now: number)
 
 	-- Hold a firing line instead of walking into the player.
 	self:_faceTowards(aimPosition)
+	-- A taunt now and then (2026-12-09 afternoon, picker "Callouts and taunts"; Enemy.Scripts.Callouts: gangs and crew)
+	if now >= (self.tauntAt or 0) then
+		local first = self.tauntAt == nil
+		self.tauntAt = now + 4 + math.random() * 5
+		if not first then
+			Callouts.say(self.character, "Taunt", 0.45)
+		end
+	end
+	-- A grenade or a molotov now and then (2026-12-09 afternoon, picker "Throwables"; gang members only)
+	if targetHumanoid.RootPart and Throwables.consider(self, targetHumanoid.RootPart, now) then
+		return
+	end
 
 	-- On the radio for backup (PoliceBrain.startRadio): it holds still, looking at the suspect, and does not fire.
 	if self.radioUntil and now < self.radioUntil then
@@ -1800,16 +1850,7 @@ function EnemyAI:_thinkAttack(now: number)
 			end
 		else
 			self:_setTactic("Suppress")
-			if now >= (self.strafeAt or 0) then
-				self.strafeAt = now + 1.8 + math.random() * 1.6
-				local across = Vector3.new(-fromTarget.Z, 0, fromTarget.X) * (if math.random() < 0.5 then 1 else -1)
-				local eye = self:_eyePosition()
-				if self:_openness(eye, across, 7) >= 6 then
-					self:_clearPath()
-					self.humanoid.WalkSpeed = self.config.walkSpeed
-					self.humanoid:MoveTo(self:_leashed(here + across * 5))
-				end
-			end
+			self:_strafe(now, aimPosition, 1.8, 3.4, 5)
 		end
 	elseif flank then
 		self:_setTactic("Flank")
@@ -1822,10 +1863,46 @@ function EnemyAI:_thinkAttack(now: number)
 	elseif spacing == "close" or (spacing == nil and distance > engageRange * self.config.preferredRangeFraction and not (gun and self:_faction() == "Police")) then
 		self:_setTactic(nil)
 		self:_followPath(self:_laneGoal(aimPosition), self.config.chaseSpeed, now)
+	elseif gun then
+		-- (2026-12-09 afternoon, picker "Strafe and dodge": gunmen stood still once in range) side to side while it shoots
+		self:_setTactic("Strafe")
+		self:_strafe(now, aimPosition, STRAFE_EVERY_MIN, STRAFE_EVERY_MAX, STRAFE_STEP)
 	else
 		self:_setTactic(nil)
 		self:_stopMoving()
 	end
+end
+
+-- A step across the line to the target while it fights (police suppressing since 2026-12-02; every gunman holding its
+-- ground since 2026-12-09 afternoon): every `everyMin` to `everyMax` s, `step` studs (up to 1.5 x) to one side where
+-- there is room (_openness), at walk speed, or a run now and then; between steps it stands and shoots.
+function EnemyAI:_strafe(now: number, aimPosition: Vector3, everyMin: number, everyMax: number, step: number)
+	if now < (self.strafeAt or 0) then
+		if now >= (self.strafeUntil or 0) then
+			self:_stopMoving()
+		end
+		return
+	end
+	self.strafeAt = now + everyMin + math.random() * (everyMax - everyMin)
+	local here = self.rootPart.Position
+	local fromTarget = Vector3.new(here.X - aimPosition.X, 0, here.Z - aimPosition.Z)
+	fromTarget = if fromTarget.Magnitude > 0.1 then fromTarget.Unit else Vector3.xAxis
+	local across = Vector3.new(-fromTarget.Z, 0, fromTarget.X) * (if math.random() < 0.5 then 1 else -1)
+	local reach = step * (1 + math.random() * 0.5)
+	local eye = self:_eyePosition()
+	if self:_openness(eye, across, reach + 2) < reach + 1 then
+		across = -across
+		if self:_openness(eye, across, reach + 2) < reach + 1 then
+			self:_stopMoving()
+			return
+		end
+	end
+	local run = math.random() < STRAFE_RUN_CHANCE
+	local speed = if run then self.config.chaseSpeed else self.config.walkSpeed
+	self:_clearPath()
+	self.humanoid.WalkSpeed = speed
+	self.humanoid:MoveTo(self:_leashed(here + across * reach))
+	self.strafeUntil = now + reach / math.max(speed, 1) + 0.15
 end
 
 -- Arrests (2026-12-03): the one arrester (Arrests.isArrester) walks up without firing and, within reach, stands and
@@ -2032,8 +2109,65 @@ function EnemyAI:think(now: number)
 	elseif self.state == STATE.Search then
 		self:_thinkSearch(now)
 	end
+	if self.state == STATE.Chase or self.state == STATE.Attack then
+		self:_keepApart(now)
+	end
 
 	self:_updateLocomotionAnimation()
+end
+
+-- In a fight (2026-12-09 afternoon, picker "Spread out, no stacking": two Smugglers stood in one spot at their block's
+-- edge): within FIGHT_SPACE studs of a fighter on its own side it steps FIGHT_SPACE_STEP away for FIGHT_SPACE_HOLD s,
+-- over whatever the state's think asked (firing goes on, on its own thread). Its target and their side never count.
+function EnemyAI:_keepApart(now: number)
+	if now < (self.apartUntil or 0) and self.apartGoal then
+		self.humanoid:MoveTo(self.apartGoal)
+		return
+	end
+	if now < (self.apartCheckAt or 0) then
+		return
+	end
+	self.apartCheckAt = now + FIGHT_SPACE_CHECK
+	local mine = self.rootPart.Position
+	local push = Vector3.zero
+	for other in activeEnemies do
+		if other == self or other.destroyed or other.state == STATE.Dead or not other.rootPart or self:_hostileTo(other.character) then
+			continue
+		end
+		local off = mine - other.rootPart.Position
+		local flatOff = Vector3.new(off.X, 0, off.Z)
+		if flatOff.Magnitude < FIGHT_SPACE and math.abs(off.Y) < 3 then
+			push += if flatOff.Magnitude > 0.05 then flatOff.Unit
+				else Vector3.new(math.random() - 0.5, 0, math.random() - 0.5).Unit
+		end
+	end
+	if push.Magnitude < 0.05 then
+		return
+	end
+	self.apartGoal = self:_leashed(mine + push.Unit * FIGHT_SPACE_STEP)
+	self.apartUntil = now + FIGHT_SPACE_HOLD
+	self:_clearPath()
+	self.humanoid.WalkSpeed = math.max(self.humanoid.WalkSpeed, self.config.walkSpeed)
+	self.humanoid:MoveTo(self.apartGoal :: Vector3)
+end
+
+-- A melee fighter's lunge at its target (2026-12-09 afternoon, picker "Melee lunges"; EnemyMoves.lunge): it swings the
+-- moment it lands, and an NPC it lands on staggers (a shoulder charge).
+function EnemyAI:_lunge(targetHumanoid: Humanoid): boolean
+	local targetRoot = targetHumanoid.RootPart
+	if not targetRoot then
+		return false
+	end
+	local npc = not Combat.atPlayer(self.target)
+	return EnemyMoves.lunge(self, targetRoot, function()
+		self.lastShotTime = 0
+		if npc and targetHumanoid.Health > 0 and targetRoot.Parent
+			and (targetRoot.Position - self.rootPart.Position).Magnitude <= EnemyMoves.LUNGE_STOP + 1.5
+		then
+			local HitReaction = require(script.Parent.HitReaction) :: any
+			HitReaction.daze(targetHumanoid, EnemyMoves.CHARGE_STUN)
+		end
+	end)
 end
 
 -- Head for `position` the way Search heads for a last known position (police going where they believe the
@@ -2098,6 +2232,7 @@ function EnemyAI:onDamagedBy(attacker: Player | Model)
 		return
 	end
 	self:_flinch(os.clock())
+	Callouts.say(self.character, "Hurt", 0.2) -- (gangs and crew, 2026-12-09 afternoon)
 	-- Police answer whoever shoots them (2026-12-02): a callout, this officer and the squad nearby turn on the shooter,
 	-- who is wanted (at least 1 star) from then on (PoliceBrain).
 	if attacker:IsA("Player") and self:_faction() == POLICE_FACTION then
@@ -2177,7 +2312,9 @@ function EnemyAI._ensureScheduler()
 				continue
 			end
 
-			enemy.nextThinkTime = now + Constants.THINK_INTERVAL
+			-- (2026-12-09 afternoon, picker "Instant reactions": a fighting NPC decides FIGHT_THINK_INTERVAL apart)
+			local fighting = enemy.state == STATE.Chase or enemy.state == STATE.Attack
+			enemy.nextThinkTime = now + (if fighting then Combat.FIGHT_THINK_INTERVAL else Constants.THINK_INTERVAL)
 			enemy.thinking = true
 			task.spawn(function()
 				local ok, err = pcall(function()
@@ -2191,6 +2328,32 @@ function EnemyAI._ensureScheduler()
 		end
 	end)
 end
+
+-- A kill's lines (2026-12-09 afternoon, picker "Callouts and taunts"): an NPC that kills says so now and then, and the
+-- nearest of the victim's own side within 40 studs calls it out.
+ServerScriptService.Blaster.Events.Eliminated.Event:Connect(function(attacker: unknown, humanoid: unknown)
+	if typeof(attacker) == "Instance" and attacker:IsA("Model") then
+		Callouts.say(attacker, "Kill", 0.6)
+	end
+	local victim = enemiesByHumanoid[humanoid :: any]
+	if not victim or not victim.rootPart then
+		return
+	end
+	local nearest, best = nil, 40
+	for other in activeEnemies do
+		if other ~= victim and not other.destroyed and other.state ~= STATE.Dead and other.rootPart
+			and other:_faction() == victim:_faction()
+		then
+			local d = (other.rootPart.Position - victim.rootPart.Position).Magnitude
+			if d < best then
+				nearest, best = other, d
+			end
+		end
+	end
+	if nearest then
+		Callouts.say(nearest.character, "Down", 0.5)
+	end
+end)
 
 -- A single shared Tagged listener routes "you were shot" to the right enemy. Note the attacker may
 -- be a Player or an enemy character Model -- the resolver generalized that parameter.

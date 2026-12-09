@@ -17,6 +17,7 @@
 -- hits (see `claimedTags`). Range, spread, damage, headshot multiplier, occlusion rules, ammo
 -- accounting and replication are identical for both, which is the point -- rebalancing or fixing
 -- any of it moves the player and the AI together.
+local CollectionService = game:GetService("CollectionService")
 local Debris = game:GetService("Debris")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -26,6 +27,7 @@ local Workspace = game:GetService("Workspace")
 
 local Constants = require(ReplicatedStorage.Blaster.Constants)
 local Combat = require(ReplicatedStorage.Enemy.Combat)
+local ENEMY_TAG = require(ReplicatedStorage.Enemy.Constants).ENEMY_TAG
 local HitReaction = require(game:GetService("ServerScriptService").Enemy.Scripts.HitReaction)
 local MeleeMoves = require(script.Parent.MeleeMoves)
 local castRays = require(ReplicatedStorage.Blaster.Utility.castRays)
@@ -751,6 +753,12 @@ function ShotResolver.resolveShot(request: ShotRequest): ShotResult
 			local level = victim and victim:GetAttribute("Level")
 			appliedDamage = Combat.npcDamage(appliedDamage, (rayResult.position - origin.Position).Magnitude,
 				if typeof(level) == "number" then level else nil)
+			-- NPC on NPC (2026-12-09 afternoon, picker kill time "About 4 s"): crew, gangs and police hit each other harder
+			-- (Combat.NPC_VS_NPC_DAMAGE; a player's crew member NPC_ON_CREW_DAMAGE); civilians and players as before.
+			local body = taggedHumanoid.Parent
+			if not victim and body and CollectionService:HasTag(body, ENEMY_TAG) then
+				appliedDamage = Combat.npcOnNpc(appliedDamage, body:GetAttribute("Faction") == "Crew")
+			end
 		end
 
 		-- A Legendary crew member's signature hit (2026-12-09, Crew.CrewAbilities.signatureHit sets the hook): its bonus,
@@ -766,8 +774,9 @@ function ShotResolver.resolveShot(request: ShotRequest): ShotResult
 		taggedHumanoid:TakeDamage(appliedDamage)
 		taggedEvent:Fire(shooter, taggedHumanoid, appliedDamage)
 		-- Enemy hit reactions (combat, 2026-11-20): a player's hit on an NPC flashes and pushes it, a headshot staggers
-		-- it, a close shotgun blast knocks it down (HitReaction), once per shot per enemy.
-		if shooterIsPlayer and not reacted[taggedHumanoid] and not Players:GetPlayerFromCharacter(taggedHumanoid.Parent) then
+		-- it, a close shotgun blast knocks it down (HitReaction), once per shot per enemy. Since 2026-12-09 afternoon an
+		-- NPC's hit does the same (picker "Hit reactions between NPCs": crew, gangs and police showed nothing when hit).
+		if not reacted[taggedHumanoid] and not Players:GetPlayerFromCharacter(taggedHumanoid.Parent) then
 			reacted[taggedHumanoid] = true
 			HitReaction.react(taggedHumanoid, origin.Position, weapon, isHeadshot, rayResult.instance, rayResult.position)
 		end

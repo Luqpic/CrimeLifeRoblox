@@ -10,7 +10,14 @@ sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs 
 **Read this first after a context compaction.** It holds the request in progress, every answer the developer gave, what is done and what is next. Update it after each step. When a part is finished, it moves to a batch note in `70 Batches/` and the line here says so.
 
 
-## NEWEST request (2026-12-09 overnight): fast stomp, crawl finishers, first person, cuffs to BUSTED, no slow motion, turfs under the bridge, grounded cars, crew looks, crew weapon animations, Legendary damage, Kiryu VFX and speed. DONE in two batches: [[70 Batches/2026-12-09 Overnight Stomp Crawl Finishers First Person Cuffs Turfs Cars Crew Looks Legend Damage|2026-12-09 Overnight Stomp Crawl Finishers First Person Cuffs Turfs Cars Crew Looks Legend Damage]] and [[70 Batches/2026-12-09 Crew Weapon Animations|2026-12-09 Crew Weapon Animations]]
+## NEWEST request (2026-12-09 afternoon): AI combat responsive, chaotic and entertaining. DONE, see [[70 Batches/2026-12-09 AI Combat Speed Movement Spectacle|2026-12-09 AI Combat Speed Movement Spectacle]]
+Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-09 AI Combat Responsive Chaotic Entertaining|2026-12-09 AI Combat Responsive Chaotic Entertaining]]. **Save the local file after each verified part; never publish.**
+- [x] Speed: instant reactions between NPCs (no wind-up, 10 thinks a second in a fight, shorter pauses), no 2-shooter cap between NPCs, hit reactions between NPCs, about 4 s a kill.
+- [x] Movement: strafe and dodge, melee lunges, gangs leave their turf in a fight, no stacking.
+- [x] Spectacle: crew finishers on downed or dazed enemies, callouts and taunts, throwables (molotov, grenade).
+- [x] Measure before and after (first shot, shots a second, kill time, spacing); suite; vault; commit and push.
+
+## Earlier request (2026-12-09 overnight): fast stomp, crawl finishers, first person, cuffs to BUSTED, no slow motion, turfs under the bridge, grounded cars, crew looks, crew weapon animations, Legendary damage, Kiryu VFX and speed. DONE in two batches: [[70 Batches/2026-12-09 Overnight Stomp Crawl Finishers First Person Cuffs Turfs Cars Crew Looks Legend Damage|2026-12-09 Overnight Stomp Crawl Finishers First Person Cuffs Turfs Cars Crew Looks Legend Damage]] and [[70 Batches/2026-12-09 Crew Weapon Animations|2026-12-09 Crew Weapon Animations]]
 Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-09 Overnight Stomp Crawl Finishers First Person Cuffs Turfs Cars Crew Looks Anims Legend Damage Kiryu|2026-12-09 Overnight Stomp Crawl Finishers First Person Cuffs Turfs Cars Crew Looks Anims Legend Damage Kiryu]]. Animation route from now on: animate-roblox-characters. **Save the local file after each verified part; never publish.**
 - [x] Everything in the first batch (see its note).
 - [x] Each crew member's own weapon holds, the Legendaries' own carries (159 clips, `Crew.WeaponAnims`).

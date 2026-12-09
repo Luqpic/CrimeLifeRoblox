@@ -78,7 +78,12 @@ local function bubble(model: Model, text: string, key: string)
 	label.Position = UDim2.fromScale(0.5, 0.5)
 	label.AutomaticSize = Enum.AutomaticSize.X
 	label.Size = UDim2.fromOffset(0, 34)
-	label.BackgroundColor3 = if RADIO_KEYS[key] then Color3.fromRGB(30, 60, 120) else Color3.fromRGB(26, 32, 70)
+	-- (gang and crew lines since 2026-12-09 afternoon, Enemy.Scripts.Callouts: a red plate and a green one)
+	local side = string.sub(key, 1, 4)
+	label.BackgroundColor3 = if RADIO_KEYS[key] then Color3.fromRGB(30, 60, 120)
+		elseif side == "gang" then Color3.fromRGB(120, 28, 34)
+		elseif side == "crew" then Color3.fromRGB(34, 105, 52)
+		else Color3.fromRGB(26, 32, 70)
 	label.Text = text
 	label.TextSize = 17
 	label.TextColor3 = if key == "warn" or key == "spot" then Color3.fromRGB(255, 220, 90) else Color3.new(1, 1, 1)
@@ -87,7 +92,7 @@ local function bubble(model: Model, text: string, key: string)
 	pad.Name = "KitPad"
 	pad.PaddingLeft, pad.PaddingRight = UDim.new(0, 14), UDim.new(0, 14)
 	pad.Parent = label
-	pcall(Kit.skin, label, "Plate", { always = true })
+	pcall(Kit.skin, label, "Plate", { always = true, tint = side == "gang" or side == "crew" })
 	pcall(Kit.text, label)
 	gui.Parent = player:WaitForChild("PlayerGui")
 	bubbles[model] = gui

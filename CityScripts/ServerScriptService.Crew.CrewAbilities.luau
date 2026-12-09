@@ -219,25 +219,9 @@ local function flash(at: Vector3, colour: Color3, size: number)
 end
 
 -- A thrown thing (the Joker's canister, Heisenberg's flask, Tony's grenades) on an arc from `from` to `to` over
--- `seconds`, then `land(to)`.
-local function lob(from: Vector3, to: Vector3, colour: Color3, material: Enum.Material, seconds: number, land: (Vector3) -> ())
-	local part = Instance.new("Part")
-	part.Anchored, part.CanCollide, part.CanQuery, part.CanTouch = true, false, false, false
-	part.Shape, part.Size, part.Color, part.Material = Enum.PartType.Ball, Vector3.one * 0.7, colour, material
-	part.Position = from
-	part.Parent = Workspace
-	local height = math.max(3, (to - from).Magnitude * 0.25)
-	task.spawn(function()
-		local steps = math.max(4, math.floor(seconds / 0.03))
-		for i = 1, steps do
-			local a = i / steps
-			part.Position = from:Lerp(to, a) + Vector3.new(0, height * 4 * a * (1 - a), 0)
-			task.wait(0.03)
-		end
-		part:Destroy()
-		land(to)
-	end)
-end
+-- `seconds`, then `land(to)`: Enemy.Scripts.Throwables' arc (shared with the gangs' grenades and molotovs since
+-- 2026-12-09 afternoon).
+local lob = require(ServerScriptService.Enemy.Scripts.Throwables).lob
 
 -- Where a member's hand is (a lob's start).
 local function hand(ai: any): Vector3

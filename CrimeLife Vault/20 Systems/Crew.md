@@ -2,7 +2,7 @@
 type: system
 tags: [system, crew, npc-ai, enemies]
 updated: 2026-12-09
-sources: ["[[2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]", "[[2026-12-06 Crew B2 One Follower]]", "[[2026-12-06 Crew B3 Roster and Recruit Crate]]", "[[2026-12-06 Crew B4 Crew Menu]]", "[[2026-12-06 Crew B5 Training and Upgrades]]", "[[2026-12-06 Crew B6 Characters Looks Traits Abilities]]", "[[2026-12-07 Crew Icons]]", "[[2026-12-07 Night Real Names Idles Props Police Crew Polish]]", "[[Crew Roster Plan]]", "[[2026-12-09 Crew Weapon Animations]]", "CrimeLifeRoblox/CityScripts/ServerScriptService.Crew.CrewService.luau", "CrimeLifeRoblox/CityScripts/ServerScriptService.Crew.WeaponAnims.luau"]
+sources: ["[[2026-12-09 AI Combat Speed Movement Spectacle]]", "[[2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]", "[[2026-12-06 Crew B2 One Follower]]", "[[2026-12-06 Crew B3 Roster and Recruit Crate]]", "[[2026-12-06 Crew B4 Crew Menu]]", "[[2026-12-06 Crew B5 Training and Upgrades]]", "[[2026-12-06 Crew B6 Characters Looks Traits Abilities]]", "[[2026-12-07 Crew Icons]]", "[[2026-12-07 Night Real Names Idles Props Police Crew Polish]]", "[[Crew Roster Plan]]", "[[2026-12-09 Crew Weapon Animations]]", "CrimeLifeRoblox/CityScripts/ServerScriptService.Crew.CrewService.luau", "CrimeLifeRoblox/CityScripts/ServerScriptService.Crew.WeaponAnims.luau"]
 ---
 
 # Crew
@@ -196,3 +196,15 @@ Every fighter holds and fires its weapon its own way, close to its own idle. [[7
   - Lupin: the duelist, arm out at eye level.
   - Kiryu: a brawler's guard; his punches stay the Fists' own.
 - **Change a member's carry:** edit `STYLE` or `LEGEND`, then `CH.run({key: [groups]})` in the GUI Blender. Then `make_ks.py Player_CW_`, `upload_anims.py 4998611 --prefix Player_CW_` (`--update` for an existing clip), and `crew_luau.py`. Push the module.
+
+## Crew finishers, callouts, the fight pace (2026-12-09 afternoon)
+[[70 Batches/2026-12-09 AI Combat Speed Movement Spectacle|2026-12-09 AI Combat Speed Movement Spectacle]]
+- **Finishers:** `CrewService.finishStep` (each tick, before relaxing):
+  - one member claims a hostile within `FINISH_LOOK` 30 studs that is down and crawling or dazed (`FINISH_CHANCE` 0.75, once a body);
+  - it runs to the body (it drives the walk, `moveLockUntil`) and calls `Finishers.npcFinish`;
+  - it gives up if the body gets up, dies, is taken by someone else or ends up 50 studs off.
+- **Lines** (`Enemy.Scripts.Callouts`):
+  - spot, taunt, reload, hurt and kill (EnemyAI);
+  - "Finish" (`finishStep`) and "Cheer" when its fight ends (`member.fought`);
+  - on a green plate.
+- **Damage:** a gang's hit on a crew member deals x1.5 (`Combat.NPC_ON_CREW_DAMAGE`); the crew's on a gang x2.5. A crew member never goes down to crawl (`Downed.willDown`).
