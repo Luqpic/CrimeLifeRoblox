@@ -618,6 +618,68 @@ return function(t)
 			expect.equal(Faces.civilian(10, 0, worker), "scared")
 			worker:Destroy()
 		end)
+		t.test("weapon holds (2026-12-09): each fighter its own Hold (+ Fire) for what it may carry; apply swaps a clone's", function()
+			local ServerStorage = game:GetService("ServerStorage")
+			local WeaponAnims = require(ServerScriptService.Crew.WeaponAnims)
+			local Config = require(ReplicatedStorage.Crew.Config)
+			local seen = {}
+			for _, c in Config.CHARACTERS do
+				local row = WeaponAnims.CLIPS[c.key]
+				local own = Config.OWN_WEAPON[c.key]
+				if Config.trait(c.key).noFight then
+					expect.equal(row, nil)
+				elseif own then -- a Legendary: its own weapon's pair only
+					local tool = ServerStorage.Weapons:FindFirstChild(own) or ServerStorage.CrewWeapons:FindFirstChild(own)
+					local category = tool:GetAttribute("Category")
+					local hold, fire = WeaponAnims.of(c.key, category)
+					expect.truthy(hold)
+					expect.equal(fire ~= nil, category ~= "Melee")
+					local count = 0
+					for _ in row do
+						count += 1
+					end
+					expect.equal(count, 1)
+				else
+					local rule = Config.GEAR_RULE[c.key]
+					local guns, melee = rule ~= "Melee", rule ~= "Guns"
+					local h1, f1 = WeaponAnims.of(c.key, "AutoRifle")
+					local h2, f2 = WeaponAnims.of(c.key, "Pistol")
+					local h3, f3 = WeaponAnims.of(c.key, "Melee")
+					expect.equal(h1 ~= nil and f1 ~= nil, guns)
+					expect.equal(h2 ~= nil and f2 ~= nil, guns)
+					expect.equal(h3 ~= nil and f3 == nil, melee)
+					local shotgun = WeaponAnims.of(c.key, "Shotgun")
+					expect.equal(shotgun, h1)
+					expect.equal((WeaponAnims.of(c.key, "Launcher")), nil)
+				end
+				for _, pair in row or {} do
+					for _, id in pair do
+						expect.truthy(id:match("^rbxassetid://%d+$") and not seen[id])
+						seen[id] = true
+					end
+				end
+			end
+			local ak = ServerStorage.Weapons.AK47:Clone()
+			local hold, fire = WeaponAnims.of("Vinnie", "AutoRifle")
+			expect.truthy(WeaponAnims.apply("Vinnie", ak))
+			expect.equal(ak.Animations.Idle.AnimationId, hold)
+			expect.equal(ak.Animations.Shoot.AnimationId, fire)
+			expect.truthy(ServerStorage.Weapons.AK47.Animations.Idle.AnimationId ~= hold) -- the source Tool untouched
+			ak:Destroy()
+			-- the free pistol a crew look came with has no Category: the armoury's M1911 gives it
+			local bare = ServerStorage.CrewLooks.Crew_Vinnie:FindFirstChild("M1911"):Clone()
+			expect.equal(bare:GetAttribute("Category"), nil)
+			expect.truthy(WeaponAnims.apply("Vinnie", bare))
+			expect.equal(bare.Animations.Idle.AnimationId, (WeaponAnims.of("Vinnie", "Pistol")))
+			bare:Destroy()
+			for _, tool in ServerStorage.Weapons:GetChildren() do
+				if tool:GetAttribute("Category") == "Launcher" then
+					local copy = tool:Clone()
+					expect.equal(WeaponAnims.apply("Vinnie", copy), false)
+					copy:Destroy()
+				end
+			end
+		end)
 	end)
 	EnemyAI.crewWanted = savedWanted
 	for _, model in made do

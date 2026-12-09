@@ -1,7 +1,7 @@
 ---
 type: reference
 tags: [start, in-progress]
-updated: 2026-12-08
+updated: 2026-12-09
 sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs Combat Stealth Gacha]]"]
 ---
 
@@ -10,7 +10,12 @@ sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs 
 **Read this first after a context compaction.** It holds the request in progress, every answer the developer gave, what is done and what is next. Update it after each step. When a part is finished, it moves to a batch note in `70 Batches/` and the line here says so.
 
 
-## NEWEST request (2026-12-08 evening): turf blocks, crew menu icons, fire animation, Legendary own weapons, one weapon per member, Kazuma fix, civilian faces. DONE except the VFX upload, see [[70 Batches/2026-12-08 Evening Turf Blocks Crew Menu Icons Own Weapons Civilian Faces|2026-12-08 Evening Turf Blocks Crew Menu Icons Own Weapons Civilian Faces]]
+## NEWEST request (2026-12-09 overnight): fast stomp, crawl finishers, first person, cuffs to BUSTED, no slow motion, turfs under the bridge, grounded cars, crew looks, crew weapon animations, Legendary damage, Kiryu VFX and speed. DONE in two batches: [[70 Batches/2026-12-09 Overnight Stomp Crawl Finishers First Person Cuffs Turfs Cars Crew Looks Legend Damage|2026-12-09 Overnight Stomp Crawl Finishers First Person Cuffs Turfs Cars Crew Looks Legend Damage]] and [[70 Batches/2026-12-09 Crew Weapon Animations|2026-12-09 Crew Weapon Animations]]
+Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-09 Overnight Stomp Crawl Finishers First Person Cuffs Turfs Cars Crew Looks Anims Legend Damage Kiryu|2026-12-09 Overnight Stomp Crawl Finishers First Person Cuffs Turfs Cars Crew Looks Anims Legend Damage Kiryu]]. Animation route from now on: animate-roblox-characters. **Save the local file after each verified part; never publish.**
+- [x] Everything in the first batch (see its note).
+- [x] Each crew member's own weapon holds, the Legendaries' own carries (159 clips, `Crew.WeaponAnims`).
+
+## Earlier request (2026-12-08 evening): turf blocks, crew menu icons, fire animation, Legendary own weapons, one weapon per member, Kazuma fix, civilian faces. DONE except the VFX upload, see [[70 Batches/2026-12-08 Evening Turf Blocks Crew Menu Icons Own Weapons Civilian Faces|2026-12-08 Evening Turf Blocks Crew Menu Icons Own Weapons Civilian Faces]]
 Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-08 Evening Turf Blocks Crew Menu Icons Fire Animation Own Weapons Kazuma Civilian Faces|2026-12-08 Evening Turf Blocks Crew Menu Icons Fire Animation Own Weapons Kazuma Civilian Faces]]. **Save the local file after each verified part; never publish.**
 - [x] 1. Kazuma: no fight animation (find the cause, check all 45). His VFX wait on the sheet upload (Studio 401; this evening the auto-mode classifier refused `upload_image`).
 - [x] 2. Turf: shine to about half; six new turfs, each one city block (one ground, no road crossing); each gang's spawns move inside its block.

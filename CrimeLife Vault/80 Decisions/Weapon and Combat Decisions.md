@@ -67,3 +67,14 @@ Calls about guns, melee and how hits land. The code is in [[Weapons and Blaster]
   - A Legendary's signature lands on every third hit on the same target (`CrewAbilities.SIG_EVERY`). It gets a bonus (0.2 to 1 ×) plus one effect: stun, push or splash. A plain hit pops its number at most every 0.25 s.
   - Kiryu's melee rate (1.6) speeds both his swing clip and his cooldown.
 - [[70 Batches/2026-12-09 Overnight Stomp Crawl Finishers First Person Cuffs Turfs Cars Crew Looks Legend Damage|2026-12-09 Overnight Stomp Crawl Finishers First Person Cuffs Turfs Cars Crew Looks Legend Damage]]
+
+## Crew weapon holds (2026-12-09)
+- Picked: crew weapon animations "Hand-keyed per character", made through animate-roblox-characters (the official route).
+- **Claude's calls:**
+  - Each member gets one Hold and one Fire per weapon group: Rifle (AutoRifle and Shotgun share it, as their Tools' clips already do), Pistol and Melee. Melee keeps the Tool's swings; Launchers keep the Tool's clips.
+  - A hold points near the target, never at the floor: the NPC hold is also the shooting pose.
+  - The Fire is the Hold plus a kick, because the NPC path plays the Hold and the Fire half and half.
+  - Where no clean two-handed pistol spot was found for a member's posture (Blaze, Mumbles), it carries the pistol one-handed instead.
+  - The Legendaries keep their own weapon only: one carry each. Kiryu gets a guard and keeps the Fists' punches.
+- [[70 Batches/2026-12-09 Crew Weapon Animations|2026-12-09 Crew Weapon Animations]]
+

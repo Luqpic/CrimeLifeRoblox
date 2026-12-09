@@ -2,7 +2,7 @@
 type: system
 tags: [system, crew, npc-ai, enemies]
 updated: 2026-12-09
-sources: ["[[2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]", "[[2026-12-06 Crew B2 One Follower]]", "[[2026-12-06 Crew B3 Roster and Recruit Crate]]", "[[2026-12-06 Crew B4 Crew Menu]]", "[[2026-12-06 Crew B5 Training and Upgrades]]", "[[2026-12-06 Crew B6 Characters Looks Traits Abilities]]", "[[2026-12-07 Crew Icons]]", "[[2026-12-07 Night Real Names Idles Props Police Crew Polish]]", "[[Crew Roster Plan]]", "CrimeLifeRoblox/CityScripts/ServerScriptService.Crew.CrewService.luau"]
+sources: ["[[2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]", "[[2026-12-06 Crew B2 One Follower]]", "[[2026-12-06 Crew B3 Roster and Recruit Crate]]", "[[2026-12-06 Crew B4 Crew Menu]]", "[[2026-12-06 Crew B5 Training and Upgrades]]", "[[2026-12-06 Crew B6 Characters Looks Traits Abilities]]", "[[2026-12-07 Crew Icons]]", "[[2026-12-07 Night Real Names Idles Props Police Crew Polish]]", "[[Crew Roster Plan]]", "[[2026-12-09 Crew Weapon Animations]]", "CrimeLifeRoblox/CityScripts/ServerScriptService.Crew.CrewService.luau", "CrimeLifeRoblox/CityScripts/ServerScriptService.Crew.WeaponAnims.luau"]
 ---
 
 # Crew
@@ -155,6 +155,7 @@ Measured 2026-12-06: about 0.25 ms of server time a second per member (18 member
 - 2026-12-08: the turf look, UGC moves for all 45, prop grips, phone packs, ten more (three healers), marketplace faces, Blender VFX ([[70 Batches/2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew|2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]).
 - 2026-12-07 night: real names, own idles, prop idles, the Legendary eight, the crate hero, busts and the crew fade ([[70 Batches/2026-12-07 Night Real Names Idles Props Police Crew Polish|2026-12-07 Night Real Names Idles Props Police Crew Polish]]).
 - 2026-12-08 evening: icon menu, the walk-off, own weapons, one weapon each, melee members swing ([[70 Batches/2026-12-08 Evening Turf Blocks Crew Menu Icons Own Weapons Civilian Faces|2026-12-08 Evening Turf Blocks Crew Menu Icons Own Weapons Civilian Faces]]).
+- 2026-12-09: each member's own weapon holds and fire, the Legendaries' own ([[70 Batches/2026-12-09 Crew Weapon Animations|2026-12-09 Crew Weapon Animations]]).
 
 ## Roblox heads (2026-12-08 late)
 All 45 `Config.LOOKS` heads are Roblox's own dynamic heads, one per character by thumbnail (named at the end of each line); none is a civilian's or an NPC's (`Crew_Test`). `Crew.Faces.mood` also looks scared while `Wounded`. [[70 Batches/2026-12-08 Late Grey Arms Roblox Heads Ten Finishers Optimisation|2026-12-08 Late Grey Arms Roblox Heads Ten Finishers Optimisation]]
@@ -168,3 +169,30 @@ All 45 `Config.LOOKS` heads are Roblox's own dynamic heads, one per character by
 - **Kiryu.** `TRAITS.Dragon`: speed 1.3, `rate` 1.6. `rate` becomes `config.attackRate`, which shortens `EnemyAI:_shotCooldown` and speeds the swing clip (`CharacterAnimationController:playShootAnimation(name, speed)`).
 - **Turfs.** The six turfs are spread out, with the Saboteurs under the CityHighway1 east overpass. `TurfService.inside` checks height, so the deck above is not the turf.
 [[70 Batches/2026-12-09 Overnight Stomp Crawl Finishers First Person Cuffs Turfs Cars Crew Looks Legend Damage|2026-12-09 Overnight Stomp Crawl Finishers First Person Cuffs Turfs Cars Crew Looks Legend Damage]]
+
+## Weapon holds per member (2026-12-09)
+Every fighter holds and fires its weapon its own way, close to its own idle. [[70 Batches/2026-12-09 Crew Weapon Animations|2026-12-09 Crew Weapon Animations]]
+- **In game.** `ServerScriptService.Crew.WeaponAnims` holds `CLIPS[key][group] = { Hold, Fire }`. The groups are Rifle (AutoRifle and Shotgun), Pistol and Melee. `CrewService.spawnMember` calls `WeaponAnims.apply(member.key, weapon)` before `EnemyAI.new`: on the member's own Tool clone, Idle becomes the Hold and every `Shoot*` becomes the Fire. Melee keeps the Tool's swings; Launchers keep the Tool's clips.
+  - The group comes from the Tool's `Category`. A crew look's free M1911 has none; `WeaponAnims.categoryOf` takes it from the armoury's Tool of the same name.
+  - The NPC path loads every Tool clip at one priority, so the Hold and the Fire play half and half. The Fire is therefore the Hold plus a kick, never a different pose.
+  - `EnemyAI.setHolstered` fades the Idle, so the hold shows in a fight. Holds point near the target, because the hold is the shooting pose.
+- **Generated, never edit by hand.** `Blender/_skill/CrimeLife/CrewHolds/crew_luau.py` writes the module from `crew_clips.json` and `_enemies/ids.json`.
+- **Made in Blender** (`Weapons/crew_holds.py`, the animate-roblox-characters route):
+  - Each member has a carry style per group (`STYLE`): rifle high, tactical, low, lazy, hip or cant; pistol one-handed low, one-handed up, side (rolled), two-handed ready or two-handed up; melee low, point, raise or guard.
+  - Its own idle's lean, tilt, head and breathing go on top, measured from its marketplace idle into `CrewHolds/idle_raw.txt`, with a seeded per-member jitter.
+  - A search finds a spot where no limb passes through another, and the audit checks every frame (melee: the blade too).
+  - The Hold is a loop at the idle's breathing period (1.6 to 3.2 s). The Fire is the Hold with a kick.
+  - 159 clips, all clean.
+  - One-handed carries leave the left arm to the walk and idle (joint set `upper_r`).
+- **Legendaries** (`LEGEND`): their own carry for their own weapon only.
+  - Arthur: the Cattleman at the hip, one-handed, with a wrist flip.
+  - 47: two hands, compact, head down.
+  - Trevor: the sawed-off at the hip, hunched.
+  - Joker: arm out, the Glock rolled, head cocked.
+  - Heisenberg: the M249 at the hip, short bursts.
+  - The Don: the snub close to the chest.
+  - Wick: two hands, canted, a double tap.
+  - Tony: the M16 at the hip, chin up, the biggest kick.
+  - Lupin: the duelist, arm out at eye level.
+  - Kiryu: a brawler's guard; his punches stay the Fists' own.
+- **Change a member's carry:** edit `STYLE` or `LEGEND`, then `CH.run({key: [groups]})` in the GUI Blender. Then `make_ks.py Player_CW_`, `upload_anims.py 4998611 --prefix Player_CW_` (`--update` for an existing clip), and `crew_luau.py`. Push the module.

@@ -10,6 +10,8 @@ sources: [".superpowers/sdd/2026-11-17-known-issues-pass/progress.md", ".superpo
 Harvested on 2026-11-14 (city items added the same day; 2026-11-15 items from [[2026-11-15 FPS Systems Into City]] added; 2026-11-16 items from [[2026-11-16 Robbery Systems Into City]]; 2026-11-17 items from [[2026-11-17 Police and Wanted]] and [[2026-11-17 Known Issues Pass]]; 2026-11-18 items from [[2026-11-18 Open Items Pass]]; 2026-11-20 items from [[2026-11-20 Admin Animations Third Person]]) from every change log whose `Status:` or Notes say not verified, needs a person, follow-up or later. Each item names its source; the date is the source's date. When an item closes, remove it here and say so in the batch note. Systems: [[Systems MOC]]. How to re-check: [[Regression Suite]].
 
 ## Needs the developer
+- **After the crew weapon animations batch (2026-12-09).** [[70 Batches/2026-12-09 Crew Weapon Animations|2026-12-09 Crew Weapon Animations]]
+  1. **Watch the holds:** let your crew fight with a rifle, a pistol and a melee weapon, and each Legendary with their own weapon. Say which carry reads wrong (`STYLE` / `LEGEND` in `Blender/_skill/CrimeLife/Weapons/crew_holds.py`). The Legendary GIFs are in `Blender/_skill/CrimeLife/Weapons/gif/CW_*.gif`; all 96 holds are on one sheet in `Weapons/review/crew_sheet.png`.
 - **After the overnight batch (2026-12-09).** [[70 Batches/2026-12-09 Overnight Stomp Crawl Finishers First Person Cuffs Turfs Cars Crew Looks Legend Damage|2026-12-09 Overnight Stomp Crawl Finishers First Person Cuffs Turfs Cars Crew Looks Legend Damage]]
   1. **Finishers.** Down an enemy and finish it a few times:
      - the stomp's speed;

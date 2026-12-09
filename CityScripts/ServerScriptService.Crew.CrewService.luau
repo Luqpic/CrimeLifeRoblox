@@ -37,6 +37,7 @@ local DAMAGE_ATTRIBUTE = require(ReplicatedStorage.Blaster.Constants).DAMAGE_ATT
 local ENEMY_TAG = require(ReplicatedStorage.Enemy.Constants).ENEMY_TAG
 local RosterService = require(script.Parent.RosterService)
 local CrewAbilities = require(script.Parent.CrewAbilities)
+local WeaponAnims = require(script.Parent.WeaponAnims)
 
 local CrewService = {}
 CrewService.TEMPLATE = "Offender"
@@ -562,6 +563,8 @@ local function spawnMember(member: Member, at: Vector3?)
 		warn("[Crew] no rig from template " .. CrewService.TEMPLATE)
 		return
 	end
+	-- its own hold and fire for this weapon (2026-12-09, Crew.WeaponAnims): before EnemyAI.new loads the Tool's clips
+	WeaponAnims.apply(member.key, weapon)
 	character:SetAttribute("Faction", "Crew")
 	character:SetAttribute("CrewOwner", owner.UserId)
 	character:SetAttribute("EnemyTemplate", "Crew") -- (no gang kill counts: quests, weapon XP)

@@ -266,3 +266,7 @@ A city block's edges are lined with buildings: the median height of its points w
 
 ## Swapping a live NPC's head (2026-12-08 late)
 `ApplyDescriptionAsync` with a new dynamic head makes a new `Head` instance and takes about 0.4 s: AI that holds the old head breaks, so heads are swapped in Edit (`NpcFaces.dress`), never on a live NPC. A head welded over a hidden one renders its texture white: the skin tint only reaches a real body part. [[70 Batches/2026-12-08 Late Grey Arms Roblox Heads Ten Finishers Optimisation|2026-12-08 Late Grey Arms Roblox Heads Ten Finishers Optimisation]]
+
+## An NPC's Tool Idle and Shoot play half and half (2026-12-09)
+On an NPC, `CharacterAnimationController`'s generic path loads every child of `Tool.Animations` at one priority (CombatAction). The fallback shot plays a random `Shoot*` track with `Play(0)` and ignores speed. So during a shot the Idle (the hold) and the Shoot blend 50/50: a Shoot drawn as a different pose lands halfway between the two. Draw an NPC's Shoot as its hold plus a kick (`Crew.WeaponAnims`). [[70 Batches/2026-12-09 Crew Weapon Animations|2026-12-09 Crew Weapon Animations]]
+

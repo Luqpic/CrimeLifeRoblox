@@ -23,7 +23,7 @@ The overnight list ([[90 Reference/Original Prompts/Tycoon/2026-12-09 Overnight 
 
 Mid-task: "remake the last 10 finishers with our blender skill /animate-roblox-characters. This will be our official route for animation from now on."
 
-The per-crew weapon animation sets are the next batch: they are not in this one.
+The per-crew weapon animation sets are the next batch: they are not in this one. They were done in [[70 Batches/2026-12-09 Crew Weapon Animations|2026-12-09 Crew Weapon Animations]].
 
 ## What changed
 
@@ -120,7 +120,7 @@ The gaps widened on moves 4, 5, 6, 9 and 10 (`FinisherMoves`). All 20 clips were
 | Big Smoke like the game | Met by the look's items (read back in Play). Not seen on screen. |
 | Unique accessories, no shared glasses | Met: `Crew_Test` checks that no id is on two characters. |
 | Cuff puzzle look | Built. Not seen on screen. |
-| Per-crew weapon animations | Not in this batch: next batch. |
+| Per-crew weapon animations | Not in this batch: done in [[70 Batches/2026-12-09 Crew Weapon Animations|2026-12-09 Crew Weapon Animations]]. |
 | Legendary special damage | Met: Kiryu's third hit is 1.5× with its VFX (read back in Play). |
 | Kiryu VFX and faster | Sheets uploaded and loading (6 of 7; Explosion held, with the Flame fallback). Speed 1.3, rate 1.6. |
 | [[Developer Statements]]: Edit is the truth | Mirror and place match (`diff.py`: 0 changed). |
@@ -141,7 +141,7 @@ The gaps widened on moves 4, 5, 6, 9 and 10 (`FinisherMoves`). All 20 clips were
 
 ## Left open
 - The Explosion sheet: put it back in `AnimeFX.RECIPES.Blast` once it loads.
-- The per-crew weapon animation sets and the legendary custom clips (next batch).
+- The per-crew weapon animation sets and the legendary custom clips (done in [[70 Batches/2026-12-09 Crew Weapon Animations|2026-12-09 Crew Weapon Animations]]).
 
 ## Links
 [[Crew]] · [[Melee]] · [[Death Screen]] · [[Camera Authority]] · [[Robbery Puzzles]] · [[Traffic and Police Cars]] · [[Vehicles and Garage]] · [[Enemies and Spawner]] · [[Animation Skill and Blender MCP]] · [[Developer Statements]] · [[Unit Test Runner]]
