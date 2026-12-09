@@ -208,3 +208,6 @@ Every fighter holds and fires its weapon its own way, close to its own idle. [[7
   - "Finish" (`finishStep`) and "Cheer" when its fight ends (`member.fought`);
   - on a green plate.
 - **Damage:** a gang's hit on a crew member deals x1.5 (`Combat.NPC_ON_CREW_DAMAGE`); the crew's on a gang x2.5. A crew member never goes down to crawl (`Downed.willDown`).
+
+## Getting out of the car (2026-12-09 evening)
+`getOut` removes the member's `SeatWeld` on the server and stands it beside the car (`besideCar`: 2.5 studs outside on its seat's side, on the ground): the driver's device simulates the car, so `Sit = false` and a jump from the server never let go. [[70 Batches/2026-12-09 Crew Car Exit Store Icon Own Car Damage|2026-12-09 Crew Car Exit Store Icon Own Car Damage]]

@@ -89,3 +89,6 @@ When the owner sits in a car (any seat of a model with a `DriveSeat`), their cre
 
 ## Parked on the ground (2026-12-09)
 `Vehicles.Placement.park(car)` stops a car and anchors it, first setting it down upright on its heading on the ground under it when there is more than `AIR` (0.8 studs) of air. `groundGap` measures that air. Ground ignores characters, cars and unanchored parts. `VehicleService` parks through it, and a 2 s sweep re-parks any anchored `PlayerCar` or `NpcCar` left in the air. [[70 Batches/2026-12-09 Overnight Stomp Crawl Finishers First Person Cuffs Turfs Cars Crew Looks Legend Damage|2026-12-09 Overnight Stomp Crawl Finishers First Person Cuffs Turfs Cars Crew Looks Legend Damage]]
+
+## Your own car takes your damage (2026-12-09 evening)
+`CarHealth.mayHurt`: the owner's shots and blasts hurt their own car (developer: "I want it to get hurt"); nobody's from inside the car. [[70 Batches/2026-12-09 Crew Car Exit Store Icon Own Car Damage|2026-12-09 Crew Car Exit Store Icon Own Car Damage]]

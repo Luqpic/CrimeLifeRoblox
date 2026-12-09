@@ -50,7 +50,9 @@ return {
 	Sniper = "rbxassetid://105251166130969",
 	Spray = "rbxassetid://75390866174545",
 	Sprint = "rbxassetid://122938064871770",
-	Store = "rbxassetid://96716975603193",
+	-- (2026-12-09 evening, developer: "My HUD logos diN't load properly": the cart, 96716975603193, never renders, its
+	-- review status; re-uploading the same picture returns that id. The cash stack until a new Store icon comes.)
+	Store = "rbxassetid://98702581211323",
 	Supplier = "rbxassetid://97529431120080",
 	Timer = "rbxassetid://75428996637048",
 	Upgrade = "rbxassetid://102613149541920",

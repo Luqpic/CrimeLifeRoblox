@@ -188,19 +188,51 @@ local function sitIn(member: Member, ai: any, seat: Seat)
 	end
 end
 
--- Out of the car the way a player gets out (a jump off the seat), and its body back on the server once it is off.
+-- Where a member stands after getting out of `seat`: on the ground just outside the car, on the seat's side.
+local function besideCar(seat: BasePart): Vector3?
+	local car = seat:FindFirstAncestorWhichIsA("Model")
+	if not car then
+		return nil
+	end
+	local box, size = car:GetBoundingBox()
+	local local_ = box:PointToObjectSpace(seat.Position)
+	local side = if local_.X >= 0 then 1 else -1
+	local out = box:PointToWorldSpace(Vector3.new(side * (size.X / 2 + 2.5), 0, local_.Z))
+	refreshIgnore()
+	local ignore = params.FilterDescendantsInstances
+	table.insert(ignore, car)
+	params.FilterDescendantsInstances = ignore
+	local hit = Workspace:Raycast(out + Vector3.new(0, size.Y, 0), Vector3.new(0, -(size.Y + 30), 0), params)
+	refreshIgnore()
+	return hit and hit.Position + Vector3.new(0, 3, 0)
+end
+
+-- Out of the car beside its door, and its body back on the server. The seat's weld is taken off here (2026-12-09
+-- evening, developer: "When I leav ethe car, my crew can't leave"): the driver's device simulates the whole car with the
+-- member welded in, so the server's Sit = false and a jump never let go of the seat.
 local function getOut(member: Member, ai: any?)
 	if member.sitTrack then
 		member.sitTrack:Stop(0.2)
 		member.sitTrack = nil
 	end
-	if not member.seat then
+	local seat = member.seat
+	if not seat then
 		return
 	end
 	member.seat = nil
 	if ai and not ai.destroyed then
+		for _, weld in seat:GetChildren() do
+			if weld:IsA("Weld") and weld.Name == "SeatWeld" and weld.Part1 and weld.Part1:IsDescendantOf(ai.character) then
+				weld:Destroy()
+			end
+		end
 		ai.humanoid.Sit = false
-		ai.humanoid.Jump = true
+		local at = besideCar(seat)
+		if at then
+			ai.character:PivotTo(CFrame.new(at) * (ai.rootPart.CFrame - ai.rootPart.Position))
+		else
+			ai.humanoid.Jump = true
+		end
 		ai.moveLockUntil = 0
 		task.delay(0.5, function()
 			if ai.destroyed or ai.humanoid.SeatPart then

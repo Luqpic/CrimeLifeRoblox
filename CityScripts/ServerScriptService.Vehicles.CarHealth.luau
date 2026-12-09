@@ -10,8 +10,8 @@
 --   CarHealth.setup(car)                   at spawn
 --   CarHealth.hit(car, amount, attacker?)  attacker: the Player or NPC Model to credit for kills in the blast
 --   CarHealth.carOf(part) -> Model?        the player car a part belongs to (a live one)
---   CarHealth.mayHurt(attacker, car)       NPCs always; a player never their own car or the one they ride, another
---                                          player's only where PvP lets them hurt its owner
+--   CarHealth.mayHurt(attacker, car)       NPCs always; a player never the one they ride; their own car yes (since
+--                                          2026-12-09 evening); another player's only where PvP lets them hurt its owner
 local CollectionService = game:GetService("CollectionService")
 local Debris = game:GetService("Debris")
 local Players = game:GetService("Players")
@@ -109,13 +109,13 @@ function CarHealth.mayHurt(attacker: any, car: Model): boolean
 		return true -- a traffic or police car: anyone's to shoot
 	end
 	local owner = Players:GetPlayerByUserId(car:GetAttribute("Owner") or 0)
-	if owner == attacker then
-		return false
-	end
 	local own = attacker.Character and attacker.Character:FindFirstChildOfClass("Humanoid")
 	local seat = own and own.SeatPart
 	if seat and seat:IsDescendantOf(car) then
-		return false -- a passenger shooting out of it
+		return false -- someone in it (the driver too) shooting out of it
+	end
+	if owner == attacker then
+		return true -- its owner's own shots and blasts (2026-12-09 evening, developer: "I want it to get hurt")
 	end
 	local ownerHumanoid = owner and owner.Character and owner.Character:FindFirstChildOfClass("Humanoid")
 	return ownerHumanoid ~= nil and canDamageHumanoid(attacker, ownerHumanoid)
