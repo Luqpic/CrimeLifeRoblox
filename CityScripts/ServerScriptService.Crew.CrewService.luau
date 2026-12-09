@@ -39,6 +39,7 @@ local RosterService = require(script.Parent.RosterService)
 local CrewAbilities = require(script.Parent.CrewAbilities)
 local WeaponAnims = require(script.Parent.WeaponAnims)
 local Callouts = require(ServerScriptService.Enemy.Scripts.Callouts)
+local CrewRobbery = require(script.Parent.CrewRobbery)
 
 local CrewService = {}
 CrewService.TEMPLATE = "Offender"
@@ -85,6 +86,9 @@ export type Member = {
 	calmSince: number?, -- when it last became calm and still (os.clock)
 	finishing: Model?, -- the downed or dazed hostile it is walking up to finish (`finishStep`)
 	fought: boolean?, -- it was fighting at the last tick (a cheer when the fight is over)
+	rob: any?, -- what it is robbing for its owner (Crew.CrewRobbery)
+	robTracks: { [string]: AnimationTrack }?,
+	robTracksFor: Humanoid?,
 }
 CrewService.crews = {} :: { [Player]: { [number]: Member } } -- by slot
 
@@ -266,6 +270,11 @@ end
 
 -- The spot a guarding or holding member keeps (nil: it follows the owner).
 local function postOf(member: Member): Vector3?
+	-- an entrance while its owner robs, for one that cannot rob (2026-12-09 evening, Crew.CrewRobbery)
+	local entrance = CrewRobbery.post(member)
+	if entrance then
+		return entrance
+	end
 	if member.order == "Guard" then
 		return homeSpot(member.owner, member.index)
 	elseif member.order == "Hold" then
@@ -377,6 +386,7 @@ local function follow(member: Member, ai: any, now: number)
 end
 
 local function onDied(member: Member)
+	CrewRobbery.drop(member, member.ai and member.ai.rootPart and member.ai.rootPart.Position) -- (its bag falls)
 	getOut(member, nil)
 	member.ai = nil
 	member.moving = nil
@@ -657,6 +667,7 @@ end
 
 local function remove(member: Member)
 	local ai = member.ai
+	CrewRobbery.drop(member, ai and ai.rootPart and ai.rootPart.Position) -- (its bag falls)
 	getOut(member, ai)
 	member.ai, member.backAt = nil, nil
 	member.owner:SetAttribute(`CrewBack{member.index}`, nil)
@@ -920,6 +931,12 @@ local function tick(member: Member, EnemyAI: any)
 	then
 		ai:_setState(EnemyAI.State.Patrol)
 	end
+	-- robbing with its owner (2026-12-09 evening, Crew.CrewRobbery)
+	if CrewRobbery.step(member, ai, os.clock()) then
+		member.calmSince = nil
+		relax(member, ai, false)
+		return
+	end
 	if finishStep(member, ai, EnemyAI) then
 		member.calmSince = nil
 		return
@@ -958,6 +975,7 @@ function CrewService.start()
 			remove(member)
 		end
 		CrewService.crews[owner] = nil
+		CrewRobbery.forget(owner)
 	end)
 	while true do
 		refreshIgnore()

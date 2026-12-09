@@ -373,9 +373,10 @@ local function duffelWidget(name: string)
 	end
 
 	local caption = rowCaption(root, "HAUL", 30)
+	caption.RichText = true -- (the crew's bags in gold, 2026-12-09 evening)
 	local icon = rowIcon(root, "Duffel", caption, 0)
 
-	return { root = root, header = header, fill = fill, amount = amount, plus = plus, icon = icon }
+	return { root = root, header = header, fill = fill, amount = amount, plus = plus, icon = icon, caption = caption }
 end
 
 -- Edge-triggered fill tween. The three lump-sum locations grant cash in one
@@ -1521,7 +1522,24 @@ RunService.RenderStepped:Connect(function()
 		-- decides whether it pays out is spent OUTSIDE every zone. A zone-gated
 		-- duffel would blank out for exactly that stretch, hiding the running
 		-- total at the moment it matters most.
-		local wantDuffel = amount > 0 or duffel.rate > 0
+		-- The crew's bags (2026-12-09 evening, Crew.CrewRobbery: the server's attributes CrewBag and CrewBagAt): the caption
+		-- reads "+12.5K CREW" in gold instead of HAUL (short, so it never meets the amount), and the row shows for them alone.
+		local crewAmount = if player:GetAttribute("CrewBagAt") == location then tonumber(player:GetAttribute("CrewBag")) or 0 else 0
+		local crewText = "HAUL"
+		if crewAmount > 0 then
+			local short = if crewAmount >= 1000 then (string.gsub(string.format("%.1fK", crewAmount / 1000), "%.0K", "K"))
+				else tostring(math.floor(crewAmount))
+			-- "+12.5K CREW", or "+12.5K" alone when the two would meet. Measured 2026-12-09 on the 300 px card: the caption
+			-- runs about 7.8 px a character, the amount about 9.5, and "+37.5K CREW" over a "25,000 / 25,000" met its cash icon
+			-- by 18 px; 6 px apart at least when 7.8 x caption + 9.5 x amount <= 200 (the short form always fits: 15 at most).
+			local long = "+" .. short .. " CREW"
+			crewText = string.format('<font color="#FFD23C">%s</font>',
+				if 7.8 * #long + 9.5 * #widget.amount.ContentText <= 200 then long else "+" .. short)
+		end
+		if widget.caption.Text ~= crewText then
+			widget.caption.Text = crewText
+		end
+		local wantDuffel = amount > 0 or duffel.rate > 0 or crewAmount > 0
 		if wantDuffel and not duffelShown[location] then
 			duffelShown[location] = true
 			setRow(widget.root, true)
@@ -1548,7 +1566,7 @@ RunService.RenderStepped:Connect(function()
 			-- it. Guarded on an actual change, same reason as the timer above.
 			-- The >= comparison and the fire-once cue guard are byte-for-byte the
 			-- original behaviour.
-			local full = amount >= duffel.cap
+			local full = duffel.cap > 0 and amount >= duffel.cap -- (no cap yet: only the crew's bags so far, 2026-12-09)
 			if widget._full ~= full then
 				widget._full = full
 				widget.fill.BackgroundColor3 = full and UITheme.Color.gold or UITheme.Color.accent
@@ -1561,7 +1579,8 @@ RunService.RenderStepped:Connect(function()
 					playCue("DuffelFullSound")
 				end
 			else
-				widget.amount.Text = string.format("%s / %s", commas(amount), commas(duffel.cap))
+				widget.amount.Text = if duffel.cap > 0 then string.format("%s / %s", commas(amount), commas(duffel.cap))
+					else commas(amount)
 			end
 		end
 
@@ -1586,7 +1605,8 @@ RunService.RenderStepped:Connect(function()
 		-- A heavy carry counts like a bag here (2026-11-18): CarryGetaway banks it at the same distance from the
 		-- same anchor once out of the building, with or without an Active session, so the widget follows it.
 		local remaining = nil
-		local hasLoot = (session.state == "Active" and amount > 0) or carryLocation == location
+		local crewLoot = player:GetAttribute("CrewBagAt") == location and (tonumber(player:GetAttribute("CrewBag")) or 0) > 0
+		local hasLoot = (session.state == "Active" and (amount > 0 or crewLoot)) or carryLocation == location
 		if anchor and characterRoot and escapeDistance and hasLoot and not zoneOccupancy[location] then
 			remaining = GetawayMath.remaining(characterRoot.Position, anchor.Position, escapeDistance)
 		end

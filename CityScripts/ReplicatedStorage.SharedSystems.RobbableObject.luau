@@ -3,6 +3,8 @@ local TweenService = game:GetService("TweenService")
 
 local RobbableObject = {}
 RobbableObject.__index = RobbableObject
+-- Every object made here, until Destroy (2026-12-09 evening: a player's crew finds what it can rob, Crew.CrewRobbery).
+RobbableObject.live = setmetatable({}, { __mode = "k" }) :: { [any]: boolean }
 
 -- Rob-success feedback (spec addendum, 2026-09-14): a world-space cash burst
 -- plus a decaying bounce/settle, shared identically by both cash registers
@@ -85,7 +87,7 @@ function RobbableObject.new(model: Model, deps)
 	assert(deps.promptTemplate, "RobbableObject requires promptTemplate")
 	assert(type(deps.amount) == "number" and deps.amount > 0, "RobbableObject requires a positive amount")
 
-	return setmetatable({
+	local self = setmetatable({
 		model = model,
 		part = part,
 		highlight = highlight,
@@ -130,6 +132,34 @@ function RobbableObject.new(model: Model, deps)
 		_bounceTween = nil,
 		_bounceRestoreCFrame = nil,
 	}, RobbableObject)
+	RobbableObject.live[self] = true
+	return self
+end
+
+-- Robbable right now by someone in `owner`'s run: unlocked, not robbed, its bank Active with `owner` taking part.
+function RobbableObject:IsOpenFor(owner): boolean
+	return self._prompt ~= nil and not self.model:GetAttribute("Robbed") and self.bank:GetState() == "Active"
+		and self.bank:IsParticipant(owner)
+end
+
+-- A player's crew member robs it for them (2026-12-09 evening, developer: "I wnat the crew to spread out and help you
+-- rob"; Crew.CrewRobbery): the same gates as a player's rob (IsOpenFor), then the same robbed state, sound, burst,
+-- bounce and onRobbed(owner). The cash goes into the member's own bag (Heist.Services.CrewBags), not the owner's, so no
+-- bag check here. Returns the amount, or nil.
+function RobbableObject:CrewRob(owner): number?
+	if not self:IsOpenFor(owner) then return nil end
+	self.model:SetAttribute("Robbed", true)
+	self:_teardownPrompt()
+	self.highlight.Enabled = false
+	local soundOk, soundErr = pcall(self.playRobSound, self.part)
+	if not soundOk then warn("[RobbableObject] playRobSound failed: " .. tostring(soundErr)) end
+	local feedbackOk, feedbackErr = pcall(function() self:PlayRobFeedback(self.part) end)
+	if not feedbackOk then warn("[RobbableObject] PlayRobFeedback failed: " .. tostring(feedbackErr)) end
+	if self.onRobbed then
+		local robbedOk, robbedErr = pcall(self.onRobbed, owner)
+		if not robbedOk then warn("[RobbableObject] onRobbed failed: " .. tostring(robbedErr)) end
+	end
+	return self.amount
 end
 
 function RobbableObject:_onHoldBegan(player)
@@ -347,6 +377,7 @@ end
 
 function RobbableObject:Destroy()
 	self:_teardownPrompt()
+	RobbableObject.live[self] = nil
 end
 
 return RobbableObject

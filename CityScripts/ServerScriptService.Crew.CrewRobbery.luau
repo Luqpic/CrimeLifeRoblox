@@ -1,0 +1,287 @@
+--!strict
+-- The crew rob with you (2026-12-09 evening, developer: "When you rob places, I wnat the crew to spread out and help you
+-- rob, tehy can also carry duffel bag sizes for you too actually. (for crew that can rob)"; pickers "Rob + own duffel"
+-- and "By rarity").
+-- While its owner takes part in an Active robbery (a RobbableObject's bank: SharedSystems.RobbableObject.live):
+--   robbers   a following member that can rob (Crew.Config.canRob: all but Marv and Trevor) takes the nearest open
+--             object within ROB_RANGE of its owner that no other member has claimed and that fits its bag, runs to
+--             it, robs it for the prompt's hold time (Penny: Config trait robSpeed) with the player's own clip
+--             (Combat.Clips Register / ATM) and puts the cash in its own bag (Heist.Services.CrewBags: its owner's
+--             bag cap x Config.bagShare by rarity). It wears a duffel while the bag has cash (the players'
+--             Heist.Services.DuffelBagAttachment). Nothing left that fits: it follows and fights as usual.
+--   guards    a member that cannot rob holds an entrance (the location's *AccessBarrier parts within GUARD_LOOK of the
+--             run's objects, one each in turn, GUARD_OUT studs outside), through CrewService's post (keepPost).
+--   banking   the location's getaway banks the crew's bags with the owner's own (CrewBags in LocationServer,
+--             HeistServer); a member that dies or is sent away drops its bag where it stood (Heist.Services.DuffelDrop:
+--             anyone picks it up into their own bag), and the owner hears of it.
+-- `step` drives the member while it robs (true: busy, CrewService's tick does nothing else); EnemyAI waits on
+-- ai.moveLockUntil meanwhile, so a robber does not fight while it robs.
+local CollectionService = game:GetService("CollectionService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerScriptService = game:GetService("ServerScriptService")
+local Workspace = game:GetService("Workspace")
+
+local Clips = require(ReplicatedStorage.Combat.Clips)
+local CrewConfig = require(ReplicatedStorage.Crew.Config)
+local RobbableObject = require(ReplicatedStorage.SharedSystems.RobbableObject) :: any
+local CrewBags = require(ServerScriptService.Heist.Services.CrewBags)
+local DuffelDrop = require(ServerScriptService.Heist.Services.DuffelDrop) :: any
+local DuffelBagAttachment = require(ServerScriptService.Heist.Services.DuffelBagAttachment) :: any
+
+local CrewRobbery = {}
+CrewRobbery.ROB_RANGE = 90 -- studs from its owner: the objects a member goes for
+CrewRobbery.LEASH = 130 -- studs from its owner: further, it stops robbing and comes back
+CrewRobbery.REACH = 4.5 -- studs (flat) from an object's prompt part: it robs from here
+CrewRobbery.HOLD = 2.5 -- s, when an object's prompt has no hold
+CrewRobbery.GUARD_LOOK = 160
+CrewRobbery.GUARD_OUT = 7
+CrewRobbery.TICK = 0.25 -- (CrewService.TICK)
+CrewRobbery.ROB_ORDERS = { Follow = true, StayOut = true } -- (Guard and Hold members keep their posts)
+
+local DUFFEL = ReplicatedStorage:WaitForChild("HeistShared"):WaitForChild("DuffelBag")
+local wearing = DuffelBagAttachment.new({ template = DUFFEL })
+local holders: { [any]: { Character: Model? } } = setmetatable({}, { __mode = "k" }) :: any
+local claimed: { [any]: any } = setmetatable({}, { __mode = "k" }) :: any
+local drops: { [any]: any } = setmetatable({}, { __mode = "k" }) :: any
+type Run = { bank: any, open: { any }, at: number, centre: Vector3?, entrances: { Vector3 }? }
+local runs: { [Player]: Run } = {}
+
+local function flat(v: Vector3): Vector3
+	return Vector3.new(v.X, 0, v.Z)
+end
+
+-- `owner`'s Active robbery: its bank and the objects open to them now (cached for a tick), or nil.
+local function runOf(owner: Player, now: number): Run?
+	local cached = runs[owner]
+	if cached and now - cached.at < CrewRobbery.TICK * 0.8 then
+		return if cached.bank then cached else nil
+	end
+	local bank, open = nil, {}
+	for object in RobbableObject.live do
+		local ok, inRun = pcall(function()
+			return object.bank:GetState() == "Active" and object.bank:IsParticipant(owner)
+		end)
+		if ok and inRun then
+			bank = bank or object.bank
+			if object.bank == bank and object:IsOpenFor(owner) then
+				table.insert(open, object)
+			end
+		end
+	end
+	local run: Run = { bank = bank, open = open, at = now }
+	if cached and cached.bank == bank then
+		run.entrances, run.centre = cached.entrances, cached.centre
+	end
+	runs[owner] = run
+	return if bank then run else nil
+end
+
+-- The entrances of `run`'s location, outside, nearest first to the objects' middle.
+local function entrances(run: Run): { Vector3 }
+	if run.entrances then
+		return run.entrances
+	end
+	local sum, n = Vector3.zero, 0
+	for object in RobbableObject.live do
+		if object.bank == run.bank then
+			sum += object.part.Position
+			n += 1
+		end
+	end
+	local centre = if n > 0 then sum / n else Vector3.zero
+	run.centre = centre
+	local found = {}
+	for _, tag in CollectionService:GetAllTags() do
+		if string.sub(tag, -13) == "AccessBarrier" then
+			for _, part in CollectionService:GetTagged(tag) do
+				if part:IsA("BasePart") and (part.Position - centre).Magnitude <= CrewRobbery.GUARD_LOOK then
+					local out = flat(part.Position - centre)
+					out = if out.Magnitude > 0.1 then out.Unit else Vector3.xAxis
+					table.insert(found, { at = part.Position + out * CrewRobbery.GUARD_OUT, d = (part.Position - centre).Magnitude })
+				end
+			end
+		end
+	end
+	table.sort(found, function(a, b)
+		return a.d < b.d
+	end)
+	local spots = {}
+	for _, f in found do
+		table.insert(spots, f.at)
+	end
+	run.entrances = spots
+	return spots
+end
+
+local function ownerRoot(owner: Player): BasePart?
+	local character = owner.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	return if humanoid and humanoid.Health > 0 and root and root:IsA("BasePart") then root else nil
+end
+
+-- Its duffel on its back while its bag has cash.
+local function wear(member: any, ai: any, has: boolean)
+	local holder = holders[member]
+	if not holder or holder.Character ~= ai.character then
+		holder = { Character = ai.character }
+		holders[member] = holder
+	end
+	wearing:Sync(holder, has)
+end
+
+local function stop(member: any, ai: any?)
+	local job = member.rob
+	if not job then
+		return
+	end
+	member.rob = nil
+	if claimed[job.object] == member then
+		claimed[job.object] = nil
+	end
+	if job.track then
+		job.track:Stop(0.2)
+	end
+	if ai and not ai.destroyed then
+		ai.moveLockUntil = 0
+		ai:_releaseFacing()
+	end
+end
+
+-- What a member is robbing for (its own bag's room): its owner's bag cap x its rarity's share.
+function CrewRobbery.capFor(member: any, bank: any): number
+	return bank:GetDuffelCap(member.owner) * CrewConfig.bagShare(member.key)
+end
+
+-- An entrance to hold while its owner robs, for a member that cannot rob (CrewService's postOf), else nil.
+function CrewRobbery.post(member: any): Vector3?
+	if CrewConfig.canRob(member.key) or not CrewRobbery.ROB_ORDERS[member.order] then
+		return nil
+	end
+	local run = runOf(member.owner, os.clock())
+	if not run then
+		return nil
+	end
+	local spots = entrances(run)
+	if #spots == 0 then
+		return nil
+	end
+	return spots[(member.index - 1) % #spots + 1]
+end
+
+-- CrewService's tick, before anything else: rob for its owner (see the top). True while busy with it.
+function CrewRobbery.step(member: any, ai: any, now: number): boolean
+	local owner: Player = member.owner
+	local run = runOf(owner, now)
+	CrewBags.publish(owner)
+	wear(member, ai, CrewBags.bag(owner, member.index) > 0)
+	local root = ownerRoot(owner)
+	if not run or not root or not CrewConfig.canRob(member.key) or not CrewRobbery.ROB_ORDERS[member.order]
+		or (ai.rootPart.Position - root.Position).Magnitude > CrewRobbery.LEASH
+	then
+		stop(member, ai)
+		return false
+	end
+	local job = member.rob
+	if job and job.phase == "rob" then
+		if now < job.untilAt then
+			ai.moveLockUntil = math.max(ai.moveLockUntil or 0, job.untilAt + 0.05)
+			return true
+		end
+		local object = job.object
+		stop(member, ai)
+		local amount = object:CrewRob(owner)
+		if amount then
+			CrewBags.add(owner, run.bank, member.index, amount)
+			wear(member, ai, true)
+			local Callouts = require(ServerScriptService.Enemy.Scripts.Callouts) :: any
+			Callouts.say(ai.character, "Rob", 0.5)
+		end
+		return true
+	end
+	local cap = CrewRobbery.capFor(member, run.bank)
+	local have = CrewBags.bag(owner, member.index, run.bank)
+	if job and (not job.object:IsOpenFor(owner) or have + job.object.amount > cap) then
+		stop(member, ai)
+		job = nil
+	end
+	if not job then
+		local best, bestDistance = nil, math.huge
+		for _, object in run.open do
+			local holder = claimed[object]
+			if (holder == nil or holder == member or not holder.rob or holder.rob.object ~= object)
+				and have + object.amount <= cap
+				and (object.part.Position - root.Position).Magnitude <= CrewRobbery.ROB_RANGE
+			then
+				local d = (object.part.Position - ai.rootPart.Position).Magnitude
+				if d < bestDistance then
+					best, bestDistance = object, d
+				end
+			end
+		end
+		if not best then
+			return false -- nothing for it: it follows and fights
+		end
+		claimed[best] = member
+		job = { object = best, phase = "walk" }
+		member.rob = job
+	end
+	local target: Vector3 = job.object.part.Position
+	if flat(target - ai.rootPart.Position).Magnitude > CrewRobbery.REACH then
+		ai.moveLockUntil = now + CrewRobbery.TICK + 0.1 -- (EnemyAI.think waits: this walk is the member's)
+		ai:_releaseFacing()
+		ai:_followPath(target, ai.config.chaseSpeed, now)
+		ai:_updateLocomotionAnimation()
+		return true
+	end
+	-- there: rob it for the prompt's hold time, with the player's own clip
+	ai:_stopMoving()
+	ai:_faceTowards(target)
+	local prompt = job.object._prompt
+	local hold = if prompt and prompt.HoldDuration > 0 then prompt.HoldDuration else CrewRobbery.HOLD
+	hold /= (CrewConfig.trait(member.key).robSpeed or 1)
+	job.phase = "rob"
+	job.untilAt = now + hold
+	ai.moveLockUntil = job.untilAt + 0.05
+	local animator = ai.humanoid:FindFirstChildOfClass("Animator")
+	if animator then
+		member.robTracks = member.robTracks or {}
+		if member.robTracksFor ~= ai.humanoid then
+			member.robTracks, member.robTracksFor = {}, ai.humanoid
+		end
+		local atm = prompt and string.find(string.lower(prompt.ActionText), "atm", 1, true) ~= nil
+		local track = Clips.track(animator, if atm then "ATM" else "Register", member.robTracks)
+		if track then
+			track.Priority = Enum.AnimationPriority.Action3
+			track.Looped = true
+			track:Play(0.15)
+			job.track = track
+		end
+	end
+	return true
+end
+
+-- A member that died or was sent away: its bag falls where it stood (anyone picks it up into their own bag).
+function CrewRobbery.drop(member: any, at: Vector3?)
+	stop(member, member.ai)
+	local amount, bank = CrewBags.take(member.owner, member.index)
+	if amount <= 0 or not bank or not at then
+		return
+	end
+	local dropper = drops[bank]
+	if not dropper then
+		dropper = DuffelDrop.new({ instance = bank, template = DUFFEL, toast = function() end })
+		drops[bank] = dropper
+	end
+	if dropper:Drop(member.owner, amount, at) then
+		local RosterService = require(ServerScriptService.Crew.RosterService) :: any
+		RosterService.news(member.owner, `{member.name} dropped a bag of {math.floor(amount)}. Pick it up within 2 minutes.`)
+	end
+end
+
+function CrewRobbery.forget(owner: Player)
+	runs[owner] = nil
+	CrewBags.forget(owner)
+end
+
+return CrewRobbery

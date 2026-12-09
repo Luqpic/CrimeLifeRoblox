@@ -1,7 +1,7 @@
 ---
 type: decision
 tags: [decision, robbery]
-updated: 2026-12-06
+updated: 2026-12-09
 sources: ["CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Getaway-Distance-Replaces-Claim-Zone.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Supplier-Dialogue-On-Shared-Billboard-Engine.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Prompt-Circle-Liquid-And-Glow.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Post-Move-Fixes-And-GUI-Polish.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Performance-Optimization-And-Unification.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/NewsStation-Hacking-Randomize-Word-Button.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Shared-UI-Effects-FOV-Blur-And-Sounds.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Close-Button-Unified-With-FPS.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Timer-Hourglass-And-Duffel-Upgrade-GUI.md"]
 ---
 
@@ -44,3 +44,10 @@ Calls about the **Robbery System** place. The code is in [[Robbery Heists and Ge
 - **2026-09-12: "Randomise Word" gives 3 re-rolls per attempt**, not per round; the user was asked before the prompt was written. [[NewsStation-Hacking-Randomize-Word-Button]]
 - **2026-09-12: the Bank stays off the shared `LocationServer`**, against what the prompt asked. [[Performance-Optimization-And-Unification]]
 - **2026-09-12: duffel x2 / x4 upgrades are gamepasses** (see [[Cosmetics and Monetisation Decisions]]). [[Timer-Hourglass-And-Duffel-Upgrade-GUI]]
+
+## Crew robbing (2026-12-09 evening)
+[[70 Batches/2026-12-09 Crew Rob With You Own Duffels|2026-12-09 Crew Rob With You Own Duffels]]. Pickers "Rob + own duffel", "By rarity". Claude's calls:
+- **Only robbable objects:** crew rob `RobbableObject`s (registers, ATMs, the SlowFoods storage safe, the Casino's). Puzzles, the vault, code safes, deposit boxes and heavy carries stay the player's.
+- **The crew's cash is separate:** it lives only in server memory (`Heist.Services.CrewBags`, like the players' bags) and banks with the owner's getaway, an empty own bag included.
+- **Fighting:** a robber does not fight while it robs; with nothing left that fits its bag, it follows and fights.
+- **Posts:** Guard and Hold members keep their posts. Marv and Trevor hold the entrances (`*AccessBarrier` parts).

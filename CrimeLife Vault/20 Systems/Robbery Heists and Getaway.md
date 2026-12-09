@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, robbery, heist, economy, hud]
-updated: 2026-12-06
+updated: 2026-12-09
 sources: ["70 Batches/2026-11-17 Heist Layers.md", "70 Batches/2026-11-17 Known Issues Pass.md", "70 Batches/2026-11-17 Police and Wanted.md", "CrimeLifeRoblox/CityMerge/police/final-run.md", "70 Batches/2026-11-16 Robbery Systems Into City.md", "CrimeLifeRoblox/CityMerge/after-import.md", "CrimeLifeRoblox/CityMerge/phase3/final-run.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Getaway-Distance-Replaces-Claim-Zone.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Performance-Optimization-And-Unification.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Post-Move-Fixes-And-GUI-Polish.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Timer-Hourglass-And-Duffel-Upgrade-GUI.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Global-Notifications-And-Location-Status-Billboards.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Supplier-Dialogue-On-Shared-Billboard-Engine.md", "CrimeLifeRoblox/CrimeLife Vault/90 Reference/Original Prompts/RobberySystem/Getaway-Distance-Claim-And-GUI.md", "CrimeLifeRoblox/CrimeLife Vault/90 Reference/Original Prompts/RobberySystem/Performance-Optimization-And-Unification.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-2-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-2-review.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-4-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/progress.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-17-heist-layers/final-review.md", ".superpowers/sdd/2026-11-18-open-items-pass/task-5-report.md", ".superpowers/sdd/2026-11-18-open-items-pass/task-6-report.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -222,3 +222,9 @@ The vault door's roll and close hold is 5 s (`VaultDoor.HOLD_DURATION`, was 10).
 - Workers become civilians on their first hit ([[Civilians]]); `NPCReactionAnimator` and `FleeingManager` stand down on `Adopted` (the SlowFoods Manager's key prompt stays). `NPCSpawnManager` restocks a lost post (`_lost`: adopted or dead) `RESTOCK_AFTER` 30 s later when no robbery runs (`_busy`, from OnSessionStart to Rearm) and no player is within `RESTOCK_CLEAR` 30 studs of the post; `dropModel` keeps a living adopted worker out of the reclone.
 - Walking into a robbery in progress: its alarm stars ([[Police and Wanted]]).
 - Every lift prompt needs line of sight (`Lift`). [[70 Batches/2026-12-05 Evening Stomp Facing Death Cam Cuff View Worker Civilians|2026-12-05 Evening Stomp Facing Death Cam Cuff View Worker Civilians]]
+
+## The crew's bags (2026-12-09 evening)
+`Heist.Services.CrewBags` holds a player's crew's robbed cash per bank and run.
+- **Banking:** `LocationServer` and `HeistServer` add `CrewBags.total` to the getaway's `getDuffel` and `CrewBags.claim` to the payout (toast "Banked N Cash, M of it your crew's."), and `register` their bank's location name.
+- **The objects:** `RobbableObject.live` lists every object; `CrewRob(owner)` is a player's rob for the crew.
+- **The heist card:** "+12.5K CREW" in the bag row's caption, from the owner's attributes CrewBag and CrewBagAt. [[70 Batches/2026-12-09 Crew Rob With You Own Duffels|2026-12-09 Crew Rob With You Own Duffels]]

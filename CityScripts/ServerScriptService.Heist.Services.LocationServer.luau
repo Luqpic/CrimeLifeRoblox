@@ -64,6 +64,7 @@ local Getaway = require(Heist.Services.Getaway)
 local AlarmEffects = require(Heist.Services.AlarmEffects)
 local DuffelBagAttachment = require(Heist.Services.DuffelBagAttachment)
 local DuffelDrop = require(Heist.Services.DuffelDrop)
+local CrewBags = require(Heist.Services.CrewBags)
 local Net = require(Heist.Services.Net)
 
 local LocationServer = {}
@@ -183,6 +184,8 @@ function LocationServer.new(cfg)
 		accrualRateMultiplier = accrualRateMultiplier,
 	})
 
+	CrewBags.register(self.bank, self.name) -- (the crew's bags, 2026-12-09 evening)
+
 	local zones = cfg.zones
 	if not zones then
 		assert(type(cfg.zoneTag) == "string",
@@ -250,7 +253,8 @@ function LocationServer.new(cfg)
 			isInsideBuilding = function(player)
 				return self.zoneService:IsInside(self.interiorRole, player)
 			end,
-			getDuffel = function(player) return self.bank:GetDuffel(player) end,
+			-- (with the crew's bags, 2026-12-09 evening: an empty own bag still banks theirs)
+			getDuffel = function(player) return self.bank:GetDuffel(player) + CrewBags.total(player, self.bank) end,
 			getPlayers = self.getPlayers,
 			onEscaped = function(player) self:_bankBag(player) end,
 		})
@@ -286,11 +290,15 @@ end
 -- (spec: Getaway-Distance-Claim-And-GUI, 2026-09-19). Now called by Getaway
 -- when the player gets clear; the body itself is unchanged.
 function LocationServer:_bankBag(player)
-	local amount = self.bank:Claim(player)
+	-- the crew's bags bank with it (2026-12-09 evening, Heist.Services.CrewBags)
+	local crew = CrewBags.claim(player, self.bank)
+	local amount = self.bank:Claim(player) + crew
 	if amount <= 0 then return end
 	local banked = math.floor(amount)
 	self.currency:Add(player.UserId, banked)
-	self.net:Toast(player, string.format("Banked %d %s.", banked, HeistConfig.CurrencyName))
+	self.net:Toast(player, if crew > 0
+		then string.format("Banked %d %s, %d of it your crew's.", banked, HeistConfig.CurrencyName, math.floor(crew))
+		else string.format("Banked %d %s.", banked, HeistConfig.CurrencyName))
 	require(ServerScriptService.Heist.Services.HeistEvents).fire("banked", self.name, player, banked)
 	-- Fired after currency:Add so leaderstats.Cash.Value has already
 	-- replicated the new total by the time the client reacts to this.

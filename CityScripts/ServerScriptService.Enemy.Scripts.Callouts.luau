@@ -30,6 +30,7 @@ Callouts.LINES = {
 	crewFinish = { "Lights out!", "Stay down!", "Night night!", "Nap time!", "Sit this one out!" },
 	crewCheer = { "Clear!", "That's how we do it!", "Turf's ours!", "Who's next?", "Too easy, boss!" },
 	crewThrow = { "Fire in the hole!", "Heads up!" },
+	crewRob = { "Got the cash!", "Bag's filling up!", "Easy money!", "Cha-ching!", "Grabbed it, boss!" }, -- (Crew.CrewRobbery)
 }
 for key, lines in Callouts.LINES do
 	PoliceBrain.LINES[key] = lines

@@ -13,7 +13,7 @@ sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs 
 ## NEWEST request (2026-12-09 evening): car exit, HUD logos, own car damage, crew robs with their own duffels, the sound pass (VoiceStudio voices). IN PROGRESS
 Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-09 Car Exit Logos Own Car Crew Robs Sound Pass VoiceStudio|2026-12-09 Car Exit Logos Own Car Crew Robs Sound Pass VoiceStudio]]. **Save the local file after each verified part; never publish.** Four batches, a commit each.
 - [x] 1. Bugs: the crew get out of the car with you; the left menu logos load; your own car takes your damage. [[70 Batches/2026-12-09 Crew Car Exit Store Icon Own Car Damage|2026-12-09 Crew Car Exit Store Icon Own Car Damage]]
-- [ ] 2. Crew rob with you: members who can rob take registers, safes and ATMs near you into their own duffel (by rarity), banked when you get away, dropped when they die; fighters guard the entrances.
+- [x] 2. Crew rob with you: done, [[70 Batches/2026-12-09 Crew Rob With You Own Duffels|2026-12-09 Crew Rob With You Own Duffels]]
 - [ ] 3. Sound pass: every sound slot listed; GUI, rewards, stingers and alerts synthesized; realistic sounds from the licensed library; the broken ids replaced.
 - [ ] 4. Voices: police and gang lines voiced in VoiceStudio (original voices), played with their bubbles.
 

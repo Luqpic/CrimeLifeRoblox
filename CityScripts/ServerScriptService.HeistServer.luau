@@ -979,14 +979,20 @@ end)
 
 -- The payout, moved verbatim out of the old claim-zone Entered handler
 -- (spec: Getaway-Distance-Claim-And-GUI, 2026-09-19).
+local CrewBags = require(Heist.Services.CrewBags)
+CrewBags.register(bank, "Bank") -- (the crew's bags, 2026-12-09 evening)
 local function bankBag(player)
-	local amount = bank:Claim(player)
+	-- the crew's bags bank with it (2026-12-09 evening, Heist.Services.CrewBags)
+	local crew = CrewBags.claim(player, bank)
+	local amount = bank:Claim(player) + crew
 	if amount <= 0 then return end
 	local banked = math.floor(amount)
 	currency:Add(player.UserId, banked)
 	-- the Bank speaks HeistEvents like the other places (2026-12-07: its robbery XP, the crew's share)
 	require(Heist.Services.HeistEvents).fire("banked", "Bank", player, banked)
-	net:Toast(player, string.format("Banked %d %s.", banked, Config.CurrencyName))
+	net:Toast(player, if crew > 0
+		then string.format("Banked %d %s, %d of it your crew's.", banked, Config.CurrencyName, math.floor(crew))
+		else string.format("Banked %d %s.", banked, Config.CurrencyName))
 	-- Cash burst + flying-cash-GUI trigger (spec addendum, 2026-09-09) --
 	-- fired after currency:Add so leaderstats.Cash.Value has already
 	-- replicated the new total by the time the client reacts to this.
@@ -1005,7 +1011,7 @@ local getaway = Getaway.new({
 	escapeDistance = Config.EscapeDistance,
 	anchor = bankAnchor,
 	isInsideBuilding = isInsideBank,
-	getDuffel = function(player) return bank:GetDuffel(player) end,
+	getDuffel = function(player) return bank:GetDuffel(player) + CrewBags.total(player, bank) end, -- (with the crew's)
 	getPlayers = function() return Players:GetPlayers() end,
 	onEscaped = bankBag,
 })

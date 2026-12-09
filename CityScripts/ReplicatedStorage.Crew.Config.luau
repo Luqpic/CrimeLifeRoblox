@@ -456,15 +456,15 @@ Config.LOOKS = {
 -- noFight: never starts or answers a fight ("Can't fight"); taunt: police in TAUNT_RANGE shoot it before its owner.
 -- rate: swings a second, on a melee weapon (2026-12-09, Kiryu: "since he is a melee, make him faster").
 export type Trait = { hp: number?, damage: number?, speed: number?, accuracy: number?, rate: number?, noFight: boolean?,
-	taunt: boolean? }
+	taunt: boolean?, noRob: boolean?, robSpeed: number? }
 Config.TRAITS = {
 	Brick = { hp = 1.5, speed = 0.85 },
 	Twitch = { hp = 0.7, speed = 1.3 },
-	Penny = { noFight = true },
+	Penny = { noFight = true, robSpeed = 2 }, -- (robs twice as fast, 2026-12-09 evening: Crew.CrewRobbery)
 	LookoutLou = { damage = 0.7 },
 	Sparky = { accuracy = 1.4, damage = 0.85 }, -- (slow to reload: less damage over a fight)
 	Mumbles = { hp = 0.8, damage = 0.8 },
-	Dozer = { hp = 2, speed = 0.75, taunt = true },
+	Dozer = { hp = 2, speed = 0.75, taunt = true, noRob = true },
 	Glitch = { hp = 0.75 },
 	Knuckles = { damage = 1.2 },
 	Echo = { damage = 0.7, taunt = true },
@@ -480,7 +480,7 @@ Config.TRAITS = {
 	Ghost = { hp = 0.65 },
 	TheBoss = { hp = 1.2 },
 	Goldie = { hp = 0.75, damage = 1.3, accuracy = 1.4 }, -- Agent 47 (2026-12-07 night)
-	Titan = { hp = 2.5, damage = 1.5, speed = 0.7 },
+	Titan = { hp = 2.5, damage = 1.5, speed = 0.7, noRob = true },
 	Jester = { hp = 0.8, damage = 1.35 },
 	Chemist = { hp = 0.85, accuracy = 1.4 },
 	TheDon = { hp = 1.2, speed = 0.85 },
@@ -505,6 +505,21 @@ Config.TRAITS = {
 
 function Config.trait(key: string): Trait
 	return Config.TRAITS[key] or {}
+end
+
+-- Robbing with you (2026-12-09 evening, developer: "When you rob places, I wnat the crew to spread out and help you rob,
+-- tehy can also carry duffel bag sizes for you too actually. (for crew that can rob)"; pickers "Rob + own duffel",
+-- "By rarity"): every member but the noRob ones (Marv, Trevor: "can't rob") robs into its own bag, BAG_SHARE of its
+-- owner's bag cap by rarity (Crew.CrewRobbery).
+Config.BAG_SHARE = { Common = 0.5, Rare = 0.75, Epic = 1, Legendary = 1.5 } :: { [string]: number }
+
+function Config.canRob(key: string): boolean
+	return Config.trait(key).noRob ~= true
+end
+
+function Config.bagShare(key: string): number
+	local character = Config.byKey[key]
+	return Config.BAG_SHARE[character and character.rarity or "Common"] or Config.BAG_SHARE.Common
 end
 
 -- Abilities that need no new clip (developer picker 2026-12-06 night: "No new clips tonight"). The rest wait for clips

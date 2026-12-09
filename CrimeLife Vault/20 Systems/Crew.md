@@ -211,3 +211,10 @@ Every fighter holds and fires its weapon its own way, close to its own idle. [[7
 
 ## Getting out of the car (2026-12-09 evening)
 `getOut` removes the member's `SeatWeld` on the server and stands it beside the car (`besideCar`: 2.5 studs outside on its seat's side, on the ground): the driver's device simulates the car, so `Sit = false` and a jump from the server never let go. [[70 Batches/2026-12-09 Crew Car Exit Store Icon Own Car Damage|2026-12-09 Crew Car Exit Store Icon Own Car Damage]]
+
+## Robbing with you (2026-12-09 evening)
+`Crew.CrewRobbery` (from the tick, before finishers), with `Heist.Services.CrewBags` and `RobbableObject.live` / `IsOpenFor` / `CrewRob`:
+- **Robbers** (`Config.canRob`; Follow or Passive) rob open objects within 90 studs of their owner into their own bag (owner's cap x `Config.bagShare` by rarity), wearing the duffel.
+- **Guards** (Marv, Trevor) hold the entrances.
+- **Bags** bank with the owner's getaway; dropped on death or removal.
+[[70 Batches/2026-12-09 Crew Rob With You Own Duffels|2026-12-09 Crew Rob With You Own Duffels]]
