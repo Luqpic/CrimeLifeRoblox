@@ -294,6 +294,10 @@ local function addLogo(edge: Frame, line: Line): ImageLabel
 end
 
 local function displayNow(message: string | Line, title: string?, detail: Detail?, isError: boolean?)
+	-- a card slides in: the house Notify, Alert for an error (2026-12-09 evening, the sound pass)
+	pcall(function()
+		require(game:GetService("ReplicatedStorage").UI.Sounds).play(if isError then "Alert" else "Notify")
+	end)
 	local template = guiTemplates:WaitForChild("Notification")
 	local instance = template:Clone()
 	instance.Name = "Card"

@@ -150,8 +150,19 @@ local function slideTo(heat: number)
 end
 
 local panelOpen = false
+local lastStars = 0 -- (the stars lit at the last render: a gained star and the clear have a sound, 2026-12-09)
 local function render()
 	local heat = math.clamp(tonumber(player:GetAttribute("WantedHeat")) or 0, 0, MAX)
+	local stars = math.ceil(heat - 1e-3)
+	if stars ~= lastStars then
+		local Sounds = require(game:GetService("ReplicatedStorage").UI.Sounds)
+		if stars > lastStars then
+			Sounds.play("WantedUp")
+		elseif stars == 0 then
+			Sounds.play("WantedClear")
+		end
+		lastStars = stars
+	end
 	local shown = heat > 0 -- a panel's open hides it with the whole HUD (UI.Panels, 2026-12-01)
 	if shown and not plate.Visible then
 		shownHeat = 0 -- appearing: fill up from empty

@@ -308,6 +308,9 @@ local function stampLabel(parent: Instance, text: string, y: number, height: num
 end
 
 local function stamp(name: string)
+	pcall(function()
+		require(ReplicatedStorage.UI.Sounds).play("FinisherStamp") -- (house sound, 2026-12-09)
+	end)
 	local old = playerGui:FindFirstChild(STAMP_GUI)
 	if old then
 		old:Destroy()

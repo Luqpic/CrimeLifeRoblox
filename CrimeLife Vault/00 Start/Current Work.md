@@ -14,7 +14,7 @@ sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs 
 Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-09 Car Exit Logos Own Car Crew Robs Sound Pass VoiceStudio|2026-12-09 Car Exit Logos Own Car Crew Robs Sound Pass VoiceStudio]]. **Save the local file after each verified part; never publish.** Four batches, a commit each.
 - [x] 1. Bugs: the crew get out of the car with you; the left menu logos load; your own car takes your damage. [[70 Batches/2026-12-09 Crew Car Exit Store Icon Own Car Damage|2026-12-09 Crew Car Exit Store Icon Own Car Damage]]
 - [x] 2. Crew rob with you: done, [[70 Batches/2026-12-09 Crew Rob With You Own Duffels|2026-12-09 Crew Rob With You Own Duffels]]
-- [ ] 3. Sound pass: every sound slot listed; GUI, rewards, stingers and alerts synthesized; realistic sounds from the licensed library; the broken ids replaced.
+- [x] 3. Sound pass, part 1 (house UI set, re-pointed, hooks, broken water steps): [[70 Batches/2026-12-09 Sound Pass House UI Set|2026-12-09 Sound Pass House UI Set]]
 - [ ] 4. Voices: police and gang lines voiced in VoiceStudio (original voices), played with their bubbles.
 
 ## Earlier request (2026-12-09 afternoon): AI combat responsive, chaotic and entertaining. DONE, see [[70 Batches/2026-12-09 AI Combat Speed Movement Spectacle|2026-12-09 AI Combat Speed Movement Spectacle]]

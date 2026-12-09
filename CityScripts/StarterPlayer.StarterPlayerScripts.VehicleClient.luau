@@ -269,7 +269,8 @@ local refresh: () -> ()
 -- car in lime, bursts sparks at the stat bar and shows its banner with the level-up sound.
 local UiParticles = require(UI:WaitForChild("UiParticles"))
 local Kit = require(UI:WaitForChild("Kit"))
-local PURCHASE_SOUND, UPGRADE_SOUND = "rbxassetid://17161225362", "rbxassetid://127170375041015"
+local HouseSounds = require(UI:WaitForChild("SoundIds")) -- (house sounds, 2026-12-09)
+local PURCHASE_SOUND, UPGRADE_SOUND = HouseSounds.Buy, HouseSounds.Upgrade
 local GOLD_C = Color3.fromRGB(255, 190, 46)
 
 local function playSound(id: string, volume: number)

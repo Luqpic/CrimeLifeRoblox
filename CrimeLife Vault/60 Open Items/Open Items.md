@@ -10,6 +10,9 @@ sources: [".superpowers/sdd/2026-11-17-known-issues-pass/progress.md", ".superpo
 Harvested on 2026-11-14 (city items added the same day; 2026-11-15 items from [[2026-11-15 FPS Systems Into City]] added; 2026-11-16 items from [[2026-11-16 Robbery Systems Into City]]; 2026-11-17 items from [[2026-11-17 Police and Wanted]] and [[2026-11-17 Known Issues Pass]]; 2026-11-18 items from [[2026-11-18 Open Items Pass]]; 2026-11-20 items from [[2026-11-20 Admin Animations Third Person]]) from every change log whose `Status:` or Notes say not verified, needs a person, follow-up or later. Each item names its source; the date is the source's date. When an item closes, remove it here and say so in the batch note. Systems: [[Systems MOC]]. How to re-check: [[Regression Suite]].
 
 ## Needs the developer
+- **After the sound pass, part 1 (2026-12-09 evening).** [[70 Batches/2026-12-09 Sound Pass House UI Set|2026-12-09 Sound Pass House UI Set]]
+  1. **Listen:** the house UI sounds were checked by measure, not by ear. Say which you want changed (`Art/Audio/synth_ui.py`: one function per sound; `--update` re-uploads under the same id).
+  2. **19 made, not wired yet:** the puzzles' clicks and beeps, the heist timer ticks, the crew recruit and level-up, pickups and drops ([[Audio]]).
 - **After the crew robbing batch (2026-12-09 evening).** [[70 Batches/2026-12-09 Crew Rob With You Own Duffels|2026-12-09 Crew Rob With You Own Duffels]]
   1. **Rob with your crew:** SlowFoods or Gas2Go with a few members; say if the spread, the bags and the banking feel right. Not yet tried at the Bank (after the vault), the Casino or the News Station.
 - **After the car exit, Store icon and own car batch (2026-12-09 evening).** [[70 Batches/2026-12-09 Crew Car Exit Store Icon Own Car Damage|2026-12-09 Crew Car Exit Store Icon Own Car Damage]]

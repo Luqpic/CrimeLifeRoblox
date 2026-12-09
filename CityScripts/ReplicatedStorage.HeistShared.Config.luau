@@ -234,9 +234,10 @@ Config.Sounds = {
 	BarrierMove = "rbxassetid://101175803696900",
 	AlarmLoop = "rbxassetid://7041558418",
 	Explosion = "rbxassetid://138533090376585",
-	BagReady = "rbxassetid://9114203006",
-	DuffelFull = "rbxassetid://17208380755",
-	CashOut = "rbxassetid://112283037672337",
+	-- (the house sounds since 2026-12-09 evening: UI.SoundIds BagStart, BagFull, CashOut)
+	BagReady = "rbxassetid://117880489894396",
+	DuffelFull = "rbxassetid://134093629287393",
+	CashOut = "rbxassetid://75918290801752",
 	-- Same asset as RestaurantShared.Config.Sounds.RegisterRob (spec
 	-- addendum, 2026-09-14) -- ATMRobSound itself is a STATIC pre-placed
 	-- Sound instance on each ATM's attach part, same pattern as

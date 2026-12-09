@@ -40,7 +40,10 @@ local RING_LIME = Color3.fromRGB(120, 170, 35)
 -- A recruit's entrance (2026-12-08, crew polish): the camera on the pedestal, and a sting by tier (APM Music, licensed
 -- for any experience): a short tag for Common and Rare, a heist brass hit for Epic, the 1812 Overture's sting for Legendary.
 local HERO_CAM = CFrame.lookAt(Vector3.new(0, 4.3, 7.6), Vector3.new(0, 3.5, 0))
-local STINGS = { Common = "9039712090", Rare = "9039712094", Epic = "9045298695", Legendary = "9045751375" }
+-- (the house sounds, 2026-12-09 evening: UI.SoundIds; the reveal stings by rarity, the reel tick)
+local HouseSounds = require(ReplicatedStorage:WaitForChild("UI"):WaitForChild("SoundIds"))
+local STINGS = { Common = HouseSounds.RevealCommon, Rare = HouseSounds.RevealRare, Epic = HouseSounds.RevealEpic,
+	Legendary = HouseSounds.RevealLegendary }
 
 local folder: Folder? = nil
 local crate: Model? = nil
@@ -562,7 +565,7 @@ function CrateStage.play(results: { any }, crateName: string, cancelled: () -> b
 		if front ~= lastFront then
 			lastFront = front
 			local tick = Instance.new("Sound")
-			tick.SoundId = "rbxassetid://10066931761"
+			tick.SoundId = HouseSounds.CrateTick
 			tick.Volume = 0.4
 			tick.Parent = workspace.CurrentCamera
 			tick:Play()
@@ -772,8 +775,8 @@ function CrateStage.hero(result: any, cards: { Part })
 	flash.Brightness = 4 + rank * 2
 	TweenService:Create(flash, TweenInfo.new(1.2), { Brightness = 1.2 }):Play()
 	local sting = Instance.new("Sound")
-	sting.SoundId = "rbxassetid://" .. (STINGS[result.rarity] or STINGS.Common)
-	sting.Volume = 0.3 + rank * 0.07
+	sting.SoundId = STINGS[result.rarity] or STINGS.Common
+	sting.Volume = 0.6 + rank * 0.1
 	sting.Parent = workspace.CurrentCamera
 	sting:Play()
 	sting.Ended:Once(function()

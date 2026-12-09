@@ -277,6 +277,9 @@ function Panels.opened(name: string, close: () -> ())
 		end
 	end
 
+	if previous ~= name then
+		require(script.Parent:WaitForChild("Sounds")).play("Open") -- (house sound, 2026-12-09)
+	end
 	openName = name
 	setHudHidden(true)
 	holdPlayer(MENUS[name] == true)
@@ -290,6 +293,7 @@ function Panels.closed(name: string)
 		return
 	end
 	openName = nil
+	require(script.Parent:WaitForChild("Sounds")).play("Close") -- (house sound, 2026-12-09)
 	setHudHidden(false)
 	holdPlayer(false)
 	notify()

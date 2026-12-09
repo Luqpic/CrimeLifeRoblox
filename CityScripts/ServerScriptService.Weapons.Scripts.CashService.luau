@@ -35,7 +35,7 @@ local CASH_VALUES = {
 	AutoRifle = 50,
 }
 local PROMPT_MAX_DISTANCE = 8
-local COLLECT_SOUND_ID = "rbxassetid://127722178646940"
+local COLLECT_SOUND_ID = require(game:GetService("ReplicatedStorage").UI.SoundIds).CashPickup -- (house sound, 2026-12-09)
 local COLLECT_SOUND_LINGER = 2 -- seconds the sound may keep playing after the model is gone
 local DROPS_FOLDER_NAME = "CashDrops"
 -- A civilian's kill (2026-12-05, developer picker "Kill rewards pop"): CIV_BILLS small bills of CIV_BILL dollars each

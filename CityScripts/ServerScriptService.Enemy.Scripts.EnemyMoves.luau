@@ -303,6 +303,15 @@ function EnemyMoves.lunge(ai: any, targetRoot: BasePart, onArrive: (() -> ())?):
 	local speed = (destination - root.Position).Magnitude / EnemyMoves.LUNGE_SECONDS
 	humanoid.WalkSpeed = speed
 	humanoid:MoveTo(destination)
+	-- a whoosh as it goes (the sound pass, 2026-12-09 evening: the cars' long whoosh, quick and short)
+	local whoosh = Instance.new("Sound")
+	whoosh.SoundId = "rbxassetid://95621752377347"
+	whoosh.Volume = 0.45
+	whoosh.PlaybackSpeed = 1.6
+	whoosh.RollOffMaxDistance = 90
+	whoosh.Parent = root
+	whoosh:Play()
+	game:GetService("Debris"):AddItem(whoosh, 1.5)
 	local animator = humanoid:FindFirstChildOfClass("Animator")
 	if animator then
 		ai.lungeTracks = ai.lungeTracks or {}

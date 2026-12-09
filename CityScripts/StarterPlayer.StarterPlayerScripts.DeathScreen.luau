@@ -298,6 +298,10 @@ local function runDeathSequence(respawnCountAtDeath: number, character: Model, d
 	end
 	local title, line = run.textOf()
 	titleLabel.Text = title or "KNOCKED OUT"
+	-- the stinger (2026-12-09 evening, the sound pass: the house Busted or Wasted)
+	pcall(function()
+		require(game:GetService("ReplicatedStorage").UI.Sounds).play(if title == "BUSTED!" then "Busted" else "Wasted")
+	end)
 	phraseLabel.Text = line or "You died."
 	countdownLabel.Text = `{run.countdown} {math.max(0, math.ceil(respawnAt - os.clock()))}`
 	textContainer.Visible = true

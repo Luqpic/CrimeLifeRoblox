@@ -167,6 +167,9 @@ local function showTab(key: string, animate: boolean)
 	if key == current then
 		return
 	end
+	if animate then
+		require(ReplicatedStorage.UI.Sounds).play("Tab") -- (house sound, 2026-12-09)
+	end
 	local from, to = pages[current], pages[key]
 	current = key
 	if animate and store.Visible then

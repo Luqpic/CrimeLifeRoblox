@@ -71,11 +71,13 @@ local ICON_ASSET_IDS = {
 local HOVER_STROKE_THICKNESS = 3
 local HOVER_STROKE_TWEEN = TweenInfo.new(0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 
-local PURCHASE_SOUND_ID = "rbxassetid://17161225362"
-local UPGRADE_SOUND_ID = "rbxassetid://127170375041015"
+-- (the house sounds, 2026-12-09 evening: UI.SoundIds)
+local HouseSounds = require(ReplicatedStorage:WaitForChild("UI"):WaitForChild("SoundIds"))
+local PURCHASE_SOUND_ID = HouseSounds.Buy
+local UPGRADE_SOUND_ID = HouseSounds.Upgrade
 -- The same tick the dialogue response buttons hover with (ReplicatedStorage.DialogModule.sounds.tick2),
 -- reused deliberately so UI hover feedback is one sound across the game rather than one per system.
-local HOVER_SOUND_ID = "rbxassetid://10066931761"
+local HOVER_SOUND_ID = HouseSounds.Hover
 
 local purchaseSound = Instance.new("Sound")
 purchaseSound.Name = "WeaponPurchaseSound"
@@ -92,7 +94,7 @@ upgradeSound.Parent = SoundService
 -- Find-or-create against the same name the Custom Inventory package uses for its slot click, so
 -- equipping from this shop and equipping from the hotbar are one sound rather than two instances of
 -- the same asset. Whichever system loads first owns it.
-local EQUIP_SOUND_ID = "rbxassetid://111258886624386"
+local EQUIP_SOUND_ID = HouseSounds.Equip
 local equipSound = SoundService:FindFirstChild("InventoryEquipSound")
 if not equipSound then
 	equipSound = Instance.new("Sound")

@@ -14,6 +14,7 @@ What exists in CrimeLife and where it lives, one note per system. Each note has 
 - [[Weapons and Blaster]]: data-driven guns, `ShotResolver` hit authority, knockback, the RPG, the third-person shoulder camera (2026-11-20), NPC shots with falloff and armor (2026-11-20).
 - [[Viewmodels and Weapon Animation]]: first-person rigs, donor-skeleton swap, linear KeyframeSequences.
 - [[Melee]]: Crowbar, Baton stagger, Knife bleed and backstab.
+- [[Audio]]: the house UI sounds (synthesized, `UI.Sounds` / `UI.SoundIds`), the licensed realistic ones, VoiceStudio voices (2026-12-09).
 - [[Damage Direction]]: the on-screen hit-direction indicator.
 - [[Ragdoll]]: player and enemy ragdolls.
 

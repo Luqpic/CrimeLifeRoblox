@@ -75,6 +75,6 @@ function Constants.maxHealth(level: number): number
 end
 Constants.CASH_PER_LEVEL_UP = 25
 
-Constants.LEVEL_UP_SOUND_ID = "rbxassetid://134821092416328"
+Constants.LEVEL_UP_SOUND_ID = require(script.Parent.Parent:WaitForChild("UI"):WaitForChild("SoundIds")).LevelUp -- (house sound, 2026-12-09)
 
 return Constants
