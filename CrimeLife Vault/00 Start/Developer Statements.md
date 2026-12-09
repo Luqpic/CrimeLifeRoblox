@@ -287,6 +287,10 @@ The full wording of each request is in [[Original Prompts]]; every picker answer
 ## AI combat (2026-12-09 afternoon)
 - **AI fights must be lively:** "You need study and improve teh AI combat system, it feels sluggish, unresponsive and not chaotic enough"; "improve teh responsiveness of the combat between AI, find more ideas on how we can make teh ai combat feel more entertaining to watch". Between NPCs: no wind-up, everyone shoots, hit reactions, about 4 s a kill, strafing, lunges, no stacking, crew finishers, callouts, throwables. [[90 Reference/Original Prompts/Tycoon/2026-12-09 AI Combat Responsive Chaotic Entertaining|prompt]] [[70 Batches/2026-12-09 AI Combat Speed Movement Spectacle|2026-12-09 AI Combat Speed Movement Spectacle]]
 
+## Sound (2026-12-09 evening)
+- **Every sound designed:** "design a SFX for each sound in teh game stretching from GUI buttons, to fights to objects to crew to NPCs". Then "we will revamp the whole sound design in teh game. Change every single existing sound too. Use this repo too to enhance the sfx experience" (earshot). Pickers: "Mix", "Real world, punchy UI", voices "Police" and "Gangs", "earshot, shaped per gun", "Foley clicks, keep stingers", "Listening models", "City ambience" (footsteps kept).
+- **Crew voices:** "for the crew members, use real voice lines from their fictional counterparts": refused (copyrighted clips, real actors' voices); picker "Original lines, own voices". [[90 Reference/Original Prompts/Tycoon/2026-12-09 Car Exit Logos Own Car Crew Robs Sound Pass VoiceStudio|prompt]] [[70 Batches/2026-12-09 Sound Overhaul earshot Voices|2026-12-09 Sound Overhaul earshot Voices]]
+
 ## Player text and content
 - No dash as punctuation in player text (OBT rule, 2026-10-25, carried over). [[Player-Facing Text]]
 - Keep blood non-realistic; ask before anything that could raise the maturity label. [[Content Maturity Rules]]

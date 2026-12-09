@@ -32,6 +32,7 @@
 -- (upset). About MAX_CIVILIANS live over the whole city, SPACING apart, at least NEAR_MIN round every player, each
 -- appearing out of every player's sight on a footpath. Their lines go over their heads through PoliceRemotes.Callout
 -- (PoliceClient's bubble); PoliceClient also reports a gun on them (AimedAt). CivilianRunner calls start().
+local HouseSounds = require(game:GetService("ReplicatedStorage"):WaitForChild("UI"):WaitForChild("SoundIds")) -- (the sound overhaul, 2026-12-09 evening: earshot)
 local CollectionService = game:GetService("CollectionService")
 local PathfindingService = game:GetService("PathfindingService")
 local PhysicsService = game:GetService("PhysicsService")
@@ -2232,7 +2233,7 @@ end
 -- it"; CivilianService.film): stopped, turned to it, the phone up in both hands (the film clip, FILM_GRIP) until
 -- data.untilTime, a camera flash and a shutter now and then; then away from it (it was a killing).
 local FILM_RANGE, FILM_MAX = 45, 4
-local FILM_SHUTTER = "rbxassetid://9113678227"
+local FILM_SHUTTER = HouseSounds.Shutter
 
 local function filmFlash(civ: any)
 	local phone = civ.callPhone :: Model?

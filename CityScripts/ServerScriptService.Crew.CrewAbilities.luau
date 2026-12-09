@@ -33,6 +33,7 @@
 --              at once, the hostiles round her rooted (dazed)
 -- Thomas Shelby's double ATM and robbery share are Crew.RosterService's (StreetATMs fires HeistEvents "atm").
 -- A stun is EnemyAI's own (the root's StunnedUntil, os.clock): no firing, no moving; the victim plays Dazed.
+local HouseSounds = require(game:GetService("ReplicatedStorage"):WaitForChild("UI"):WaitForChild("SoundIds")) -- (the sound overhaul, 2026-12-09 evening: earshot)
 local CollectionService = game:GetService("CollectionService")
 local Debris = game:GetService("Debris")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -89,12 +90,12 @@ local IVY_GREEN = Color3.fromRGB(90, 210, 90)
 local CARD_WHITE = Color3.fromRGB(245, 240, 255)
 -- (all load in Studio, 2026-12-08)
 local SOUND = {
-	laugh = "rbxassetid://1601659619", -- Creator Store "Evil Laugh"
-	glass = "rbxassetid://9114590297", -- Roblox library, Pro Sound Effects "Glass Break 1"
-	boom = "rbxassetid://138533090376585", -- the heists' Explosion (HeistShared.Config)
-	whoosh = "rbxassetid://95621752377347", -- the cars' whoosh (Vehicles.VehicleFX)
-	heart = "rbxassetid://176554627", -- Creator Store "Slow Heartbeat"
-	ding = "rbxassetid://6431334087", -- the game's ding
+	laugh = HouseSounds.Laugh, -- (was Creator Store "Evil Laugh")
+	glass = HouseSounds.GlassBreak, -- (was Roblox library, Pro Sound Effects "Glass Break 1")
+	boom = HouseSounds.Explosion, -- (was the heists' Explosion (HeistShared.Config))
+	whoosh = HouseSounds.Whoosh, -- (was the cars' whoosh (Vehicles.VehicleFX))
+	heart = HouseSounds.Heartbeat, -- (was Creator Store "Slow Heartbeat")
+	ding = HouseSounds.LiftDing, -- (was the game's ding)
 }
 
 local robbing: { [Player]: { at: string, untilAt: number } } = {}

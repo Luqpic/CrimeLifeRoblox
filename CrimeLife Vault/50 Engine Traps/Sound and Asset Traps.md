@@ -2,7 +2,7 @@
 type: trap
 tags: [trap, sound, assets, animation, images]
 updated: 2026-12-09
-sources: ["[[2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]", "CLAUDE.md (Known traps)", "70 Batches/FPS System/FPS-Fall-Animation-Dead-Asset.md", "70 Batches/FPS System/FPS-Figma-1to1-Image-Export-And-Font-Fix.md", "70 Batches/FPS System/FPS-Skins-Card-Preview-Hover-Feedback-Vip-On-Hold.md", "70 Batches/FPS System/FPS-Viewmodel-KeyframeSequence-Export.md", "70 Batches/Robbery System/Slice-Transparency-And-Anchor-Fixes.md", "70 Batches/FPS System/FPS-Weapon-Icon-Decals.md", "CrimeLifeRoblox/FPSSystem/ViewmodelAnimations/README.md", "OBT Vault/50 Engine Traps/Sound and Asset Traps.md (generic traps)", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-3-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/progress.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
+sources: ["[[2026-12-09 Sound Overhaul earshot Voices]]", "[[2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]", "CLAUDE.md (Known traps)", "70 Batches/FPS System/FPS-Fall-Animation-Dead-Asset.md", "70 Batches/FPS System/FPS-Figma-1to1-Image-Export-And-Font-Fix.md", "70 Batches/FPS System/FPS-Skins-Card-Preview-Hover-Feedback-Vip-On-Hold.md", "70 Batches/FPS System/FPS-Viewmodel-KeyframeSequence-Export.md", "70 Batches/Robbery System/Slice-Transparency-And-Anchor-Fixes.md", "70 Batches/FPS System/FPS-Weapon-Icon-Decals.md", "CrimeLifeRoblox/FPSSystem/ViewmodelAnimations/README.md", "OBT Vault/50 Engine Traps/Sound and Asset Traps.md (generic traps)", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-3-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/progress.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
 # Sound and Asset Traps
@@ -10,6 +10,20 @@ sources: ["[[2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]",
 Audio, images, decals and animation assets. Pipelines: [[Icon Pipeline]], [[Figma and UI Art Pipeline]], [[Animation Pipeline]].
 
 ## Sound
+
+### Open Cloud cannot update an Audio asset (2026-12-09)
+- **Symptom:** `PATCH /assets/v1/assets/<id>` with a new file answers 400 "Updating Audio is not supported yet".
+- **Fix:** upload the changed file as a new asset and re-point everything (`Art/Audio/upload_audio.py --update` does this and keeps the old id in `ids_replaced.json`; then `gen_luau.py`). [[2026-12-09 Sound Overhaul earshot Voices]]
+
+### PreloadAsync on a sound id string fails as an image (2026-12-09)
+- **Symptom:** "ContentId: rbxassetid://... failed due to: Asset type does not match requested type" for sound ids every Play.
+- **Cause:** `ContentProvider:PreloadAsync({ "rbxassetid://..." })` fetches a bare string as an image.
+- **Fix:** preload Sound instances (`FinisherClient` since 2026-12-09). [[2026-12-09 Sound Overhaul earshot Voices]]
+
+### A region-played Sound reads TimePosition 0 after it ends (2026-12-09)
+- **Symptom:** a voice line checked a moment later shows `IsPlaying` false at `TimePosition` 0, as if it never played.
+- **Cause:** with `PlaybackRegionsEnabled`, a Sound that reaches the region's end stops and resets to 0.
+- **Fix:** judge by `Played` / `Ended` or sample `TimePosition` while it plays. [[2026-12-09 Sound Overhaul earshot Voices]]
 
 ### PlaybackLoudness ignores Volume (Known trap)
 - **Symptom:** a quieter sound measures as loud as before.

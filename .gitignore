@@ -2,3 +2,7 @@
 graphify-out/
 .obsidian/workspace*.json
 .DS_Store
+
+# Audio: raw voice takes are a cache (Art/Audio/voices.py remakes them); the packed files and SFX are the masters
+Art/Audio/Voices/raw/
+__pycache__/

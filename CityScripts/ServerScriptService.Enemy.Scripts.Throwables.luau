@@ -15,6 +15,7 @@
 --   molotov  a fire patch MOLOTOV_RADIUS studs for MOLOTOV_SECONDS (the Flame aura, a burst): MOLOTOV_DAMAGE every
 --            MOLOTOV_TICK s to everyone it may hurt standing in it (no throw, no stagger: they walk out).
 -- lob(from, to, colour, material, seconds, land) is the shared arc (Crew.CrewAbilities' flasks and grenades too).
+local HouseSounds = require(game:GetService("ReplicatedStorage"):WaitForChild("UI"):WaitForChild("SoundIds")) -- (the sound overhaul, 2026-12-09 evening: earshot)
 local Debris = game:GetService("Debris")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
@@ -50,9 +51,9 @@ Throwables.MOLOTOV_SECONDS = 4.5
 Throwables.MOLOTOV_TICK = 0.5
 Throwables.MOLOTOV_DAMAGE = 5
 local SOUND = {
-	boom = "rbxassetid://138533090376585", -- the heists' Explosion (HeistShared.Config)
-	glass = "rbxassetid://9114590297", -- Roblox library, Pro Sound Effects "Glass Break 1" (as Crew.CrewAbilities)
-	whoosh = "rbxassetid://95621752377347", -- the cars' whoosh (Vehicles.VehicleFX)
+	boom = HouseSounds.Explosion, -- (was the heists' Explosion (HeistShared.Config))
+	glass = HouseSounds.GlassBreak, -- (was Roblox library, Pro Sound Effects "Glass Break 1" (as Crew.CrewAbilities))
+	whoosh = HouseSounds.Whoosh, -- (was the cars' whoosh (Vehicles.VehicleFX))
 }
 local RING = { Grenade = Color3.fromRGB(255, 45, 45), Molotov = Color3.fromRGB(255, 140, 30) }
 

@@ -21,6 +21,7 @@
 	slide timed to them (BackGrab / BackDrawn), and on a hip draw the Tool hidden on every screen until HipGrab (the hand
 	reaches the holster first).
 ]]
+local HouseSounds = require(game:GetService("ReplicatedStorage"):WaitForChild("UI"):WaitForChild("SoundIds")) -- (the sound overhaul, 2026-12-09 evening: earshot)
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -30,9 +31,9 @@ local CategoryClips = require(ReplicatedStorage:WaitForChild("Blaster"):WaitForC
 local function clipsOf(tool: Tool)
 	return CategoryClips[tool:GetAttribute("Category")]
 end
-local DRAW, HOLSTER = "rbxassetid://118493053629758", "rbxassetid://91951139932565"
-local DRAW_HIP, HOLSTER_HIP = "rbxassetid://97325774339378", "rbxassetid://79490172117922"
--- OBT's timings: the hip clips fade out before their last key, so the arm eases into the hold or the idle
+local DRAW, HOLSTER = HouseSounds.Equip, HouseSounds.GetUp
+local DRAW_HIP, HOLSTER_HIP = HouseSounds.Equip, HouseSounds.Crouch
+-- (was OBT's timings: the hip clips fade out before their last key, so the arm eases into the hold or the idle)
 local POCKET_IN = 0.38
 local STOP_AT = { drawHip = 0.3, holsterHip = 0.5 }
 local FADE_OUT = { drawHip = 0.15, holsterHip = 0.22 }

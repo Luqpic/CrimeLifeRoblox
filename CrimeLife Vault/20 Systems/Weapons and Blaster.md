@@ -158,3 +158,6 @@ Play check (local file): all 30 clips load; draws, holds, Aim, Fire / FirePump (
 
 ## The RPG blast is an anime marker (2026-12-08)
 `Blaster.Objects.RPGBlast` lost its Store 8x8 flipbook emitter: it is tagged `AnimeFX` (FX `Blast`, FXSize 16) and `ShotResolver.explode` stamps `FXAt`, so every client plays the Blender Blast recipe (`Combat.AnimeFX`). `RPG_BLAST_RATE` and `RPG_BLAST_EMIT_SECONDS` are gone. Shows nothing until the sheets are uploaded ([[Open Items]]). [[70 Batches/2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew|2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]
+
+## Sounds (2026-12-09 evening)
+Every weapon has its own sounds since the overhaul: 3 synthesized shots per gun (9 class recipes, a seeded voice per gun), earshot mechanics per family (pistol, rifle, shotgun), melee swings and body hits with the weapon's material, the RPG's launch and blast. One volume per role. `Art/Audio/weapons.py`; every Tool copy re-pointed in Studio (124 Tools). [[70 Batches/2026-12-09 Sound Overhaul earshot Voices|2026-12-09 Sound Overhaul earshot Voices]] · [[Audio]]

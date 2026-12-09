@@ -1,0 +1,3326 @@
+{
+ "Bandits": {
+  "Catch!": [
+   27.929,
+   0.447
+  ],
+  "Come on then!": [
+   7.452,
+   0.602
+  ],
+  "Cover me!": [
+   15.981,
+   0.555
+  ],
+  "Fire in the hole!": [
+   26.68,
+   0.95
+  ],
+  "Get back up!": [
+   33.583,
+   0.742
+  ],
+  "Get off our turf!": [
+   0.0,
+   1.005
+  ],
+  "Got one!": [
+   22.494,
+   0.531
+  ],
+  "Heads up!": [
+   28.676,
+   0.639
+  ],
+  "Hold on, reloading!": [
+   16.836,
+   1.076
+  ],
+  "I'm hit!": [
+   19.485,
+   0.444
+  ],
+  "Is that all you got?": [
+   6.436,
+   0.715
+  ],
+  "Lucky shot!": [
+   21.397,
+   0.796
+  ],
+  "Man down!": [
+   31.051,
+   0.775
+  ],
+  "Missed me!": [
+   13.167,
+   0.504
+  ],
+  "My grandma hits harder!": [
+   10.767,
+   1.185
+  ],
+  "Ow!": [
+   20.229,
+   0.868
+  ],
+  "Reloading!": [
+   15.085,
+   0.596
+  ],
+  "Run home!": [
+   12.253,
+   0.614
+  ],
+  "Special delivery!": [
+   29.616,
+   1.135
+  ],
+  "Stay down!": [
+   24.413,
+   0.658
+  ],
+  "That tickled!": [
+   13.971,
+   0.814
+  ],
+  "That's our turf!": [
+   25.371,
+   1.009
+  ],
+  "They got one of ours!": [
+   32.126,
+   1.156
+  ],
+  "This block is ours!": [
+   1.305,
+   1.132
+  ],
+  "Too slow!": [
+   9.683,
+   0.784
+  ],
+  "Ugh!": [
+   18.212,
+   0.973
+  ],
+  "We got company!": [
+   4.055,
+   0.816
+  ],
+  "Who invited you?": [
+   5.171,
+   0.965
+  ],
+  "Who's next?": [
+   23.325,
+   0.788
+  ],
+  "Wrong street, pal!": [
+   2.736,
+   1.019
+  ],
+  "You call that a crew?": [
+   8.354,
+   1.029
+  ]
+ },
+ "Crew_Ace": {
+  "Bah! I am hit!": [
+   6.79,
+   1.304
+  ],
+  "Enemies. I see them.": [
+   0.0,
+   1.363
+  ],
+  "I have seen worse than you.": [
+   1.663,
+   1.437
+  ],
+  "It is done.": [
+   11.731,
+   0.724
+  ],
+  "Money. Always money.": [
+   12.755,
+   1.3
+  ],
+  "One shot. Enough.": [
+   8.394,
+   1.345
+  ],
+  "Reloading. Cover me, cousin.": [
+   4.795,
+   1.695
+  ],
+  "War makes men like this.": [
+   10.039,
+   1.392
+  ],
+  "You are not a soldier.": [
+   3.4,
+   1.095
+  ]
+ },
+ "Crew_BabaYaga": {
+  "Collected.": [
+   8.006,
+   0.62
+  ],
+  "Contact.": [
+   0.0,
+   0.721
+  ],
+  "Done.": [
+   7.377,
+   0.329
+  ],
+  "I'll handle it.": [
+   8.925,
+   0.901
+  ],
+  "I'm not here to talk.": [
+   2.274,
+   1.175
+  ],
+  "Keep going.": [
+   4.639,
+   0.607
+  ],
+  "Next.": [
+   5.546,
+   0.52
+  ],
+  "Reloading.": [
+   3.749,
+   0.59
+  ],
+  "Stay down.": [
+   6.366,
+   0.711
+  ],
+  "You shouldn't have come.": [
+   1.021,
+   0.953
+  ]
+ },
+ "Crew_BigTony": {
+  "Bye bye, chico!": [
+   6.792,
+   0.925
+  ],
+  "Come on, I'm right here!": [
+   2.876,
+   1.175
+  ],
+  "Hold on, reloading!": [
+   4.351,
+   0.974
+  ],
+  "More money, more power!": [
+   10.777,
+   1.291
+  ],
+  "Now we're on top!": [
+   9.669,
+   0.808
+  ],
+  "That all you got?": [
+   5.624,
+   0.867
+  ],
+  "Tony. I want everything.": [
+   12.368,
+   1.332
+  ],
+  "Who sent these guys?": [
+   0.0,
+   1.05
+  ],
+  "You messed with the wrong guy.": [
+   8.017,
+   1.353
+  ],
+  "You want to play rough?": [
+   1.35,
+   1.225
+  ]
+ },
+ "Crew_Blaze": {
+  "I've done this longer than you've been alive!": [
+   2.744,
+   2.08
+  ],
+  "Just like the old days.": [
+   11.064,
+   1.137
+  ],
+  "Michael. Let's do this right.": [
+   13.847,
+   1.458
+  ],
+  "Now that's a score!": [
+   12.502,
+   1.045
+  ],
+  "Oh great, company.": [
+   0.0,
+   1.014
+  ],
+  "Ow! I'm too old for this!": [
+   6.967,
+   1.451
+  ],
+  "Reloading! Old habits!": [
+   5.124,
+   1.543
+  ],
+  "Retirement can wait.": [
+   9.631,
+   1.134
+  ],
+  "Still got it.": [
+   8.717,
+   0.614
+  ],
+  "You call that a crew?": [
+   1.314,
+   1.131
+  ]
+ },
+ "Crew_Brick": {
+  "Come here and try me!": [
+   1.621,
+   1.053
+  ],
+  "Denver's in. Let's make some noise!": [
+   12.824,
+   1.684
+  ],
+  "Down you go! Ha!": [
+   6.966,
+   1.353
+  ],
+  "Give me a second!": [
+   4.608,
+   0.923
+  ],
+  "Ha ha! What a rush!": [
+   9.922,
+   1.154
+  ],
+  "Ha! More of them? Good!": [
+   0.0,
+   1.321
+  ],
+  "Into the bag, all of it!": [
+   11.376,
+   1.148
+  ],
+  "Is that a tickle?": [
+   5.832,
+   0.835
+  ],
+  "Lights out, friend!": [
+   8.62,
+   1.002
+  ],
+  "That all you got? Ha ha!": [
+   2.974,
+   1.335
+  ]
+ },
+ "Crew_Chemist": {
+  "Exactly as I calculated.": [
+   7.726,
+   1.35
+  ],
+  "Heisenberg. Let's cook up a plan.": [
+   12.082,
+   1.796
+  ],
+  "Measured and bagged.": [
+   10.81,
+   0.972
+  ],
+  "Pure chemistry.": [
+   3.458,
+   0.937
+  ],
+  "Reloading. Be patient.": [
+   4.695,
+   1.437
+  ],
+  "Stay calm. Let me handle this.": [
+   0.0,
+   1.526
+  ],
+  "That was a mistake.": [
+   6.432,
+   0.995
+  ],
+  "You have no idea who I am.": [
+   1.826,
+   1.332
+  ],
+  "You should have known better.": [
+   9.376,
+   1.134
+  ]
+ },
+ "Crew_Cleaner": {
+  "Bagged. Clean.": [
+   11.373,
+   1.278
+  ],
+  "End of the line.": [
+   8.101,
+   1.194
+  ],
+  "Handled.": [
+   7.059,
+   0.742
+  ],
+  "Heads up. Company.": [
+   0.0,
+   1.359
+  ],
+  "I don't do this twice.": [
+   3.013,
+   1.26
+  ],
+  "Job's done. Let's go home.": [
+   9.595,
+   1.478
+  ],
+  "Lucky shot.": [
+   5.843,
+   0.916
+  ],
+  "Mike. I clean up messes.": [
+   12.951,
+   1.455
+  ],
+  "Reloading.": [
+   4.574,
+   0.97
+  ],
+  "You should have walked away.": [
+   1.659,
+   1.054
+  ]
+ },
+ "Crew_Dozer": {
+  "Barely felt it.": [
+   5.502,
+   1.042
+  ],
+  "Give me a second.": [
+   4.307,
+   0.895
+  ],
+  "Here they come. Good.": [
+   0.0,
+   1.026
+  ],
+  "Hit me. I dare you.": [
+   1.326,
+   1.292
+  ],
+  "I'll watch the door.": [
+   10.613,
+   1.01
+  ],
+  "Marv. I break things.": [
+   11.923,
+   1.28
+  ],
+  "One down.": [
+   6.844,
+   0.639
+  ],
+  "That's a good night's work.": [
+   9.16,
+   1.153
+  ],
+  "You should have stayed home.": [
+   7.783,
+   1.077
+  ],
+  "You'll need more than that.": [
+   2.918,
+   1.089
+  ]
+ },
+ "Crew_Dragon": {
+  "Come at me.": [
+   1.204,
+   1.007
+  ],
+  "Good work.": [
+   8.586,
+   0.734
+  ],
+  "Got it. Let's go.": [
+   9.62,
+   1.18
+  ],
+  "Here they come.": [
+   0.0,
+   0.904
+  ],
+  "Hold on.": [
+   3.861,
+   0.761
+  ],
+  "It's over.": [
+   7.393,
+   0.893
+  ],
+  "Kiryu. I'll do what I must.": [
+   11.1,
+   1.532
+  ],
+  "Not enough.": [
+   4.922,
+   0.889
+  ],
+  "Stay down.": [
+   6.11,
+   0.983
+  ],
+  "You won't win this.": [
+   2.511,
+   1.05
+  ]
+ },
+ "Crew_Echo": {
+  "Bag's filling up, let's move.": [
+   10.43,
+   1.497
+  ],
+  "Clean work, everybody.": [
+   8.964,
+   1.166
+  ],
+  "Eyes on me, not them!": [
+   2.901,
+   1.377
+  ],
+  "Franklin. Let's make some moves.": [
+   12.227,
+   1.815
+  ],
+  "Heads up, they're coming!": [
+   0.0,
+   0.992
+  ],
+  "Over here, genius!": [
+   1.292,
+   1.309
+  ],
+  "Reloading, keep them busy!": [
+   4.578,
+   1.627
+  ],
+  "Should have stayed out of it.": [
+   7.727,
+   0.937
+  ],
+  "That's how it's done.": [
+   6.506,
+   0.922
+  ]
+ },
+ "Crew_Ghost": {
+  "A clean operation.": [
+   11.171,
+   1.371
+  ],
+  "A moment.": [
+   5.703,
+   0.854
+  ],
+  "Discreetly, please.": [
+   12.841,
+   1.246
+  ],
+  "Efficient.": [
+   8.315,
+   0.752
+  ],
+  "Good evening. I hide in plain sight.": [
+   14.387,
+   1.591
+  ],
+  "I am a patient man.": [
+   3.934,
+   1.469
+  ],
+  "Remain calm. We have visitors.": [
+   0.0,
+   1.748
+  ],
+  "Unacceptable.": [
+   6.857,
+   1.159
+  ],
+  "You have made a grave error.": [
+   2.048,
+   1.585
+  ],
+  "You should have stayed in your lane.": [
+   9.367,
+   1.503
+  ]
+ },
+ "Crew_Glitch": {
+  "Cash is in, let's go!": [
+   11.189,
+   1.214
+  ],
+  "Jesse. I know computers and stuff, yo.": [
+   12.703,
+   1.874
+  ],
+  "Not cool, man!": [
+   3.61,
+   1.165
+  ],
+  "Reloading, cover me, yo!": [
+   5.075,
+   1.364
+  ],
+  "Sit down, yo!": [
+   8.264,
+   1.14
+  ],
+  "We did it, yo!": [
+   9.704,
+   1.185
+  ],
+  "Yeah! Got him!": [
+   6.739,
+   1.224
+  ],
+  "Yo, yo, incoming!": [
+   0.0,
+   1.481
+  ],
+  "You messed with the wrong crew, yo!": [
+   1.781,
+   1.529
+  ]
+ },
+ "Crew_Goldie": {
+  "Acquired.": [
+   12.945,
+   0.915
+  ],
+  "Clean. Efficient.": [
+   11.385,
+   1.26
+  ],
+  "Contract complete.": [
+   9.868,
+   1.217
+  ],
+  "Minor setback.": [
+   6.777,
+   1.287
+  ],
+  "Nothing personal.": [
+   1.7,
+   1.485
+  ],
+  "Reloading.": [
+   5.263,
+   1.215
+  ],
+  "Target eliminated.": [
+   8.364,
+   1.204
+  ],
+  "Targets acquired.": [
+   0.0,
+   1.4
+  ],
+  "You will not see me.": [
+   3.485,
+   1.478
+  ]
+ },
+ "Crew_Grove": {
+  "Ah! I'm hit!": [
+   6.058,
+   1.164
+  ],
+  "Cash in, let's move!": [
+   11.728,
+   1.392
+  ],
+  "Look alive, they're coming!": [
+   0.0,
+   1.213
+  ],
+  "Reloading! Hold them off!": [
+   4.228,
+   1.53
+  ],
+  "Stay off our block!": [
+   7.523,
+   0.994
+  ],
+  "Sweet. Let's clean up this neighborhood.": [
+   13.42,
+   2.013
+  ],
+  "That's family right there!": [
+   10.197,
+   1.232
+  ],
+  "That's for the neighborhood.": [
+   8.816,
+   1.08
+  ],
+  "This is our street!": [
+   1.513,
+   1.035
+  ],
+  "You don't belong here!": [
+   2.848,
+   1.081
+  ]
+ },
+ "Crew_Jackdaw": {
+  "A fine day for piracy!": [
+   10.151,
+   1.376
+  ],
+  "Ah, company! How delightful!": [
+   0.0,
+   1.417
+  ],
+  "Captain Jack, at your service. Mostly.": [
+   13.57,
+   1.601
+  ],
+  "Hardly sporting of you!": [
+   3.122,
+   1.019
+  ],
+  "Missed me, mate!": [
+   1.717,
+   1.105
+  ],
+  "Off you go, then!": [
+   8.899,
+   0.952
+  ],
+  "One moment, mate!": [
+   4.441,
+   0.792
+  ],
+  "Ow! Most uncivilized!": [
+   5.533,
+   1.524
+  ],
+  "Rather well done, I think.": [
+   7.357,
+   1.242
+  ],
+  "Treasure! Into the bag!": [
+   11.827,
+   1.443
+  ]
+ },
+ "Crew_Jester": {
+  "And the crowd goes wild!": [
+   6.823,
+   1.116
+  ],
+  "Did somebody order chaos?": [
+   11.698,
+   1.384
+  ],
+  "Don't you love a good joke?": [
+   3.54,
+   1.388
+  ],
+  "Here's the punchline!": [
+   8.24,
+   1.193
+  ],
+  "Intermission!": [
+   5.228,
+   1.295
+  ],
+  "Money's just paper, darling!": [
+   9.732,
+   1.665
+  ],
+  "Ooh, more guests for the party!": [
+   0.0,
+   1.347
+  ],
+  "Smile! It's only chaos!": [
+   1.647,
+   1.593
+  ]
+ },
+ "Crew_Knuckles": {
+  "Arthur. Point me at a fight.": [
+   12.358,
+   1.658
+  ],
+  "Come on then, have a go!": [
+   1.397,
+   1.049
+  ],
+  "Down you go, son!": [
+   6.822,
+   0.989
+  ],
+  "Give us a minute!": [
+   4.196,
+   0.86
+  ],
+  "I'll knock your block off!": [
+   2.746,
+   1.15
+  ],
+  "In the bag, lads!": [
+   10.997,
+   1.061
+  ],
+  "Is that all? Pathetic!": [
+   5.355,
+   1.167
+  ],
+  "Now that's a proper scrap!": [
+   9.42,
+   1.277
+  ],
+  "Right, who's first?": [
+   0.0,
+   1.097
+  ],
+  "Stay down, son!": [
+   8.111,
+   1.009
+  ]
+ },
+ "Crew_LookoutLou": {
+  "Ah, man, I'm hit!": [
+   6.383,
+   1.235
+  ],
+  "All clear, we good!": [
+   10.409,
+   1.009
+  ],
+  "Cash secured, bro!": [
+   11.718,
+   1.091
+  ],
+  "Hang on, reloading, bro!": [
+   4.69,
+   1.393
+  ],
+  "Not today, bro!": [
+   1.853,
+   0.943
+  ],
+  "Peace out, bro!": [
+   9.225,
+   0.884
+  ],
+  "Skinny Pete. I keep my eyes open.": [
+   13.109,
+   1.818
+  ],
+  "Yo, I see them, I see them!": [
+   0.0,
+   1.553
+  ],
+  "Yo, got him!": [
+   7.918,
+   1.006
+  ],
+  "You picked the wrong block!": [
+   3.096,
+   1.294
+  ]
+ },
+ "Crew_MadDog": {
+  "Come on, show me something!": [
+   0.0,
+   1.159
+  ],
+  "Good fight! Bye bye!": [
+   8.152,
+   1.231
+  ],
+  "Ha ha ha! Next!": [
+   6.468,
+   1.384
+  ],
+  "Ha! That's the spirit!": [
+   4.903,
+   1.265
+  ],
+  "Hold on, hold on!": [
+   3.36,
+   1.242
+  ],
+  "Is that all you've got? Boring!": [
+   1.459,
+   1.602
+  ],
+  "Ooh, money! Nice!": [
+   11.306,
+   1.363
+  ],
+  "That was fun! Again!": [
+   9.683,
+   1.323
+  ],
+  "The Mad Dog has arrived!": [
+   12.969,
+   1.117
+  ]
+ },
+ "Crew_Mayhem": {
+  "Hang on, sweetie!": [
+   1.421,
+   1.217
+  ],
+  "Harley's here! Let's have some fun!": [
+   9.669,
+   1.605
+  ],
+  "Home run!": [
+   4.043,
+   0.972
+  ],
+  "Nighty night!": [
+   5.315,
+   0.942
+  ],
+  "Ooh, playtime!": [
+   0.0,
+   1.121
+  ],
+  "Ooh, shiny money!": [
+   8.157,
+   1.212
+  ],
+  "Ow! Rude!": [
+   2.938,
+   0.805
+  ],
+  "That was a blast!": [
+   6.557,
+   1.3
+  ]
+ },
+ "Crew_Mumbles": {
+  "Don't push me!": [
+   3.424,
+   0.809
+  ],
+  "Hey, I can fight too, you know!": [
+   1.782,
+   1.342
+  ],
+  "Hold on, hold on, reloading!": [
+   4.533,
+   1.461
+  ],
+  "I did it! You saw that, right?": [
+   7.958,
+   1.548
+  ],
+  "I got the money, I got it!": [
+   12.739,
+   1.131
+  ],
+  "Ow! Why always me?": [
+   6.294,
+   1.364
+  ],
+  "See? I'm useful!": [
+   11.085,
+   1.354
+  ],
+  "That's for the family!": [
+   9.806,
+   0.979
+  ],
+  "Uh, guys? We got a problem!": [
+   0.0,
+   1.482
+  ]
+ },
+ "Crew_Nitro": {
+  "Bag it and let's roll.": [
+   11.574,
+   1.185
+  ],
+  "Dom. We ride together.": [
+   13.059,
+   1.324
+  ],
+  "Here they come. Hold the line.": [
+   0.0,
+   1.503
+  ],
+  "Out of my way.": [
+   7.746,
+   1.181
+  ],
+  "Reloading. Cover me.": [
+   4.832,
+   1.355
+  ],
+  "Ride's over.": [
+   9.227,
+   0.956
+  ],
+  "Takes more than that.": [
+   6.488,
+   0.958
+  ],
+  "That's what we do.": [
+   10.482,
+   0.792
+  ],
+  "Wrong street, wrong crew.": [
+   3.141,
+   1.391
+  ],
+  "You don't want to race me.": [
+   1.803,
+   1.039
+  ]
+ },
+ "Crew_Patch": {
+  "Another satisfied client!": [
+   11.435,
+   1.502
+  ],
+  "Case closed!": [
+   8.354,
+   1.112
+  ],
+  "Consider yourself served!": [
+   9.766,
+   1.369
+  ],
+  "My client objects!": [
+   2.243,
+   1.177
+  ],
+  "One moment, reloading!": [
+   5.487,
+   1.292
+  ],
+  "Saul, at your service. Let's talk strategy.": [
+   15.307,
+   2.13
+  ],
+  "That money is ours now. Probably.": [
+   13.236,
+   1.771
+  ],
+  "That's assault, pal!": [
+   7.08,
+   0.974
+  ],
+  "Whoa, whoa, hostile parties incoming!": [
+   0.0,
+   1.943
+  ],
+  "You'll be hearing from my office!": [
+   3.72,
+   1.467
+  ]
+ },
+ "Crew_Penny": {
+  "Harry, at your service. Where's the till?": [
+   14.405,
+   1.773
+  ],
+  "Hey, I'm unarmed!": [
+   6.143,
+   1.432
+  ],
+  "I'm just here for the till!": [
+   3.125,
+   1.114
+  ],
+  "Leave me out of this!": [
+   1.698,
+   1.127
+  ],
+  "Not my department!": [
+   4.539,
+   1.304
+  ],
+  "Phew, we made it!": [
+   11.177,
+   1.252
+  ],
+  "Register's empty now!": [
+   12.729,
+   1.376
+  ],
+  "Sorry, nothing personal!": [
+   9.252,
+   1.626
+  ],
+  "Uh oh, trouble ahead!": [
+   0.0,
+   1.398
+  ],
+  "Wait, did I do that?": [
+   7.875,
+   1.076
+  ]
+ },
+ "Crew_Phantom": {
+  "Adieu, my friend!": [
+   8.935,
+   0.974
+  ],
+  "Another perfect heist!": [
+   10.209,
+   1.35
+  ],
+  "Not even close!": [
+   3.11,
+   1.321
+  ],
+  "Oh my, visitors!": [
+   0.0,
+   1.365
+  ],
+  "Oh, how lovely! Mine now!": [
+   11.859,
+   1.598
+  ],
+  "One moment, please!": [
+   4.732,
+   1.177
+  ],
+  "Oof! How rude!": [
+   6.208,
+   1.204
+  ],
+  "Stolen victory!": [
+   7.712,
+   0.923
+  ],
+  "The gentleman thief, at your service!": [
+   13.757,
+   1.802
+  ],
+  "Too slow, my friend!": [
+   1.665,
+   1.145
+  ]
+ },
+ "Crew_Professor": {
+  "Everyone, stay calm. Company.": [
+   0.0,
+   1.575
+  ],
+  "Everything is going to plan.": [
+   1.875,
+   1.375
+  ],
+  "Exactly as planned.": [
+   9.827,
+   1.192
+  ],
+  "Good evening. I have a plan.": [
+   12.765,
+   1.315
+  ],
+  "I anticipated this.": [
+   3.549,
+   1.278
+  ],
+  "Phase one, complete.": [
+   11.319,
+   1.146
+  ],
+  "Please, take your time.": [
+   5.127,
+   1.055
+  ],
+  "Regrettable, but necessary.": [
+   7.953,
+   1.574
+  ],
+  "That was not in the plan!": [
+   6.482,
+   1.171
+  ]
+ },
+ "Crew_Prowler": {
+  "A cat burglar at your service.": [
+   13.146,
+   1.563
+  ],
+  "Catch me if you can.": [
+   3.486,
+   1.433
+  ],
+  "Claws out, boys.": [
+   1.82,
+   1.366
+  ],
+  "Curiosity got you.": [
+   7.934,
+   1.421
+  ],
+  "Hiss! That stung!": [
+   5.219,
+   1.333
+  ],
+  "Nine lives, still counting.": [
+   9.654,
+   1.413
+  ],
+  "Ooh, someone's spoiling my fun.": [
+   0.0,
+   1.52
+  ],
+  "Ooh, sparkly. Mine now.": [
+   11.368,
+   1.478
+  ],
+  "Purr fect.": [
+   6.853,
+   0.781
+  ]
+ },
+ "Crew_RazorTom": {
+  "Business is business.": [
+   8.945,
+   1.076
+  ],
+  "Count it later. Bag it now.": [
+   11.642,
+   1.361
+  ],
+  "Good work, all of you.": [
+   10.321,
+   1.021
+  ],
+  "Reloading. Hold the line.": [
+   5.066,
+   1.338
+  ],
+  "Settled.": [
+   8.069,
+   0.577
+  ],
+  "Steady. We have company.": [
+   0.0,
+   1.514
+  ],
+  "That was a mistake.": [
+   6.704,
+   1.065
+  ],
+  "Thomas. I take the bets now.": [
+   13.303,
+   1.642
+  ],
+  "Walk away. While you can.": [
+   3.616,
+   1.15
+  ],
+  "You don't know who you're dealing with.": [
+   1.814,
+   1.502
+  ]
+ },
+ "Crew_RedMask": {
+  "Danny. I've got a plan, and it's a good one.": [
+   12.834,
+   2.177
+  ],
+  "Easy. We've got eyes on us.": [
+   0.0,
+   1.626
+  ],
+  "Give me a second.": [
+   4.973,
+   0.937
+  ],
+  "House wins.": [
+   7.674,
+   0.999
+  ],
+  "Now that's a jackpot.": [
+   11.477,
+   1.058
+  ],
+  "Smooth as silk.": [
+   10.18,
+   0.997
+  ],
+  "Thanks for playing.": [
+   8.973,
+   0.907
+  ],
+  "The odds aren't with you, pal.": [
+   3.458,
+   1.215
+  ],
+  "Well, that's not ideal.": [
+   6.21,
+   1.164
+  ],
+  "You're playing the wrong table.": [
+   1.926,
+   1.232
+  ]
+ },
+ "Crew_Rocket": {
+  "Ah, man, I'm hit!": [
+   6.024,
+   1.402
+  ],
+  "Back off my turf!": [
+   3.141,
+   1.188
+  ],
+  "CJ. Back in the neighborhood.": [
+   12.92,
+   1.462
+  ],
+  "Got the money, let's ride!": [
+   11.46,
+   1.16
+  ],
+  "Now that's how we roll!": [
+   10.039,
+   1.121
+  ],
+  "Reloading, hold them off!": [
+   4.628,
+   1.096
+  ],
+  "Stay down!": [
+   7.727,
+   0.68
+  ],
+  "That's for the hood.": [
+   8.706,
+   1.033
+  ],
+  "Watch out, they're rolling up!": [
+   0.0,
+   1.133
+  ],
+  "You ain't got nothing on us!": [
+   1.433,
+   1.407
+  ]
+ },
+ "Crew_Rookie": {
+  "Cash in the bag, let's go!": [
+   13.009,
+   1.342
+  ],
+  "Ha! Didn't see that coming!": [
+   8.099,
+   1.511
+  ],
+  "Hold up, reloading!": [
+   5.025,
+   1.307
+  ],
+  "Man, that hurt!": [
+   6.632,
+   1.168
+  ],
+  "Night night, homie!": [
+   9.91,
+   1.162
+  ],
+  "Too slow, homie!": [
+   3.672,
+   1.053
+  ],
+  "We run these streets now!": [
+   11.372,
+   1.337
+  ],
+  "Yo, heads up, we got trouble!": [
+   0.0,
+   1.553
+  ],
+  "You fight like my grandma!": [
+   1.853,
+   1.519
+  ]
+ },
+ "Crew_Slick": {
+  "A masterpiece, as always.": [
+   8.195,
+   1.709
+  ],
+  "A moment, please.": [
+   4.366,
+   0.99
+  ],
+  "Ah, uninvited guests.": [
+   0.0,
+   1.417
+  ],
+  "Beautiful. Into the bag.": [
+   10.204,
+   1.496
+  ],
+  "Berlin. Charmed, I'm sure.": [
+   12.0,
+   1.469
+  ],
+  "Elegant, wasn't it?": [
+   6.731,
+   1.164
+  ],
+  "How rude!": [
+   5.656,
+   0.775
+  ],
+  "How very disappointing.": [
+   1.717,
+   1.362
+  ],
+  "You bore me.": [
+   3.379,
+   0.687
+  ]
+ },
+ "Crew_Sparky": {
+  "Bullseye!": [
+   4.723,
+   0.659
+  ],
+  "Look sharp, here they come!": [
+   0.0,
+   1.51
+  ],
+  "Money's in, let's roll!": [
+   8.835,
+   1.349
+  ],
+  "Ryder never misses!": [
+   7.333,
+   1.202
+  ],
+  "Ryder. Point me at them.": [
+   10.483,
+   1.458
+  ],
+  "Stay down, punk!": [
+   1.81,
+   1.193
+  ],
+  "That's for my block!": [
+   5.683,
+   1.35
+  ],
+  "Ugh, they clipped me!": [
+   3.303,
+   1.121
+  ]
+ },
+ "Crew_Stitches": {
+  "Ay! They got me!": [
+   6.786,
+   1.187
+  ],
+  "Back off, I'm busy!": [
+   3.526,
+   1.488
+  ],
+  "Careful, everyone, they're here!": [
+   0.0,
+   1.562
+  ],
+  "Everyone okay? Good!": [
+   10.956,
+   1.407
+  ],
+  "Into the bag, quick!": [
+   12.662,
+   1.465
+  ],
+  "Nairobi. I'll keep you all standing.": [
+   14.427,
+   1.921
+  ],
+  "Not on my watch!": [
+   1.862,
+   1.364
+  ],
+  "Reloading, cover me!": [
+   5.314,
+   1.172
+  ],
+  "Sleep it off!": [
+   9.755,
+   0.901
+  ],
+  "That's for my crew!": [
+   8.273,
+   1.181
+  ]
+ },
+ "Crew_TankTina": {
+  "Alright, alright. Good job.": [
+   10.569,
+   1.52
+  ],
+  "Big mistake, pal.": [
+   2.962,
+   1.264
+  ],
+  "Hold on a minute here!": [
+   4.527,
+   1.091
+  ],
+  "Nice. Now we're eating.": [
+   12.389,
+   1.424
+  ],
+  "Oh, now we got a problem.": [
+   0.0,
+   1.291
+  ],
+  "Ow! You believe this guy?": [
+   5.917,
+   1.506
+  ],
+  "Should have showed some respect.": [
+   8.925,
+   1.344
+  ],
+  "That's what you get.": [
+   7.723,
+   0.902
+  ],
+  "Tony. You work with me now.": [
+   14.113,
+   1.499
+  ],
+  "You want a piece of me?": [
+   1.591,
+   1.072
+  ]
+ },
+ "Crew_Tarot": {
+  "I saw this coming.": [
+   0.0,
+   1.154
+  ],
+  "Oh, you'll regret that.": [
+   6.243,
+   1.451
+  ],
+  "Patience, dear.": [
+   4.654,
+   1.289
+  ],
+  "Polly. I read the cards. They like you.": [
+   13.262,
+   1.903
+  ],
+  "The cards never lie, dear.": [
+   1.454,
+   1.58
+  ],
+  "Tidy. Very tidy.": [
+   11.681,
+   1.28
+  ],
+  "Well done, my darlings.": [
+   9.91,
+   1.471
+  ],
+  "You've chosen badly.": [
+   3.334,
+   1.021
+  ],
+  "Your fortune's run out.": [
+   7.994,
+   1.616
+  ]
+ },
+ "Crew_TheBoss": {
+  "Come on then, partner!": [
+   3.158,
+   0.99
+  ],
+  "Hold on, reloading!": [
+   4.448,
+   1.13
+  ],
+  "Name's Arthur. Let's ride.": [
+   11.448,
+   1.531
+  ],
+  "Not a bad day's work.": [
+   8.678,
+   1.215
+  ],
+  "Should have stayed home, friend.": [
+   7.126,
+   1.252
+  ],
+  "That settles that.": [
+   5.878,
+   0.948
+  ],
+  "That'll do nicely.": [
+   10.192,
+   0.956
+  ],
+  "Well, look who showed up.": [
+   0.0,
+   1.422
+  ],
+  "You picked the wrong fella.": [
+   1.722,
+   1.135
+  ]
+ },
+ "Crew_TheDon": {
+  "A fair tribute.": [
+   13.114,
+   1.252
+  ],
+  "Ah, they dare?": [
+   7.021,
+   1.277
+  ],
+  "Family is everything. Welcome.": [
+   14.666,
+   1.642
+  ],
+  "Go in peace.": [
+   10.236,
+   1.079
+  ],
+  "Patience. Reloading.": [
+   5.256,
+   1.464
+  ],
+  "That is business.": [
+   8.598,
+   1.338
+  ],
+  "The family is proud.": [
+   11.615,
+   1.198
+  ],
+  "This is my city.": [
+   3.736,
+   1.22
+  ],
+  "We have visitors. Be careful.": [
+   0.0,
+   1.523
+  ],
+  "You disrespect my family.": [
+   1.823,
+   1.613
+  ]
+ },
+ "Crew_Thorn": {
+  "Back to the soil.": [
+   8.379,
+   1.135
+  ],
+  "Green is my favorite color.": [
+   12.913,
+   1.42
+  ],
+  "My garden grows!": [
+   11.291,
+   1.322
+  ],
+  "Nature always wins.": [
+   3.267,
+   1.576
+  ],
+  "Ow! Thorny, aren't we?": [
+   6.668,
+   1.412
+  ],
+  "Patience, petal.": [
+   5.143,
+   1.224
+  ],
+  "Rest among the roots.": [
+   9.815,
+   1.176
+  ],
+  "Weeds in my garden.": [
+   0.0,
+   1.451
+  ],
+  "You'll wilt soon enough.": [
+   1.751,
+   1.217
+  ]
+ },
+ "Crew_Titan": {
+  "Come here! Come here!": [
+   1.779,
+   0.906
+  ],
+  "Ha! Do it again!": [
+   7.065,
+   1.207
+  ],
+  "Hold still while I reload!": [
+   5.214,
+   1.551
+  ],
+  "I'll guard the door. Or smash it.": [
+   12.867,
+   1.706
+  ],
+  "I'm the worst thing that'll happen to you today!": [
+   2.985,
+   1.928
+  ],
+  "Now that was fun!": [
+   11.628,
+   0.94
+  ],
+  "Oh, fresh faces! Wonderful!": [
+   0.0,
+   1.479
+  ],
+  "Sleep tight, buddy!": [
+   10.133,
+   1.195
+  ],
+  "Trevor! This is going to be a blast!": [
+   14.873,
+   1.846
+  ],
+  "Woo! Who's next?": [
+   8.572,
+   1.261
+  ]
+ },
+ "Crew_Tower": {
+  "A moment, gentlemen.": [
+   4.72,
+   1.312
+  ],
+  "Do give my regards.": [
+   8.557,
+   1.263
+  ],
+  "Hans. Shall we begin?": [
+   13.292,
+   1.433
+  ],
+  "How tiresome.": [
+   1.865,
+   0.932
+  ],
+  "Insolent!": [
+   6.333,
+   0.805
+  ],
+  "Precisely.": [
+   7.437,
+   0.82
+  ],
+  "Splendid work, everyone.": [
+   10.12,
+   1.48
+  ],
+  "The vault is ours.": [
+   11.901,
+   1.091
+  ],
+  "We have unexpected guests.": [
+   0.0,
+   1.565
+  ],
+  "You are out of your depth.": [
+   3.097,
+   1.323
+  ]
+ },
+ "Crew_Twitch": {
+  "Badger here, totally ready!": [
+   13.827,
+   1.504
+  ],
+  "Can't catch me, yo!": [
+   1.897,
+   1.224
+  ],
+  "Grabbed it, let's bounce!": [
+   12.421,
+   1.106
+  ],
+  "Ow, dude, not cool!": [
+   6.458,
+   1.442
+  ],
+  "Reloading, reloading!": [
+   4.863,
+   1.295
+  ],
+  "Sorry, dude!": [
+   9.718,
+   1.104
+  ],
+  "That was so sick!": [
+   11.122,
+   0.999
+  ],
+  "Too slow, man!": [
+   3.422,
+   1.141
+  ],
+  "Whoa, I got one!": [
+   8.199,
+   1.219
+  ],
+  "Whoa, whoa, guys, company!": [
+   0.0,
+   1.597
+  ]
+ },
+ "Crew_Vinnie": {
+  "Big Smoke. Let's eat. I mean, let's work.": [
+   14.28,
+   2.03
+  ],
+  "Come on, step up!": [
+   3.131,
+   1.159
+  ],
+  "Hold on, I'm reloading here!": [
+   4.59,
+   1.589
+  ],
+  "Nothing personal, homie.": [
+   9.081,
+   1.329
+  ],
+  "Oh, we got company now!": [
+   0.0,
+   1.19
+  ],
+  "Ooh, look at all this cash!": [
+   12.361,
+   1.619
+  ],
+  "Ow! Watch it!": [
+   6.479,
+   1.037
+  ],
+  "Smoke got him!": [
+   7.816,
+   0.965
+  ],
+  "That's what I'm talking about!": [
+   10.71,
+   1.35
+  ],
+  "You picked the wrong crew!": [
+   1.49,
+   1.341
+  ]
+ },
+ "Crew_Viper": {
+  "Here comes the welcome party.": [
+   0.0,
+   1.229
+  ],
+  "Into the bag. Smooth.": [
+   11.691,
+   1.351
+  ],
+  "Is that all you got?": [
+   6.104,
+   0.818
+  ],
+  "Nothing personal. Business.": [
+   8.502,
+   1.585
+  ],
+  "Now that's how we do it!": [
+   10.387,
+   1.004
+  ],
+  "Out of my way!": [
+   7.222,
+   0.98
+  ],
+  "Reloading, keep them busy!": [
+   4.551,
+   1.253
+  ],
+  "This city's mine!": [
+   3.289,
+   0.962
+  ],
+  "Tommy. I'm building an empire.": [
+   13.342,
+   1.556
+  ],
+  "You don't know who you're dealing with!": [
+   1.529,
+   1.459
+  ]
+ },
+ "Crew_Whisper": {
+  "Ah! They got me!": [
+   5.805,
+   1.331
+  ],
+  "Careful. They're here.": [
+   0.0,
+   1.229
+  ],
+  "In and out. Got it.": [
+   11.724,
+   1.278
+  ],
+  "Not bad at all.": [
+   10.311,
+   1.113
+  ],
+  "Quiet and clean.": [
+   7.437,
+   1.204
+  ],
+  "Reloading.": [
+   4.633,
+   0.872
+  ],
+  "Sleep now.": [
+   8.941,
+   1.069
+  ],
+  "Tokyo. Let's make it count.": [
+   13.302,
+   1.487
+  ],
+  "Too slow, darling.": [
+   3.083,
+   1.25
+  ],
+  "You never saw me coming.": [
+   1.529,
+   1.254
+  ]
+ },
+ "Disrupters": {
+  "Catch!": [
+   28.891,
+   0.626
+  ],
+  "Come on then!": [
+   7.55,
+   0.593
+  ],
+  "Cover me!": [
+   16.735,
+   0.696
+  ],
+  "Fire in the hole!": [
+   27.617,
+   0.974
+  ],
+  "Get back up!": [
+   35.39,
+   1.153
+  ],
+  "Get off our turf!": [
+   0.0,
+   0.868
+  ],
+  "Got one!": [
+   23.27,
+   0.673
+  ],
+  "Heads up!": [
+   29.817,
+   1.135
+  ],
+  "Hold on, reloading!": [
+   17.73,
+   1.035
+  ],
+  "I'm hit!": [
+   20.17,
+   0.385
+  ],
+  "Is that all you got?": [
+   6.431,
+   0.818
+  ],
+  "Lucky shot!": [
+   22.022,
+   0.947
+  ],
+  "Man down!": [
+   32.689,
+   0.865
+  ],
+  "Missed me!": [
+   13.348,
+   1.048
+  ],
+  "My grandma hits harder!": [
+   10.835,
+   1.142
+  ],
+  "Ow!": [
+   20.855,
+   0.867
+  ],
+  "Reloading!": [
+   15.749,
+   0.686
+  ],
+  "Run home!": [
+   12.276,
+   0.771
+  ],
+  "Special delivery!": [
+   31.253,
+   1.137
+  ],
+  "Stay down!": [
+   25.369,
+   0.816
+  ],
+  "That tickled!": [
+   14.695,
+   0.754
+  ],
+  "That's our turf!": [
+   26.484,
+   0.833
+  ],
+  "They got one of ours!": [
+   33.855,
+   1.235
+  ],
+  "This block is ours!": [
+   1.168,
+   1.223
+  ],
+  "Too slow!": [
+   9.756,
+   0.778
+  ],
+  "Ugh!": [
+   19.065,
+   0.805
+  ],
+  "We got company!": [
+   4.0,
+   0.838
+  ],
+  "Who invited you?": [
+   5.137,
+   0.994
+  ],
+  "Who's next?": [
+   24.242,
+   0.826
+  ],
+  "Wrong street, pal!": [
+   2.69,
+   1.01
+  ],
+  "You call that a crew?": [
+   8.443,
+   1.013
+  ]
+ },
+ "Offender": {
+  "Catch!": [
+   30.194,
+   0.962
+  ],
+  "Come on then!": [
+   8.285,
+   0.788
+  ],
+  "Cover me!": [
+   17.937,
+   0.837
+  ],
+  "Fire in the hole!": [
+   28.867,
+   1.027
+  ],
+  "Get back up!": [
+   36.577,
+   1.071
+  ],
+  "Get off our turf!": [
+   0.0,
+   1.193
+  ],
+  "Got one!": [
+   24.314,
+   0.788
+  ],
+  "Heads up!": [
+   31.456,
+   0.755
+  ],
+  "Hold on, reloading!": [
+   19.074,
+   1.055
+  ],
+  "I'm hit!": [
+   21.173,
+   0.423
+  ],
+  "Is that all you got?": [
+   7.115,
+   0.87
+  ],
+  "Lucky shot!": [
+   23.064,
+   0.95
+  ],
+  "Man down!": [
+   33.971,
+   0.805
+  ],
+  "Missed me!": [
+   14.216,
+   0.661
+  ],
+  "My grandma hits harder!": [
+   11.762,
+   1.122
+  ],
+  "Ow!": [
+   21.896,
+   0.868
+  ],
+  "Reloading!": [
+   16.581,
+   1.056
+  ],
+  "Run home!": [
+   13.184,
+   0.732
+  ],
+  "Special delivery!": [
+   32.511,
+   1.161
+  ],
+  "Stay down!": [
+   26.511,
+   0.879
+  ],
+  "That tickled!": [
+   15.177,
+   1.103
+  ],
+  "That's our turf!": [
+   27.69,
+   0.877
+  ],
+  "They got one of ours!": [
+   35.076,
+   1.2
+  ],
+  "This block is ours!": [
+   1.493,
+   1.399
+  ],
+  "Too slow!": [
+   10.687,
+   0.775
+  ],
+  "Ugh!": [
+   20.429,
+   0.444
+  ],
+  "We got company!": [
+   4.738,
+   0.837
+  ],
+  "Who invited you?": [
+   5.875,
+   0.941
+  ],
+  "Who's next?": [
+   25.401,
+   0.81
+  ],
+  "Wrong street, pal!": [
+   3.192,
+   1.246
+  ],
+  "You call that a crew?": [
+   9.373,
+   1.014
+  ]
+ },
+ "PoliceA": {
+  "Agh!": [
+   44.568,
+   0.782
+  ],
+  "Another one for the wall of shame.": [
+   77.049,
+   1.688
+  ],
+  "Backup's here!": [
+   29.591,
+   0.748
+  ],
+  "Checking over here.": [
+   47.295,
+   1.002
+  ],
+  "Comfy? Get used to it.": [
+   79.037,
+   1.448
+  ],
+  "Cover me, reloading!": [
+   19.126,
+   1.232
+  ],
+  "Did you really think you'd get away?": [
+   75.467,
+   1.282
+  ],
+  "Dispatch, requesting backup!": [
+   24.581,
+   1.423
+  ],
+  "Don't resist!": [
+   58.829,
+   0.885
+  ],
+  "Drop the weapon!": [
+   37.78,
+   0.851
+  ],
+  "Easy. Keep it down.": [
+   41.723,
+   1.416
+  ],
+  "Even my grandma runs faster.": [
+   63.004,
+   1.684
+  ],
+  "Flanking left!": [
+   8.791,
+   1.023
+  ],
+  "Flanking right!": [
+   11.761,
+   0.981
+  ],
+  "Freeze! Police!": [
+   0.0,
+   1.28
+  ],
+  "Going around the right!": [
+   13.042,
+   1.096
+  ],
+  "Hands behind your back!": [
+   57.218,
+   1.311
+  ],
+  "Hands where I can see them!": [
+   3.162,
+   1.236
+  ],
+  "Hey! Get back here!": [
+   87.92,
+   1.371
+  ],
+  "Hold it, you're under arrest!": [
+   54.04,
+   1.404
+  ],
+  "Hope the loot was worth it.": [
+   86.415,
+   1.205
+  ],
+  "I'm hit!": [
+   45.65,
+   0.407
+  ],
+  "I've got eyes on them!": [
+   16.846,
+   1.019
+  ],
+  "I've seen toddlers hide better.": [
+   72.172,
+   1.501
+  ],
+  "Keep their head down!": [
+   15.445,
+   1.102
+  ],
+  "Lost visual!": [
+   20.657,
+   1.059
+  ],
+  "Lower your weapon!": [
+   40.384,
+   1.039
+  ],
+  "Moving left, cover me!": [
+   10.113,
+   1.348
+  ],
+  "Next time, try a disguise.": [
+   83.175,
+   1.512
+  ],
+  "Nice getaway, champ.": [
+   60.014,
+   1.338
+  ],
+  "Officer down!": [
+   32.14,
+   1.157
+  ],
+  "Officers need assistance!": [
+   26.304,
+   1.664
+  ],
+  "Police! Don't move!": [
+   1.58,
+   1.282
+  ],
+  "Put the gun down, now!": [
+   38.931,
+   1.153
+  ],
+  "Reloading!": [
+   18.166,
+   0.66
+  ],
+  "Searching the area!": [
+   23.214,
+   1.067
+  ],
+  "Send backup, now!": [
+   28.268,
+   1.023
+  ],
+  "Shots fired!": [
+   4.698,
+   0.947
+  ],
+  "Shots fired, engaging!": [
+   7.04,
+   1.451
+  ],
+  "Should've stayed in school.": [
+   61.651,
+   1.053
+  ],
+  "Smart choice.": [
+   43.439,
+   0.83
+  ],
+  "Smile for the mugshot!": [
+   66.919,
+   1.311
+  ],
+  "Spread out, find them!": [
+   50.052,
+   1.164
+  ],
+  "Stop right there!": [
+   51.517,
+   1.025
+  ],
+  "Suppressing!": [
+   14.438,
+   0.706
+  ],
+  "Suspect down.": [
+   35.147,
+   1.02
+  ],
+  "Taking fire!": [
+   5.946,
+   0.794
+  ],
+  "Target's down.": [
+   36.467,
+   1.014
+  ],
+  "Tell it to the judge, buddy.": [
+   73.974,
+   1.193
+  ],
+  "Ten out of ten for effort. Zero for skill.": [
+   68.53,
+   1.849
+  ],
+  "That's it? That was your big plan?": [
+   64.988,
+   1.631
+  ],
+  "They slipped the cuffs!": [
+   89.591,
+   1.024
+  ],
+  "They went this way.": [
+   48.598,
+   1.154
+  ],
+  "Ugh!": [
+   46.357,
+   0.638
+  ],
+  "Ugh, my head!": [
+   90.915,
+   1.134
+  ],
+  "We lost one, stay sharp!": [
+   33.597,
+   1.25
+  ],
+  "We're here, where are they?": [
+   30.638,
+   1.202
+  ],
+  "Where'd they go?": [
+   22.016,
+   0.898
+  ],
+  "Wow. Caught by the slowest cop in town.": [
+   80.784,
+   2.09
+  ],
+  "You call that a crime spree?": [
+   70.679,
+   1.193
+  ],
+  "You're coming with me!": [
+   52.842,
+   0.898
+  ],
+  "You're under arrest!": [
+   55.744,
+   1.173
+  ],
+  "Your crew left you, huh?": [
+   84.987,
+   1.128
+  ]
+ },
+ "PoliceB": {
+  "Agh!": [
+   46.754,
+   0.987
+  ],
+  "Another one for the wall of shame.": [
+   80.995,
+   1.725
+  ],
+  "Backup's here!": [
+   31.205,
+   0.998
+  ],
+  "Checking over here.": [
+   50.321,
+   1.07
+  ],
+  "Comfy? Get used to it.": [
+   83.021,
+   1.444
+  ],
+  "Cover me, reloading!": [
+   20.474,
+   1.292
+  ],
+  "Did you really think you'd get away?": [
+   79.259,
+   1.437
+  ],
+  "Dispatch, requesting backup!": [
+   25.99,
+   1.579
+  ],
+  "Don't resist!": [
+   61.857,
+   1.273
+  ],
+  "Drop the weapon!": [
+   39.657,
+   0.906
+  ],
+  "Easy. Keep it down.": [
+   43.544,
+   1.405
+  ],
+  "Even my grandma runs faster.": [
+   66.278,
+   1.626
+  ],
+  "Flanking left!": [
+   9.345,
+   1.032
+  ],
+  "Flanking right!": [
+   12.327,
+   0.824
+  ],
+  "Freeze! Police!": [
+   0.0,
+   1.339
+  ],
+  "Going around the right!": [
+   13.451,
+   1.003
+  ],
+  "Hands behind your back!": [
+   60.473,
+   1.083
+  ],
+  "Hands where I can see them!": [
+   3.217,
+   1.224
+  ],
+  "Hey! Get back here!": [
+   91.625,
+   1.296
+  ],
+  "Hold it, you're under arrest!": [
+   57.198,
+   1.396
+  ],
+  "Hope the loot was worth it.": [
+   90.188,
+   1.137
+  ],
+  "I'm hit!": [
+   48.04,
+   0.694
+  ],
+  "I've got eyes on them!": [
+   17.57,
+   1.029
+  ],
+  "I've seen toddlers hide better.": [
+   75.754,
+   1.654
+  ],
+  "Keep their head down!": [
+   15.975,
+   1.295
+  ],
+  "Lost visual!": [
+   22.066,
+   0.985
+  ],
+  "Lower your weapon!": [
+   42.358,
+   0.886
+  ],
+  "Moving left, cover me!": [
+   10.677,
+   1.35
+  ],
+  "Next time, try a disguise.": [
+   87.044,
+   1.495
+  ],
+  "Nice getaway, champ.": [
+   63.429,
+   1.317
+  ],
+  "Officer down!": [
+   33.948,
+   1.03
+  ],
+  "Officers need assistance!": [
+   27.869,
+   1.596
+  ],
+  "Police! Don't move!": [
+   1.639,
+   1.278
+  ],
+  "Put the gun down, now!": [
+   40.863,
+   1.195
+  ],
+  "Reloading!": [
+   18.899,
+   1.275
+  ],
+  "Searching the area!": [
+   24.432,
+   1.257
+  ],
+  "Send backup, now!": [
+   29.765,
+   1.14
+  ],
+  "Shots fired!": [
+   4.741,
+   1.2
+  ],
+  "Shots fired, engaging!": [
+   7.533,
+   1.512
+  ],
+  "Should've stayed in school.": [
+   65.047,
+   0.931
+  ],
+  "Smart choice.": [
+   45.249,
+   1.204
+  ],
+  "Smile for the mugshot!": [
+   70.356,
+   1.301
+  ],
+  "Spread out, find them!": [
+   53.088,
+   1.559
+  ],
+  "Stop right there!": [
+   54.947,
+   0.771
+  ],
+  "Suppressing!": [
+   14.754,
+   0.921
+  ],
+  "Suspect down.": [
+   36.974,
+   1.184
+  ],
+  "Taking fire!": [
+   6.241,
+   0.992
+  ],
+  "Target's down.": [
+   38.458,
+   0.9
+  ],
+  "Tell it to the judge, buddy.": [
+   77.708,
+   1.251
+  ],
+  "Ten out of ten for effort. Zero for skill.": [
+   71.957,
+   1.972
+  ],
+  "That's it? That was your big plan?": [
+   68.203,
+   1.853
+  ],
+  "They slipped the cuffs!": [
+   93.221,
+   1.15
+  ],
+  "They went this way.": [
+   51.692,
+   1.097
+  ],
+  "Ugh!": [
+   49.034,
+   0.987
+  ],
+  "We lost one, stay sharp!": [
+   35.278,
+   1.395
+  ],
+  "We're here, where are they?": [
+   32.503,
+   1.145
+  ],
+  "Where'd they go?": [
+   23.35,
+   0.782
+  ],
+  "Wow. Caught by the slowest cop in town.": [
+   84.764,
+   1.98
+  ],
+  "You call that a crime spree?": [
+   74.229,
+   1.225
+  ],
+  "You're coming with me!": [
+   56.018,
+   0.88
+  ],
+  "You're under arrest!": [
+   58.894,
+   1.279
+  ],
+  "Your crew left you, huh?": [
+   88.839,
+   1.049
+  ]
+ },
+ "PoliceC": {
+  "Agh!": [
+   45.068,
+   0.331
+  ],
+  "Another one for the wall of shame.": [
+   77.366,
+   1.574
+  ],
+  "Backup's here!": [
+   30.196,
+   0.84
+  ],
+  "Checking over here.": [
+   47.441,
+   0.964
+  ],
+  "Comfy? Get used to it.": [
+   79.24,
+   1.509
+  ],
+  "Cover me, reloading!": [
+   19.599,
+   1.2
+  ],
+  "Did you really think you'd get away?": [
+   75.51,
+   1.556
+  ],
+  "Dispatch, requesting backup!": [
+   24.865,
+   1.582
+  ],
+  "Don't resist!": [
+   58.797,
+   0.896
+  ],
+  "Drop the weapon!": [
+   38.153,
+   0.88
+  ],
+  "Easy. Keep it down.": [
+   42.116,
+   1.377
+  ],
+  "Even my grandma runs faster.": [
+   62.945,
+   1.609
+  ],
+  "Flanking left!": [
+   9.216,
+   0.97
+  ],
+  "Flanking right!": [
+   12.081,
+   0.968
+  ],
+  "Freeze! Police!": [
+   0.0,
+   1.385
+  ],
+  "Going around the right!": [
+   13.35,
+   1.044
+  ],
+  "Hands behind your back!": [
+   57.338,
+   1.159
+  ],
+  "Hands where I can see them!": [
+   3.36,
+   1.139
+  ],
+  "Hey! Get back here!": [
+   87.983,
+   1.336
+  ],
+  "Hold it, you're under arrest!": [
+   54.058,
+   1.588
+  ],
+  "Hope the loot was worth it.": [
+   86.564,
+   1.119
+  ],
+  "I'm hit!": [
+   45.7,
+   0.508
+  ],
+  "I've got eyes on them!": [
+   17.393,
+   1.015
+  ],
+  "I've seen toddlers hide better.": [
+   72.14,
+   1.594
+  ],
+  "Keep their head down!": [
+   16.096,
+   0.996
+  ],
+  "Lost visual!": [
+   21.099,
+   1.098
+  ],
+  "Lower your weapon!": [
+   40.868,
+   0.948
+  ],
+  "Moving left, cover me!": [
+   10.487,
+   1.295
+  ],
+  "Next time, try a disguise.": [
+   83.407,
+   1.492
+  ],
+  "Nice getaway, champ.": [
+   59.993,
+   1.333
+  ],
+  "Officer down!": [
+   32.787,
+   1.144
+  ],
+  "Officers need assistance!": [
+   26.747,
+   1.67
+  ],
+  "Police! Don't move!": [
+   1.685,
+   1.375
+  ],
+  "Put the gun down, now!": [
+   39.333,
+   1.235
+  ],
+  "Reloading!": [
+   18.708,
+   0.591
+  ],
+  "Searching the area!": [
+   23.462,
+   1.103
+  ],
+  "Send backup, now!": [
+   28.717,
+   1.179
+  ],
+  "Shots fired!": [
+   4.799,
+   1.055
+  ],
+  "Shots fired, engaging!": [
+   7.424,
+   1.492
+  ],
+  "Should've stayed in school.": [
+   61.626,
+   1.019
+  ],
+  "Smart choice.": [
+   43.793,
+   0.976
+  ],
+  "Smile for the mugshot!": [
+   66.631,
+   1.292
+  ],
+  "Spread out, find them!": [
+   49.987,
+   1.227
+  ],
+  "Stop right there!": [
+   51.514,
+   1.029
+  ],
+  "Suppressing!": [
+   14.694,
+   1.103
+  ],
+  "Suspect down.": [
+   35.546,
+   1.004
+  ],
+  "Taking fire!": [
+   6.153,
+   0.971
+  ],
+  "Target's down.": [
+   36.85,
+   1.003
+  ],
+  "Tell it to the judge, buddy.": [
+   74.035,
+   1.176
+  ],
+  "Ten out of ten for effort. Zero for skill.": [
+   68.223,
+   2.03
+  ],
+  "That's it? That was your big plan?": [
+   64.854,
+   1.477
+  ],
+  "They slipped the cuffs!": [
+   89.619,
+   1.155
+  ],
+  "They went this way.": [
+   48.705,
+   0.982
+  ],
+  "Ugh!": [
+   46.507,
+   0.634
+  ],
+  "Ugh, my head!": [
+   91.073,
+   1.19
+  ],
+  "We lost one, stay sharp!": [
+   34.231,
+   1.015
+  ],
+  "We're here, where are they?": [
+   31.336,
+   1.151
+  ],
+  "Where'd they go?": [
+   22.497,
+   0.665
+  ],
+  "Wow. Caught by the slowest cop in town.": [
+   81.049,
+   2.058
+  ],
+  "You call that a crime spree?": [
+   70.553,
+   1.287
+  ],
+  "You're coming with me!": [
+   52.842,
+   0.915
+  ],
+  "You're under arrest!": [
+   55.946,
+   1.092
+  ],
+  "Your crew left you, huh?": [
+   85.199,
+   1.065
+  ]
+ },
+ "Saboteur": {
+  "Catch!": [
+   29.006,
+   0.552
+  ],
+  "Come on then!": [
+   7.514,
+   0.597
+  ],
+  "Cover me!": [
+   16.473,
+   0.599
+  ],
+  "Fire in the hole!": [
+   27.724,
+   0.981
+  ],
+  "Get back up!": [
+   34.788,
+   0.804
+  ],
+  "Get off our turf!": [
+   0.0,
+   0.967
+  ],
+  "Got one!": [
+   23.458,
+   0.57
+  ],
+  "Heads up!": [
+   29.858,
+   0.712
+  ],
+  "Hold on, reloading!": [
+   17.371,
+   1.185
+  ],
+  "I'm hit!": [
+   20.144,
+   0.641
+  ],
+  "Is that all you got?": [
+   6.439,
+   0.775
+  ],
+  "Lucky shot!": [
+   22.252,
+   0.905
+  ],
+  "Man down!": [
+   32.329,
+   0.767
+  ],
+  "Missed me!": [
+   13.4,
+   0.693
+  ],
+  "My grandma hits harder!": [
+   10.935,
+   1.192
+  ],
+  "Ow!": [
+   21.085,
+   0.867
+  ],
+  "Reloading!": [
+   15.539,
+   0.634
+  ],
+  "Run home!": [
+   12.427,
+   0.673
+  ],
+  "Special delivery!": [
+   30.87,
+   1.159
+  ],
+  "Stay down!": [
+   25.469,
+   0.682
+  ],
+  "That tickled!": [
+   14.393,
+   0.845
+  ],
+  "That's our turf!": [
+   26.451,
+   0.973
+  ],
+  "They got one of ours!": [
+   33.396,
+   1.091
+  ],
+  "This block is ours!": [
+   1.267,
+   1.13
+  ],
+  "Too slow!": [
+   9.869,
+   0.766
+  ],
+  "Ugh!": [
+   18.856,
+   0.987
+  ],
+  "We got company!": [
+   4.064,
+   0.904
+  ],
+  "Who invited you?": [
+   5.269,
+   0.87
+  ],
+  "Who's next?": [
+   24.328,
+   0.841
+  ],
+  "Wrong street, pal!": [
+   2.697,
+   1.067
+  ],
+  "You call that a crew?": [
+   8.412,
+   1.157
+  ]
+ },
+ "Smuggler": {
+  "Catch!": [
+   28.742,
+   0.475
+  ],
+  "Come on then!": [
+   7.615,
+   0.615
+  ],
+  "Cover me!": [
+   16.483,
+   0.56
+  ],
+  "Fire in the hole!": [
+   27.427,
+   1.016
+  ],
+  "Get back up!": [
+   34.54,
+   0.809
+  ],
+  "Get off our turf!": [
+   0.0,
+   0.997
+  ],
+  "Got one!": [
+   23.072,
+   0.644
+  ],
+  "Heads up!": [
+   29.517,
+   0.799
+  ],
+  "Hold on, reloading!": [
+   17.342,
+   1.05
+  ],
+  "I'm hit!": [
+   19.981,
+   0.57
+  ],
+  "Is that all you got?": [
+   6.488,
+   0.827
+  ],
+  "Lucky shot!": [
+   22.019,
+   0.753
+  ],
+  "Man down!": [
+   32.107,
+   0.73
+  ],
+  "Missed me!": [
+   13.72,
+   0.532
+  ],
+  "My grandma hits harder!": [
+   10.967,
+   1.236
+  ],
+  "Ow!": [
+   20.85,
+   0.868
+  ],
+  "Reloading!": [
+   15.577,
+   0.605
+  ],
+  "Run home!": [
+   12.503,
+   0.917
+  ],
+  "Special delivery!": [
+   30.616,
+   1.19
+  ],
+  "Stay down!": [
+   25.157,
+   0.656
+  ],
+  "That tickled!": [
+   14.553,
+   0.725
+  ],
+  "That's our turf!": [
+   26.113,
+   1.013
+  ],
+  "They got one of ours!": [
+   33.137,
+   1.104
+  ],
+  "This block is ours!": [
+   1.297,
+   1.136
+  ],
+  "Too slow!": [
+   9.877,
+   0.79
+  ],
+  "Ugh!": [
+   18.692,
+   0.988
+  ],
+  "We got company!": [
+   4.085,
+   0.849
+  ],
+  "Who invited you?": [
+   5.233,
+   0.954
+  ],
+  "Who's next?": [
+   24.015,
+   0.841
+  ],
+  "Wrong street, pal!": [
+   2.732,
+   1.052
+  ],
+  "You call that a crew?": [
+   8.53,
+   1.047
+  ]
+ },
+ "Thug": {
+  "Catch!": [
+   29.332,
+   1.027
+  ],
+  "Come on then!": [
+   7.845,
+   0.594
+  ],
+  "Cover me!": [
+   16.674,
+   0.791
+  ],
+  "Fire in the hole!": [
+   27.935,
+   1.097
+  ],
+  "Get back up!": [
+   35.89,
+   0.598
+  ],
+  "Get off our turf!": [
+   0.0,
+   0.909
+  ],
+  "Got one!": [
+   23.729,
+   0.75
+  ],
+  "Heads up!": [
+   30.66,
+   0.787
+  ],
+  "Hold on, reloading!": [
+   17.765,
+   1.148
+  ],
+  "I'm hit!": [
+   20.274,
+   0.722
+  ],
+  "Is that all you got?": [
+   6.636,
+   0.909
+  ],
+  "Lucky shot!": [
+   22.463,
+   0.966
+  ],
+  "Man down!": [
+   33.25,
+   0.802
+  ],
+  "Missed me!": [
+   13.685,
+   0.657
+  ],
+  "My grandma hits harder!": [
+   11.169,
+   1.128
+  ],
+  "Ow!": [
+   21.296,
+   0.867
+  ],
+  "Reloading!": [
+   15.69,
+   0.683
+  ],
+  "Run home!": [
+   12.597,
+   0.788
+  ],
+  "Special delivery!": [
+   31.746,
+   1.204
+  ],
+  "Stay down!": [
+   25.811,
+   0.68
+  ],
+  "That tickled!": [
+   14.642,
+   0.748
+  ],
+  "That's our turf!": [
+   26.791,
+   0.845
+  ],
+  "They got one of ours!": [
+   34.352,
+   1.238
+  ],
+  "This block is ours!": [
+   1.209,
+   1.245
+  ],
+  "Too slow!": [
+   10.098,
+   0.771
+  ],
+  "Ugh!": [
+   19.213,
+   0.761
+  ],
+  "We got company!": [
+   4.283,
+   0.753
+  ],
+  "Who invited you?": [
+   5.336,
+   1.0
+  ],
+  "Who's next?": [
+   24.779,
+   0.732
+  ],
+  "Wrong street, pal!": [
+   2.754,
+   1.229
+  ],
+  "You call that a crew?": [
+   8.739,
+   1.059
+  ]
+ }
+}

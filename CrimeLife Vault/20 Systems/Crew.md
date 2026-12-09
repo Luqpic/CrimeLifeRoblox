@@ -218,3 +218,6 @@ Every fighter holds and fires its weapon its own way, close to its own idle. [[7
 - **Guards** (Marv, Trevor) hold the entrances.
 - **Bags** bank with the owner's getaway; dropped on death or removal.
 [[70 Batches/2026-12-09 Crew Rob With You Own Duffels|2026-12-09 Crew Rob With You Own Duffels]]
+
+## Voices (2026-12-09 evening)
+Each character speaks in its own designed voice (VoiceStudio, `Crew_<Key>`): 10 original lines over Spot, Taunt, Reload, Hurt, Kill, Finish, Cheer, Rob and Recruit (`Art/Audio/crew_voices.json`, generated into `Crew.Lines`). `Callouts.keyFor` picks the member's own line by its `CrewKey` (`crew_<Key>_<Event>`), `PoliceClient` plays the voice with the bubble, `CrateStage.hero` plays the Recruit line when it is won. Real lines from the games and films were asked for and refused (copyright, actors' voices). [[70 Batches/2026-12-09 Sound Overhaul earshot Voices|2026-12-09 Sound Overhaul earshot Voices]] · [[Audio]]

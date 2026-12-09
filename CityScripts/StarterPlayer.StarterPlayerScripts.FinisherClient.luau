@@ -19,6 +19,7 @@
 --   move      (2026-12-08, it replaced blows) FinishFx("Move", model, finisher, key, hitSound, swingSound): the move's
 --             sound cues, blow VFX and, on the finisher's screen, its name stamp, each on its frame of this screen's
 --             copy of the clip (Combat.FinisherMoves: thirteen moves and six on the ground)
+local HouseSounds = require(game:GetService("ReplicatedStorage"):WaitForChild("UI"):WaitForChild("SoundIds")) -- (the sound overhaul, 2026-12-09 evening: earshot)
 local CollectionService = game:GetService("CollectionService")
 local Debris = game:GetService("Debris")
 local Players = game:GetService("Players")
@@ -513,11 +514,13 @@ end
 -- Without the clip in SEARCH s, by the clock (a sound then late by more than LATE s is skipped, not bunched up with
 -- the next). "hit" and "swing" cues are the weapon's own sounds (a punch and a whoosh if it
 -- has none).
-local FALLBACK = { hit = "rbxassetid://9113570289", swing = "rbxassetid://9126229255" }
+local FALLBACK = { hit = HouseSounds.BodyHit, swing = HouseSounds.Whoosh }
 local SEARCH, LATE = 0.3, 0.2
 
+-- a cue's sound: a house sound by name (the finishers' own set since the sound overhaul, 2026-12-09: FinPunch1,
+-- FinBoom1, ...), a bare asset number, or a full id
 local function asset(id: string): string
-	return if string.match(id, "^%d+$") then "rbxassetid://" .. id else id
+	return (HouseSounds :: any)[id] or (if string.match(id, "^%d+$") then "rbxassetid://" .. id else id)
 end
 
 local function playMove(model: Model, finisher: Player?, key: any, hitId: string, swingId: string, actor: Model?)
@@ -622,9 +625,11 @@ task.spawn(function()
 	end
 	for _, move in moves do
 		for _, cue in move.cues do
-			if not seen[cue[2]] and string.match(cue[2], "^%d+$") then
+			if not seen[cue[2]] and cue[2] ~= "hit" and cue[2] ~= "swing" then
 				seen[cue[2]] = true
-				table.insert(list, asset(cue[2]))
+				local s = Instance.new("Sound") -- (as Sounds: a bare id string preloads as an image and fails)
+				s.SoundId = asset(cue[2])
+				table.insert(list, s)
 			end
 		end
 	end

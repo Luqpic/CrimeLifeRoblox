@@ -11,7 +11,7 @@ local SoundService = game:GetService("SoundService")
 
 -- One shared UIHoverSound in SoundService, created by whichever hover effect runs first -- see the
 -- note in WeaponaryShopController. Cheaper than a Sound per button, and identical across them all.
-local HOVER_SOUND_ID = "rbxassetid://79050172666508"
+local HOVER_SOUND_ID = "rbxassetid://131276273839718"
 local hoverSound = SoundService:FindFirstChild("UIHoverSound")
 if not hoverSound then
 	hoverSound = Instance.new("Sound")

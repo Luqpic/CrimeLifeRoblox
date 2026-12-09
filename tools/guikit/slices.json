@@ -1,0 +1,587 @@
+{
+ "width": 1100,
+ "height": 540,
+ "scale": 4,
+ "pad": 6,
+ "slices": [
+  {
+   "name": "Panel",
+   "x": 0,
+   "y": 0,
+   "w": 116,
+   "h": 116,
+   "slice": [
+    28,
+    28,
+    28,
+    30
+   ],
+   "note": "panels and modals"
+  },
+  {
+   "name": "Card",
+   "x": 116,
+   "y": 0,
+   "w": 84,
+   "h": 84,
+   "slice": [
+    20,
+    20,
+    20,
+    22
+   ],
+   "note": "rows and cards inside panels"
+  },
+  {
+   "name": "Well",
+   "x": 200,
+   "y": 0,
+   "w": 72,
+   "h": 72,
+   "slice": [
+    16,
+    16,
+    16,
+    16
+   ],
+   "note": "recessed: inputs, bar tracks, value boxes"
+  },
+  {
+   "name": "ButtonGold",
+   "x": 272,
+   "y": 0,
+   "w": 184,
+   "h": 76,
+   "slice": [
+    30,
+    25,
+    30,
+    28
+   ],
+   "note": "chamfered button"
+  },
+  {
+   "name": "ButtonLime",
+   "x": 456,
+   "y": 0,
+   "w": 184,
+   "h": 76,
+   "slice": [
+    30,
+    25,
+    30,
+    28
+   ],
+   "note": "chamfered button"
+  },
+  {
+   "name": "ButtonRed",
+   "x": 640,
+   "y": 0,
+   "w": 184,
+   "h": 76,
+   "slice": [
+    30,
+    25,
+    30,
+    28
+   ],
+   "note": "chamfered button"
+  },
+  {
+   "name": "ButtonNavy",
+   "x": 824,
+   "y": 0,
+   "w": 184,
+   "h": 76,
+   "slice": [
+    30,
+    25,
+    30,
+    28
+   ],
+   "note": "chamfered button"
+  },
+  {
+   "name": "ButtonGrey",
+   "x": 0,
+   "y": 116,
+   "w": 184,
+   "h": 76,
+   "slice": [
+    30,
+    25,
+    30,
+    28
+   ],
+   "note": "chamfered button"
+  },
+  {
+   "name": "PillGold",
+   "x": 184,
+   "y": 116,
+   "w": 144,
+   "h": 68,
+   "slice": [
+    26,
+    20,
+    26,
+    24
+   ],
+   "note": "rounded button"
+  },
+  {
+   "name": "PillLime",
+   "x": 328,
+   "y": 116,
+   "w": 144,
+   "h": 68,
+   "slice": [
+    26,
+    20,
+    26,
+    24
+   ],
+   "note": "rounded button"
+  },
+  {
+   "name": "PillRed",
+   "x": 472,
+   "y": 116,
+   "w": 144,
+   "h": 68,
+   "slice": [
+    26,
+    20,
+    26,
+    24
+   ],
+   "note": "rounded button"
+  },
+  {
+   "name": "PillNavy",
+   "x": 616,
+   "y": 116,
+   "w": 144,
+   "h": 68,
+   "slice": [
+    26,
+    20,
+    26,
+    24
+   ],
+   "note": "rounded button"
+  },
+  {
+   "name": "SquareNavy",
+   "x": 760,
+   "y": 116,
+   "w": 100,
+   "h": 100,
+   "slice": [
+    26,
+    26,
+    26,
+    28
+   ],
+   "note": "HUD column, icon buttons"
+  },
+  {
+   "name": "SquareGold",
+   "x": 860,
+   "y": 116,
+   "w": 100,
+   "h": 100,
+   "slice": [
+    26,
+    26,
+    26,
+    28
+   ],
+   "note": "selected icon button"
+  },
+  {
+   "name": "Slot",
+   "x": 960,
+   "y": 116,
+   "w": 88,
+   "h": 88,
+   "slice": [
+    20,
+    20,
+    20,
+    22
+   ],
+   "note": "hotbar slot"
+  },
+  {
+   "name": "SlotSelected",
+   "x": 0,
+   "y": 216,
+   "w": 88,
+   "h": 88,
+   "slice": [
+    20,
+    20,
+    20,
+    22
+   ],
+   "note": "hotbar slot, selected (gold rim)"
+  },
+  {
+   "name": "RoundRed",
+   "x": 88,
+   "y": 216,
+   "w": 72,
+   "h": 72,
+   "slice": null,
+   "note": "round base for close"
+  },
+  {
+   "name": "RoundLime",
+   "x": 160,
+   "y": 216,
+   "w": 72,
+   "h": 72,
+   "slice": null,
+   "note": "round base for confirm"
+  },
+  {
+   "name": "RoundNavy",
+   "x": 232,
+   "y": 216,
+   "w": 72,
+   "h": 72,
+   "slice": null,
+   "note": "round base for icon buttons"
+  },
+  {
+   "name": "Close",
+   "x": 304,
+   "y": 216,
+   "w": 72,
+   "h": 72,
+   "slice": null,
+   "note": "close button (X)"
+  },
+  {
+   "name": "TabOn",
+   "x": 376,
+   "y": 216,
+   "w": 152,
+   "h": 64,
+   "slice": [
+    22,
+    20,
+    22,
+    6
+   ],
+   "note": "selected tab"
+  },
+  {
+   "name": "TabOff",
+   "x": 528,
+   "y": 216,
+   "w": 152,
+   "h": 64,
+   "slice": [
+    22,
+    20,
+    22,
+    6
+   ],
+   "note": "tab"
+  },
+  {
+   "name": "BarTrack",
+   "x": 680,
+   "y": 216,
+   "w": 216,
+   "h": 48,
+   "slice": [
+    14,
+    11,
+    14,
+    12
+   ],
+   "note": "bar track"
+  },
+  {
+   "name": "FillGold",
+   "x": 0,
+   "y": 304,
+   "w": 212,
+   "h": 44,
+   "slice": [
+    12,
+    9,
+    12,
+    10
+   ],
+   "note": "bar fill"
+  },
+  {
+   "name": "FillLime",
+   "x": 212,
+   "y": 304,
+   "w": 212,
+   "h": 44,
+   "slice": [
+    12,
+    9,
+    12,
+    10
+   ],
+   "note": "bar fill"
+  },
+  {
+   "name": "FillRed",
+   "x": 424,
+   "y": 304,
+   "w": 212,
+   "h": 44,
+   "slice": [
+    12,
+    9,
+    12,
+    10
+   ],
+   "note": "bar fill"
+  },
+  {
+   "name": "FillCyan",
+   "x": 636,
+   "y": 304,
+   "w": 212,
+   "h": 44,
+   "slice": [
+    12,
+    9,
+    12,
+    10
+   ],
+   "note": "bar fill"
+  },
+  {
+   "name": "FillWhite",
+   "x": 848,
+   "y": 304,
+   "w": 212,
+   "h": 44,
+   "slice": [
+    12,
+    9,
+    12,
+    10
+   ],
+   "note": "bar fill"
+  },
+  {
+   "name": "ShieldBadge",
+   "x": 0,
+   "y": 348,
+   "w": 76,
+   "h": 84,
+   "slice": null,
+   "note": "level badge (number on top)"
+  },
+  {
+   "name": "Tag",
+   "x": 76,
+   "y": 348,
+   "w": 140,
+   "h": 48,
+   "slice": [
+    16,
+    12,
+    16,
+    14
+   ],
+   "note": "rarity tag, tinted per rarity with ImageColor3"
+  },
+  {
+   "name": "Plate",
+   "x": 216,
+   "y": 348,
+   "w": 144,
+   "h": 60,
+   "slice": [
+    22,
+    17,
+    22,
+    18
+   ],
+   "note": "overhead name plate, currency pill"
+  },
+  {
+   "name": "RingOpen",
+   "x": 360,
+   "y": 348,
+   "w": 76,
+   "h": 76,
+   "slice": null,
+   "note": "robbery badge: open"
+  },
+  {
+   "name": "RingActive",
+   "x": 436,
+   "y": 348,
+   "w": 76,
+   "h": 76,
+   "slice": null,
+   "note": "robbery badge: being robbed"
+  },
+  {
+   "name": "RingSealed",
+   "x": 512,
+   "y": 348,
+   "w": 76,
+   "h": 76,
+   "slice": null,
+   "note": "robbery badge: sealed"
+  },
+  {
+   "name": "StarOn",
+   "x": 588,
+   "y": 348,
+   "w": 52,
+   "h": 52,
+   "slice": null,
+   "note": "wanted star"
+  },
+  {
+   "name": "StarOff",
+   "x": 640,
+   "y": 348,
+   "w": 52,
+   "h": 52,
+   "slice": null,
+   "note": "wanted star, empty"
+  },
+  {
+   "name": "Tooltip",
+   "x": 692,
+   "y": 348,
+   "w": 116,
+   "h": 92,
+   "slice": [
+    20,
+    20,
+    20,
+    20
+   ],
+   "note": "light tooltip"
+  },
+  {
+   "name": "ToggleOn",
+   "x": 808,
+   "y": 348,
+   "w": 112,
+   "h": 64,
+   "slice": null,
+   "note": "toggle on"
+  },
+  {
+   "name": "ToggleOff",
+   "x": 920,
+   "y": 348,
+   "w": 112,
+   "h": 64,
+   "slice": null,
+   "note": "toggle off"
+  },
+  {
+   "name": "Knob",
+   "x": 1032,
+   "y": 348,
+   "w": 60,
+   "h": 60,
+   "slice": null,
+   "note": "slider knob"
+  },
+  {
+   "name": "Ribbon",
+   "x": 0,
+   "y": 440,
+   "w": 274,
+   "h": 72,
+   "slice": [
+    60,
+    24,
+    60,
+    26
+   ],
+   "note": "title ribbon"
+  },
+  {
+   "name": "Divider",
+   "x": 274,
+   "y": 440,
+   "w": 224,
+   "h": 26,
+   "slice": [
+    20,
+    2,
+    20,
+    2
+   ],
+   "note": "gold divider"
+  },
+  {
+   "name": "HudCard",
+   "x": 498,
+   "y": 440,
+   "w": 116,
+   "h": 100,
+   "slice": [
+    24,
+    24,
+    24,
+    24
+   ],
+   "note": "HUD card: quest tracker, notifications, heist widgets"
+  },
+  {
+   "name": "ButtonWhite",
+   "x": 614,
+   "y": 440,
+   "w": 184,
+   "h": 76,
+   "slice": [
+    30,
+    25,
+    30,
+    28
+   ],
+   "note": "tintable button"
+  },
+  {
+   "name": "PillWhite",
+   "x": 798,
+   "y": 440,
+   "w": 144,
+   "h": 68,
+   "slice": [
+    26,
+    20,
+    26,
+    24
+   ],
+   "note": "tintable pill"
+  },
+  {
+   "name": "SlotWhite",
+   "x": 942,
+   "y": 440,
+   "w": 88,
+   "h": 88,
+   "slice": [
+    20,
+    20,
+    20,
+    22
+   ],
+   "note": "tintable tile"
+  }
+ ]
+}

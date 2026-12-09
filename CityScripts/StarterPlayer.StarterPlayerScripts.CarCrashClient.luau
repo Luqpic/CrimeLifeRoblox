@@ -15,6 +15,7 @@
 --                "ram" (someone run down: a thud)
 --   bumps        (2026-12-05) every hit of the car you drive, at once: sparks, a crunch and a camera kick by how hard;
 --                an NPC car hit is reported (Remotes.CarHit) and, run on your machine, spins off at once
+local HouseSounds = require(game:GetService("ReplicatedStorage"):WaitForChild("UI"):WaitForChild("SoundIds")) -- (the sound overhaul, 2026-12-09 evening: earshot)
 local CollectionService = game:GetService("CollectionService")
 local Debris = game:GetService("Debris")
 local Players = game:GetService("Players")
@@ -35,13 +36,13 @@ local SLOW = { bush = 0.97, prop = 0.92, tree = 0 }
 local KICK = { bush = 0.15, prop = 0.35, tree = 1.1 }
 local LIE, FADE = 2.5, 0.9
 local SOUNDS = {
-	crash = "rbxassetid://7340406466", -- Creator Store "car crash HARD5"
-	wood = "rbxassetid://1924099373", -- "Wood Snapping"
-	brush = "rbxassetid://9116143977", -- Pro Sound Effects "Kelp Impact Big 26" (machete on thick brush)
-	metal = "rbxassetid://9125819216", -- Pro Sound Effects metal clang
+	crash = HouseSounds.CarCrash, -- (was Creator Store "car crash HARD5")
+	wood = HouseSounds.WoodSnap, -- (was "Wood Snapping")
+	brush = HouseSounds.Brush, -- (was Pro Sound Effects "Kelp Impact Big 26" (machete on thick brush))
+	metal = HouseSounds.MetalClang, -- (was Pro Sound Effects metal clang)
 	-- a car hitting a person (2026-12-05 evening: the metal crash bang read as gunshots round a civilian fight, people
 	-- running into the traffic): Pro Sound Effects "Body Impact 1"
-	body = "rbxassetid://9113525391",
+	body = HouseSounds.BodyHit,
 }
 
 ------------------------------------------------------------------------------------------------ effects

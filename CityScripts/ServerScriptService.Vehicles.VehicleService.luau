@@ -7,6 +7,7 @@
 -- in the DriveSeat (nobody else may), the car is unanchored and handed to the owner's client, which drives it with
 -- OBT's Chassis (VehicleClient). Left alone and still for a few seconds, it is anchored again: a parked car costs no
 -- physics.
+local HouseSounds = require(game:GetService("ReplicatedStorage"):WaitForChild("UI"):WaitForChild("SoundIds")) -- (the sound overhaul, 2026-12-09 evening: earshot)
 local CollectionService = game:GetService("CollectionService")
 local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
@@ -31,7 +32,7 @@ request.Parent = remotes
 -- Boost and horn (2026-12-04, picker "Handling feel"): the driver's client says when it boosts (the flames and the
 -- whoosh on everyone's screen, VehicleFX) and honks (H). Checked here: only a car's driver, at most 10 a second; shown
 -- as the car attribute Boost and the Chassis' Horn sound, played by the server so everyone hears it.
-local HORN_ID = "rbxassetid://587945238" -- OBT's horn
+local HORN_ID = HouseSounds.Horn -- (was OBT's horn)
 local carState = remotes:FindFirstChild("CarState") or Instance.new("RemoteEvent")
 carState.Name = "CarState"
 carState.Parent = remotes

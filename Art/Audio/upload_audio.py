@@ -1,6 +1,7 @@
 # Uploads CrimeLife's audio (Art/Audio/<Folder>/<Name>.wav) as Audio assets of the game's group, via the Open Cloud
 # Assets API (2026-12-09 evening, the sound pass). Resumable: done uploads are kept in Art/Audio/ids.json as
-# "<Folder>/<Name>": "rbxassetid://..." and skipped next time; --update re-uploads a changed file under its id.
+# "<Folder>/<Name>": "rbxassetid://..." and skipped next time; --update uploads a changed file as a NEW asset (Open Cloud
+# answers "Updating Audio is not supported yet", 2026-12-09) and keeps the old id in ids_replaced.json.
 # usage: python3 upload_audio.py GROUP_ID FOLDER [--only Name,Name] [--update Name,Name]   (API key from ~/.roblox_key)
 import glob, json, os, sys, time, uuid, urllib.error, urllib.request
 
@@ -57,8 +58,13 @@ for f in files:
     if only and name not in only:
         continue
     if name in update and entry in ids:
-        upload(f, f"CL_{folder}_{name}", ids[entry].split("//")[-1])
-        print("UPDATED", entry, ids[entry], flush=True)
+        old_path = os.path.join(HERE, "ids_replaced.json")
+        old = json.load(open(old_path)) if os.path.exists(old_path) else {}
+        old.setdefault(entry, []).append(ids[entry])
+        json.dump(old, open(old_path, "w"), indent=1, sort_keys=True)
+        ids[entry] = "rbxassetid://" + str(upload(f, f"CL_{folder}_{name}"))
+        json.dump(ids, open(IDS, "w"), indent=1, sort_keys=True)
+        print("REPLACED", entry, ids[entry], flush=True)
         continue
     if entry in ids:
         continue

@@ -3,12 +3,13 @@
 -- suggest just use a normal death sound"; picker "Short grunt"): one of three Pro Sound Effects death cries (Roblox's
 -- licensed library), quiet, 3D at the body, a little pitch spread. Played on the server into the body's root, so
 -- everyone near hears it once. EnemyAI plays it on every enemy and officer death.
+local HouseSounds = require(game:GetService("ReplicatedStorage"):WaitForChild("UI"):WaitForChild("SoundIds")) -- (the sound overhaul, 2026-12-09 evening: earshot)
 local Debris = game:GetService("Debris")
 
-local IDS = { -- "Male Scream Short Yelling Bursts Death Cries" 4, 22 and 6, about 0.7 s each
-	"rbxassetid://9125652443",
-	"rbxassetid://9125653559",
-	"rbxassetid://9125652427",
+local IDS = { -- the death grunts in gang voices (VoiceStudio, the sound overhaul 2026-12-09; were Pro Sound Effects death cries)
+	HouseSounds.Death1,
+	HouseSounds.Death2,
+	HouseSounds.Death3,
 }
 local VOLUME = 0.45
 

@@ -26,6 +26,7 @@
 --             their car and an NPC car are worked out in one place (to the player's client the NPC car was a wall)
 --   knocks    rammed or blasted off its line (CarDriver: loose), it is plain physics; it goes once nobody sees it
 --   shots     its health is CarHealth's (tag NpcCar): shot or blasted to nothing, it blows up like any car
+local HouseSounds = require(game:GetService("ReplicatedStorage"):WaitForChild("UI"):WaitForChild("SoundIds")) -- (the sound overhaul, 2026-12-09 evening: earshot)
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -59,7 +60,7 @@ local FLEE_RANGE, FLEE_TIME = 90, 10
 local PANIC_SHARE, PANIC_SPEED, PANIC_TIME, PANIC_ACCEL = 0.5, 74, 12, 34 -- share, studs/s, s, studs/s^2
 local YIELD_RANGE, YIELD_SPEED, YIELD_SIDE = 50, 10, 6 -- a siren behind: studs, studs/s, studs toward the kerb
 local LOOSE_GONE = 15 -- s a knocked-loose car stays at least
-local HORN_ID = "rbxassetid://587945238"
+local HORN_ID = HouseSounds.Horn
 local SIT_ID = "rbxassetid://" .. CivilianService.CLIPS.sit
 
 local graph = RoadGraph.fromMap()

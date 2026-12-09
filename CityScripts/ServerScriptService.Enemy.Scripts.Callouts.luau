@@ -36,9 +36,23 @@ for key, lines in Callouts.LINES do
 	PoliceBrain.LINES[key] = lines
 end
 
+-- Each crew character's own lines (2026-12-09 evening, Crew.Lines: original lines in each one's spirit, voiced; PoliceClient
+-- plays the voice): keys "crew_<CrewKey>_<Event>", registered with the rest. A member with its own line for an event
+-- says that; otherwise (Throw) the shared crew line, unvoiced.
+local CrewLines = require(game:GetService("ReplicatedStorage"):WaitForChild("Crew"):WaitForChild("Lines"))
+for crewKey, events in CrewLines do
+	for event, said in events do
+		PoliceBrain.LINES["crew_" .. crewKey .. "_" .. event] = said
+	end
+end
+
 -- The line key for `model` saying `event`, or nil (police and everyone else: no gang or crew line).
 function Callouts.keyFor(model: Instance, event: string): string?
 	local faction = model:GetAttribute("Faction")
+	local own = faction == "Crew" and model:GetAttribute("CrewKey")
+	if own and PoliceBrain.LINES["crew_" .. tostring(own) .. "_" .. event] then
+		return "crew_" .. tostring(own) .. "_" .. event
+	end
 	local key = if faction == "Crew" then "crew" .. event elseif faction == "Criminal" then "gang" .. event else nil
 	return if key and Callouts.LINES[key] then key else nil
 end

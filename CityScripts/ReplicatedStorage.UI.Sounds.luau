@@ -13,16 +13,18 @@ local SoundIds = require(script.Parent:WaitForChild("SoundIds"))
 
 local Sounds = {}
 
+-- (the menu sounds are earshot foley since the overhaul, 2026-12-09 evening: levelled 4 dB under the synthesized set,
+-- so their volumes sit higher)
 Sounds.VOLUME = {
-	Hover = 0.25, Click = 0.5, Back = 0.45, Tab = 0.4, Open = 0.45, Close = 0.4, Confirm = 0.55, Denied = 0.6,
-	Toggle = 0.45, Notify = 0.5, Alert = 0.6, Type = 0.3,
-	Buy = 0.7, Upgrade = 0.7, Equip = 0.6, CashGain = 0.6, CashPickup = 0.6, Reward = 0.7, LevelUp = 0.8, XpTick = 0.3,
+	Hover = 0.35, Click = 0.7, Back = 0.65, Tab = 0.6, Open = 0.65, Close = 0.6, Confirm = 0.75, Denied = 0.8,
+	Toggle = 0.65, Notify = 0.7, Alert = 0.8, Type = 0.45,
+	Buy = 0.7, Upgrade = 0.7, Equip = 0.8, CashGain = 0.6, CashPickup = 0.6, Reward = 0.7, LevelUp = 0.8, XpTick = 0.3,
 	BagFull = 0.6, BagStart = 0.5, CashOut = 0.8,
 	CrateTick = 0.4, CrateOpen = 0.7, RevealCommon = 0.75, RevealRare = 0.8, RevealEpic = 0.85, RevealLegendary = 0.9,
 	TimerTick = 0.4, TimerUrgent = 0.5, PuzzleSuccess = 0.7, PuzzleFail = 0.6, LockpickClick = 0.5, KeypadBeep = 0.45,
 	KeypadOk = 0.55, KeypadWrong = 0.55, WireCut = 0.6, HackChirp = 0.4, C4Tick = 0.5,
 	Hitmarker = 0.45, Headshot = 0.55, FinisherStamp = 0.8, WantedUp = 0.55, WantedClear = 0.5, Busted = 0.8, Wasted = 0.8,
-	CrewRecruit = 0.8, CrewLevelUp = 0.7, Pickup = 0.5, Drop = 0.5,
+	CrewRecruit = 0.8, CrewLevelUp = 0.7, Pickup = 0.7, Drop = 0.7,
 } :: { [string]: number }
 
 Sounds.ids = SoundIds

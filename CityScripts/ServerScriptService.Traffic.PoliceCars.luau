@@ -27,6 +27,7 @@
 --   blocks   (picker "Roadblocks") from BLOCK_STARS, every BLOCK_EVERY s while the target drives fast: two cruisers
 --            parked across the road BLOCK_MIN to BLOCK_MAX studs ahead of them, noses in, two officers on foot behind
 --            (spawnBackup). Not hardy: rammed hard enough, a block car spins off (CarDriver's knock).
+local HouseSounds = require(game:GetService("ReplicatedStorage"):WaitForChild("UI"):WaitForChild("SoundIds")) -- (the sound overhaul, 2026-12-09 evening: earshot)
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -69,7 +70,7 @@ local FOOT_SPEED = 30 -- studs/s at most toward a target on foot
 local STUCK_FOR = 4
 local FLUNG = 120 -- studs/s: a parked car going faster than this is stopped where it is
 local GONE_UNSEEN = 20 -- s a parked or leaving car stays once nobody sees it
-local SIREN_ID = "rbxassetid://1334940365" -- Creator Store "NYPD Rumbler Police Siren (LOOP)"
+local SIREN_ID = HouseSounds.SirenLoop -- (was Creator Store "NYPD Rumbler Police Siren (LOOP)")
 local TEMPLATE = "Cruiser"
 
 local graph = RoadGraph.fromMap()

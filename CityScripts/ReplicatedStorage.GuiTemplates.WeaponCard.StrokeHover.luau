@@ -12,7 +12,7 @@ local SoundService = game:GetService("SoundService")
 -- One shared UIHoverSound in SoundService, created by whichever hover effect runs first -- see the
 -- note in WeaponaryShopController. This matters most here: the grid clones this script per card, so
 -- a Sound per instance would mean dozens of identical Sounds competing in SoundService.
-local HOVER_SOUND_ID = "rbxassetid://79050172666508"
+local HOVER_SOUND_ID = "rbxassetid://131276273839718"
 local hoverSound = SoundService:FindFirstChild("UIHoverSound")
 if not hoverSound then
 	hoverSound = Instance.new("Sound")

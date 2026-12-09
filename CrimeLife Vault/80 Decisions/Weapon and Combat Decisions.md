@@ -88,3 +88,12 @@ Claude's calls:
 - **Downed and dazed bodies are left alone** by every fighter (`EnemyAI.outOfFight`), so a crew member (or the player) can finish them.
 - **Gangs move and throw at players too:** strafing, lunges and throws apply to every target, players included. A grenade's ring shows where it lands for the whole flight. The developer may restrict it to NPC targets.
 - **Gang grenades hurt civilians in them:** `canDamageHumanoid`, the same as their bullets.
+
+## Weapon sounds (2026-12-09 evening)
+[[70 Batches/2026-12-09 Sound Overhaul earshot Voices|2026-12-09 Sound Overhaul earshot Voices]]. Picker "earshot, shaped per gun".
+
+Claude's calls:
+- **Shots are synthesized, not earshot's:** earshot's two shot designs read to its own listening model as a kick drum or a door slam ("a gunshot" best z +1.8, no match). `Art/Audio/weapons.py shot()` (crack, driven body, thump, action click, slapback, tail) with 9 class recipes reads as gunshots (52 guns: 50 strong, 2 plausible).
+- **Every gun its own voice:** a seeded jitter of its class recipe (body length, thump pitch, body top) and 3 takes; the game picks one per shot and jitters its pitch.
+- **Melee hits land on a body:** earshot's `punch/body` with the weapon's material on top (wood, metal, blade), since the material alone did not read as hitting a person.
+- **One volume per role** (shot 0.55, swing 0.5, hit 0.7, equip 0.5, mechanics 0.6): the new files are levelled, so the old per-weapon volumes went.

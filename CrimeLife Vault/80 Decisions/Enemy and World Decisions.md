@@ -70,3 +70,11 @@ Calls about enemies, NPCs and how the player moves. The code is in [[Enemies and
 ## 2026-12-08 late: optimisation
 - Picked: "Small far-away cuts (Recommended)" (lag: low FPS all the time plus short freezes, on PC).
 - Claude's calls: far civilians and cars hidden past 300 studs (170 on phones), not removed; every mesh on Automatic fidelity; no shadow on tiny or invisible parts; faces of police, criminals and others are Roblox heads swapped in Edit, not live. [[70 Batches/2026-12-08 Late Grey Arms Roblox Heads Ten Finishers Optimisation|2026-12-08 Late Grey Arms Roblox Heads Ten Finishers Optimisation]]
+
+## Voices and the world's sound (2026-12-09 evening)
+[[70 Batches/2026-12-09 Sound Overhaul earshot Voices|2026-12-09 Sound Overhaul earshot Voices]].
+
+- **Original voices only:** police, gangs and the 45 crew characters are designed voices from words in VoiceStudio; never a clip from a game or film, never a cloned actor, never the developer's own voice profiles.
+- **The crew say their own lines:** `crew_voices.json`, 10 original lines a character in its spirit (kid-safe, no quotes); an event without its own line falls back to the shared crew line, unvoiced.
+- **Every line checked by transcription** (Whisper, local) before it ships; a mumbled take is remade.
+- **Ambience by zone, not by placed emitters:** one client script, the heists' own zone boxes, beds in SoundService (no streaming loss, one group for a slider).

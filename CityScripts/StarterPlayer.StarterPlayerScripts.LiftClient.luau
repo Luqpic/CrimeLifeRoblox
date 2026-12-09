@@ -1,6 +1,7 @@
 -- A lift ride on this screen (ServerScriptService.Lifts.Lift, 2026-12-05, picker "Step-in lift cabs, both"): the
 -- motor hum fading in and out, a jolt as it sets off and as it stops, and a light shake on the way. The doors, the
 -- floor count and the ding play in the world (the server).
+local HouseSounds = require(game:GetService("ReplicatedStorage"):WaitForChild("UI"):WaitForChild("SoundIds")) -- (the sound overhaul, 2026-12-09 evening: earshot)
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local SoundService = game:GetService("SoundService")
 local TweenService = game:GetService("TweenService")
@@ -8,7 +9,7 @@ local TweenService = game:GetService("TweenService")
 local CameraShake = require(ReplicatedStorage:WaitForChild("UI"):WaitForChild("CameraShake"))
 local remote = ReplicatedStorage:WaitForChild("LiftRemotes"):WaitForChild("LiftRide") :: RemoteEvent
 
-local HUM_ID = "rbxassetid://18454901772" -- Creator Store "Dark Deception - Elevator Moving Loop"
+local HUM_ID = HouseSounds.LiftHum -- (was Creator Store "Dark Deception - Elevator Moving Loop")
 local HUM_VOLUME = 0.45
 
 local hum = Instance.new("Sound")

@@ -109,6 +109,20 @@ function DuffelDrop:PickUp(bag: Model, picker: any): boolean
 		return false
 	end
 	self._bags[bag] = nil
+	-- a zip as it is taken (the house Pickup, 2026-12-09 evening), heard round it
+	local at = bag:GetPivot().Position
+	pcall(function()
+		local holder = Instance.new("Attachment")
+		holder.WorldPosition = at
+		holder.Parent = Workspace.Terrain
+		local zip = Instance.new("Sound")
+		zip.SoundId = require(ReplicatedStorage.UI.SoundIds).Pickup
+		zip.Volume = 0.7
+		zip.RollOffMaxDistance = 60
+		zip.Parent = holder
+		zip:Play()
+		game:GetService("Debris"):AddItem(holder, 2)
+	end)
 	bag:Destroy()
 	self.toast(picker, string.format("Picked up %d %s. Get clear to bank it.", math.floor(record.amount - left), HeistConfig.CurrencyName))
 	return true

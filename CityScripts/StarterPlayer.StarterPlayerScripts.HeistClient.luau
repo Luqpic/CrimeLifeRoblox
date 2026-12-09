@@ -1016,6 +1016,9 @@ for i, box in ipairs(digitBoxes) do
 		if filtered ~= box.Text then
 			box.Text = filtered
 		end
+		if filtered ~= "" then
+			require(ReplicatedStorage.UI.Sounds).play("KeypadBeep") -- (a digit keyed, the house sounds 2026-12-09)
+		end
 		if filtered ~= "" and i < DIGIT_COUNT then
 			digitBoxes[i + 1]:CaptureFocus()
 		end
@@ -1365,6 +1368,7 @@ remotes:WaitForChild("LockpickUpdate").OnClientEvent:Connect(function(payload)
 	if payload.outcome == "hit" then
 		flashZoneGreen()
 		PuzzleFx.burst(lockpickRing, 0.5) -- a pin sets: sparks off the dial
+		require(ReplicatedStorage.UI.Sounds).play("LockpickClick") -- (and clicks, the house sounds 2026-12-09)
 	elseif payload.outcome == "miss" then
 		flashRingRed()
 		-- Shake and the needle's own reset-to-start (a natural consequence of
@@ -1506,6 +1510,8 @@ RunService.RenderStepped:Connect(function()
 				timer._shookAt = second
 				if timer.root.Visible then
 					IconFx.react(timer.icon)
+					-- the last ten seconds tick, sharper in the last five (the house sounds, 2026-12-09)
+					require(ReplicatedStorage.UI.Sounds).play(if second <= 5 then "TimerUrgent" else "TimerTick")
 				end
 			end
 			-- Under a minute the clock goes red (a kit row: colour only, no baked slice to swap).

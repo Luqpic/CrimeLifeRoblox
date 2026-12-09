@@ -1,0 +1,1533 @@
+{
+ "_about": "The crew's voices (2026-12-09 evening; developer: 'for the crew members, use real voice lines from their fictional counterparts'; refused: copyrighted audio and real actors' voices; picker 'Original lines, own voices'). Original lines in each character's spirit, no quotes from the source; kid-safe, no dash as punctuation. voice: VoiceStudio design words (gender, age, pitch, accent); seed: its identity. Events: Spot, Taunt, Reload, Hurt, Kill, Finish, Cheer, Rob, Recruit. Read by Art/Audio/voices.py (Crew_<Key>) and gen_luau.py (ReplicatedStorage.Crew.Lines). Teenager and high-pitched designs garbled in VoiceStudio (2026-12-09: Glitch 10 of 10 lines, Rocket 6): those eight are young adult or middle-aged at a moderate or low pitch, seed + 1000. Young adults at a moderate pitch garbled too (Twitch, Glitch): those two are low-pitched, seed + 2000.",
+ "Rookie": {
+  "voice": "a young adult man with a moderate pitch and an american accent",
+  "seed": 101,
+  "lines": {
+   "Spot": [
+    "Yo, heads up, we got trouble!"
+   ],
+   "Taunt": [
+    "You fight like my grandma!",
+    "Too slow, homie!"
+   ],
+   "Reload": [
+    "Hold up, reloading!"
+   ],
+   "Hurt": [
+    "Man, that hurt!"
+   ],
+   "Kill": [
+    "Ha! Didn't see that coming!"
+   ],
+   "Finish": [
+    "Night night, homie!"
+   ],
+   "Cheer": [
+    "We run these streets now!"
+   ],
+   "Rob": [
+    "Cash in the bag, let's go!"
+   ],
+   "Recruit": [
+    "Lamar's here. Let's get this money!"
+   ]
+  }
+ },
+ "Brick": {
+  "voice": "a middle-aged man with a low pitch and a portuguese accent",
+  "seed": 102,
+  "lines": {
+   "Spot": [
+    "Ha! More of them? Good!"
+   ],
+   "Taunt": [
+    "Come here and try me!",
+    "That all you got? Ha ha!"
+   ],
+   "Reload": [
+    "Give me a second!"
+   ],
+   "Hurt": [
+    "Is that a tickle?"
+   ],
+   "Kill": [
+    "Down you go! Ha!"
+   ],
+   "Finish": [
+    "Lights out, friend!"
+   ],
+   "Cheer": [
+    "Ha ha! What a rush!"
+   ],
+   "Rob": [
+    "Into the bag, all of it!"
+   ],
+   "Recruit": [
+    "Denver's in. Let's make some noise!"
+   ]
+  }
+ },
+ "Twitch": {
+  "voice": "a young adult man with a low pitch and an american accent",
+  "seed": 2103,
+  "lines": {
+   "Spot": [
+    "Whoa, whoa, guys, company!"
+   ],
+   "Taunt": [
+    "Can't catch me, yo!",
+    "Too slow, man!"
+   ],
+   "Reload": [
+    "Reloading, reloading!"
+   ],
+   "Hurt": [
+    "Ow, dude, not cool!"
+   ],
+   "Kill": [
+    "Whoa, I got one!"
+   ],
+   "Finish": [
+    "Sorry, dude!"
+   ],
+   "Cheer": [
+    "That was so sick!"
+   ],
+   "Rob": [
+    "Grabbed it, let's bounce!"
+   ],
+   "Recruit": [
+    "Badger here, totally ready!"
+   ]
+  }
+ },
+ "Penny": {
+  "voice": "a middle-aged man with a high pitch and a british accent",
+  "seed": 104,
+  "lines": {
+   "Spot": [
+    "Uh oh, trouble ahead!"
+   ],
+   "Taunt": [
+    "Leave me out of this!",
+    "I'm just here for the till!"
+   ],
+   "Reload": [
+    "Not my department!"
+   ],
+   "Hurt": [
+    "Hey, I'm unarmed!"
+   ],
+   "Kill": [
+    "Wait, did I do that?"
+   ],
+   "Finish": [
+    "Sorry, nothing personal!"
+   ],
+   "Cheer": [
+    "Phew, we made it!"
+   ],
+   "Rob": [
+    "Register's empty now!"
+   ],
+   "Recruit": [
+    "Harry, at your service. Where's the till?"
+   ]
+  }
+ },
+ "LookoutLou": {
+  "voice": "a young adult man with a low pitch and an australian accent",
+  "seed": 105,
+  "lines": {
+   "Spot": [
+    "Yo, I see them, I see them!"
+   ],
+   "Taunt": [
+    "Not today, bro!",
+    "You picked the wrong block!"
+   ],
+   "Reload": [
+    "Hang on, reloading, bro!"
+   ],
+   "Hurt": [
+    "Ah, man, I'm hit!"
+   ],
+   "Kill": [
+    "Yo, got him!"
+   ],
+   "Finish": [
+    "Peace out, bro!"
+   ],
+   "Cheer": [
+    "All clear, we good!"
+   ],
+   "Rob": [
+    "Cash secured, bro!"
+   ],
+   "Recruit": [
+    "Skinny Pete. I keep my eyes open."
+   ]
+  }
+ },
+ "Sparky": {
+  "voice": "a young adult man with a high pitch and an american accent",
+  "seed": 106,
+  "lines": {
+   "Spot": [
+    "Look sharp, here they come!"
+   ],
+   "Taunt": [
+    "Is that the best you got?",
+    "Stay down, punk!"
+   ],
+   "Reload": [
+    "Slow reload, cover me!"
+   ],
+   "Hurt": [
+    "Ugh, they clipped me!"
+   ],
+   "Kill": [
+    "Bullseye!"
+   ],
+   "Finish": [
+    "That's for my block!"
+   ],
+   "Cheer": [
+    "Ryder never misses!"
+   ],
+   "Rob": [
+    "Money's in, let's roll!"
+   ],
+   "Recruit": [
+    "Ryder. Point me at them."
+   ]
+  }
+ },
+ "Mumbles": {
+  "voice": "a middle-aged man with a moderate pitch and an american accent",
+  "seed": 1107,
+  "lines": {
+   "Spot": [
+    "Uh, guys? We got a problem!"
+   ],
+   "Taunt": [
+    "Hey, I can fight too, you know!",
+    "Don't push me!"
+   ],
+   "Reload": [
+    "Hold on, hold on, reloading!"
+   ],
+   "Hurt": [
+    "Ow! Why always me?"
+   ],
+   "Kill": [
+    "I did it! You saw that, right?"
+   ],
+   "Finish": [
+    "That's for the family!"
+   ],
+   "Cheer": [
+    "See? I'm useful!"
+   ],
+   "Rob": [
+    "I got the money, I got it!"
+   ],
+   "Recruit": [
+    "Fredo. I can drive, I can help!"
+   ]
+  }
+ },
+ "Dozer": {
+  "voice": "a middle-aged man with a very low pitch and an australian accent",
+  "seed": 108,
+  "lines": {
+   "Spot": [
+    "Here they come. Good."
+   ],
+   "Taunt": [
+    "Hit me. I dare you.",
+    "You'll need more than that."
+   ],
+   "Reload": [
+    "Give me a second."
+   ],
+   "Hurt": [
+    "Barely felt it."
+   ],
+   "Kill": [
+    "One down."
+   ],
+   "Finish": [
+    "You should have stayed home."
+   ],
+   "Cheer": [
+    "That's a good night's work."
+   ],
+   "Rob": [
+    "I'll watch the door."
+   ],
+   "Recruit": [
+    "Marv. I break things."
+   ]
+  }
+ },
+ "Glitch": {
+  "voice": "a young adult man with a low pitch and an american accent",
+  "seed": 2109,
+  "lines": {
+   "Spot": [
+    "Yo, yo, incoming!"
+   ],
+   "Taunt": [
+    "You messed with the wrong crew, yo!",
+    "Not cool, man!"
+   ],
+   "Reload": [
+    "Reloading, cover me, yo!"
+   ],
+   "Hurt": [
+    "Ah! Not cool!"
+   ],
+   "Kill": [
+    "Yeah! Got him!"
+   ],
+   "Finish": [
+    "Sit down, yo!"
+   ],
+   "Cheer": [
+    "We did it, yo!"
+   ],
+   "Rob": [
+    "Cash is in, let's go!"
+   ],
+   "Recruit": [
+    "Jesse. I know computers and stuff, yo."
+   ]
+  }
+ },
+ "Knuckles": {
+  "voice": "a middle-aged man with a low pitch and a british accent",
+  "seed": 110,
+  "lines": {
+   "Spot": [
+    "Right, who's first?"
+   ],
+   "Taunt": [
+    "Come on then, have a go!",
+    "I'll knock your block off!"
+   ],
+   "Reload": [
+    "Give us a minute!"
+   ],
+   "Hurt": [
+    "Is that all? Pathetic!"
+   ],
+   "Kill": [
+    "Down you go, son!"
+   ],
+   "Finish": [
+    "Stay down, son!"
+   ],
+   "Cheer": [
+    "Now that's a proper scrap!"
+   ],
+   "Rob": [
+    "In the bag, lads!"
+   ],
+   "Recruit": [
+    "Arthur. Point me at a fight."
+   ]
+  }
+ },
+ "Echo": {
+  "voice": "a young adult man with a low pitch and an american accent",
+  "seed": 111,
+  "lines": {
+   "Spot": [
+    "Heads up, they're coming!"
+   ],
+   "Taunt": [
+    "Over here, genius!",
+    "Eyes on me, not them!"
+   ],
+   "Reload": [
+    "Reloading, keep them busy!"
+   ],
+   "Hurt": [
+    "Man, I'm hit!"
+   ],
+   "Kill": [
+    "That's how it's done."
+   ],
+   "Finish": [
+    "Should have stayed out of it."
+   ],
+   "Cheer": [
+    "Clean work, everybody."
+   ],
+   "Rob": [
+    "Bag's filling up, let's move."
+   ],
+   "Recruit": [
+    "Franklin. Let's make some moves."
+   ]
+  }
+ },
+ "Patch": {
+  "voice": "a middle-aged man with a moderate pitch and an american accent",
+  "seed": 112,
+  "lines": {
+   "Spot": [
+    "Whoa, whoa, hostile parties incoming!"
+   ],
+   "Taunt": [
+    "My client objects!",
+    "You'll be hearing from my office!"
+   ],
+   "Reload": [
+    "One moment, reloading!"
+   ],
+   "Hurt": [
+    "That's assault, pal!"
+   ],
+   "Kill": [
+    "Case closed!"
+   ],
+   "Finish": [
+    "Consider yourself served!"
+   ],
+   "Cheer": [
+    "Another satisfied client!"
+   ],
+   "Rob": [
+    "That money is ours now. Probably."
+   ],
+   "Recruit": [
+    "Saul, at your service. Let's talk strategy."
+   ]
+  }
+ },
+ "Slick": {
+  "voice": "a middle-aged man with a moderate pitch and a portuguese accent",
+  "seed": 113,
+  "lines": {
+   "Spot": [
+    "Ah, uninvited guests."
+   ],
+   "Taunt": [
+    "How very disappointing.",
+    "You bore me."
+   ],
+   "Reload": [
+    "A moment, please."
+   ],
+   "Hurt": [
+    "How rude!"
+   ],
+   "Kill": [
+    "Elegant, wasn't it?"
+   ],
+   "Finish": [
+    "Goodnight, my friend."
+   ],
+   "Cheer": [
+    "A masterpiece, as always."
+   ],
+   "Rob": [
+    "Beautiful. Into the bag."
+   ],
+   "Recruit": [
+    "Berlin. Charmed, I'm sure."
+   ]
+  }
+ },
+ "Vinnie": {
+  "voice": "a young adult man with a very low pitch and an american accent",
+  "seed": 114,
+  "lines": {
+   "Spot": [
+    "Oh, we got company now!"
+   ],
+   "Taunt": [
+    "You picked the wrong crew!",
+    "Come on, step up!"
+   ],
+   "Reload": [
+    "Hold on, I'm reloading here!"
+   ],
+   "Hurt": [
+    "Ow! Watch it!"
+   ],
+   "Kill": [
+    "Smoke got him!"
+   ],
+   "Finish": [
+    "Nothing personal, homie."
+   ],
+   "Cheer": [
+    "That's what I'm talking about!"
+   ],
+   "Rob": [
+    "Ooh, look at all this cash!"
+   ],
+   "Recruit": [
+    "Big Smoke. Let's eat. I mean, let's work."
+   ]
+  }
+ },
+ "Whisper": {
+  "voice": "a young adult woman with a moderate pitch and a portuguese accent",
+  "seed": 115,
+  "lines": {
+   "Spot": [
+    "Careful. They're here."
+   ],
+   "Taunt": [
+    "You never saw me coming.",
+    "Too slow, darling."
+   ],
+   "Reload": [
+    "Reloading."
+   ],
+   "Hurt": [
+    "Ah! They got me!"
+   ],
+   "Kill": [
+    "Quiet and clean."
+   ],
+   "Finish": [
+    "Sleep now."
+   ],
+   "Cheer": [
+    "Not bad at all."
+   ],
+   "Rob": [
+    "In and out. Got it."
+   ],
+   "Recruit": [
+    "Tokyo. Let's make it count."
+   ]
+  }
+ },
+ "Ace": {
+  "voice": "a middle-aged man with a low pitch and a russian accent",
+  "seed": 116,
+  "lines": {
+   "Spot": [
+    "Enemies. I see them."
+   ],
+   "Taunt": [
+    "I have seen worse than you.",
+    "You are not a soldier."
+   ],
+   "Reload": [
+    "Reloading. Cover me, cousin."
+   ],
+   "Hurt": [
+    "Bah! I am hit!"
+   ],
+   "Kill": [
+    "One shot. Enough."
+   ],
+   "Finish": [
+    "War makes men like this."
+   ],
+   "Cheer": [
+    "It is done."
+   ],
+   "Rob": [
+    "Money. Always money."
+   ],
+   "Recruit": [
+    "Niko. I do what needs doing."
+   ]
+  }
+ },
+ "Blaze": {
+  "voice": "a middle-aged man with a moderate pitch and a canadian accent",
+  "seed": 117,
+  "lines": {
+   "Spot": [
+    "Oh great, company."
+   ],
+   "Taunt": [
+    "You call that a crew?",
+    "I've done this longer than you've been alive!"
+   ],
+   "Reload": [
+    "Reloading! Old habits!"
+   ],
+   "Hurt": [
+    "Ow! I'm too old for this!"
+   ],
+   "Kill": [
+    "Still got it."
+   ],
+   "Finish": [
+    "Retirement can wait."
+   ],
+   "Cheer": [
+    "Just like the old days."
+   ],
+   "Rob": [
+    "Now that's a score!"
+   ],
+   "Recruit": [
+    "Michael. Let's do this right."
+   ]
+  }
+ },
+ "Viper": {
+  "voice": "a young adult man with a low pitch and a canadian accent",
+  "seed": 118,
+  "lines": {
+   "Spot": [
+    "Here comes the welcome party."
+   ],
+   "Taunt": [
+    "You don't know who you're dealing with!",
+    "This city's mine!"
+   ],
+   "Reload": [
+    "Reloading, keep them busy!"
+   ],
+   "Hurt": [
+    "Is that all you got?"
+   ],
+   "Kill": [
+    "Out of my way!"
+   ],
+   "Finish": [
+    "Nothing personal. Business."
+   ],
+   "Cheer": [
+    "Now that's how we do it!"
+   ],
+   "Rob": [
+    "Into the bag. Smooth."
+   ],
+   "Recruit": [
+    "Tommy. I'm building an empire."
+   ]
+  }
+ },
+ "Professor": {
+  "voice": "a middle-aged man with a moderate pitch and a portuguese accent",
+  "seed": 1119,
+  "lines": {
+   "Spot": [
+    "Everyone, stay calm. Company."
+   ],
+   "Taunt": [
+    "Everything is going to plan.",
+    "I anticipated this."
+   ],
+   "Reload": [
+    "Please, take your time."
+   ],
+   "Hurt": [
+    "That was not in the plan!"
+   ],
+   "Kill": [
+    "Unexpected, but useful."
+   ],
+   "Finish": [
+    "Regrettable, but necessary."
+   ],
+   "Cheer": [
+    "Exactly as planned."
+   ],
+   "Rob": [
+    "Phase one, complete."
+   ],
+   "Recruit": [
+    "Good evening. I have a plan."
+   ]
+  }
+ },
+ "TankTina": {
+  "voice": "an elderly man with a low pitch and an american accent",
+  "seed": 120,
+  "lines": {
+   "Spot": [
+    "Oh, now we got a problem."
+   ],
+   "Taunt": [
+    "You want a piece of me?",
+    "Big mistake, pal."
+   ],
+   "Reload": [
+    "Hold on a minute here!"
+   ],
+   "Hurt": [
+    "Ow! You believe this guy?"
+   ],
+   "Kill": [
+    "That's what you get."
+   ],
+   "Finish": [
+    "Should have showed some respect."
+   ],
+   "Cheer": [
+    "Alright, alright. Good job."
+   ],
+   "Rob": [
+    "Nice. Now we're eating."
+   ],
+   "Recruit": [
+    "Tony. You work with me now."
+   ]
+  }
+ },
+ "Rocket": {
+  "voice": "a young adult man with a low pitch and an american accent",
+  "seed": 1121,
+  "lines": {
+   "Spot": [
+    "Watch out, they're rolling up!"
+   ],
+   "Taunt": [
+    "You ain't got nothing on us!",
+    "Back off my turf!"
+   ],
+   "Reload": [
+    "Reloading, hold them off!"
+   ],
+   "Hurt": [
+    "Ah, man, I'm hit!"
+   ],
+   "Kill": [
+    "Stay down!"
+   ],
+   "Finish": [
+    "That's for the hood."
+   ],
+   "Cheer": [
+    "Now that's how we roll!"
+   ],
+   "Rob": [
+    "Got the money, let's ride!"
+   ],
+   "Recruit": [
+    "CJ. Back in the neighborhood."
+   ]
+  }
+ },
+ "Ghost": {
+  "voice": "an elderly man with a moderate pitch and an american accent",
+  "seed": 122,
+  "lines": {
+   "Spot": [
+    "Remain calm. We have visitors."
+   ],
+   "Taunt": [
+    "You have made a grave error.",
+    "I am a patient man."
+   ],
+   "Reload": [
+    "A moment."
+   ],
+   "Hurt": [
+    "Unacceptable."
+   ],
+   "Kill": [
+    "Efficient."
+   ],
+   "Finish": [
+    "You should have stayed in your lane."
+   ],
+   "Cheer": [
+    "A clean operation."
+   ],
+   "Rob": [
+    "Discreetly, please."
+   ],
+   "Recruit": [
+    "Good evening. I hide in plain sight."
+   ]
+  }
+ },
+ "TheBoss": {
+  "voice": "a middle-aged man with a very low pitch and an american accent",
+  "seed": 123,
+  "lines": {
+   "Spot": [
+    "Well, look who showed up."
+   ],
+   "Taunt": [
+    "You picked the wrong fella.",
+    "Come on then, partner!"
+   ],
+   "Reload": [
+    "Hold on, reloading!"
+   ],
+   "Hurt": [
+    "Agh, that stung!"
+   ],
+   "Kill": [
+    "That settles that."
+   ],
+   "Finish": [
+    "Should have stayed home, friend."
+   ],
+   "Cheer": [
+    "Not a bad day's work."
+   ],
+   "Rob": [
+    "That'll do nicely."
+   ],
+   "Recruit": [
+    "Name's Arthur. Let's ride."
+   ]
+  }
+ },
+ "Goldie": {
+  "voice": "a middle-aged man with a low pitch and an american accent, whisper",
+  "seed": 124,
+  "lines": {
+   "Spot": [
+    "Targets acquired."
+   ],
+   "Taunt": [
+    "Nothing personal.",
+    "You will not see me."
+   ],
+   "Reload": [
+    "Reloading."
+   ],
+   "Hurt": [
+    "Minor setback."
+   ],
+   "Kill": [
+    "Target eliminated."
+   ],
+   "Finish": [
+    "Contract complete."
+   ],
+   "Cheer": [
+    "Clean. Efficient."
+   ],
+   "Rob": [
+    "Acquired."
+   ],
+   "Recruit": [
+    "Forty Seven. Awaiting instructions."
+   ]
+  }
+ },
+ "Titan": {
+  "voice": "a middle-aged man with a high pitch and a canadian accent",
+  "seed": 125,
+  "lines": {
+   "Spot": [
+    "Oh, fresh faces! Wonderful!"
+   ],
+   "Taunt": [
+    "Come here! Come here!",
+    "I'm the worst thing that'll happen to you today!"
+   ],
+   "Reload": [
+    "Hold still while I reload!"
+   ],
+   "Hurt": [
+    "Ha! Do it again!"
+   ],
+   "Kill": [
+    "Woo! Who's next?"
+   ],
+   "Finish": [
+    "Sleep tight, buddy!"
+   ],
+   "Cheer": [
+    "Now that was fun!"
+   ],
+   "Rob": [
+    "I'll guard the door. Or smash it."
+   ],
+   "Recruit": [
+    "Trevor! This is going to be a blast!"
+   ]
+  }
+ },
+ "Jester": {
+  "voice": "a young adult man with a moderate pitch and an american accent",
+  "seed": 1126,
+  "lines": {
+   "Spot": [
+    "Ooh, more guests for the party!"
+   ],
+   "Taunt": [
+    "Smile! It's only chaos!",
+    "Don't you love a good joke?"
+   ],
+   "Reload": [
+    "Intermission!"
+   ],
+   "Hurt": [
+    "Ha ha! That tickles!"
+   ],
+   "Kill": [
+    "And the crowd goes wild!"
+   ],
+   "Finish": [
+    "Here's the punchline!"
+   ],
+   "Cheer": [
+    "What a show! Encore!"
+   ],
+   "Rob": [
+    "Money's just paper, darling!"
+   ],
+   "Recruit": [
+    "Did somebody order chaos?"
+   ]
+  }
+ },
+ "Chemist": {
+  "voice": "a middle-aged man with a low pitch and an american accent",
+  "seed": 127,
+  "lines": {
+   "Spot": [
+    "Stay calm. Let me handle this."
+   ],
+   "Taunt": [
+    "You have no idea who I am.",
+    "Pure chemistry."
+   ],
+   "Reload": [
+    "Reloading. Be patient."
+   ],
+   "Hurt": [
+    "That was a mistake."
+   ],
+   "Kill": [
+    "Exactly as I calculated."
+   ],
+   "Finish": [
+    "You should have known better."
+   ],
+   "Cheer": [
+    "Ninety nine percent perfect."
+   ],
+   "Rob": [
+    "Measured and bagged."
+   ],
+   "Recruit": [
+    "Heisenberg. Let's cook up a plan."
+   ]
+  }
+ },
+ "TheDon": {
+  "voice": "an elderly man with a very low pitch and an american accent",
+  "seed": 128,
+  "lines": {
+   "Spot": [
+    "We have visitors. Be careful."
+   ],
+   "Taunt": [
+    "You disrespect my family.",
+    "This is my city."
+   ],
+   "Reload": [
+    "Patience. Reloading."
+   ],
+   "Hurt": [
+    "Ah, they dare?"
+   ],
+   "Kill": [
+    "That is business."
+   ],
+   "Finish": [
+    "Go in peace."
+   ],
+   "Cheer": [
+    "The family is proud."
+   ],
+   "Rob": [
+    "A fair tribute."
+   ],
+   "Recruit": [
+    "Family is everything. Welcome."
+   ]
+  }
+ },
+ "BabaYaga": {
+  "voice": "a middle-aged man with a low pitch and a canadian accent",
+  "seed": 129,
+  "lines": {
+   "Spot": [
+    "Contact."
+   ],
+   "Taunt": [
+    "You shouldn't have come.",
+    "I'm not here to talk."
+   ],
+   "Reload": [
+    "Reloading."
+   ],
+   "Hurt": [
+    "Keep going."
+   ],
+   "Kill": [
+    "Next."
+   ],
+   "Finish": [
+    "Stay down."
+   ],
+   "Cheer": [
+    "Done."
+   ],
+   "Rob": [
+    "Collected."
+   ],
+   "Recruit": [
+    "I'll handle it."
+   ]
+  }
+ },
+ "BigTony": {
+  "voice": "a young adult man with a low pitch and a portuguese accent",
+  "seed": 130,
+  "lines": {
+   "Spot": [
+    "Who sent these guys?"
+   ],
+   "Taunt": [
+    "You want to play rough?",
+    "Come on, I'm right here!"
+   ],
+   "Reload": [
+    "Hold on, reloading!"
+   ],
+   "Hurt": [
+    "That all you got?"
+   ],
+   "Kill": [
+    "Bye bye, chico!"
+   ],
+   "Finish": [
+    "You messed with the wrong guy."
+   ],
+   "Cheer": [
+    "Now we're on top!"
+   ],
+   "Rob": [
+    "More money, more power!"
+   ],
+   "Recruit": [
+    "Tony. I want everything."
+   ]
+  }
+ },
+ "Mayhem": {
+  "voice": "a young adult woman with a high pitch and an american accent",
+  "seed": 131,
+  "lines": {
+   "Spot": [
+    "Ooh, playtime!"
+   ],
+   "Taunt": [
+    "Wanna play? Huh? Huh?",
+    "Batter up!"
+   ],
+   "Reload": [
+    "Hang on, sweetie!"
+   ],
+   "Hurt": [
+    "Ow! Rude!"
+   ],
+   "Kill": [
+    "Home run!"
+   ],
+   "Finish": [
+    "Nighty night!"
+   ],
+   "Cheer": [
+    "That was a blast!"
+   ],
+   "Rob": [
+    "Ooh, shiny money!"
+   ],
+   "Recruit": [
+    "Harley's here! Let's have some fun!"
+   ]
+  }
+ },
+ "RazorTom": {
+  "voice": "a young adult man with a low pitch and a british accent",
+  "seed": 132,
+  "lines": {
+   "Spot": [
+    "Steady. We have company."
+   ],
+   "Taunt": [
+    "You don't know who you're dealing with.",
+    "Walk away. While you can."
+   ],
+   "Reload": [
+    "Reloading. Hold the line."
+   ],
+   "Hurt": [
+    "That was a mistake."
+   ],
+   "Kill": [
+    "Settled."
+   ],
+   "Finish": [
+    "Business is business."
+   ],
+   "Cheer": [
+    "Good work, all of you."
+   ],
+   "Rob": [
+    "Count it later. Bag it now."
+   ],
+   "Recruit": [
+    "Thomas. I take the bets now."
+   ]
+  }
+ },
+ "RedMask": {
+  "voice": "a middle-aged man with a moderate pitch and a british accent",
+  "seed": 133,
+  "lines": {
+   "Spot": [
+    "Easy. We've got eyes on us."
+   ],
+   "Taunt": [
+    "You're playing the wrong table.",
+    "The odds aren't with you, pal."
+   ],
+   "Reload": [
+    "Give me a second."
+   ],
+   "Hurt": [
+    "Well, that's not ideal."
+   ],
+   "Kill": [
+    "House wins."
+   ],
+   "Finish": [
+    "Thanks for playing."
+   ],
+   "Cheer": [
+    "Smooth as silk."
+   ],
+   "Rob": [
+    "Now that's a jackpot."
+   ],
+   "Recruit": [
+    "Danny. I've got a plan, and it's a good one."
+   ]
+  }
+ },
+ "Nitro": {
+  "voice": "a young adult man with a very low pitch and a canadian accent",
+  "seed": 134,
+  "lines": {
+   "Spot": [
+    "Here they come. Hold the line."
+   ],
+   "Taunt": [
+    "You don't want to race me.",
+    "Wrong street, wrong crew."
+   ],
+   "Reload": [
+    "Reloading. Cover me."
+   ],
+   "Hurt": [
+    "Takes more than that."
+   ],
+   "Kill": [
+    "Out of my way."
+   ],
+   "Finish": [
+    "Ride's over."
+   ],
+   "Cheer": [
+    "That's what we do."
+   ],
+   "Rob": [
+    "Bag it and let's roll."
+   ],
+   "Recruit": [
+    "Dom. We ride together."
+   ]
+  }
+ },
+ "Jackdaw": {
+  "voice": "a young adult man with a moderate pitch and a british accent",
+  "seed": 1135,
+  "lines": {
+   "Spot": [
+    "Ah, company! How delightful!"
+   ],
+   "Taunt": [
+    "Missed me, mate!",
+    "Hardly sporting of you!"
+   ],
+   "Reload": [
+    "One moment, mate!"
+   ],
+   "Hurt": [
+    "Ow! Most uncivilized!"
+   ],
+   "Kill": [
+    "Rather well done, I think."
+   ],
+   "Finish": [
+    "Off you go, then!"
+   ],
+   "Cheer": [
+    "A fine day for piracy!"
+   ],
+   "Rob": [
+    "Treasure! Into the bag!"
+   ],
+   "Recruit": [
+    "Captain Jack, at your service. Mostly."
+   ]
+  }
+ },
+ "Stitches": {
+  "voice": "a young adult woman with a low pitch and a portuguese accent",
+  "seed": 136,
+  "lines": {
+   "Spot": [
+    "Careful, everyone, they're here!"
+   ],
+   "Taunt": [
+    "Not on my watch!",
+    "Back off, I'm busy!"
+   ],
+   "Reload": [
+    "Reloading, cover me!"
+   ],
+   "Hurt": [
+    "Ay! They got me!"
+   ],
+   "Kill": [
+    "That's for my crew!"
+   ],
+   "Finish": [
+    "Sleep it off!"
+   ],
+   "Cheer": [
+    "Everyone okay? Good!"
+   ],
+   "Rob": [
+    "Into the bag, quick!"
+   ],
+   "Recruit": [
+    "Nairobi. I'll keep you all standing."
+   ]
+  }
+ },
+ "Grove": {
+  "voice": "a middle-aged man with a very low pitch and a canadian accent",
+  "seed": 137,
+  "lines": {
+   "Spot": [
+    "Look alive, they're coming!"
+   ],
+   "Taunt": [
+    "This is our street!",
+    "You don't belong here!"
+   ],
+   "Reload": [
+    "Reloading! Hold them off!"
+   ],
+   "Hurt": [
+    "Ah! I'm hit!"
+   ],
+   "Kill": [
+    "Stay off our block!"
+   ],
+   "Finish": [
+    "That's for the neighborhood."
+   ],
+   "Cheer": [
+    "That's family right there!"
+   ],
+   "Rob": [
+    "Cash in, let's move!"
+   ],
+   "Recruit": [
+    "Sweet. Let's clean up this neighborhood."
+   ]
+  }
+ },
+ "Tarot": {
+  "voice": "an elderly woman with a low pitch and a british accent",
+  "seed": 138,
+  "lines": {
+   "Spot": [
+    "I saw this coming."
+   ],
+   "Taunt": [
+    "The cards never lie, dear.",
+    "You've chosen badly."
+   ],
+   "Reload": [
+    "Patience, dear."
+   ],
+   "Hurt": [
+    "Oh, you'll regret that."
+   ],
+   "Kill": [
+    "The cards said so."
+   ],
+   "Finish": [
+    "Your fortune's run out."
+   ],
+   "Cheer": [
+    "Well done, my darlings."
+   ],
+   "Rob": [
+    "Tidy. Very tidy."
+   ],
+   "Recruit": [
+    "Polly. I read the cards. They like you."
+   ]
+  }
+ },
+ "Cleaner": {
+  "voice": "an elderly man with a low pitch and a canadian accent",
+  "seed": 139,
+  "lines": {
+   "Spot": [
+    "Heads up. Company."
+   ],
+   "Taunt": [
+    "You should have walked away.",
+    "I don't do this twice."
+   ],
+   "Reload": [
+    "Reloading."
+   ],
+   "Hurt": [
+    "Lucky shot."
+   ],
+   "Kill": [
+    "Handled."
+   ],
+   "Finish": [
+    "End of the line."
+   ],
+   "Cheer": [
+    "Job's done. Let's go home."
+   ],
+   "Rob": [
+    "Bagged. Clean."
+   ],
+   "Recruit": [
+    "Mike. I clean up messes."
+   ]
+  }
+ },
+ "Prowler": {
+  "voice": "a young adult woman with a low pitch and an american accent",
+  "seed": 140,
+  "lines": {
+   "Spot": [
+    "Ooh, someone's spoiling my fun."
+   ],
+   "Taunt": [
+    "Claws out, boys.",
+    "Catch me if you can."
+   ],
+   "Reload": [
+    "One second, darling."
+   ],
+   "Hurt": [
+    "Hiss! That stung!"
+   ],
+   "Kill": [
+    "Purr fect."
+   ],
+   "Finish": [
+    "Curiosity got you."
+   ],
+   "Cheer": [
+    "Nine lives, still counting."
+   ],
+   "Rob": [
+    "Ooh, sparkly. Mine now."
+   ],
+   "Recruit": [
+    "A cat burglar at your service."
+   ]
+  }
+ },
+ "Thorn": {
+  "voice": "a middle-aged woman with a moderate pitch and an american accent",
+  "seed": 141,
+  "lines": {
+   "Spot": [
+    "Weeds in my garden."
+   ],
+   "Taunt": [
+    "You'll wilt soon enough.",
+    "Nature always wins."
+   ],
+   "Reload": [
+    "Patience, petal."
+   ],
+   "Hurt": [
+    "Ow! Thorny, aren't we?"
+   ],
+   "Kill": [
+    "Back to the soil."
+   ],
+   "Finish": [
+    "Rest among the roots."
+   ],
+   "Cheer": [
+    "My garden grows!"
+   ],
+   "Rob": [
+    "Green is my favorite color."
+   ],
+   "Recruit": [
+    "Ivy. Let's grow something wicked."
+   ]
+  }
+ },
+ "MadDog": {
+  "voice": "a middle-aged man with a moderate pitch and a japanese accent",
+  "seed": 1142,
+  "lines": {
+   "Spot": [
+    "Ohh, a fight! Finally!"
+   ],
+   "Taunt": [
+    "Come on, show me something!",
+    "Is that all you've got? Boring!"
+   ],
+   "Reload": [
+    "Hold on, hold on!"
+   ],
+   "Hurt": [
+    "Ha! That's the spirit!"
+   ],
+   "Kill": [
+    "Ha ha ha! Next!"
+   ],
+   "Finish": [
+    "Good fight! Bye bye!"
+   ],
+   "Cheer": [
+    "That was fun! Again!"
+   ],
+   "Rob": [
+    "Ooh, money! Nice!"
+   ],
+   "Recruit": [
+    "The Mad Dog has arrived!"
+   ]
+  }
+ },
+ "Tower": {
+  "voice": "a middle-aged man with a low pitch and a russian accent, elegant",
+  "seed": 143,
+  "lines": {
+   "Spot": [
+    "We have unexpected guests."
+   ],
+   "Taunt": [
+    "How tiresome.",
+    "You are out of your depth."
+   ],
+   "Reload": [
+    "A moment, gentlemen."
+   ],
+   "Hurt": [
+    "Insolent!"
+   ],
+   "Kill": [
+    "Precisely."
+   ],
+   "Finish": [
+    "Do give my regards."
+   ],
+   "Cheer": [
+    "Splendid work, everyone."
+   ],
+   "Rob": [
+    "The vault is ours."
+   ],
+   "Recruit": [
+    "Hans. Shall we begin?"
+   ]
+  }
+ },
+ "Dragon": {
+  "voice": "a middle-aged man with a low pitch and a japanese accent",
+  "seed": 144,
+  "lines": {
+   "Spot": [
+    "Here they come."
+   ],
+   "Taunt": [
+    "Come at me.",
+    "You won't win this."
+   ],
+   "Reload": [
+    "Hold on."
+   ],
+   "Hurt": [
+    "Not enough."
+   ],
+   "Kill": [
+    "Stay down."
+   ],
+   "Finish": [
+    "It's over."
+   ],
+   "Cheer": [
+    "Good work."
+   ],
+   "Rob": [
+    "Got it. Let's go."
+   ],
+   "Recruit": [
+    "Kiryu. I'll do what I must."
+   ]
+  }
+ },
+ "Phantom": {
+  "voice": "a young adult man with a moderate pitch and a japanese accent",
+  "seed": 145,
+  "lines": {
+   "Spot": [
+    "Oh my, visitors!"
+   ],
+   "Taunt": [
+    "Too slow, my friend!",
+    "Not even close!"
+   ],
+   "Reload": [
+    "One moment, please!"
+   ],
+   "Hurt": [
+    "Oof! How rude!"
+   ],
+   "Kill": [
+    "Stolen victory!"
+   ],
+   "Finish": [
+    "Adieu, my friend!"
+   ],
+   "Cheer": [
+    "Another perfect heist!"
+   ],
+   "Rob": [
+    "Oh, how lovely! Mine now!"
+   ],
+   "Recruit": [
+    "The gentleman thief, at your service!"
+   ]
+  }
+ }
+}

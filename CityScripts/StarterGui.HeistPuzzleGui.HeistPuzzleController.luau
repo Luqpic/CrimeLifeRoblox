@@ -235,7 +235,7 @@ local function wireResult(update: any)
 		PuzzleFx.burst(socket(r), 0.5)
 		plug(l):SetAttribute("Wired", true)
 		socket(r):SetAttribute("Wired", true)
-		Sounds.click():Play()
+		Sounds.play("WireCut") -- (the house sounds, 2026-12-09: a splice snaps in)
 	else
 		Sounds.denied():Play()
 		PuzzleFx.fail(socket(r), true) -- the wrong socket flashes red and jolts
@@ -249,6 +249,16 @@ local statusLabel = (memory:WaitForChild("Status") :: Frame):WaitForChild("Label
 local progress = (memory:WaitForChild("Status") :: Frame):WaitForChild("Progress") :: Frame
 local pads = memory:WaitForChild("Pads") :: Frame
 local yourTurn = false
+-- each pad its own pitch of the keypad beep, so the pattern can be heard as well as seen (the sound pass, 2026-12-09)
+local function padTone(i: number)
+	local beep = Sounds.get("KeypadBeep")
+	if beep then
+		beep.PlaybackSpeed = 0.75 + i * 0.12
+		beep.TimePosition = 0
+		beep:Play()
+	end
+end
+
 local function pad(i: number): TextButton
 	return pads:FindFirstChild("P" .. i) :: TextButton
 end
@@ -288,7 +298,7 @@ local function play(seq: { number }, round: number, rounds: number, lead: number
 				return
 			end
 			light(i, true)
-			Sounds.hover():Play()
+			padTone(i)
 			task.wait(lit)
 			light(i, false)
 			task.wait(gap)
@@ -305,7 +315,7 @@ for i = 1, 9 do
 		if not (current and current.kind == "Memory" and yourTurn) then
 			return
 		end
-		Sounds.click():Play()
+		padTone(i)
 		light(i, true)
 		task.delay(0.18, function()
 			light(i, false)
@@ -317,7 +327,7 @@ end
 local function memoryResult(update: any)
 	local data = (current :: Current).data
 	if update.result == "wrong" then
-		Sounds.denied():Play()
+		Sounds.play("KeypadWrong")
 		yourTurn = false
 		local left = ((current :: Current).max or 3) - (update.mistakes or 0)
 		status(if left == 1 then "WRONG, LAST TRY. WATCH AGAIN" else "WRONG, WATCH AGAIN", C.danger)
@@ -416,7 +426,7 @@ for i = 1, 8 do
 			Sounds.denied():Play()
 			return
 		end
-		Sounds.click():Play()
+		Sounds.play("Toggle")
 		refreshPicks()
 	end)
 end
@@ -438,7 +448,7 @@ end)
 
 local function fingerprintResult(update: any)
 	if update.result == "wrong" then
-		Sounds.denied():Play()
+		Sounds.play("PuzzleFail")
 		shake(finger)
 		selected = {}
 		refreshPicks()
@@ -500,7 +510,7 @@ remote.OnClientEvent:Connect(function(kind: string, payload: any)
 	elseif kind == "close" then
 		local result = payload.result
 		if result == "solved" then
-			Sounds.click():Play()
+			Sounds.play("PuzzleSuccess")
 			local frame = current.frame
 			PuzzleFx.burst(frame, 1)
 			local title = frame:FindFirstChild("Title") :: TextLabel
@@ -516,7 +526,7 @@ remote.OnClientEvent:Connect(function(kind: string, payload: any)
 				end
 			end)
 		elseif result == "failed" or result == "timeout" then
-			Sounds.denied():Play()
+			Sounds.play("PuzzleFail")
 			shake(current.frame)
 			NotificationController.error(if result == "timeout" then "Out of time. Try again." else "Too many mistakes. Try again.", "HACK FAILED")
 			local mine = generation

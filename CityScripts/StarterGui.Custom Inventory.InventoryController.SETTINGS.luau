@@ -50,7 +50,7 @@ SETTINGS.HOVER_STROKE_TWEEN = TweenInfo.new(0.12, Enum.EasingStyle.Quad, Enum.Ea
 -- are literals: this package is capability-sandboxed and a require across that boundary fails. The
 -- find-or-create against SoundService matches what UI.Sounds does, so however many slots ask for it
 -- there is one Sound instance.
-SETTINGS.EQUIP_SOUND_ID = "rbxassetid://91867282208102"
+SETTINGS.EQUIP_SOUND_ID = "rbxassetid://122330622501064"
 local function equipSound(): Sound
 	local SoundService = game:GetService("SoundService")
 	local sound = SoundService:FindFirstChild("InventoryEquipSound")

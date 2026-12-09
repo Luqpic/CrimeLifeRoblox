@@ -7,6 +7,7 @@
 -- is gone over: the root is anchored and tweened up, then forward. Roll: 12 studs along the ground with the Roll
 -- clip, only where the line is clear and there is ground at the end. While a move runs, EnemyAI.think waits
 -- (ai.moveLockUntil).
+local HouseSounds = require(game:GetService("ReplicatedStorage"):WaitForChild("UI"):WaitForChild("SoundIds")) -- (the sound overhaul, 2026-12-09 evening: earshot)
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
@@ -305,7 +306,7 @@ function EnemyMoves.lunge(ai: any, targetRoot: BasePart, onArrive: (() -> ())?):
 	humanoid:MoveTo(destination)
 	-- a whoosh as it goes (the sound pass, 2026-12-09 evening: the cars' long whoosh, quick and short)
 	local whoosh = Instance.new("Sound")
-	whoosh.SoundId = "rbxassetid://95621752377347"
+	whoosh.SoundId = HouseSounds.Whoosh
 	whoosh.Volume = 0.45
 	whoosh.PlaybackSpeed = 1.6
 	whoosh.RollOffMaxDistance = 90

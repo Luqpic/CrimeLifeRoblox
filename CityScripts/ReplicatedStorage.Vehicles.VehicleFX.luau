@@ -16,6 +16,7 @@
 --
 -- VehicleFX.new(car) -> fx;  fx:update(state);  fx:destroy()
 --   state = { slip = studs/s sideways, hardBrake = bool, boost = bool, speed = studs/s, rpm = 0..1, driven = bool }
+local HouseSounds = require(game:GetService("ReplicatedStorage"):WaitForChild("UI"):WaitForChild("SoundIds")) -- (the sound overhaul, 2026-12-09 evening: earshot)
 local VehicleFX = {}
 VehicleFX.__index = VehicleFX
 
@@ -23,9 +24,9 @@ local SLIDE = 14 -- studs/s sideways before the tyres smoke and screech
 local SKID_LIFE = 20
 local DUST_RATE = 40
 local WIND_SPEED = 30
-local ENGINE_ID = "rbxassetid://358130654" -- OBT's engine loop
-local SKID_ID = "rbxassetid://73429750798250" -- Creator Store "Tire skid/screech sound"
-local WHOOSH_ID = "rbxassetid://95621752377347" -- Creator Store "long whoosh"
+local ENGINE_ID = HouseSounds.EngineLoop -- (was OBT's engine loop)
+local SKID_ID = HouseSounds.Skid -- (was Creator Store "Tire skid/screech sound")
+local WHOOSH_ID = HouseSounds.Whoosh -- (was Creator Store "long whoosh")
 
 local function lowGraphics(): boolean
 	local ok, level = pcall(function()

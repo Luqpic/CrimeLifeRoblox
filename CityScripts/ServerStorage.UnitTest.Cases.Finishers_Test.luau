@@ -35,6 +35,7 @@ return function(t)
 		local ReplicatedStorage = game:GetService("ReplicatedStorage")
 		local Clips = require(ReplicatedStorage.Combat.Clips)
 		local FinisherMoves = require(ReplicatedStorage.Combat.FinisherMoves)
+		local SoundIds = require(ReplicatedStorage.UI.SoundIds)
 		expect.equal(#Finishers.MOVES, 13)
 		local names = {}
 		for n, move in Finishers.MOVES do
@@ -44,7 +45,7 @@ return function(t)
 			expect.truthy(move.launch < move.length)
 			for _, cue in move.cues do
 				expect.truthy(cue[1] >= 0 and cue[1] < move.length)
-				expect.truthy(cue[2] == "hit" or cue[2] == "swing" or string.match(cue[2], "^%d+$") ~= nil)
+				expect.truthy(cue[2] == "hit" or cue[2] == "swing" or SoundIds[cue[2]] ~= nil) -- (house names since 2026-12-09)
 			end
 			expect.equal(string.find(move.name, " - ", 1, true), nil) -- (player text: no dash as punctuation)
 			expect.equal(names[move.name], nil)
@@ -64,6 +65,7 @@ return function(t)
 		local ReplicatedStorage = game:GetService("ReplicatedStorage")
 		local Clips = require(ReplicatedStorage.Combat.Clips)
 		local FinisherMoves = require(ReplicatedStorage.Combat.FinisherMoves)
+		local SoundIds = require(ReplicatedStorage.UI.SoundIds)
 		expect.equal(#FinisherMoves.GROUND_KEYS, 6)
 		expect.equal(FinisherMoves.get("Stomp"), FinisherMoves.STOMP)
 		local names = {}
@@ -78,7 +80,7 @@ return function(t)
 				expect.truthy(frame < move.length and frame <= move.launch)
 			end
 			for _, cue in move.cues do
-				expect.truthy(cue[1] >= 0 and cue[1] < move.length and string.match(cue[2], "^%d+$") ~= nil)
+				expect.truthy(cue[1] >= 0 and cue[1] < move.length and SoundIds[cue[2]] ~= nil)
 			end
 			expect.equal(string.find(move.name, " - ", 1, true), nil)
 			expect.equal(names[move.name], nil)

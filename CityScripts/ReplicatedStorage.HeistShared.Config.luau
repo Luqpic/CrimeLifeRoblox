@@ -230,11 +230,12 @@ Config.SessionLockStaleAfter = 90
 -- script has one place to copy an ID from -- if you ever need to
 -- (re)assign a SoundId by hand, use these values verbatim, prefix and all.
 Config.Sounds = {
-	ButtonClick = "rbxassetid://7309103844",
-	BarrierMove = "rbxassetid://101175803696900",
-	AlarmLoop = "rbxassetid://7041558418",
-	Explosion = "rbxassetid://138533090376585",
-	-- (the house sounds since 2026-12-09 evening: UI.SoundIds BagStart, BagFull, CashOut)
+	ButtonClick = "rbxassetid://78054424897948",
+	BarrierMove = "rbxassetid://86129093806167",
+	AlarmLoop = "rbxassetid://83320118068958",
+	Explosion = "rbxassetid://124410704729726",
+	-- (the house sounds since 2026-12-09 evening: UI.SoundIds BagStart, BagFull, CashOut; every value below is the
+	-- overhaul's (earshot, same evening), set on the placed Sounds by id)
 	BagReady = "rbxassetid://117880489894396",
 	DuffelFull = "rbxassetid://134093629287393",
 	CashOut = "rbxassetid://75918290801752",
@@ -243,17 +244,17 @@ Config.Sounds = {
 	-- Sound instance on each ATM's attach part, same pattern as
 	-- RegisterRobSound, never constructed or read from this table at
 	-- runtime.
-	ATMRob = "rbxassetid://111982320099998",
+	ATMRob = "rbxassetid://105714245524665",
 	-- Same asset again (spec addendum, 2026-09-14) -- the Bank's own
 	-- registers' RegisterRobSound is a third static pre-placed Sound
 	-- instance using this ID, same pattern as ATMRob/RegisterRob above.
-	BankRegisterRob = "rbxassetid://111982320099998",
+	BankRegisterRob = "rbxassetid://105714245524665",
 	-- Same asset a fourth time (spec addendum, 2026-09-16) -- the Safe's own
 	-- SafeRobSound, same static pre-placed pattern as the three above.
-	SafeRob = "rbxassetid://111982320099998",
+	SafeRob = "rbxassetid://71517417104690",
 	-- Needs a real asset ID from the project owner -- HeistShared.SoundTemplates
 	-- .C4TickSound is built with SoundId = "" until this is filled in.
-	C4Tick = "107785733040651",
+	C4Tick = "rbxassetid://77781630397997",
 	-- Documentation only, matching every entry above's own convention --
 	-- SupplyPickupSound/SupplyDropSound are STATIC pre-placed Sound
 	-- instances on each supply object's attach part, never constructed or
@@ -261,8 +262,8 @@ Config.Sounds = {
 	-- Illegal Supplier's own RedemptionKachingSound reuses ATMRob's exact
 	-- value verbatim (the same shared kaching asset used everywhere else in
 	-- this project) rather than a fifth duplicate entry here.
-	SupplyPickup = "rbxassetid://106586585181583",
-	SupplyDrop = "rbxassetid://5762208048",
+	SupplyPickup = "rbxassetid://71517417104690",
+	SupplyDrop = "rbxassetid://112800625821557",
 }
 
 Config.Tags = table.freeze({

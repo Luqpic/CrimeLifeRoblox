@@ -17,6 +17,7 @@
 -- idleOpen() (its doors stand open between rides, the casino's vault lift), panel (the inside button part: the prompt
 -- goes there unless `prompt` is given), indicators = { TextLabel } }. Spec: { ends = { A, B }, floors = { from A to B },
 -- canRide(player, id) -> (ok, reason?), onRide(player, id)?, onRefused(player, reason)? }.
+local HouseSounds = require(game:GetService("ReplicatedStorage"):WaitForChild("UI"):WaitForChild("SoundIds")) -- (the sound overhaul, 2026-12-09 evening: earshot)
 local Debris = game:GetService("Debris")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -29,9 +30,9 @@ Lift.RIDE_TIME = 3.2
 Lift.OPEN_TIME = 8
 Lift.AUTO_RIDE = 3.5
 Lift.ARRIVED_GRACE = 8 -- s a rider who has just come out is not taken back by the auto ride
-Lift.HUM_ID = "rbxassetid://18454901772" -- Creator Store "Dark Deception - Elevator Moving Loop" (LiftClient)
-Lift.DOOR_ID = "rbxassetid://1614838684" -- Creator Store "Elevator Door Open/Close"
-Lift.DING_ID = "rbxassetid://6431334087" -- the casino lift's own ding
+Lift.HUM_ID = HouseSounds.LiftHum -- (was Creator Store "Dark Deception - Elevator Moving Loop" (LiftClient))
+Lift.DOOR_ID = HouseSounds.BarrierSlide -- (was Creator Store "Elevator Door Open/Close")
+Lift.DING_ID = HouseSounds.LiftDing -- (was the casino lift's own ding)
 local WALL_MARGIN = 1.2 -- studs a moved rider is kept inside the far cab's walls
 
 export type Door = { part: BasePart, open: CFrame, shut: CFrame }

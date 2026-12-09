@@ -15,7 +15,10 @@ Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-09 Car Exit Log
 - [x] 1. Bugs: the crew get out of the car with you; the left menu logos load; your own car takes your damage. [[70 Batches/2026-12-09 Crew Car Exit Store Icon Own Car Damage|2026-12-09 Crew Car Exit Store Icon Own Car Damage]]
 - [x] 2. Crew rob with you: done, [[70 Batches/2026-12-09 Crew Rob With You Own Duffels|2026-12-09 Crew Rob With You Own Duffels]]
 - [x] 3. Sound pass, part 1 (house UI set, re-pointed, hooks, broken water steps): [[70 Batches/2026-12-09 Sound Pass House UI Set|2026-12-09 Sound Pass House UI Set]]
-- [ ] 4. Voices: police and gang lines voiced in VoiceStudio (original voices), played with their bubbles.
+- [x] 4. Voices: police and gang lines voiced in VoiceStudio (original voices), played with their bubbles. [[2026-12-09 Sound Overhaul earshot Voices]]
+- Mid-task (same prompt note): revamp the WHOLE sound design with earshot (github.com/Leonxlnx/earshot, MIT); crew voices (original lines, designed voices: real game/film lines refused, copyright and actors' voices). Picks: guns earshot shaped per gun; UI foley clicks with the stingers kept; listening models; city ambience.
+- [x] 5. Crew voices: original lines per character, a designed voice each.
+- [x] 6. The overhaul: every existing sound from earshot (guns per gun, reloads, melee, impacts, explosions, doors, alarms, heist objects, cars, NPCs), UI foley, city ambience.
 
 ## Earlier request (2026-12-09 afternoon): AI combat responsive, chaotic and entertaining. DONE, see [[70 Batches/2026-12-09 AI Combat Speed Movement Spectacle|2026-12-09 AI Combat Speed Movement Spectacle]]
 Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-09 AI Combat Responsive Chaotic Entertaining|2026-12-09 AI Combat Responsive Chaotic Entertaining]]. **Save the local file after each verified part; never publish.**

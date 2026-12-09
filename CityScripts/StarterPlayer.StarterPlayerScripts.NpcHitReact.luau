@@ -6,6 +6,7 @@
 -- and a grunt now and then, within RANGE of the camera. No thud on a melee hit (2026-12-03, developer: "There's liek this
 -- loud shotgun like sound when I hit civilians"; picker "One clean weapon hit"): the weapon's own Hit sound is the
 -- impact there (Blaster.Effects.impactEffect), and the thud 60 ms after it doubled it into a blast.
+local HouseSounds = require(game:GetService("ReplicatedStorage"):WaitForChild("UI"):WaitForChild("SoundIds")) -- (the sound overhaul, 2026-12-09 evening: earshot)
 local Debris = game:GetService("Debris")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -13,8 +14,9 @@ local NpcHit = ReplicatedStorage:WaitForChild("Enemy"):WaitForChild("NpcHit") ::
 
 local RANGE = 150
 local SOUNDS = {
-	thud = "rbxassetid://9113568338", -- Pro Sound Effects "Boxing Hits 9" (body impact)
-	grunt = "rbxassetid://118159008749338", -- Creator Store "Damage grunt 2"
+	thud = HouseSounds.BodyHit, -- (was Pro Sound Effects "Boxing Hits 9" (body impact))
+	-- the grunts: four of the gang voices (VoiceStudio, the sound overhaul), one at random
+	grunts = { HouseSounds.Grunt1, HouseSounds.Grunt2, HouseSounds.Grunt3, HouseSounds.Grunt4 },
 }
 local GRUNT_EVERY = 1.3
 
@@ -96,6 +98,6 @@ NpcHit.OnClientEvent:Connect(function(model: Model, partName: string, dir: Vecto
 	local now = os.clock()
 	if (t >= 1 or math.random() < 0.45) and now - (lastGrunt[model] or -math.huge) >= GRUNT_EVERY then
 		lastGrunt[model] = now
-		sound(SOUNDS.grunt, root.Position + Vector3.yAxis * 1.5, 0.55)
+		sound(SOUNDS.grunts[math.random(4)], root.Position + Vector3.yAxis * 1.5, 0.55)
 	end
 end)

@@ -61,7 +61,7 @@ Config.ManagerKeyHold = 1
 -- this table at runtime -- this entry exists only so a one-off Studio setup
 -- script has one place to copy the ID from.
 Config.Sounds = {
-	RegisterRob = "rbxassetid://111982320099998",
+	RegisterRob = "rbxassetid://105714245524665", -- (the overhaul, 2026-12-09: a cash register, earshot)
 }
 
 -- Debug stays mutable so integration runs can shorten the lifecycle, same
