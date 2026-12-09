@@ -78,3 +78,9 @@ Calls about enemies, NPCs and how the player moves. The code is in [[Enemies and
 - **The crew say their own lines:** `crew_voices.json`, 10 original lines a character in its spirit (kid-safe, no quotes); an event without its own line falls back to the shared crew line, unvoiced.
 - **Every line checked by transcription** (Whisper, local) before it ships; a mumbled take is remade.
 - **Ambience by zone, not by placed emitters:** one client script, the heists' own zone boxes, beds in SoundService (no streaming loss, one group for a slider).
+
+## Crew AI (2026-12-10)
+[[70 Batches/2026-12-10 Crew AI Bodyguard Revive Commands Strip Outlines|2026-12-10 Crew AI Bodyguard Revive Commands Strip Outlines]].
+- Crew and heist guards fight only in the owner's heist; guard deaths by crew count toward GuardsCleared like any.
+- Threats (who hurts you or the crew) outrank a member's first-target setting for 10 s.
+- A member is moved beside you rather than left behind (falls, pits, stuck, a door post far from you): smoke at both ends.

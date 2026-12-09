@@ -284,10 +284,30 @@ end
 -- Opens `presetName` (PRESETS) for `player` at `host` (reach: its prompt's MaxActivationDistance). onSolved(player) runs
 -- once if it is solved; stillValid(player) is asked every CHECK_EVERY seconds (false closes it). False when the player
 -- already has an attempt open or the preset is unknown.
+-- A crew member helping (2026-12-10, crew AI pass; picker "Heist roles"): Crew.CrewService sets `helper`, which names a
+-- following Hacker or Thief near the player and sends it to stand by the puzzle; the attempt then gets HELP_SECONDS
+-- more (a timed one: HELP_SHARE of its time, at least that) and one more mistake, and says who is helping.
+HeistPuzzles.helper = nil :: ((Player, BasePart) -> string?)?
+HeistPuzzles.HELP_SECONDS = 8
+HeistPuzzles.HELP_SHARE = 0.5
+
 function HeistPuzzles.start(player: Player, presetName: string, host: BasePart, onSolved: (Player) -> (), stillValid: ((Player) -> boolean)?): boolean
 	local preset = HeistPuzzles.PRESETS[presetName]
 	if not preset or attempts[player] then
 		return false
+	end
+	local helperName = nil
+	if HeistPuzzles.helper then
+		local ok, name = pcall(HeistPuzzles.helper, player, host)
+		helperName = if ok then name else nil
+	end
+	if helperName then
+		preset = table.clone(preset)
+		preset.mistakes += 1
+		if preset.seconds then
+			preset.seconds += math.max(HeistPuzzles.HELP_SECONDS, math.floor(preset.seconds * HeistPuzzles.HELP_SHARE))
+		end
+		preset.subtitle = `{preset.subtitle} · {helperName} is helping`
 	end
 	local prompt = host:FindFirstChildWhichIsA("ProximityPrompt", true)
 	nextId += 1

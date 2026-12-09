@@ -76,7 +76,7 @@ local function buildNameplate(character: Model, humanoid: Humanoid, player: Play
 	local billboard = Instance.new("BillboardGui")
 	billboard.Name = "PlayerNameplate"
 	billboard.Size = PLATE_SIZE
-	billboard.StudsOffset = PLATE_STUDS_OFFSET
+	billboard.StudsOffsetWorldSpace = PLATE_STUDS_OFFSET -- (world space: straight above the head from any camera angle; a StudsOffset leans with the camera, 2026-12-10)
 	billboard.LightInfluence = 0
 	-- Matching EnemyGUI: not drawn through walls, and gone past 50 studs.
 	billboard.AlwaysOnTop = false

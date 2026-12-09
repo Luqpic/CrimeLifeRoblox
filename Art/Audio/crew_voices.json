@@ -1,8 +1,6 @@
 {
- "_about": "The crew's voices (2026-12-09 evening; developer: 'for the crew members, use real voice lines from their fictional counterparts'; refused: copyrighted audio and real actors' voices; picker 'Original lines, own voices'). Original lines in each character's spirit, no quotes from the source; kid-safe, no dash as punctuation. voice: VoiceStudio design words (gender, age, pitch, accent); seed: its identity. Events: Spot, Taunt, Reload, Hurt, Kill, Finish, Cheer, Rob, Recruit. Read by Art/Audio/voices.py (Crew_<Key>) and gen_luau.py (ReplicatedStorage.Crew.Lines). Teenager and high-pitched designs garbled in VoiceStudio (2026-12-09: Glitch 10 of 10 lines, Rocket 6): those eight are young adult or middle-aged at a moderate or low pitch, seed + 1000. Young adults at a moderate pitch garbled too (Twitch, Glitch): those two are low-pitched, seed + 2000.",
+ "_about": "The crew's own lines (2026-12-09 evening; developer: 'for the crew members, use real voice lines from their fictional counterparts'; refused: copyrighted audio and real actors' voices; picker 'Original lines, own voices'). Original lines in each character's spirit, no quotes from the source; kid-safe, no dash as punctuation. Shown in the speech bubbles; the VoiceStudio voices were removed 2026-12-10 (developer: 'Remove the voice line, they are hideous'). Events: Spot, Taunt, Reload, Hurt, Kill, Finish, Cheer, Rob, Recruit. Read by Art/Audio/gen_luau.py (ReplicatedStorage.Crew.Lines).",
  "Rookie": {
-  "voice": "a young adult man with a moderate pitch and an american accent",
-  "seed": 101,
   "lines": {
    "Spot": [
     "Yo, heads up, we got trouble!"
@@ -35,8 +33,6 @@
   }
  },
  "Brick": {
-  "voice": "a middle-aged man with a low pitch and a portuguese accent",
-  "seed": 102,
   "lines": {
    "Spot": [
     "Ha! More of them? Good!"
@@ -69,8 +65,6 @@
   }
  },
  "Twitch": {
-  "voice": "a young adult man with a low pitch and an american accent",
-  "seed": 2103,
   "lines": {
    "Spot": [
     "Whoa, whoa, guys, company!"
@@ -103,8 +97,6 @@
   }
  },
  "Penny": {
-  "voice": "a middle-aged man with a high pitch and a british accent",
-  "seed": 104,
   "lines": {
    "Spot": [
     "Uh oh, trouble ahead!"
@@ -137,8 +129,6 @@
   }
  },
  "LookoutLou": {
-  "voice": "a young adult man with a low pitch and an australian accent",
-  "seed": 105,
   "lines": {
    "Spot": [
     "Yo, I see them, I see them!"
@@ -171,8 +161,6 @@
   }
  },
  "Sparky": {
-  "voice": "a young adult man with a high pitch and an american accent",
-  "seed": 106,
   "lines": {
    "Spot": [
     "Look sharp, here they come!"
@@ -205,8 +193,6 @@
   }
  },
  "Mumbles": {
-  "voice": "a middle-aged man with a moderate pitch and an american accent",
-  "seed": 1107,
   "lines": {
    "Spot": [
     "Uh, guys? We got a problem!"
@@ -239,8 +225,6 @@
   }
  },
  "Dozer": {
-  "voice": "a middle-aged man with a very low pitch and an australian accent",
-  "seed": 108,
   "lines": {
    "Spot": [
     "Here they come. Good."
@@ -273,8 +257,6 @@
   }
  },
  "Glitch": {
-  "voice": "a young adult man with a low pitch and an american accent",
-  "seed": 2109,
   "lines": {
    "Spot": [
     "Yo, yo, incoming!"
@@ -307,8 +289,6 @@
   }
  },
  "Knuckles": {
-  "voice": "a middle-aged man with a low pitch and a british accent",
-  "seed": 110,
   "lines": {
    "Spot": [
     "Right, who's first?"
@@ -341,8 +321,6 @@
   }
  },
  "Echo": {
-  "voice": "a young adult man with a low pitch and an american accent",
-  "seed": 111,
   "lines": {
    "Spot": [
     "Heads up, they're coming!"
@@ -375,8 +353,6 @@
   }
  },
  "Patch": {
-  "voice": "a middle-aged man with a moderate pitch and an american accent",
-  "seed": 112,
   "lines": {
    "Spot": [
     "Whoa, whoa, hostile parties incoming!"
@@ -409,8 +385,6 @@
   }
  },
  "Slick": {
-  "voice": "a middle-aged man with a moderate pitch and a portuguese accent",
-  "seed": 113,
   "lines": {
    "Spot": [
     "Ah, uninvited guests."
@@ -443,8 +417,6 @@
   }
  },
  "Vinnie": {
-  "voice": "a young adult man with a very low pitch and an american accent",
-  "seed": 114,
   "lines": {
    "Spot": [
     "Oh, we got company now!"
@@ -477,8 +449,6 @@
   }
  },
  "Whisper": {
-  "voice": "a young adult woman with a moderate pitch and a portuguese accent",
-  "seed": 115,
   "lines": {
    "Spot": [
     "Careful. They're here."
@@ -511,8 +481,6 @@
   }
  },
  "Ace": {
-  "voice": "a middle-aged man with a low pitch and a russian accent",
-  "seed": 116,
   "lines": {
    "Spot": [
     "Enemies. I see them."
@@ -545,8 +513,6 @@
   }
  },
  "Blaze": {
-  "voice": "a middle-aged man with a moderate pitch and a canadian accent",
-  "seed": 117,
   "lines": {
    "Spot": [
     "Oh great, company."
@@ -579,8 +545,6 @@
   }
  },
  "Viper": {
-  "voice": "a young adult man with a low pitch and a canadian accent",
-  "seed": 118,
   "lines": {
    "Spot": [
     "Here comes the welcome party."
@@ -613,8 +577,6 @@
   }
  },
  "Professor": {
-  "voice": "a middle-aged man with a moderate pitch and a portuguese accent",
-  "seed": 1119,
   "lines": {
    "Spot": [
     "Everyone, stay calm. Company."
@@ -647,8 +609,6 @@
   }
  },
  "TankTina": {
-  "voice": "an elderly man with a low pitch and an american accent",
-  "seed": 120,
   "lines": {
    "Spot": [
     "Oh, now we got a problem."
@@ -681,8 +641,6 @@
   }
  },
  "Rocket": {
-  "voice": "a young adult man with a low pitch and an american accent",
-  "seed": 1121,
   "lines": {
    "Spot": [
     "Watch out, they're rolling up!"
@@ -715,8 +673,6 @@
   }
  },
  "Ghost": {
-  "voice": "an elderly man with a moderate pitch and an american accent",
-  "seed": 122,
   "lines": {
    "Spot": [
     "Remain calm. We have visitors."
@@ -749,8 +705,6 @@
   }
  },
  "TheBoss": {
-  "voice": "a middle-aged man with a very low pitch and an american accent",
-  "seed": 123,
   "lines": {
    "Spot": [
     "Well, look who showed up."
@@ -783,8 +737,6 @@
   }
  },
  "Goldie": {
-  "voice": "a middle-aged man with a low pitch and an american accent, whisper",
-  "seed": 124,
   "lines": {
    "Spot": [
     "Targets acquired."
@@ -817,8 +769,6 @@
   }
  },
  "Titan": {
-  "voice": "a middle-aged man with a high pitch and a canadian accent",
-  "seed": 125,
   "lines": {
    "Spot": [
     "Oh, fresh faces! Wonderful!"
@@ -851,8 +801,6 @@
   }
  },
  "Jester": {
-  "voice": "a young adult man with a moderate pitch and an american accent",
-  "seed": 1126,
   "lines": {
    "Spot": [
     "Ooh, more guests for the party!"
@@ -885,8 +833,6 @@
   }
  },
  "Chemist": {
-  "voice": "a middle-aged man with a low pitch and an american accent",
-  "seed": 127,
   "lines": {
    "Spot": [
     "Stay calm. Let me handle this."
@@ -919,8 +865,6 @@
   }
  },
  "TheDon": {
-  "voice": "an elderly man with a very low pitch and an american accent",
-  "seed": 128,
   "lines": {
    "Spot": [
     "We have visitors. Be careful."
@@ -953,8 +897,6 @@
   }
  },
  "BabaYaga": {
-  "voice": "a middle-aged man with a low pitch and a canadian accent",
-  "seed": 129,
   "lines": {
    "Spot": [
     "Contact."
@@ -987,8 +929,6 @@
   }
  },
  "BigTony": {
-  "voice": "a young adult man with a low pitch and a portuguese accent",
-  "seed": 130,
   "lines": {
    "Spot": [
     "Who sent these guys?"
@@ -1021,8 +961,6 @@
   }
  },
  "Mayhem": {
-  "voice": "a young adult woman with a high pitch and an american accent",
-  "seed": 131,
   "lines": {
    "Spot": [
     "Ooh, playtime!"
@@ -1055,8 +993,6 @@
   }
  },
  "RazorTom": {
-  "voice": "a young adult man with a low pitch and a british accent",
-  "seed": 132,
   "lines": {
    "Spot": [
     "Steady. We have company."
@@ -1089,8 +1025,6 @@
   }
  },
  "RedMask": {
-  "voice": "a middle-aged man with a moderate pitch and a british accent",
-  "seed": 133,
   "lines": {
    "Spot": [
     "Easy. We've got eyes on us."
@@ -1123,8 +1057,6 @@
   }
  },
  "Nitro": {
-  "voice": "a young adult man with a very low pitch and a canadian accent",
-  "seed": 134,
   "lines": {
    "Spot": [
     "Here they come. Hold the line."
@@ -1157,8 +1089,6 @@
   }
  },
  "Jackdaw": {
-  "voice": "a young adult man with a moderate pitch and a british accent",
-  "seed": 1135,
   "lines": {
    "Spot": [
     "Ah, company! How delightful!"
@@ -1191,8 +1121,6 @@
   }
  },
  "Stitches": {
-  "voice": "a young adult woman with a low pitch and a portuguese accent",
-  "seed": 136,
   "lines": {
    "Spot": [
     "Careful, everyone, they're here!"
@@ -1225,8 +1153,6 @@
   }
  },
  "Grove": {
-  "voice": "a middle-aged man with a very low pitch and a canadian accent",
-  "seed": 137,
   "lines": {
    "Spot": [
     "Look alive, they're coming!"
@@ -1259,8 +1185,6 @@
   }
  },
  "Tarot": {
-  "voice": "an elderly woman with a low pitch and a british accent",
-  "seed": 138,
   "lines": {
    "Spot": [
     "I saw this coming."
@@ -1293,8 +1217,6 @@
   }
  },
  "Cleaner": {
-  "voice": "an elderly man with a low pitch and a canadian accent",
-  "seed": 139,
   "lines": {
    "Spot": [
     "Heads up. Company."
@@ -1327,8 +1249,6 @@
   }
  },
  "Prowler": {
-  "voice": "a young adult woman with a low pitch and an american accent",
-  "seed": 140,
   "lines": {
    "Spot": [
     "Ooh, someone's spoiling my fun."
@@ -1361,8 +1281,6 @@
   }
  },
  "Thorn": {
-  "voice": "a middle-aged woman with a moderate pitch and an american accent",
-  "seed": 141,
   "lines": {
    "Spot": [
     "Weeds in my garden."
@@ -1395,8 +1313,6 @@
   }
  },
  "MadDog": {
-  "voice": "a middle-aged man with a moderate pitch and a japanese accent",
-  "seed": 1142,
   "lines": {
    "Spot": [
     "Ohh, a fight! Finally!"
@@ -1429,8 +1345,6 @@
   }
  },
  "Tower": {
-  "voice": "a middle-aged man with a low pitch and a russian accent, elegant",
-  "seed": 143,
   "lines": {
    "Spot": [
     "We have unexpected guests."
@@ -1463,8 +1377,6 @@
   }
  },
  "Dragon": {
-  "voice": "a middle-aged man with a low pitch and a japanese accent",
-  "seed": 144,
   "lines": {
    "Spot": [
     "Here they come."
@@ -1497,8 +1409,6 @@
   }
  },
  "Phantom": {
-  "voice": "a young adult man with a moderate pitch and a japanese accent",
-  "seed": 145,
   "lines": {
    "Spot": [
     "Oh my, visitors!"

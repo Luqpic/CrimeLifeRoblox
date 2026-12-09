@@ -59,3 +59,6 @@ Calls about panels, the HUD, toasts and the camera. The code is in [[HUD and UI 
 - **2026-09-18: no death scrim**: in game it dimmed the whole HUD and read as a fault. [[FPS-Figma-UI-Bugfix-Pass-4]]
 - **2026-09-18: panels close with the X button**, "as asked". [[FPS-Figma-UI-Bugfix-Pass-3]]
 - **2026-09-16: inventory slots and category tabs stay silent on hover** (crossing the panel chimed several times). [[FPS-Shop-Hover-Sound]]
+
+## Outlines and the crew strip (2026-12-10)
+[[70 Batches/2026-12-10 Crew AI Bodyguard Revive Commands Strip Outlines|2026-12-10 Crew AI Bodyguard Revive Commands Strip Outlines]]. Outlines are occluded (no seeing through walls in fights) and capped at 24 of Roblox's 31 Highlights. The crew strip lives top left (under MENU on touch) so the thumbstick and fire buttons stay clear; its buttons hold a 44 px touch target.

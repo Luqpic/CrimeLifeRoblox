@@ -56,7 +56,7 @@ local function makeMarks(head: BasePart): Marks
 	pill.Name = "FinishThem"
 	pill.Adornee = head
 	pill.Size = UDim2.fromOffset(240, 160)
-	pill.StudsOffset = Vector3.new(0, 2.1, 0)
+	pill.StudsOffsetWorldSpace = Vector3.new(0, 2.1, 0) -- (world space: straight above the head from any camera angle; a StudsOffset leans with the camera, 2026-12-10)
 	pill.AlwaysOnTop = false -- (as the nameplate: an always-on-top billboard was never drawn in the screen captures)
 	pill.MaxDistance = SHOW_RANGE
 	pill.LightInfluence = 0
@@ -103,7 +103,7 @@ local function makeMarks(head: BasePart): Marks
 	stars.Name = "DazedStars"
 	stars.Adornee = head
 	stars.Size = UDim2.fromScale(3, 1.2)
-	stars.StudsOffset = Vector3.new(0, 0.95, 0)
+	stars.StudsOffsetWorldSpace = Vector3.new(0, 0.95, 0) -- (world space: straight above the head from any camera angle; a StudsOffset leans with the camera, 2026-12-10)
 	stars.MaxDistance = SHOW_RANGE
 	stars.LightInfluence = 0
 	stars.ResetOnSpawn = false

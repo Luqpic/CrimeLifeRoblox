@@ -291,6 +291,12 @@ The full wording of each request is in [[Original Prompts]]; every picker answer
 - **Every sound designed:** "design a SFX for each sound in teh game stretching from GUI buttons, to fights to objects to crew to NPCs". Then "we will revamp the whole sound design in teh game. Change every single existing sound too. Use this repo too to enhance the sfx experience" (earshot). Pickers: "Mix", "Real world, punchy UI", voices "Police" and "Gangs", "earshot, shaped per gun", "Foley clicks, keep stingers", "Listening models", "City ambience" (footsteps kept).
 - **Crew voices:** "for the crew members, use real voice lines from their fictional counterparts": refused (copyrighted clips, real actors' voices); picker "Original lines, own voices". [[90 Reference/Original Prompts/Tycoon/2026-12-09 Car Exit Logos Own Car Crew Robs Sound Pass VoiceStudio|prompt]] [[70 Batches/2026-12-09 Sound Overhaul earshot Voices|2026-12-09 Sound Overhaul earshot Voices]]
 
+## Crew AI, outlines, voices out (2026-12-10)
+- Voices: "Remove the voice line, they are hideous."
+- Crew: "The crew member AI is kinda stupid"; "one of them totally disappeared despite me telling them to follow me"; "they need to be professional in Obbies and puzzles"; "the crew didn't even help me" (guards after the lasers); "if a crew can't fight, don't give them weapons"; "I just don't feel teh crew being useful especially when I am robbing places or having PVP with the police ... Overcome this."
+- UI: "the health bar and overhead gUI isn't vertically centered on top"; "The manager at slowfoods had a humanoid viewer, hide teh label"; "add highlights to ... every Humanoid in teh game".
+- Car: "teh car had no sound". [[90 Reference/Original Prompts/Tycoon/2026-12-10 Remove Voices Openverse SFX Car Sound Crew AI Overheads Highlights|prompt]] [[70 Batches/2026-12-10 Crew AI Bodyguard Revive Commands Strip Outlines|2026-12-10 Crew AI Bodyguard Revive Commands Strip Outlines]]
+
 ## Player text and content
 - No dash as punctuation in player text (OBT rule, 2026-10-25, carried over). [[Player-Facing Text]]
 - Keep blood non-realistic; ask before anything that could raise the maturity label. [[Content Maturity Rules]]

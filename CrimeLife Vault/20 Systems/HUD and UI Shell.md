@@ -155,3 +155,9 @@ A button with a `KitIcon` attribute (an image id) becomes an icon tile in `Kit.a
 
 ## The Store icon (2026-12-09 evening)
 The cart (`96716975603193`) never renders (its review status: re-uploading returns the same id). `UI.Icons.Store` and the four objects that had it baked in use the cash stack (`98702581211323`) until a new Store icon comes. A baked `Image` in StarterGui does not follow `UI.Icons`: change both. [[70 Batches/2026-12-09 Crew Car Exit Store Icon Own Car Damage|2026-12-09 Crew Car Exit Store Icon Own Car Damage]]
+
+## Crew strip, outlines, plates (2026-12-10)
+- `CrewStrip`: top left (under MENU on touch): ATTACK / REGROUP / HOLD (T Y U, D-pad) and a card per crew member (kind colour, name, kind, state, health, ability dot, DOWN timer).
+- `CharacterOutlines`: outlines by side on the nearest 24 characters within 120 studs (green yours, pale green others' crews, blue police, red gangs, white players, grey others), occluded.
+- Overheads over characters use `StudsOffsetWorldSpace` (a `StudsOffset` leans with the camera).
+- The player card shows SOUND CREDITS on your own card (where CHALLENGE CREW sits on others'). [[70 Batches/2026-12-10 Crew AI Bodyguard Revive Commands Strip Outlines|2026-12-10 Crew AI Bodyguard Revive Commands Strip Outlines]]

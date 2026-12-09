@@ -139,7 +139,7 @@ local function watchCivilian(model: Instance)
 			b.Name = "DownedBar"
 			b.Adornee = head :: BasePart
 			b.Size = BAR_SIZE
-			b.StudsOffset = Vector3.new(0, 2.4, 0)
+			b.StudsOffsetWorldSpace = Vector3.new(0, 2.4, 0) -- (world space: straight above the head from any camera angle; a StudsOffset leans with the camera, 2026-12-10)
 			b.AlwaysOnTop = true
 			b.MaxDistance = 120
 			local back = Instance.new("Frame")

@@ -209,3 +209,8 @@ Cloning a module to dodge the Edit require cache breaks it when it uses `script.
 
 ## A service's live state isn't in an `execute_luau` require (2026-12-08 late)
 Like the test hydrators ([[Unit Test Runner]]), a module required from `execute_luau` is a fresh copy: `CivilianService.civs` was empty though 39 civilians walked, so `film` found no one. Drive a live check through the real path instead, here `Combat.Remotes.Finish:FireServer(model, "Finish")` from the Client datamodel. [[70 Batches/2026-12-08 Late Grey Arms Roblox Heads Ten Finishers Optimisation|2026-12-08 Late Grey Arms Roblox Heads Ten Finishers Optimisation]]
+
+## A local function used before its line is nil (2026-12-10)
+- **Symptom:** "attempt to call a nil value" in a method declared above a helper (19 heist specs failed).
+- **Cause:** `local function markHeist` was declared below `BankInstance:_seal`, which used it: a local is in scope only after its line, so `_seal` looked up a global.
+- **Fix:** declare helpers above their first user. [[70 Batches/2026-12-10 Crew AI Bodyguard Revive Commands Strip Outlines|2026-12-10 Crew AI Bodyguard Revive Commands Strip Outlines]]

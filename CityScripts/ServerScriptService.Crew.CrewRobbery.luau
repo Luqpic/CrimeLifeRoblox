@@ -154,6 +154,7 @@ function CrewRobbery.capFor(member: any, bank: any): number
 end
 
 -- An entrance to hold while its owner robs, for a member that cannot rob (CrewService's postOf), else nil.
+CrewRobbery.GUARD_LEASH = 60
 function CrewRobbery.post(member: any): Vector3?
 	if CrewConfig.canRob(member.key) or not CrewRobbery.ROB_ORDERS[member.order] then
 		return nil
@@ -166,7 +167,15 @@ function CrewRobbery.post(member: any): Vector3?
 	if #spots == 0 then
 		return nil
 	end
-	return spots[(member.index - 1) % #spots + 1]
+	local spot = spots[(member.index - 1) % #spots + 1]
+	-- only while its owner is near it, on its floor (2026-12-10, developer: "I was robbing the bank and one of them
+	-- totally disappeared despite me telling them to follow me": it held the bank's door while its owner took the vault
+	-- teleporter); otherwise it follows
+	local root = ownerRoot(member.owner)
+	if not root or (root.Position - spot).Magnitude > CrewRobbery.GUARD_LEASH or math.abs(root.Position.Y - spot.Y) > 15 then
+		return nil
+	end
+	return spot
 end
 
 -- CrewService's tick, before anything else: rob for its owner (see the top). True while busy with it.

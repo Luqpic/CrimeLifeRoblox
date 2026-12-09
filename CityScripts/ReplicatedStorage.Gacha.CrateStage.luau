@@ -783,27 +783,6 @@ function CrateStage.hero(result: any, cards: { Part })
 	sting.Ended:Once(function()
 		sting:Destroy()
 	end)
-	-- and says hello in its own voice once the sting has hit (the sound overhaul, 2026-12-09: Crew.Lines Recruit,
-	-- UI.VoiceLines Crew_<Key>; a key without a voice yet stays quiet)
-	task.delay(0.9, function()
-		local voices = require(ReplicatedStorage:WaitForChild("UI"):WaitForChild("VoiceLines")) :: any
-		local said = require(ReplicatedStorage:WaitForChild("Crew"):WaitForChild("Lines")) :: any
-		local voice = voices["Crew_" .. tostring(result.key)]
-		local text = said[result.key] and said[result.key].Recruit and said[result.key].Recruit[1]
-		local region = voice and text and voice.lines[text]
-		if region and model.Parent then
-			local hello = Instance.new("Sound")
-			hello.SoundId = voice.id
-			hello.PlaybackRegionsEnabled = true
-			hello.PlaybackRegion = NumberRange.new(region[1], region[1] + region[2])
-			hello.Volume = 0.9
-			hello.Parent = workspace.CurrentCamera
-			hello:Play()
-			task.delay(region[2] + 0.5, function()
-				hello:Destroy()
-			end)
-		end
-	end)
 	if rank >= 4 then
 		shake(1.6, 0.45)
 		UiParticles.rain("Coin", Color3.new(1, 1, 1), 1.6, 24)

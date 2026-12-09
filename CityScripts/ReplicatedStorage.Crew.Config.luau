@@ -720,4 +720,42 @@ function Config.memberStats(key: string, level: number, stars: number, bossOut: 
 	return base * (trait.hp or 1), base * (trait.damage or 1) * boss
 end
 
+-- ===== Kinds (2026-12-10, crew AI pass; developer: "labels of what kind of crew they are (fighter, healer, ect.)") =====
+-- Each character's kind from its role (a healer by its heal: Config.HEALERS), on its plate and the HUD strip, and what
+-- Crew.CrewTactics leans on: HACKER and THIEF help with heist puzzles, TANK and the strong FIGHTERs carry your load.
+Config.CLASSES = {
+	FIGHTER = { "Bruiser", "Shooter", "Brawler", "Heavy shooter", "Marksman", "Demolition", "Assassin", "Enforcer", "Outlaw",
+		"Silent assassin", "Agent of chaos", "Hitman", "Heavy gunner", "Mad dog", "Dragon of Dojima", "Cleaner", "All-rounder" },
+	TANK = { "Tank", "Juggernaut" },
+	HEALER = { "Medic", "Healer" },
+	HACKER = { "Hacker", "Mastermind", "Chemist" },
+	THIEF = { "Register thief", "Safecracker", "Stealth", "Infiltrator", "Cat burglar", "Gentleman thief", "Heist planner",
+		"Heist leader" },
+	DRIVER = { "Runner", "Driver", "Getaway ace", "Getaway driver" },
+	SUPPORT = { "Lookout", "Distraction", "Fixer", "Family boss", "Bookmaker", "Pirate captain", "Street boss" },
+}
+Config.CLASS_COLORS = {
+	FIGHTER = Color3.fromRGB(235, 90, 70), TANK = Color3.fromRGB(150, 160, 175), HEALER = Color3.fromRGB(120, 230, 120),
+	HACKER = Color3.fromRGB(80, 200, 255), THIEF = Color3.fromRGB(255, 190, 46), DRIVER = Color3.fromRGB(255, 140, 60),
+	SUPPORT = Color3.fromRGB(190, 140, 255),
+}
+Config.STRONG = { Tank = true, Juggernaut = true, Bruiser = true, ["Heavy shooter"] = true, ["Heavy gunner"] = true, Enforcer = true }
+local classOfRole: { [string]: string } = {}
+for class, roles in Config.CLASSES do
+	for _, role in roles do
+		classOfRole[role] = class
+	end
+end
+function Config.classOf(key: string): string
+	if Config.HEALERS[Config.ability(key)] then
+		return "HEALER"
+	end
+	local c = Config.byKey[key]
+	return c and classOfRole[c.role] or "SUPPORT"
+end
+function Config.isStrong(key: string): boolean
+	local c = Config.byKey[key]
+	return c ~= nil and Config.STRONG[c.role] == true
+end
+
 return Config

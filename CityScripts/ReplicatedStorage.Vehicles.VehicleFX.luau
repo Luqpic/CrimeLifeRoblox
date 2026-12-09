@@ -218,7 +218,7 @@ function VehicleFX:update(state: State)
 	end
 	if driven then
 		engine.PlaybackSpeed = 0.7 + (state.rpm or 0.3) * 0.9 + (if boost then 0.25 else 0)
-		engine.Volume = 0.22 + math.min(state.speed / 200, 0.3)
+		engine.Volume = 0.6 + math.min(state.speed / 200, 0.35) -- (was 0.22 + up to 0.3: the developer heard no engine, 2026-12-10)
 	end
 end
 

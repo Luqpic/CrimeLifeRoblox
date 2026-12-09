@@ -1,0 +1,332 @@
+--!strict
+-- Your crew at a glance, and orders without a menu (2026-12-10, crew AI pass; pickers "Crew status strip" and "Quick
+-- commands"). Top left (under MENU on a touch screen, where the thumbstick and the fire buttons never are): a header
+-- with three orders and a card per member out with you (within NEAR studs, or down):
+--   card    its kind's colour (Crew.Config.CLASS_COLORS), name, kind, what it is doing (character attribute CrewState,
+--           Crew.CrewService), a health bar, a dot lit while its ability is ready (AbilityReadyAt, Crew.CrewAbilities);
+--           down: "DOWN 12s" (player attribute CrewBack<slot>)
+--   orders  ATTACK (T, pad D-pad left): whoever is under your crosshair becomes the crew's first target; REGROUP (Y,
+--           D-pad right): back to you now; HOLD (U, D-pad down): wait here. The CrewCommand remote (Crew.CrewTactics
+--           checks every one).
+-- Sized by Kit.hudScale like the HUD column, buttons never under 44 px on a touch screen.
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
+local Workspace = game:GetService("Workspace")
+
+local Kit = require(ReplicatedStorage:WaitForChild("UI"):WaitForChild("Kit"))
+local CrewConfig = require(ReplicatedStorage:WaitForChild("Crew"):WaitForChild("Config"))
+local Sounds = require(ReplicatedStorage.UI:WaitForChild("Sounds"))
+local command = ReplicatedStorage.Crew:WaitForChild("CrewCommand") :: RemoteEvent
+
+local NEAR = 200
+local SLOTS = 5
+local me = Players.LocalPlayer
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "CrewStripGui"
+gui.ResetOnSpawn = false
+gui.DisplayOrder = 2
+gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+
+local root = Instance.new("Frame")
+root.Name = "Strip"
+root.BackgroundTransparency = 1
+root.AutomaticSize = Enum.AutomaticSize.XY
+root.Parent = gui
+local scale = Instance.new("UIScale")
+scale.Parent = root
+local list = Instance.new("UIListLayout")
+list.Padding = UDim.new(0, 6)
+list.SortOrder = Enum.SortOrder.LayoutOrder
+list.Parent = root
+
+local header = Instance.new("Frame")
+header.Name = "Orders"
+header.BackgroundTransparency = 1
+header.Size = UDim2.fromOffset(240, 40)
+header.LayoutOrder = 0
+header.Parent = root
+local hlist = Instance.new("UIListLayout")
+hlist.FillDirection = Enum.FillDirection.Horizontal
+hlist.Padding = UDim.new(0, 6)
+hlist.VerticalAlignment = Enum.VerticalAlignment.Center
+hlist.SortOrder = Enum.SortOrder.LayoutOrder
+hlist.Parent = header
+
+local buttons = 0
+local function orderButton(name: string, text: string, key: string, colour: string): TextButton
+	local b = Instance.new("TextButton")
+	b.Name = name
+	buttons += 1
+	b.LayoutOrder = buttons
+	b.Size = UDim2.fromOffset(76, 40)
+	b.Text = text
+	b.TextSize = 15
+	b.Font = Enum.Font.GothamBlack
+	b.TextColor3 = Color3.new(1, 1, 1)
+	b.BackgroundColor3 = Color3.fromRGB(30, 36, 64)
+	b.AutoButtonColor = true
+	b.Parent = header
+	local k = Instance.new("TextLabel")
+	k.Name = "Key"
+	k.BackgroundTransparency = 1
+	k.Size = UDim2.new(1, 0, 0, 12)
+	k.Position = UDim2.new(0, 0, 1, -13)
+	k.Text = key
+	k.TextSize = 10
+	k.Font = Enum.Font.GothamBold
+	k.TextColor3 = Color3.fromRGB(255, 210, 90)
+	k.Parent = b
+	pcall(Kit.skin, b, colour, {})
+	pcall(Kit.text, b)
+	return b
+end
+local attackButton = orderButton("Attack", "ATTACK", "T", "ButtonRed")
+local regroupButton = orderButton("Regroup", "REGROUP", "Y", "ButtonNavy")
+local holdButton = orderButton("Hold", "HOLD", "U", "ButtonNavy")
+
+local status = Instance.new("TextLabel")
+status.Name = "Said"
+status.BackgroundTransparency = 1
+status.Size = UDim2.fromOffset(240, 16)
+status.LayoutOrder = 1
+status.Text = ""
+status.TextSize = 13
+status.Font = Enum.Font.GothamBold
+status.TextColor3 = Color3.fromRGB(255, 210, 90)
+status.TextXAlignment = Enum.TextXAlignment.Left
+status:SetAttribute("KitKeepAlign", true)
+status.Visible = false
+status.Parent = root
+pcall(Kit.text, status)
+
+type Card = { frame: Frame, stripe: Frame, name: TextLabel, kind: TextLabel, state: TextLabel, fill: Frame, dot: Frame }
+local cards: { Card } = {}
+for i = 1, SLOTS do
+	local f = Instance.new("Frame")
+	f.Name = "Member" .. i
+	f.Size = UDim2.fromOffset(240, 46)
+	f.BackgroundColor3 = Color3.fromRGB(24, 28, 52)
+	f.BackgroundTransparency = 0.15
+	f.LayoutOrder = 1 + i
+	f.Visible = false
+	f.Parent = root
+	pcall(Kit.skin, f, "HudCard", {})
+	local stripe = Instance.new("Frame")
+	stripe.Name = "Kind"
+	stripe.BorderSizePixel = 0
+	stripe.Size = UDim2.new(0, 5, 1, -12)
+	stripe.Position = UDim2.fromOffset(7, 6)
+	stripe.Parent = f
+	local function label(name: string, x: number, y: number, w: number, size: number, align: Enum.TextXAlignment): TextLabel
+		local l = Instance.new("TextLabel")
+		l.Name = name
+		l.BackgroundTransparency = 1
+		l.Position = UDim2.fromOffset(x, y)
+		l.Size = UDim2.fromOffset(w, size + 2)
+		l.TextSize = size
+		l.Font = Enum.Font.GothamBold
+		l.TextColor3 = Color3.new(1, 1, 1)
+		l.TextXAlignment = align
+		l.TextTruncate = Enum.TextTruncate.AtEnd
+		l:SetAttribute("KitKeepAlign", true) -- (Kit.text centres a label otherwise)
+		l.Parent = f
+		pcall(Kit.text, l)
+		return l
+	end
+	local name = label("Name", 18, 5, 120, 14, Enum.TextXAlignment.Left)
+	local kind = label("Class", 18, 21, 90, 10, Enum.TextXAlignment.Left)
+	local state = label("Doing", 110, 5, 108, 12, Enum.TextXAlignment.Right)
+	local track = Instance.new("Frame")
+	track.Name = "Health"
+	track.BorderSizePixel = 0
+	track.BackgroundColor3 = Color3.fromRGB(12, 14, 28)
+	track.Position = UDim2.fromOffset(110, 26)
+	track.Size = UDim2.fromOffset(108, 8)
+	track.Parent = f
+	local fill = Instance.new("Frame")
+	fill.Name = "Fill"
+	fill.BorderSizePixel = 0
+	fill.BackgroundColor3 = Color3.fromRGB(150, 230, 90)
+	fill.Size = UDim2.fromScale(1, 1)
+	fill.Parent = track
+	local dot = Instance.new("Frame")
+	dot.Name = "Ability"
+	dot.Size = UDim2.fromOffset(8, 8)
+	dot.Position = UDim2.fromOffset(224, 27)
+	dot.BorderSizePixel = 0
+	dot.Parent = f
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(1, 0)
+	corner.Parent = dot
+	cards[i] = { frame = f, stripe = stripe, name = name, kind = kind, state = state, fill = fill, dot = dot }
+end
+
+gui.Parent = me:WaitForChild("PlayerGui")
+
+------------------------------------------------------------------------------------------------ layout
+local function layout()
+	local touch = UserInputService.PreferredInput == Enum.PreferredInput.Touch or me:GetAttribute("DebugTouchLayout") == true
+	local s = Kit.hudScale() * 1.25
+	scale.Scale = math.clamp(s, 0.7, 1.15)
+	-- a touch screen: under MENU and the cash readout, buttons kept at a 44 px touch target
+	root.Position = if touch then UDim2.fromOffset(16, 120) else UDim2.fromOffset(16, 10)
+	local h = if touch then math.max(40, 44 / scale.Scale) else 40
+	for _, b in { attackButton, regroupButton, holdButton } do
+		b.Size = UDim2.fromOffset(76, h)
+		local key = b:FindFirstChild("Key") :: TextLabel?
+		if key then
+			key.Visible = not touch
+		end
+	end
+	header.Size = UDim2.fromOffset(240, h)
+end
+layout()
+UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(layout)
+me:GetAttributeChangedSignal("DebugTouchLayout"):Connect(layout)
+Workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(layout)
+
+------------------------------------------------------------------------------------------------ orders
+local saidUntil = 0
+local function say(text: string)
+	status.Text = text
+	status.Visible = true
+	saidUntil = os.clock() + 2
+end
+
+local function mine(model: Model): boolean
+	return model:GetAttribute("Faction") == "Crew" and model:GetAttribute("CrewOwner") == me.UserId
+end
+
+-- who is under the crosshair: the ray first, else the hostile nearest the aim within AIM_CONE degrees
+local AIM_CONE = math.cos(math.rad(8))
+local aimParams = RaycastParams.new()
+aimParams.FilterType = Enum.RaycastFilterType.Exclude
+local function pointedAt(): Model?
+	local camera = Workspace.CurrentCamera
+	local from, look = camera.CFrame.Position, camera.CFrame.LookVector
+	aimParams.FilterDescendantsInstances = { me.Character :: Instance }
+	local hit = Workspace:Raycast(from, look * 300, aimParams)
+	local model = hit and hit.Instance:FindFirstAncestorOfClass("Model")
+	while model and not model:FindFirstChildOfClass("Humanoid") do
+		model = model:FindFirstAncestorOfClass("Model")
+	end
+	if model and not mine(model) and not Players:GetPlayerFromCharacter(model) then
+		return model
+	end
+	local best, bestDot = nil, AIM_CONE
+	local enemies = Workspace:FindFirstChild("Enemies")
+	for _, m in if enemies then enemies:GetChildren() else {} do
+		local r = m:IsA("Model") and m:FindFirstChild("HumanoidRootPart") :: BasePart?
+		if r and not mine(m :: Model) and (r.Position - from).Magnitude < 150 then
+			local d = (r.Position - from).Unit:Dot(look)
+			if d > bestDot then
+				best, bestDot = m :: Model, d
+			end
+		end
+	end
+	return best
+end
+
+local function attack()
+	local target = pointedAt()
+	if target then
+		command:FireServer("attack", target)
+		Sounds.play("Confirm")
+		say("Crew: on them!")
+	else
+		Sounds.play("Denied")
+		say("Aim at someone first")
+	end
+end
+local function regroup()
+	command:FireServer("regroup")
+	Sounds.play("Confirm")
+	say("Crew: regrouping on you")
+end
+local function hold()
+	command:FireServer("hold")
+	Sounds.play("Confirm")
+	say("Crew: holding here")
+end
+attackButton.Activated:Connect(attack)
+regroupButton.Activated:Connect(regroup)
+holdButton.Activated:Connect(hold)
+UserInputService.InputBegan:Connect(function(input, processed)
+	if processed then
+		return
+	end
+	local k = input.KeyCode
+	if k == Enum.KeyCode.T or k == Enum.KeyCode.DPadLeft then
+		attack()
+	elseif k == Enum.KeyCode.Y or k == Enum.KeyCode.DPadRight then
+		regroup()
+	elseif k == Enum.KeyCode.U or k == Enum.KeyCode.DPadDown then
+		hold()
+	end
+end)
+
+------------------------------------------------------------------------------------------------ cards
+local lastName: { [number]: string } = {}
+local lastKey: { [number]: string } = {}
+local GREEN, RED = Color3.fromRGB(150, 230, 90), Color3.fromRGB(235, 70, 60)
+while true do
+	local bySlot: { [number]: Model } = {}
+	local enemies = Workspace:FindFirstChild("Enemies")
+	local myRoot = me.Character and me.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	for _, m in if enemies then enemies:GetChildren() else {} do
+		if m:IsA("Model") and mine(m) then
+			local slot = tonumber(m:GetAttribute("CrewSlot"))
+			local r = m:FindFirstChild("HumanoidRootPart") :: BasePart?
+			if slot and r and myRoot and (r.Position - myRoot.Position).Magnitude <= NEAR then
+				bySlot[slot] = m
+			end
+		end
+	end
+	local now = Workspace:GetServerTimeNow()
+	local any = false
+	for i, card in cards do
+		local m = bySlot[i]
+		local backAt = tonumber(me:GetAttribute(`CrewBack{i}`))
+		if m then
+			local key = tostring(m:GetAttribute("CrewKey") or "")
+			lastName[i] = tostring(m:GetAttribute("CrewName") or key)
+			lastKey[i] = key
+		end
+		local down = not m and backAt ~= nil and backAt > now and lastName[i] ~= nil
+		card.frame.Visible = m ~= nil or down
+		if not card.frame.Visible then
+			continue
+		end
+		any = true
+		local key = lastKey[i] or ""
+		local class = CrewConfig.classOf(key)
+		card.stripe.BackgroundColor3 = CrewConfig.CLASS_COLORS[class] or Color3.new(1, 1, 1)
+		card.name.Text = string.upper(lastName[i] or "")
+		card.kind.Text = class
+		card.kind.TextColor3 = CrewConfig.CLASS_COLORS[class] or Color3.new(1, 1, 1)
+		if down then
+			card.state.Text = `DOWN {math.ceil((backAt :: number) - now)}s`
+			card.state.TextColor3 = RED
+			card.fill.Size = UDim2.fromScale(0, 1)
+			card.dot.BackgroundColor3 = Color3.fromRGB(70, 70, 80)
+		else
+			local humanoid = (m :: Model):FindFirstChildOfClass("Humanoid")
+			local share = if humanoid then math.clamp(humanoid.Health / math.max(humanoid.MaxHealth, 1), 0, 1) else 0
+			card.fill.Size = UDim2.fromScale(share, 1)
+			card.fill.BackgroundColor3 = if share < 0.35 then RED else GREEN
+			local doing = tostring((m :: Model):GetAttribute("CrewState") or "Following")
+			card.state.Text = string.upper(doing)
+			card.state.TextColor3 = if doing == "Fighting" then Color3.fromRGB(255, 150, 90)
+				elseif doing == "Reviving" then GREEN else Color3.fromRGB(210, 215, 235)
+			local readyAt = tonumber((m :: Model):GetAttribute("AbilityReadyAt")) or 0
+			card.dot.BackgroundColor3 = if readyAt <= now then Color3.fromRGB(255, 200, 50) else Color3.fromRGB(70, 70, 80)
+		end
+	end
+	header.Visible = any
+	if os.clock() > saidUntil then
+		status.Visible = false
+	end
+	task.wait(0.25)
+end

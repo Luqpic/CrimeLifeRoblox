@@ -28,13 +28,8 @@ The game's sounds and where each comes from. Since 2026-12-09 evening the whole 
 3. **Generate:** `python3 gen_luau.py` writes `UI.SoundIds` (every house sound by name; UIFoley overrides the synthesized UI of the same name; world names; ambience as `Amb<Name>`), `UI.VoiceLines` (each voice's file id and each line's start and length) and `Crew.Lines` (each crew character's lines by event). Never edit those three by hand.
 4. **Push** the generated modules and any script that changed; Sound objects placed in the world are re-pointed by id in Studio (the maps are in the batch note).
 
-## Voices
-- **Who:** police (PoliceA, PoliceB, PoliceC: one per officer, picked per client), the six gangs (Thug, Offender, Disrupters, Smuggler, Bandits, Saboteur, by `EnemyTemplate`), and every crew character in its own voice (`Crew_<CrewKey>`). Civilians: none.
-- **What they say:** the police say `PoliceBrain.LINES`, the gangs `Callouts.LINES` gang*, the crew their own lines from `Art/Audio/crew_voices.json` (original lines in each character's spirit, no quotes from the source; kid-safe; events Spot, Taunt, Reload, Hurt, Kill, Finish, Cheer, Rob, Recruit). A crew member's event without its own line (Throw) falls back to the shared crew line, unvoiced.
-- **Made:** each voice designed in VoiceStudio (`/design/describe` then `POST /profiles` kind design; the crew and Disrupters with a fixed seed for a distinct identity), every line spoken with `engine=omnivoice` (the app's active engine csm-1b is gated), levelled to -16 dB RMS, the police radio lines band-passed, packed into one file per voice with 0.3 s gaps. **Never** a clone of a real actor or of the developer's own voice profiles.
-- **Unvoiced:** a line every take of which misread goes into `Voices/skip.json`; `voices.py` leaves it out of the file, so its bubble shows without a voice (22 lines on 2026-12-09).
-- **Checked:** every line transcribed back by Whisper large-v3 turbo (mlx, local) and compared word for word (contractions and numbers normalized); a wrong line is made again with other seeds, then with "!" spoken as "." (`scratchpad line_check.py --fix`, the method is in the batch note). Grunt lines (Ugh!, Ow!) are not transcribed.
-- **Played:** `PoliceClient.speak` on each callout bubble: a Sound in the speaker's Head with the voice's file and `PlaybackRegion` = the line, 3D, RollOff 12 to 140 studs, a new line from the same speaker cuts the last. `CrateStage.hero` plays a new recruit's Recruit line 0.9 s after its sting.
+## Voices (removed 2026-12-10)
+The VoiceStudio voices (police, gangs, 45 crew) were removed at the developer's word ("they are hideous"): `UI.VoiceLines`, `PoliceClient.speak`, the recruit hello, `Art/Audio/Voices` and `voices.py` are gone. The speech bubbles stay; the crew's own lines (`crew_voices.json`, `Crew.Lines`) show unvoiced. The way it was built and checked is in [[2026-12-09 Sound Overhaul earshot Voices]]. [[70 Batches/2026-12-10 Crew AI Bodyguard Revive Commands Strip Outlines|2026-12-10 Crew AI Bodyguard Revive Commands Strip Outlines]]
 
 ## Where each sound plays
 | Sound | Where |

@@ -957,6 +957,8 @@ function CrewAbilities.step(owner: Player, crew: { any }, now: number, ctx: any)
 		end
 		if cd[key] ~= cdBefore and (cd[key] or 0) > now then -- it just used its ability: the grin (Crew.Faces, 2026-12-08)
 			ai.character:SetAttribute("AbilityAt", Workspace:GetServerTimeNow())
+			-- and when it is ready again, for the HUD strip (2026-12-10, StarterPlayerScripts.CrewStrip)
+			ai.character:SetAttribute("AbilityReadyAt", Workspace:GetServerTimeNow() + (cd[key] - now))
 		end
 	end
 	local character = owner.Character

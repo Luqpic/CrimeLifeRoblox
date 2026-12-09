@@ -270,3 +270,7 @@ A city block's edges are lined with buildings: the median height of its points w
 ## An NPC's Tool Idle and Shoot play half and half (2026-12-09)
 On an NPC, `CharacterAnimationController`'s generic path loads every child of `Tool.Animations` at one priority (CombatAction). The fallback shot plays a random `Shoot*` track with `Play(0)` and ignores speed. So during a shot the Idle (the hold) and the Shoot blend 50/50: a Shoot drawn as a different pose lands halfway between the two. Draw an NPC's Shoot as its hold plus a kick (`Crew.WeaponAnims`). [[70 Batches/2026-12-09 Crew Weapon Animations|2026-12-09 Crew Weapon Animations]]
 
+## TakeDamage does nothing through a ForceField (2026-12-10)
+- **Symptom:** a test's lethal hit left the player at full health yet the knock-down logic had run.
+- **Cause:** `Humanoid:TakeDamage` respects a ForceField (the spawn shield).
+- **Fix:** skip side effects when the character has a ForceField (`PlayerRevive.absorb`). [[70 Batches/2026-12-10 Crew AI Bodyguard Revive Commands Strip Outlines|2026-12-10 Crew AI Bodyguard Revive Commands Strip Outlines]]

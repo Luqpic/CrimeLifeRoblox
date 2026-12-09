@@ -169,6 +169,15 @@ local function flingRagdoll(taggedHumanoid: Humanoid, direction: Vector3, speed:
 	end)
 end
 
+-- A player's crew picks them up (2026-12-10, Crew.PlayerRevive): every hit's damage goes through its absorb first.
+local reviveModule: any = nil
+local function revive(): any
+	if not reviveModule then
+		reviveModule = require(game:GetService("ServerScriptService").Crew.PlayerRevive)
+	end
+	return reviveModule
+end
+
 local ShotResolver = {}
 -- (shooter, humanoid, damage, at) -> the hit's damage multiplier, for an NPC shooter: Crew.CrewAbilities sets it
 ShotResolver.hitHook = nil :: ((Instance, Humanoid, number, Vector3) -> number)?
@@ -395,7 +404,7 @@ local function applyBleed(shooter: Player | Model, taggedHumanoid: Humanoid, dur
 			end
 
 			DeathCause.note(taggedHumanoid, "bleed", shooter)
-			taggedHumanoid:TakeDamage(damagePerSecond)
+			taggedHumanoid:TakeDamage(revive().absorb(taggedHumanoid, damagePerSecond))
 			taggedEvent:Fire(shooter, taggedHumanoid, damagePerSecond)
 			-- Each tick shows the same floating number a direct hit does, so the player can see the
 			-- bleed working rather than watching a health bar drop for no visible reason. Never a
@@ -564,7 +573,7 @@ local function explode(shooter: Player | Model, weapon: Tool, position: Vector3,
 		local falloff = math.clamp(offset.Magnitude / radius, 0, 1)
 		local dealt = damage * (1 - (1 - edgeDamage) * falloff)
 		DeathCause.note(humanoid, "blast", shooter)
-		humanoid:TakeDamage(dealt)
+		humanoid:TakeDamage(revive().absorb(humanoid, dealt))
 		taggedEvent:Fire(shooter, humanoid, dealt)
 		if shooterIsPlayer then
 			damagedEvent:Fire(shooter, humanoid, dealt)
@@ -601,7 +610,7 @@ function ShotResolver.hurt(attacker: (Player | Model)?, humanoid: Humanoid, amou
 	if lethal then
 		humanoid.Health = 0
 	else
-		humanoid:TakeDamage(dealt)
+		humanoid:TakeDamage(revive().absorb(humanoid, dealt))
 	end
 	if attacker then
 		taggedEvent:Fire(attacker, humanoid, dealt)
@@ -771,7 +780,7 @@ function ShotResolver.resolveShot(request: ShotRequest): ShotResult
 		-- Player or an enemy character Model -- listeners must not assume Player.
 		healthAtShot[taggedHumanoid] = healthAtShot[taggedHumanoid] or taggedHumanoid.Health
 		DeathCause.note(taggedHumanoid, if isMeleeHit then "melee" else "shot", shooter)
-		taggedHumanoid:TakeDamage(appliedDamage)
+		taggedHumanoid:TakeDamage(revive().absorb(taggedHumanoid, appliedDamage))
 		taggedEvent:Fire(shooter, taggedHumanoid, appliedDamage)
 		-- Enemy hit reactions (combat, 2026-11-20): a player's hit on an NPC flashes and pushes it, a headshot staggers
 		-- it, a close shotgun blast knocks it down (HitReaction), once per shot per enemy. Since 2026-12-09 afternoon an

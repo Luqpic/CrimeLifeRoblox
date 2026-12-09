@@ -92,3 +92,6 @@ When the owner sits in a car (any seat of a model with a `DriveSeat`), their cre
 
 ## Your own car takes your damage (2026-12-09 evening)
 `CarHealth.mayHurt`: the owner's shots and blasts hurt their own car (developer: "I want it to get hurt"); nobody's from inside the car. [[70 Batches/2026-12-09 Crew Car Exit Store Icon Own Car Damage|2026-12-09 Crew Car Exit Store Icon Own Car Damage]]
+
+## Engine volume (2026-12-10)
+The developer heard no engine: it played at 0.22 on a quiet loop. `VehicleFX` now 0.6 plus up to 0.35 with speed; the Openverse batch brings a recorded engine. [[70 Batches/2026-12-10 Crew AI Bodyguard Revive Commands Strip Outlines|2026-12-10 Crew AI Bodyguard Revive Commands Strip Outlines]]

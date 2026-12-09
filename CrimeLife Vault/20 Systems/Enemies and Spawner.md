@@ -203,3 +203,6 @@ Developer: "it feels sluggish, unresponsive and not chaotic enough". [[70 Batche
 
 ## Voices and grunts (2026-12-09 evening)
 Police and the six gangs speak their callouts in designed voices (VoiceStudio): an officer one of three police voices, a gang its gang's voice by `EnemyTemplate` (`PoliceClient.speak`, `UI.VoiceLines`). Hit grunts (`NpcHitReact`, four) and death cries (`DeathGrunt`, three) are gang voices too. [[70 Batches/2026-12-09 Sound Overhaul earshot Voices|2026-12-09 Sound Overhaul earshot Voices]] · [[Audio]]
+
+## Crew and guards, labels, plates (2026-12-10)
+A crew fights its owner's heist guards (`EnemyAI.crewInHeist`, player attribute `InHeist`). Every NPC's Humanoid label is hidden (`CharacterOutlines`); the plates sit in world space over the head (`EnemyGUI.StudsOffsetWorldSpace`). Police and gang voices removed. [[70 Batches/2026-12-10 Crew AI Bodyguard Revive Commands Strip Outlines|2026-12-10 Crew AI Bodyguard Revive Commands Strip Outlines]]

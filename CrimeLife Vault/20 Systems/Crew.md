@@ -221,3 +221,13 @@ Every fighter holds and fires its weapon its own way, close to its own idle. [[7
 
 ## Voices (2026-12-09 evening)
 Each character speaks in its own designed voice (VoiceStudio, `Crew_<Key>`): 10 original lines over Spot, Taunt, Reload, Hurt, Kill, Finish, Cheer, Rob and Recruit (`Art/Audio/crew_voices.json`, generated into `Crew.Lines`). `Callouts.keyFor` picks the member's own line by its `CrewKey` (`crew_<Key>_<Event>`), `PoliceClient` plays the voice with the bubble, `CrateStage.hero` plays the Recruit line when it is won. Real lines from the games and films were asked for and refused (copyright, actors' voices). [[70 Batches/2026-12-09 Sound Overhaul earshot Voices|2026-12-09 Sound Overhaul earshot Voices]] · [[Audio]]
+
+## The AI pass (2026-12-10)
+[[70 Batches/2026-12-10 Crew AI Bodyguard Revive Commands Strip Outlines|2026-12-10 Crew AI Bodyguard Revive Commands Strip Outlines]]. `Crew.CrewTactics` (threats, commands, puzzle helpers) and `Crew.PlayerRevive` (you knocked down, picked up) beside `CrewService`.
+- **Threats first:** whoever hurts you or a member is everyone's target for 10 s; a member goes to one it can't see; fights against a threat last to 110 studs from you, others 60.
+- **Never lost:** falling 0.6 s, in a pit 14 studs under you, or stuck 3 s while following: put beside you in smoke. The entrance guard holds the door only while you're within 60 studs on its floor.
+- **Guards:** fair game in your heist (`InHeist`).
+- **Revive:** a lethal hit with a member within 90 studs downs you instead (crawl, no tools, 20 s to bleed out, once a minute); the nearest member kneels 2.5 s and you're up at 35%.
+- **Heists:** a Hacker or Thief helps with puzzles (more time, one more mistake); a strong member carries your load (x1.3); the Support member calls police coming in.
+- **Kinds:** `Config.classOf` on plates and the strip. **Orders:** ATTACK / REGROUP / HOLD (`CrewCommand`, T Y U, D-pad, the strip's buttons). **Strip:** `CrewStrip`, top left.
+- **Tougher:** x1 damage from police and gangs, back in 20 s. **Healers** heal you under 60%. **Can't fight:** no gun shown. **Voices** removed (bubbles stay).

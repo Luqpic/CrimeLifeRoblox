@@ -994,14 +994,20 @@ function EnemyAI:_hostileTo(model: Model): boolean
 		return false -- (peaceful: a crew member ordered to stay out of fights, crew B4; CrewHidden: Ghost's ability)
 	end
 	-- A player's crew and the police fight only while that player is wanted (2026-12-06, crew phase B2).
-	-- Heist guards (Police, WitnessRole Guard) and a crew leave each other alone: a crew's shot does not hurt a guard
-	-- (canDamageHumanoid: GuardsCleared needs players), so neither side starts it.
+	-- Heist guards (Police, WitnessRole Guard) and a crew fight only in that crew's owner's heist (since 2026-12-10, the
+	-- crew AI pass: before it they left each other alone and the crew watched its owner fight the vault guards).
 	if mine == POLICE_FACTION and theirs == "Crew" then
-		return self.character:GetAttribute("WitnessRole") ~= "Guard" and EnemyAI.crewWanted(model)
+		return if self.character:GetAttribute("WitnessRole") == "Guard" then EnemyAI.crewInHeist(model) else EnemyAI.crewWanted(model)
 	elseif mine == "Crew" and theirs == POLICE_FACTION then
-		return model:GetAttribute("WitnessRole") ~= "Guard" and EnemyAI.crewWanted(self.character)
+		return if model:GetAttribute("WitnessRole") == "Guard" then EnemyAI.crewInHeist(self.character) else EnemyAI.crewWanted(self.character)
 	end
 	return true
+end
+
+-- Whether a crew member's owner is in a heist (Heist.BankInstance's player attribute InHeist).
+function EnemyAI.crewInHeist(crew: Model): boolean
+	local owner = Players:GetPlayerByUserId(crew:GetAttribute("CrewOwner") or 0)
+	return owner ~= nil and owner:GetAttribute("InHeist") == true
 end
 
 -- Whether a crew member's owner (attribute CrewOwner, a UserId) is wanted; a seam for Crew_Test.

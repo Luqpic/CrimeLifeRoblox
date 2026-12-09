@@ -1,7 +1,7 @@
 ---
 type: reference
 tags: [start, in-progress]
-updated: 2026-12-09
+updated: 2026-12-10
 sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs Combat Stealth Gacha]]"]
 ---
 
@@ -10,7 +10,12 @@ sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs 
 **Read this first after a context compaction.** It holds the request in progress, every answer the developer gave, what is done and what is next. Update it after each step. When a part is finished, it moves to a batch note in `70 Batches/` and the line here says so.
 
 
-## NEWEST request (2026-12-09 evening): car exit, HUD logos, own car damage, crew robs with their own duffels, the sound pass (VoiceStudio voices). IN PROGRESS
+## NEWEST request (2026-12-10): voices out, every SFX from Openverse, car sound, crew AI, plates, NPC labels, outlines. IN PROGRESS
+Prompt, critique and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-10 Remove Voices Openverse SFX Car Sound Crew AI Overheads Highlights|2026-12-10 Remove Voices Openverse SFX Car Sound Crew AI Overheads Highlights]]. Two batches, a commit each.
+- [x] 1. Crew AI and fixes: voices removed; the plates over heads in world space; NPC labels hidden; outlines on every character; non-fighters unarmed; engine louder; guards fair game in your heist; the bank door guard follows you; rescue from pits and stuck spots; bodyguard reflex; tougher (x1, back in 20 s); revive you; puzzle helpers, porter, lookout; kinds on plates; quick commands; status strip; healers heal you. [[70 Batches/2026-12-10 Crew AI Bodyguard Revive Commands Strip Outlines|2026-12-10 Crew AI Bodyguard Revive Commands Strip Outlines]]
+- [ ] 2. Every SFX from Openverse (CC0, PD, CC BY; `Art/Audio/openverse.py`, ranked by earshot), uploaded, re-pointed (weapons, placed Sounds, scripts), SOUND CREDITS on the player card.
+
+## Earlier request (2026-12-09 evening): car exit, HUD logos, own car damage, crew robs with their own duffels, the sound pass (VoiceStudio voices). DONE (voices removed 2026-12-10)
 Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-09 Car Exit Logos Own Car Crew Robs Sound Pass VoiceStudio|2026-12-09 Car Exit Logos Own Car Crew Robs Sound Pass VoiceStudio]]. **Save the local file after each verified part; never publish.** Four batches, a commit each.
 - [x] 1. Bugs: the crew get out of the car with you; the left menu logos load; your own car takes your damage. [[70 Batches/2026-12-09 Crew Car Exit Store Icon Own Car Damage|2026-12-09 Crew Car Exit Store Icon Own Car Damage]]
 - [x] 2. Crew rob with you: done, [[70 Batches/2026-12-09 Crew Rob With You Own Duffels|2026-12-09 Crew Rob With You Own Duffels]]

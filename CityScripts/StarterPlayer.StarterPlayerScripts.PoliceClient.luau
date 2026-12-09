@@ -40,61 +40,6 @@ local function sound(id: string, parent: Instance, volume: number)
 	Debris:AddItem(s, 6)
 end
 
------------------------------------------------------------------------------------------------- voices
--- The police and the gangs speak their callouts (2026-12-09 evening, the sound pass; picker voices "Police", "Gangs"):
--- UI.VoiceLines (generated: Art/Audio/voices.py through VoiceStudio) holds each voice's one packed file and where each
--- line sits in it; the line plays from the speaker's head with the file's PlaybackRegion, 3D, heard as far as the bubble
--- shows (140 studs). A gang speaks in its gang's voice (EnemyTemplate); an officer in one of the three police voices,
--- picked once per officer on this screen; a crew member in its own character's voice (Crew_<CrewKey>, the sound
--- overhaul). A new line from the same speaker cuts the last one. Civilians: none.
-local VoiceLines = require(UI:WaitForChild("VoiceLines"))
-local GANG_VOICES = { Thug = true, Offender = true, Disrupters = true, Smuggler = true, Bandits = true, Saboteur = true }
-local POLICE_VOICES = { "PoliceA", "PoliceB", "PoliceC" }
-local voiceOf: { [Instance]: string | false } = setmetatable({}, { __mode = "k" }) :: any
-local speaking: { [Instance]: Sound } = setmetatable({}, { __mode = "k" }) :: any
-local function voiceFor(model: Model): string?
-	local known = voiceOf[model]
-	if known ~= nil then
-		return known or nil
-	end
-	local template = model:GetAttribute("EnemyTemplate")
-	local crewKey = model:GetAttribute("CrewKey")
-	local voice: string | false = false
-	if crewKey and (VoiceLines :: any)["Crew_" .. tostring(crewKey)] then
-		voice = "Crew_" .. tostring(crewKey)
-	elseif GANG_VOICES[template] then
-		voice = template
-	elseif model:GetAttribute("Faction") == "Police" then
-		voice = POLICE_VOICES[math.random(#POLICE_VOICES)]
-	end
-	voiceOf[model] = voice
-	return voice or nil
-end
-local function speak(model: Model, head: BasePart, text: string)
-	local voice = voiceFor(model)
-	local entry = voice and (VoiceLines :: any)[voice]
-	local region = entry and entry.lines[text]
-	if not region then
-		return
-	end
-	local last = speaking[model]
-	if last then
-		last:Destroy()
-	end
-	local s = Instance.new("Sound")
-	s.Name = "Voice"
-	s.SoundId = entry.id
-	s.PlaybackRegionsEnabled = true
-	s.PlaybackRegion = NumberRange.new(region[1], region[1] + region[2])
-	s.Volume = 0.9
-	s.RollOffMinDistance = 12
-	s.RollOffMaxDistance = 140
-	s.Parent = head
-	s:Play()
-	speaking[model] = s
-	Debris:AddItem(s, region[2] + 1)
-end
-
 ------------------------------------------------------------------------------------------------ callouts
 local bubbles: { [Instance]: BillboardGui } = setmetatable({}, { __mode = "k" }) :: any
 local function bubble(model: Model, text: string, key: string)
@@ -113,7 +58,7 @@ local function bubble(model: Model, text: string, key: string)
 	-- Same anchor as the officer's nameplate (EnemyGUI: Head, 2.1 studs up, 170 x 40 px). The gui is 140 px tall
 	-- and centred there, the line sits in its top 44 px: always 16 px above the nameplate, at any distance.
 	gui.Size = UDim2.fromOffset(240, 140)
-	gui.StudsOffset = Vector3.new(0, 2.1, 0)
+	gui.StudsOffsetWorldSpace = Vector3.new(0, 2.1, 0) -- (world space: straight above the head from any camera angle; a StudsOffset leans with the camera, 2026-12-10)
 	gui.AlwaysOnTop = true
 	gui.MaxDistance = 140
 	gui.LightInfluence = 0
@@ -166,7 +111,6 @@ local function bubble(model: Model, text: string, key: string)
 	if RADIO_KEYS[key] then
 		sound(SOUNDS.squelch, head, 0.45)
 	end
-	speak(model, head, text)
 end
 Callout.OnClientEvent:Connect(function(model: Instance, text: string, key: string)
 	if typeof(model) == "Instance" and model:IsA("Model") and type(text) == "string" then

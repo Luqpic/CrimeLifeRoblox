@@ -40,6 +40,8 @@ local CrewAbilities = require(script.Parent.CrewAbilities)
 local WeaponAnims = require(script.Parent.WeaponAnims)
 local Callouts = require(ServerScriptService.Enemy.Scripts.Callouts)
 local CrewRobbery = require(script.Parent.CrewRobbery)
+local CrewTactics = require(script.Parent.CrewTactics) -- (the crew AI pass, 2026-12-10)
+local PlayerRevive = require(script.Parent.PlayerRevive)
 
 local CrewService = {}
 CrewService.TEMPLATE = "Offender"
@@ -48,8 +50,9 @@ CrewService.FOLLOW_STOP = 3
 CrewService.FOLLOW_RUN = 18
 CrewService.TELEPORT_AT = 120
 CrewService.SEAT_REACH = 40
-CrewService.DROP_AT = 80
-CrewService.BACK_AFTER = 60
+CrewService.DROP_AT = 110 -- (was 80; 2026-12-10, picker "Bodyguard reflex": against whoever hurts its owner or crew)
+CrewService.DROP_NEAR = 60 -- any other fight it leaves this far from where it belongs (stays by its owner)
+CrewService.BACK_AFTER = 20 -- (was 60; 2026-12-10, picker "Tougher in fights")
 CrewService.TICK = 0.25
 CrewService.MAX = 18
 local SIGHT_AT = 40 -- studs: closer than this and in sight, it walks straight at its spot
@@ -89,8 +92,20 @@ export type Member = {
 	rob: any?, -- what it is robbing for its owner (Crew.CrewRobbery)
 	robTracks: { [string]: AnimationTrack }?,
 	robTracksFor: Humanoid?,
+	-- the crew AI pass (2026-12-10, Crew.CrewTactics, Crew.PlayerRevive)
+	stuckSince: number?, -- since when it has not closed on its spot (`rescue`)
+	bestToSpot: number?,
+	fallingSince: number?,
+	reviving: boolean?, -- it is the one picking its downed owner up
+	ownerHealAt: number?, -- a healer: the next big heal it may give its owner
+	channelAt: number?, -- when its kneel beside the owner started
+	channelHealth: number?,
+	assist: { at: Vector3, untilAt: number }?, -- a heist puzzle it is helping with (stands beside it)
+	state: string?, -- what it is doing, for the HUD strip (character attribute CrewState)
+	toSpot: boolean?, -- its last follow walked it to its spot behind the owner (what `rescue`'s stuck check watches)
 }
 CrewService.crews = {} :: { [Player]: { [number]: Member } } -- by slot
+CrewService.lookoutAt = setmetatable({}, { __mode = "k" }) :: { [Player]: number }
 
 local function flat(v: Vector3): Vector3
 	return Vector3.new(v.X, 0, v.Z)
@@ -270,6 +285,17 @@ end
 
 -- The spot a guarding or holding member keeps (nil: it follows the owner).
 local function postOf(member: Member): Vector3?
+	-- a puzzle it helps with, then the owner's "hold" order (2026-12-10, Crew.CrewTactics)
+	if member.assist then
+		if os.clock() < member.assist.untilAt then
+			return member.assist.at
+		end
+		member.assist = nil
+	end
+	local hold = CrewTactics.ordersOf(member.owner).hold
+	if hold then
+		return hold + CrewService.formationSpot(CFrame.new(), member.index)
+	end
 	-- an entrance while its owner robs, for one that cannot rob (2026-12-09 evening, Crew.CrewRobbery)
 	local entrance = CrewRobbery.post(member)
 	if entrance then
@@ -293,7 +319,7 @@ local function relax(member: Member, ai: any, on: boolean)
 		return
 	end
 	member.relaxed = on
-	ai:setHolstered(on)
+	ai:setHolstered(on or CrewConfig.trait(member.key).noFight == true) -- (can't fight: the gun stays away, 2026-12-10)
 	if on then
 		member.prop, member.propTrack = CrewConfig.holdProp(ai.character, member.key)
 	else
@@ -328,6 +354,7 @@ end
 
 -- EnemyAI's `follow` hook: a patrol think that found no target.
 local function follow(member: Member, ai: any, now: number)
+	member.toSpot = false
 	local post = postOf(member)
 	if post then
 		keepPost(member, ai, post, now)
@@ -350,12 +377,25 @@ local function follow(member: Member, ai: any, now: number)
 		end
 		return
 	end
+	-- whoever hurts the owner or the crew, out of its sight: it goes to them (picker "Bodyguard reflex", 2026-12-10)
+	if not ai.peaceful and not CrewTactics.regrouping(member.owner) then
+		local threat = CrewTactics.threats(member.owner, ownerRoot.Position)[1]
+		local threatRoot = threat and threat:FindFirstChild("HumanoidRootPart") :: BasePart?
+		if threatRoot then
+			member.moving = true
+			relax(member, ai, false)
+			ai:_releaseFacing()
+			ai:_followPath(threatRoot.Position, math.max(ownerHum.WalkSpeed, 16) + 6, now)
+			return
+		end
+	end
 	local spot = CrewService.formationSpot(ownerRoot.CFrame, member.index)
 	local toOwner = (ownerRoot.Position - root.Position).Magnitude
 	local toSpot = flat(spot - root.Position).Magnitude
 	local ownerVel = flat(ownerRoot.AssemblyLinearVelocity)
 	local mode = CrewService.mode(toSpot, toOwner, member.moving == true, ownerVel.Magnitude >= 2)
 	member.moving = mode == "walk" or mode == "run"
+	member.toSpot = member.moving
 	if member.moving then
 		-- the prop away as it sets off (measured 2026-12-08: waiting for the walk clip to show it, it ran a second counting
 		-- cash)
@@ -432,12 +472,24 @@ local function rankFor(member: Member): ((any, number) -> number)?
 	return nil
 end
 
+-- Threats first (picker "Bodyguard reflex", 2026-12-10: whoever hurts the owner or the crew, or the owner points at),
+-- then the member's own first-target setting.
+local function rankWithThreats(member: Member, base: ((any, number) -> number)?): (any, number) -> number
+	return function(other: any, distance: number): number
+		if CrewTactics.isThreat(member.owner, other.character) then
+			return distance - FIRST * 2
+		end
+		return if base then base(other, distance) else distance
+	end
+end
+
 -- The member's settings onto its AI (each tick: the menu can change them at any time).
 local function applySettings(member: Member, ai: any)
 	ai.peaceful = (member.order == "StayOut" or CrewConfig.trait(member.key).noFight) or nil -- (B6: "Can't fight")
-	if ai.rankFor ~= member.target then
-		ai.rankFor = member.target
-		ai.rank = rankFor(member)
+	local want = member.target or "Nearest" -- (a sentinel: the threats' rank is set the first time too)
+	if ai.rankFor ~= want then
+		ai.rankFor = want
+		ai.rank = rankWithThreats(member, rankFor(member))
 	end
 end
 
@@ -588,7 +640,7 @@ local function buildLooks()
 end
 
 local function plateText(member: Member): string
-	return string.upper(`{member.name} · {member.owner.DisplayName}'s crew`)
+	return string.upper(`{member.name} · {CrewConfig.classOf(member.key)}`) -- (its kind: 2026-12-10, was "· <owner>'s crew")
 end
 
 local function spawnMember(member: Member, at: Vector3?)
@@ -613,6 +665,8 @@ local function spawnMember(member: Member, at: Vector3?)
 	character:SetAttribute("Faction", "Crew")
 	character:SetAttribute("CrewOwner", owner.UserId)
 	character:SetAttribute("EnemyTemplate", "Crew") -- (no gang kill counts: quests, weapon XP)
+	character:SetAttribute("CrewSlot", member.index) -- (the HUD strip, 2026-12-10: StarterPlayerScripts.CrewStrip)
+	character:SetAttribute("CrewName", member.name)
 	character:SetAttribute("CrewKey", member.key) -- (its kills give it crew XP, Crew.RosterService)
 	-- its own idle, walk and run (2026-12-08, a marketplace pack each: Config.MOTION; EnemyAI's AnimIdle, AnimWalk, AnimRun)
 	local idle, walk, run = CrewConfig.motion(member.key)
@@ -662,6 +716,9 @@ local function spawnMember(member: Member, at: Vector3?)
 	member.spawnedGear = member.gear
 	applySettings(member, ai)
 	applyStats(member, ai)
+	if CrewConfig.trait(member.key).noFight then
+		ai:setHolstered(true) -- (can't fight: no gun in its hands, ever; 2026-12-10)
+	end
 	owner:SetAttribute(`CrewBack{member.index}`, nil)
 end
 
@@ -795,7 +852,47 @@ local HEAL_GREEN = Color3.fromRGB(110, 235, 130)
 -- The healers (Config.HEALERS) heal the crew near them (a green ring and sparkles on each hurt one); Lookout Lou warns the owner, while wanted, when police come near. (Patch's revive:
 -- onDied; Thomas Shelby's share: Crew.RosterService; drawing fire: EnemyAI:_findTaunter. The Boss's rally went when
 -- Arthur Morgan took the slot with Dead Eye, 2026-12-07 night: Crew.CrewAbilities.)
+CrewService.OWNER_HEAL_AT = 0.6
+CrewService.OWNER_HEAL = 0.25
+CrewService.OWNER_HEAL_EVERY = 10
+CrewService.LOOKOUT_EVERY = 20
+CrewService.PORTER_REACH = 40
 local function abilities(owner: Player, crew: { [number]: Member }, now: number)
+	-- the heist lookout (picker "Heist roles", 2026-12-10): in its owner's heist the first SUPPORT member (else any) calls
+	-- the police arriving (not the guards), once every LOOKOUT_EVERY s
+	if owner:GetAttribute("InHeist") then
+		local lookout
+		for _, member in crew do
+			if alive(member) then
+				if CrewConfig.classOf(member.key) == "SUPPORT" then
+					lookout = member
+					break
+				end
+				lookout = lookout or member
+			end
+		end
+		local state = CrewService.lookoutAt[owner]
+		if lookout and now >= (state or 0) and policeNear(owner) then
+			CrewService.lookoutAt[owner] = now + CrewService.LOOKOUT_EVERY
+			RosterService.news(owner, `{lookout.name}: police coming in!`)
+			Callouts.say(lookout.ai.character, "Spot")
+		end
+	end
+	-- the porter (picker "Heist roles"): a strong member following close carries part of a heavy load (Animate2 lets
+	-- the owner go faster under CarrySpeedCap while player attribute CrewPorter is on)
+	local porter
+	local ownerRoot = ownerParts(owner)
+	for _, member in crew do
+		local ai = alive(member)
+		if ai and ownerRoot and CrewConfig.isStrong(member.key) and not member.seat
+			and (ai.rootPart.Position - ownerRoot.Position).Magnitude <= CrewService.PORTER_REACH
+		then
+			porter = member.name
+		end
+	end
+	if owner:GetAttribute("CrewPorter") ~= porter then
+		owner:SetAttribute("CrewPorter", porter)
+	end
 	for _, member in crew do
 		local ai = alive(member)
 		if not ai then
@@ -803,6 +900,18 @@ local function abilities(owner: Player, crew: { [number]: Member }, now: number)
 		end
 		local ability = CrewConfig.ability(member.key) -- (an icon runs a built ability, 2026-12-07)
 		local healer = CrewConfig.HEALERS[ability] -- (Patch, Nairobi, Polly Gray, Poison Ivy)
+		-- the owner hurt below OWNER_HEAL_AT and in reach: a big heal on them, on its own (2026-12-10, picker "Abilities on
+		-- their own"; healers healed the crew only before)
+		local ownerRoot, ownerHum = ownerParts(owner)
+		if healer and ownerRoot and ownerHum and ownerHum.Health < ownerHum.MaxHealth * CrewService.OWNER_HEAL_AT
+			and now >= (member.ownerHealAt or 0) and (ownerRoot.Position - ai.rootPart.Position).Magnitude <= healer.range
+			and not PlayerRevive.isDowned(owner)
+		then
+			member.ownerHealAt = now + CrewService.OWNER_HEAL_EVERY
+			ownerHum.Health = math.min(ownerHum.MaxHealth, ownerHum.Health + ownerHum.MaxHealth * CrewService.OWNER_HEAL)
+			AnimeFX.at(ownerRoot.Position, "Heal", HEAL_GREEN, 6)
+			RosterService.news(owner, `{member.name} patched you up.`)
+		end
 		if healer and now >= (member.nextAt or 0) then
 			member.nextAt = now + healer.every
 			for _, other in crew do
@@ -899,6 +1008,109 @@ local function finishStep(member: Member, ai: any, EnemyAI: any): boolean
 	return true
 end
 
+-- Never lost, never in a pit (2026-12-10, developer: "during teh obby, they just fell straight down the pit and were no
+-- help, they need to be professional in Obbies and puzzles"; "one of them totally disappeared"): a member falling
+-- FALL_FOR s, more than FALL_DROP studs below its owner on solid ground, or not closer to its spot for STUCK_FOR s while
+-- more than STUCK_FAR away is put beside the owner in a puff of smoke (on the owner's own floor: ground() looks down
+-- from the owner's height). True when it was put.
+CrewService.FALL_FOR = 0.6
+CrewService.FALL_DROP = 14
+CrewService.STUCK_FOR = 3
+CrewService.STUCK_FAR = 16
+local function besideOwner(member: Member, ai: any, ownerRoot: BasePart): boolean
+	local spot = CrewService.formationSpot(ownerRoot.CFrame, member.index)
+	local at = ground(Vector3.new(spot.X, ownerRoot.Position.Y, spot.Z)) or ground(ownerRoot.Position)
+	if not at then
+		return false
+	end
+	AnimeFX.at(ai.rootPart.Position, "Smoke", nil, 3)
+	put(ai, at, ownerRoot.Position)
+	AnimeFX.at(at, "Smoke", nil, 3)
+	member.stuckSince, member.bestToSpot, member.fallingSince = nil, nil, nil
+	return true
+end
+
+local function rescue(member: Member, ai: any, ownerRoot: BasePart, ownerHum: Humanoid, now: number): boolean
+	local root = ai.rootPart :: BasePart
+	local falling = ai.humanoid:GetState() == Enum.HumanoidStateType.Freefall
+	member.fallingSince = if falling then member.fallingSince or now else nil
+	if member.fallingSince and now - member.fallingSince >= CrewService.FALL_FOR then
+		return besideOwner(member, ai, ownerRoot)
+	end
+	-- only while it walks to its spot behind the owner (not fighting, at a post, robbing or chasing a threat)
+	local following = member.toSpot and member.moving and ai.state == require(ServerScriptService.Enemy.Scripts.EnemyAI).State.Patrol
+	if following and ownerHum.FloorMaterial ~= Enum.Material.Air and ownerRoot.Position.Y - root.Position.Y > CrewService.FALL_DROP then
+		return besideOwner(member, ai, ownerRoot) -- (down in a pit while its owner is up on the course)
+	end
+	-- stuck: walking to its spot without getting closer
+	local spot = CrewService.formationSpot(ownerRoot.CFrame, member.index)
+	local toSpot = (spot - root.Position).Magnitude
+	if not following or toSpot < CrewService.STUCK_FAR then
+		member.stuckSince, member.bestToSpot = nil, nil
+		return false
+	end
+	if not member.bestToSpot or toSpot < member.bestToSpot - 2 then
+		member.bestToSpot, member.stuckSince = toSpot, now
+		return false
+	end
+	if now - (member.stuckSince or now) >= CrewService.STUCK_FOR then
+		return besideOwner(member, ai, ownerRoot)
+	end
+	return false
+end
+CrewService.rescue = rescue -- (Crew_Test)
+
+-- Picking the downed owner up (Crew.PlayerRevive): the reviver runs to them, kneels CHANNEL s (a hit on it starts the
+-- kneel over) and gets them up. True while it is busy with it.
+local function reviveStep(member: Member, ai: any, ownerRoot: BasePart, now: number): boolean
+	local root = ai.rootPart :: BasePart
+	local d = flat(ownerRoot.Position - root.Position).Magnitude
+	ai:_setState(require(ServerScriptService.Enemy.Scripts.EnemyAI).State.Patrol)
+	ai.moveLockUntil = now + CrewService.TICK * 2
+	relax(member, ai, false)
+	if d > 4 then
+		member.channelAt = nil
+		if d > CrewService.TELEPORT_AT then
+			besideOwner(member, ai, ownerRoot)
+			return true
+		end
+		ai.humanoid.WalkSpeed = 24
+		ai.humanoid:MoveTo(ownerRoot.Position)
+		member.state = "Reviving"
+		return true
+	end
+	ai.humanoid:MoveTo(root.Position)
+	ai:_faceTowards(ownerRoot.Position)
+	local health = ai.humanoid.Health
+	if not member.channelAt or health < (member.channelHealth or health) - 0.5 then
+		member.channelAt, member.channelHealth = now, health -- (started, or started over after a hit)
+		local kneel = require(ReplicatedStorage.Combat.Clips).id("KneelDown")
+		local animator = ai.humanoid:FindFirstChildOfClass("Animator")
+		if kneel and animator then
+			local anim = Instance.new("Animation")
+			anim.AnimationId = kneel
+			local ok, track = pcall(function()
+				return animator:LoadAnimation(anim)
+			end)
+			if ok and track then
+				track.Priority = Enum.AnimationPriority.Action3
+				track:Play(0.15)
+				task.delay(PlayerRevive.CHANNEL, function()
+					track:Stop(0.2)
+				end)
+			end
+		end
+	end
+	member.channelHealth = health
+	member.state = "Reviving"
+	if now - member.channelAt >= PlayerRevive.CHANNEL then
+		member.channelAt, member.reviving = nil, nil
+		PlayerRevive.revive(member.owner, member.name)
+		burst(ai, Color3.fromRGB(110, 235, 130))
+	end
+	return true
+end
+
 local function tick(member: Member, EnemyAI: any)
 	local ai = member.ai
 	if not ai then
@@ -923,11 +1135,59 @@ local function tick(member: Member, EnemyAI: any)
 		end
 		return
 	end
+	local now = os.clock()
+	if ownerRoot and ownerHum then
+		-- its downed owner first (Crew.PlayerRevive): the one picked runs over and gets them up
+		if PlayerRevive.isDowned(member.owner) then
+			local reviver = nil
+			for _, other in CrewService.crews[member.owner] or {} do
+				if other.reviving and alive(other) then
+					reviver = other
+				end
+			end
+			if not reviver then
+				local best = math.huge
+				for _, other in CrewService.crews[member.owner] or {} do
+					local otherAi = alive(other)
+					local d = otherAi and not other.seat and (otherAi.rootPart.Position - ownerRoot.Position).Magnitude
+					if d and d < best then
+						reviver, best = other, d
+					end
+				end
+				if reviver then
+					reviver.reviving = true
+				end
+			end
+			if reviver == member then
+				reviveStep(member, ai, ownerRoot, now)
+				ai.character:SetAttribute("CrewState", member.state)
+				return
+			end
+		else
+			member.reviving, member.channelAt = nil, nil
+		end
+		if rescue(member, ai, ownerRoot, ownerHum, now) then
+			return
+		end
+		-- the owner's "regroup" (Crew.CrewTactics): fights dropped, the far ones put beside them
+		if CrewTactics.regrouping(member.owner) then
+			ai:_setState(EnemyAI.State.Patrol)
+			if (ownerRoot.Position - ai.rootPart.Position).Magnitude > CrewTactics.REGROUP_PUT then
+				besideOwner(member, ai, ownerRoot)
+			end
+		end
+	end
 	local state = ai.state
-	-- breaks off a fight DROP_AT from where it belongs: its post, or the owner
+	-- breaks off a fight DROP_AT from where it belongs (its post, or the owner) against a threat, DROP_NEAR against any
+	-- other (2026-12-10: it stays by its owner and does not give up on whoever hurts them)
 	local anchor = post or (ownerRoot and ownerRoot.Position)
+	local target = ai.target
+	local targetModel = if typeof(target) == "Instance" and target:IsA("Model") then target
+		elseif typeof(target) == "Instance" and target:IsA("Player") then target.Character else nil
+	local limit = if targetModel and CrewTactics.isThreat(member.owner, targetModel) then CrewService.DROP_AT
+		else CrewService.DROP_NEAR
 	if state == EnemyAI.State.Search or (state ~= EnemyAI.State.Patrol and state ~= EnemyAI.State.Dead
-		and (not anchor or (anchor - ai.rootPart.Position).Magnitude > CrewService.DROP_AT))
+		and (not anchor or (anchor - ai.rootPart.Position).Magnitude > limit))
 	then
 		ai:_setState(EnemyAI.State.Patrol)
 	end
@@ -935,10 +1195,12 @@ local function tick(member: Member, EnemyAI: any)
 	if CrewRobbery.step(member, ai, os.clock()) then
 		member.calmSince = nil
 		relax(member, ai, false)
+		ai.character:SetAttribute("CrewState", "Robbing")
 		return
 	end
 	if finishStep(member, ai, EnemyAI) then
 		member.calmSince = nil
+		ai.character:SetAttribute("CrewState", "Fighting")
 		return
 	end
 	-- a cheer when its fight is over (2026-12-09 afternoon, picker "Callouts and taunts"; Enemy.Scripts.Callouts)
@@ -952,6 +1214,12 @@ local function tick(member: Member, EnemyAI: any)
 		and not member.moving
 	member.calmSince = if calm then member.calmSince or os.clock() else nil
 	relax(member, ai, calm and os.clock() - member.calmSince >= CrewService.RELAX_AFTER)
+	-- what it is doing, for the HUD strip (2026-12-10, picker "Crew status strip": StarterPlayerScripts.CrewStrip)
+	ai.character:SetAttribute("CrewState", if fighting then "Fighting"
+		elseif member.assist then "Helping"
+		elseif post and CrewTactics.ordersOf(member.owner).hold then "Holding"
+		elseif post then "Guarding"
+		else "Following")
 end
 
 local started = false
@@ -970,6 +1238,30 @@ function CrewService.start()
 		end
 	end
 	CrewAbilities.start()
+	-- the crew AI pass (2026-12-10): threats and commands, the revive, the puzzle helper
+	CrewTactics.start(CrewService.crews, function(_owner: Player) end)
+	PlayerRevive.news = RosterService.news
+	PlayerRevive.canSave = function(player: Player): boolean
+		local root = ownerParts(player)
+		for _, member in CrewService.crews[player] or {} do
+			local ai = alive(member)
+			if ai and root and not member.seat and (ai.rootPart.Position - root.Position).Magnitude <= PlayerRevive.REACH then
+				return true
+			end
+		end
+		return false
+	end
+	local HeistPuzzles = require(ServerScriptService.Heist.Services.HeistPuzzles) :: any
+	HeistPuzzles.helper = function(player: Player, host: BasePart): string?
+		local root = ownerParts(player)
+		local member = root and CrewTactics.helperOf(CrewService.crews[player] or {}, root.Position)
+		if not member then
+			return nil
+		end
+		local side = host.CFrame.RightVector * (3 + member.index)
+		member.assist = { at = host.Position + side, untilAt = os.clock() + 45 }
+		return member.name
+	end
 	Players.PlayerRemoving:Connect(function(owner: Player)
 		for _, member in CrewService.crews[owner] or {} do
 			remove(member)

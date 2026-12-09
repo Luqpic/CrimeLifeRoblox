@@ -68,7 +68,7 @@ Combat.NPC_BURST_PAUSE_MAX = 0.5
 Combat.NPC_VS_NPC_DAMAGE = 2.5
 -- A player's crew member takes less (measured: at x2.5 four Smugglers dropped Agent 47 in 4.4 s and the crew of three in
 -- 10 s, before it could do much): NPC_ON_CREW_DAMAGE x.
-Combat.NPC_ON_CREW_DAMAGE = 1.5
+Combat.NPC_ON_CREW_DAMAGE = 1 -- (was 1.5; 2026-12-10, picker "Tougher in fights")
 Combat.FIGHT_THINK_INTERVAL = 0.1
 
 -- === Out-of-combat regen ===

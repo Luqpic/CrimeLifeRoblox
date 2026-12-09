@@ -97,3 +97,6 @@ Claude's calls:
 - **Every gun its own voice:** a seeded jitter of its class recipe (body length, thump pitch, body top) and 3 takes; the game picks one per shot and jitters its pitch.
 - **Melee hits land on a body:** earshot's `punch/body` with the weapon's material on top (wood, metal, blade), since the material alone did not read as hitting a person.
 - **One volume per role** (shot 0.55, swing 0.5, hit 0.7, equip 0.5, mechanics 0.6): the new files are levelled, so the old per-weapon volumes went.
+
+## Players knocked down (2026-12-10)
+[[70 Batches/2026-12-10 Crew AI Bodyguard Revive Commands Strip Outlines|2026-12-10 Crew AI Bodyguard Revive Commands Strip Outlines]]. Picker "Revive you". A player is downed only when their crew can save them (a member within 90 studs, not a force field, not seated, once a minute); otherwise death as before. Downed: crawl at 4, tools away, the next hit kills, 20 s to bleed out.

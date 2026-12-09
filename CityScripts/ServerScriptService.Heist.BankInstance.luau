@@ -127,6 +127,14 @@ function BankInstance:TryStart(player): (boolean, string?)
 	return true
 end
 
+-- Player attribute InHeist while a participant (2026-12-10, crew AI: its crew may fight this place's guards, EnemyAI and
+-- canDamageHumanoid). Test stand-ins (tables) carry none.
+local function markHeist(player, on: boolean)
+	if typeof(player) == "Instance" and player:IsA("Player") then
+		player:SetAttribute("InHeist", if on then true else nil)
+	end
+end
+
 -- Stage 1 of teardown (spec 4.3): seal access, eject everyone, void every bag.
 -- Deliberately does NOT rearm the world; that is stage 2.
 function BankInstance:_seal(cause: string)
@@ -134,6 +142,7 @@ function BankInstance:_seal(cause: string)
 	for _, player in ipairs(self:GetParticipants()) do
 		local ok, err = pcall(self.onForfeit, player, cause)
 		if not ok then warn("[BankInstance] onForfeit failed: " .. tostring(err)) end
+		markHeist(player, false)
 	end
 	self._participants = {}
 	self._cooldownEndsAt = (self._endsAt or self.now()) + self.config.effective("CooldownDuration")
@@ -182,6 +191,7 @@ end
 function BankInstance:AddParticipant(player)
 	if table.find(self._participants, player) then return end
 	table.insert(self._participants, player)
+	markHeist(player, true)
 	local ok, err = pcall(self.onParticipantAdded, player)
 	if not ok then warn("[BankInstance] onParticipantAdded failed: " .. tostring(err)) end
 end
@@ -189,6 +199,7 @@ end
 function BankInstance:RemoveParticipant(player)
 	local i = table.find(self._participants, player)
 	if i then table.remove(self._participants, i) end
+	markHeist(player, false)
 end
 
 function BankInstance:IsParticipant(player): boolean

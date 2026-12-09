@@ -70,3 +70,8 @@ The crate stage's card faces (a SurfaceGui, Face Back, `LightInfluence` 0) were 
 ## A kit-skinned plate ignores its frame colour (2026-12-06)
 `UI.Kit` lays a `KitSkin` image over the frames its `KitMap` rule names. A piece like `FillRed` is a fixed picture: the crew plate's fill, set green on the server and green on the client, still drew red. To recolour a skinned frame, map it to a `*White` piece with `TINT` (the image then takes the frame's own `BackgroundColor3`); for a copy of a shared plate, rename the copy (here `CrewGUI`) and give it its own `Billboard:<name>` rule, so the original keeps its look. [[70 Batches/2026-12-06 Crew B2 One Follower|2026-12-06 Crew B2 One Follower]]
 - **A BillboardGui adorned to a client clone's `UpperTorso` did not draw** (Enabled, AlwaysOnTop, sized, on screen, still nothing); a clear Part welded to the torso with a SurfaceGui did. [[70 Batches/2026-12-06 Crew Preview Line-Up|2026-12-06 Crew Preview Line-Up]]
+
+## StudsOffset leans with the camera (2026-12-10)
+- **Symptom:** a plate over a head sits off to one side or behind it from a high or low camera ("isn't vertically centered on top").
+- **Cause:** `BillboardGui.StudsOffset` is in the camera's frame: its Y lifts toward the screen's up, not the world's.
+- **Fix:** lift with `StudsOffsetWorldSpace`. [[70 Batches/2026-12-10 Crew AI Bodyguard Revive Commands Strip Outlines|2026-12-10 Crew AI Bodyguard Revive Commands Strip Outlines]]

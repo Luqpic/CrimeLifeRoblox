@@ -454,6 +454,12 @@ local function resolveMovementTargets()
 	-- Heavy-loot carry (heist layers 2026-11-17): no sprint boost, and the target never above the
 	-- cap. Clamped at once rather than ramped down, so a carrier picking up mid-sprint is slow now.
 	local carryCap = Figure:GetAttribute(MovementConstants.CARRY_SPEED_CAP_ATTRIBUTE)
+	-- a strong crew member walking with you carries part of it (2026-12-10, Crew.CrewService's player attribute
+	-- CrewPorter), never while you crawl downed (Crew.PlayerRevive)
+	local porterOf = game:GetService("Players"):GetPlayerFromCharacter(Figure)
+	if type(carryCap) == "number" and porterOf and porterOf:GetAttribute("CrewPorter") and not Figure:GetAttribute("PlayerDowned") then
+		carryCap *= 1.3
+	end
 	if type(carryCap) == "number" then
 		targetWalkSpeed = math.min(originalWalkSpeed, carryCap)
 		Humanoid.WalkSpeed = math.min(Humanoid.WalkSpeed, carryCap)

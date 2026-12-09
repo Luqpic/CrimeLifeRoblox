@@ -10,9 +10,14 @@ sources: [".superpowers/sdd/2026-11-17-known-issues-pass/progress.md", ".superpo
 Harvested on 2026-11-14 (city items added the same day; 2026-11-15 items from [[2026-11-15 FPS Systems Into City]] added; 2026-11-16 items from [[2026-11-16 Robbery Systems Into City]]; 2026-11-17 items from [[2026-11-17 Police and Wanted]] and [[2026-11-17 Known Issues Pass]]; 2026-11-18 items from [[2026-11-18 Open Items Pass]]; 2026-11-20 items from [[2026-11-20 Admin Animations Third Person]]) from every change log whose `Status:` or Notes say not verified, needs a person, follow-up or later. Each item names its source; the date is the source's date. When an item closes, remove it here and say so in the batch note. Systems: [[Systems MOC]]. How to re-check: [[Regression Suite]].
 
 ## Needs the developer
+- **After the crew AI pass (2026-12-10).** [[70 Batches/2026-12-10 Crew AI Bodyguard Revive Commands Strip Outlines|2026-12-10 Crew AI Bodyguard Revive Commands Strip Outlines]]
+  1. **A real heist with your crew:** rob the Bank with three members: do they fight the vault guards, follow you through the vault teleporter, and help at a terminal ("<name> is helping")? Run the obby: does anyone fall, or get put beside you in smoke?
+  2. **Revive:** with your crew near, take a killing hit: you crawl; does someone pick you up in about 3 s? Is once a minute right, and 20 s to bleed out?
+  3. **Orders and strip** on PC and a phone: T Y U (D-pad left, right, down) or the buttons; are the strip's cards readable and out of the way?
+  4. **Outlines:** 24 at once, green yours, blue police, red gangs; say if the grey on civilians is too much, or if a phone stutters.
 - **After the sound overhaul (2026-12-09 evening).** [[70 Batches/2026-12-09 Sound Overhaul earshot Voices|2026-12-09 Sound Overhaul earshot Voices]]
   1. **Listen to everything:** no sound was heard by a person; each was scored by earshot's listening model. Fire every class of gun (pistol, heavy pistol, SMG, rifle, battle rifle, shotgun, suppressed, the RPG), swing each melee weapon, rob a register and the bank, set off the vault alarm, ride a car into a wall, run a finisher. Say what to change (`Art/Audio/weapons.py` CLASSES per class, `world.py` per sound).
-  2. **Voices:** hire a few crew (admin GIVE) and start a fight: does each character's voice fit them? Police and gangs too. A line can be changed in `crew_voices.json` and remade. 22 lines are unvoiced (`Art/Audio/Voices/skip.json`: every take misread), 7 of them Recruit hellos (Niko, Fredo, Lamar, Ivy, 47 and others): reword them, or say which are fine to leave.
+  2. ~~Voices~~: removed 2026-12-10 at the developer's word.
   3. **Reloads** are earshot latches and cloth; they score weakly as "reload". Say if they should be stronger mechanical clicks.
   4. **Ambience levels** on a phone and with music off: the beds sit at 0.5 to 0.6 in `AmbienceClient.BEDS`.
   5. Unwired sounds (made, uploaded, in `UI.SoundIds`): Back, Confirm, Reward, CashGain, XpTick, KeypadOk, HackChirp, CrewRecruit, CrewLevelUp, menu Pickup and Drop; world Jump, Land, LandHard and the Park bed (no park found). Swimming keeps Roblox's default.

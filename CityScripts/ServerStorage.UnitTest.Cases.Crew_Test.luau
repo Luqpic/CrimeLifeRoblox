@@ -30,6 +30,7 @@ return function(t)
 	end
 
 	local savedWanted = EnemyAI.crewWanted
+	local savedInHeist = EnemyAI.crewInHeist
 	local ok, err = pcall(function()
 		t.test("spots: rows of three, 4 studs apart, the first row 5 behind the owner", function()
 			local owner = CFrame.new(10, 0, 0) -- facing -Z, so behind is +Z
@@ -60,7 +61,7 @@ return function(t)
 
 		local crew, crew2, cop, guard, thug = npc("Crew"), npc("Crew"), npc("Police"), npc("Police", true), npc("Criminal")
 
-		t.test("targets: never a player; police only while the owner is wanted; gangs always; guards never", function()
+		t.test("targets: never a player; police only while the owner is wanted; gangs always; guards only in the owner's heist", function()
 			local player = {} -- (a stand-in: a crew member refuses every player before reading it)
 			expect.falsy(fakeEnemy(crew):_accepts(player))
 			EnemyAI.crewWanted = function()
@@ -75,8 +76,17 @@ return function(t)
 			end
 			expect.truthy(fakeEnemy(crew):_accepts(cop))
 			expect.truthy(fakeEnemy(cop):_accepts(crew))
+			EnemyAI.crewInHeist = function()
+				return false
+			end
 			expect.falsy(fakeEnemy(crew):_accepts(guard))
 			expect.falsy(fakeEnemy(guard):_accepts(crew))
+			EnemyAI.crewInHeist = function()
+				return true -- (2026-12-10: a crew fights the guards of its owner's heist)
+			end
+			expect.truthy(fakeEnemy(crew):_accepts(guard))
+			expect.truthy(fakeEnemy(guard):_accepts(crew))
+			EnemyAI.crewInHeist = savedInHeist
 			expect.falsy(fakeEnemy(crew):_accepts(crew2))
 			EnemyAI.crewWanted = savedWanted
 		end)
@@ -91,6 +101,49 @@ return function(t)
 
 		t.test("wanted: a member with no owner in the game is not", function()
 			expect.falsy(EnemyAI.crewWanted(crew))
+			expect.falsy(EnemyAI.crewInHeist(crew))
+		end)
+
+		t.test("crew AI pass (2026-12-10): threats first for THREAT_FOR s, never its own side, gone when far or dead", function()
+			local CrewTactics = require(ServerScriptService.Crew.CrewTactics)
+			local owner = {} :: any -- (a stand-in player key)
+			local foe = Instance.new("Model")
+			local r = Instance.new("Part")
+			r.Name = "HumanoidRootPart"
+			r.Anchored = true
+			r.Position = Vector3.new(0, 500, 0)
+			r.Parent = foe
+			local h = Instance.new("Humanoid")
+			h.Parent = foe
+			foe.Parent = workspace
+			table.insert(made, foe)
+			CrewTactics.threat(owner, foe, 5)
+			expect.truthy(CrewTactics.isThreat(owner, foe))
+			expect.equal(#CrewTactics.threats(owner, Vector3.new(0, 500, 10)), 1)
+			expect.equal(#CrewTactics.threats(owner, Vector3.new(0, 500, CrewTactics.THREAT_LOOK + 50)), 0) -- (too far: let go)
+			CrewTactics.threat(owner, foe, 5)
+			h.Health = 0
+			expect.equal(#CrewTactics.threats(owner, Vector3.new(0, 500, 10)), 0)
+		end)
+
+		t.test("kinds (2026-12-10): every character has one; healers by their heal; the strong carry", function()
+			local CrewConfig = require(ReplicatedStorage.Crew.Config)
+			for _, c in CrewConfig.CHARACTERS do
+				expect.truthy(CrewConfig.CLASS_COLORS[CrewConfig.classOf(c.key)] ~= nil)
+			end
+			expect.equal(CrewConfig.classOf("Patch"), "HEALER") -- (a Fixer by role, a healer by its heal)
+			expect.equal(CrewConfig.classOf("Glitch"), "HACKER")
+			expect.equal(CrewConfig.classOf("Penny"), "THIEF")
+			expect.truthy(CrewConfig.isStrong("Dozer") and CrewConfig.isStrong("Titan"))
+			expect.falsy(CrewConfig.isStrong("Penny"))
+		end)
+
+		t.test("revive (2026-12-10): an NPC's hit is never absorbed; a non-lethal one never", function()
+			local PlayerRevive = require(ServerScriptService.Crew.PlayerRevive)
+			local h = hum(thug)
+			h.MaxHealth, h.Health = 100, 50
+			expect.equal(PlayerRevive.absorb(h, 80), 80)
+			expect.equal(PlayerRevive.absorb(h, 10), 10)
 		end)
 
 		t.test("damage: a player never hurts a crew; police and gangs do; crews never hurt each other", function()
@@ -682,6 +735,7 @@ return function(t)
 		end)
 	end)
 	EnemyAI.crewWanted = savedWanted
+	EnemyAI.crewInHeist = savedInHeist
 	for _, model in made do
 		model:Destroy()
 	end
