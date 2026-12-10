@@ -38,7 +38,6 @@ local ServerStorage = game:GetService("ServerStorage")
 local RoadGraph = require(script.Parent:WaitForChild("RoadGraph"))
 local CarDriver = require(script.Parent:WaitForChild("CarDriver"))
 local Chassis = require(ReplicatedStorage:WaitForChild("Vehicles"):WaitForChild("Chassis"))
-local CarLook = require(ReplicatedStorage.Vehicles:WaitForChild("CarLook"))
 local Placement = require(ReplicatedStorage.Vehicles:WaitForChild("Placement"))
 local CarHealth = require(ServerScriptService:WaitForChild("Vehicles"):WaitForChild("CarHealth")) :: any
 local PolicePatrols = require(ServerScriptService:WaitForChild("Wanted"):WaitForChild("PolicePatrols")) :: any
@@ -71,13 +70,12 @@ local STUCK_FOR = 4
 local FLUNG = 120 -- studs/s: a parked car going faster than this is stopped where it is
 local GONE_UNSEEN = 20 -- s a parked or leaving car stays once nobody sees it
 local SIREN_ID = HouseSounds.SirenLoop -- (was Creator Store "NYPD Rumbler Police Siren (LOOP)")
-local TEMPLATE = "Cruiser"
 
 local graph = RoadGraph.fromMap()
 local folder = workspace:FindFirstChild("PoliceCars") or Instance.new("Folder")
 folder.Name = "PoliceCars"
 folder.Parent = workspace
-local template = ReplicatedStorage.Vehicles:WaitForChild("Cars"):WaitForChild(TEMPLATE) :: Model
+local cars = ReplicatedStorage.Vehicles:WaitForChild("Cars")
 local officerTemplate = ServerStorage:WaitForChild("EnemyTemplates"):WaitForChild("Police") :: Model
 
 type Unit = {
@@ -147,10 +145,23 @@ local function inSight(from: Vector3, to: Vector3): boolean
 	return workspace:Raycast(from + up, (to + up) - (from + up), sightParams) == nil
 end
 
--- the look: black paint, a red and a blue light on the roof (VehicleFX flashes them), a looped siren
+-- the look: the police cars' own livery and light bar (2026-12-10, built in Blender: LightBar.Red / .Blue, which
+-- VehicleFX flashes), else two lights on the roof; a looped siren
 local function dress(car: Model)
-	CarLook.apply(car, TEMPLATE, { paint = "Black" })
 	local chassis = car:FindFirstChild("Chassis") :: BasePart
+	if car:FindFirstChild("LightBar") then
+		local siren = Instance.new("Sound")
+		siren.Name = "Siren"
+		siren.SoundId = SIREN_ID
+		siren.Looped = true
+		siren.Volume = 0.45
+		siren.RollOffMinDistance = 20
+		siren.RollOffMaxDistance = 320
+		siren.Parent = chassis
+		siren:Play()
+		car:SetAttribute("Siren", true)
+		return
+	end
 	local cf, size = car:GetBoundingBox()
 	local roof = chassis.CFrame:PointToObjectSpace(cf.Position + Vector3.new(0, size.Y / 2, 0))
 	local bar = Instance.new("Model")
@@ -356,8 +367,22 @@ local function freeRole(player: Player): number
 	return 1
 end
 
--- A cruiser at `at` facing `toward`, its officer at the wheel (and a gunner by role), chasing `player` in `mode`.
+-- Which police car (2026-12-10, developer: "Build a variety of cars including the police cars"; picker "Police
+-- cruiser, Police SUV, SWAT truck"): the SWAT truck leads at 5 stars, the SUVs take the gunner roles, cruisers the rest.
+-- The unmarked car (2026-12-10 night, the blueprint folder; picker: "the second police car joins the police pool as an
+-- unmarked car") cuts in ahead (role 2) below 5 stars; with no light bar of its own, `dress` gives it the roof pair.
+local function templateFor(player: Player, role: number): Model
+	local stars = starsOf(player)
+	local key = if stars >= 5 and role <= 2 then "SWAT"
+		elseif role == 3 or role == 4 then "PoliceSUV"
+		elseif role == 2 then "PoliceUnmarked"
+		else "PoliceCruiser"
+	return cars:WaitForChild(key) :: Model
+end
+
+-- A police car at `at` facing `toward`, its officer at the wheel (and a gunner by role), chasing `player` in `mode`.
 local function newUnit(player: Player, at: Vector3, toward: Vector3, role: number, mode: string, crewed: boolean): Unit
+	local template = templateFor(player, role)
 	local car = template:Clone()
 	car.Name = "PoliceCar"
 	dress(car)

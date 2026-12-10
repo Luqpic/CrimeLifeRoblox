@@ -1,7 +1,7 @@
 ---
 type: moc
 tags: [batch, moc]
-updated: 2026-12-09
+updated: 2026-12-11
 sources: ["git log of Luqpic/CrimeLifeRoblox"]
 ---
 
@@ -13,6 +13,7 @@ Before 2026-11-14 every change was a change log (`FPSSystem/*.md`, `RobberySyste
 
 | Date | Place | Batch | What |
 |---|---|---|---|
+| 2026-12-10 | City (local file `Crimelife city.rbxl`, **saved by Claude**, allowed) | [[70 Batches/2026-12-10 Sculta Car Fleet From Blueprints|2026-12-10 Sculta Car Fleet From Blueprints]] | All 19 vehicles sculpted from the developer's blueprint sheets in Sculta to the sedan's standard (lamp assemblies, moulded bumpers, no floating parts); 13 keys replaced in place, six new (Ridge Runner, Hook Tow Truck, Rescue Ambulance, Stretch Limo, Armoured Truck in the garage and traffic; an unmarked police car in the chase); all 19 drive upright on the real chassis |
 | 2026-12-10 | City (local file `Crimelife city.rbxl`, **saved by Claude**, allowed) | [[70 Batches/2026-12-10 Crew Strip Menus Register Loop Attack Order Alarm|2026-12-10 Crew Strip Menus Register Loop Attack Order Alarm]] | The crew strip hides with the HUD in every menu (a rolled member no longer shows early); the register loop fixed (crew never rob the object you're at; a prompt gone mid-hold ends the clip and lock); ATTACK now fights (an ordered officer is fair game, fights back); HOLD ends when you go far; a new robbery alarm. City 488 / 488, heist 788 / 0 |
 | 2026-12-10 | City (local file `Crimelife city.rbxl`, **saved by Claude**, allowed) | [[70 Batches/2026-12-10 Openverse Sound Revamp|2026-12-10 Openverse Sound Revamp]] | Every SFX from Openverse (CC0, PD, CC BY; nearly all Freesound): 158 slots picked by earshot's listening model from cut recordings (guns per class and gun, mechanics, melee, world, menus, stingers, ambience) plus new footsteps for 15 surfaces; 319 sounds replaced, 130 new; 977 Sounds re-pointed; SOUND CREDITS on the player card (109 CC BY). All 338 load in Play |
 | 2026-12-10 | City (local file `Crimelife city.rbxl`, **saved by Claude**, allowed) | [[70 Batches/2026-12-10 Crew AI Bodyguard Revive Commands Strip Outlines|2026-12-10 Crew AI Bodyguard Revive Commands Strip Outlines]] | The crew AI pass: whoever hurts you or the crew is their first target; they fight your heist's guards; members that fall, get stuck or are left at a door are put beside you; your crew picks you up when a hit would kill you; puzzle helpers, a porter and a lookout in heists; kinds on plates; ATTACK / REGROUP / HOLD (T Y U, D-pad, buttons); a status strip; healers heal you; tougher. Voices removed; plates straight over heads; NPC labels hidden; outlines on every character by side; non-fighters unarmed; engine louder. City 487 / 487, heist 788 / 0 |

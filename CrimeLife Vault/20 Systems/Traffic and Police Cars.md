@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, vehicles, traffic, police, npc-ai, physics]
-updated: 2026-12-09
+updated: 2026-12-11
 sources: ["70 Batches/2026-12-04 Driving Feel Traffic Police Cars Ragdoll Civilians.md", "Studio: ServerScriptService.Traffic.*"]
 ---
 
@@ -55,6 +55,9 @@ NPC cars on the city's roads: traffic with a driver in every car, and police car
 - `PoliceCars`: a chasing car near a target whose car stands still (`BOX_RANGE` 45, `STILL` 4 studs/s) pulls up like for a target on foot, at `freeSpot` (14 / 21 / 28 studs round, `SPOT_CLEAR` 9 from any car and any other unit's `stopAt`; crowded all round: 34 out) and parks, officer out; a pull-up that cannot reach its stop parks after `STUCK_FOR`. Roles 5 and 6 aim at their own spots (5 rams from behind left, 6 cuts in 44 ahead). Twice a second a loose or parked unit resting on another car slides off it (`unstack`: 24 studs/s away from the other car's middle, 8 up).
 - `CarDriver`: a driven car held more than `LIFT` 2.5 studs above its pulled point for 0.3 s lets go (`liftAt`); `CarDriver.onTopOf(car)` is the car under its Chassis (tag NpcCar or PlayerCar).
 - `TrafficService` panic: on a health drop (shot, or a hit that did not knock it loose) a car decides once (`PANIC_SHARE` 0.5): floor it on (`PANIC_SPEED` 74, `PANIC_ACCEL` 34, `PANIC_TIME` 12 s, bends at 1.7 x `TURN_SPEED`, no siren yield, no dodge; attribute `Panic`) or bail. Any fleeing car (gunfire or panic) goes straight through a junction it is waiting at. [[70 Batches/2026-12-05 Police Stacking Stomp Cam Rob Clips Muggings Fleeing Drivers Lifts|2026-12-05 Police Stacking Stomp Cam Rob Clips Muggings Fleeing Drivers Lifts]]
+
+## The unmarked car (2026-12-10)
+`PoliceUnmarked` (sculpted from the second police sheet) takes the cut-in role (2) below 5 stars; it has no light bar, so `dress` gives it the roof pair. Traffic draws from the 15 garage rows, trucks and the limo included. [[70 Batches/2026-12-10 Sculta Car Fleet From Blueprints|2026-12-10 Sculta Car Fleet From Blueprints]]
 
 ## Flung cars set down, not frozen (2026-12-09)
 `TrafficService` and `PoliceCars` park a car through `Vehicles.Placement.park`, both a still car and one the springs flung. Before this, a flung car was anchored where it was: one crashed car hung 23 studs over a road. [[70 Batches/2026-12-09 Overnight Stomp Crawl Finishers First Person Cuffs Turfs Cars Crew Looks Legend Damage|2026-12-09 Overnight Stomp Crawl Finishers First Person Cuffs Turfs Cars Crew Looks Legend Damage]]

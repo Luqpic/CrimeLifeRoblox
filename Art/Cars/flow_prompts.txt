@@ -1,0 +1,151 @@
+CRIMELIFE - GOOGLE FLOW VEHICLE BLUEPRINT PROMPTS (chunky stylized)
+====================================================================
+25 prompts: 20 cars and trucks, 5 motorcycles. Each one is self-contained: paste it into Flow as it is.
+Aspect ratio: 1:1 or 3:4. Make 4 variations per prompt and keep the best.
+
+Tips
+- Don't upload the stock reference picture (watermarked, a real branded car); the layout is described in words.
+- If Flow mixes up the views or adds perspective, re-roll, or put "flat orthographic, no perspective,
+  wheels on the same baseline" at the start of the prompt.
+- Police text and badges go on in Roblox as decals; the sheets stay text-free.
+
+
+--------------------------------------------------------------------
+CIVILIAN
+--------------------------------------------------------------------
+
+01. Getaway Hatch (compact hatchback)
+
+A small 3-door hot hatchback, tiny stubby body, rear roof spoiler, twin exhaust, wide planted stance, nimble and cheeky. Technical vehicle blueprint sheet on a plain white background, clean bold black line art, no shading, no color. Chunky stylized game-vehicle proportions: oversized wheels, short overhangs, compact body, thick rounded edges, simple bold shapes, toy-like and slightly exaggerated. Layout: front view top-left, rear view top-right, left side profile in the middle row, top-down plan view across the bottom row. All views flat orthographic, no perspective, same scale, wheels on the same baseline, perfectly aligned. Original unbranded design, no text, no logos, no badges, no watermark.
+
+
+02. Cruiser (family sedan)
+
+A 4-door family sedan, rounded boxy body, separate trunk, simple window trim, plain wheels with hubcaps, ordinary and forgettable. Technical vehicle blueprint sheet on a plain white background, clean bold black line art, no shading, no color. Chunky stylized game-vehicle proportions: oversized wheels, short overhangs, compact body, thick rounded edges, simple bold shapes, toy-like and slightly exaggerated. Layout: front view top-left, rear view top-right, left side profile in the middle row, top-down plan view across the bottom row. All views flat orthographic, no perspective, same scale, wheels on the same baseline, perfectly aligned. Original unbranded design, no text, no logos, no badges, no watermark.
+
+
+03. Luxury executive sedan
+
+A big luxury executive sedan, long hood, tall upright grille, tinted rear windows, slim headlights, large multi-spoke wheels, heavy and imposing. Technical vehicle blueprint sheet on a plain white background, clean bold black line art, no shading, no color. Chunky stylized game-vehicle proportions: oversized wheels, short overhangs, compact body, thick rounded edges, simple bold shapes, toy-like and slightly exaggerated. Layout: front view top-left, rear view top-right, left side profile in the middle row, top-down plan view across the bottom row. All views flat orthographic, no perspective, same scale, wheels on the same baseline, perfectly aligned. Original unbranded design, no text, no logos, no badges, no watermark.
+
+
+04. Mob boss stretch limousine
+
+A stretched limousine built from a luxury sedan, extra-long middle section with three side windows, privacy glass, bold chrome trim, low and long but still chunky. Technical vehicle blueprint sheet on a plain white background, clean bold black line art, no shading, no color. Chunky stylized game-vehicle proportions: oversized wheels, short overhangs, compact body, thick rounded edges, simple bold shapes, toy-like and slightly exaggerated. Layout: front view top-left, rear view top-right, left side profile in the middle row, top-down plan view across the bottom row. All views flat orthographic, no perspective, same scale, wheels on the same baseline, perfectly aligned. Original unbranded design, no text, no logos, no badges, no watermark.
+
+
+05. Mobster Muscle (classic muscle car)
+
+A 1970s-style muscle car, 2-door fastback, long hood with a big raised scoop, bulging rear haunches, chrome bumpers, fat rear tires, aggressive nose-down stance. Technical vehicle blueprint sheet on a plain white background, clean bold black line art, no shading, no color. Chunky stylized game-vehicle proportions: oversized wheels, short overhangs, compact body, thick rounded edges, simple bold shapes, toy-like and slightly exaggerated. Layout: front view top-left, rear view top-right, left side profile in the middle row, top-down plan view across the bottom row. All views flat orthographic, no perspective, same scale, wheels on the same baseline, perfectly aligned. Original unbranded design, no text, no logos, no badges, no watermark.
+
+
+06. Street Coupe (sports coupe)
+
+A modern 2-door sports coupe, front engine, low sloping roof, sharp headlights, big side air intakes, trunk lip spoiler, wide sport wheels. Technical vehicle blueprint sheet on a plain white background, clean bold black line art, no shading, no color. Chunky stylized game-vehicle proportions: oversized wheels, short overhangs, compact body, thick rounded edges, simple bold shapes, toy-like and slightly exaggerated. Layout: front view top-left, rear view top-right, left side profile in the middle row, top-down plan view across the bottom row. All views flat orthographic, no perspective, same scale, wheels on the same baseline, perfectly aligned. Original unbranded design, no text, no logos, no badges, no watermark.
+
+
+07. Night Runner (supercar)
+
+A mid-engine supercar, low wedge shape, bubble canopy pushed forward, huge side air intakes, louvered engine cover, big rear wing, wide rear diffuser. Technical vehicle blueprint sheet on a plain white background, clean bold black line art, no shading, no color. Chunky stylized game-vehicle proportions: oversized wheels, short overhangs, compact body, thick rounded edges, simple bold shapes, toy-like and slightly exaggerated. Layout: front view top-left, rear view top-right, left side profile in the middle row, top-down plan view across the bottom row. All views flat orthographic, no perspective, same scale, wheels on the same baseline, perfectly aligned. Original unbranded design, no text, no logos, no badges, no watermark.
+
+
+08. Hauler SUV (mid-size SUV)
+
+A boxy 5-door SUV, tall roof, roof rails, thick plastic wheel-arch cladding, big rear hatch, raised ride height, sturdy family look. Technical vehicle blueprint sheet on a plain white background, clean bold black line art, no shading, no color. Chunky stylized game-vehicle proportions: oversized wheels, short overhangs, compact body, thick rounded edges, simple bold shapes, toy-like and slightly exaggerated. Layout: front view top-left, rear view top-right, left side profile in the middle row, top-down plan view across the bottom row. All views flat orthographic, no perspective, same scale, wheels on the same baseline, perfectly aligned. Original unbranded design, no text, no logos, no badges, no watermark.
+
+
+09. Off-road 4x4
+
+A rugged 2-door off-road 4x4, flat upright windshield, round headlights, exposed door hinges, spare tire on the rear door, roll bar, huge knobbly all-terrain tires, short wheelbase. Technical vehicle blueprint sheet on a plain white background, clean bold black line art, no shading, no color. Chunky stylized game-vehicle proportions: oversized wheels, short overhangs, compact body, thick rounded edges, simple bold shapes, toy-like and slightly exaggerated. Layout: front view top-left, rear view top-right, left side profile in the middle row, top-down plan view across the bottom row. All views flat orthographic, no perspective, same scale, wheels on the same baseline, perfectly aligned. Original unbranded design, no text, no logos, no badges, no watermark.
+
+
+10. Ranch Pickup (pickup truck)
+
+A crew-cab pickup truck, 4 doors, open cargo bed, big square grille, tow hitch, lifted suspension, massive off-road tires. Technical vehicle blueprint sheet on a plain white background, clean bold black line art, no shading, no color. Chunky stylized game-vehicle proportions: oversized wheels, short overhangs, compact body, thick rounded edges, simple bold shapes, toy-like and slightly exaggerated. Layout: front view top-left, rear view top-right, left side profile in the middle row, top-down plan view across the bottom row. All views flat orthographic, no perspective, same scale, wheels on the same baseline, perfectly aligned. Original unbranded design, no text, no logos, no badges, no watermark.
+
+
+11. City Cab (taxi)
+
+A city taxi based on a 4-door sedan, roof-mounted taxi sign box, outline of a checker stripe along the doors, plain hubcaps, worn utilitarian look. Technical vehicle blueprint sheet on a plain white background, clean bold black line art, no shading, no color. Chunky stylized game-vehicle proportions: oversized wheels, short overhangs, compact body, thick rounded edges, simple bold shapes, toy-like and slightly exaggerated. Layout: front view top-left, rear view top-right, left side profile in the middle row, top-down plan view across the bottom row. All views flat orthographic, no perspective, same scale, wheels on the same baseline, perfectly aligned. Original unbranded design, no text, no logos, no badges, no watermark.
+
+
+--------------------------------------------------------------------
+POLICE AND EMERGENCY
+--------------------------------------------------------------------
+
+12. Police patrol sedan
+
+A police patrol car based on a 4-door sedan, full-width roof light bar, chunky front push bumper, spotlight by the driver mirror, two-tone livery shown as outlined door panels, steel wheels. Technical vehicle blueprint sheet on a plain white background, clean bold black line art, no shading, no color. Chunky stylized game-vehicle proportions: oversized wheels, short overhangs, compact body, thick rounded edges, simple bold shapes, toy-like and slightly exaggerated. Layout: front view top-left, rear view top-right, left side profile in the middle row, top-down plan view across the bottom row. All views flat orthographic, no perspective, same scale, wheels on the same baseline, perfectly aligned. Original unbranded design, no text, no logos, no badges, no watermark.
+
+
+13. Police SUV
+
+A police pursuit SUV, 5 doors, low roof light bar, heavy front push bumper, side step bars, two-tone livery outlined on the doors, roof antenna. Technical vehicle blueprint sheet on a plain white background, clean bold black line art, no shading, no color. Chunky stylized game-vehicle proportions: oversized wheels, short overhangs, compact body, thick rounded edges, simple bold shapes, toy-like and slightly exaggerated. Layout: front view top-left, rear view top-right, left side profile in the middle row, top-down plan view across the bottom row. All views flat orthographic, no perspective, same scale, wheels on the same baseline, perfectly aligned. Original unbranded design, no text, no logos, no badges, no watermark.
+
+
+14. Unmarked detective car
+
+An unmarked police car based on a plain 4-door sedan, small hidden lights in the grille and rear window, extra antennas on the trunk, steel wheels, deliberately boring look. Technical vehicle blueprint sheet on a plain white background, clean bold black line art, no shading, no color. Chunky stylized game-vehicle proportions: oversized wheels, short overhangs, compact body, thick rounded edges, simple bold shapes, toy-like and slightly exaggerated. Layout: front view top-left, rear view top-right, left side profile in the middle row, top-down plan view across the bottom row. All views flat orthographic, no perspective, same scale, wheels on the same baseline, perfectly aligned. Original unbranded design, no text, no logos, no badges, no watermark.
+
+
+15. SWAT armored truck
+
+A SWAT tactical armored truck, thick angular armor plates, small bulletproof windows, roof hatch with a turret ring, rear double doors, side grab rails and steps, huge run-flat tires. Technical vehicle blueprint sheet on a plain white background, clean bold black line art, no shading, no color. Chunky stylized game-vehicle proportions: oversized wheels, short overhangs, compact body, thick rounded edges, simple bold shapes, toy-like and slightly exaggerated. Layout: front view top-left, rear view top-right, left side profile in the middle row, top-down plan view across the bottom row. All views flat orthographic, no perspective, same scale, wheels on the same baseline, perfectly aligned. Original unbranded design, no text, no logos, no badges, no watermark.
+
+
+16. Ambulance
+
+A box-body ambulance on a van cab, tall square rear module, light bars on the cab and the box corners, rear double doors, side door with a step, outlined stripe along the body. Technical vehicle blueprint sheet on a plain white background, clean bold black line art, no shading, no color. Chunky stylized game-vehicle proportions: oversized wheels, short overhangs, compact body, thick rounded edges, simple bold shapes, toy-like and slightly exaggerated. Layout: front view top-left, rear view top-right, left side profile in the middle row, top-down plan view across the bottom row. All views flat orthographic, no perspective, same scale, wheels on the same baseline, perfectly aligned. Original unbranded design, no text, no logos, no badges, no watermark.
+
+
+--------------------------------------------------------------------
+WORK VEHICLES
+--------------------------------------------------------------------
+
+17. Crew Van (panel van)
+
+A high-roof panel van, sliding side door, no rear side windows, rear barn doors, roof rack, plain utilitarian body. Technical vehicle blueprint sheet on a plain white background, clean bold black line art, no shading, no color. Chunky stylized game-vehicle proportions: oversized wheels, short overhangs, compact body, thick rounded edges, simple bold shapes, toy-like and slightly exaggerated. Layout: front view top-left, rear view top-right, left side profile in the middle row, top-down plan view across the bottom row. All views flat orthographic, no perspective, same scale, wheels on the same baseline, perfectly aligned. Original unbranded design, no text, no logos, no badges, no watermark.
+
+
+18. Box Truck
+
+A medium box truck, short-nose cab, big square cargo box, roll-up rear shutter door, rear loading step, dual rear wheels. Technical vehicle blueprint sheet on a plain white background, clean bold black line art, no shading, no color. Chunky stylized game-vehicle proportions: oversized wheels, short overhangs, compact body, thick rounded edges, simple bold shapes, toy-like and slightly exaggerated. Layout: front view top-left, rear view top-right, left side profile in the middle row, top-down plan view across the bottom row. All views flat orthographic, no perspective, same scale, wheels on the same baseline, perfectly aligned. Original unbranded design, no text, no logos, no badges, no watermark.
+
+
+19. Armored cash truck (heist target)
+
+An armored cash-in-transit truck, heavy reinforced box body, small thick windows, gun ports, rear vault doors with a big lock wheel, short cab, dual rear wheels, roof lights. Technical vehicle blueprint sheet on a plain white background, clean bold black line art, no shading, no color. Chunky stylized game-vehicle proportions: oversized wheels, short overhangs, compact body, thick rounded edges, simple bold shapes, toy-like and slightly exaggerated. Layout: front view top-left, rear view top-right, left side profile in the middle row, top-down plan view across the bottom row. All views flat orthographic, no perspective, same scale, wheels on the same baseline, perfectly aligned. Original unbranded design, no text, no logos, no badges, no watermark.
+
+
+20. Tow truck
+
+A heavy tow truck, regular cab, rear boom with a winch and hook, wheel-lift arm at the back, side toolboxes, amber roof light bar, dual rear wheels. Technical vehicle blueprint sheet on a plain white background, clean bold black line art, no shading, no color. Chunky stylized game-vehicle proportions: oversized wheels, short overhangs, compact body, thick rounded edges, simple bold shapes, toy-like and slightly exaggerated. Layout: front view top-left, rear view top-right, left side profile in the middle row, top-down plan view across the bottom row. All views flat orthographic, no perspective, same scale, wheels on the same baseline, perfectly aligned. Original unbranded design, no text, no logos, no badges, no watermark.
+
+
+--------------------------------------------------------------------
+MOTORCYCLES
+--------------------------------------------------------------------
+
+21. Sport bike
+
+A fully faired sport bike, sharp nose fairing with twin headlights, low clip-on handlebars, tucked rider seat, raised tail with an under-seat exhaust, single-sided swingarm. Technical vehicle blueprint sheet on a plain white background, clean bold black line art, no shading, no color. Chunky stylized game-motorcycle proportions: fat oversized tires, compact frame, thick rounded edges, simple bold shapes, toy-like and slightly exaggerated. Layout: front view top-left, rear view top-right, left side profile in the middle row, top-down plan view across the bottom row. All views flat orthographic, no perspective, same scale, wheels on the same baseline, perfectly aligned, bike shown upright with no rider. Original unbranded design, no text, no logos, no badges, no watermark.
+
+
+22. Chopper cruiser
+
+A long low chopper cruiser, raked-out front fork, tall ape-hanger handlebars, teardrop fuel tank, low solo seat with a sissy bar, big V-twin engine, long chrome exhaust pipes, fat rear tire. Technical vehicle blueprint sheet on a plain white background, clean bold black line art, no shading, no color. Chunky stylized game-motorcycle proportions: fat oversized tires, compact frame, thick rounded edges, simple bold shapes, toy-like and slightly exaggerated. Layout: front view top-left, rear view top-right, left side profile in the middle row, top-down plan view across the bottom row. All views flat orthographic, no perspective, same scale, wheels on the same baseline, perfectly aligned, bike shown upright with no rider. Original unbranded design, no text, no logos, no badges, no watermark.
+
+
+23. Dirt bike
+
+An off-road dirt bike, tall slim body, long-travel suspension, high front fender, number plate shape on the front, flat long seat, knobbly tires, high upswept exhaust. Technical vehicle blueprint sheet on a plain white background, clean bold black line art, no shading, no color. Chunky stylized game-motorcycle proportions: fat oversized tires, compact frame, thick rounded edges, simple bold shapes, toy-like and slightly exaggerated. Layout: front view top-left, rear view top-right, left side profile in the middle row, top-down plan view across the bottom row. All views flat orthographic, no perspective, same scale, wheels on the same baseline, perfectly aligned, bike shown upright with no rider. Original unbranded design, no text, no logos, no badges, no watermark.
+
+
+24. Police motorcycle
+
+A police touring motorcycle, large front fairing with a windscreen, red and blue lights on the fairing and the rear, hard side cases, crash bars, upright seat, radio antenna at the back, two-tone livery outlined on the panels. Technical vehicle blueprint sheet on a plain white background, clean bold black line art, no shading, no color. Chunky stylized game-motorcycle proportions: fat oversized tires, compact frame, thick rounded edges, simple bold shapes, toy-like and slightly exaggerated. Layout: front view top-left, rear view top-right, left side profile in the middle row, top-down plan view across the bottom row. All views flat orthographic, no perspective, same scale, wheels on the same baseline, perfectly aligned, bike shown upright with no rider. Original unbranded design, no text, no logos, no badges, no watermark.
+
+
+25. Delivery scooter
+
+A small city scooter, step-through body, round headlight on the handlebars, flat floorboard, small wheels, square delivery box mounted on the rear rack, cheap and nimble. Technical vehicle blueprint sheet on a plain white background, clean bold black line art, no shading, no color. Chunky stylized game-motorcycle proportions: fat oversized tires, compact frame, thick rounded edges, simple bold shapes, toy-like and slightly exaggerated. Layout: front view top-left, rear view top-right, left side profile in the middle row, top-down plan view across the bottom row. All views flat orthographic, no perspective, same scale, wheels on the same baseline, perfectly aligned, scooter shown upright with no rider. Original unbranded design, no text, no logos, no badges, no watermark.

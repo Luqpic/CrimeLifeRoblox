@@ -1,7 +1,7 @@
 ---
 type: decision
 tags: [decision, vehicles, traffic, police, civilians]
-updated: 2026-12-09
+updated: 2026-12-11
 sources: ["The developer's pickers, 2026-12-04: [[90 Reference/Original Prompts/Tycoon/2026-12-04 Driving Feel Traffic Police Cars Ragdoll Civilians|the prompt]]"]
 ---
 
@@ -45,3 +45,7 @@ Two machines each simulating one of two colliding cars cannot make them push eac
 ## 2026-12-09: never anchored in the air (Claude's call)
 - Every place that parks a car (anchors it when still, or stops a flung one) goes through `Vehicles.Placement.park`, which sets it down upright on the ground under it first.
 - A 2 s sweep re-parks any anchored car whose support left: another car drove off, or the body under it went. Ground excludes characters, other cars and unanchored parts. [[70 Batches/2026-12-09 Overnight Stomp Crawl Finishers First Person Cuffs Turfs Cars Crew Looks Legend Damage|2026-12-09 Overnight Stomp Crawl Finishers First Person Cuffs Turfs Cars Crew Looks Legend Damage]]
+
+## 2026-12-10: the blueprint fleet
+- Picked: the six new sheets go to the garage and traffic, the second police car into the police pool as an unmarked car; motorcycles later.
+- Claude's calls: the unmarked car cuts in (role 2); the armoured truck takes 2.5x damage, SWAT 2x; prices and tunes by class; a maker's signature grille (the limo's, the off-roader's) became a generic barred one. [[70 Batches/2026-12-10 Sculta Car Fleet From Blueprints|2026-12-10 Sculta Car Fleet From Blueprints]]

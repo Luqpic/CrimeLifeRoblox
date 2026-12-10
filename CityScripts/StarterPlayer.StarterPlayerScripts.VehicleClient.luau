@@ -84,7 +84,9 @@ end
 -- A placeholder room (the developer's words): concrete floor with lime bay lines, a back wall, a turntable, warm key
 -- light. Built on open, removed on close (nothing of it exists while you play).
 local ROOM = CFrame.new(600, 2600, 0)
-local CAM = CFrame.lookAt(Vector3.new(-16, 7.5, 19), Vector3.new(-3.5, 2.4, 0)) -- the car sits left of the info card
+local CAM_FROM, CAM_AT = Vector3.new(-16, 7.5, 19), Vector3.new(-3.5, 2.4, 0) -- the car sits left of the info card
+-- a car longer than 22 studs or taller than 8 (the box truck, 2026-12-10) has the camera pulled back along the same line
+local camScale = 1
 local room: Folder? = nil
 local showCar: Model? = nil
 local turn = 0
@@ -161,6 +163,8 @@ local function show(key: string, mods: any)
 		showCar = nil
 	end
 	if not showCar then
+		local _, size = template:GetBoundingBox()
+		camScale = math.max(1, size.Z / 22, size.Y / 8)
 		local c = template:Clone()
 		for _, p in c:GetDescendants() do
 			if p:IsA("BasePart") then
@@ -188,7 +192,8 @@ local swoop, swoopFov = 0, 0 -- a purchase celebration's extra car turn (radians
 local function cameraStep(dt: number)
 	local camera = workspace.CurrentCamera
 	camera.CameraType = Enum.CameraType.Scriptable
-	camera.CFrame = ROOM * CAM
+	local at = CAM_AT * Vector3.new(1, camScale, 1)
+	camera.CFrame = ROOM * CFrame.lookAt(at + (CAM_FROM - CAM_AT) * camScale, at)
 	if carDrag then
 		carDrag:step(dt)
 		turn += carDrag.yaw - carDragSeen
@@ -578,10 +583,27 @@ local function fillStrip(s: State)
 			local free = option == "Factory" or option == "Stock" or option == "None"
 			local label = if m and (m :: any)[kind] == option then "EQUIPPED" elseif owned or free then "OWNED" else commas(price)
 			local title = if tab == "RIMS" and option ~= "Stock" then (Catalog.BY_KEY[option] and Catalog.BY_KEY[option].name or option) else option
-			card(title, label, colors[option], nil, option == current, i, function()
+			local c = card(title, label, colors[option], nil, option == current, i, function()
 				preview = { kind = kind, option = option }
 				refresh()
 			end)
+			-- a rim's card shows the wheel itself, face on (2026-12-10, the rim pack; Stock = the car's own style)
+			local view = c:FindFirstChild("View") :: ViewportFrame?
+			local rims = Vehicles:FindFirstChild("Rims")
+			local template = Vehicles.Cars:FindFirstChild(key) :: Model?
+			local style = if option == "Stock" and template then template:GetAttribute("RimStyle") else option
+			local proto = tab == "RIMS" and rims and style and rims:FindFirstChild(style) :: MeshPart?
+			if view and proto then
+				view.Visible = true
+				local wheel = proto:Clone()
+				wheel.CFrame = CFrame.new()
+				wheel.Parent = view
+				local camera = Instance.new("Camera")
+				camera.FieldOfView = 30
+				camera.CFrame = CFrame.lookAt(Vector3.new(wheel.Size.Y * 2.3, wheel.Size.Y * 0.35, -wheel.Size.Y * 0.8), Vector3.zero)
+				camera.Parent = view
+				view.CurrentCamera = camera
+			end
 		end
 	elseif tab == "UPGRADES" then
 		for i, stat in Catalog.UPGRADES do

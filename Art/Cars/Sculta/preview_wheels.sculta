@@ -1,0 +1,4 @@
+
+# ---------------------------------------------------------------- preview only: the wheel on its four corners
+preview_wheels = union([wheel_proto | move(-TRACK, FY, R), wheel_proto | move(-TRACK, RY, R), wheel_proto | rot(0, 0, 180) | move(TRACK, FY, R), wheel_proto | rot(0, 0, 180) | move(TRACK, RY, R)])
+del("wheel_proto")

@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, vehicles, garage, ui]
-updated: 2026-12-09
+updated: 2026-12-11
 sources: ["[[2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]", "70 Batches/2026-12-03 Civilians Round 2 Weapons Cars.md", "70 Batches/2026-12-01 Big Batch Cinematic Crates Cars Puzzles Optimisation.md", "OBT studio-mirror/ReplicatedStorage/Vehicles/Chassis.lua (ported)"]
 ---
 
@@ -92,6 +92,9 @@ When the owner sits in a car (any seat of a model with a `DriveSeat`), their cre
 
 ## Your own car takes your damage (2026-12-09 evening)
 `CarHealth.mayHurt`: the owner's shots and blasts hurt their own car (developer: "I want it to get hurt"); nobody's from inside the car. [[70 Batches/2026-12-09 Crew Car Exit Store Icon Own Car Damage|2026-12-09 Crew Car Exit Store Icon Own Car Damage]]
+
+## Sculpted fleet, 15 garage cars (2026-12-10)
+Every body is traced from the developer's blueprint sheets and sculpted in Sculta (`Art/Cars/Blueprints/gen_car.py`, the standard in `memory/model-from-references.md`), converted by `Art/Cars/Sculta/to_fbx.py` and rigged by `Art/Cars/rig_cars.luau`. Five more garage cars: Offroad (Ridge Runner), TowTruck, Ambulance, Limo, Armored. `CarHealth` reads `BaseHealth` (Armored 250, SWAT 200). [[70 Batches/2026-12-10 Sculta Car Fleet From Blueprints|2026-12-10 Sculta Car Fleet From Blueprints]]
 
 ## Engine volume (2026-12-10)
 The developer heard no engine: it played at 0.22 on a quiet loop. `VehicleFX` now 0.6 plus up to 0.35 with speed; the Openverse batch brings a recorded engine. [[70 Batches/2026-12-10 Crew AI Bodyguard Revive Commands Strip Outlines|2026-12-10 Crew AI Bodyguard Revive Commands Strip Outlines]]

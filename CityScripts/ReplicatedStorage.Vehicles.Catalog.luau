@@ -2,9 +2,14 @@
 -- Cars for sale, and what the garage can change on them (2026-12-01; developer: "I want to add cars ... you can buy
 -- different cars and you can spawn where you want"; picked "Cash only" and OBT's full set: paint, rims, underglow,
 -- upgrades). Shared by VehicleService (prices, checks) and VehicleClient (the garage). Every price is cash.
--- Bodies are the GlazzVex "Low Poly Cars Pack" (Creator Store 78100533916748), split into body and wheels, rigged
--- in ReplicatedStorage.Vehicles.Cars to OBT's Chassis contract. Paints are recoloured copies of each car's own
--- texture (Art/Cars/Paint, uploaded to the developer's account).
+-- Bodies (since 2026-12-10; developer: "creating car models ... Build a variety of cars including the police cars",
+-- picker "Replace the pack, clean stylized") are built in Blender (Art/Cars/build_cars.py) and rigged in
+-- ReplicatedStorage.Vehicles.Cars to OBT's Chassis contract (Art/Cars/rig_cars.luau). The six old keys kept their
+-- names (saved cars stay owned). Every face sits on one flat cell of a shared palette image, so a paint is one image
+-- for every car (PAINT_TEXTURE, Art/Cars/Palettes); each car's own colours are its attribute FactoryTexture.
+-- Since 2026-12-10 night every body is traced from the developer's blueprint sheets and sculpted in Sculta
+-- (Art/Cars/Blueprints/gen_car.py); five more garage cars came with them (Offroad, TowTruck, Ambulance, Limo, Armored;
+-- picker "Garage + traffic").
 
 export type Car = {
 	key: string,
@@ -16,7 +21,6 @@ export type Car = {
 	accel: number, -- Torque, studs/s^2
 	grip: number,
 	steer: number, -- degrees
-	paints: { [string]: string },
 }
 
 local Catalog = {}
@@ -32,9 +36,21 @@ Catalog.PAINT_COLOR = {
 	Navy = Color3.fromRGB(40, 60, 150),
 }
 Catalog.PAINT_PRICE = 500 -- each paint other than Factory, once per car
+-- the palette image of each paint (the same for every car)
+Catalog.PAINT_TEXTURE = {
+	Red = "rbxassetid://93789106793195",
+	Black = "rbxassetid://113828480476929",
+	White = "rbxassetid://121509302543458",
+	Lime = "rbxassetid://81590092900812",
+	Gold = "rbxassetid://115557212339509",
+	Navy = "rbxassetid://112174244112857",
+}
 
--- Rims: the wheel of another car, fitted to this one. Free to swap once the car is owned.
-Catalog.RIMS = { "Stock", "Mobster", "Wagon", "Hatch", "Cruiser", "Cab", "CrewVan" }
+-- Rims: a style from the rim pack (ReplicatedStorage.Vehicles.Rims), fitted to the car's wheel; Stock is the car's own
+-- (attribute RimStyle). Free to swap once owned.
+Catalog.RIMS = { "Stock", "Classic", "Sport", "Deep", "Steel", "Turbine", "Mesh", "Offroad", "Gold" }
+-- rims bought before 2026-12-10 were another car's wheels: kept as the nearest style
+Catalog.RIM_RENAMED = { Mobster = "Deep", Wagon = "Offroad", Hatch = "Sport", Cruiser = "Classic", Cab = "Steel", CrewVan = "Mesh" }
 Catalog.RIM_PRICE = 750
 
 Catalog.GLOWS = { "None", "Lime", "Cyan", "Pink", "Red", "Gold", "White" }
@@ -56,23 +72,35 @@ Catalog.UPGRADE_STEP = { Engine = 0.08, Tyres = 0.1, Handling = 0.08 }
 
 local CARS: { Car } = {
 	{ key = "Hatch", name = "Getaway Hatch", blurb = "Small, quick and easy to hide.", price = 2500, order = 1,
-		speed = 78, accel = 42, grip = 1.35, steer = 34,
-		paints = { Red = "rbxassetid://83012656007161", Black = "rbxassetid://77791580687184", White = "rbxassetid://132503151800056", Lime = "rbxassetid://114637527854108", Gold = "rbxassetid://138093671158453", Navy = "rbxassetid://115297565690131" } },
-	{ key = "Wagon", name = "Hauler Wagon", blurb = "Room in the back for the whole crew's loot.", price = 6000, order = 2,
-		speed = 82, accel = 40, grip = 1.3, steer = 32,
-		paints = { Red = "rbxassetid://86315955101197", Black = "rbxassetid://116939209820473", White = "rbxassetid://87898415446227", Lime = "rbxassetid://129664602389664", Gold = "rbxassetid://126495940397796", Navy = "rbxassetid://107704007515068" } },
-	{ key = "Cruiser", name = "Cruiser", blurb = "A long sedan that eats the highway.", price = 12000, order = 3,
-		speed = 92, accel = 44, grip = 1.3, steer = 30,
-		paints = { Red = "rbxassetid://84607797554816", Black = "rbxassetid://91190771824976", White = "rbxassetid://108007019338345", Lime = "rbxassetid://74815871866062", Gold = "rbxassetid://128088455458454", Navy = "rbxassetid://127439232672327" } },
-	{ key = "Cab", name = "City Cab", blurb = "Nobody looks twice at a cab.", price = 18000, order = 4,
-		speed = 96, accel = 46, grip = 1.35, steer = 31,
-		paints = { Red = "rbxassetid://86875719613131", Black = "rbxassetid://134652067189413", White = "rbxassetid://119345657967543", Lime = "rbxassetid://109501261846611", Gold = "rbxassetid://136131235472038", Navy = "rbxassetid://126111044662560" } },
-	{ key = "CrewVan", name = "Crew Van", blurb = "Heavy, steady and built for big jobs.", price = 25000, order = 5,
-		speed = 86, accel = 38, grip = 1.45, steer = 28,
-		paints = { Red = "rbxassetid://102985829327627", Black = "rbxassetid://119920873212505", White = "rbxassetid://97181276617497", Lime = "rbxassetid://83857991626204", Gold = "rbxassetid://108147744495194", Navy = "rbxassetid://106574592487956" } },
-	{ key = "Mobster", name = "Mobster Classic", blurb = "An old-school ride for a boss.", price = 40000, order = 6,
-		speed = 104, accel = 50, grip = 1.4, steer = 32,
-		paints = { Red = "rbxassetid://103832526926024", Black = "rbxassetid://117090763447600", White = "rbxassetid://91567129315159", Lime = "rbxassetid://105219920242580", Gold = "rbxassetid://118824726306880", Navy = "rbxassetid://101307439245163" } },
+		speed = 78, accel = 42, grip = 1.35, steer = 34 },
+	{ key = "Wagon", name = "Hauler SUV", blurb = "Room in the back for the whole crew's loot.", price = 6000, order = 2,
+		speed = 84, accel = 40, grip = 1.35, steer = 31 },
+	{ key = "Pickup", name = "Ranch Pickup", blurb = "An open bed and big wheels for rough ground.", price = 9000, order = 3,
+		speed = 82, accel = 40, grip = 1.4, steer = 30 },
+	{ key = "Cruiser", name = "Cruiser", blurb = "A long sedan that eats the highway.", price = 12000, order = 4,
+		speed = 92, accel = 44, grip = 1.3, steer = 30 },
+	{ key = "Offroad", name = "Ridge Runner", blurb = "Big tyres, short nose, no road needed.", price = 14000, order = 5,
+		speed = 88, accel = 46, grip = 1.6, steer = 33 },
+	{ key = "BoxTruck", name = "Box Truck", blurb = "Slow, but nobody asks what is in the back.", price = 15000, order = 6,
+		speed = 70, accel = 32, grip = 1.5, steer = 26 },
+	{ key = "TowTruck", name = "Hook Tow Truck", blurb = "Everyone moves aside for the tow truck.", price = 17000, order = 7,
+		speed = 76, accel = 36, grip = 1.5, steer = 26 },
+	{ key = "Cab", name = "City Cab", blurb = "Nobody looks twice at a cab.", price = 18000, order = 8,
+		speed = 94, accel = 46, grip = 1.35, steer = 31 },
+	{ key = "Ambulance", name = "Rescue Ambulance", blurb = "Room for the whole crew and nobody stops it.", price = 22000, order = 9,
+		speed = 86, accel = 40, grip = 1.45, steer = 28 },
+	{ key = "CrewVan", name = "Crew Van", blurb = "Heavy, steady and built for big jobs.", price = 25000, order = 10,
+		speed = 86, accel = 38, grip = 1.45, steer = 28 },
+	{ key = "Coupe", name = "Street Coupe", blurb = "Low, light and loud.", price = 30000, order = 11,
+		speed = 108, accel = 54, grip = 1.45, steer = 33 },
+	{ key = "Mobster", name = "Mobster Muscle", blurb = "Old-school muscle for a boss.", price = 40000, order = 12,
+		speed = 104, accel = 50, grip = 1.4, steer = 32 },
+	{ key = "Limo", name = "Stretch Limo", blurb = "Arrive like you own the city.", price = 50000, order = 13,
+		speed = 94, accel = 44, grip = 1.35, steer = 26 },
+	{ key = "Armored", name = "Armoured Truck", blurb = "Takes two and a half times the damage before it goes.", price = 60000, order = 14,
+		speed = 74, accel = 34, grip = 1.6, steer = 25 },
+	{ key = "Supercar", name = "Night Runner", blurb = "The fastest thing on four wheels in the city.", price = 75000, order = 15,
+		speed = 124, accel = 62, grip = 1.55, steer = 34 },
 }
 Catalog.CARS = CARS
 Catalog.BY_KEY = {} :: { [string]: Car }

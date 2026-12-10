@@ -1,6 +1,6 @@
 --!strict
--- A car's look and tune from its garage settings (2026-12-01): paint (the body's texture), rims (another car's
--- wheels, fitted), underglow and the upgraded tune. Used by the server on a spawned car and by the garage on its
+-- A car's look and tune from its garage settings (2026-12-01): paint (the body's palette image), rims (a rim pack
+-- style, fitted), underglow and the upgraded tune. Used by the server on a spawned car and by the garage on its
 -- show car, so what the garage shows is what drives out.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -16,30 +16,37 @@ local function template(key: string): Model?
 	return cars and cars:FindFirstChild(key) :: Model?
 end
 
--- The wheels of `rimKey`'s car on `car` (same corners, scaled to this car's wheel size). Not while driving: the
--- Chassis reads each wheel's Offset when it starts.
-function CarLook.setRims(car: Model, key: string, rimKey: string)
-	local donorKey = if rimKey == "Stock" or not Catalog.BY_KEY[rimKey] then key else rimKey
-	local donor = template(donorKey)
+-- Rims (2026-12-10): a style of the rim pack (Vehicles.Rims) on `car`, scaled to its wheel; "Stock" is the car's own
+-- style (attribute RimStyle). Each corner keeps its Motor6D's position; its Offset turns the wheel half round where the
+-- style's rim (attribute RimFaces, +X when unset) would face inward. Not while driving: the Chassis reads the wheels
+-- when it starts.
+function CarLook.setRims(car: Model, _key: string, rimKey: string)
+	local rims = script.Parent:FindFirstChild("Rims")
+	local own = car:GetAttribute("RimStyle") :: string?
+	local style = if rimKey ~= "Stock" and rims and rims:FindFirstChild(rimKey) then rimKey else own
+	local proto = rims and style and rims:FindFirstChild(style) :: MeshPart?
 	local chassis = car:FindFirstChild("Chassis") :: BasePart?
-	if not (donor and chassis) then
+	if not (proto and chassis) then
 		return
 	end
-	local donorChassis = donor:FindFirstChild("Chassis") :: BasePart
-	local ratio = (car:GetAttribute("WheelRadius") :: number? or 1.5) / (donor:GetAttribute("WheelRadius") :: number? or 1.5)
+	local scale = (car:GetAttribute("WheelRadius") :: number? or 1.5) / (proto:GetAttribute("Radius") :: number? or 1.5)
 	for _, n in CORNERS do
 		local motor = chassis:FindFirstChild(n .. "_Tyre") :: Motor6D?
-		local donorMotor = donorChassis:FindFirstChild(n .. "_Tyre") :: Motor6D?
-		local donorWheel = donor:FindFirstChild(n .. "_Wheel") :: BasePart?
-		local current = motor and motor.Part1
-		if motor and donorMotor and donorWheel and current and current:GetAttribute("RimKey") ~= donorKey then
-			local wheel = donorWheel:Clone()
-			wheel.Size = donorWheel.Size * ratio
-			wheel:SetAttribute("RimKey", donorKey)
-			local offset = donorMotor:GetAttribute("Offset") :: CFrame? or CFrame.identity
+		local current = motor and motor.Part1 :: MeshPart?
+		if motor and current and (current:GetAttribute("RimStyle") or own) ~= style then
+			local mount = chassis:FindFirstChild(n) :: Attachment?
+			local side = mount and mount:GetAttribute("Side") or (if motor.C0.Position.X < 0 then -1 else 1)
+			local offset = if side * (proto:GetAttribute("RimFaces") or 1) < 0 then CFrame.Angles(0, math.pi, 0) else CFrame.identity
 			motor.C0 = CFrame.new(motor.C0.Position) * offset
 			motor:SetAttribute("Offset", offset)
-			wheel.CFrame = chassis.CFrame * motor.C0
+			local wheel = proto:Clone()
+			wheel.Name = current.Name
+			wheel.Size = proto.Size * scale
+			wheel.TextureID = current.TextureID
+			wheel:SetAttribute("Radius", nil)
+			wheel:SetAttribute("RimStyle", style)
+			wheel.Anchored = current.Anchored
+			wheel.CFrame = chassis.CFrame * motor.C0 * motor.Transform
 			wheel.Parent = car
 			motor.Part1 = wheel
 			current:Destroy()
@@ -53,7 +60,7 @@ function CarLook.apply(car: Model, key: string, mods: Mods?)
 	local body = car:FindFirstChild("Body") :: MeshPart?
 	if body and spec then
 		local paint = m.paint or "Factory"
-		body.TextureID = spec.paints[paint] or (car:GetAttribute("FactoryTexture") :: string? or body.TextureID)
+		body.TextureID = Catalog.PAINT_TEXTURE[paint] or (car:GetAttribute("FactoryTexture") :: string? or body.TextureID)
 	end
 	CarLook.setRims(car, key, m.rim or "Stock")
 	local glow = car:FindFirstChild("Underglow") :: BasePart?

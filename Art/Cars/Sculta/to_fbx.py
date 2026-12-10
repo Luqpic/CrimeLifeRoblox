@@ -1,0 +1,119 @@
+# Runs INSIDE Blender (Blender MCP): a Sculta car GLB (Art/Cars/Sculta/<name>.glb) -> Art/Cars/Export/SC_<Key>.fbx for the
+# Studio rig builder (Art/Cars/rig_cars.luau), and its entry in Export/cars.json. Blender only converts here (2026-12-10:
+# the cars are modelled in Sculta): every part but the glass, the wheel and the markers joins into Body; each face goes
+# to its palette cell (build_cars._palette_uvs), one material; the wheel prototype stays at the origin, rim facing -X.
+# usage: exec(open(<this>).read()); convert("Sedan", belt=3.95, stock_own=True)
+import bpy, os, json, math
+from mathutils import Vector
+
+CARS_DIR = "/Users/luqpic/Documents/Roblox/CrimeLifeRoblox/Art/Cars"
+_ns = {}
+exec(open(os.path.join(CARS_DIR, "build_cars.py")).read(), _ns)
+
+
+def convert(key, belt, police=False, glb=None):
+    glb = glb or os.path.join(CARS_DIR, "Sculta", key.lower() + ".glb")
+    name = "SC_" + key
+    col = bpy.data.collections.get(name) or bpy.data.collections.new(name)
+    if col.name not in bpy.context.scene.collection.children:
+        bpy.context.scene.collection.children.link(col)
+    for o in list(col.objects):
+        bpy.data.objects.remove(o, do_unlink=True)
+    before = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=glb)
+    new = [o for o in bpy.data.objects if o not in before]
+    for o in new:
+        for c in o.users_collection:
+            c.objects.unlink(o)
+        col.objects.link(o)
+    meshes = [o for o in new if o.type == "MESH"]
+    for o in meshes:  # bake every transform into the mesh (world = local)
+        o.data = o.data.copy()
+        o.data.transform(o.matrix_world)
+        o.parent = None
+        o.matrix_world = o.matrix_world.Identity(4)
+    for o in [o for o in new if o.type != "MESH"]:
+        bpy.data.objects.remove(o, do_unlink=True)
+
+    def join(parts, into_name):
+        if not parts:
+            return None
+        main = parts[0]
+        if len(parts) > 1:
+            with bpy.context.temp_override(active_object=main, selected_editable_objects=parts, object=main):
+                bpy.ops.object.join()
+        main.name = main.data.name = into_name
+        return main
+
+    lower = lambda o: o.name.lower()
+    markers = [o for o in meshes if o.name.startswith("M_")]
+    glass = [o for o in meshes if lower(o).startswith("glass")]
+    wheel = [o for o in meshes if lower(o).startswith("wheel_")]
+    lights = {o.name: o for o in meshes if lower(o).startswith("lightred") or lower(o).startswith("lightblue")}
+    lens = [o for o in meshes if lower(o).startswith("lens")]  # the lamp lenses: their own part (clear, see rig_cars)
+    body = [o for o in meshes if o not in markers + glass + wheel + lens + list(lights.values()) and not lower(o).startswith("preview")]
+    body_o, glass_o, wheel_o = join(body, "Body"), join(glass, "Glass"), join(wheel, "Wheel")
+    lens_o = join(lens, "Lens")
+
+    def centre(o):
+        vs = [v.co for v in o.data.vertices]
+        c = sum(vs, Vector()) / len(vs)
+        return [round(c.x, 4), round(c.y, 4), round(c.z, 4)]
+    mk = {o.name.split(".")[0]: centre(o) for o in markers}
+    xs = [v.co.x for v in body_o.data.vertices]
+    ys = [v.co.y for v in body_o.data.vertices]
+    zs = [v.co.z for v in body_o.data.vertices]
+    R = round(wheel_o.dimensions.z / 2, 4)
+    entry = dict(front=mk["M_Front"], wheels={n: mk["M_Wheel_" + n] for n in ("FL", "FR", "RL", "RR")},
+                 seats={k[7:]: v for k, v in mk.items() if k.startswith("M_Seat_")}, R=R, L=max(ys) - min(ys),
+                 W=max(xs) - min(xs), gc=min(zs), belt=belt, roof=max(zs), police=police, stock="Stock_" + key, rimR=R,
+                 fbx="SC_" + key)
+    side = os.path.join(CARS_DIR, "Export", "cars.json")
+    data = json.load(open(side)) if os.path.exists(side) else {}
+    data[key] = entry
+    json.dump(data, open(side, "w"), indent=1)
+
+    # no floating parts (developer, 2026-12-10): a Sculta union of disjoint volumes keeps them as separate shells, so
+    # every shell of the body but the largest is a piece that does not touch the car (a sliver of a panel, a bar that
+    # missed the bumper): dropped here, the count reported
+    import bmesh
+    bm = bmesh.new(); bm.from_mesh(body_o.data)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4)
+    bm.faces.ensure_lookup_table()
+    seen, shells = set(), []
+    for f in bm.faces:
+        if f.index in seen:
+            continue
+        st, fs = [f], []
+        seen.add(f.index)
+        while st:
+            g = st.pop(); fs.append(g)
+            for e in g.edges:
+                for h in e.link_faces:
+                    if h.index not in seen:
+                        seen.add(h.index); st.append(h)
+        shells.append(fs)
+    shells.sort(key=len, reverse=True)
+    dropped = sum(len(fs) for fs in shells[1:])
+    if len(shells) > 1:
+        bmesh.ops.delete(bm, geom=[f for fs in shells[1:] for f in fs], context="FACES")
+    bm.to_mesh(body_o.data); bm.free()
+    print(f"{key}: dropped {len(shells) - 1} loose shells ({dropped} faces)")
+
+    # the delivery: palette UVs, hard edges kept hard (crisp low-poly), FBX at 1 unit = 1 stud
+    for o in (body_o, wheel_o):
+        _ns["_sharp"](o, 30)
+        _ns["_palette_uvs"](o)
+    for o in [glass_o] + ([lens_o] if lens_o else []) + list(lights.values()):
+        for p in o.data.polygons:
+            p.use_smooth = False
+    for o in markers:
+        o.name = o.name.split(".")[0]
+    made = [body_o, glass_o, wheel_o] + ([lens_o] if lens_o else []) + list(lights.values()) + markers
+    path = os.path.join(CARS_DIR, "Export", "SC_" + key + ".fbx")
+    with bpy.context.temp_override(selected_objects=made, active_object=body_o):
+        bpy.ops.export_scene.fbx(filepath=path, use_selection=True, global_scale=0.01, apply_unit_scale=True,
+                                 apply_scale_options="FBX_SCALE_ALL", object_types={"MESH"}, mesh_smooth_type="FACE",
+                                 use_mesh_modifiers=True, add_leaf_bones=False, axis_forward="-Z", axis_up="Y")
+    tris = {o.name: sum(len(p.vertices) - 2 for p in o.data.polygons) for o in [body_o, glass_o, wheel_o] + ([lens_o] if lens_o else [])}
+    return path, tris, entry

@@ -10,3 +10,11 @@ __pycache__/
 # Openverse downloads and cuts are caches (Art/Audio/openverse.py fetches and cuts them again)
 Art/Audio/OV/cache/
 Art/Audio/OV/cuts/
+
+# Cars: Sculta meshes, FBX exports and trace previews are made again by gen_car.py / to_fbx.py / extract.py / pick.py
+Art/Cars/Sculta/*.glb
+Art/Cars/Sculta/*.bak
+Art/Cars/Export/*.fbx
+Art/Cars/Blueprints/*.debug.png
+Art/Cars/Blueprints/*.pick.png
+*.blend1

@@ -65,8 +65,10 @@ local function emitter(name: string, texture: string, colors: ColorSequence, siz
 end
 
 function CarHealth.setup(car: Model)
-	car:SetAttribute("MaxHealth", Catalog.CAR_HEALTH)
-	car:SetAttribute("Health", Catalog.CAR_HEALTH)
+	-- (BaseHealth: a tougher body's own, set by the rig: the armoured truck, the SWAT truck)
+	local max = car:GetAttribute("BaseHealth") or Catalog.CAR_HEALTH
+	car:SetAttribute("MaxHealth", max)
+	car:SetAttribute("Health", max)
 	local chassis = car:FindFirstChild("Chassis") :: BasePart?
 	if not chassis then
 		return

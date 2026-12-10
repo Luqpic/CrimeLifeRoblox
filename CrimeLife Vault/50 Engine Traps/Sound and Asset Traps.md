@@ -1,7 +1,7 @@
 ---
 type: trap
 tags: [trap, sound, assets, animation, images]
-updated: 2026-12-09
+updated: 2026-12-11
 sources: ["[[2026-12-09 Sound Overhaul earshot Voices]]", "[[2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]", "CLAUDE.md (Known traps)", "70 Batches/FPS System/FPS-Fall-Animation-Dead-Asset.md", "70 Batches/FPS System/FPS-Figma-1to1-Image-Export-And-Font-Fix.md", "70 Batches/FPS System/FPS-Skins-Card-Preview-Hover-Feedback-Vip-On-Hold.md", "70 Batches/FPS System/FPS-Viewmodel-KeyframeSequence-Export.md", "70 Batches/Robbery System/Slice-Transparency-And-Anchor-Fixes.md", "70 Batches/FPS System/FPS-Weapon-Icon-Decals.md", "CrimeLifeRoblox/FPSSystem/ViewmodelAnimations/README.md", "OBT Vault/50 Engine Traps/Sound and Asset Traps.md (generic traps)", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-3-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/progress.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -125,3 +125,10 @@ When Studio's login lapses, animations, most sounds and uploads answer 401 ("Use
 
 ## A held image keeps its id on a re-upload (2026-12-09)
 The Explosion sheet (115996111330046) never loaded, while the six sheets uploaded with it did: `CreateEditableImageAsync` says "Failed to load texture". Uploading the same file again returned the same id, because uploads are matched by content. Never alter the bytes to get a new id past moderation. Fall back to an approved asset and ask the developer to check Creator Dashboard. Test a texture in Edit with `AssetService:CreateEditableImageAsync(Content.fromUri(id))`. [[70 Batches/2026-12-09 Overnight Stomp Crawl Finishers First Person Cuffs Turfs Cars Crew Looks Legend Damage|2026-12-09 Overnight Stomp Crawl Finishers First Person Cuffs Turfs Cars Crew Looks Legend Damage]]
+
+## Sculta booleans: disjoint, touching and mixed (2026-12-10)
+- An `add` of a volume that does not overlap the body (a roof sign 0.1 above the roof) repaints the whole body in that volume's material: sink every add 0.2 into what it sits on.
+- `union([...])` of a list with mixed materials keeps only some materials: cut or add the pieces one by one.
+- Volumes that only touch (a face on a face) stay separate shells after a union: they read as floating parts once welded. `to_fbx.py` drops and reports them; fix the cause when a dropped shell is a real part (the muscle car's dash ended 0.1 short of the firewall).
+- Prism lengths are absolute: a front-view prism of ±12 cut a 30-stud limo's nose and tail off. Use the car's length.
+- A batch export in one Blender session names parts `Body.008`: the rig strips `.NNN`. [[70 Batches/2026-12-10 Sculta Car Fleet From Blueprints|2026-12-10 Sculta Car Fleet From Blueprints]]

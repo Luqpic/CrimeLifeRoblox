@@ -198,13 +198,17 @@ local function hydrate(data: any): State
 			local mods = newMods()
 			for _, list in { { "paints", Catalog.PAINTS }, { "rims", Catalog.RIMS }, { "glows", Catalog.GLOWS } } do
 				for name, yes in (typeof(m[list[1]]) == "table" and m[list[1]] or {}) :: any do
+					if list[1] == "rims" and Catalog.RIM_RENAMED[name] then
+						name = Catalog.RIM_RENAMED[name] -- (a rim bought as another car's wheels, 2026-12-10)
+					end
 					if yes == true and table.find(list[2], name) then
 						(mods :: any)[list[1]][name] = true
 					end
 				end
 			end
 			mods.paint = if typeof(m.paint) == "string" and mods.paints[m.paint] then m.paint else "Factory"
-			mods.rim = if typeof(m.rim) == "string" and mods.rims[m.rim] then m.rim else "Stock"
+			local rim = if typeof(m.rim) == "string" then Catalog.RIM_RENAMED[m.rim] or m.rim else nil
+			mods.rim = if rim and mods.rims[rim] then rim else "Stock"
 			mods.glow = if typeof(m.glow) == "string" and mods.glows[m.glow] then m.glow else "None"
 			for _, stat in Catalog.UPGRADES do
 				local level = typeof(m.up) == "table" and tonumber(m.up[stat]) or 0

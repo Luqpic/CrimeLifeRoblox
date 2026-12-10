@@ -321,8 +321,8 @@ local function spawnOne(roots: { BasePart }): boolean
 		if crowded then
 			continue
 		end
-		local list = templates:GetChildren()
-		local template = list[math.random(#list)] :: Model
+		-- a garage car (Catalog), never a police one (2026-12-10: the police cars live in the same folder)
+		local template = templates:FindFirstChild(Catalog.CARS[math.random(#Catalog.CARS)].key) :: Model
 		local car = template:Clone()
 		car.Name = "TrafficCar"
 		CarLook.apply(car, template.Name, { paint = Catalog.PAINTS[math.random(#Catalog.PAINTS)] })
