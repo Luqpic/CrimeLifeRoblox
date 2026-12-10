@@ -33,6 +33,7 @@ local Workspace = game:GetService("Workspace")
 
 local CrewConfig = require(ReplicatedStorage.Crew.Config)
 local AnimeFX = require(ReplicatedStorage.Combat.AnimeFX)
+local Catalog = require(ReplicatedStorage.Vehicles.Catalog) -- (its SEAT_CLIPS)
 local DAMAGE_ATTRIBUTE = require(ReplicatedStorage.Blaster.Constants).DAMAGE_ATTRIBUTE
 local ENEMY_TAG = require(ReplicatedStorage.Enemy.Constants).ENEMY_TAG
 local RosterService = require(script.Parent.RosterService)
@@ -82,6 +83,7 @@ export type Member = {
 	ai: any?,
 	seat: Seat?,
 	sitTrack: AnimationTrack?,
+	rideTrack: AnimationTrack?,
 	moving: boolean?,
 	backAt: number?,
 	relaxed: boolean?, -- its weapon is away and its own idle shows (`relax`)
@@ -205,6 +207,14 @@ local function sitIn(member: Member, ai: any, seat: Seat)
 		track.Priority = Enum.AnimationPriority.Action
 		track:Play()
 		member.sitTrack = track
+		-- (2026-12-11) leaning back and looking around (Vehicles.Catalog.SEAT_CLIPS.RideIdle: waist and neck over the sit)
+		local ride = Instance.new("Animation")
+		ride.AnimationId = Catalog.SEAT_CLIPS.RideIdle
+		local rideTrack = animator:LoadAnimation(ride)
+		rideTrack.Looped = true
+		rideTrack.Priority = Enum.AnimationPriority.Action2
+		rideTrack:Play(0.4)
+		member.rideTrack = rideTrack
 	end
 end
 
@@ -231,6 +241,10 @@ end
 -- evening, developer: "When I leav ethe car, my crew can't leave"): the driver's device simulates the whole car with the
 -- member welded in, so the server's Sit = false and a jump never let go of the seat.
 local function getOut(member: Member, ai: any?)
+	if member.rideTrack then
+		member.rideTrack:Stop(0.2)
+		member.rideTrack = nil
+	end
 	if member.sitTrack then
 		member.sitTrack:Stop(0.2)
 		member.sitTrack = nil

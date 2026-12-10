@@ -304,6 +304,9 @@ The full wording of each request is in [[Original Prompts]]; every picker answer
 ## Map atmosphere (2026-12-11)
 - "For crimelife, I want to improve the map atmosphere. Watch this video and implement teh advice on to our map, I want teh map to feel realism and lively" (the YorusDevs realism video). Pickers: "Real walls, keep the colours"; lively extras "Dust and leaves in wind", "More street props", "Birds and steam", "Rain as a switch"; "Dry, a few puddles". Studio: "wait until it stops by itself (since another claude session is using it), then you do your task. I won't be around as I want to sleep". [[90 Reference/Original Prompts/Tycoon/2026-12-11 Map Atmosphere Realism Lively|prompt]] [[70 Batches/2026-12-11 Map Atmosphere Realism Lively|2026-12-11 Map Atmosphere Realism Lively]]
 
+## Driving polish (2026-12-11)
+- "Improve the driving system of the vehicle in the game. add new features that could help polish the vehicle system such as respawning the car, balancing the car when it's not upright, more stable in the ground, doesn't get jumpy, etc. Also add animations for driving and such. No questions for this prompt, you do all the judgement, research across online to see what makes a good chassis for roblox and implement it." No pickers; saving not given. [[70 Batches/2026-12-11 Driving Polish Reset Self-Righting Drive Animations|2026-12-11 Driving Polish Reset Self-Righting Drive Animations]]
+
 ## Player text and content
 - No dash as punctuation in player text (OBT rule, 2026-10-25, carried over). [[Player-Facing Text]]
 - Keep blood non-realistic; ask before anything that could raise the maturity label. [[Content Maturity Rules]]

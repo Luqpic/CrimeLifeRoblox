@@ -53,3 +53,13 @@ Two machines each simulating one of two colliding cars cannot make them push eac
 ## 2026-12-11: the low-poly fleet
 - Picked: the review's low-poly look on all 19 now, the Flow sheets traced later; current colours kept (no new stripes or bands); a luxury sedan added.
 - Claude's calls: the luxury car is the Executive Sedan at 45,000 (between the Mobster Muscle and the Stretch Limo); the cabin stays hollow for the crew, so bodies are 1,360-2,690 triangles instead of the review's 1,200; the unmarked car's giveaway is grille lights flashed by the siren, not a roof pair. [[70 Batches/2026-12-11 Low-Poly Car Fleet From Design Review|2026-12-11 Low-Poly Car Fleet From Design Review]]
+
+## 2026-12-11: the steady chassis, reset and driving animations (Claude's calls; "you do all the judgement")
+- **Fix the raycast chassis, don't swap it.** The design (one rigid body, a ray or sphere per wheel) is the standard arcade one; its fault was frame-rate dependence (a push worked out once a frame, held for the frame). Each corner now runs in 1/240 s steps inside the frame. Constraint suspensions were not taken up: harder to tune and network.
+- **Damping from the body's speed, not the ray's change** (a kerb edge is a step the spring answers).
+- **Per-corner load shares, anti-roll bars 0.5, anti-squat 0.6:** level at rest, flatter, no launch hop.
+- **Self-right physically first, teleport second:** a driven car rolls back onto its wheels (about 2 s); the server's faded reset is for the wedged (4 s) and the fallen; X does it on demand. A parked car is set upright by `Placement.park`.
+- **Reset in place, else the last upright spot:** not a respawn at a garage; the garage's point-to-spawn stays the way to bring a far car.
+- **Hands by IK, the body by clips:** the grips follow each car's own modelled wheel; the clips are waist-and-neck layers so they fit every seat and avatar; only the look-back carries an arm.
+- **IK only near the camera** (each screen enables what it watches): dozens of traffic drivers cost nothing far away.
+[[70 Batches/2026-12-11 Driving Polish Reset Self-Righting Drive Animations|2026-12-11 Driving Polish Reset Self-Righting Drive Animations]]

@@ -62,13 +62,6 @@ local DOWNFORCE = 0.008 -- studs/s^2 per (studs/s)^2 of forward speed, pressing 
 --   AIR_RIGHT (no wheel down, tilted past AIR_RIGHT_FROM) turns it gently upright, so a jump lands on its wheels
 local ROLL_FREE, ROLL_PUSH = math.rad(35), 60
 local AIR_RIGHT, AIR_RIGHT_FROM = 6, math.cos(math.rad(20)) -- x mass, per radian (sin) off
-local TELEPORT = 4 -- studs a frame beyond its own velocity: the car was moved (Reset, Refresh, a pivot), not driven
--- round 4 (developer: bouncy "over small bumps at speed" and on "rocks and edges"; measured on a test course): the damper
--- is soft in compression and firm in rebound, as a real one, and gives way past KNEE studs/s (digressive) - a tyre meeting
--- a 1.5-stud edge read as ~50 studs/s of compression and the full linear damper (plus the bump stop's own damping, now
--- gone) threw the body 6.8 studs up. The ratio Damping still sets c; these shape it.
-local BUMP_DAMP, REBOUND_DAMP = 0.6, 1.4 -- x c, compressing / extending
-local KNEE, KNEE_SLOPE = 6, 0.15 -- studs/s of travel where the damper gives way, and its slope beyond
 -- round 8 (developer: "too elastic ... bounce and fly when it's unattended"): the bump stop returns only STOP_RETURN of
 -- its push while the suspension extends, so a hard landing's energy goes into it instead of back into the body - as a
 -- pure spring (round 4 took its damping off) a 6-stud drop came back up at 95-102 % of the impact speed, bouncing
@@ -76,16 +69,75 @@ local KNEE, KNEE_SLOPE = 6, 0.15 -- studs/s of travel where the damper gives way
 -- feel through extra gravity with springs scaled to match was tried and rejected: it doubled the body's motion on
 -- bumps and once went unstable.)
 local STOP_RETURN = 0.25
--- (2026-11-07, developer: "very glitchy and bouncy to the point I can't drive and flies my car out", at the lab, the clip
--- at ~24 fps) a wheel's push is held for the whole frame, so a long frame over-pushes off a bump: the same drive out of the
--- garage over the dip at 80 studs/s threw the car up at 40-45 studs/s at 55-57 fps but 83-94 at 28-32 fps, 2-2.6 s in the
--- air, upside down. Past a CALM_DT frame the push beyond holding the corner up is scaled by the implicit (backward Euler)
--- factor of this frame against a CALM_DT one: 60 fps and faster unchanged, the ride height unchanged
-local CALM_DT = 1 / 60
+-- round 4: the damper is soft in compression and firm in rebound, as a real one (x c)
+local BUMP_DAMP, REBOUND_DAMP = 0.6, 1.4
+-- (2026-12-11, developer: "Improve the driving system ... more stable in the ground, doesn't get jumpy, balancing the car
+-- when it's not upright"; measured on ServerStorage.DevTools.DriveBench, all 20 rigs, before and after). Before: a 1-stud
+-- kerb at 60 studs/s threw cars up at 10-36 studs/s (3.5 studs high), a 6-stud drop bounced back at 26-44 studs/s (up to
+-- 91 % of the landing speed), the trucks and the limo pitched 7 degrees and hopped as they pulled away, every car stayed
+-- on its roof for good, a car set down at its ride height bobbed as it settled (every corner sprung for m/4 while the
+-- weight sits unevenly between the axles), and all of it got worse as the frame rate fell (at Studio's unfocused 17 fps
+-- a 6-stud drop bounced 2-6 times, back up at 27-72 studs/s): each spring's push was worked out once a frame and held for
+-- the whole frame, so a long frame over-pushed off every bump. Now each corner's spring, damper and bump stop run in
+-- 1/240 s steps inside the frame (`cornerPush`), the damper reads the body's own speed at the mount (a kerb's edge used
+-- to read as a 40 studs/s compression from the ray's jump), and the old knee, semi-implicit term and CALM_DT scaling are
+-- gone.
+-- One table, so the bench can tune it live on the server:
+local TUNE = {
+	-- each corner's spring and damper carry that corner's share of the weight, from where the centre of mass sits between
+	-- the axles and the sides: every corner sags the same, the car sits level
+	LOAD_SHARE = true,
+	-- anti-roll bars: a push across each axle of ANTI_ROLL x the axle's mean wheel rate per stud of travel difference
+	-- (the more compressed wheel pushed up, its partner down): the body stays flatter over one-sided bumps and kerbs
+	ANTI_ROLL = 0.5,
+	-- anti-squat / anti-dive: this share of the tyres' drive and brake pitch is taken out (their force acts nearer the
+	-- centre of mass's height)
+	ANTI_PITCH = 0.6,
+	-- self-righting: on its side or roof (up.Y under RIGHT_FROM) and nearly stopped (RIGHT_SPEED) for RIGHT_AFTER s, the
+	-- car is lifted clear (its centre of mass raised to RIGHT_LIFT studs above its own half-width) and turned back upright
+	-- about its nose (at up to RIGHT_SPIN rad/s) until up.Y passes RIGHT_DONE with its tilt calm; it drops onto its
+	-- wheels. A parked car is set upright by Placement.park instead.
+	RIGHT_FROM = 0.35,
+	RIGHT_SPEED = 8,
+	RIGHT_AFTER = 0.8,
+	RIGHT_DONE = 0.92,
+	RIGHT_CALM = 0.5, -- rad/s of tilt still left when it lets go
+	RIGHT_LIFT = 1.5,
+	RIGHT_SPIN = 4, -- rad/s it turns over at most
+	RIGHT_RESP = 8, -- 1/s: how fast it chases the lift and turn speeds
+}
+Chassis.TUNE_LIVE = TUNE
 
 local function attr(car, name, default)
 	local v = car:GetAttribute(name)
 	return if v == nil then default else v
+end
+
+-- (2026-12-11) The frame's mean push under one corner: its spring, damper (soft in compression, firm in rebound), bump
+-- stop and anti-roll bar (`bar` per stud against the partner's compression `barX`) carrying the corner's mass wm, run
+-- in steps of at most 1/240 s from the corner's compression x and the body's speed into it v, and turned into the
+-- steady push that changes the corner's speed by the same amount over the frame. Held for the whole frame it behaves
+-- as the spring would at any frame rate: the bump stop and a landing inside a long frame are caught as they happen
+-- (one push worked out at the frame's start was held through the whole frame: at 14-17 fps a 6-stud drop bottomed
+-- out, the body's collider hit the ground, and the car came back up at 80-300 studs/s).
+local function cornerPush(wm, kw, c, bar, barX, rest, x, v, g, dt)
+	local n = math.max(1, math.ceil(dt * 240 - 1e-6))
+	local h = dt / n
+	local v0 = v
+	for _ = 1, n do
+		local f = 0
+		if x > 0 then
+			f = kw * x + c * (if v > 0 then BUMP_DAMP else REBOUND_DAMP) * v + bar * (x - barX)
+			local into = BUMP - (rest - x)
+			if into > 0 then
+				f += kw * 8 * into * (if v >= 0 then 1 else STOP_RETURN)
+			end
+			f = math.max(f, 0) -- (a wheel can't pull the body down)
+		end
+		v += (g - f / wm) * h -- the corner sinks (x grows) under its weight, the push holds it up
+		x += v * h
+	end
+	return math.max(wm * g - wm * (v - v0) / dt, 0)
 end
 
 function Chassis.new(car)
@@ -139,8 +191,27 @@ function Chassis.new(car)
 		if w.rim then w.rimOff = w.rim:GetAttribute("Offset") or w.rimOff end
 	end
 	self:read()
-	for _, w in self.wheels do
-		w.len = self.rest
+	-- the axles and sides, for the corners' load shares and the anti-roll bars
+	local w = self.wheels
+	for _, wheel in w do
+		wheel.len = self.rest
+		wheel.left = wheel.mount.X < 0
+		wheel.share = 0.25
+	end
+	self.geo = {
+		zFront = (w.FL.mount.Z + w.FR.mount.Z) / 2,
+		zRear = (w.RL.mount.Z + w.RR.mount.Z) / 2,
+		xLeft = (w.FL.mount.X + w.RL.mount.X) / 2,
+		xRight = (w.FR.mount.X + w.RR.mount.X) / 2,
+	}
+	self.axles = { { w.FL, w.FR }, { w.RL, w.RR } }
+	local hub, axis = root:GetAttribute("SteerHub"), root:GetAttribute("SteerAxis")
+	local left, right = root:FindFirstChild("LeftGrip"), root:FindFirstChild("RightGrip")
+	if typeof(hub) == "Vector3" and typeof(axis) == "Vector3" and left and right then
+		axis = axis.Unit
+		-- the rim's top: the chassis' up laid into the wheel's plane
+		local top = Vector3.yAxis - axis * axis.Y
+		self.grips = { hub = hub, axis = axis, top = top.Unit, rim = root:GetAttribute("SteerRim") or 0.62, at = { Left = left, Right = right } }
 	end
 	self.conn = car.AttributeChanged:Connect(function() self:read() end)
 	return self
@@ -234,14 +305,8 @@ function Chassis:step(dt, throttle, steer, handbrake, boost)
 	local com = root.AssemblyCenterOfMass
 	local m = root.AssemblyMass
 	local g = workspace.Gravity
-	local share = m / 4
 	local speedF = vel:Dot(fwd)
 	self.speed = speedF
-	-- moved rather than driven: no spring history (comparing against the old spot read as a 40 studs/s compression
-	-- and launched the car - measured: a Reset onto a slope flipped it)
-	local pos = root.Position
-	if self.lastPos and (pos - self.lastPos).Magnitude > vel.Magnitude * dt + TELEPORT then self.primed = false end
-	self.lastPos = pos
 
 	-- steering eases toward its target; less lock at speed
 	local fade = 1 - 0.65 * math.clamp((math.abs(speedF) - 20) / math.max(self.top - 20, 1), 0, 1)
@@ -288,37 +353,48 @@ function Chassis:step(dt, throttle, steer, handbrake, boost)
 	local frontShare = self.split / 2
 	local rearShare = (1 - self.split) / 2
 	local F, T = Vector3.zero, Vector3.zero
-	local kw = self.k * m * g / 4 -- force per stud per wheel
-	local c = 2 * self.zeta * math.sqrt(kw * share)
+	-- (2026-12-11) each corner's share of the weight, from where the centre of mass sits between the axles and sides
+	if TUNE.LOAD_SHARE then
+		local lc = cf:PointToObjectSpace(com)
+		local geo = self.geo
+		local fShare = math.clamp((geo.zRear - lc.Z) / (geo.zRear - geo.zFront), 0.25, 0.75)
+		local lShare = math.clamp((geo.xRight - lc.X) / (geo.xRight - geo.xLeft), 0.3, 0.7)
+		for _, w in self.wheels do
+			w.share = (if w.front then fShare else 1 - fShare) * (if w.left then lShare else 1 - lShare)
+		end
+	end
+	-- pass 1: each corner's compression and the body's speed into it at the mount (the damper reads the body, not the
+	-- ray: a kerb's edge is a jump in compression, which the spring answers, not a 40 studs/s spike in the damper)
+	for _, w in self.wheels do
+		local len = w.newLen
+		w.len = len
+		w.x = if w.result then (self.rest - len) * w.weight else 0
+		local origin = cf:PointToWorldSpace(w.mount)
+		w.v = -(vel + ang:Cross(origin - com)):Dot(up)
+	end
+	-- pass 2: each grounded corner's spring, damper, bump stop and anti-roll bar over the frame (cornerPush); the bar
+	-- pushes against the axle partner's compression as it stands (an airborne partner counts as fully extended)
+	for _, axle in self.axles do
+		for i = 1, 2 do
+			local w, other = axle[i], axle[3 - i]
+			w.fs = 0
+			if not w.result then continue end
+			local wm = m * w.share -- the mass this corner carries
+			local kw = self.k * wm * g -- force per stud
+			local c = 2 * self.zeta * math.sqrt(kw * wm)
+			local bar = TUNE.ANTI_ROLL * self.k * m * g * (w.share + other.share) / 2
+			w.fs = cornerPush(wm, kw, c, bar, other.x, self.rest, w.x / math.max(w.weight, 1e-3), w.v, g, dt) * w.weight
+		end
+	end
+	-- pass 3: the push on the body, then the tyres
 	for _, w in self.wheels do
 		local r = w.result
-		local len = w.newLen
-		-- no history on the first frame (an assumed length here once launched a freshly seated car into a flip)
-		local vComp = if self.primed then math.clamp((w.len - len) / dt, -40, 40) else 0
-		w.len = len
 		if r then
-			local x = self.rest - len
-			-- semi-implicit spring: the k*dt term keeps it stable at low frame rates
-			local cd = c * (if vComp > 0 then BUMP_DAMP else REBOUND_DAMP)
-			local av = math.abs(vComp)
-			local fd = if av <= KNEE then cd * vComp else math.sign(vComp) * cd * (KNEE + KNEE_SLOPE * (av - KNEE))
-			local fs = math.max(kw * x + kw * dt * vComp + fd, 0)
-			-- bump stop: the last BUMP studs of travel stiffen sharply, so a hard landing or a ramp's foot can't
-			-- bottom the suspension out and kick the body into a flip
-			local into = BUMP - len
-			local kAll = kw
-			if into > 0 then
-				fs += kw * 8 * into * (if vComp >= 0 then 1 else STOP_RETURN)
-				kAll += kw * 8
-			end
-			local hold = share * g
-			if dt > CALM_DT and fs > hold then
-				fs = hold + (fs - hold) * (1 + (cd * CALM_DT + kAll * CALM_DT * CALM_DT) / share) / (1 + (cd * dt + kAll * dt * dt) / share)
-			end
+			local fs = w.fs
+			local wm = m * w.share
 			local origin = cf:PointToWorldSpace(w.mount)
 			local n = r.Normal
 			-- along the ground normal: along the chassis' own up, a slight pitch became a steady horizontal push
-			fs *= w.weight
 			F += n * fs
 			T += (origin - com):Cross(n * fs)
 
@@ -331,20 +407,20 @@ function Chassis:step(dt, throttle, steer, handbrake, boost)
 			local pv = vel + ang:Cross(at - com)
 			local vLat, vLong = pv:Dot(wr), pv:Dot(wf)
 			local gripMul = if self.freeRoll then FREE_GRIP elseif w.front then 1 else 1 - (1 - self.driftGrip) * self.drift
-			local fLat = -vLat * share / dt * 0.8
+			local fLat = -vLat * wm / dt * 0.8
 			local fLong
 			if self.freeRoll and driving == 0 then
-				fLong = -vLong * share * 0.6 -- knocked loose: it rolls on, never held still (shoved by whoever pushes it)
+				fLong = -vLong * wm * 0.6 -- knocked loose: it rolls on, never held still (shoved by whoever pushes it)
 			elseif handbrake and not w.front and driving <= 0 then
-				fLong = -vLong * share / dt * (if math.abs(speedF) < DRIFT_MIN then 1 else HANDBRAKE_DRAG)
+				fLong = -vLong * wm / dt * (if math.abs(speedF) < DRIFT_MIN then 1 else HANDBRAKE_DRAG)
 			elseif braking then
-				fLong = -math.sign(vLong) * math.min(BRAKE * share, math.abs(vLong) * share / dt)
+				fLong = -math.sign(vLong) * math.min(BRAKE * wm, math.abs(vLong) * wm / dt)
 			elseif driving ~= 0 then
 				fLong = driving * m * (if w.front then frontShare else rearShare)
 			elseif math.abs(vLong) < 1.5 then
-				fLong = -vLong * share / dt -- parked: hold still
+				fLong = -vLong * wm / dt -- parked: hold still
 			else
-				fLong = -vLong * share * 0.6 -- rolling resistance + engine braking
+				fLong = -vLong * wm * 0.6 -- rolling resistance + engine braking
 			end
 			local cap = self.grip * gripMul * fs
 			local mag = math.sqrt(fLat * fLat + fLong * fLong)
@@ -354,7 +430,8 @@ function Chassis:step(dt, throttle, steer, handbrake, boost)
 			local tf = wr * fLat + wf * fLong
 			F += tf
 			local lever = at - com
-			T += (lever - up * lever:Dot(up)):Cross(wr * fLat) + lever:Cross(wf * fLong) -- (2026-11-11: side force at the CoM's height)
+			-- (2026-11-11) side force at the CoM's height; (2026-12-11) drive and brake ANTI_PITCH of the way there
+			T += (lever - up * lever:Dot(up)):Cross(wr * fLat) + (lever - up * lever:Dot(up) * TUNE.ANTI_PITCH):Cross(wf * fLong)
 		end
 	end
 	-- the drift's swing: the body's heading is sprung toward the way it moves, turned DriftAngle x steer to the inside
@@ -378,26 +455,56 @@ function Chassis:step(dt, throttle, steer, handbrake, boost)
 			end
 		end
 	end
-	if self.grounded == 0 then
-		F -= Vector3.yAxis * m * g * AIR_GRAVITY
-	elseif self.grounded >= 2 then
-		F -= up * m * DOWNFORCE * speedF * speedF
+	-- (2026-12-11) back on its wheels: on its side or roof and nearly stopped for RIGHT_AFTER s (TUNE)
+	local tipped = up.Y < TUNE.RIGHT_FROM and vel.Magnitude < TUNE.RIGHT_SPEED
+	-- (let go only once upright and no longer turning: let go mid-turn, the box truck rolled on over its other side)
+	local rolling = (ang - Vector3.yAxis * ang:Dot(Vector3.yAxis)).Magnitude > TUNE.RIGHT_CALM
+	if tipped or (self.righting and (up.Y < TUNE.RIGHT_DONE or rolling)) then
+		self.tippedFor = (self.tippedFor or 0) + dt
+	else
+		self.tippedFor, self.righting = 0, false
 	end
-	-- (2026-11-11) the roll limit; in the air, upright
-	local rollSin = up:Cross(Vector3.yAxis):Dot(fwd) -- (signed: the roll that would bring it upright, about its nose)
-	local roll = math.asin(math.clamp(rollSin, -1, 1))
-	if up.Y < 0 then roll = math.sign(rollSin) * (math.pi - math.abs(roll)) end -- (past 90: on its way over)
-	if math.abs(roll) > ROLL_FREE then T += fwd * math.sign(roll) * (math.abs(roll) - ROLL_FREE) * m * ROLL_PUSH end
-	if self.grounded == 0 and up.Y < AIR_RIGHT_FROM then
-		T += up:Cross(Vector3.yAxis) * m * AIR_RIGHT
+	if self.tippedFor > TUNE.RIGHT_AFTER then
+		self.righting = true
+		local size = root.Size
+		-- lift: the centre of mass held clear of the ground by the car's half-width and a margin, so it turns in the air
+		local below = workspace:Raycast(com, Vector3.yAxis * -40, self.params)
+		local h = if below then com.Y - below.Position.Y else 40
+		local want = math.max(size.X, size.Y) / 2 + TUNE.RIGHT_LIFT
+		-- both as speeds to reach, chased at a rate kept under 1 per frame (a stiff spring held over a long frame
+		-- over-turned it: at 10 force updates a second cars rolled on past upright)
+		local chase = math.min(TUNE.RIGHT_RESP, 0.6 / dt)
+		local rise = math.clamp((want - h) * 3, -6, 8)
+		F += Vector3.yAxis * m * (g + (rise - vel.Y) * chase) - Vector3.new(vel.X, 0, vel.Z) * m * chase * 0.5
+		-- turn: about the axis that brings its up to the world's (straight over: about its nose)
+		local axis = up:Cross(Vector3.yAxis)
+		local s = axis.Magnitude
+		axis = if s > 1e-3 then axis / s else fwd
+		local angle = math.atan2(s, up.Y)
+		local inertia = m * (size.X * size.X + size.Y * size.Y) / 12
+		local tiltRate = ang - Vector3.yAxis * ang:Dot(Vector3.yAxis)
+		T += (axis * math.min(angle * 3, TUNE.RIGHT_SPIN) - tiltRate) * chase * inertia
+	else
+		if self.grounded == 0 then
+			F -= Vector3.yAxis * m * g * AIR_GRAVITY
+		elseif self.grounded >= 2 then
+			F -= up * m * DOWNFORCE * speedF * speedF
+		end
+		-- (2026-11-11) the roll limit; in the air, upright
+		local rollSin = up:Cross(Vector3.yAxis):Dot(fwd) -- (signed: the roll that would bring it upright, about its nose)
+		local roll = math.asin(math.clamp(rollSin, -1, 1))
+		if up.Y < 0 then roll = math.sign(rollSin) * (math.pi - math.abs(roll)) end -- (past 90: on its way over)
+		if math.abs(roll) > ROLL_FREE then T += fwd * math.sign(roll) * (math.abs(roll) - ROLL_FREE) * m * ROLL_PUSH end
+		if self.grounded == 0 and up.Y < AIR_RIGHT_FROM then
+			T += up:Cross(Vector3.yAxis) * m * AIR_RIGHT
+		end
+		-- pitch/roll damping (yaw untouched, so steering keeps its bite); stronger in the air to calm tumbling
+		local tilt = ang - up * ang:Dot(up)
+		T -= tilt * m * (if self.grounded < 2 then 30 else 12)
 	end
-	-- pitch/roll damping (yaw untouched, so steering keeps its bite); stronger in the air to calm tumbling
-	local tilt = ang - up * ang:Dot(up)
-	T -= tilt * m * (if self.grounded < 2 then 30 else 12)
 	-- for the client's tyre FX: how hard the car is sliding sideways / braking (studs/s)
 	self.slip = math.abs(vel:Dot(cf.RightVector))
 	self.hardBrake = (braking or handbrake) and math.abs(speedF) > 20
-	self.primed = true
 	self.force.Force = F
 	self.torque.Torque = T
 
@@ -442,12 +549,37 @@ function Chassis:pose(dt)
 end
 
 -- the steering wheel, from the same steerAngle as the front wheels
+-- (2026-12-11, developer: "add animations for driving") The driver's hands (VehicleService's SteerLeft / SteerRight
+-- IKControls) hold the Chassis' LeftGrip / RightGrip attachments, kept here on the rim of the body's own steering wheel
+-- (Chassis attributes SteerHub, the rim's centre, SteerAxis, its column toward the driver, SteerRim, its radius; the
+-- wheel is part of the body mesh and stays still, so the hands go round it): 70 degrees either side of the top, turned
+-- with the front wheels, and the right hand on the hub while the horn sounds. SteerRim is 0.62, outside the 0.5 rim:
+-- R15 hands and forearms are a stud wide and met in the middle of it.
+local GRIP_AT = math.rad(70) -- each hand's place on the rim, from the top
+local GRIP_TURN = math.rad(55) -- the most the hands turn the wheel
 function Chassis:poseSteering()
 	local m = self.steering
-	if not m then return end
-	local p, axis = m:GetAttribute("Pivot"), m:GetAttribute("Axis")
-	if not (p and axis) then return end
-	place(m, CFrame.new(p) * CFrame.fromAxisAngle(axis, self.steerAngle * WHEEL_RATIO) * CFrame.new(-p) * m.C0)
+	if m then
+		local p, axis = m:GetAttribute("Pivot"), m:GetAttribute("Axis")
+		if p and axis then
+			place(m, CFrame.new(p) * CFrame.fromAxisAngle(axis, self.steerAngle * WHEEL_RATIO) * CFrame.new(-p) * m.C0)
+		end
+	end
+	local grips = self.grips
+	if not grips then
+		return
+	end
+	-- (at most GRIP_TURN: a quarter turn put one hand down by the belly, the forearm into the body)
+	local turn = math.clamp(self.steerAngle * WHEEL_RATIO, -GRIP_TURN, GRIP_TURN)
+	local horn = self.root:FindFirstChild("Horn")
+	for side, a in grips.at do
+		if side == "Right" and horn and horn.IsPlaying then
+			a.Position = grips.hub + grips.axis * 0.15
+		else
+			local spin = CFrame.fromAxisAngle(grips.axis, turn + (if side == "Left" then GRIP_AT else -GRIP_AT))
+			a.Position = grips.hub + spin:VectorToWorldSpace(grips.top) * grips.rim
+		end
+	end
 end
 
 -- pose without a driver: lengths from fresh rays, speed from the body
@@ -465,7 +597,6 @@ function Chassis:observe(dt)
 end
 
 function Chassis:stop()
-	self.primed = false
 	self.force.Force = Vector3.zero
 	self.torque.Torque = Vector3.zero
 end

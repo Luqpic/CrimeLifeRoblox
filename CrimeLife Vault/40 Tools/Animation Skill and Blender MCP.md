@@ -135,3 +135,9 @@ Related: [[Animation Pipeline]] · [[Roblox Skills]] · [[Tools MOC]]
 - **Blender temp textures.** Temp textures are cleaned away between sessions, so re-make review materials. The bat mesh sits on RightHand. The `rf` flex does nothing.
 - **The MCP namespace is per call.** Re-import the modules in every `execute_blender_code`.
 [[70 Batches/2026-12-09 Overnight Stomp Crawl Finishers First Person Cuffs Turfs Cars Crew Looks Legend Damage|2026-12-09 Overnight Stomp Crawl Finishers First Person Cuffs Turfs Cars Crew Looks Legend Damage]]
+
+## Learned on the driving clips (2026-12-11)
+- **Seated clips on the standing rig:** make them waist-and-neck layers (make_ks "torso") over the game's seated pose; the seated legs and lap can't be posed on the standing rig (hands on the lap put the forearms 0.2-0.3 into the belly).
+- **Hands on a steering wheel are the game's IK,** not the clip's: the preview arms only stand in. R15 hands and forearms are a stud wide, so two hands on a 0.5 rim meet in the middle; grip 0.62 out at 70 degrees.
+- **Sign check by numbers:** the rig's side angle leans right when positive (the head 0.21 studs right of the waist at +7); the head bone's -Z is its facing.
+- **Renders cost about 1 s a view at 200 px:** 88 frames x 3 views took three calls of 60-120 s. `Drive_work.blend`, `drive_clips.py`, `gif/DriveClips.gif`. [[70 Batches/2026-12-11 Driving Polish Reset Self-Righting Drive Animations|2026-12-11 Driving Polish Reset Self-Righting Drive Animations]]

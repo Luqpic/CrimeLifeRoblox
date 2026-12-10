@@ -96,6 +96,7 @@ end
 -- traffic car anchored 23 studs over a road). Not ground: characters, other cars and unanchored parts.
 local REST_DOWN = 150 -- studs below the car's top searched for ground
 Placement.AIR = 0.8 -- studs of air under the car's lowest point that count as in the air
+Placement.UPRIGHT = 0.7 -- a parked car whose up points lower than this (its UpVector.Y) is set back on its wheels
 local restParams = RaycastParams.new()
 restParams.FilterType = Enum.RaycastFilterType.Exclude
 restParams.RespectCanCollide = true
@@ -130,7 +131,23 @@ function Placement.groundGap(car: Model): (number?, number?)
 	return nil, nil
 end
 
--- Stops `car` and anchors it; in the air, it is first set down upright on its own heading on the ground under it.
+-- Sets `car` upright on its own heading with its lowest point on `groundY` (+ `lift`).
+function Placement.setDown(car: Model, groundY: number, lift: number?)
+	local pivot = car:GetPivot()
+	local flat = pivot.LookVector * Vector3.new(1, 0, 1)
+	if flat.Magnitude < 0.1 then
+		flat = pivot.UpVector * Vector3.new(1, 0, 1) -- nose straight down or up
+	end
+	flat = if flat.Magnitude > 1e-3 then flat.Unit else Vector3.zAxis
+	local upright = CFrame.lookAt(pivot.Position, pivot.Position + flat)
+	car:PivotTo(upright)
+	local cf, size = car:GetBoundingBox()
+	car:PivotTo(upright + Vector3.new(0, groundY - (cf.Y - size.Y / 2) + (lift or 0), 0))
+end
+
+-- Stops `car` and anchors it; in the air, or (2026-12-11) not upright, it is first set down upright on its own heading
+-- on the ground under it: a car left on its side or roof was anchored that way for good (its roof on the ground is no
+-- air).
 function Placement.park(car: Model)
 	local chassis = car:FindFirstChild("Chassis") :: BasePart?
 	if not chassis then
@@ -139,17 +156,8 @@ function Placement.park(car: Model)
 	chassis.AssemblyLinearVelocity = Vector3.zero
 	chassis.AssemblyAngularVelocity = Vector3.zero
 	local groundY, gap = Placement.groundGap(car)
-	if groundY and gap and gap > Placement.AIR then
-		local pivot = car:GetPivot()
-		local flat = pivot.LookVector * Vector3.new(1, 0, 1)
-		if flat.Magnitude < 0.1 then
-			flat = pivot.UpVector * Vector3.new(1, 0, 1) -- nose straight down or up
-		end
-		flat = if flat.Magnitude > 1e-3 then flat.Unit else Vector3.zAxis
-		local upright = CFrame.lookAt(pivot.Position, pivot.Position + flat)
-		car:PivotTo(upright)
-		local cf, size = car:GetBoundingBox()
-		car:PivotTo(upright + Vector3.new(0, groundY - (cf.Y - size.Y / 2), 0))
+	if groundY and gap and (gap > Placement.AIR or chassis.CFrame.UpVector.Y < Placement.UPRIGHT) then
+		Placement.setDown(car, groundY)
 	end
 	chassis.Anchored = true
 end

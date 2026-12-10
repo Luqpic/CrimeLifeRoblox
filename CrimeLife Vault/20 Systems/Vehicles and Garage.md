@@ -2,7 +2,7 @@
 type: system
 tags: [system, vehicles, garage, ui]
 updated: 2026-12-11
-sources: ["[[2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]", "70 Batches/2026-12-03 Civilians Round 2 Weapons Cars.md", "70 Batches/2026-12-01 Big Batch Cinematic Crates Cars Puzzles Optimisation.md", "OBT studio-mirror/ReplicatedStorage/Vehicles/Chassis.lua (ported)"]
+sources: ["[[2026-12-11 Driving Polish Reset Self-Righting Drive Animations]]", "[[2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]", "70 Batches/2026-12-03 Civilians Round 2 Weapons Cars.md", "70 Batches/2026-12-01 Big Batch Cinematic Crates Cars Puzzles Optimisation.md", "OBT studio-mirror/ReplicatedStorage/Vehicles/Chassis.lua (ported)"]
 ---
 
 # Vehicles and Garage
@@ -101,3 +101,11 @@ The developer's design review: every body is now low-poly (`CAR_STYLE=low` in `g
 
 ## Engine volume (2026-12-10)
 The developer heard no engine: it played at 0.22 on a quiet loop. `VehicleFX` now 0.6 plus up to 0.35 with speed; the Openverse batch brings a recorded engine. [[70 Batches/2026-12-10 Crew AI Bodyguard Revive Commands Strip Outlines|2026-12-10 Crew AI Bodyguard Revive Commands Strip Outlines]]
+
+## Steady chassis, reset, self-righting, driving animations (2026-12-11)
+- **Chassis:** each corner's spring, damper, bump stop and anti-roll bar run in 1/240 s steps inside the frame (`cornerPush`, any frame rate); the damper reads the body's speed at the mount; corners sprung for their own load share (`LOAD_SHARE`); `ANTI_ROLL` 0.5, `ANTI_PITCH` 0.6; self-righting on its side or roof when stopped (0.8 s, then about 2 s to upright); one live table `Chassis.TUNE_LIVE`. The driver's step runs on PreSimulation.
+- **RESET:** X / pad Y / touch RESET (`DriveTouch.Reset`) -> `CarState("reset")` -> `VehicleService.resetCar`: fade (`Fading`, `FadeInAt`), upright 1.5 over the ground (`Placement.setDown`) or at `lastSafe`, back to the driver; 4 s apart. Automatic under the map or wedged over for 4 s. `Placement.park` sets a tipped car upright (`UPRIGHT` 0.7).
+- **Hands on the wheel:** `SteerLeft` / `SteerRight` IKControls on every DriveSeat occupant (VehicleService), aimed at the Chassis' `LeftGrip` / `RightGrip` (Chassis attributes `SteerHub`, `SteerAxis`, `SteerRim` 0.62; `rig_cars.luau` builds them); each screen enables those of the cars it watches (`VehicleClient.handsOn`), off with a Tool, the right one off while reversing.
+- **Clips** (`Catalog.SEAT_CLIPS`): DriveIdle, DriveLeanL / R (by the steer), DriveLookBack (reversing), DriveBoost, DriveCrash (a 25 studs/s drop in 0.15 s), RideIdle (passengers); NPC drivers DriveIdle, crew passengers RideIdle.
+- **Measure changes with** `ServerStorage.DevTools.DriveBench` (Play, Server): `B.start(tests, oldChassis, newChassis)` runs both side by side in the same frames; `B.report()`.
+[[70 Batches/2026-12-11 Driving Polish Reset Self-Righting Drive Animations|2026-12-11 Driving Polish Reset Self-Righting Drive Animations]]

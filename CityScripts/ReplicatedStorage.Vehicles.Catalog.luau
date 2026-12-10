@@ -25,6 +25,19 @@ export type Car = {
 
 local Catalog = {}
 
+-- (2026-12-11, developer: "add animations for driving and such") The seated clips (Route C: Blender/_skill/CrimeLife/
+-- Civilians/drive_clips.py, uploaded to the group): waist and neck layers over the seated pose (DriveLookBack carries
+-- the arms too); the driver's hands are VehicleService's steering IK. VehicleClient plays your own, VehicleService a
+-- police or traffic driver's DriveIdle, CrewService a crew passenger's RideIdle.
+Catalog.SEAT_CLIPS = {
+	DriveIdle = "rbxassetid://131453923278332", -- loop: leaning back a touch, a breath and a glance
+	DriveLeanL = "rbxassetid://82644274137489", -- loop: leaning and looking into a left turn (weighted by the steer)
+	DriveLeanR = "rbxassetid://116020024262317",
+	DriveLookBack = "rbxassetid://133037747800359", -- loop: reversing, round over the right shoulder, the arm on the seat
+	DriveBoost = "rbxassetid://114729220550083", -- loop: nitro, pressed back, chin up, a shake
+	DriveCrash = "rbxassetid://105104499893765", -- one-shot: thrown forward by a hard hit, rebound, settle
+	RideIdle = "rbxassetid://80073422621565", -- loop: a passenger leaning back, looking out and around
+}
 Catalog.PAINTS = { "Factory", "Red", "Black", "White", "Lime", "Gold", "Navy" }
 Catalog.PAINT_COLOR = {
 	Factory = Color3.fromRGB(150, 160, 190),

@@ -10,6 +10,13 @@ sources: [".superpowers/sdd/2026-11-17-known-issues-pass/progress.md", ".superpo
 Harvested on 2026-11-14 (city items added the same day; 2026-11-15 items from [[2026-11-15 FPS Systems Into City]] added; 2026-11-16 items from [[2026-11-16 Robbery Systems Into City]]; 2026-11-17 items from [[2026-11-17 Police and Wanted]] and [[2026-11-17 Known Issues Pass]]; 2026-11-18 items from [[2026-11-18 Open Items Pass]]; 2026-11-20 items from [[2026-11-20 Admin Animations Third Person]]) from every change log whose `Status:` or Notes say not verified, needs a person, follow-up or later. Each item names its source; the date is the source's date. When an item closes, remove it here and say so in the batch note. Systems: [[Systems MOC]]. How to re-check: [[Regression Suite]].
 
 ## Needs the developer
+- **After the driving polish batch (2026-12-11).** [[70 Batches/2026-12-11 Driving Polish Reset Self-Righting Drive Animations|2026-12-11 Driving Polish Reset Self-Righting Drive Animations]]
+  1. **Drive:** kerbs, jumps, crashes, drifts; say if any car still hops, bounces or feels too stiff (the tune is one table, `Chassis.TUNE_LIVE`).
+  2. **Reset and righting:** press X (pad Y; RESET on a phone) when stuck; roll a car over and wait about 2 s. Say if it should be slower or faster.
+  3. **Driver and passengers:** watch your character from outside while steering, reversing (looks back), boosting and crashing, and a crew member riding. Say if the leans should be stronger.
+  4. **Phone and tablet:** check the RESET button sits clear (phones measured clear; on a tablet Roblox's big jump button already overlapped DRIFT and now RESET too).
+  5. **Two players:** check others see your leans and look-back (the weights are set on your client).
+  6. **Save** the local file if you keep it (nothing was saved; the atmosphere batch is in the same session).
 - **After the map atmosphere batch (2026-12-11).** [[70 Batches/2026-12-11 Map Atmosphere Realism Lively|2026-12-11 Map Atmosphere Realism Lively]]
   1. **Look round the city** (local file, NOT saved): the scanned roads, pavements and walls, the grime, the puddles, the kerb props, the skyline from a rooftop, the pigeons. Say what reads wrong.
   2. **Neon facades:** the 326 glowing walls were left Neon to keep their colours (lit, yellow read olive in the shade). Say if they should become lit plaster anyway.

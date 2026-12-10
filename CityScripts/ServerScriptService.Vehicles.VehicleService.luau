@@ -62,8 +62,9 @@ local function horn(car: Model, on: boolean)
 		(sound :: Sound):Stop()
 	end
 end
+local resetCar: (car: Model, why: string) -> () -- (below: the reset)
 carState.OnServerEvent:Connect(function(player: Player, what: unknown, on: unknown)
-	if (what ~= "boost" and what ~= "horn") or typeof(on) ~= "boolean" then
+	if (what ~= "boost" and what ~= "horn" and what ~= "reset") or typeof(on) ~= "boolean" then
 		return
 	end
 	local now = os.clock()
@@ -84,6 +85,10 @@ carState.OnServerEvent:Connect(function(player: Player, what: unknown, on: unkno
 	end
 	if what == "boost" then
 		car:SetAttribute("Boost", if on then true else nil)
+	elseif what == "reset" then
+		if on then
+			resetCar(car :: Model, "button")
+		end
 	else
 		horn(car, on :: boolean)
 	end
@@ -301,6 +306,143 @@ local function seatPrompts(owner: Player, car: Model, carName: string)
 	end
 end
 
+-- Hands on the wheel (2026-12-11, developer: "add animations for driving"; OBT's VehicleService does the same). Whoever
+-- sits in a car's DriveSeat (a player, a police or a traffic driver) gets an IKControl per arm (R15 only: SteerLeft /
+-- SteerRight on the Humanoid) from the upper arm to the hand's grip point, aimed at the Chassis' LeftGrip / RightGrip
+-- (Chassis:poseSteering keeps them on the rim of the body's steering wheel and turns them with the front wheels), the
+-- elbows toward LeftPole / RightPole. They start off: each screen turns on those of the cars it is near
+-- (VehicleClient.handsOn), and none while the driver holds a Tool.
+-- A police or traffic driver (no player) also leans back in DriveIdle (players' clients play their own, VehicleClient).
+local npcDriveIdle: { [Humanoid]: AnimationTrack } = setmetatable({}, { __mode = "k" }) :: any
+local function releaseWheel(humanoid: Humanoid?)
+	for _, n in { "SteerLeft", "SteerRight" } do
+		local ik = humanoid and humanoid:FindFirstChild(n)
+		if ik then
+			ik:Destroy()
+		end
+	end
+	local track = humanoid and npcDriveIdle[humanoid]
+	if track then
+		npcDriveIdle[humanoid :: Humanoid] = nil
+		track:Stop(0.2)
+	end
+end
+local function gripWheel(car: Model, humanoid: Humanoid)
+	releaseWheel(humanoid)
+	local chassis = car:FindFirstChild("Chassis")
+	local character = humanoid.Parent
+	if not (chassis and character) or humanoid.RigType ~= Enum.HumanoidRigType.R15 then
+		return
+	end
+	for _, side in { "Left", "Right" } do
+		local target = chassis:FindFirstChild(side .. "Grip") :: Attachment?
+		local upper = character:FindFirstChild(side .. "UpperArm") :: BasePart?
+		local hand = character:FindFirstChild(side .. "Hand") :: BasePart?
+		if target and upper and hand then
+			local ik = Instance.new("IKControl")
+			ik.Name = "Steer" .. side
+			ik.Type = Enum.IKControlType.Position
+			ik.ChainRoot = upper
+			ik.EndEffector = hand:FindFirstChild(side .. "GripAttachment") or hand
+			ik.Target = target
+			ik.Pole = chassis:FindFirstChild(side .. "Pole")
+			ik.SmoothTime = 0.05
+			ik.Enabled = false
+			ik.Parent = humanoid
+		end
+	end
+	local animator = humanoid:FindFirstChildOfClass("Animator")
+	if animator and not Players:GetPlayerFromCharacter(character) then
+		local anim = Instance.new("Animation")
+		anim.AnimationId = Catalog.SEAT_CLIPS.DriveIdle
+		local track = animator:LoadAnimation(anim)
+		track.Looped = true
+		track.Priority = Enum.AnimationPriority.Action2 -- (over the sit clip PoliceCars and TrafficService play at Action)
+		track:Play(0.3)
+		npcDriveIdle[humanoid] = track
+	end
+end
+local hooked: { [Instance]: boolean } = setmetatable({}, { __mode = "k" }) :: any
+local function handsFor(car: Instance)
+	local seat = car:FindFirstChild("DriveSeat")
+	if not (seat and seat:IsA("VehicleSeat")) or hooked[seat] then
+		return
+	end
+	hooked[seat] = true
+	local last: Humanoid? = nil
+	local function update()
+		releaseWheel(last)
+		last = seat.Occupant
+		if last then
+			gripWheel(car :: Model, last)
+		end
+	end
+	seat:GetPropertyChangedSignal("Occupant"):Connect(update)
+	update()
+end
+for _, tag in { "PlayerCar", "NpcCar" } do
+	CollectionService:GetInstanceAddedSignal(tag):Connect(handsFor)
+	for _, car in CollectionService:GetTagged(tag) do
+		task.spawn(handsFor, car)
+	end
+end
+
+-- Reset (2026-12-11, developer: "add new features that could help polish the vehicle system such as respawning the car,
+-- balancing the car when it's not upright"; ported from OBT's VehicleService, rounds 3 and 5). The driver's RESET
+-- (VehicleClient: X, pad Y, the touch RESET button; CarState "reset") puts the car back on its wheels where it stands, or,
+-- with no ground under it, where it last drove upright (`lastSafe`, kept every SAFE_EVERY s). It fades out (attribute
+-- Fading), is set upright on its heading RESET_DROP studs over the ground (Placement.setDown), anchored for a moment,
+-- and fades back in (FadeInAt, server time; VehicleClient draws both on every screen); the riders stay in their seats.
+-- RESET_COOLDOWN s apart. The server does it by itself for a driven car that falls under the map (FALL_Y) or lies on
+-- its side or roof, stopped, for STUCK_AFTER s (Chassis rights a tipped car by itself first; this is for one wedged).
+local RESET_COOLDOWN, FADE, RESET_DROP = 4, 0.35, 1.5
+local SAFE_EVERY, STUCK_AFTER = 0.5, 4
+local FALL_Y = workspace.FallenPartsDestroyHeight + 80
+local lastSafe: { [Model]: CFrame } = setmetatable({}, { __mode = "k" }) :: any
+local resetAt: { [Model]: number } = setmetatable({}, { __mode = "k" }) :: any
+resetCar = function(car: Model, _why: string)
+	local chassis = car:FindFirstChild("Chassis") :: BasePart?
+	local now = os.clock()
+	if not chassis or car:GetAttribute("Wrecked") or car:GetAttribute("Fading")
+		or now - (resetAt[car] or -math.huge) < RESET_COOLDOWN then
+		return
+	end
+	resetAt[car] = now
+	car:SetAttribute("Fading", true)
+	task.delay(FADE, function()
+		if not car.Parent or car:GetAttribute("Wrecked") then
+			return
+		end
+		chassis.Anchored = true
+		chassis.AssemblyLinearVelocity, chassis.AssemblyAngularVelocity = Vector3.zero, Vector3.zero
+		local groundY = if chassis.Position.Y > FALL_Y then Placement.groundGap(car) else nil
+		local safe = lastSafe[car]
+		if not groundY and safe then
+			car:PivotTo(safe)
+			groundY = Placement.groundGap(car)
+		end
+		if groundY then
+			Placement.setDown(car, groundY, RESET_DROP)
+		end
+		car:SetAttribute("FadeInAt", workspace:GetServerTimeNow())
+		car:SetAttribute("Fading", nil)
+		task.wait(0.1)
+		if not car.Parent then
+			return
+		end
+		local seat = car:FindFirstChild("DriveSeat") :: VehicleSeat?
+		local driver = seat and seat.Occupant and Players:GetPlayerFromCharacter(seat.Occupant.Parent)
+		if driver then
+			chassis.Anchored = false
+			pcall(function()
+				chassis:SetNetworkOwner(driver)
+			end)
+		else
+			Placement.park(car)
+		end
+	end)
+end
+
 -- The owner only. Their client gets the car; left empty and still, it parks (anchored).
 local function watchSeat(player: Player, car: Model)
 	local seat = car:FindFirstChild("DriveSeat") :: VehicleSeat
@@ -324,12 +466,34 @@ local function watchSeat(player: Player, car: Model)
 			chassis:SetNetworkOwner(player)
 		end)
 	end)
-	local stillFor = 0
+	local stillFor, safeT, stuckFor = 0, 0, 0
 	local conn
 	conn = RunService.Heartbeat:Connect(function(dt)
 		if not car.Parent then
 			conn:Disconnect()
 			return
+		end
+		-- (2026-12-11) driven: where it last stood upright on the ground, and the reset when it falls or is wedged over
+		if seat.Occupant and not chassis.Anchored and not car:GetAttribute("Wrecked") then
+			if chassis.Position.Y < FALL_Y then
+				resetCar(car, "fell")
+			end
+			local up = chassis.CFrame.UpVector.Y
+			stuckFor = if up < 0.35 and chassis.AssemblyLinearVelocity.Magnitude < 4 then stuckFor + dt else 0
+			if stuckFor > STUCK_AFTER then
+				stuckFor = 0
+				resetCar(car, "stuck")
+			end
+			safeT += dt
+			if safeT >= SAFE_EVERY then
+				safeT = 0
+				if up > 0.9 then
+					local _, gap = Placement.groundGap(car)
+					if gap and gap < 2.5 then
+						lastSafe[car] = car:GetPivot()
+					end
+				end
+			end
 		end
 		if chassis.Anchored or seat.Occupant or car:GetAttribute("Wrecked") then
 			stillFor = 0

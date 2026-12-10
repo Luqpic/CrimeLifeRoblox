@@ -234,3 +234,6 @@ Each character speaks in its own designed voice (VoiceStudio, `Crew_<Key>`): 10 
 
 ## Fixes after the AI pass (2026-12-10)
 [[70 Batches/2026-12-10 Crew Strip Menus Register Loop Attack Order Alarm|2026-12-10 Crew Strip Menus Register Loop Attack Order Alarm]]: the strip hides with the HUD in menus; members never rob the object their owner is at (`CrewRobbery.OWNER_SPARE` 10 studs); ATTACK makes the target fair game for 20 s (`EnemyAI.ordered`; gangs and police, guards only in your heist, never civilians or crews) and an officer fights back (`AggroUntil`); HOLD ends past 250 studs.
+
+## Riding clip (2026-12-11)
+A crew passenger plays RideIdle (`Vehicles.Catalog.SEAT_CLIPS`, Action2 over the sit clip: leaning back, looking out and around), stopped with the sit clip when they get out (`CrewService.sitIn`). [[70 Batches/2026-12-11 Driving Polish Reset Self-Righting Drive Animations|2026-12-11 Driving Polish Reset Self-Righting Drive Animations]]

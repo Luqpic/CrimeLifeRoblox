@@ -38,6 +38,10 @@ local TUNE = {
 }
 -- tougher bodies' health (CarHealth reads BaseHealth; the rest have Catalog.CAR_HEALTH, 100)
 local HEALTH = { Armored = 250, SWAT = 200 }
+-- the steering wheel's height over the driver's seat part (gen_car.py: dash z1 - seat + 0.5)
+local STEER_UP = { Cruiser = 2.3, Hatch = 2.35, Wagon = 2.5, Cab = 2.25, CrewVan = 2.45, Mobster = 2.2, Pickup = 2.45,
+	Coupe = 2.1, Supercar = 1.95, PoliceCruiser = 2.2, PoliceSUV = 2.6, SWAT = 2.6, BoxTruck = 2.0, Ambulance = 2.5,
+	Limo = 2.2, Offroad = 2.3, TowTruck = 2.5, Armored = 2.6, PoliceUnmarked = 2.4, Luxury = 2.4 }
 local STIFFNESS, REST = 2.2, 1.6
 local GLASS_TRANSPARENCY = 0.6 -- (developer: "The windows have low opacity so we can see players and crew members inside")
 
@@ -265,6 +269,27 @@ for blendName, s in spec do
 		seat.CFrame = CFrame.new(conv(b) - Vector3.new(0, 0.275, 0))
 		seat.Parent = car
 		weld(chassis, seat)
+	end
+	-- (2026-12-11) the steering wheel's grips for the driver's hands (Chassis:poseSteering, VehicleService's steering IK):
+	-- the body's own wheel sits 1.55 ahead of the driver's seat, STEER_UP[key] (= gen_car.py's dash z1 - seat + 0.5) above
+	-- the seat part's centre, its column tilted 28 degrees toward the driver
+	local driveSeat = car:FindFirstChild("DriveSeat")
+	if driveSeat and STEER_UP[key] then
+		local hub = chassis.CFrame:PointToObjectSpace(driveSeat.Position) + Vector3.new(0, STEER_UP[key], -1.55)
+		chassis:SetAttribute("SteerHub", hub)
+		chassis:SetAttribute("SteerAxis", Vector3.new(0, -math.sin(math.rad(28)), math.cos(math.rad(28))))
+		chassis:SetAttribute("SteerRim", 0.62)
+		for _, side in { "Left", "Right" } do
+			local sign = if side == "Left" then -1 else 1
+			local grip = Instance.new("Attachment")
+			grip.Name = side .. "Grip"
+			grip.Position = hub + Vector3.new(sign * 0.58, 0.2, 0.1)
+			grip.Parent = chassis
+			local pole = Instance.new("Attachment")
+			pole.Name = side .. "Pole" -- (the elbow's way: out, down and back)
+			pole.Position = hub + Vector3.new(sign * 1.4, -1.4, 1.2)
+			pole.Parent = chassis
+		end
 	end
 
 	local glow = DONOR.Underglow:Clone()

@@ -64,3 +64,6 @@ NPC cars on the city's roads: traffic with a driver in every car, and police car
 
 ## Flung cars set down, not frozen (2026-12-09)
 `TrafficService` and `PoliceCars` park a car through `Vehicles.Placement.park`, both a still car and one the springs flung. Before this, a flung car was anchored where it was: one crashed car hung 23 studs over a road. [[70 Batches/2026-12-09 Overnight Stomp Crawl Finishers First Person Cuffs Turfs Cars Crew Looks Legend Damage|2026-12-09 Overnight Stomp Crawl Finishers First Person Cuffs Turfs Cars Crew Looks Legend Damage]]
+
+## Drivers hold the wheel (2026-12-11)
+Police and traffic drivers get the same steering IK as players (VehicleService `SteerLeft` / `SteerRight`, on for cars a screen watches) and lean back in DriveIdle (server, Action2 over the sit clip). Every NPC car runs the new chassis too (each corner's spring in 1/240 s steps, self-righting). [[70 Batches/2026-12-11 Driving Polish Reset Self-Righting Drive Animations|2026-12-11 Driving Polish Reset Self-Righting Drive Animations]]

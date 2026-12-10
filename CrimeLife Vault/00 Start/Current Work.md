@@ -10,6 +10,15 @@ sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs 
 **Read this first after a context compaction.** It holds the request in progress, every answer the developer gave, what is done and what is next. Update it after each step. When a part is finished, it moves to a batch note in `70 Batches/` and the line here says so.
 
 
+## Request (2026-12-11, late night): driving polish, respawn, balance, driving animations. DONE, NOT saved
+Prompt: [[90 Reference/Original Prompts/Tycoon/2026-12-11 Driving System Polish Respawn Balance Animations|2026-12-11 Driving System Polish Respawn Balance Animations]] (no questions; Claude's judgement). Batch: [[70 Batches/2026-12-11 Driving Polish Reset Self-Righting Drive Animations|2026-12-11 Driving Polish Reset Self-Righting Drive Animations]].
+- [x] Research (DevForum raycast suspension, A-Chassis, anti-roll bars, arcade car physics).
+- [x] Baseline and after on all 20 rigs (`ServerStorage.DevTools.DriveBench`, side by side).
+- [x] Chassis: each corner's spring in 1/240 s steps, load shares, anti-roll bars, anti-squat, self-righting; parked cars set upright.
+- [x] RESET (X, pad Y, touch) and automatic resets; PreSimulation driver step.
+- [x] Hands on the wheel (IK), 7 clips (animate skill), NPC drivers and crew passengers.
+- [x] Vault; commit and push. Studio NOT saved.
+
 ## Request (2026-12-11 night): map atmosphere, realism and lively (the YorusDevs video). DONE, NOT saved
 Prompt, the video's 27 steps and the picks: [[90 Reference/Original Prompts/Tycoon/2026-12-11 Map Atmosphere Realism Lively|2026-12-11 Map Atmosphere Realism Lively]]. Batch: [[70 Batches/2026-12-11 Map Atmosphere Realism Lively|2026-12-11 Map Atmosphere Realism Lively]].
 - [x] Light: environment light 1 / 1; billboard glow and screen lights.

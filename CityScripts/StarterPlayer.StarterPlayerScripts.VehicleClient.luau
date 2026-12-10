@@ -955,6 +955,8 @@ end
 --   F / pad B / OUT          out of any car seat (the jump button on phones still works too)
 --   H / pad DPadUp           horn (VehicleService plays it on the car for everyone)
 --   S / pad L2               brake, then reverse (the VehicleSeat's throttle)
+--   X / pad Y / RESET        (2026-12-11) back on its wheels where it stands, or where it last drove upright
+--                            (VehicleService's reset: a fade out and in, 4 s apart)
 local VehicleFX = require(Vehicles:WaitForChild("VehicleFX"))
 local CarState = Vehicles:WaitForChild("Remotes"):WaitForChild("CarState") :: RemoteEvent
 local driving: { car: Model, sim: any, seat: VehicleSeat }? = nil
@@ -1011,6 +1013,20 @@ ContextActionService:BindActionAtPriority("CarHorn", function(_, inputState)
 	end
 	return Enum.ContextActionResult.Sink
 end, false, PRIORITY, Enum.KeyCode.H, Enum.KeyCode.DPadUp)
+local function resetCar()
+	if driving then
+		CarState:FireServer("reset", true)
+	end
+end
+ContextActionService:BindActionAtPriority("CarReset", function(_, inputState)
+	if not driving then
+		return Enum.ContextActionResult.Pass
+	end
+	if inputState == Enum.UserInputState.Begin then
+		resetCar()
+	end
+	return Enum.ContextActionResult.Sink
+end, false, PRIORITY, Enum.KeyCode.X, Enum.KeyCode.ButtonY)
 
 -- Phones and tablets: GarageGui.DriveTouch (BOOST and DRIFT held, OUT tapped), shown while you sit in a car; the
 -- drive HUD moves to the top, left of the wanted stars, and drops the key hint.
@@ -1033,7 +1049,8 @@ end)
 holdButton(driveTouch:WaitForChild("Boost") :: GuiButton, function(on)
 	boostHeld = on and driving ~= nil
 end);
-(driveTouch:WaitForChild("Out") :: GuiButton).Activated:Connect(getOut)
+(driveTouch:WaitForChild("Out") :: GuiButton).Activated:Connect(getOut);
+(driveTouch:WaitForChild("Reset") :: GuiButton).Activated:Connect(resetCar)
 local HUD_PC = { anchor = driveHud.AnchorPoint, position = driveHud.Position }
 local function layoutTouch()
 	local touch = UserInputService.PreferredInput == Enum.PreferredInput.Touch
@@ -1041,6 +1058,7 @@ local function layoutTouch()
 	driveTouch.Visible = touch and seated;
 	(driveTouch:WaitForChild("Boost") :: GuiObject).Visible = driving ~= nil;
 	(driveTouch:WaitForChild("Drift") :: GuiObject).Visible = driving ~= nil;
+	(driveTouch:WaitForChild("Reset") :: GuiObject).Visible = driving ~= nil;
 	(driveHud:WaitForChild("Hint") :: GuiObject).Visible = not touch
 	driveHud.AnchorPoint = if touch then Vector2.new(1, 0) else HUD_PC.anchor
 	driveHud.Position = if touch then UDim2.new(0.5, 150, 0, 6) else HUD_PC.position
@@ -1136,7 +1154,9 @@ local function fastGroup(chassis: BasePart)
 end
 
 local stepLoose: ((dt: number) -> ())? = nil
-RunService.Heartbeat:Connect(function(dt)
+-- (2026-12-11) before the physics step, as OBT's driver does: on Heartbeat (after it) the seat's input of this frame
+-- reached the car a frame late
+RunService.PreSimulation:Connect(function(dt)
 	if stepLoose then
 		stepLoose(dt)
 	end
@@ -1191,6 +1211,30 @@ stepLoose = function(dt: number)
 	end
 end
 local scanT = 0
+-- (2026-12-11) the driver's hands on the wheel (VehicleService's SteerLeft / SteerRight IKControls), on for the cars this
+-- screen watches and off for the rest, and off while the driver holds a Tool
+-- (and the right one off while the car reverses: the driver looks back over that shoulder with the arm on the passenger
+-- seat, DriveLookBack)
+local REVERSING = -3 -- studs/s
+local function handsOn(car: Model, on: boolean)
+	local seat = car:FindFirstChild("DriveSeat") :: VehicleSeat?
+	local humanoid = seat and seat.Occupant
+	if not humanoid then
+		return
+	end
+	local character = humanoid.Parent
+	local free = on and character ~= nil and character:FindFirstChildOfClass("Tool") == nil
+	local w = watched[car]
+	local sim = if driving and driving.car == car then driving.sim elseif w then w.sim else nil
+	local back = sim ~= nil and (sim.speed or 0) < REVERSING
+	for _, n in { "SteerLeft", "SteerRight" } do
+		local ik = humanoid:FindFirstChild(n) :: IKControl?
+		local want = free and not (back and n == "SteerRight")
+		if ik and ik.Enabled ~= want then
+			ik.Enabled = want
+		end
+	end
+end
 local function unwatch(car: Model)
 	local w = watched[car]
 	watched[car] = nil
@@ -1198,6 +1242,7 @@ local function unwatch(car: Model)
 		w.fx:destroy()
 		w.sim:destroy()
 	end
+	handsOn(car, false)
 end
 local function scan()
 	local at = workspace.CurrentCamera.CFrame.Position
@@ -1227,12 +1272,50 @@ local function scan()
 			end
 		end
 	end
+	for car in watched do
+		handsOn(car, true)
+	end
 end
 
+-- (2026-12-11) The reset's fade (VehicleService: attribute Fading while it goes, FadeInAt, server time, as it comes
+-- back): every part of the car turns see-through over FADE s and back.
+local FADE = 0.35
+local function fade(car: Model, w: any)
+	local alpha = 0
+	if car:GetAttribute("Fading") then
+		w.fadeFrom = w.fadeFrom or os.clock()
+		alpha = math.clamp((os.clock() - w.fadeFrom) / FADE, 0, 1)
+	else
+		w.fadeFrom = nil
+		local back = car:GetAttribute("FadeInAt")
+		if typeof(back) == "number" then
+			alpha = 1 - math.clamp((workspace:GetServerTimeNow() - back) / FADE, 0, 1)
+		end
+	end
+	if alpha == (w.alpha or 0) then
+		return
+	end
+	w.alpha = alpha
+	w.fadeParts = w.fadeParts or (function()
+		local list = {}
+		for _, p in car:GetDescendants() do
+			if p:IsA("BasePart") then
+				table.insert(list, p)
+			end
+		end
+		return list
+	end)()
+	for _, p in w.fadeParts do
+		p.LocalTransparencyModifier = alpha
+	end
+end
+
+local poseDriver: (dt: number, d: any) -> () -- (the seated clips' weights, below)
 RunService.RenderStepped:Connect(function(dt)
 	local d = driving
 	if d then
-		d.sim:pose(dt);
+		d.sim:pose(dt)
+		poseDriver(dt, d);
 		(driveHud:FindFirstChild("Speed") :: TextLabel).Text = tostring(math.floor(math.abs(d.sim.speed or 0)))
 		nitroFill.Size = UDim2.fromScale(nitro / NITRO_MAX, 1)
 		nitroFill.BackgroundColor3 = if nitroDry then NITRO_DRY else NITRO_BLUE
@@ -1258,6 +1341,7 @@ RunService.RenderStepped:Connect(function(dt)
 		if not chassis then
 			continue
 		end
+		fade(car, w)
 		if d and d.car == car then
 			local sim = d.sim
 			w.fx:update({
@@ -1342,6 +1426,96 @@ for _, d in carsFolder:GetDescendants() do
 end
 carsFolder.DescendantAdded:Connect(trackPrompt)
 
+-- Seated clips (2026-12-11, developer: "add animations for driving and such"; Vehicles.Catalog.SEAT_CLIPS, waist and
+-- neck layers over the seated pose, your own character's, so they show on every screen). Driving: DriveIdle under
+-- DriveLeanL / DriveLeanR weighted by the steer, DriveLookBack while reversing (the right hand off the wheel, handsOn),
+-- DriveBoost while boosting, and DriveCrash once when the car loses CRASH_DROP studs/s within CRASH_IN s (CarCrash's
+-- crash rule). A passenger: RideIdle.
+local CRASH_DROP, CRASH_IN = 25, 0.15
+local seatTracks: { [string]: AnimationTrack }? = nil
+local seatWeights: { [string]: number } = {}
+local speedLog: { { t: number, v: number } } = {}
+local crashAt = 0
+local function stopSeatClips()
+	if seatTracks then
+		for _, track in seatTracks do
+			track:Stop(0.25)
+		end
+	end
+	seatTracks = nil
+	table.clear(seatWeights)
+	table.clear(speedLog)
+end
+local function playSeatClips(humanoid: Humanoid, driver: boolean)
+	stopSeatClips()
+	local animator = humanoid:FindFirstChildOfClass("Animator")
+	if not animator or humanoid.RigType ~= Enum.HumanoidRigType.R15 then
+		return
+	end
+	local tracks: { [string]: AnimationTrack } = {}
+	local function load(name: string, priority: Enum.AnimationPriority, looped: boolean): AnimationTrack
+		local anim = Instance.new("Animation")
+		anim.AnimationId = Catalog.SEAT_CLIPS[name]
+		local track = animator:LoadAnimation(anim)
+		track.Priority = priority
+		track.Looped = looped
+		tracks[name] = track
+		return track
+	end
+	if driver then
+		load("DriveIdle", Enum.AnimationPriority.Action, true):Play(0.3)
+		for _, name in { "DriveLeanL", "DriveLeanR", "DriveLookBack", "DriveBoost" } do
+			load(name, Enum.AnimationPriority.Action2, true):Play(0.3, 0.001)
+			seatWeights[name] = 0
+		end
+		load("DriveCrash", Enum.AnimationPriority.Action4, false)
+	else
+		load("RideIdle", Enum.AnimationPriority.Action, true):Play(0.4)
+	end
+	seatTracks = tracks
+end
+-- each frame while you drive: the layers' weights eased toward the steer, the reverse and the boost
+poseDriver = function(dt: number, d: any)
+	local tracks = seatTracks
+	if not (tracks and tracks.DriveIdle) then
+		return
+	end
+	local sim = d.sim
+	local steer = math.clamp((sim.steerAngle or 0) / math.max(sim.lock or 0.5, 0.1), -1, 1)
+	local back = (sim.speed or 0) < REVERSING
+	local want = {
+		DriveLeanL = if back then 0 else math.max(steer, 0),
+		DriveLeanR = if back then 0 else math.max(-steer, 0),
+		DriveLookBack = if back then 1 else 0,
+		DriveBoost = if boosting and not back then 1 else 0,
+	}
+	local ease = math.min(dt * 8, 1)
+	for name, target in want do
+		local w = seatWeights[name] or 0
+		local nw = w + (target - w) * ease
+		if math.abs(nw - w) > 0.03 or (target == 0 and w > 0 and nw < 0.03) then
+			nw = if target == 0 and nw < 0.03 then 0 else nw
+			seatWeights[name] = nw
+			tracks[name]:AdjustWeight(math.max(nw, 0.001), 0.05)
+		end
+	end
+	if back ~= (d.wasBack == true) then
+		d.wasBack = back
+		handsOn(d.car, true)
+	end
+	-- the crash: a hard drop in speed within CRASH_IN s
+	local now = os.clock()
+	local speed = math.abs(sim.speed or 0)
+	table.insert(speedLog, { t = now, v = speed })
+	while #speedLog > 1 and now - speedLog[1].t > CRASH_IN do
+		table.remove(speedLog, 1)
+	end
+	if speedLog[1].v - speed > CRASH_DROP and now - crashAt > 1 then
+		crashAt = now
+		tracks.DriveCrash:Play(0.05)
+	end
+end
+
 local function watchCharacter(character: Model)
 	local humanoid = character:WaitForChild("Humanoid") :: Humanoid
 	humanoid:GetPropertyChangedSignal("SeatPart"):Connect(refreshSeatPrompts)
@@ -1362,10 +1536,16 @@ local function watchCharacter(character: Model)
 			showHealth(car)
 			stopPlacing()
 			layoutTouch()
+			playSeatClips(humanoid, true)
 		elseif active then
 			layoutTouch() -- a passenger: OUT only
+			local car = seat and seat.Parent
+			if car and car:FindFirstChild("Chassis") then
+				playSeatClips(humanoid, false)
+			end
 		else
 			stopDriving()
+			stopSeatClips()
 		end
 	end)
 end

@@ -278,3 +278,19 @@ On an NPC, `CharacterAnimationController`'s generic path loads every child of `T
 ## The roads' invisible NightLights catch rays (2026-12-11)
 `Map.City.Roads.NIghtLights` holds 23 huge invisible parts (up to 978 x 1,816 studs) at y 14 over the roads, carrying disabled SurfaceLights. A ray down from above, or up from the street, hits them first: the grime's ground finder, the pigeons' landing ray and the rain's roof test all read them as ground or roof. Skip hits with `Transparency` above 0.9 and cast again (`CityLife.solidHit`). [[70 Batches/2026-12-11 Map Atmosphere Realism Lively|2026-12-11 Map Atmosphere Realism Lively]]
 
+## A force set once a frame is held for the whole frame (2026-12-11)
+- **Symptom:** the cars hopped off kerbs, bounced on landings and bobbed when set down, much worse at low frame rates (at 15-20 updates a second a 6-stud drop came back at up to 72 studs/s; forcing updates every other frame: 80-300 studs/s, the body's collider hitting the ground).
+- **Cause:** a VectorForce set in a frame callback stays constant through all of that frame's physics steps; a stiff spring's push worked out at the frame's start overshoots, and a bump stop that should engage mid-frame never does.
+- **Fix:** run the stiff part (each corner's spring, damper, bump stop) in 1/240 s steps inside the callback and apply the push that gives the same change of speed over the frame (`Chassis.cornerPush`); keep any other controller's gain x dt under 1 (the self-righting).
+
+## Benches in Studio: measure in simulated time, compare side by side (2026-12-11)
+- **Symptom:** two runs of the same chassis gave launch speeds of 28, 55 and 74 studs/s.
+- **Cause:** Studio unfocused drops to about 17 fps and the simulation slows with it; `task.wait(3)` is wall time, and the frame rate changes how the forces behave.
+- **Fix:** time tests by summing the frame callback's dt; run the old and the new version side by side in the same frames (`ServerStorage.DevTools.DriveBench`), and report the update rate.
+
+## A part is at most 2048 studs on a side (2026-12-11)
+- A 2600-stud test slab was silently 2048: every car started off its edge and fell to the kill height. Build big floors from tiles.
+
+## Parking a car on its roof froze it there (2026-12-11)
+- **Cause:** `Placement.park` set a car upright only when it was in the air; a car on its roof touches the ground, so it was anchored upside down for good.
+- **Fix:** also when `UpVector.Y` < `Placement.UPRIGHT` (0.7). [[70 Batches/2026-12-11 Driving Polish Reset Self-Righting Drive Animations|2026-12-11 Driving Polish Reset Self-Righting Drive Animations]]
