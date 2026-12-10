@@ -132,3 +132,11 @@ The Explosion sheet (115996111330046) never loaded, while the six sheets uploade
 - Volumes that only touch (a face on a face) stay separate shells after a union: they read as floating parts once welded. `to_fbx.py` drops and reports them; fix the cause when a dropped shell is a real part (the muscle car's dash ended 0.1 short of the firewall).
 - Prism lengths are absolute: a front-view prism of ±12 cut a 30-stud limo's nose and tail off. Use the car's length.
 - A batch export in one Blender session names parts `Body.008`: the rig strips `.NNN`. [[70 Batches/2026-12-10 Sculta Car Fleet From Blueprints|2026-12-10 Sculta Car Fleet From Blueprints]]
+
+## Sculta bevel, lamp panels and probes (2026-12-11)
+- Sculta's `bevel(sharp, w)` clamps ONE width for the whole body to fit its shortest edge: 0.12 became 0.002 on the sedan. Chamfer in Blender instead (`bmesh.ops.bevel`, `clamp_overlap`, per edge).
+- A lamp panel cut from the face out to the car's end also lies on any surface in front of the lamp (a bumper's sloping top): a second pair of lamps seen from above. Reach only 0.4 past the face, measured at the lamp's middle.
+- `[] | mat(...)` is an error; one such line early in a script made every later `proven()` probe fail. Leave empty lists bare.
+- A probe judged on the whole script's warnings fails for a warning an earlier line made: count only what the probe adds.
+- Simplifying the silhouettes moved the body's sides in: mirror stalks of a fixed length no longer reached it and were dropped as loose shells. Size the stalk from the body's half-width at the mirror.
+- In a Play test, a car unanchored with no driver drops onto its belly with the wheels sunk into the road; when the springs wake they throw it over. Spawn it anchored and unanchor when the driver sits, as `VehicleService` does. [[70 Batches/2026-12-11 Low-Poly Car Fleet From Design Review|2026-12-11 Low-Poly Car Fleet From Design Review]]

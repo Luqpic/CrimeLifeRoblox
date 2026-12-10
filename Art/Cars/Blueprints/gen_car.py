@@ -140,6 +140,13 @@ CARS = {
     ),
     "van": dict(
         sheet="van", height=10.4, key="Van",
+        # the drawn roof rack read as a second roof (the review): cut off, a low rack of two rails and three bars instead
+        side_cut=[("rect", -6.6, 9.32, 0.9, 12.0)],
+        beams=[dict(side=("rect", -5.8, 9.25, 0.3, 9.5), x=2.3, hw=0.15, m="Trim"),
+               dict(side=("rect", -5.8, 9.25, 0.3, 9.5), x=-2.3, hw=0.15, m="Trim"),
+               dict(side=("rect", -5.4, 9.3, -5.0, 9.6), hw=2.45, m="Trim"),
+               dict(side=("rect", -2.95, 9.3, -2.55, 9.6), hw=2.45, m="Trim"),
+               dict(side=("rect", -0.5, 9.3, -0.1, 9.6), hw=2.45, m="Trim")],
         tyres=dict(side=[57, 58], r=1.55, track=3.55, tw=1.3), body_bottom=1.7,
         skip=dict(front=[14, 15], top=[0, 75, 1, 2, 74, 78]), mirrors=dict(front=[14, 15], top=[0, 75]),
         windows=dict(side=[32], front=[13], rear=[19, 20]),
@@ -167,7 +174,7 @@ CARS = {
         sheet="muscle", height=6.0, key="Muscle",
         tyres=dict(side=[26, 21], front=35), body_bottom=1.0,
         skip=dict(front=[8, 10], top=[4, 43, 0, 47, 1, 2, 45, 49]), mirrors=dict(front=[8, 10], top=[4, 43]),
-        roof=[dict(front=[6], side=[8], m="Trim")],  # the hood scoop
+        roof=[dict(front=[6], side=[8], m="Paint")],  # the hood scoop, moulded in the body colour (the review)
         windows=dict(side=[5, 7], front=[2], rear=[2]),
         cabin=dict(y0=-5.8, y1=2.4, floor=1.45, ws_y1=2.75),
         seat=2.3, seats=[(-1.65, -0.6), (1.65, -0.6), (-1.65, -3.0), (1.65, -3.0)],
@@ -387,7 +394,7 @@ CARS = {
             dict(m="Paint", t=0.05, face=("top", [30]), inset=0.16),  # the hood
             dict(m="Paint", t=0.05, side=[38, 43, 70], below_windows=True, inset=0.1),  # the cab door
             dict(m="Paint", t=0.05, side=[20, 35, 57], inset=0.08),  # the box's side door
-            dict(m="LightRed", t=0.05, side=[31], inset=0.02),  # the red stripe along the box
+            dict(m="LightRed", t=0.05, side=("rect", -9.4, 4.7, 9.6, 5.25), inset=0.0),  # one straight red stripe, cab and box
         ],
         lamps=[dict(view="front", face=[61, 62, 64, 65], design="head"),
                dict(view="rear", face=[77, 78], design="tail", inset=0.03)],
@@ -424,7 +431,7 @@ CARS = {
         handles=[(4.5, 3.9), (-5.7, 3.9)],
     ),
     "offroad": dict(
-        sheet="offroad", height=8.2, key="Offroad", max_hw=3.95,
+        sheet="offroad", height=8.2, key="Offroad", max_hw=3.95, front_open=0.35,
         tyres=dict(side=[88, 89], r=1.78, track=3.5, tw=1.45), body_bottom=2.2,
         skip=dict(front=[17, 21], top=[27, 127, 77]), mirrors=dict(front=[17, 21], top=[27, 127]),
         side_cut=[("rect", -8.2, 3.2, -6.3, 7.0)],  # the spare wheel (its own part)
@@ -458,8 +465,8 @@ CARS = {
         side_cut=[("rect", -11.0, 5.38, 1.85, 10.0)],  # the crane above the bed (its own parts)
         beams=[dict(side=[13], hw=0.5, m="Trim"),  # the mast
                dict(side=[0, 4], hw=2.6, m="Indicator"),  # the amber light bar on it
-               dict(side=[5, 11, 14, 21, 23, 24, 25, 31, 34, 32, 27, 1, 2, 6, 10, 20], hw=0.45, m="Trim"),  # the boom
-               dict(side=[26, 38], hw=0.15, m="Chrome", cable_to=7.7)],  # the hook
+               dict(side=[5, 11, 14, 21, 23, 24, 25, 31, 34, 32, 27, 1, 2, 6, 10, 20], hw=0.7, m="Trim"),  # the boom
+               dict(side=[26, 38], hw=0.35, m="Chrome", cable_to=7.7)],  # the hook (thick: the review, "thin parts flicker")
         windows=dict(side=[18], front=[20], rear=[31, 32]),
         cabin=dict(y0=2.3, y1=6.6, floor=2.6, ws_y0=2.3, ws_y1=7.0, rw_y0=1.6, rw_y1=2.6),
         seat=3.6, seats=[(-1.9, 4.0), (0.0, 4.0), (1.9, 4.0)],
@@ -516,6 +523,7 @@ CARS = {
     ),
     "unmarked": dict(
         sheet="unmarked", height=7.0, key="PoliceUnmarked", police=True,
+        grille_lights=dict(x=(0.35, 1.05), z=(2.95, 3.3)),  # (the review: "one small giveaway")
         tyres=dict(side=[37, 38], r=1.67, track=3.45, tw=1.25), body_bottom=1.45,
         skip=dict(front=[5, 6], top=[0, 63, 2, 67, 1, 68, 65]), mirrors=dict(front=[5, 6], top=[0, 63]),
         side_cut=[("rect", -9.5, 5.12, -5.95, 9.5)],  # the antennas on the boot
@@ -540,8 +548,40 @@ CARS = {
         grille=dict(ids=[10], frame=0.14, bars=3),
         handles=[(0.2, 4.0), (-3.0, 4.05)],
     ),
+    "luxury": dict(
+        sheet="unmarked", height=7.0, key="Luxury",
+        tyres=dict(side=[37, 38], r=1.67, track=3.45, tw=1.25), body_bottom=1.45,
+        skip=dict(front=[5, 6], top=[0, 63, 2, 67, 1, 68, 65]), mirrors=dict(front=[5, 6], top=[0, 63]),
+        side_cut=[("rect", -9.5, 5.12, -5.95, 9.5)],  # the antennas on the boot
+        windows=dict(side=[8, 9, 11], front=[3], rear=[13]),
+        cabin=dict(y0=-4.4, y1=2.6, floor=1.9, ws_y1=3.9, rw_y0=-6.0),
+        seat=2.8, seats=[(-1.7, 0.6), (1.7, 0.6), (-1.7, -2.7), (1.7, -2.7)],
+        dash=dict(y0=2.0, y1=3.3, z0=3.9, z1=4.7),
+        exhaust=dict(x=2.2, r=0.14),
+        paint=(0.45, 0.07, 0.13),  # deep wine red (the review's luxury sedan, 2026-12-11)
+        parts=[
+            dict(m="Plate", t=0.05, face=("front", [45])),
+            dict(m="Plate", t=0.05, face=("rear", [40])),
+            dict(m="Chrome", t=0.05, side=("rect", -5.9, 4.25, 3.75, 4.47)),  # silver window trim along the belt
+            dict(m="Paint", t=0.05, face=("top", [23]), inset=0.16),  # the hood
+            dict(m="Paint", t=0.05, face=("top", [29]), inset=0.16),  # the boot lid
+            dict(m="Paint", t=0.05, side=("rect", -0.45, 1.5, 3.45, 6.0), below_windows=True, inset=0.1),  # the front door
+            dict(m="Paint", t=0.05, side=[1], below_windows=True, inset=0.1),  # the rear door
+        ],
+        lamps=[dict(view="front", face=[15, 16, 19, 20], design="head"),
+               dict(view="rear", face=[32, 33], design="tail")],
+        bumpers=[dict(view="front", upper=[41], lower=[41], valance="Chrome"),  # a silver bumper band
+                 dict(view="rear", upper=[45], lower=[45], valance="Chrome")],
+        grille=dict(ids=("rect", -1.0, 2.55, 1.0, 4.2), frame=0.14, bars=3, vertical=True, lowbars=3),  # tall, three thick bars
+        handles=[(0.2, 4.0), (-3.0, 4.05)],
+    ),
 }
 BUDGET = 16000  # body triangles
+# The low-poly style (developer's design review, 2026-12-11; pickers "Fix now, re-trace later", "Review's low-poly"): big
+# flat faces with one soft chamfer, no door seams, panel skins, stacked bumper layers, handles or exhausts; details painted
+# flat (a 0.03 cut-in whose floor takes the colour); lights as separate glowing panels (LampHead / LampTail); grilles a dark
+# recess with 2 or 3 thick bars; wheels 8 % bigger and about 200 triangles. CAR_STYLE=detailed gives the earlier build.
+LOW = os.environ.get("CAR_STYLE", "low") == "low"
 LAYERS = {"s": 0.08, "m": 0.13, "c": 0.16, "line": 0.04}  # how far each decal stands proud of the surface
 COLORS = {"Paint": None, "Trim": (0.13, 0.13, 0.15), "Chrome": (0.8, 0.82, 0.85), "Grille": (0.07, 0.07, 0.09),
           "HeadLight": (0.98, 0.95, 0.84), "TailLight": (0.78, 0.11, 0.13), "Indicator": (1.0, 0.6, 0.13),
@@ -585,9 +625,20 @@ def extr(fn, g, a, b):
 SCULTA = "/private/tmp/claude-501/s/472309423093/scratchpad/ext_sculta/repo/bin/sculta.mjs"
 
 
+_HEAD_CLAMPS = {}
+
+
 def proven(head, options):
     """the first Sculta expression that evaluates strictly after the script so far (none: None)"""
     import subprocess, tempfile
+    # (only a clamp the probe adds counts: one earlier in the script once failed every later probe)
+    key = hash("\n".join(head))
+    if key not in _HEAD_CLAMPS:
+        with tempfile.NamedTemporaryFile("w", suffix=".sculta", delete=False) as f:
+            f.write("\n".join(head) + "\n")
+        r = subprocess.run(["node", SCULTA, "eval", "--strict", "--scene", f.name], capture_output=True, text=True)
+        os.unlink(f.name)
+        _HEAD_CLAMPS[key] = len(re.findall(r"clamped to 0\.00\d", r.stdout + r.stderr))
     for o in options:
         with tempfile.NamedTemporaryFile("w", suffix=".sculta", delete=False) as f:
             f.write("\n".join(head) + f"\ntq_probe = {o}\n")
@@ -595,7 +646,7 @@ def proven(head, options):
         os.unlink(f.name)
         txt = r.stdout + r.stderr
         # (a bevel Sculta had to shrink to almost nothing only adds sliver faces)
-        if "ERR" not in txt and not re.search(r"clamped to 0\.00\d", txt):
+        if "ERR" not in txt and len(re.findall(r"clamped to 0\.00\d", txt)) <= _HEAD_CLAMPS[key]:
             return o
         if os.environ.get("GEN_DEBUG"):
             print("REJECTED", o[:90], "::", (re.findall(r"ERR.*", txt) or ["(a bevel shrunk to nothing)"])[0][:200])
@@ -638,6 +689,133 @@ def region(F, view, ids):
     return unary_union([Polygon(F.poly(view, rs[i]["poly"])).buffer(0, join_style="mitre", mitre_limit=3.0) for i in ids])
 
 
+def low_assembly(v):
+    """The low-poly body (LOW): painted details, glowing lamp panels, the body chain. `v` is build()'s locals."""
+    s, C, F, paint = v["s"], v["C"], v["F"], v["paint"]
+    W, L, R, fy, ry, END = v["W"], v["L"], v["R"], v["fy"], v["ry"], v["END"]
+    surface, closed, rounded = v["surface"], v["closed"], v["rounded"]
+    plan_poly, front_poly, side_poly, sill = v["plan_poly"], v["front_poly"], v["side_poly"], v["sill"]
+    bb = C["body_bottom"]
+    paints = []
+    # the body less 0.03 at its ends (y) and at its sides (x): what a painted shape cuts away, so its floor follows
+    # the bodywork 0.03 in (flush to the eye, never coplanar, the body one shell)
+    # (a part painted over a band, a plate on the valance: 0.05, so its floor lies under the band's and keeps its colour)
+    for k, t in (("", 0.03), ("5", 0.05)):
+        s.append(f"_inY{k} = _body0 | move(0, -{t}, 0) | intersect(_body0 | move(0, {t}, 0))")
+        s.append(f"_inX{k} = _body0 | move({t}, 0, 0) | intersect(_body0 | move(-{t}, 0, 0))")
+    # (a band low on the nose or tail also takes the sloping underside there: shrunk from below too)
+    s.append("_inYB = _inY | intersect(_body0 | move(0, 0, 0.03))")
+    s.append("_inXB = _inX | intersect(_body0 | move(0, 0, 0.03))")
+
+    def paint_end(view, g, m, reach=1.4, k=""):  # on the front or rear face (and the corners rounding off it)
+        if g.is_empty:
+            return
+        d = surface(view, g)
+        if d is None:
+            return
+        lo, hi = (d - reach, END[view]) if view == "front" else (END[view], d + reach)
+        for p in extr("front", g, lo, hi):
+            q = proven(s, [f"({p} | intersect(_body0) | cut(_inY{k}) | {mat(m, paint)})"])
+            if q:
+                paints.append(q)
+
+    def paint_side(g, m, k=""):  # on both sides
+        for p in ([] if g.is_empty else extr("side", g, -W / 2 - 2, W / 2 + 2)):
+            q = proven(s, [f"({p} | intersect(_body0) | cut(_inX{k}) | {mat(m, paint)})"])
+            if q:
+                paints.append(q)
+
+    def arches(extra=0.29):
+        return unary_union([Point(fy, R).buffer(R + extra, 16), Point(ry, R).buffer(R + extra, 16)])
+
+    # the lower band (the bumpers' dark valance, or a car's own colour for it), round the ends to the arches
+    for bump in C.get("bumpers", []):
+        view = bump["view"]
+        sgn = 1 if view == "front" else -1
+        up, low = region(F, view, bump["upper"]), region(F, view, bump["lower"])
+        crease = (up.bounds[1] + low.bounds[3]) / 2
+        lamp_faces = [l["face"] for l in C.get("lamps", []) if l["view"] == view and l.get("design") != "plain"]
+        if lamp_faces:
+            crease = min(crease, min(region(F, view, ids).bounds[1] for ids in lamp_faces) - 0.3)
+        m = bump.get("valance", "Trim")
+        paint_end(view, box(-W, bb - 0.6, W, crease), m, reach=0.9, k="B")  # (1.4 striped a truck's box face)
+        ay = fy if sgn > 0 else ry
+        sg = (box(ay, bb - 0.6, L / 2 + 2, crease) if sgn > 0 else box(-L / 2 - 2, bb - 0.6, ay, crease))
+        paint_side(sg.difference(arches()), m, k="B")
+
+    # painted parts: plates, a second colour (police doors), stripes, trim; panel skins in the body colour are dropped
+    for part in C["parts"]:
+        m = part["m"]
+        if m not in ("Plate", "Paint2", "LightRed", "Chrome", "Accent"):
+            continue
+        if "face" in part and part["face"][0] in ("front", "rear"):
+            ids = part["face"][1]
+            g = box(*ids[1:]) if isinstance(ids, tuple) else closed(region(F, part["face"][0], ids))
+            if m == "Plate":
+                b = g.bounds
+                g = box(*b).buffer(-0.06, join_style="round", resolution=3).buffer(0.06, join_style="round", resolution=3)
+            paint_end(part["face"][0], g, m, k="5")
+        elif "side" in part:
+            ids = part["side"]
+            g = box(*ids[1:]) if isinstance(ids, tuple) else closed(region(F, "side", ids))
+            if part.get("below_windows"):
+                g = g.intersection(box(-50, -5, 50, sill))
+            g = g.difference(arches(0.4)).buffer(-part.get("inset", 0.03), join_style="mitre", mitre_limit=3.0)
+            paint_side(g, m, k="5")
+    s.append("_paint = [" + ", ".join(paints) + "]")
+
+    # lamps: one glowing panel per lamp, 0.03 proud of the face and 0.07 into it (its own part: no shared faces)
+    heads, tails = [], []
+    for lamp in C.get("lamps", []):
+        if lamp.get("design") == "plain":  # (the review: two or three big shapes on a face, no fog lamps)
+            continue
+        view = lamp["view"]
+        sgn = 1 if view == "front" else -1
+        g0 = unary_union([q.convex_hull for q in polys(closed(region(F, view, lamp["face"]), 0.12))])
+        dface = surface(view, g0)
+        if dface is None:
+            continue
+        yt = dface - sgn * 0.3
+        top = side_poly.intersection(LineString([(yt, -5), (yt, 20)])).bounds[3] - 0.12
+        zs = [g0.bounds[1] + (g0.bounds[3] - g0.bounds[1]) * t / 6 for t in range(7)]
+        ys = [dface - sgn * 0.05 * t for t in range(7)]
+        prof = v["rear_poly"] if view == "rear" and C.get("rear_split") is not None else front_poly  # (a truck's box)
+        hw = min(v["halfwidth_at"](plan_poly, [LineString([(-50, y), (50, y)]) for y in ys]),
+                 v["halfwidth_at"](prof, [LineString([(-50, z), (50, z)]) for z in zs]))
+        ci = lamp.get("inset", v["CORNER_INSET"])
+        g = rounded(g0.intersection(box(-hw + ci, -5, hw - ci, top)), 0.1)
+        d = None if g.is_empty else surface(view, g)
+        if d is None:
+            print("LAMP SKIPPED", view, lamp["face"], round(hw, 2), round(top, 2), g0.bounds)
+            continue
+        # (only the lamp's own face: run out to the car's end, the panel also lay on a bumper's sloping top in front of
+        # it, a second pair of lamps seen from above; developer, 2026-12-11: "it has double lights")
+        # (measured at the lamp's middle: its innermost point lay deep behind a lamp on a stepped tail, and clipped it)
+        cx, cz = g.centroid.x, g.centroid.y
+        dm = surface(view, box(cx - 0.1, cz - 0.1, cx + 0.1, cz + 0.1)) or d
+        reach = lamp.get("reach", 0.4)
+        lo, hi = (dm - 1.0, dm + reach) if sgn > 0 else (dm - reach, dm + 1.0)
+        for p in extr("front", g, lo, hi):
+            q = proven(s, [f"({p} | intersect(_body0 | move(0, {sgn * 0.03}, 0)) | cut(_body0 | move(0, {-sgn * 0.07}, 0)))"])
+            if q:
+                (heads if sgn > 0 else tails).append(q)
+    if heads:
+        s.append(f"LampHead = union([{', '.join(heads)}]) | {mat('HeadLight', paint)}")
+    if tails:
+        s.append(f"LampTail = union([{', '.join(tails)}]) | {mat('TailLight', paint)}")
+    gl = C.get("grille_lights")  # (an unmarked car's giveaway: a red and a blue light in the grille, flashed by the rig)
+    if gl:
+        z0, z1 = gl["z"]
+        for name_, sx in (("LightRed", -1), ("LightBlue", 1)):
+            x0, x1 = sorted((sx * gl["x"][0], sx * gl["x"][1]))
+            g = box(x0, z0, x1, z1)
+            d = surface("front", g)
+            s.append(f"{name_} = {extr('front', g, d - 0.18, d + 0.06)[0]} | {mat(name_, paint)}")
+
+    s.append("body = _shell | add(_mirrors) | cut(_paint) | cut(_recesses) | add(_grille) | add(_roof) | add(_seats) | add(_dash)"
+             f" | {mat('Trim', paint)[:-1]}, faces=bottom)")
+
+
 def build(name):
     C = CARS[name]
     F = load(os.path.join(HERE, C["sheet"]), C["height"])
@@ -651,6 +829,8 @@ def build(name):
         (ya, za), (yb, zb) = F.side(x, y), F.side(x + w, y + h)
         tyres.append(((ya + yb) / 2, abs(za - zb) / 2))
     R = C["tyres"].get("r") or round(sum(r for _, r in tyres) / len(tyres), 3)  # (r: knobbly tyres trace as their inner ring)
+    if LOW:  # (the review: "oversized wheels that fill the wheel arches")
+        R = round(R * 1.08, 3)
     fy, ry = max(t[0] for t in tyres), min(t[0] for t in tyres)
     if "track" in C["tyres"]:  # (a sheet that draws the tyres solid black in the front view: no region to read)
         TRACK, TW = C["tyres"]["track"], C["tyres"]["tw"]
@@ -711,7 +891,16 @@ def build(name):
         front_poly = front_poly.intersection(box(-C["max_hw"], -5, C["max_hw"], 50))
     plan_sharp = plan_poly
     pr = C.get("plan_round", 0.45)  # (a truck's bed ends square: smaller)
-    plan_poly = plan_poly.buffer(-pr, join_style="round", resolution=4).buffer(pr, join_style="round", resolution=4)
+    res = 1 if LOW else 4  # (LOW: each corner one diagonal cut, the low-poly way)
+    plan_poly = plan_poly.buffer(-pr, join_style="round", resolution=res).buffer(pr, join_style="round", resolution=res)
+    if LOW:  # (the review: big flat faces; the traces carried a point every 0.06 studs)
+        # (opened first: a jagged traced underside, steps and mud flaps, simplified into thin spikes hanging below the sill)
+        def opened(g, r):
+            return max(polys(g.buffer(-r, join_style="mitre", mitre_limit=3.0).buffer(r, join_style="mitre", mitre_limit=3.0)), key=lambda q: q.area)
+        side_poly = opened(side_poly, 0.15).simplify(0.22)
+        front_poly = opened(front_poly, C.get("front_open", 0.1)).simplify(0.15)  # (front_open: drawn flares read as spikes)
+        plan_poly = opened(plan_poly, 0.1).simplify(0.18)
+        plan_sharp = plan_sharp.simplify(0.18)
     ROOF = side_poly.bounds[3]
     YB = L / 2 + 3  # how far the front-view prisms run along the car (a fixed 12 cut a 30-stud limo's ends off)
 
@@ -726,7 +915,7 @@ def build(name):
         # a truck: the cab and the box have different cross-sections. The front view gives the cab ahead of the split,
         # the rear view the box behind it (the front view's lower half is only the cab: it narrowed the whole box)
         rear_out = body_of("rear")
-        rear_poly = halfwidth_profile(rear_out, 0.4, rear_out.bounds[3] - 0.01, 0.06, "x").simplify(0.04)
+        rear_poly = halfwidth_profile(rear_out, 0.4, rear_out.bounds[3] - 0.01, 0.06, "x").simplify(0.15 if LOW else 0.04)
         sp = C["rear_split"]
         s.append(f"_front = union([{extr('front', front_poly, sp, YB)[0]}, {extr('front', rear_poly, -YB, sp + 0.01)[0]}])")
     else:
@@ -737,6 +926,8 @@ def build(name):
     mir = []
     fm = [region(F, "front", [i]) for i in C["mirrors"]["front"]]
     tm = [region(F, "top", [i]) for i in C["mirrors"]["top"]]
+    if LOW:  # (one chunky block each: a head traced apart from its arm came out as loose pieces)
+        fm, tm = [g.convex_hull for g in fm], [t.convex_hull for t in tm]
     for g in fm:
         side_x = 1 if g.centroid.x > 0 else -1
         t = min(tm, key=lambda q: abs(q.centroid.x - g.centroid.x))
@@ -744,8 +935,19 @@ def build(name):
         mir.append(f"({extr('front', g, y0, y1)[0]} | intersect({extr('plan', t, -1, 12)[0]}))")
         x0 = min(abs(g.bounds[0]), abs(g.bounds[2]))
         zc = (g.bounds[1] + g.bounds[3]) / 2
-        mir.append(f"box(1.0, {(y1 - y0) * 0.5:.3f}, 0.22, at=({side_x * (x0 - 0.35):.3f}, {(y0 + y1) / 2:.3f}, {zc:.3f}))")
+        # the stalk from 0.4 inside the body's side at the mirror (a fixed 1.0 missed a body simplified narrower, and the
+        # converter dropped the mirror as a loose piece) out into the head
+        yc = (y0 + y1) / 2
+        hp = plan_poly.intersection(LineString([(-50, yc), (50, yc)]))
+        hf = front_poly.intersection(LineString([(-50, zc), (50, zc)]))
+        hw = min(hp.bounds[2], hf.bounds[2]) if not (hp.is_empty or hf.is_empty) else x0 - 0.65
+        xa, xb = min(hw - 0.4, x0 - 0.85), x0 + 0.15
+        if LOW:  # (into the block's centroid, inside it as it is convex: its inner edge could miss the stalk's height)
+            xb, yc, zc = abs(g.centroid.x), t.centroid.y, g.centroid.y
+        mir.append(f"box({xb - xa:.3f}, {(y1 - y0) * 0.5:.3f}, {0.3 if LOW else 0.22}, at=({side_x * (xa + xb) / 2:.3f}, {yc:.3f}, {zc:.3f}))")
     s.append(f"_mirrors = [" + ", ".join(mir) + f"] | {mat('Paint', paint)}")
+    # (LOW: the one soft chamfer is Blender's, in to_fbx: Sculta clamps a bevel to the shortest edge's width for the
+    # whole body, 0.12 became 0.002 on the sedan)
     s.append(f"_body0 = _side | intersect(_front) | intersect(_plan) | {mat('Paint', paint)}")
 
     # the cabin: an even inner wall, the windows, the glass
@@ -754,20 +956,21 @@ def build(name):
     # fenders flare; an inward offset self-intersects at thin parts). Walls are at least WALL in every view.
     WALL = 0.18
     def inset(g):
-        return max(polys(g.buffer(-WALL, join_style="mitre", mitre_limit=3.0)), key=lambda q: q.area).simplify(0.04)
+        return max(polys(g.buffer(-WALL, join_style="mitre", mitre_limit=3.0)), key=lambda q: q.area).simplify(0.15 if LOW else 0.04)
     s.append(f"_side_in = {extr('side', inset(side_poly), -8, 8)[0]}")
     s.append(f"_front_in = {extr('front', inset(front_poly), -YB, YB)[0]}")
     s.append(f"_plan_in = {extr('plan', inset(plan_poly), -1, 12)[0]}")
     # the wheelhouses kept out of the cabin's hollow: a well cut into it opened the cabin to the outside, seen through
     # from one side to the other above the tyres
-    s.append("_wellhouse = cyl(R + 0.34, 3.2, segs=20, axis=x)")
+    s.append(f"_wellhouse = cyl(R + 0.34, 3.2, segs={10 if LOW else 20}, axis=x)")
     s.append("_wellhouses = [_wellhouse | move(TRACK + 0.35, FY, R), _wellhouse | move(-TRACK - 0.35, FY, R), "
              "_wellhouse | move(TRACK + 0.35, RY, R), _wellhouse | move(-TRACK - 0.35, RY, R)]")
     s.append(f"_cavity = _side_in | intersect(_front_in) | intersect(_plan_in) | intersect(box(W, {cab['y1'] - cab['y0']:.3f}, 10, at=(0, {(cab['y0'] + cab['y1']) / 2:.3f}, {cab['floor'] + 5:.3f}))) | cut(_wellhouses) | {mat('Interior', paint)}")
     win = []
     # each window its convex outline (sheets draw seats, mirrors and wipers over the glass: their notches stayed body)
     def pane(view, i, inset_):
-        return region(F, view, i if isinstance(i, list) else [i]).convex_hull.buffer(-inset_, join_style="mitre", mitre_limit=3.0)
+        g = region(F, view, i if isinstance(i, list) else [i]).convex_hull.buffer(-inset_, join_style="mitre", mitre_limit=3.0)
+        return g.simplify(0.12) if LOW else g
     for i in C["windows"]["side"]:
         win += extr("side", pane("side", i, 0.02), -8, 8)
     # (cabin ws_y1 / rw_y0 stop them at the glass's base where a hood bulge or a trunk rises above the glass's lowest
@@ -778,7 +981,7 @@ def build(name):
         win += extr("front", pane("rear", i, 0.04), cab.get("rw_y0", -L / 2 - 1), cab.get("rw_y1", -0.5))
     s.append("_windows = [" + ", ".join(win) + f"] | {mat('Trim', paint)}")  # (the cut faces: dark seals, not 'default')
     s.append(f"_glass_win = _body0 | cut(_cavity) | intersect(_windows) | {mat('Glass', paint)}")
-    s.append(f"_well = cyl(R + 0.17, 2.8, segs=20, axis=x) | {mat('Grille', paint)}")
+    s.append(f"_well = cyl(R + 0.17, 2.8, segs={10 if LOW else 20}, axis=x) | {mat('Grille', paint)}")
     s.append(f"_wells = [_well | move(TRACK + 0.35, FY, R), _well | move(-TRACK - 0.35, FY, R), _well | move(TRACK + 0.35, RY, R), _well | move(-TRACK - 0.35, RY, R)]")
     # the wells go in with the windows, before any decal (cut after the bumpers the whole mesh re-processed and failed)
     s.append("_shell = _body0 | cut(_cavity) | cut(_windows) | cut(_wells)")
@@ -888,7 +1091,7 @@ def build(name):
                 + [f"({p} | intersect(_body0 | move({t}, 0, 0)))" for p in extr("side", g, -d - 0.25, W / 2 + 2)])
 
     dec = []
-    for part in C["parts"]:
+    for part in (C["parts"] if not LOW else []):
         t, inset = part["t"], part.get("inset", 0.03)
         if part["m"] == "Plate":  # (proud of a bumper bar too: the bar's skin, 0.1, covered a plate on it)
             t = max(t, 0.14)
@@ -920,7 +1123,7 @@ def build(name):
     def soft(g, r):  # rounded corners
         return g.buffer(-r, join_style="round", resolution=4).buffer(r, join_style="round", resolution=4)
 
-    for bump in C.get("bumpers", []):
+    for bump in (C.get("bumpers", []) if not LOW else []):
         view = bump["view"]
         sgn = 1 if view == "front" else -1
         up, low = region(F, view, bump["upper"]), region(F, view, bump["lower"])
@@ -1072,7 +1275,7 @@ def build(name):
         ws = [poly.intersection(l).bounds[2] for l in lines if not poly.intersection(l).is_empty]
         return min(ws) if ws else 99
 
-    for lamp in C.get("lamps", []):
+    for lamp in (C.get("lamps", []) if not LOW else []):
         view = lamp["view"]
         sgn = 1 if view == "front" else -1
 
@@ -1164,12 +1367,30 @@ def build(name):
     # recesses (an intake), the grille (a chrome surround, a dark recess, chrome bars across it), the door handles (a dark
     # pocket with a chunky chrome grip fixed at both ends over it)
     rec, grl = [], []
-    for view, ids, depth in C.get("recesses", []):
+    for view, ids, depth in (C.get("recesses", []) if not LOW else []):
         g = shrink(closed(region(F, view, ids)), 0.03)
         d = surface(view, g)
         rec += [f"({p} | {mat('Grille', paint)})" for p in extr("front", g, d - depth, END[view] if view == "front" else -END[view])]
     gc = C.get("grille")
-    if gc:
+    if gc and LOW:  # a dark recess with thick bars (the review: "Grilles: 2 or 3 thick slats at most")
+        g = box(*gc["ids"][1:]) if isinstance(gc["ids"], tuple) else shrink(closed(region(F, "front", gc["ids"])), 0.02)
+        g = g.convex_hull
+        d = surface("front", g)
+        if d is not None:
+            rec += [f"({p} | {mat('Grille', paint)})" for p in extr("front", g, d - 0.14, END["front"])]
+            x0, z0, x1, z1 = g.buffer(-0.12, join_style="mitre", mitre_limit=3.0).bounds
+            n = gc.get("lowbars", 2)
+            if gc.get("vertical"):
+                bw = max(0.22, (x1 - x0) / (2 * n + 1))
+                for k in range(n):
+                    xb = x0 + (x1 - x0) * (k + 1) / (n + 1)
+                    grl.append(f"(box({bw:.3f}, 0.17, {z1 - z0 + 0.2:.3f}, at=({xb:.3f}, {d - 0.115:.3f}, {(z0 + z1) / 2:.3f})) | {mat('Chrome', paint)})")
+            else:
+                bh = max(0.2, (z1 - z0) / (2 * n + 1))
+                for k in range(n):
+                    zb = z0 + (z1 - z0) * (k + 1) / (n + 1)
+                    grl.append(f"(box({x1 - x0 + 0.2:.3f}, 0.17, {bh:.3f}, at=({(x0 + x1) / 2:.3f}, {d - 0.115:.3f}, {zb:.3f})) | {mat('Chrome', paint)})")
+    elif gc:
         g = box(*gc["ids"][1:]) if isinstance(gc["ids"], tuple) else shrink(closed(region(F, "front", gc["ids"])), 0.02)
         if gc.get("hull"):  # (a grille drawn as separate bars: their outline)
             g = g.convex_hull
@@ -1204,7 +1425,7 @@ def build(name):
     s.append("_recesses = [" + ", ".join(rec) + "]")
     s.append("_grille = [" + ", ".join(grl) + "]")
     pockets, grips = [], []
-    for ids in C.get("handles", []):
+    for ids in (C.get("handles", []) if not LOW else []):
         if isinstance(ids, tuple):  # (a sheet that draws no handle: placed at (y, z))
             cy, cz = ids
         else:
@@ -1215,8 +1436,9 @@ def build(name):
             xs = -d if sgn > 0 else d  # the surface on that side
             pockets.append(f"box(0.24, 0.7, 0.36, at=({xs - sgn * 0.0:.3f}, {cy:.3f}, {cz:.3f}))")
             grips.append(f"(box(0.26, 1.0, 0.2, at=({xs + sgn * 0.08:.3f}, {cy:.3f}, {cz:.3f})) | bevel(sharp, 0.05))")
-    s.append("_pockets = [" + ", ".join(pockets) + f"] | {mat('Grille', paint)}")
-    s.append("_handles = [" + ", ".join(grips) + f"] | {mat('Chrome', paint)}")
+    # (an empty list piped into mat() is an error, which then failed every later proven() check)
+    s.append("_pockets = [" + ", ".join(pockets) + "]" + (f" | {mat('Grille', paint)}" if pockets else ""))
+    s.append("_handles = [" + ", ".join(grips) + "]" + (f" | {mat('Chrome', paint)}" if grips else ""))
 
     # wheel wells (pockets from each side), the exhaust, the inside
     # the exhaust: half inside the body's underside at the tail, out 0.25 past the rear face (never hanging loose)
@@ -1229,7 +1451,7 @@ def build(name):
     rcrease = ((region(F, "rear", rb["upper"]).bounds[1] + region(F, "rear", rb["lower"]).bounds[3]) / 2) if rb else tail_under + 0.5
     ez = (tail_under + rcrease) / 2
     cuts, tips = [], []
-    for xx in (ex["x"] if isinstance(ex["x"], list) else [ex["x"]]):
+    for xx in ((ex["x"] if isinstance(ex["x"], list) else [ex["x"]]) if not LOW else []):
         tip_g = Point(xx, ez).buffer(ex["r"] + 0.07, 12)  # the socket, concentric with the tip
         dr = surface("rear", tip_g)  # the rear face there (y, the innermost)
         cuts += [f"({q} | {mat('Grille', paint)})" for q in extr("front", tip_g, -END["front"], dr + 0.35)]  # 0.35 deep
@@ -1267,13 +1489,17 @@ def build(name):
                 st = region(F, "side", it["cut_side"])
                 yc = (st.bounds[0] + st.bounds[2]) / 2
                 z0, z1 = st.bounds[1] - 0.4, gs.bounds[1] + 0.12
-                posts.append(f"box(0.22, 0.7, {z1 - z0:.3f}, at=({px}, {yc:.3f}, {(z0 + z1) / 2:.3f}))")
-            piece = f"union([{', '.join(posts + [solid])}])" if posts else solid
-            roof_add.append(f"({piece} | {mat(it.get('m', 'Accent'), paint)})")
+                posts.append(f"box({0.5 if LOW else 0.22}, 0.7, {z1 - z0:.3f}, at=({px}, {yc:.3f}, {(z0 + z1) / 2:.3f}))")
+            if LOW and posts:  # (the review: a wing on "two thick body-colored fins")
+                roof_add.append(f"(union([{', '.join(posts)}]) | {mat('Paint', paint)})")
+                roof_add.append(f"({solid} | {mat(it.get('m', 'Accent'), paint)})")
+            else:
+                piece = f"union([{', '.join(posts + [solid])}])" if posts else solid
+                roof_add.append(f"({piece} | {mat(it.get('m', 'Accent'), paint)})")
     for bm in C.get("beams", []):  # a crane's mast and boom, a hook: side shapes across a narrow width, each run 0.35
         # down into what it stands on (never a floating add)
         from shapely import affinity
-        g = closed(region(F, "side", bm["side"]), 0.15)
+        g = box(*bm["side"][1:]) if isinstance(bm["side"], tuple) else closed(region(F, "side", bm["side"]), 0.15)
         g = unary_union([g, affinity.translate(g, 0, -0.35)])
         x0, x1 = bm.get("x", 0) - bm["hw"], bm.get("x", 0) + bm["hw"]
         roof_add += [f"({q} | {mat(bm['m'], paint)})" for q in extr("side", g, x0, x1)]
@@ -1288,15 +1514,21 @@ def build(name):
         roof_add.append(f"(cyl({sp_['r'] * 0.55:.3f}, {sp_['w'] + 0.14:.3f}, segs=12, axis=y, at=({sp_['x']}, {yr - sp_['w'] / 2 + 0.03:.3f}, {sp_['z']})) | {mat('Rim', paint)})")
     s.append("_roof = [" + ", ".join(roof_add) + "]")
     seats = []
-    for (sx, sy) in C["seats"]:
+    rows = sorted({sy for _, sy in C["seats"]}) if LOW else []
+    for sy in rows:  # a bench a row (the review: "simple bench seats ... no visible interior clutter")
+        xs = [sx for sx, y in C["seats"] if y == sy]
+        x0, x1 = min(xs) - 0.72, max(xs) + 0.72
+        seats.append(f"box({x1 - x0:.3f}, 1.45, SEAT - {cab['floor'] - 0.12:.2f}, at=({(x0 + x1) / 2:.3f}, {sy}, {(cab['floor'] - 0.12 + C['seat']) / 2:.3f}))")
+        seats.append(f"box({x1 - x0:.3f}, 0.42, 2.0, at=({(x0 + x1) / 2:.3f}, {sy - 0.72:.2f}, SEAT + 0.8))")
+    for (sx, sy) in (C["seats"] if not LOW else []):
         seats.append(f"box(1.5, 1.45, 0.45, at=({sx}, {sy}, SEAT - 0.225)) | bevel(sharp, 0.1)")
         seats.append(f"box(1.1, 1.0, SEAT - 0.4 - {cab['floor'] - 0.12:.2f}, at=({sx}, {sy}, {(cab['floor'] - 0.12 + C['seat'] - 0.4) / 2:.3f}))")
         seats.append(f"box(1.45, 0.42, 2.0, at=({sx}, {sy - 0.72:.2f}, SEAT + 0.8)) | bevel(sharp, 0.1)")
         seats.append(f"box(0.9, 0.34, 0.45, at=({sx}, {sy - 0.76:.2f}, SEAT + 2.0)) | bevel(sharp, 0.08)")
-    s.append("_seats = [" + ", ".join(seats) + f"] | {mat('Seat', paint)}")
+    s.append("_seats = [" + ", ".join(seats) + "]" + (f" | {mat('Seat', paint)}" if seats else ""))
     d = dict(C["dash"])
     d["y1"] = max(d["y1"], cab["y1"] + 0.2)  # (into the firewall: a dash ending short of it floated, and was dropped)
-    s.append(f"_dash = box(W - 1.4, {d['y1'] - d['y0']:.3f}, {d['z1'] - d['z0']:.3f}, at=(0, {(d['y0'] + d['y1']) / 2:.3f}, {(d['z0'] + d['z1']) / 2:.3f})) | bevel(sharp, 0.12) | {mat('Trim', paint)}")
+    s.append(f"_dash = box(W - 1.4, {d['y1'] - d['y0']:.3f}, {d['z1'] - d['z0']:.3f}, at=(0, {(d['y0'] + d['y1']) / 2:.3f}, {(d['z0'] + d['z1']) / 2:.3f})){'' if LOW else ' | bevel(sharp, 0.12)'} | {mat('Trim', paint)}")
     dx, dy = C["seats"][0][0], C["seats"][0][1]
     wy, wz = dy + 1.55, d["z1"] + 0.3
     s.append(f"_column = tube([({dx}, {wy:.2f}, {wz:.2f}), ({dx}, {d['y0'] + 0.4:.2f}, {d['z0'] + 0.5:.2f})], r=0.09) | {mat('Trim', paint)}")
@@ -1319,16 +1551,24 @@ def build(name):
     # (only up to the chin height: up to z 2 it shaved a low car's whole front and rear faces dark)
     prof = box(chin(ry, -0.05), -5, chin(fy, 0.05), C["body_bottom"] + 0.42).difference(keep)
     s.append("_under = [" + ", ".join(extr("side", prof, -W / 2 - 2, W / 2 + 2)) + f"] | {mat('Trim', paint)}")
-    s.append("body = _shell | add(_mirrors) | add(_decals) | cut(_under) | cut(_lamp_cuts) | add(_lamp_parts) | cut(_recesses) | add(_grille) | cut(_pockets) | add(_handles) | cut(_exhaust_cut) | add(_exhaust) | add(_roof) | add(_seats) | add(_dash) | add(_column) | add(_steer)")
+    if LOW:
+        low_assembly(locals())
+    else:
+        s.append("body = _shell | add(_mirrors) | add(_decals) | cut(_under) | cut(_lamp_cuts) | add(_lamp_parts) | cut(_recesses) | add(_grille) | cut(_pockets) | add(_handles) | cut(_exhaust_cut) | add(_exhaust) | add(_roof) | add(_seats) | add(_dash) | add(_column) | add(_steer)")
     # a car without some part (no roof item, no handles): its empty list left out of the chain (add([]) is an error)
+    bi = next(i for i, ln in enumerate(s) if ln.startswith("body = "))
     empties = {l.split(" = ")[0] for l in s if re.match(r"^_\w+ = \[\]( \| mat\(.*\))?$", l)}
-    s[-1] = re.sub(r" \| (add|cut)\((_\w+)\)", lambda m: "" if m.group(2) in empties else m.group(0), s[-1])
+    s[bi] = re.sub(r" \| (add|cut)\((_\w+)\)", lambda m: "" if m.group(2) in empties else m.group(0), s[bi])
 
     # the wheel prototype (rim facing -X), one solid
-    s.append(f"_tyre = cyl(R, TW, segs=16, axis=x) | bevel(sharp, 0.12) | cut(cyl(R * 0.6, TW + 1, segs=16, axis=x)) | {mat('Tyre', paint)}")
-    s.append(f"_rim = cyl(R * 0.62, TW - 0.2, segs=16, axis=x) | cut(pipe(R * 0.52, R * 0.46, 0.3) | rot(0, 90, 0) | move(-(TW - 0.2) / 2, 0, 0) | {mat('Grille', paint)}) | {mat('Rim', paint)}")
-    s.append(f"_hub = cyl(R * 0.26, 0.22, segs=10, axis=x, at=(-(TW - 0.2) / 2 - 0.05, 0, 0)) | {mat('Chrome', paint)}")
-    s.append("wheel_proto = _tyre | add(_rim) | add(_hub)")
+    if LOW:  # about 150 triangles: a 12-sided tyre with one chamfer, the rim a shallow pocket in its face, a hub
+        s.append(f"_tyre = cyl(R, TW, segs=12, axis=x) | bevel(sharp, 0.1) | {mat('Tyre', paint)} | cut(cyl(R * 0.62, 0.3, segs=12, axis=x, at=(-TW / 2, 0, 0)) | {mat('Rim', paint)})")
+        s.append(f"_hub = cyl(R * 0.24, 0.25, segs=8, axis=x, at=(-TW / 2 + 0.1, 0, 0)) | {mat('Chrome', paint)}")
+    else:
+        s.append(f"_tyre = cyl(R, TW, segs=16, axis=x) | bevel(sharp, 0.12) | cut(cyl(R * 0.6, TW + 1, segs=16, axis=x)) | {mat('Tyre', paint)}")
+        s.append(f"_rim = cyl(R * 0.62, TW - 0.2, segs=16, axis=x) | cut(pipe(R * 0.52, R * 0.46, 0.3) | rot(0, 90, 0) | move(-(TW - 0.2) / 2, 0, 0) | {mat('Grille', paint)}) | {mat('Rim', paint)}")
+        s.append(f"_hub = cyl(R * 0.26, 0.22, segs=10, axis=x, at=(-(TW - 0.2) / 2 - 0.05, 0, 0)) | {mat('Chrome', paint)}")
+    s.append("wheel_proto = _tyre | add(_hub)" if LOW else "wheel_proto = _tyre | add(_rim) | add(_hub)")
 
     # markers for the rig builder
     s.append(f"M_Front = box(0.2, 0.2, 0.2, at=(0, L / 2 - 0.6, 2.4))")

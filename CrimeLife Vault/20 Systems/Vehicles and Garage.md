@@ -96,5 +96,8 @@ When the owner sits in a car (any seat of a model with a `DriveSeat`), their cre
 ## Sculpted fleet, 15 garage cars (2026-12-10)
 Every body is traced from the developer's blueprint sheets and sculpted in Sculta (`Art/Cars/Blueprints/gen_car.py`, the standard in `memory/model-from-references.md`), converted by `Art/Cars/Sculta/to_fbx.py` and rigged by `Art/Cars/rig_cars.luau`. Five more garage cars: Offroad (Ridge Runner), TowTruck, Ambulance, Limo, Armored. `CarHealth` reads `BaseHealth` (Armored 250, SWAT 200). [[70 Batches/2026-12-10 Sculta Car Fleet From Blueprints|2026-12-10 Sculta Car Fleet From Blueprints]]
 
+## Low-poly fleet and the Executive Sedan (2026-12-11)
+The developer's design review: every body is now low-poly (`CAR_STYLE=low` in `gen_car.py`; details painted as 0.03 cut-ins, lamps as `LampHead` / `LampTail` Neon parts the rig welds on, 2-3 thick grille bars, wheels 8 % bigger, one 0.08 chamfer from `to_fbx.py`). A 16th garage car, `Luxury` (Executive Sedan, 45,000, order 13). [[70 Batches/2026-12-11 Low-Poly Car Fleet From Design Review|2026-12-11 Low-Poly Car Fleet From Design Review]]
+
 ## Engine volume (2026-12-10)
 The developer heard no engine: it played at 0.22 on a quiet loop. `VehicleFX` now 0.6 plus up to 0.35 with speed; the Openverse batch brings a recorded engine. [[70 Batches/2026-12-10 Crew AI Bodyguard Revive Commands Strip Outlines|2026-12-10 Crew AI Bodyguard Revive Commands Strip Outlines]]

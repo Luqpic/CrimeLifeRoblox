@@ -59,5 +59,8 @@ NPC cars on the city's roads: traffic with a driver in every car, and police car
 ## The unmarked car (2026-12-10)
 `PoliceUnmarked` (sculpted from the second police sheet) takes the cut-in role (2) below 5 stars; it has no light bar, so `dress` gives it the roof pair. Traffic draws from the 15 garage rows, trucks and the limo included. [[70 Batches/2026-12-10 Sculta Car Fleet From Blueprints|2026-12-10 Sculta Car Fleet From Blueprints]]
 
+## The unmarked car's grille lights (2026-12-11)
+`PoliceUnmarked` now carries a small red and a blue light in its grille (`LightRed` / `LightBlue`), so the rig gives it a `LightBar`: the siren flashes them and `dress` adds no roof pair any more. [[70 Batches/2026-12-11 Low-Poly Car Fleet From Design Review|2026-12-11 Low-Poly Car Fleet From Design Review]]
+
 ## Flung cars set down, not frozen (2026-12-09)
 `TrafficService` and `PoliceCars` park a car through `Vehicles.Placement.park`, both a still car and one the springs flung. Before this, a flung car was anchored where it was: one crashed car hung 23 studs over a road. [[70 Batches/2026-12-09 Overnight Stomp Crawl Finishers First Person Cuffs Turfs Cars Crew Looks Legend Damage|2026-12-09 Overnight Stomp Crawl Finishers First Person Cuffs Turfs Cars Crew Looks Legend Damage]]

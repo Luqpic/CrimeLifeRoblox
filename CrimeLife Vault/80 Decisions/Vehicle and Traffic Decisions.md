@@ -49,3 +49,7 @@ Two machines each simulating one of two colliding cars cannot make them push eac
 ## 2026-12-10: the blueprint fleet
 - Picked: the six new sheets go to the garage and traffic, the second police car into the police pool as an unmarked car; motorcycles later.
 - Claude's calls: the unmarked car cuts in (role 2); the armoured truck takes 2.5x damage, SWAT 2x; prices and tunes by class; a maker's signature grille (the limo's, the off-roader's) became a generic barred one. [[70 Batches/2026-12-10 Sculta Car Fleet From Blueprints|2026-12-10 Sculta Car Fleet From Blueprints]]
+
+## 2026-12-11: the low-poly fleet
+- Picked: the review's low-poly look on all 19 now, the Flow sheets traced later; current colours kept (no new stripes or bands); a luxury sedan added.
+- Claude's calls: the luxury car is the Executive Sedan at 45,000 (between the Mobster Muscle and the Stretch Limo); the cabin stays hollow for the crew, so bodies are 1,360-2,690 triangles instead of the review's 1,200; the unmarked car's giveaway is grille lights flashed by the siren, not a roof pair. [[70 Batches/2026-12-11 Low-Poly Car Fleet From Design Review|2026-12-11 Low-Poly Car Fleet From Design Review]]

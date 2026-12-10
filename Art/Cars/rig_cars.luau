@@ -23,6 +23,7 @@ local KEY = {
 	-- the blueprint folder's six new ones (2026-12-10; picker: garage + traffic, the unmarked car in the police pool)
 	Ambulance = "Ambulance", Limo = "Limo", Offroad = "Offroad", TowTruck = "TowTruck", Armored = "Armored",
 	PoliceUnmarked = "PoliceUnmarked",
+	Luxury = "Luxury", -- the design review's luxury sedan (2026-12-11)
 }
 -- TopSpeed, Torque, Grip, SteerAngle, DriveSplit (the garage cars' are overwritten by Catalog.tune when they spawn)
 local TUNE = {
@@ -33,6 +34,7 @@ local TUNE = {
 	PoliceSUV = { 96, 48, 1.45, 30, 0.45 }, SWAT = { 82, 38, 1.6, 27, 0.5 },
 	Ambulance = { 86, 40, 1.45, 28, 0.3 }, Limo = { 94, 44, 1.35, 26, 0.3 }, Offroad = { 88, 46, 1.6, 33, 0.5 },
 	TowTruck = { 76, 36, 1.5, 26, 0.3 }, Armored = { 74, 34, 1.6, 25, 0.4 }, PoliceUnmarked = { 102, 50, 1.4, 32, 0.3 },
+	Luxury = { 100, 46, 1.4, 30, 0.3 },
 }
 -- tougher bodies' health (CarHealth reads BaseHealth; the rest have Catalog.CAR_HEALTH, 100)
 local HEALTH = { Armored = 250, SWAT = 200 }
@@ -182,6 +184,20 @@ for blendName, s in spec do
 		l.RenderFidelity = Enum.RenderFidelity.Precise
 		l.Parent = car
 		weld(chassis, l)
+	end
+	-- the low-poly lamps (2026-12-11, the design review: "lights as big flat emissive shapes"): glowing panels
+	for name, colour in { LampHead = Color3.fromRGB(255, 244, 214), LampTail = Color3.fromRGB(210, 28, 32) } do
+		local lamp = imp:FindFirstChild(name) :: MeshPart?
+		if lamp then
+			local l = lamp:Clone()
+			l.CFrame = T * lamp.CFrame
+			bare(l)
+			l.Material = Enum.Material.Neon
+			l.Color = colour
+			l.CastShadow = false
+			l.Parent = car
+			weld(chassis, l)
+		end
 	end
 	-- a car that carries its own wheel (the Sculta cars, 2026-12-10): it joins the rim pack as Stock_<name>, the car's
 	-- stock style (CarLook.setRims and the garage's RIMS tab find it there; it is not one of Catalog.RIMS)

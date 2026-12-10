@@ -95,11 +95,14 @@ local CARS: { Car } = {
 		speed = 108, accel = 54, grip = 1.45, steer = 33 },
 	{ key = "Mobster", name = "Mobster Muscle", blurb = "Old-school muscle for a boss.", price = 40000, order = 12,
 		speed = 104, accel = 50, grip = 1.4, steer = 32 },
-	{ key = "Limo", name = "Stretch Limo", blurb = "Arrive like you own the city.", price = 50000, order = 13,
+	-- the design review's luxury sedan (2026-12-11): wine red, a tall three-bar grille, silver trim
+	{ key = "Luxury", name = "Executive Sedan", blurb = "Quiet, smooth and built for the boss's back seat.", price = 45000, order = 13,
+		speed = 100, accel = 46, grip = 1.4, steer = 30 },
+	{ key = "Limo", name = "Stretch Limo", blurb = "Arrive like you own the city.", price = 50000, order = 14,
 		speed = 94, accel = 44, grip = 1.35, steer = 26 },
-	{ key = "Armored", name = "Armoured Truck", blurb = "Takes two and a half times the damage before it goes.", price = 60000, order = 14,
+	{ key = "Armored", name = "Armoured Truck", blurb = "Takes two and a half times the damage before it goes.", price = 60000, order = 15,
 		speed = 74, accel = 34, grip = 1.6, steer = 25 },
-	{ key = "Supercar", name = "Night Runner", blurb = "The fastest thing on four wheels in the city.", price = 75000, order = 15,
+	{ key = "Supercar", name = "Night Runner", blurb = "The fastest thing on four wheels in the city.", price = 75000, order = 16,
 		speed = 124, accel = 62, grip = 1.55, steer = 34 },
 }
 Catalog.CARS = CARS

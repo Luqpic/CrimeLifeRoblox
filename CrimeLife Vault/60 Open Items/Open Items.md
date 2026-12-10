@@ -10,6 +10,11 @@ sources: [".superpowers/sdd/2026-11-17-known-issues-pass/progress.md", ".superpo
 Harvested on 2026-11-14 (city items added the same day; 2026-11-15 items from [[2026-11-15 FPS Systems Into City]] added; 2026-11-16 items from [[2026-11-16 Robbery Systems Into City]]; 2026-11-17 items from [[2026-11-17 Police and Wanted]] and [[2026-11-17 Known Issues Pass]]; 2026-11-18 items from [[2026-11-18 Open Items Pass]]; 2026-11-20 items from [[2026-11-20 Admin Animations Third Person]]) from every change log whose `Status:` or Notes say not verified, needs a person, follow-up or later. Each item names its source; the date is the source's date. When an item closes, remove it here and say so in the batch note. Systems: [[Systems MOC]]. How to re-check: [[Regression Suite]].
 
 ## Needs the developer
+- **After the low-poly car fleet (2026-12-11).** [[70 Batches/2026-12-11 Low-Poly Car Fleet From Design Review|2026-12-11 Low-Poly Car Fleet From Design Review]]
+  1. **Look and drive:** spawn the cars (the new Executive Sedan at 45,000 too) and meet the unmarked police car (its grille lights flash). Say what still reads wrong.
+  2. **Google Flow sheets:** send the turnaround sheets made from the review's prompts; Claude traces them for the new shapes.
+  3. **Triangles:** bodies are 1,360-2,690 (the review asked 300-1,200) because the cabin is hollow so the crew shows; say if the budget matters more.
+  4. **Box Truck:** it bobs when it starts and tips about 18° for a moment at launch; say if it feels wrong.
 - **After the blueprint car fleet (2026-12-10).** [[70 Batches/2026-12-10 Sculta Car Fleet From Blueprints|2026-12-10 Sculta Car Fleet From Blueprints]]
   1. **Look and drive:** spawn each of the 15 garage cars (and meet the police cars at 3+ stars). Say which car's lamps, bumpers or proportions read wrong; Claude changes its pick list in `Art/Cars/Blueprints/gen_car.py`.
   2. **Motorcycles:** say when to build the four bikes (a two-wheel rig and riding poses).

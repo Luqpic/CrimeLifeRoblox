@@ -1,0 +1,283 @@
+CRIMELIFE - CAR DESIGN REVIEW + LOW-POLY GOOGLE FLOW PROMPTS
+==============================================================
+Reviewed 2026-12-11 from Studio: all 19 bodies in ReplicatedStorage.Vehicles.Cars (built by build_cars.py),
+screenshotted at a 3/4 front angle on a test plate. Each car below has what is wrong with it, what a kid playing
+the game will notice, and one Google Flow prompt for a clean low-poly redesign.
+
+
+WHAT A TYPICAL ROBLOX KID NOTICES (applies to every car)
+--------------------------------------------------------
+They judge a car in one second, from the third-person camera, often on a phone on low graphics. They notice:
+- The silhouette: "that's the cop car", "that's the fast one". If a car has to be studied to be understood, it fails.
+- Bright, clean, toy-like colors. Black, beige, olive and pale gray cars read as a blob or as "boring".
+- Big chunky wheels that fill the arches. Small wheels in big holes look cheap.
+- Anything that looks broken: lines that look like cracks, parts that float, gaps between parts, stepped blocks
+  that don't line up, see-through glass full of clutter.
+- Flicker: thin lines, thin grille slats, thin wings and hooks shimmer and sparkle at a distance on mobile.
+- Big glowing lights. Headlights, taillights and police lights should be large and obvious, not thin slits.
+
+
+PROBLEMS FOUND ON ALMOST EVERY CAR
+----------------------------------
+1. Too many lines. Every body is made of many small bevelled faces and cut-in door seams. Each one catches the light
+   differently, so the cars are covered in thin light and dark slivers: on doors, around fenders, along hood ridges.
+   Kids read these as scratches or cracks, and on mobile they shimmer.
+2. Stepped, stacked blocks at the bumpers and fenders (bumper, fender lip, splitter as separate layers). They don't
+   line up, so the front corners look broken or crushed.
+3. Bolted-on or floating parts: the supercar wing on thin stalks, the muscle car's black hood scoop, black splitters
+   sticking out, the van's roof rack slab, a black box on the police car's cowl.
+4. Busy front faces: grille surround + several thin slats + ringed headlights + fog lights + lower intake. Five or six
+   outlines on a small face. Pick two or three big shapes instead.
+5. Dark or muddy colors (limo, police cars, SWAT, unmarked, olive 4x4, beige armored truck) hide the shape completely.
+6. Wheels a bit small for their arches on several cars; the stylized look needs bigger wheels pushed to the corners.
+7. Glass shows interior clutter at odd angles (supercar) or is cut into thin slits (SWAT, armored).
+8. Detail level differs from car to car, so the set doesn't look like one family.
+
+How to fix it in the build (for the next Blender pass):
+- One body shell per car with big flat faces. No door seams or panel gaps modelled in: doors don't open, so skip them.
+- Only one soft chamfer on the main edges, the same size on every car. No micro-bevels.
+- Flat shading everywhere, or smoothing groups that cover whole panels; never half-smoothed curves that band.
+- Bumpers molded into the body, same color or one darker band. No stacked layers.
+- Details as flat colored shapes on the palette texture (the existing palette system can stay), not as geometry.
+- Grilles: 2 or 3 thick slats at most. Lights: big flat emissive shapes.
+- Rough budget: 300-1,200 triangles per body, wheels about 100-200 each.
+
+
+THE SHARED STYLE (already included at the end of every prompt below)
+--------------------------------------------------------------------
+Low-poly 3D game vehicle in a clean, toy-like Roblox style. Flat shaded with a few solid bright colors, no textures,
+no outlines, no panel lines, no door seams, no small vents or bolts. Large simple faces with one soft chamfer on the
+main edges. Chunky proportions: oversized wheels that fill the wheel arches, short overhangs, body sitting snugly on
+the wheels with no gaps. Big simple headlights and taillights as flat glowing shapes. Tinted windows as flat glass
+panels with no visible interior. Turnaround sheet on a plain white background: front view top-left, rear view
+top-right, left side view in the middle row, top view across the bottom row. All views orthographic, same scale,
+aligned. Original unbranded design, no text, no logos, no watermark.
+
+Flow settings: 1:1 or 3:4, 4 variations per prompt. If Flow draws outlines or panel lines anyway, re-roll or add
+"smooth clean surfaces, no lines" at the start.
+
+
+==============================================================
+CIVILIAN
+==============================================================
+
+01. GETAWAY HATCH (Hatch, teal)
+Critique:
+- A diagonal crease runs across the front door next to a vertical seam: it looks like a crack in the body.
+- The front has five separate holes (grille slot, lower intake, two fog lights, black splitter). Too busy for a tiny car.
+- The roof spoiler overhangs like a thin visor and will flicker from behind.
+- The black strip under the bumper reads as a loose part.
+- The wheels look small inside large arches.
+Kid's view: "Cute car, but it looks scratched."
+Prompt:
+A tiny 3-door hot hatchback with a rounded box body and a short stubby nose. One wide grille slot and two big round headlights, nothing else on the front. A small thick roof spoiler blended into the roof line. Wheels pushed right to the corners. Teal body with one dark gray lower band all the way round. Low-poly 3D game vehicle in a clean, toy-like Roblox style. Flat shaded with a few solid bright colors, no textures, no outlines, no panel lines, no door seams, no small vents or bolts. Large simple faces with one soft chamfer on the main edges. Chunky proportions: oversized wheels that fill the wheel arches, short overhangs, body sitting snugly on the wheels with no gaps. Big simple headlights and taillights as flat glowing shapes. Tinted windows as flat glass panels with no visible interior. Turnaround sheet on a plain white background: front view top-left, rear view top-right, left side view in the middle row, top view across the bottom row. All views orthographic, same scale, aligned. Original unbranded design, no text, no logos, no watermark.
+
+
+02. CRUISER (family sedan, blue)
+Critique:
+- Thin white lines at every door edge and along the hood ridge: tiny bevels catching the sun, they read as scratches.
+- The front wheel arch is a separate block that steps out from the side.
+- The grille has a chrome surround, two slats and yellow-ringed headlights: three outlines fighting on one face.
+- The sill has a step under the doors; the glass sits deep in thick frames.
+- Shape is a plain 90s box with no personality.
+Kid's view: "Old boring car." It needs one friendly, rounded identity.
+Prompt:
+A friendly 4-door family sedan with a soft rounded three-box shape: short hood, tall rounded cabin, short trunk. A simple rectangular grille with two thick bars and two big round headlights. Bumpers molded into the body in a slightly darker shade. Smooth flat doors with no seams. Bright blue body, light gray bumpers. Low-poly 3D game vehicle in a clean, toy-like Roblox style. Flat shaded with a few solid bright colors, no textures, no outlines, no panel lines, no door seams, no small vents or bolts. Large simple faces with one soft chamfer on the main edges. Chunky proportions: oversized wheels that fill the wheel arches, short overhangs, body sitting snugly on the wheels with no gaps. Big simple headlights and taillights as flat glowing shapes. Tinted windows as flat glass panels with no visible interior. Turnaround sheet on a plain white background: front view top-left, rear view top-right, left side view in the middle row, top view across the bottom row. All views orthographic, same scale, aligned. Original unbranded design, no text, no logos, no watermark.
+
+
+03. LUXURY SEDAN (no body yet; Cruiser/Unmarked share its look)
+Not in Studio yet. Use this if you want a separate rich car for the mob bosses.
+Prompt:
+A big chunky luxury sedan with a long flat hood, a tall upright grille made of three thick vertical bars, wide slim headlights, a smooth slab-sided body and large simple rims. Deep wine-red body with a silver bumper band and silver window trim so the shape reads. Low-poly 3D game vehicle in a clean, toy-like Roblox style. Flat shaded with a few solid bright colors, no textures, no outlines, no panel lines, no door seams, no small vents or bolts. Large simple faces with one soft chamfer on the main edges. Chunky proportions: oversized wheels that fill the wheel arches, short overhangs, body sitting snugly on the wheels with no gaps. Big simple headlights and taillights as flat glowing shapes. Tinted windows as flat glass panels with no visible interior. Turnaround sheet on a plain white background: front view top-left, rear view top-right, left side view in the middle row, top view across the bottom row. All views orthographic, same scale, aligned. Original unbranded design, no text, no logos, no watermark.
+
+
+04. CITY CAB (Cab, yellow taxi)
+Critique:
+- The front corner is a stack of stepped blocks (bumper, fender, wheel lip) that don't line up: it looks crashed.
+- Chrome grille with many slats plus ringed headlights: busy.
+- Thin dark door seams and a side crease show strongly on yellow.
+- Only the roof sign says "taxi": from a distance it's just a yellow car. A checker band would sell it instantly.
+Kid's view: "Is that a taxi or just a yellow car?"
+Prompt:
+A chunky city taxi based on a rounded 4-door sedan. A big white roof sign box. One bold black-and-white checker band along both sides, painted as flat squares. Simple black grille with two thick bars and big round headlights; bumpers molded in, dark gray. Bright yellow body. Low-poly 3D game vehicle in a clean, toy-like Roblox style. Flat shaded with a few solid bright colors, no textures, no outlines, no panel lines, no door seams, no small vents or bolts. Large simple faces with one soft chamfer on the main edges. Chunky proportions: oversized wheels that fill the wheel arches, short overhangs, body sitting snugly on the wheels with no gaps. Big simple headlights and taillights as flat glowing shapes. Tinted windows as flat glass panels with no visible interior. Turnaround sheet on a plain white background: front view top-left, rear view top-right, left side view in the middle row, top view across the bottom row. All views orthographic, same scale, aligned. Original unbranded design, no text, no logos, no watermark.
+
+
+05. STREET COUPE (Coupe, orange)
+Critique:
+- The best shape of the set. The problems are surface lines: an arc crease across the hood and a crease on the door.
+- The thin black lower grille slot and the black splitter slab are slivers that flicker.
+- The headlights are thin slits; they disappear at a distance.
+- The rear spoiler is too small to read.
+Kid's view: "Cool car." Keep the shape, clean the surface.
+Prompt:
+A low 2-door sports coupe with a smooth wedge nose, a sloping fastback roof and wide hips over the rear wheels. One wide dark grille opening, big angular headlights, a clear chunky ducktail spoiler. Smooth hood with no creases. Bright orange body, black lower band and black roof. Low-poly 3D game vehicle in a clean, toy-like Roblox style. Flat shaded with a few solid bright colors, no textures, no outlines, no panel lines, no door seams, no small vents or bolts. Large simple faces with one soft chamfer on the main edges. Chunky proportions: oversized wheels that fill the wheel arches, short overhangs, body sitting snugly on the wheels with no gaps. Big simple headlights and taillights as flat glowing shapes. Tinted windows as flat glass panels with no visible interior. Turnaround sheet on a plain white background: front view top-left, rear view top-right, left side view in the middle row, top view across the bottom row. All views orthographic, same scale, aligned. Original unbranded design, no text, no logos, no watermark.
+
+
+06. MOBSTER MUSCLE (Mobster, green)
+Critique:
+- The hood scoop is a black box that looks pasted on top of the hood.
+- The black front lip juts forward like a loose plank, with a gap under the bumper.
+- The hood is made of a few flat facets that catch light in bands, plus two creases.
+- Stepped ledges and door seams along the side.
+Kid's view: "Why is there a box on the hood?"
+Prompt:
+A classic muscle car, 2-door fastback with a long flat hood and a short deck. A big raised hood scoop molded into the hood in the body color. A wide simple grille with two thick bars and round headlights, a single chunky chrome bumper bar front and rear. Fat rear tires, slight nose-down stance. Deep green body with two bold white racing stripes over the hood and roof. Low-poly 3D game vehicle in a clean, toy-like Roblox style. Flat shaded with a few solid bright colors, no textures, no outlines, no panel lines, no door seams, no small vents or bolts. Large simple faces with one soft chamfer on the main edges. Chunky proportions: oversized wheels that fill the wheel arches, short overhangs, body sitting snugly on the wheels with no gaps. Big simple headlights and taillights as flat glowing shapes. Tinted windows as flat glass panels with no visible interior. Turnaround sheet on a plain white background: front view top-left, rear view top-right, left side view in the middle row, top view across the bottom row. All views orthographic, same scale, aligned. Original unbranded design, no text, no logos, no watermark.
+
+
+07. NIGHT RUNNER (Supercar, red)
+Critique:
+- The rear wing sits on two thin stalks high above the body: it looks like it floats and it flickers.
+- The windshield is cut at an odd angle and shows interior pieces through it.
+- Black side skirts, slash intakes and a gapped splitter add many slivers.
+- Headlights are thin slits; the wheels are small for the fastest car in the city.
+Kid's view: "It's fast but it looks glitchy."
+Prompt:
+A mid-engine supercar with a very low wedge body, a smooth bubble canopy of dark tinted glass, two big side air intakes as simple dark shapes, and a wide low rear wing mounted on two thick body-colored fins. Big angular headlights, a wide band of red taillights. Large wheels, rear wheels bigger than the front. Bright red body, black lower band. Low-poly 3D game vehicle in a clean, toy-like Roblox style. Flat shaded with a few solid bright colors, no textures, no outlines, no panel lines, no door seams, no small vents or bolts. Large simple faces with one soft chamfer on the main edges. Chunky proportions: oversized wheels that fill the wheel arches, short overhangs, body sitting snugly on the wheels with no gaps. Big simple headlights and taillights as flat glowing shapes. Tinted windows as flat glass panels with no visible interior. Turnaround sheet on a plain white background: front view top-left, rear view top-right, left side view in the middle row, top view across the bottom row. All views orthographic, same scale, aligned. Original unbranded design, no text, no logos, no watermark.
+
+
+08. HAULER SUV (Wagon, light gray)
+Critique:
+- Thin white edge lines on every door, pillar and fender. On light gray they look like stitched-together panels.
+- Fender flares are blocks that step out from the side.
+- The grille has three slats inside a surround plus yellow-ringed headlights: busy.
+- The pale gray washes out against the sky and roads.
+Kid's view: "Plain, a bit cheap."
+Prompt:
+A chunky boxy 5-door SUV with a tall flat roof, thick roof rails molded into the roof, a big rear hatch and a raised stance. Simple front: a dark grille block with two thick bars and two big square headlights. Wheel arches as smooth dark gray bands that follow the body. Bright forest-blue body with a dark gray lower band. Low-poly 3D game vehicle in a clean, toy-like Roblox style. Flat shaded with a few solid bright colors, no textures, no outlines, no panel lines, no door seams, no small vents or bolts. Large simple faces with one soft chamfer on the main edges. Chunky proportions: oversized wheels that fill the wheel arches, short overhangs, body sitting snugly on the wheels with no gaps. Big simple headlights and taillights as flat glowing shapes. Tinted windows as flat glass panels with no visible interior. Turnaround sheet on a plain white background: front view top-left, rear view top-right, left side view in the middle row, top view across the bottom row. All views orthographic, same scale, aligned. Original unbranded design, no text, no logos, no watermark.
+
+
+09. OFF-ROAD 4x4 (Offroad, olive)
+Critique:
+- The messiest front of the set: an offset grille, a bumper of three stacked pieces, small orange lights, white strips
+  under the bumper and black slabs. It reads as clutter.
+- Hood ridges and horizontal bands along the sides.
+- Olive looks muddy and army-like.
+- The wheels are a good size: keep them.
+Kid's view: "Looks like a pile of blocks."
+Prompt:
+A rugged 2-door off-road 4x4 with a short square body, a flat upright windshield, two big round headlights and a simple grille of three thick vertical bars. One thick black bumper bar, a spare tire on the back door, a chunky roll bar behind the seats. Huge knobbly tires. Bright lime-green body with black bumpers and black wheel arches. Low-poly 3D game vehicle in a clean, toy-like Roblox style. Flat shaded with a few solid bright colors, no textures, no outlines, no panel lines, no door seams, no small vents or bolts. Large simple faces with one soft chamfer on the main edges. Chunky proportions: oversized wheels that fill the wheel arches, short overhangs, body sitting snugly on the wheels with no gaps. Big simple headlights and taillights as flat glowing shapes. Tinted windows as flat glass panels with no visible interior. Turnaround sheet on a plain white background: front view top-left, rear view top-right, left side view in the middle row, top view across the bottom row. All views orthographic, same scale, aligned. Original unbranded design, no text, no logos, no watermark.
+
+
+10. RANCH PICKUP (Pickup, red)
+Critique:
+- One of the cleaner ones; the big grille works.
+- The lower bumper has a step with tiny white fog lights and a separate black slot.
+- Door seams, a belt line and stepped arch blocks along the side.
+Kid's view: "Good truck." Small clean-up only.
+Prompt:
+A chunky crew-cab pickup truck with 4 doors, a big square grille with two thick bars, big square headlights and a lifted stance. An open bed with thick walls, a simple tailgate. One thick bumper front and rear, molded in dark gray. Massive off-road tires. Bright red body, dark gray bumpers and wheel arches. Low-poly 3D game vehicle in a clean, toy-like Roblox style. Flat shaded with a few solid bright colors, no textures, no outlines, no panel lines, no door seams, no small vents or bolts. Large simple faces with one soft chamfer on the main edges. Chunky proportions: oversized wheels that fill the wheel arches, short overhangs, body sitting snugly on the wheels with no gaps. Big simple headlights and taillights as flat glowing shapes. Tinted windows as flat glass panels with no visible interior. Turnaround sheet on a plain white background: front view top-left, rear view top-right, left side view in the middle row, top view across the bottom row. All views orthographic, same scale, aligned. Original unbranded design, no text, no logos, no watermark.
+
+
+11. MOB BOSS LIMO (Limo, black)
+Critique:
+- All black: the shading can't show any form, so it reads as one dark blob; dark windows on a dark body vanish.
+- Four identical small window cutouts in a row.
+- One long flat slab; the wheels look tiny for its length.
+- The grille is small and squashed.
+Kid's view: "Long black thing." It should look rich and important.
+Prompt:
+A stretched luxury limousine with a long flat body, three long side windows, a tall upright chrome grille and big rectangular headlights. Glossy black body with a bright silver stripe along both sides at belt height, chrome bumpers and silver wheel rims so the shape reads clearly. Large wheels. Low-poly 3D game vehicle in a clean, toy-like Roblox style. Flat shaded with a few solid bright colors, no textures, no outlines, no panel lines, no door seams, no small vents or bolts. Large simple faces with one soft chamfer on the main edges. Chunky proportions: oversized wheels that fill the wheel arches, short overhangs, body sitting snugly on the wheels with no gaps. Big simple headlights and taillights as flat glowing shapes. Tinted windows as flat glass panels with no visible interior. Turnaround sheet on a plain white background: front view top-left, rear view top-right, left side view in the middle row, top view across the bottom row. All views orthographic, same scale, aligned. Original unbranded design, no text, no logos, no watermark.
+
+
+==============================================================
+POLICE AND EMERGENCY
+==============================================================
+
+12. POLICE CRUISER (PoliceCruiser, black and white)
+Critique:
+- A stray black box sits on the cowl in front of the windshield.
+- Push bar, bumper and dark recessed headlights pile up: the face looks crushed and the headlights don't show.
+- The white door panels have dark gaps and seams between front and rear doors.
+- Mostly black, so from the usual camera above it is a dark shape; the light bar is thin.
+Kid's view: "That's the cops!" works only because of the light bar. Make the whole car shout it.
+Prompt:
+A chunky police patrol car based on a rounded 4-door sedan. Black hood, trunk and bumpers; both doors and the roof in clean white as one smooth panel each. A big chunky roof light bar, half red and half blue. A simple black push bar with two thick vertical posts. Big bright headlights. Low-poly 3D game vehicle in a clean, toy-like Roblox style. Flat shaded with a few solid bright colors, no textures, no outlines, no panel lines, no door seams, no small vents or bolts. Large simple faces with one soft chamfer on the main edges. Chunky proportions: oversized wheels that fill the wheel arches, short overhangs, body sitting snugly on the wheels with no gaps. Big simple headlights and taillights as flat glowing shapes. Tinted windows as flat glass panels with no visible interior. Turnaround sheet on a plain white background: front view top-left, rear view top-right, left side view in the middle row, top view across the bottom row. All views orthographic, same scale, aligned. Original unbranded design, no text, no logos, no watermark.
+
+
+13. POLICE SUV (PoliceSUV)
+Critique:
+- The white doors look like stuck-on plates with dark gaps and seams between them.
+- A push-bar cage with many bars sits in front of a slatted grille: clutter.
+- A very dark mass; only the light bar is bright.
+- Thick black window pillars.
+Kid's view: "Big cop truck", but it looks patched together.
+Prompt:
+A chunky police pursuit SUV with a tall boxy body. Black hood, bumpers and lower body; white doors and white roof as smooth single panels. A big chunky red-and-blue roof light bar. A simple black push bar with two thick posts in front of a dark grille block with two bars. Big bright square headlights. Low-poly 3D game vehicle in a clean, toy-like Roblox style. Flat shaded with a few solid bright colors, no textures, no outlines, no panel lines, no door seams, no small vents or bolts. Large simple faces with one soft chamfer on the main edges. Chunky proportions: oversized wheels that fill the wheel arches, short overhangs, body sitting snugly on the wheels with no gaps. Big simple headlights and taillights as flat glowing shapes. Tinted windows as flat glass panels with no visible interior. Turnaround sheet on a plain white background: front view top-left, rear view top-right, left side view in the middle row, top view across the bottom row. All views orthographic, same scale, aligned. Original unbranded design, no text, no logos, no watermark.
+
+
+14. UNMARKED DETECTIVE CAR (PoliceUnmarked, dark gray)
+Critique:
+- Thin light lines at every door, fender and hood edge.
+- A stepped lower bumper with a white plate rectangle.
+- Very dark: it disappears at night.
+- Nothing shows it's police, so a player being chased by it can't tell.
+Kid's view: "Random car... wait, it's chasing me?" It needs one small giveaway.
+Prompt:
+A plain chunky 4-door sedan used as an unmarked police car. Smooth rounded body, simple dark grille, big headlights. Small red and blue lights visible behind the windshield and in the grille. Medium slate-gray body with black bumpers and plain black steel wheels. Low-poly 3D game vehicle in a clean, toy-like Roblox style. Flat shaded with a few solid bright colors, no textures, no outlines, no panel lines, no door seams, no small vents or bolts. Large simple faces with one soft chamfer on the main edges. Chunky proportions: oversized wheels that fill the wheel arches, short overhangs, body sitting snugly on the wheels with no gaps. Big simple headlights and taillights as flat glowing shapes. Tinted windows as flat glass panels with no visible interior. Turnaround sheet on a plain white background: front view top-left, rear view top-right, left side view in the middle row, top view across the bottom row. All views orthographic, same scale, aligned. Original unbranded design, no text, no logos, no watermark.
+
+
+15. SWAT TRUCK (SWAT, black)
+Critique:
+- Black on black: the armor plates make dozens of slivers and the shape is unreadable.
+- A cage grille that sticks out, stacked front pieces and thin window slits.
+- The light bar is small for such a big truck.
+Kid's view: "Scary black box." It should look tough and heavy, not messy.
+Prompt:
+A heavy SWAT armored truck with a big boxy body made of a few large flat armor plates, small square bulletproof windows, a rear double door and side steps. A thick bumper with a simple ram bar. A wide chunky red-and-blue light bar on the roof. Dark navy body, light gray bumpers and one bold white stripe along the sides. Huge tires. Low-poly 3D game vehicle in a clean, toy-like Roblox style. Flat shaded with a few solid bright colors, no textures, no outlines, no panel lines, no door seams, no small vents or bolts. Large simple faces with one soft chamfer on the main edges. Chunky proportions: oversized wheels that fill the wheel arches, short overhangs, body sitting snugly on the wheels with no gaps. Big simple headlights and taillights as flat glowing shapes. Tinted windows as flat glass panels with no visible interior. Turnaround sheet on a plain white background: front view top-left, rear view top-right, left side view in the middle row, top view across the bottom row. All views orthographic, same scale, aligned. Original unbranded design, no text, no logos, no watermark.
+
+
+16. AMBULANCE (Ambulance, white)
+Critique:
+- Fairly clean. The rear box has thin door outline lines on its side.
+- The red stripe ends in a step behind the cab.
+- The box and the cab look like two parts with a gap between them.
+- Small bevel slivers on the hood.
+Kid's view: "Ambulance!" Reads well. Clean-up only.
+Prompt:
+A chunky ambulance: a short van cab joined to a tall square rear box with no gap. One bold red stripe running straight along both sides of the cab and the box. Big red and white light bars on the cab roof and on the top corners of the box. Simple front with a dark grille block and big headlights. White body. Low-poly 3D game vehicle in a clean, toy-like Roblox style. Flat shaded with a few solid bright colors, no textures, no outlines, no panel lines, no door seams, no small vents or bolts. Large simple faces with one soft chamfer on the main edges. Chunky proportions: oversized wheels that fill the wheel arches, short overhangs, body sitting snugly on the wheels with no gaps. Big simple headlights and taillights as flat glowing shapes. Tinted windows as flat glass panels with no visible interior. Turnaround sheet on a plain white background: front view top-left, rear view top-right, left side view in the middle row, top view across the bottom row. All views orthographic, same scale, aligned. Original unbranded design, no text, no logos, no watermark.
+
+
+==============================================================
+WORK VEHICLES
+==============================================================
+
+17. BOX TRUCK (BoxTruck, white)
+Critique:
+- Clean overall; the cab sides have stepped panels and thin vertical lines.
+- A grille of five thin slats that will shimmer.
+- A plain white box and small wheels under a huge box.
+Kid's view: "Delivery truck." It needs a little color.
+Prompt:
+A chunky box truck with a short rounded cab and a big square cargo box with a roll-up rear door. A dark grille block with two thick bars, big round headlights, dual rear wheels. White cargo box with one wide bright blue band along the bottom of the box; blue cab. Low-poly 3D game vehicle in a clean, toy-like Roblox style. Flat shaded with a few solid bright colors, no textures, no outlines, no panel lines, no door seams, no small vents or bolts. Large simple faces with one soft chamfer on the main edges. Chunky proportions: oversized wheels that fill the wheel arches, short overhangs, body sitting snugly on the wheels with no gaps. Big simple headlights and taillights as flat glowing shapes. Tinted windows as flat glass panels with no visible interior. Turnaround sheet on a plain white background: front view top-left, rear view top-right, left side view in the middle row, top view across the bottom row. All views orthographic, same scale, aligned. Original unbranded design, no text, no logos, no watermark.
+
+
+18. CREW VAN (CrewVan, white)
+Critique:
+- The roof rack is a thick slab that looks like a second roof floating on top.
+- A grille of thin lines, ringed headlights, and many side door seams and handles.
+- Tall and narrow, so it looks like it could tip over.
+Kid's view: "Kidnapper van." Fine for a crime game, but it should look solid.
+Prompt:
+A chunky high-roof panel van, wide and stable, with a short sloped nose, a sliding side door shown as one flat panel, no rear side windows and rear barn doors. A low thin roof rack of three thick bars. A dark grille block with two bars and big square headlights. Charcoal gray body with a black lower band. Low-poly 3D game vehicle in a clean, toy-like Roblox style. Flat shaded with a few solid bright colors, no textures, no outlines, no panel lines, no door seams, no small vents or bolts. Large simple faces with one soft chamfer on the main edges. Chunky proportions: oversized wheels that fill the wheel arches, short overhangs, body sitting snugly on the wheels with no gaps. Big simple headlights and taillights as flat glowing shapes. Tinted windows as flat glass panels with no visible interior. Turnaround sheet on a plain white background: front view top-left, rear view top-right, left side view in the middle row, top view across the bottom row. All views orthographic, same scale, aligned. Original unbranded design, no text, no logos, no watermark.
+
+
+19. ARMORED CASH TRUCK (Armored, beige)
+Critique:
+- The worst offender: dozens of horizontal panel lines along the box. It looks like stacked planks.
+- A front bumper of three stacked layers plus a push bar.
+- Tiny black window slits and gun ports that flicker.
+- Beige is washed out; nothing says "money inside".
+Kid's view: "What is that?" It's a heist target: it should look like a vault on wheels.
+Prompt:
+An armored cash-in-transit truck: a short cab and a heavy smooth armored box made of two large flat panels per side. Small square thick windows. Rear vault doors with one big round lock wheel. A single thick front bumper. Dual rear wheels. Silver-gray body with one bold dark green stripe along the sides and a gold-yellow roof light. Low-poly 3D game vehicle in a clean, toy-like Roblox style. Flat shaded with a few solid bright colors, no textures, no outlines, no panel lines, no door seams, no small vents or bolts. Large simple faces with one soft chamfer on the main edges. Chunky proportions: oversized wheels that fill the wheel arches, short overhangs, body sitting snugly on the wheels with no gaps. Big simple headlights and taillights as flat glowing shapes. Tinted windows as flat glass panels with no visible interior. Turnaround sheet on a plain white background: front view top-left, rear view top-right, left side view in the middle row, top view across the bottom row. All views orthographic, same scale, aligned. Original unbranded design, no text, no logos, no watermark.
+
+
+20. TOW TRUCK (TowTruck, orange)
+Critique:
+- One of the cleanest and most readable.
+- The side toolboxes are two black rectangles that look like holes in the body.
+- The boom is thin and the hook is a thin line: both flicker.
+- The yellow light bar is a plain box; stepped fender pieces at the front.
+Kid's view: "Tow truck!" Reads well. Thicken the thin parts.
+Prompt:
+A chunky tow truck with a regular rounded cab, a thick black tow boom with a big chunky hook at the back, and closed side toolboxes in the body color with one dark handle line. An amber roof light bar, a dark grille with two thick bars, big round headlights, dual rear wheels. Bright orange body, black boom and bumpers. Low-poly 3D game vehicle in a clean, toy-like Roblox style. Flat shaded with a few solid bright colors, no textures, no outlines, no panel lines, no door seams, no small vents or bolts. Large simple faces with one soft chamfer on the main edges. Chunky proportions: oversized wheels that fill the wheel arches, short overhangs, body sitting snugly on the wheels with no gaps. Big simple headlights and taillights as flat glowing shapes. Tinted windows as flat glass panels with no visible interior. Turnaround sheet on a plain white background: front view top-left, rear view top-right, left side view in the middle row, top view across the bottom row. All views orthographic, same scale, aligned. Original unbranded design, no text, no logos, no watermark.

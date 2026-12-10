@@ -26,6 +26,7 @@ FACTORY = {  # each car's own look: (Paint, Paint2)
     # the blueprint folder's new ones (2026-12-10)
     "Ambulance": ((236, 236, 238), None), "Limo": ((20, 20, 23), None), "Offroad": ((97, 107, 61), None),
     "TowTruck": ((217, 77, 20), None), "Armored": ((140, 145, 140), None), "PoliceUnmarked": ((56, 61, 69), None),
+    "Luxury": ((115, 18, 33), None),  # deep wine red (the design review's luxury sedan, 2026-12-11)
 }
 
 
