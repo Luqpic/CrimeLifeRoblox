@@ -1,7 +1,7 @@
 ---
 type: trap
 tags: [trap, luau, scripting, signals]
-updated: 2026-12-08
+updated: 2026-12-11
 sources: ["[[2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]", ".superpowers/sdd/2026-11-17-police-and-wanted/task-1-report.md", ".superpowers/sdd/2026-11-17-police-and-wanted/task-2-report.md", ".superpowers/sdd/2026-11-17-police-and-wanted/task-4-report.md", "docs/superpowers/plans/2026-09-23-persistence-phase-3.md (The medium)", "70 Batches/FPS System/FPS-Spraypaint-Phase-2.md", "70 Batches/FPS System/FPS-Persistence-Phase-3.md", "70 Batches/FPS System/Notification-Queue-While-Panel-Open.md", "70 Batches/Robbery System/Puzzle-Prompt-Guard-Cash-Logo-And-GUI-Fades.md", "70 Batches/FPS System/FPS-Knife-Bleed-Melee.md", "70 Batches/FPS System/FPS-New-Guns-Missing-MuzzleAttachment-Fix.md", "70 Batches/FPS System/FPS-Enemy-Search-State-Spin-Fix.md", "70 Batches/Robbery System/Performance-Optimization-And-Unification.md", "OBT Vault/50 Engine Traps/Luau and Scripting Traps.md (generic traps)", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -68,6 +68,7 @@ Language and runtime behaviour that shipped bugs or misled a measurement.
 
 ### The Workspace is a Model
 - `part:FindFirstAncestorWhichIsA("Model")` is never nil for a part in the Workspace: `Workspace` inherits from Model. A "loose part, not in a model" filter matched nothing (0 gang pads, 0 turf boxes). Use a tag (`EnemySpawnPoint`) or `FindFirstAncestorOfClass("Model")` (the exact class). [[2026-11-21 Serious Faces Killable Civilians Priority Gang Areas]]
+- **Bit again 2026-12-11:** "a top-level building model" as `not m.Parent:FindFirstAncestorWhichIsA("Model")` set SLIM on 0 of 194 buildings. Test the parent folder instead (`m.Parent:IsA("Folder")`). [[70 Batches/2026-12-11 Map Atmosphere Realism Lively|2026-12-11 Map Atmosphere Realism Lively]]
 
 ### A temporary Script takes its connections with it
 - A test Script that respawns NPCs (`bank:_rearm()`) makes the NPCs' `Died` hooks in its own thread; destroying the Script drops them (the connection still reads `Connected`), so a later kill in the same Play did nothing (no ragdoll, root still anchored). Keep the Script alive through every check that needs those hooks, or respawn them from the place's own scripts. [[2026-11-21 Serious Faces Killable Civilians Priority Gang Areas]]

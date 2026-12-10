@@ -1,7 +1,7 @@
 ---
 type: decision
 tags: [decision, enemies, npc, movement]
-updated: 2026-12-08
+updated: 2026-12-11
 sources: ["[[2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Enemy-Roster-Rework-3-New-Recruits.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Sprint-Landing-Dead-Stop.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-All-Landings-Dead-Stop.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Quest-Givers-Law-Enforcement-Outfits.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Miss-Tracers-And-Spawn-Cap.md"]
 ---
 
@@ -84,3 +84,11 @@ Calls about enemies, NPCs and how the player moves. The code is in [[Enemies and
 - Crew and heist guards fight only in the owner's heist; guard deaths by crew count toward GuardsCleared like any.
 - Threats (who hurts you or the crew) outrank a member's first-target setting for 10 s.
 - A member is moved beside you rather than left behind (falls, pits, stuck, a door post far from you): smoke at both ends.
+
+## Map atmosphere (2026-12-11)
+[[70 Batches/2026-12-11 Map Atmosphere Realism Lively|2026-12-11 Map Atmosphere Realism Lively]]
+- City walls keep their own colours under the scanned plaster (a bright neutral map tinted by the part colour); the 326 Neon facades stay Neon until the developer says otherwise (lit, their colours darken in the shade).
+- Roads are asphalt grey (140), not "Black": the scan needs a light tint to read as asphalt.
+- Rain is a server-wide switch on the admin panel (owner), not a timed weather cycle; clear by default.
+- The skyline, the ground skirt and the grime collide with nothing: falling off the map and every ray-based system (footsteps, cars, civilians) behave as before.
+

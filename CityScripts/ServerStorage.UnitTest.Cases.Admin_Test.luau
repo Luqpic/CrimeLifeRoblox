@@ -89,7 +89,7 @@ return function(t)
 		end
 		-- 23 since giveCrew (2026-12-07); 22 since the crate tools (giveRolls, giveKeys, forceNextRoll, resetPity,
 		-- freeRollAll); 17 before
-		expect.equal(ownerOnly, 23)
+		expect.equal(ownerOnly, 24) -- (24 since weather, 2026-12-11)
 		expect.equal(next(s.calls), nil)
 		expect.equal(#s.d.log, 0)
 	end)

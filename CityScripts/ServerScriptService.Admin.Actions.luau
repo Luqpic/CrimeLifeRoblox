@@ -955,6 +955,16 @@ Actions.list = {
 			return true, filtered
 		end,
 	},
+	-- The map atmosphere (2026-12-11): rain for the whole server. Workspace's Weather attribute ("Rain" or nil) is all
+	-- the clients read (StarterPlayerScripts.CityLife: rain, splashes, sound, a darker sky, wet roads).
+	weather = {
+		role = "owner",
+		validate = toggle,
+		run = function(_ctx, _admin, a)
+			Workspace:SetAttribute("Weather", if a.on then "Rain" else nil)
+			return true, if a.on then "Rain on." else "Rain off."
+		end,
+	},
 	stats = {
 		role = "helper",
 		read = true,

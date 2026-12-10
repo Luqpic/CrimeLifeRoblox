@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, admin, security, ui, city]
-updated: 2026-12-08
+updated: 2026-12-11
 sources: [".superpowers/sdd/2026-11-20-admin-anim-thirdperson/admin-design.md", ".superpowers/sdd/2026-11-20-admin-anim-thirdperson/task-3-4-report.md", ".superpowers/sdd/2026-11-20-admin-anim-thirdperson/task-3-4-review.md", ".superpowers/sdd/2026-11-20-admin-anim-thirdperson/task-3-security-review.md", "CityMerge/after-import.md (Admin blocks, 2026-11-20)", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -100,3 +100,6 @@ The tiles and the big viewer get their copies from `ReplicatedStorage.Crew.Portr
 - the viewer uses `copy(key, true)` and `animate`.
 
 So the viewer plays each character's own idle, with its prop where it has one. [[70 Batches/2026-12-07 Night Real Names Idles Props Police Crew Polish|2026-12-07 Night Real Names Idles Props Police Crew Polish]]
+
+## RAIN on the SERVER tab (2026-12-11)
+`weather` (owner, `validate = toggle`) sets `Workspace.Weather` to "Rain" or nil; every client's `CityLife` reads it ([[World Look and Lighting]]). The SERVER page's **RAIN** toggle (`Pages.SERVER.Rain`, 488, 94, 120 x 28, cloned from ME's God toggle, lit while it rains) sits right of the log caption. Owner-only actions: 24 (`Admin_Test`). Built into `CityMerge/builds/2026-11-20-admin-panel-gui.luau` too. [[70 Batches/2026-12-11 Map Atmosphere Realism Lively|2026-12-11 Map Atmosphere Realism Lively]]

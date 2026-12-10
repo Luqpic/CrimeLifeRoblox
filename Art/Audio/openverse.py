@@ -131,6 +131,10 @@ for name, q, d, ml, rms, takes, kind in [
     ("FinClub", ["bat hit", "wood club hit"], "a club hitting", 0.6, -12, 2, "one"),
     ("Grunt", ["male grunt pain", "pain grunt"], "a man grunting in pain", 0.9, -16, 4, "one"),
     ("Death", ["male death scream", "dying groan"], "a man crying out as he dies", 1.5, -16, 3, "one"),
+    # the map atmosphere (2026-12-11): pigeons that scatter, manhole steam, thunder for the rain switch
+    ("PigeonFlap", ["pigeons flying", "pigeon wings flapping", "birds fly away"], "pigeons flapping their wings as they fly off", 2.0, -16, 2, "one"),
+    ("SteamHiss", ["steam hiss", "steam vent"], "steam hissing steadily from a vent", 6.0, -26, 1, "loop"),
+    ("Thunder", ["thunder", "distant thunder rumble"], "a rumble of thunder", 6.0, -14, 2, "one"),
 ]:
     slot("SFX/World", name, q, d, ml, rms, takes, kind)
 
@@ -176,6 +180,7 @@ for name, q, d in [
     ("Bank", ["office room tone", "lobby ambience"], "a quiet indoor lobby"),
     ("Casino", ["casino ambience", "slot machines"], "a casino floor with slot machines"),
     ("Underpass", ["underground ambience", "tunnel ambience"], "a rumbling underground tunnel"),
+    ("Rain", ["rain ambience", "rain on street", "rain city"], "steady rain falling on a city street"),  # (2026-12-11, the rain switch)
 ]:
     slot("SFX/Ambience", name, q, d, 40.0, -28, 1, "loop")
 

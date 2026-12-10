@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, lighting, world, cinematic]
-updated: 2026-12-08
+updated: 2026-12-11
 sources: ["[[2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]", "70 Batches/2026-12-02 Police Squad AI Golden Hour Robbery Triggers.md", "70 Batches/2026-12-03 Cinematic Lights Casino Staff Cuff Puzzle.md", "CityMerge/builds/2026-12-03-interior-lights.luau"]
 ---
 
@@ -13,7 +13,7 @@ sources: ["[[2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]",
 The city's fixed golden hour, the film grade, the soft far blur and the interior lights of the robbery places. All of it lives in Edit (no script sets the look at runtime).
 
 ## Where it lives
-- `Lighting`: `LightingStyle` Realistic, `ClockTime` 12 at latitude -48 (the low warm sun toward the Honey Sun Sky's painted sun), `Brightness` 3.4, `ColorShift_Top` (1, 0.839, 0.627), `ColorShift_Bottom` (0.14, 0.2, 0.25), `OutdoorAmbient` (0.5, 0.48, 0.49), `Ambient` (0.204, 0.180, 0.204), `ExposureCompensation` 0.1, `ShadowSoftness` 0.18.
+- `Lighting`: `LightingStyle` Realistic, `EnvironmentDiffuseScale` and `EnvironmentSpecularScale` 1 (from 2026-12-11; were 0.55 and 0.75), `ClockTime` 12 at latitude -48 (the low warm sun toward the Honey Sun Sky's painted sun), `Brightness` 3.4, `ColorShift_Top` (1, 0.839, 0.627), `ColorShift_Bottom` (0.14, 0.2, 0.25), `OutdoorAmbient` (0.5, 0.48, 0.49), `Ambient` (0.204, 0.180, 0.204), `ExposureCompensation` 0.1, `ShadowSoftness` 0.18.
 - Effects: `SunRays` 0.14; `Atmosphere` density 0.27, haze 1.05; `Bloom` 0.55 / size 30 / threshold 1.15; `CinematicGrade` (ColorCorrection) contrast 0.22, saturation 0.04, brightness 0.01, tint (1, 0.949, 0.886); `DepthOfField` on: far 0.1, near 0, focus 80, in-focus radius 150; `MenuBlur` (made by `MenuFovBlur`, off unless a menu is up).
 - Interior lights: `InteriorLights_<Zone>` models under each place (`SlowFoods`, `Gas2Go`, `Bank`, `BankVault`, `NewsStation`, `Map.Robbery.CasinoMain`, `CasinoUnderground`, the Warehouse), built by `CityMerge/builds/2026-12-03-interior-lights.luau`.
 
@@ -48,3 +48,23 @@ The city's fixed golden hour, the film grade, the soft far blur and the interior
 ## Far cuts and mesh detail (2026-12-08 late)
 - Every MeshPart in the place uses `RenderFidelity` Automatic (34,301 were Precise); 4,210 tiny or invisible parts cast no shadow.
 - `StarterPlayerScripts.FarCuts` (client): civilians and traffic cars past 300 studs (170 on touch) hidden with `LocalTransparencyModifier`; on touch also no shadows on props under 4 studs and half the particle rate. Aerial view 2.06 M to 932 k triangles, 1,388 to 908 draw batches. [[70 Batches/2026-12-08 Late Grey Arms Roblox Heads Ten Finishers Optimisation|2026-12-08 Late Grey Arms Roblox Heads Ten Finishers Optimisation]]
+
+## Map atmosphere: real materials, grime, skyline, props, life, rain (2026-12-11)
+From the YorusDevs realism video ([[70 Batches/2026-12-11 Map Atmosphere Realism Lively|2026-12-11 Map Atmosphere Realism Lively]]). Four re-runnable Edit builds in `CityMerge/builds/2026-12-11-atmosphere-*.luau` and one client script.
+- **Materials** (`MaterialService.CrimeLifeAtmosphere`): CC0 AmbientCG scans built by `Art/Materials/build_materials.py` (AO baked into colour, OpenGL normal, roughness), uploaded by `upload_materials.py` (`Art/Materials/ids.json`). CL_Asphalt (roads, colour 140 grey), CL_Pavement (footpaths), CL_Concrete (highways, the ground skirt), CL_Plaster / CL_PlasterP (city walls: a bright neutral map the part colour tints, so colours and pattern Textures stay), CL_AsphaltWet (rain, puddles). The robbery places keep their own materials.
+- **Grime and puddles** (`Map.Atmosphere.Grime`, `.Puddles`): wall-foot dirt (the fake contact shadow), rain streaks, manholes (14 steaming with `SteamHiss`), road patches, oil, 22 kerb puddles. Invisible carrier parts, nothing collides, queries or touches.
+- **Skyline** (`Map.Atmosphere.Skyline`, Persistent): far silhouettes in three rings, a ground skirt round the city and fill strips in the city's empty cells. SLIM on the 194 `Map.City.Buildings` models.
+- **Street props** (`Map.Atmosphere.StreetProps`, templates `ServerStorage.AtmosphereProps`): kerb furniture placed by rays and an overlap test.
+- **Billboards:** `LightInfluence` 0.45 and a `ScreenLight_<Face>` SurfaceLight on each screen.
+- **`StarterPlayerScripts.CityLife`** (client): dust, leaves and litter round the camera; pigeon flocks that scatter; the rain look while `Workspace.Weather == "Rain"` (set by the admin `weather` action). It tweens Lighting, Atmosphere, `CinematicGrade`, SunRays, Bloom and Clouds and puts them back exactly; no other live script writes those ([[Admin Panel]]).
+
+### Extend it
+- A new material: a `material(...)` line in `build_materials.py`, upload, a row in part 1's `IDS` and `VARIANTS`, rerun part 1.
+- A new prop: insert it into `ServerStorage.AtmosphereProps` (check it is script-free), add a weight in part 4, rerun.
+- Rain values: `RAIN_LOOK` in `CityLife`.
+
+### Watch out
+- A part's `Color` multiplies its MaterialVariant colour map: the roads' "Black" made the asphalt scan near black ([[Tween and Render Traps]]).
+- A glossy scan on a wide flat surface mirrors the sky at a low angle (the asphalt read navy until its roughness went 0.52 → 0.9).
+- The roads' `NIghtLights` are huge invisible parts at y 14: rays for ground or roofs must skip see-through parts.
+- Neon walls ignore light entirely; lit, their colours darken in the shade (the 326 Neon facades were kept Neon, [[Open Items]]).

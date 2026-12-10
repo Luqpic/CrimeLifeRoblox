@@ -1,7 +1,7 @@
 ---
 type: trap
 tags: [trap, physics, character, humanoid, raycast]
-updated: 2026-12-08
+updated: 2026-12-11
 sources: ["[[2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]", "70 Batches/FPS System/FPS-Carried-Weapons-Absorbed-Hits.md", "70 Batches/FPS System/FPS-Clustered-Enemies-Stop-Attacking.md", "70 Batches/FPS System/Enemies-Climbing-Each-Other-And-Nameplate-Gap.md", "70 Batches/FPS System/FPS-Shotgun-Kill-Knockback.md", "70 Batches/FPS System/FPS-RPG-Gamepass-Launcher.md", "70 Batches/FPS System/FPS-Viewmodel-KeyframeSequence-Export.md", "70 Batches/FPS System/FPS-Knife-Bleed-Melee.md", "70 Batches/FPS System/FPS-Baton-Stun-Becomes-A-Stagger.md", "OBT Vault/50 Engine Traps/Physics and Character Traps.md (generic traps)", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-1-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-2-report.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -274,3 +274,7 @@ On an NPC, `CharacterAnimationController`'s generic path loads every child of `T
 - **Symptom:** a test's lethal hit left the player at full health yet the knock-down logic had run.
 - **Cause:** `Humanoid:TakeDamage` respects a ForceField (the spawn shield).
 - **Fix:** skip side effects when the character has a ForceField (`PlayerRevive.absorb`). [[70 Batches/2026-12-10 Crew AI Bodyguard Revive Commands Strip Outlines|2026-12-10 Crew AI Bodyguard Revive Commands Strip Outlines]]
+
+## The roads' invisible NightLights catch rays (2026-12-11)
+`Map.City.Roads.NIghtLights` holds 23 huge invisible parts (up to 978 x 1,816 studs) at y 14 over the roads, carrying disabled SurfaceLights. A ray down from above, or up from the street, hits them first: the grime's ground finder, the pigeons' landing ray and the rain's roof test all read them as ground or roof. Skip hits with `Transparency` above 0.9 and cast again (`CityLife.solidHit`). [[70 Batches/2026-12-11 Map Atmosphere Realism Lively|2026-12-11 Map Atmosphere Realism Lively]]
+

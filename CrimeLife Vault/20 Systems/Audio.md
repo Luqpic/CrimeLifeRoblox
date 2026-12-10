@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, audio, ui]
-updated: 2026-12-10
+updated: 2026-12-11
 sources: ["[[2026-12-09 Sound Pass House UI Set]]", "[[2026-12-09 Sound Overhaul earshot Voices]]", "[[90 Reference/Original Prompts/Tycoon/2026-12-09 Car Exit Logos Own Car Crew Robs Sound Pass VoiceStudio]]", "CrimeLifeRoblox/Art/Audio/", "CrimeLifeRoblox/CityScripts/ReplicatedStorage.UI.Sounds.luau", "CrimeLifeRoblox/CityScripts/ReplicatedStorage.UI.SoundIds.luau", "CrimeLifeRoblox/CityScripts/ReplicatedStorage.UI.VoiceLines.luau"]
 ---
 
@@ -57,3 +57,6 @@ The VoiceStudio voices (police, gangs, 45 crew) were removed at the developer's 
 - Several scripts that run VoiceStudio and write `Voices/manifest.json` at once: `voices.main` reads the manifest again just before it writes.
 - **VoiceStudio garbles teenage and high-pitched designs** (2026-12-09): Disrupters (young, high) mumbled 5 then 8 of 31 lines over two designs; Glitch (teenager) 10 of 10, Rocket (teenager) 6, five high-pitched crew 4 each. Adult designs at a moderate or low pitch read cleanly. Design new voices adult, moderate or low.
 - Transcription is slow when two Whisper or VoiceStudio jobs share the GPU (16 s a line against about 1.5 s alone): run one at a time.
+
+## Map atmosphere sounds (2026-12-11)
+`AmbRain` (the rain bed, `CityLife`), `SteamHiss` (looped in the 14 steaming manholes, 40-stud roll-off), `PigeonFlap1/2` (a flock taking off), `Thunder1/2` (every 20 to 50 s in the rain): Openverse slots in `Art/Audio/openverse.py`, uploaded with `upload_audio.py`, ids through `gen_luau.py`. Three CC BY credits joined SOUND CREDITS. Seen in this Play's log: `AmbCity` (113356549160785) "not approved for the requester" (from the 2026-12-10 revamp; check the street ambience plays). [[70 Batches/2026-12-11 Map Atmosphere Realism Lively|2026-12-11 Map Atmosphere Realism Lively]]

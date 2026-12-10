@@ -10,6 +10,12 @@ sources: [".superpowers/sdd/2026-11-17-known-issues-pass/progress.md", ".superpo
 Harvested on 2026-11-14 (city items added the same day; 2026-11-15 items from [[2026-11-15 FPS Systems Into City]] added; 2026-11-16 items from [[2026-11-16 Robbery Systems Into City]]; 2026-11-17 items from [[2026-11-17 Police and Wanted]] and [[2026-11-17 Known Issues Pass]]; 2026-11-18 items from [[2026-11-18 Open Items Pass]]; 2026-11-20 items from [[2026-11-20 Admin Animations Third Person]]) from every change log whose `Status:` or Notes say not verified, needs a person, follow-up or later. Each item names its source; the date is the source's date. When an item closes, remove it here and say so in the batch note. Systems: [[Systems MOC]]. How to re-check: [[Regression Suite]].
 
 ## Needs the developer
+- **After the map atmosphere batch (2026-12-11).** [[70 Batches/2026-12-11 Map Atmosphere Realism Lively|2026-12-11 Map Atmosphere Realism Lively]]
+  1. **Look round the city** (local file, NOT saved): the scanned roads, pavements and walls, the grime, the puddles, the kerb props, the skyline from a rooftop, the pigeons. Say what reads wrong.
+  2. **Neon facades:** the 326 glowing walls were left Neon to keep their colours (lit, yellow read olive in the shade). Say if they should become lit plaster anyway.
+  3. **RAIN:** try the switch on the admin panel's SERVER tab, on a phone too (not seen on a device).
+  4. **SLIM** works only in the cloud place with Team Create: check far buildings stay visible there.
+  5. **Save** the local file if you keep it (nothing was saved).
 - **After the low-poly car fleet (2026-12-11).** [[70 Batches/2026-12-11 Low-Poly Car Fleet From Design Review|2026-12-11 Low-Poly Car Fleet From Design Review]]
   1. **Look and drive:** spawn the cars (the new Executive Sedan at 45,000 too) and meet the unmarked police car (its grille lights flash). Say what still reads wrong.
   2. **Google Flow sheets:** send the turnaround sheets made from the review's prompts; Claude traces them for the new shapes.

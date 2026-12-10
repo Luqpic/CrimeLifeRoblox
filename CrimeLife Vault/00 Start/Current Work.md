@@ -10,6 +10,16 @@ sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs 
 **Read this first after a context compaction.** It holds the request in progress, every answer the developer gave, what is done and what is next. Update it after each step. When a part is finished, it moves to a batch note in `70 Batches/` and the line here says so.
 
 
+## Request (2026-12-11 night): map atmosphere, realism and lively (the YorusDevs video). DONE, NOT saved
+Prompt, the video's 27 steps and the picks: [[90 Reference/Original Prompts/Tycoon/2026-12-11 Map Atmosphere Realism Lively|2026-12-11 Map Atmosphere Realism Lively]]. Batch: [[70 Batches/2026-12-11 Map Atmosphere Realism Lively|2026-12-11 Map Atmosphere Realism Lively]].
+- [x] Light: environment light 1 / 1; billboard glow and screen lights.
+- [x] Real materials (colours kept): CC0 scans on roads, pavements, highways and 6,678 walls (`Art/Materials/`). Neon facades left Neon (the developer's call, [[Open Items]]).
+- [x] Skyline in the haze, ground to the horizon, SLIM on 194 buildings.
+- [x] Grime: wall feet, rain streaks, manholes (14 steaming), patches, oil; 22 puddles.
+- [x] 144 kerb props (AD Supply, Creator Store).
+- [x] `CityLife`: dust, leaves, litter, pigeons; RAIN on the admin SERVER tab.
+- [x] Measured before and after; city 488 / 488, heist 788 / 0; vault; commit and push.
+
 ## Request (2026-12-10): voices out, every SFX from Openverse, car sound, crew AI, plates, NPC labels, outlines. DONE
 Prompt, critique and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-10 Remove Voices Openverse SFX Car Sound Crew AI Overheads Highlights|2026-12-10 Remove Voices Openverse SFX Car Sound Crew AI Overheads Highlights]]. Two batches, a commit each.
 - [x] 1. Crew AI and fixes: voices removed; the plates over heads in world space; NPC labels hidden; outlines on every character; non-fighters unarmed; engine louder; guards fair game in your heist; the bank door guard follows you; rescue from pits and stuck spots; bodyguard reflex; tougher (x1, back in 20 s); revive you; puzzle helpers, porter, lookout; kinds on plates; quick commands; status strip; healers heal you. [[70 Batches/2026-12-10 Crew AI Bodyguard Revive Commands Strip Outlines|2026-12-10 Crew AI Bodyguard Revive Commands Strip Outlines]]

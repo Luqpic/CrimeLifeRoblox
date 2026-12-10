@@ -512,6 +512,18 @@ refreshers.SERVER = function()
 	end
 end
 
+-- RAIN (2026-12-11, the map atmosphere batch): the server-wide rain switch, lit like the ME toggles while it rains.
+local function renderRain()
+	local on = workspace:GetAttribute("Weather") == "Rain"
+	serverPage.Rain.BackgroundColor3 = if on then C.accent else C.raised
+	serverPage.Rain.TextColor3 = if on then C.panel else C.white
+end
+wire(serverPage.Rain, function()
+	act("weather", { on = workspace:GetAttribute("Weather") ~= "Rain" })
+end)
+workspace:GetAttributeChangedSignal("Weather"):Connect(renderRain)
+renderRain()
+
 wire(serverPage.Send, function()
 	local reply = call("announce", { text = serverPage.Message.Text })
 	show(reply.ok, if reply.ok then "Announcement sent." else reply.message)

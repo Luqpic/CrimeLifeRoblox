@@ -1,7 +1,7 @@
 ---
 type: trap
 tags: [trap, render, tween, viewport, mesh]
-updated: 2026-12-03
+updated: 2026-12-11
 sources: ["CLAUDE.md (Known traps)", "70 Batches/FPS System/FPS-Skins-Card-Detached-And-Palette-Expansion.md", "70 Batches/FPS System/FPS-Spraypaint-Phase-2.md", "70 Batches/FPS System/FPS-Weaponary-Persistence-Sorting-Sounds-3D-Display.md", "70 Batches/FPS System/FPS-Monetization-Cosmetics-Spec.md", "OBT Vault/50 Engine Traps/Tween and Render Traps.md (generic traps)", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -77,3 +77,12 @@ A fade made of one tween per element and an `onDone` on the last tween's `Comple
 
 ## A ViewportFrame shows only plain parts until meshes load (2026-12-03)
 In a grid of every weapon preview, six guns showed empty tiles and one showed a single piece: only their plain Parts rendered. The meshes were still loading. Shown again a little later, all rendered. A `PreloadAsync` test on mesh ids is no proof either way (it reports failures for meshes that render). Wait, or check the weapon in game, before calling a model broken. [[2026-12-03 Civilians Round 2 Weapons Cars]]
+
+## Materials and lighting (2026-12-11)
+[[70 Batches/2026-12-11 Map Atmosphere Realism Lively|2026-12-11 Map Atmosphere Realism Lively]]
+- **A part's `Color` multiplies its MaterialVariant's colour map.** The roads were "Black" (27, 42, 53): a grey asphalt scan rendered near black and showed no grain. Give scanned surfaces a light neutral tint (roads 140 grey), or a bright neutral map when the part colour must stay (the walls' CL_Plaster, mean 0.9).
+- **A glossy scan mirrors the sky.** With `EnvironmentSpecularScale` 1, an asphalt roughness map averaging 0.52 turned a whole road navy at a low camera angle; real asphalt is about 0.9.
+- **A variant made while its image is still in moderation review stays blank** after the image is approved: clone the MaterialVariant (or set the map again) to reload it.
+- **`ContentProvider:PreloadAsync` on a raw `rbxassetid://` string reports Failure for Image assets that load fine;** preload a Decal carrying the id instead.
+- **Neon ignores the light.** A Neon wall is flat and full colour in sun and shade alike; as SmoothPlastic it is lit, and a pure yellow (1, 1, 0) in the blue-sky shade reads olive.
+

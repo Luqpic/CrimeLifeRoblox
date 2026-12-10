@@ -1,7 +1,7 @@
 ---
 type: reference
 tags: [start, developer, rules, statements]
-updated: 2026-12-09
+updated: 2026-12-11
 sources: ["90 Reference/Original Prompts/Tycoon/ (all 12 prompts, 2026-11-14 to 2026-11-30)", "80 Decisions/ (all nine decision notes)", "10 Rules/ (the quotes each rule cites)", "~/.claude/projects/-Users-luqpic-Documents-Roblox/memory/ (CrimeLife-relevant entries)"]
 ---
 
@@ -300,6 +300,9 @@ The full wording of each request is in [[Original Prompts]]; every picker answer
 
 ## Crew bugs and the alarm (2026-12-10, later)
 - "When i roll a crew, tehy already show at teh top left side"; "When I rob a register, I am stuck in a loop"; "When I aim at someone and click t, the crew just walks up and doesn't attack"; "Hide teh Crew HUD when you are in otehr menus"; "Please fix all these bugs and any possible bugs"; "Change the siren song when you rob". [[70 Batches/2026-12-10 Crew Strip Menus Register Loop Attack Order Alarm|2026-12-10 Crew Strip Menus Register Loop Attack Order Alarm]]
+
+## Map atmosphere (2026-12-11)
+- "For crimelife, I want to improve the map atmosphere. Watch this video and implement teh advice on to our map, I want teh map to feel realism and lively" (the YorusDevs realism video). Pickers: "Real walls, keep the colours"; lively extras "Dust and leaves in wind", "More street props", "Birds and steam", "Rain as a switch"; "Dry, a few puddles". Studio: "wait until it stops by itself (since another claude session is using it), then you do your task. I won't be around as I want to sleep". [[90 Reference/Original Prompts/Tycoon/2026-12-11 Map Atmosphere Realism Lively|prompt]] [[70 Batches/2026-12-11 Map Atmosphere Realism Lively|2026-12-11 Map Atmosphere Realism Lively]]
 
 ## Player text and content
 - No dash as punctuation in player text (OBT rule, 2026-10-25, carried over). [[Player-Facing Text]]

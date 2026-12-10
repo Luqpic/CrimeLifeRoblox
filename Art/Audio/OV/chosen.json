@@ -941,6 +941,16 @@
    3.6
   ]
  },
+ "PigeonFlap": {
+  "from": [
+   "2626c0a8-1ba6-4ce8-a1cf-47045cf9ab40",
+   "d80020a2-7e01-455b-90c6-fbe77c445cb9"
+  ],
+  "z": [
+   2.47,
+   2.31
+  ]
+ },
  "Pistol_Charge": {
   "from": [
    "1cdefdfa-b80a-418a-b436-44b297e6f01f"
@@ -1017,6 +1027,14 @@
   ],
   "z": [
    5.4
+  ]
+ },
+ "Rain": {
+  "from": [
+   "215ff8bd-35fb-4ecc-a59e-fd27c1e7eca2"
+  ],
+  "z": [
+   5.04
   ]
  },
  "RevealCommon": {
@@ -1298,6 +1316,14 @@
    5.57
   ]
  },
+ "SteamHiss": {
+  "from": [
+   "9dc8bdb7-3cb2-46d8-82cf-85485a53f97a"
+  ],
+  "z": [
+   4.78
+  ]
+ },
  "SupplyDrop": {
   "from": [
    "20a252a1-de58-4b87-9157-d83c6e3416cf"
@@ -1320,6 +1346,16 @@
   ],
   "z": [
    4.05
+  ]
+ },
+ "Thunder": {
+  "from": [
+   "7a5eac0d-ff10-45ed-adf5-cbcbb2b369b9",
+   "4ab96545-808e-482f-b999-c3d7b148c987"
+  ],
+  "z": [
+   2.55,
+   2.09
   ]
  },
  "Tile_Step": {
