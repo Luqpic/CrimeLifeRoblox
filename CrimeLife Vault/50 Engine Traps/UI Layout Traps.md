@@ -242,3 +242,8 @@ With `TextWrapped`, a word wider than the box is split across lines: the admin C
 
 ## Kit labels lose 8 px a side (2026-12-08 evening)
 `Kit.apply` pads a label 8 px on X: a 48-wide caption wrapped "ORDE / RS". Give captions their width plus 16 and `TextWrapped = false`; icon tile words get 1 px.
+
+## A removed prompt never ends its hold (2026-12-10)
+- **Symptom:** robbing a register, the player stays locked in the rob clip ("stuck in a loop").
+- **Cause:** a ProximityPrompt destroyed mid-hold (a crew member robbed it) never fires `PromptButtonHoldEnded`, and `InteractionAnimations` waited for it.
+- **Fix:** also end on the prompt's `Destroying`, its removal from the tree, or `PromptHidden`. [[70 Batches/2026-12-10 Crew Strip Menus Register Loop Attack Order Alarm|2026-12-10 Crew Strip Menus Register Loop Attack Order Alarm]]

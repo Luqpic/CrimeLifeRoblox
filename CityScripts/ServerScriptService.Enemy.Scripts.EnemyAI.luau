@@ -993,6 +993,15 @@ function EnemyAI:_hostileTo(model: Model): boolean
 	then
 		return false -- (peaceful: a crew member ordered to stay out of fights, crew B4; CrewHidden: Ghost's ability)
 	end
+	-- An ordered attack (Crew.CrewTactics "attack", 2026-12-10, developer: "When I aim at someone and click t, the crew
+	-- just walks up and doesn't attack"): the target is fair game for that crew, and an officer fights back a crew
+	-- that was sent at the police (its attribute AggroUntil, server time)
+	if mine == "Crew" and EnemyAI.ordered and EnemyAI.ordered(self.character, model) then
+		return true
+	end
+	if mine == POLICE_FACTION and theirs == "Crew" and (tonumber(model:GetAttribute("AggroUntil")) or 0) > workspace:GetServerTimeNow() then
+		return true
+	end
 	-- A player's crew and the police fight only while that player is wanted (2026-12-06, crew phase B2).
 	-- Heist guards (Police, WitnessRole Guard) and a crew fight only in that crew's owner's heist (since 2026-12-10, the
 	-- crew AI pass: before it they left each other alone and the crew watched its owner fight the vault guards).
@@ -1003,6 +1012,9 @@ function EnemyAI:_hostileTo(model: Model): boolean
 	end
 	return true
 end
+
+-- Crew.CrewTactics sets it: (crew member, model) -> was that model named by its owner's ATTACK order (still on)?
+EnemyAI.ordered = nil :: ((Model, Model) -> boolean)?
 
 -- Whether a crew member's owner is in a heist (Heist.BankInstance's player attribute InHeist).
 function EnemyAI.crewInHeist(crew: Model): boolean

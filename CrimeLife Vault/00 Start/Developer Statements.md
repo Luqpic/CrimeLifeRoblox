@@ -298,6 +298,9 @@ The full wording of each request is in [[Original Prompts]]; every picker answer
 - Car: "teh car had no sound".
 - Sound: "for sound, find from this https://github.com/WordPress/openverse.git Apply to all SFX, you are in charge of revamping teh whole sound effects and design of teh game" (picker "Also CC BY (credits list)"). [[70 Batches/2026-12-10 Openverse Sound Revamp|2026-12-10 Openverse Sound Revamp]] [[90 Reference/Original Prompts/Tycoon/2026-12-10 Remove Voices Openverse SFX Car Sound Crew AI Overheads Highlights|prompt]] [[70 Batches/2026-12-10 Crew AI Bodyguard Revive Commands Strip Outlines|2026-12-10 Crew AI Bodyguard Revive Commands Strip Outlines]]
 
+## Crew bugs and the alarm (2026-12-10, later)
+- "When i roll a crew, tehy already show at teh top left side"; "When I rob a register, I am stuck in a loop"; "When I aim at someone and click t, the crew just walks up and doesn't attack"; "Hide teh Crew HUD when you are in otehr menus"; "Please fix all these bugs and any possible bugs"; "Change the siren song when you rob". [[70 Batches/2026-12-10 Crew Strip Menus Register Loop Attack Order Alarm|2026-12-10 Crew Strip Menus Register Loop Attack Order Alarm]]
+
 ## Player text and content
 - No dash as punctuation in player text (OBT rule, 2026-10-25, carried over). [[Player-Facing Text]]
 - Keep blood non-realistic; ask before anything that could raise the maturity label. [[Content Maturity Rules]]

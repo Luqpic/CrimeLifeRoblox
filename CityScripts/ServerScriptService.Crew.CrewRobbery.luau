@@ -155,6 +155,7 @@ end
 
 -- An entrance to hold while its owner robs, for a member that cannot rob (CrewService's postOf), else nil.
 CrewRobbery.GUARD_LEASH = 60
+CrewRobbery.OWNER_SPARE = 10 -- studs: an object this near its owner is the owner's to rob
 function CrewRobbery.post(member: any): Vector3?
 	if CrewConfig.canRob(member.key) or not CrewRobbery.ROB_ORDERS[member.order] then
 		return nil
@@ -221,6 +222,10 @@ function CrewRobbery.step(member: any, ai: any, now: number): boolean
 			if (holder == nil or holder == member or not holder.rob or holder.rob.object ~= object)
 				and have + object.amount <= cap
 				and (object.part.Position - root.Position).Magnitude <= CrewRobbery.ROB_RANGE
+				-- never the one its owner stands at (2026-12-10, developer: "When I rob a register, I am stuck in a loop":
+				-- a member robbed the register the owner was holding, its prompt went mid-hold and the owner's rob clip
+				-- and movement lock never ended)
+				and (object.part.Position - root.Position).Magnitude > CrewRobbery.OWNER_SPARE
 			then
 				local d = (object.part.Position - ai.rootPart.Position).Magnitude
 				if d < bestDistance then

@@ -221,6 +221,35 @@ ProximityPromptService.PromptButtonHoldBegan:Connect(function(prompt)
 		holding = prompt
 		start(kind, introProp, loopProp)
 		lock(prompt)
+		-- a prompt removed or hidden mid-hold (a crew member robbed it, the robbery ended) never sends HoldEnded: the
+		-- clip and the lock end here too (2026-12-10, developer: "When I rob a register, I am stuck in a loop")
+		local function gone()
+			if holding == prompt then
+				holding = nil
+				if not minigameOpen() then
+					stop()
+				end
+			end
+		end
+		prompt.Destroying:Once(gone)
+		prompt.AncestryChanged:Once(function(_, parent)
+			if not parent then
+				gone()
+			end
+		end)
+	end
+end)
+
+ProximityPromptService.PromptHidden:Connect(function(prompt)
+	if prompt == holding then
+		task.delay(0.1, function() -- (a completed hold hides the prompt too: Triggered stops it first)
+			if holding == prompt then
+				holding = nil
+				if not minigameOpen() then
+					stop()
+				end
+			end
+		end)
 	end
 end)
 

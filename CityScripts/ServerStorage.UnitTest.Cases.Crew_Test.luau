@@ -126,6 +126,35 @@ return function(t)
 			expect.equal(#CrewTactics.threats(owner, Vector3.new(0, 500, 10)), 0)
 		end)
 
+		t.test("ATTACK orders (2026-12-10): gangs and police yes, guards only in the heist, never civilians or crews; an ordered officer is fair game", function()
+			local CrewTactics = require(ServerScriptService.Crew.CrewTactics)
+			local owner = Instance.new("Folder") -- (a stand-in with attributes)
+			local civ = Instance.new("Model")
+			table.insert(made, civ)
+			expect.truthy(CrewTactics.attackable(owner :: any, thug))
+			expect.truthy(CrewTactics.attackable(owner :: any, cop))
+			expect.falsy(CrewTactics.attackable(owner :: any, guard))
+			owner:SetAttribute("InHeist", true)
+			expect.truthy(CrewTactics.attackable(owner :: any, guard))
+			expect.falsy(CrewTactics.attackable(owner :: any, civ))
+			expect.falsy(CrewTactics.attackable(owner :: any, crew2))
+			owner:Destroy()
+			local savedOrdered = EnemyAI.ordered
+			EnemyAI.crewWanted = function()
+				return false
+			end
+			EnemyAI.ordered = function(_, model)
+				return model == cop
+			end
+			expect.truthy(fakeEnemy(crew):_hostileTo(cop)) -- (not wanted, but ordered)
+			EnemyAI.ordered = savedOrdered
+			expect.falsy(fakeEnemy(crew):_hostileTo(cop))
+			crew:SetAttribute("AggroUntil", workspace:GetServerTimeNow() + 5)
+			expect.truthy(fakeEnemy(cop):_hostileTo(crew)) -- (the officer fights back)
+			crew:SetAttribute("AggroUntil", nil)
+			EnemyAI.crewWanted = savedWanted
+		end)
+
 		t.test("kinds (2026-12-10): every character has one; healers by their heal; the strong carry", function()
 			local CrewConfig = require(ReplicatedStorage.Crew.Config)
 			for _, c in CrewConfig.CHARACTERS do

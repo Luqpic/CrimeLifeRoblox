@@ -52,6 +52,7 @@ CrewService.TELEPORT_AT = 120
 CrewService.SEAT_REACH = 40
 CrewService.DROP_AT = 110 -- (was 80; 2026-12-10, picker "Bodyguard reflex": against whoever hurts its owner or crew)
 CrewService.DROP_NEAR = 60 -- any other fight it leaves this far from where it belongs (stays by its owner)
+CrewService.HOLD_LEASH = 250 -- studs from a HOLD spot its owner may go before the hold ends
 CrewService.BACK_AFTER = 20 -- (was 60; 2026-12-10, picker "Tougher in fights")
 CrewService.TICK = 0.25
 CrewService.MAX = 18
@@ -292,9 +293,16 @@ local function postOf(member: Member): Vector3?
 		end
 		member.assist = nil
 	end
-	local hold = CrewTactics.ordersOf(member.owner).hold
+	local orders = CrewTactics.ordersOf(member.owner)
+	local hold = orders.hold
 	if hold then
-		return hold + CrewService.formationSpot(CFrame.new(), member.index)
+		-- the owner gone far off (a teleport, a drive): the hold ends and they follow again
+		local root = ownerParts(member.owner)
+		if root and (root.Position - hold).Magnitude > CrewService.HOLD_LEASH then
+			orders.hold = nil
+		else
+			return hold + CrewService.formationSpot(CFrame.new(), member.index)
+		end
 	end
 	-- an entrance while its owner robs, for one that cannot rob (2026-12-09 evening, Crew.CrewRobbery)
 	local entrance = CrewRobbery.post(member)

@@ -6,7 +6,7 @@
 -- UI ones; scripts that set a Sound's id read them here.
 return {
 	AlarmBell = "rbxassetid://91306915350980",
-	AlarmLoop = "rbxassetid://83910094314878",
+	AlarmLoop = "rbxassetid://86264239118051",
 	Alert = "rbxassetid://126965632354788",
 	AmbBank = "rbxassetid://132204456195729",
 	AmbCasino = "rbxassetid://124649721453003",

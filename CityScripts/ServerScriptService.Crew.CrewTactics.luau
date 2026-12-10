@@ -26,6 +26,7 @@ CrewTactics.HELP_REACH = 60
 CrewTactics.MIN_GAP = 0.25
 
 local threats: { [Player]: { [Model]: number } } = {}
+local ordered: { [Player]: { [Model]: number } } = {} -- ATTACK orders: hostile for that owner's crew until then
 type Orders = { hold: Vector3?, regroupUntil: number?, lastAt: number? }
 local orders: { [Player]: Orders } = {}
 
@@ -78,6 +79,26 @@ function CrewTactics.threats(owner: Player, at: Vector3?): { Model }
 		end)
 	end
 	return out
+end
+
+-- What an ATTACK may name: a gang member, an officer, a guard in the owner's heist (CrewService checks the rest:
+-- not its own side, alive, near). Civilians and other players' crews are not the crew's to attack.
+function CrewTactics.attackable(owner: Player, model: Model): (boolean, string?)
+	local faction = model:GetAttribute("Faction")
+	if faction == "Criminal" then
+		return true
+	elseif faction == "Police" then
+		if model:GetAttribute("WitnessRole") == "Guard" and owner:GetAttribute("InHeist") ~= true then
+			return false, "Guards only in your heist"
+		end
+		return true
+	end
+	return false, if faction == "Crew" then "Not another crew" else "Not a civilian"
+end
+
+function CrewTactics.isOrdered(owner: Player, model: Model): boolean
+	local list = ordered[owner]
+	return list ~= nil and (list[model] or 0) > os.clock()
 end
 
 function CrewTactics.isThreat(owner: Player, model: Model): boolean
@@ -151,12 +172,24 @@ function CrewTactics.start(crews: { [Player]: any }, onRegroup: (Player) -> ())
 			local model = target :: Model
 			local tRoot = model:FindFirstChild("HumanoidRootPart") :: BasePart?
 			if not tRoot or not aliveModel(model) or (tRoot.Position - root.Position).Magnitude > CrewTactics.THREAT_LOOK
-				or ownerOf(model) == player or Players:GetPlayerFromCharacter(model)
+				or ownerOf(model) == player or Players:GetPlayerFromCharacter(model) or not CrewTactics.attackable(player, model)
 			then
 				return
 			end
 			o.hold = nil
 			CrewTactics.threat(player, model, CrewTactics.ATTACK_FOR)
+			local list = ordered[player] or {}
+			ordered[player] = list
+			list[model] = os.clock() + CrewTactics.ATTACK_FOR
+			-- sent at an officer: the police fight that crew back for the while (EnemyAI._hostileTo, AggroUntil)
+			if model:GetAttribute("Faction") == "Police" then
+				for _, member in crews[player] or {} do
+					local ai = member.ai
+					if ai and not ai.destroyed then
+						ai.character:SetAttribute("AggroUntil", workspace:GetServerTimeNow() + CrewTactics.ATTACK_FOR)
+					end
+				end
+			end
 		elseif what == "regroup" then
 			o.hold = nil
 			o.regroupUntil = now + CrewTactics.REGROUP_FOR
@@ -167,9 +200,14 @@ function CrewTactics.start(crews: { [Player]: any }, onRegroup: (Player) -> ())
 		end
 	end)
 
+	require(ServerScriptService.Enemy.Scripts.EnemyAI).ordered = function(crew: Model, model: Model): boolean
+		local owner = Players:GetPlayerByUserId(crew:GetAttribute("CrewOwner") or 0)
+		return owner ~= nil and CrewTactics.isOrdered(owner, model)
+	end
 	Players.PlayerRemoving:Connect(function(player)
 		threats[player] = nil
 		orders[player] = nil
+		ordered[player] = nil
 	end)
 end
 

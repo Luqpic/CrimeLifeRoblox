@@ -232,7 +232,7 @@ Config.SessionLockStaleAfter = 90
 Config.Sounds = {
 	ButtonClick = "rbxassetid://111532120266557",
 	BarrierMove = "rbxassetid://118344505294306",
-	AlarmLoop = "rbxassetid://83910094314878",
+	AlarmLoop = "rbxassetid://86264239118051",
 	Explosion = "rbxassetid://111345230052213",
 	-- (the house sounds since 2026-12-09 evening: UI.SoundIds BagStart, BagFull, CashOut; every value below is the
 	-- overhaul's (earshot, same evening), set on the placed Sounds by id)

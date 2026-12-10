@@ -231,3 +231,6 @@ Each character speaks in its own designed voice (VoiceStudio, `Crew_<Key>`): 10 
 - **Heists:** a Hacker or Thief helps with puzzles (more time, one more mistake); a strong member carries your load (x1.3); the Support member calls police coming in.
 - **Kinds:** `Config.classOf` on plates and the strip. **Orders:** ATTACK / REGROUP / HOLD (`CrewCommand`, T Y U, D-pad, the strip's buttons). **Strip:** `CrewStrip`, top left.
 - **Tougher:** x1 damage from police and gangs, back in 20 s. **Healers** heal you under 60%. **Can't fight:** no gun shown. **Voices** removed (bubbles stay).
+
+## Fixes after the AI pass (2026-12-10)
+[[70 Batches/2026-12-10 Crew Strip Menus Register Loop Attack Order Alarm|2026-12-10 Crew Strip Menus Register Loop Attack Order Alarm]]: the strip hides with the HUD in menus; members never rob the object their owner is at (`CrewRobbery.OWNER_SPARE` 10 studs); ATTACK makes the target fair game for 20 s (`EnemyAI.ordered`; gangs and police, guards only in your heist, never civilians or crews) and an officer fights back (`AggroUntil`); HOLD ends past 250 studs.

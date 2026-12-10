@@ -17,6 +17,10 @@ local Workspace = game:GetService("Workspace")
 local Kit = require(ReplicatedStorage:WaitForChild("UI"):WaitForChild("Kit"))
 local CrewConfig = require(ReplicatedStorage:WaitForChild("Crew"):WaitForChild("Config"))
 local Sounds = require(ReplicatedStorage.UI:WaitForChild("Sounds"))
+-- away with the rest of the HUD while any menu is open (UI.Panels' HUD list: CrewStripGui), the crate roll included, so
+-- a member just rolled does not show here before its reveal (2026-12-10, developer: "When i roll a crew, tehy already
+-- show at teh top left side"; "Hide teh Crew HUD when you are in otehr menus")
+local Panels = require(ReplicatedStorage.UI:WaitForChild("Panels"))
 local command = ReplicatedStorage.Crew:WaitForChild("CrewCommand") :: RemoteEvent
 
 local NEAR = 200
@@ -170,8 +174,11 @@ local function layout()
 	local touch = UserInputService.PreferredInput == Enum.PreferredInput.Touch or me:GetAttribute("DebugTouchLayout") == true
 	local s = Kit.hudScale() * 1.25
 	scale.Scale = math.clamp(s, 0.7, 1.15)
-	-- a touch screen: under MENU and the cash readout, buttons kept at a 44 px touch target
-	root.Position = if touch then UDim2.fromOffset(16, 120) else UDim2.fromOffset(16, 10)
+	-- a touch screen: under MENU and the cash readout, buttons kept at a 44 px touch target (never moved while the HUD
+	-- is away: UI.Panels slides it back to where it was)
+	if not Panels.hudAway() then
+		root.Position = if touch then UDim2.fromOffset(16, 120) else UDim2.fromOffset(16, 10)
+	end
 	local h = if touch then math.max(40, 44 / scale.Scale) else 40
 	for _, b in { attackButton, regroupButton, holdButton } do
 		b.Size = UDim2.fromOffset(76, h)
@@ -199,6 +206,20 @@ local function mine(model: Model): boolean
 	return model:GetAttribute("Faction") == "Crew" and model:GetAttribute("CrewOwner") == me.UserId
 end
 
+-- what an ATTACK may name (as Crew.CrewTactics.attackable): gangs and police; guards only in your heist
+local function attackable(model: Model): (boolean, string?)
+	local faction = model:GetAttribute("Faction")
+	if faction == "Criminal" then
+		return true
+	elseif faction == "Police" then
+		if model:GetAttribute("WitnessRole") == "Guard" and me:GetAttribute("InHeist") ~= true then
+			return false, "Guards only in your heist"
+		end
+		return true
+	end
+	return false, if faction == "Crew" then "Not another crew" else "They can't attack civilians"
+end
+
 -- who is under the crosshair: the ray first, else the hostile nearest the aim within AIM_CONE degrees
 local AIM_CONE = math.cos(math.rad(8))
 local aimParams = RaycastParams.new()
@@ -213,13 +234,13 @@ local function pointedAt(): Model?
 		model = model:FindFirstAncestorOfClass("Model")
 	end
 	if model and not mine(model) and not Players:GetPlayerFromCharacter(model) then
-		return model
+		return model -- (attack() says if it is not one the crew may take)
 	end
 	local best, bestDot = nil, AIM_CONE
 	local enemies = Workspace:FindFirstChild("Enemies")
 	for _, m in if enemies then enemies:GetChildren() else {} do
 		local r = m:IsA("Model") and m:FindFirstChild("HumanoidRootPart") :: BasePart?
-		if r and not mine(m :: Model) and (r.Position - from).Magnitude < 150 then
+		if r and not mine(m :: Model) and attackable(m :: Model) and (r.Position - from).Magnitude < 150 then
 			local d = (r.Position - from).Unit:Dot(look)
 			if d > bestDot then
 				best, bestDot = m :: Model, d
@@ -231,10 +252,17 @@ end
 
 local function attack()
 	local target = pointedAt()
+	local ok, why = false, nil
 	if target then
+		ok, why = attackable(target)
+	end
+	if target and ok then
 		command:FireServer("attack", target)
 		Sounds.play("Confirm")
 		say("Crew: on them!")
+	elseif target then
+		Sounds.play("Denied")
+		say(why or "Not a target")
 	else
 		Sounds.play("Denied")
 		say("Aim at someone first")
