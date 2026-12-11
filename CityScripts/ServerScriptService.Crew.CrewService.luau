@@ -695,6 +695,8 @@ local function spawnMember(member: Member, at: Vector3?)
 	character:SetAttribute("AnimIdle", idle)
 	character:SetAttribute("AnimWalk", walk)
 	character:SetAttribute("AnimRun", run)
+	character:SetAttribute("AnimJump", CrewConfig.JUMP.jump) -- (2026-12-11, everyone's: EnemyAI's jump clips)
+	character:SetAttribute("AnimFall", CrewConfig.JUMP.fall)
 	member.baseHealth = config.maxHealth
 	member.baseDamage = tonumber(weapon:GetAttribute(DAMAGE_ATTRIBUTE))
 	config.leashRadius = nil
@@ -1045,6 +1047,7 @@ local function besideOwner(member: Member, ai: any, ownerRoot: BasePart): boolea
 	if not at then
 		return false
 	end
+	CrewRobbery.stop(member, ai) -- (never carried off still playing its rob clip, 2026-12-11)
 	AnimeFX.at(ai.rootPart.Position, "Smoke", nil, 3)
 	put(ai, at, ownerRoot.Position)
 	AnimeFX.at(at, "Smoke", nil, 3)
@@ -1059,8 +1062,12 @@ local function rescue(member: Member, ai: any, ownerRoot: BasePart, ownerHum: Hu
 	if member.fallingSince and now - member.fallingSince >= CrewService.FALL_FOR then
 		return besideOwner(member, ai, ownerRoot)
 	end
-	-- only while it walks to its spot behind the owner (not fighting, at a post, robbing or chasing a threat)
-	local following = member.toSpot and member.moving and ai.state == require(ServerScriptService.Enemy.Scripts.EnemyAI).State.Patrol
+	-- only while it walks to its spot behind the owner (not fighting, at a post, robbing or chasing a threat). `moving`
+	-- and `toSpot` are only set by a follow: while it robs they stay from its last one, and a robber was put beside its
+	-- owner mid-clip (2026-12-11, developer: "when my crew is robbing something, they still teleport to me while playing
+	-- their robbing animation"), so a member with a rob job is never "following"
+	local following = member.toSpot and member.moving and not member.rob
+		and ai.state == require(ServerScriptService.Enemy.Scripts.EnemyAI).State.Patrol
 	if following and ownerHum.FloorMaterial ~= Enum.Material.Air and ownerRoot.Position.Y - root.Position.Y > CrewService.FALL_DROP then
 		return besideOwner(member, ai, ownerRoot) -- (down in a pit while its owner is up on the course)
 	end

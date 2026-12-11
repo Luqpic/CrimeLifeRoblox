@@ -60,3 +60,6 @@ The VoiceStudio voices (police, gangs, 45 crew) were removed at the developer's 
 
 ## Map atmosphere sounds (2026-12-11)
 `AmbRain` (the rain bed, `CityLife`), `SteamHiss` (looped in the 14 steaming manholes, 40-stud roll-off), `PigeonFlap1/2` (a flock taking off), `Thunder1/2` (every 20 to 50 s in the rain): Openverse slots in `Art/Audio/openverse.py`, uploaded with `upload_audio.py`, ids through `gen_luau.py`. Three CC BY credits joined SOUND CREDITS. Seen in this Play's log: `AmbCity` (113356549160785) "not approved for the requester" (from the 2026-12-10 revamp; check the street ambience plays). [[70 Batches/2026-12-11 Map Atmosphere Realism Lively|2026-12-11 Map Atmosphere Realism Lively]]
+
+## Softer alarm (2026-12-11, later)
+The bank alarm was heard map-wide (`AlarmSpeaker.AlarmSound` Inverse roll-off to 10,000 studs). Now InverseTapered 15 to 150 at Volume 0.35, the vault's `Spinnyspin.Alarm` 12 to 61 at 0.45 (both cloned per robbery by `Heist.Services.AlarmEffects`). New `AlarmLoop` slot: a soft bell ring (CC0, freesound 572529), `ALERT.flac` barred in `OV/exclude.json`; the wav is ready, its upload waits for the network. [[70 Batches/2026-12-11 Ryder Crew Jumps Street Originals Soft Alarm Car Unstick OBT Driving Carry|2026-12-11 Ryder Crew Jumps Street Originals Soft Alarm Car Unstick OBT Driving Carry]]

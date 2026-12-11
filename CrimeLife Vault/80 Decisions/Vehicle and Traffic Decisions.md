@@ -63,3 +63,8 @@ Two machines each simulating one of two colliding cars cannot make them push eac
 - **Hands by IK, the body by clips:** the grips follow each car's own modelled wheel; the clips are waist-and-neck layers so they fit every seat and avatar; only the look-back carries an arm.
 - **IK only near the camera** (each screen enables what it watches): dozens of traffic drivers cost nothing far away.
 [[70 Batches/2026-12-11 Driving Polish Reset Self-Righting Drive Animations|2026-12-11 Driving Polish Reset Self-Righting Drive Animations]]
+
+## OBT's way in and out, a calm driver (2026-12-11, later)
+- Picker "The OBT way": hop in with an arc, dip and bounce, calm sit with both hands on the wheel, climb out over the side; the lean, look-back and boost layers went.
+- The hop and climb stay off until all four clips exist (no half-animated hop in the rest pose).
+- A stopped car stays pass-through while a person is inside it. [[70 Batches/2026-12-11 Ryder Crew Jumps Street Originals Soft Alarm Car Unstick OBT Driving Carry|2026-12-11 Ryder Crew Jumps Street Originals Soft Alarm Car Unstick OBT Driving Carry]]

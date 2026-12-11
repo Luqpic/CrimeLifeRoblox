@@ -83,3 +83,6 @@ From the YorusDevs realism video ([[70 Batches/2026-12-11 Map Atmosphere Realism
 - Any other script that writes `Lighting` in Play fights `DayNight` every frame: extend `DayNight` (a keyframe, an overlay like `rained`) instead.
 - The Edit look is the GOLDEN keyframe: changing Edit's lighting changes sunrise and sunset in Play.
 - A new lamp needs the tags (`StreetLamp` on its light, `StreetLampGlow` on its Neon head) or it stays on all day.
+
+## Street originals (2026-12-11, later)
+The kerb `Hydrant` and `TrashCan` are copies of the map's own `FireHydrant` and `BinDesign_1` (69 swapped; templates in `ServerStorage.AtmosphereProps`, attribute `Original`; `CityMerge/builds/2026-12-11-street-originals.luau`). A Bank ceiling slab left 0.005 from its neighbour by the z-fight sweep was set back to its original bottom (attribute `Why`); world scan 0 pairs. [[70 Batches/2026-12-11 Ryder Crew Jumps Street Originals Soft Alarm Car Unstick OBT Driving Carry|2026-12-11 Ryder Crew Jumps Street Originals Soft Alarm Car Unstick OBT Driving Carry]]

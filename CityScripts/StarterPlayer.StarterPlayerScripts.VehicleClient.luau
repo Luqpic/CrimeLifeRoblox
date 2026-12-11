@@ -974,14 +974,25 @@ local function seatedHumanoid(): Humanoid?
 end
 local function getOut()
 	local humanoid = seatedHumanoid()
-	if humanoid then
-		humanoid.Sit = false
-		humanoid.Jump = true
+	if not humanoid then
+		return
 	end
+	if Catalog.hopReady() then -- (2026-12-11: the climb out over the side, SeatHop; see "hop in, climb out")
+		local exit = Vehicles:WaitForChild("Remotes"):WaitForChild("Exit") :: RemoteEvent
+		exit:FireServer()
+		return
+	end
+	humanoid.Sit = false
+	humanoid.Jump = true
 end
 ContextActionService:BindActionAtPriority("CarDrift", function(_, inputState)
 	if not driving then
 		drift = false
+		-- a passenger's jump (SPACE, ButtonX) climbs out too, as F does
+		if inputState == Enum.UserInputState.Begin and seatedHumanoid() and Catalog.hopReady() then
+			getOut()
+			return Enum.ContextActionResult.Sink
+		end
 		return Enum.ContextActionResult.Pass
 	end
 	drift = inputState == Enum.UserInputState.Begin
@@ -1144,10 +1155,9 @@ end
 
 -- (2026-12-05) Through people while it moves, solid to them when slow: the switch CarCrash.fastGroup makes on the
 -- server, made here at once on the car you drive (your machine simulates it).
-local FAST_ON, FAST_OFF = 12, 8 -- studs/s (as CarCrash)
+-- (2026-12-11: never solid round a person inside it, Placement.carGroup, the server's rule too)
 local function fastGroup(chassis: BasePart)
-	local speed = chassis.AssemblyLinearVelocity.Magnitude
-	local want = if speed < FAST_OFF then "Car" elseif speed > FAST_ON then "CarFast" else chassis.CollisionGroup
+	local want = Placement.carGroup(chassis, os.clock())
 	if chassis.CollisionGroup ~= want then
 		chassis.CollisionGroup = want
 	end
@@ -1212,10 +1222,8 @@ stepLoose = function(dt: number)
 end
 local scanT = 0
 -- (2026-12-11) the driver's hands on the wheel (VehicleService's SteerLeft / SteerRight IKControls), on for the cars this
--- screen watches and off for the rest, and off while the driver holds a Tool
--- (and the right one off while the car reverses: the driver looks back over that shoulder with the arm on the passenger
--- seat, DriveLookBack)
-local REVERSING = -3 -- studs/s
+-- screen watches and off for the rest, and off while the driver holds a Tool (both on while reversing too, since the
+-- look-back went: "The OBT way", 2026-12-11 later)
 local function handsOn(car: Model, on: boolean)
 	local seat = car:FindFirstChild("DriveSeat") :: VehicleSeat?
 	local humanoid = seat and seat.Occupant
@@ -1224,14 +1232,10 @@ local function handsOn(car: Model, on: boolean)
 	end
 	local character = humanoid.Parent
 	local free = on and character ~= nil and character:FindFirstChildOfClass("Tool") == nil
-	local w = watched[car]
-	local sim = if driving and driving.car == car then driving.sim elseif w then w.sim else nil
-	local back = sim ~= nil and (sim.speed or 0) < REVERSING
 	for _, n in { "SteerLeft", "SteerRight" } do
 		local ik = humanoid:FindFirstChild(n) :: IKControl?
-		local want = free and not (back and n == "SteerRight")
-		if ik and ik.Enabled ~= want then
-			ik.Enabled = want
+		if ik and ik.Enabled ~= free then
+			ik.Enabled = free
 		end
 	end
 end
@@ -1401,6 +1405,7 @@ local function refreshPrompt(prompt: ProximityPrompt)
 	local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
 	local seated = humanoid ~= nil and humanoid.SeatPart ~= nil
 	prompt.Enabled = (prompt:GetAttribute("Drive") == true) == mine and not seated and (seat :: any).Occupant == nil
+		and seat:GetAttribute("HopBy") == nil -- (2026-12-11: someone hopping in, SeatHop)
 end
 local function refreshSeatPrompts()
 	for prompt in seatPromptList do
@@ -1417,6 +1422,9 @@ local function trackPrompt(d: Instance)
 			seat:GetPropertyChangedSignal("Occupant"):Connect(function()
 				refreshPrompt(d)
 			end)
+			seat:GetAttributeChangedSignal("HopBy"):Connect(function()
+				refreshPrompt(d)
+			end)
 		end
 		refreshPrompt(d)
 	end
@@ -1426,14 +1434,183 @@ for _, d in carsFolder:GetDescendants() do
 end
 carsFolder.DescendantAdded:Connect(trackPrompt)
 
+------------------------------------------------------------------------------------------------- hop in, climb out
+-- (2026-12-11, developer: "Driving animation looks awkward, take inspo from OBT's driving animation"; picker "The OBT
+-- way"; after OBT's VehicleClient hopCarry / exitCarry) ServerScriptService.Vehicles.SeatHop fires HopIn(character, seat,
+-- t) and HopOut(character, chassis, rel, t) to everyone; your own character is carried here along an arc (you own its
+-- physics, so everyone sees it), playing CarHop (crouch, push, tuck) then CarSeat (the dip and one bounce), or CarExitR /
+-- CarExitL (the near hand on the frame, over the side, the landing and up). Each holds its last frame until the next
+-- starts: never the rest pose in the air (OBT's rule). The server sits you at t, and on the way out places you only if
+-- you were never carried. Nothing here until Catalog.hopReady().
+local HOP_UP, HOP_DIP, CROUCH = 4, 0.4, 0.1 -- studs over the higher end; studs into the seat; s on the ground first
+local GRIP, LAND = 5 / 30, 19 / 30 -- the way out: the seated grip until GRIP s, over the side until LAND s
+local hopTracks: { [Animator]: { [string]: AnimationTrack } } = setmetatable({}, { __mode = "k" }) :: any
+local function hopClip(humanoid: Humanoid, name: string): AnimationTrack?
+	local animator = humanoid:FindFirstChildOfClass("Animator")
+	local id = Catalog.SEAT_CLIPS[name]
+	if not animator or not id or id == "" or humanoid.RigType ~= Enum.HumanoidRigType.R15 then
+		return nil
+	end
+	local set = hopTracks[animator] or {}
+	hopTracks[animator] = set
+	if not set[name] then
+		local animation = Instance.new("Animation")
+		animation.AnimationId = id
+		local ok, track = pcall(animator.LoadAnimation, animator, animation)
+		if not ok then
+			return nil
+		end
+		track.Looped, track.Priority = false, Enum.AnimationPriority.Action2
+		set[name] = track
+	end
+	return set[name]
+end
+-- loaded as the character spawns: the first hop of a session played half its arc in the rest pose otherwise (OBT)
+local function preloadHop(character: Model)
+	local humanoid = character:WaitForChild("Humanoid", 10) :: Humanoid?
+	if humanoid and humanoid:WaitForChild("Animator", 10) then
+		for _, name in { "CarHop", "CarSeat", "CarExitR", "CarExitL" } do
+			hopClip(humanoid, name)
+		end
+	end
+end
+player.CharacterAdded:Connect(preloadHop)
+if player.Character then
+	task.spawn(preloadHop, player.Character)
+end
+local function holdEnd(track: AnimationTrack)
+	task.spawn(function()
+		while track.IsPlaying and track.TimePosition < track.Length - 0.04 do
+			RunService.Heartbeat:Wait()
+		end
+		if track.IsPlaying then
+			track:AdjustSpeed(0)
+		end
+	end)
+end
+local function ease(a: number): number
+	return a * a * (3 - 2 * a)
+end
+local function arc(from: Vector3, to: Vector3, a: number, up: number): Vector3 -- a parabola, `up` over the higher end
+	local h = math.max(from.Y, to.Y) + up - (from.Y + to.Y) / 2
+	return from:Lerp(to, a) + Vector3.new(0, 4 * h * a * (1 - a), 0)
+end
+local function carry(root: BasePart, cf: CFrame)
+	root.CFrame = cf
+	root.AssemblyLinearVelocity, root.AssemblyAngularVelocity = Vector3.zero, Vector3.zero
+end
+
+local function hopCarry(character: Model, seat: BasePart, t: number)
+	local root = character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	local humanoid = character:FindFirstChildOfClass("Humanoid")
+	if not (root and humanoid) then
+		return
+	end
+	local hop, sit = hopClip(humanoid, "CarHop"), hopClip(humanoid, "CarSeat")
+	if hop then
+		hop:Play(0.08)
+		holdEnd(hop)
+	end
+	local from = root.CFrame
+	local t0 = os.clock()
+	humanoid.PlatformStand = true
+	while character.Parent and seat.Parent and humanoid.Health > 0 and not humanoid.SeatPart do
+		local e = os.clock() - t0
+		if e > t + 0.6 then
+			break -- (held on the seat for the server at most 0.6 s)
+		end
+		local a = math.clamp((e - CROUCH) / (t - CROUCH), 0, 1)
+		local goal = seat.CFrame * CFrame.new(0, 3 - HOP_DIP, 0)
+		carry(root, CFrame.new(arc(from.Position, goal.Position, a, HOP_UP)) * from.Rotation:Lerp(goal.Rotation, ease(a)))
+		RunService.Heartbeat:Wait()
+	end
+	humanoid.PlatformStand = false
+	if humanoid.SeatPart == seat and sit then
+		sit:Play(0.06)
+		if hop then
+			hop:Stop(0.06)
+		end
+		task.delay(if sit.Length > 0 then sit.Length - 0.05 else 0.55, function()
+			sit:Stop(0.3) -- (into the seated pose and DriveIdle)
+		end)
+	elseif hop then
+		hop:Stop(0.2)
+	end
+end
+
+local function exitCarry(character: Model, from: CFrame, out: CFrame, t: number)
+	local root = character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	local humanoid = character:FindFirstChildOfClass("Humanoid")
+	if not (root and humanoid) then
+		return
+	end
+	local right = (out.Position - from.Position):Dot(from.RightVector) > 0
+	local track = hopClip(humanoid, if right then "CarExitR" else "CarExitL")
+	if not track then
+		return
+	end
+	-- standing on the ground there (never on a car): the floor under the spot plus the hip height
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = { character, carsFolder }
+	params.RespectCanCollide = true
+	local hit = workspace:Raycast(out.Position + Vector3.new(0, 4, 0), Vector3.new(0, -12, 0), params)
+	local land = if hit then out - out.Position + hit.Position + Vector3.new(0, humanoid.HipHeight + root.Size.Y / 2, 0)
+		else out + Vector3.new(0, 3, 0)
+	track:Play(0.1)
+	local t0 = os.clock()
+	humanoid.PlatformStand = true
+	while character.Parent and humanoid.Health > 0 and not humanoid.SeatPart do
+		local e = os.clock() - t0
+		if e >= LAND then
+			break
+		end
+		local a = math.clamp((e - GRIP) / (LAND - GRIP), 0, 1)
+		carry(root, CFrame.new(arc(from.Position, land.Position, a, 2)) * from.Rotation:Lerp(land.Rotation, ease(a)))
+		RunService.Heartbeat:Wait()
+	end
+	if character.Parent and not humanoid.SeatPart then
+		carry(root, land)
+	end
+	humanoid.PlatformStand = false
+	-- landed: the clip stands up into the idle, unless you move off at once (then your walk or run takes over)
+	local endAt = os.clock() + math.max(0, t - LAND - 0.15)
+	while track.IsPlaying and os.clock() < endAt and humanoid.MoveDirection.Magnitude < 0.1 and character.Parent do
+		RunService.Heartbeat:Wait()
+	end
+	if track.IsPlaying then
+		track:Stop(if humanoid.MoveDirection.Magnitude >= 0.1 then 0.15 else 0.2)
+	end
+end
+
+task.spawn(function()
+	local seatRemotes = Vehicles:WaitForChild("Remotes")
+	local hopIn = seatRemotes:WaitForChild("HopIn") :: RemoteEvent
+	local hopOut = seatRemotes:WaitForChild("HopOut") :: RemoteEvent
+	hopIn.OnClientEvent:Connect(function(character, seat, t)
+		if character == player.Character and typeof(seat) == "Instance" and seat:IsA("BasePart") and type(t) == "number" then
+			task.spawn(hopCarry, character, seat, t)
+		end
+	end)
+	hopOut.OnClientEvent:Connect(function(character, chassis, rel, t)
+		if character ~= player.Character or typeof(chassis) ~= "Instance" or not chassis:IsA("BasePart")
+			or typeof(rel) ~= "CFrame" or type(t) ~= "number" then
+			return
+		end
+		local root = character:FindFirstChild("HumanoidRootPart") :: BasePart?
+		if root then
+			task.spawn(exitCarry, character, root.CFrame, chassis.CFrame * rel, t)
+		end
+	end)
+end)
+
 -- Seated clips (2026-12-11, developer: "add animations for driving and such"; Vehicles.Catalog.SEAT_CLIPS, waist and
--- neck layers over the seated pose, your own character's, so they show on every screen). Driving: DriveIdle under
--- DriveLeanL / DriveLeanR weighted by the steer, DriveLookBack while reversing (the right hand off the wheel, handsOn),
--- DriveBoost while boosting, and DriveCrash once when the car loses CRASH_DROP studs/s within CRASH_IN s (CarCrash's
--- crash rule). A passenger: RideIdle.
+-- neck layers over the seated pose, your own character's, so they show on every screen). Driving: DriveIdle, calm, both
+-- hands on the wheel (handsOn), and DriveCrash once when the car loses CRASH_DROP studs/s within CRASH_IN s (CarCrash's
+-- crash rule). A passenger: RideIdle. (The lean, look-back and boost layers went the same day, developer: "Driving
+-- animation looks awkward, take inspo from OBT's driving animation", picker "The OBT way".)
 local CRASH_DROP, CRASH_IN = 25, 0.15
 local seatTracks: { [string]: AnimationTrack }? = nil
-local seatWeights: { [string]: number } = {}
 local speedLog: { { t: number, v: number } } = {}
 local crashAt = 0
 local function stopSeatClips()
@@ -1443,7 +1620,6 @@ local function stopSeatClips()
 		end
 	end
 	seatTracks = nil
-	table.clear(seatWeights)
 	table.clear(speedLog)
 end
 local function playSeatClips(humanoid: Humanoid, driver: boolean)
@@ -1464,45 +1640,19 @@ local function playSeatClips(humanoid: Humanoid, driver: boolean)
 	end
 	if driver then
 		load("DriveIdle", Enum.AnimationPriority.Action, true):Play(0.3)
-		for _, name in { "DriveLeanL", "DriveLeanR", "DriveLookBack", "DriveBoost" } do
-			load(name, Enum.AnimationPriority.Action2, true):Play(0.3, 0.001)
-			seatWeights[name] = 0
-		end
 		load("DriveCrash", Enum.AnimationPriority.Action4, false)
 	else
 		load("RideIdle", Enum.AnimationPriority.Action, true):Play(0.4)
 	end
 	seatTracks = tracks
 end
--- each frame while you drive: the layers' weights eased toward the steer, the reverse and the boost
-poseDriver = function(dt: number, d: any)
+-- each frame while you drive: the crash
+poseDriver = function(_dt: number, d: any)
 	local tracks = seatTracks
-	if not (tracks and tracks.DriveIdle) then
+	if not (tracks and tracks.DriveCrash) then
 		return
 	end
 	local sim = d.sim
-	local steer = math.clamp((sim.steerAngle or 0) / math.max(sim.lock or 0.5, 0.1), -1, 1)
-	local back = (sim.speed or 0) < REVERSING
-	local want = {
-		DriveLeanL = if back then 0 else math.max(steer, 0),
-		DriveLeanR = if back then 0 else math.max(-steer, 0),
-		DriveLookBack = if back then 1 else 0,
-		DriveBoost = if boosting and not back then 1 else 0,
-	}
-	local ease = math.min(dt * 8, 1)
-	for name, target in want do
-		local w = seatWeights[name] or 0
-		local nw = w + (target - w) * ease
-		if math.abs(nw - w) > 0.03 or (target == 0 and w > 0 and nw < 0.03) then
-			nw = if target == 0 and nw < 0.03 then 0 else nw
-			seatWeights[name] = nw
-			tracks[name]:AdjustWeight(math.max(nw, 0.001), 0.05)
-		end
-	end
-	if back ~= (d.wasBack == true) then
-		d.wasBack = back
-		handsOn(d.car, true)
-	end
 	-- the crash: a hard drop in speed within CRASH_IN s
 	local now = os.clock()
 	local speed = math.abs(sim.speed or 0)

@@ -32,6 +32,25 @@ return function(t)
 	local savedWanted = EnemyAI.crewWanted
 	local savedInHeist = EnemyAI.crewInHeist
 	local ok, err = pcall(function()
+		t.test("rescue (2026-12-11): a robbing member is never put beside its owner; a follower's stuck clock runs", function()
+			local function fake(rob: any?)
+				local ai = { state = EnemyAI.State.Patrol, rootPart = { Position = Vector3.zero },
+					humanoid = { GetState = function(_self) return Enum.HumanoidStateType.Running end } }
+				-- `moving` and `toSpot` left over from its last follow, 60 studs from its spot
+				return { index = 1, moving = true, toSpot = true, rob = rob }, ai
+			end
+			local ownerRoot = { Position = Vector3.new(0, 0, -60), CFrame = CFrame.new(0, 0, -60) }
+			local ownerHum = { FloorMaterial = Enum.Material.Plastic }
+			local robber, robberAi = fake({ phase = "rob", untilAt = math.huge })
+			for i = 0, 4 do -- 0 to 8 s: past STUCK_FOR
+				expect.equal(CrewService.rescue(robber, robberAi, ownerRoot, ownerHum, i * 2), false)
+			end
+			expect.equal(robber.stuckSince, nil)
+			local follower, followerAi = fake(nil)
+			expect.equal(CrewService.rescue(follower, followerAi, ownerRoot, ownerHum, 0), false)
+			expect.equal(follower.stuckSince, 0) -- (its clock started: STUCK_FOR s more without closing in puts it)
+		end)
+
 		t.test("spots: rows of three, 4 studs apart, the first row 5 behind the owner", function()
 			local owner = CFrame.new(10, 0, 0) -- facing -Z, so behind is +Z
 			expect.equal(CrewService.formationSpot(owner, 1), Vector3.new(6, 0, 5))

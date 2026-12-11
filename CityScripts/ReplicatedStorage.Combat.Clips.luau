@@ -96,6 +96,7 @@ Clips.uses = {
 	Type = { "CrimeType", "DeviceBrowse" }, -- the computer hack, the safe keypad
 	Hack = { "DeviceBrowse" }, -- a phone in both hands: the camera hack, reading the hacked code (2026-12-08, with HeldProps' Phone)
 	PickUp = { "CrimePickUp", "RepairKneel" }, -- picking something up
+	Carry = { "CrimeCarry" }, -- (2026-12-11) a supply held in both arms in front while carried (InteractionAnimations)
 	KneelDown = { "RepairKneel" }, -- safes, C4, lockpicks, deposit boxes: down first
 	KneelLoop = { "RepairLoop" }, -- then this while it lasts
 	Choker = { "CrimeChoke" }, -- the takedown, the player's side

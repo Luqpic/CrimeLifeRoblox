@@ -51,3 +51,6 @@ Calls about the **Robbery System** place. The code is in [[Robbery Heists and Ge
 - **The crew's cash is separate:** it lives only in server memory (`Heist.Services.CrewBags`, like the players' bags) and banks with the owner's getaway, an empty own bag included.
 - **Fighting:** a robber does not fight while it robs; with nothing left that fits its bag, it follows and fights.
 - **Posts:** Guard and Hold members keep their posts. Marv and Trevor hold the entrances (`*AccessBarrier` parts).
+
+## One carry clip for every supply (2026-12-11, later)
+- Every Tool with `IsSupplyCarryTool` plays the same carry clip (both arms in front) at Action, over the walk; the grips are fitted to it once it exists. [[70 Batches/2026-12-11 Ryder Crew Jumps Street Originals Soft Alarm Car Unstick OBT Driving Carry|2026-12-11 Ryder Crew Jumps Street Originals Soft Alarm Car Unstick OBT Driving Carry]]

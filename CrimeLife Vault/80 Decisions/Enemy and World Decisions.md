@@ -98,3 +98,7 @@ Calls about enemies, NPCs and how the player moves. The code is in [[Enemies and
 - The day and night cycle: 24 min (16 day, 8 night), Roblox's living sky, lamps at dusk; the state is one Workspace attribute plus the server clock, worked out by each client.
 - Night is bright enough to play (1.4, outdoor ambient 100, 108, 140): the first night (0.8) turned characters and trees black.
 - Z-fighting counts what a player can see: exact, or big and under 0.05, and not covered. A part grows at most 0.25 studs; beyond that it recedes. The world is guarded by `ZFighting_Test`.
+
+## Jump and fall by attribute (2026-12-11, later)
+- Picker "Jump + fall for all crew": through `EnemyAI`'s `AnimJump` / `AnimFall`, so any NPC can have them; the crew's come from `Crew.Config.JUMP`.
+- Street doubles: the map's own low-poly hydrant and bin win over the Creator Store copies ("stick with the original low poly designs"). [[70 Batches/2026-12-11 Ryder Crew Jumps Street Originals Soft Alarm Car Unstick OBT Driving Carry|2026-12-11 Ryder Crew Jumps Street Originals Soft Alarm Car Unstick OBT Driving Carry]]

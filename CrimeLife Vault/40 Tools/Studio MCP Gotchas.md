@@ -132,3 +132,8 @@ Three `ProfileAdoption_Test` cases (a Police kill, and the two `CashService.hydr
 
 ## HttpService in a Play server context (2026-12-10)
 `execute_luau` in the Server datamodel during Play cannot fetch from the local mirror server ("Assistant HTTP permissions are not configured"); Edit can. Push in Edit, or paste a probe's source inline. [[70 Batches/2026-12-10 Openverse Sound Revamp|2026-12-10 Openverse Sound Revamp]]
+
+## Localhost push refused; no network, no clips (2026-12-11, later)
+- `HttpService:GetAsync("http://127.0.0.1:...")` from `execute_luau` now fails: "domain 127.0.0.1:8774 is not in the Assistant HTTP allowlist". Push big scripts with `multi_edit` (new script: `className` and an empty `old_string`), then compare Adler-32 with the mirror.
+- `open_cloud_invoke` uploads only from folders approved in Assistant Settings > MCP Permissions (`Art/Audio/SFX/World` is not). Never copy a file elsewhere to get round it.
+- With the Mac's DNS down, Studio loads no animation at all (every track Length 0, TimePosition 0, "Failed to load animation ... DnsResolve"): judge no clip in that state. [[70 Batches/2026-12-11 Ryder Crew Jumps Street Originals Soft Alarm Car Unstick OBT Driving Carry|2026-12-11 Ryder Crew Jumps Street Originals Soft Alarm Car Unstick OBT Driving Carry]]

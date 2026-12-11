@@ -147,6 +147,7 @@ local function stop(member: any, ai: any?)
 		ai:_releaseFacing()
 	end
 end
+CrewRobbery.stop = stop -- (CrewService.besideOwner: a member put beside its owner drops its rob and its clip first)
 
 -- What a member is robbing for (its own bag's room): its owner's bag cap x its rarity's share.
 function CrewRobbery.capFor(member: any, bank: any): number

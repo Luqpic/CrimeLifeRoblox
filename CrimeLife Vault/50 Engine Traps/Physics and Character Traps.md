@@ -294,3 +294,7 @@ On an NPC, `CharacterAnimationController`'s generic path loads every child of `T
 ## Parking a car on its roof froze it there (2026-12-11)
 - **Cause:** `Placement.park` set a car upright only when it was in the air; a car on its roof touches the ground, so it was anchored upside down for good.
 - **Fix:** also when `UpVector.Y` < `Placement.UPRIGHT` (0.7). [[70 Batches/2026-12-11 Driving Polish Reset Self-Righting Drive Animations|2026-12-11 Driving Polish Reset Self-Righting Drive Animations]]
+
+## A stopped car turned solid around the body under it (2026-12-11)
+- **Cause:** the car went back to its solid group by speed alone, with a player inside its box: stuck under it for good.
+- **Fix:** `Placement.carGroup` keeps it pass-through while a living, unseated humanoid is inside the Chassis box. [[70 Batches/2026-12-11 Ryder Crew Jumps Street Originals Soft Alarm Car Unstick OBT Driving Carry|2026-12-11 Ryder Crew Jumps Street Originals Soft Alarm Car Unstick OBT Driving Carry]]

@@ -269,7 +269,9 @@ end
 -- Getting in (2026-12-01, developer: "For the car, there's no prompt to get in and drive"; picked "Owner drives, others
 -- ride"): a Drive prompt on the DriveSeat (its owner only) and a Ride prompt on each passenger seat (anyone else).
 -- Walking into a seat sits nobody (the rigs' seats have CanTouch off); the prompts do, checked here. Each client shows
--- only the prompts it may use (VehicleClient). Out: jump (SPACE, the jump button), as before.
+-- only the prompts it may use (VehicleClient). In and out (2026-12-11): SeatHop's hop and climb, OBT's way, once its
+-- clips are uploaded (straight in, and out by F / the Out button / a passenger's jump, until then).
+local SeatHop = require(script.Parent:WaitForChild("SeatHop"))
 local SEAT_REACH = 12
 local function seatPrompts(owner: Player, car: Model, carName: string)
 	for _, seat in car:GetChildren() do
@@ -301,7 +303,7 @@ local function seatPrompts(owner: Player, car: Model, carName: string)
 			if (root.Position - (seat :: BasePart).Position).Magnitude > SEAT_REACH then
 				return
 			end
-			(seat :: any):Sit(humanoid)
+			SeatHop.hopIn(who, seat :: any)
 		end)
 	end
 end

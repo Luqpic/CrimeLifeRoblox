@@ -300,3 +300,34 @@ player.CharacterAdded:Connect(function()
 	held = nil -- (the old character's prop went with it)
 	holding = nil
 end)
+
+-- Carrying supplies (2026-12-11, developer: "Add a carry objects animation (for carrying illegal supplies)"): while the
+-- character holds a Tool marked IsSupplyCarryTool (CarryState's food box, barrel, ATM, camera, gold bar, jewel), the
+-- Carry clip holds it in both arms in front, at Action (arms and torso: the walk and run keep the legs; the one-shot
+-- PickUp plays over it). Not uploaded yet: nothing plays.
+local carryTrack: AnimationTrack? = nil
+local function watchCarry(character: Model)
+	local function refresh()
+		local tool = character:FindFirstChildOfClass("Tool")
+		local carrying = tool ~= nil and tool:GetAttribute("IsSupplyCarryTool") == true
+		if carrying and not (carryTrack and carryTrack.IsPlaying) then
+			local a = getAnimator()
+			carryTrack = a and Clips.track(a, "Carry", cache)
+			if carryTrack then
+				carryTrack.Priority = Enum.AnimationPriority.Action
+				carryTrack.Looped = true
+				carryTrack:Play(0.25)
+			end
+		elseif not carrying and carryTrack then
+			carryTrack:Stop(0.25)
+			carryTrack = nil
+		end
+	end
+	character.ChildAdded:Connect(refresh)
+	character.ChildRemoved:Connect(refresh)
+	refresh()
+end
+player.CharacterAdded:Connect(watchCarry)
+if player.Character then
+	task.spawn(watchCarry, player.Character)
+end

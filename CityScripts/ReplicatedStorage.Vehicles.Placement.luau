@@ -162,4 +162,49 @@ function Placement.park(car: Model)
 	chassis.Anchored = true
 end
 
+-- A car's collision group (2026-12-05): CarFast (off with people) while it moves, Car (solid to them) when slow or
+-- parked. Never solid round a person inside its box (2026-12-11, developer: "Sometimes when I get run over by a car and
+-- I am underneath it, I get stuck"): a car slowing to a stop on someone it had passed through, or a body getting up
+-- under a parked car, went solid round them and pinned them. While a living person who does not ride it is in the
+-- Chassis box (looked at every INSIDE_EVERY s) it stays CarFast, so they walk out. One rule for CarCrash (server) and
+-- VehicleClient (the car its driver's machine simulates).
+Placement.FAST_ON, Placement.FAST_OFF = 12, 8 -- studs/s
+Placement.INSIDE_EVERY = 0.25
+local insideAt: { [BasePart]: number } = setmetatable({}, { __mode = "k" }) :: any
+local insideWas: { [BasePart]: boolean } = setmetatable({}, { __mode = "k" }) :: any
+local inside = OverlapParams.new()
+inside.FilterType = Enum.RaycastFilterType.Exclude
+
+function Placement.personInside(chassis: BasePart): boolean
+	local car = chassis.Parent
+	if not car then
+		return false
+	end
+	inside.FilterDescendantsInstances = { car }
+	for _, part in workspace:GetPartBoundsInBox(chassis.CFrame, chassis.Size + Vector3.new(0.4, 0.4, 0.4), inside) do
+		local model = part:FindFirstAncestorOfClass("Model")
+		local humanoid = model and model:FindFirstChildOfClass("Humanoid")
+		if humanoid and humanoid.Health > 0 and not (humanoid.SeatPart and humanoid.SeatPart:IsDescendantOf(car)) then
+			return true
+		end
+	end
+	return false
+end
+
+function Placement.carGroup(chassis: BasePart, now: number): string
+	local speed = chassis.AssemblyLinearVelocity.Magnitude
+	local want = if chassis.Anchored or speed < Placement.FAST_OFF then "Car"
+		elseif speed > Placement.FAST_ON then "CarFast"
+		else chassis.CollisionGroup
+	if want ~= "Car" then
+		insideWas[chassis] = nil
+		return want
+	end
+	if now - (insideAt[chassis] or -math.huge) >= Placement.INSIDE_EVERY then
+		insideAt[chassis] = now
+		insideWas[chassis] = Placement.personInside(chassis)
+	end
+	return if insideWas[chassis] then "CarFast" else "Car"
+end
+
 return Placement

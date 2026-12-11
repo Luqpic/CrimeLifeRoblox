@@ -283,6 +283,22 @@ function EnemyAI:_setupAnimations()
 	end
 	self.currentLocomotionSet = nil :: string?
 
+	-- Jumps (2026-12-11, developer: "I didn't see Ryder's running and jumping animation"; picker "Jump + fall for all
+	-- crew"): AnimJump (the take-off, a one-shot) and AnimFall (in the air, a loop), ids by attribute like the others
+	-- (the crew's: Crew.Config.JUMP). In the air the walk or run is off, back on landing. A step off a kerb (a Freefall
+	-- shorter than FALL_AFTER s) keeps the walk. Neither set: the hop shows the pose it was in, as before.
+	local jumpId, fallId = self.character:GetAttribute("AnimJump"), self.character:GetAttribute("AnimFall")
+	if type(jumpId) == "string" and jumpId ~= "" and type(fallId) == "string" and fallId ~= "" then
+		local jump = animator:LoadAnimation(animationFor(jumpId))
+		jump.Priority, jump.Looped = AnimationPriorities.Locomotion, false
+		local fall = animator:LoadAnimation(animationFor(fallId))
+		fall.Priority, fall.Looped = AnimationPriorities.Locomotion, true
+		self.airTracks = { jump = jump, fall = fall }
+		self.humanoid.StateChanged:Connect(function(_, state)
+			self:_airState(state)
+		end)
+	end
+
 	self.hitTracks = {}
 	local hits = self.character:GetAttribute("AnimHit")
 	if type(hits) == "string" then
@@ -518,11 +534,52 @@ function EnemyAI:_releaseFacing()
 	end
 end
 
+-- In the air or down again (the jump clips, see new).
+local FALL_AFTER = 0.2
+function EnemyAI:_airState(state: Enum.HumanoidStateType)
+	local air = self.airTracks
+	if not air or self.destroyed then
+		return
+	end
+	local function lift()
+		if self.airborne then
+			return
+		end
+		self.airborne = true
+		local loco = self.currentLocomotionSet and self.locomotionTracks[self.currentLocomotionSet]
+		if loco then
+			loco:Stop(0.1)
+		end
+		self.currentLocomotionSet = nil
+	end
+	if state == Enum.HumanoidStateType.Jumping then
+		lift()
+		air.fall:Stop(0.1)
+		air.jump:Play(0.05)
+	elseif state == Enum.HumanoidStateType.Freefall then
+		if self.airborne then
+			air.fall:Play(0.25) -- (from the take-off)
+			return
+		end
+		task.delay(FALL_AFTER, function()
+			if not self.destroyed and not self.airborne and self.humanoid:GetState() == Enum.HumanoidStateType.Freefall then
+				lift()
+				air.fall:Play(0.15)
+			end
+		end)
+	elseif self.airborne then
+		self.airborne = false
+		air.jump:Stop(0.15)
+		air.fall:Stop(0.15)
+		self:_updateLocomotionAnimation()
+	end
+end
+
 -- Picks idle / walk / run from what the character is actually doing, and crossfades only when the
 -- choice changes.
 function EnemyAI:_updateLocomotionAnimation()
 	local tracks = self.locomotionTracks
-	if not tracks then
+	if not tracks or self.airborne then
 		return
 	end
 
@@ -1483,6 +1540,10 @@ function EnemyAI:_enterDead()
 			track:Stop(0.1)
 		end
 	end
+	for _, track in self.airTracks or {} do
+		track:Stop(0.1)
+	end
+	self.airborne = false
 	self.currentLocomotionSet = nil
 	if self.animationController then
 		pcall(function()

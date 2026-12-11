@@ -118,7 +118,7 @@ for name, q, d, ml, rms, takes, kind in [
     ("SirenShort", ["police siren yelp", "siren short"], "a short police siren", 2.0, -16, 1, "one"),
     ("Squelch", ["radio squelch", "walkie talkie beep"], "a walkie talkie radio squelch", 1.0, -18, 1, "one"),
     ("AlarmBell", ["alarm bell", "fire alarm bell"], "a ringing alarm bell", 4.0, -16, 1, "loop"),
-    ("AlarmLoop", ["burglar alarm", "security alarm siren", "intruder alarm", "store alarm"], "a loud burglar alarm siren", 4.0, -16, 1, "loop"),  # (2026-12-10: the robbery alarm; the first pick barred, developer "Change the siren song when you rob")
+    ("AlarmLoop", ["burglar alarm", "store alarm", "alarm bell", "fire alarm bell"], "a soft electronic alarm beeping steadily, muffled, heard from a distance", 4.0, -24, 1, "loop"),  # (2026-12-10: the robbery alarm; the first pick barred, developer "Change the siren song when you rob"; 2026-12-11 "I don't like the robbery alarm background noise", picker "A different, softer loop": ALERT.flac barred, a soft beep 8 dB down)
     ("LiftHum", ["elevator hum", "elevator moving"], "an elevator moving hum", 4.0, -26, 1, "loop"),
     ("Laugh", ["evil laugh", "maniacal laugh"], "a man laughing", 3.0, -16, 1, "one"),
     ("Heartbeat", ["heartbeat", "heart beat"], "a heartbeat", 3.5, -14, 1, "one"),

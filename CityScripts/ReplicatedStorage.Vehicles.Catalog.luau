@@ -26,18 +26,31 @@ export type Car = {
 local Catalog = {}
 
 -- (2026-12-11, developer: "add animations for driving and such") The seated clips (Route C: Blender/_skill/CrimeLife/
--- Civilians/drive_clips.py, uploaded to the group): waist and neck layers over the seated pose (DriveLookBack carries
--- the arms too); the driver's hands are VehicleService's steering IK. VehicleClient plays your own, VehicleService a
--- police or traffic driver's DriveIdle, CrewService a crew passenger's RideIdle.
+-- Civilians/drive_clips.py, uploaded to the group): waist and neck layers over the seated pose; the driver's hands are
+-- VehicleService's steering IK. VehicleClient plays your own, VehicleService a police or traffic driver's DriveIdle,
+-- CrewService a crew passenger's RideIdle. (2026-12-11 later, developer: "Driving animation looks awkward, take inspo
+-- from OBT's driving animation"; picker "The OBT way": the lean, look-back and boost layers went (ids in the batch
+-- note), both hands stay on the wheel, and the hop in and climb out are OBT's: CarHop, CarSeat, CarExitR, CarExitL,
+-- full-body one-shots for SeatHop / VehicleClient; "" until uploaded, and then the old way in and out.)
 Catalog.SEAT_CLIPS = {
 	DriveIdle = "rbxassetid://131453923278332", -- loop: leaning back a touch, a breath and a glance
-	DriveLeanL = "rbxassetid://82644274137489", -- loop: leaning and looking into a left turn (weighted by the steer)
-	DriveLeanR = "rbxassetid://116020024262317",
-	DriveLookBack = "rbxassetid://133037747800359", -- loop: reversing, round over the right shoulder, the arm on the seat
-	DriveBoost = "rbxassetid://114729220550083", -- loop: nitro, pressed back, chin up, a shake
 	DriveCrash = "rbxassetid://105104499893765", -- one-shot: thrown forward by a hard hit, rebound, settle
 	RideIdle = "rbxassetid://80073422621565", -- loop: a passenger leaning back, looking out and around
+	CarHop = "", -- one-shot: a crouch, the push and the tuck in the air (0.8 s: SeatHop.HOP)
+	CarSeat = "", -- one-shot: landing in the seat, the dip and one bounce, into the seated pose
+	CarExitR = "", -- one-shot: the right hand on the frame, over the side to the right, the landing and up (32 frames)
+	CarExitL = "", -- the same to the left
 }
+
+-- All four hop clips uploaded: the hop in and climb out are on (SeatHop on the server, VehicleClient here).
+function Catalog.hopReady(): boolean
+	for _, name in { "CarHop", "CarSeat", "CarExitR", "CarExitL" } do
+		if (Catalog.SEAT_CLIPS[name] or "") == "" then
+			return false
+		end
+	end
+	return true
+end
 Catalog.PAINTS = { "Factory", "Red", "Black", "White", "Lime", "Gold", "Navy" }
 Catalog.PAINT_COLOR = {
 	Factory = Color3.fromRGB(150, 160, 190),

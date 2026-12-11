@@ -654,6 +654,11 @@ Config.MOTION = {
 	Grove = { "120200682930806", "84103049940688", "88888639001909" }, -- Gangster Animation Pack (NGC 1976): Sweet
 } :: { [string]: { string } }
 
+-- Every member's jump (the take-off) and fall (the air loop) (2026-12-11, developer: "I didn't see Ryder's running and
+-- jumping animation"; picker "Jump + fall for all crew"): EnemyAI's AnimJump and AnimFall. "" until uploaded: the hop
+-- then shows the pose it was in, as before.
+Config.JUMP = { jump = "", fall = "" }
+
 -- "rbxassetid://<id>" of member `key`'s idle, or nil (then the shared idle plays).
 function Config.idleAnimation(key: string): string?
 	local motion = Config.MOTION[key]

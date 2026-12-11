@@ -188,10 +188,10 @@ end
 -- (VehicleService's CarFast group; the ram throws them): a body its client cannot push is a wall to it, and the car
 -- bucked (measured: thrown 68 to 89 studs/s up). A slow or parked one is solid to them (group Car). Every car, PlayerCar
 -- and NpcCar; its driver's client switches its own car the same way at once (VehicleClient).
-local FAST_ON, FAST_OFF = 12, 8 -- studs/s
+-- (2026-12-11: never solid round a person inside it, Vehicles.Placement.carGroup)
+local Placement = require(Vehicles:WaitForChild("Placement"))
 local function fastGroup(chassis: BasePart)
-	local speed = chassis.AssemblyLinearVelocity.Magnitude
-	local want = if chassis.Anchored or speed < FAST_OFF then "Car" elseif speed > FAST_ON then "CarFast" else chassis.CollisionGroup
+	local want = Placement.carGroup(chassis, os.clock())
 	if chassis.CollisionGroup ~= want then
 		chassis.CollisionGroup = want
 	end

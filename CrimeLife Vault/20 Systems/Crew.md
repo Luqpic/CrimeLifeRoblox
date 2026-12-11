@@ -237,3 +237,6 @@ Each character speaks in its own designed voice (VoiceStudio, `Crew_<Key>`): 10 
 
 ## Riding clip (2026-12-11)
 A crew passenger plays RideIdle (`Vehicles.Catalog.SEAT_CLIPS`, Action2 over the sit clip: leaning back, looking out and around), stopped with the sit clip when they get out (`CrewService.sitIn`). [[70 Batches/2026-12-11 Driving Polish Reset Self-Righting Drive Animations|2026-12-11 Driving Polish Reset Self-Righting Drive Animations]]
+
+## Never carried off mid-rob; jump and fall (2026-12-11, later)
+`CrewService.rescue` counts a member stuck only while it follows (`not member.rob`, AI in Patrol): the follow flags (`moving`, `toSpot`) outlive the walk, and a member robbing 60 studs away was put beside its owner still in its rob clip. Any put-beside (`besideOwner`) now calls `CrewRobbery.stop` first. Jump and fall: `Crew.Config.JUMP` -> attributes `AnimJump` / `AnimFall` -> `EnemyAI:_airState` (the gait stops in the air; a Freefall under 0.2 s keeps it). Ids `""` until the clips are made; Ryder's new idle, walk and run likewise. [[70 Batches/2026-12-11 Ryder Crew Jumps Street Originals Soft Alarm Car Unstick OBT Driving Carry|2026-12-11 Ryder Crew Jumps Street Originals Soft Alarm Car Unstick OBT Driving Carry]]

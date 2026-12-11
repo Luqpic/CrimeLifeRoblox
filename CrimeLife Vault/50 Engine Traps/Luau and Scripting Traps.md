@@ -224,3 +224,9 @@ Like the test hydrators ([[Unit Test Runner]]), a module required from `execute_
 
 ## A pad under an Edit rig moves in Play (2026-12-11)
 `EnemySpawner` (and the heist NPC spawners, through `Heist.EditRig.take`) moves each pad under its Edit rig when the server starts: the pad's top goes to the rig root's height − 3.2. A change made to the pad alone in Edit is undone in Play (the gang pad's z-fight fix came back). Move the rig, not the pad. [[70 Batches/2026-12-11 Creator Store Props Z-Fighting Day Night|2026-12-11 Creator Store Props Z-Fighting Day Night]]
+
+## PrimaryPart after WorldPivot moved the pivot (2026-12-11)
+- Setting a Model's `PrimaryPart` after its `WorldPivot` makes the pivot the part's own centre: 69 copies placed with `PivotTo(old pivot)` sank half their height. Set `PrimaryPart` first, then `PrimaryPart.PivotOffset` (here `CFrame.new(0, -H/2, 0)`, the base). [[70 Batches/2026-12-11 Ryder Crew Jumps Street Originals Soft Alarm Car Unstick OBT Driving Carry|2026-12-11 Ryder Crew Jumps Street Originals Soft Alarm Car Unstick OBT Driving Carry]]
+
+## Flags that outlive the job they belonged to (2026-12-11)
+- The crew's follow flags (`moving`, `toSpot`) stayed set after a rob started, and `rescue` (which runs first) read them as "stuck following": a robber was teleported beside its owner. Gate a check on the job the member is in now (`not member.rob`), not on leftovers. [[70 Batches/2026-12-11 Ryder Crew Jumps Street Originals Soft Alarm Car Unstick OBT Driving Carry|2026-12-11 Ryder Crew Jumps Street Originals Soft Alarm Car Unstick OBT Driving Carry]]
