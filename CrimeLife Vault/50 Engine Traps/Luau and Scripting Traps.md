@@ -216,3 +216,11 @@ Like the test hydrators ([[Unit Test Runner]]), a module required from `execute_
 - **Cause:** `local function markHeist` was declared below `BankInstance:_seal`, which used it: a local is in scope only after its line, so `_seal` looked up a global.
 - **Fix:** declare helpers above their first user. [[70 Batches/2026-12-10 Crew AI Bodyguard Revive Commands Strip Outlines|2026-12-10 Crew AI Bodyguard Revive Commands Strip Outlines]]
 - **Bit us again (2026-12-11):** `VehicleClient`'s RenderStepped called `poseDriver`, defined further down: the error each frame also stopped the rest of that frame's work (the car scan, so the steering IK never switched on). Fix there: `local poseDriver` declared above the connection, assigned below. Check new helpers called from a connection made higher up. [[70 Batches/2026-12-11 Driving Polish Reset Self-Righting Drive Animations|2026-12-11 Driving Polish Reset Self-Righting Drive Animations]]
+
+## A long `execute_luau` call drops the MCP link (2026-12-11)
+- **Symptom:** "Target is not reachable (ExecuteLuau.runCode, DMN_ID_EDIT). No OnInvoke handler responded"; Studio itself is fine and short calls work at once.
+- **Cause:** one call ran three or more whole-world scans (about 3 s each) plus fixes: the call outlived the bridge's wait. Part of the work may already be applied when it drops.
+- **Fix:** one or two passes a call, a `task.wait()` every few hundred items, and read the state back before the next call. [[70 Batches/2026-12-11 Creator Store Props Z-Fighting Day Night|2026-12-11 Creator Store Props Z-Fighting Day Night]]
+
+## A pad under an Edit rig moves in Play (2026-12-11)
+`EnemySpawner` (and the heist NPC spawners, through `Heist.EditRig.take`) moves each pad under its Edit rig when the server starts: the pad's top goes to the rig root's height − 3.2. A change made to the pad alone in Edit is undone in Play (the gang pad's z-fight fix came back). Move the rig, not the pad. [[70 Batches/2026-12-11 Creator Store Props Z-Fighting Day Night|2026-12-11 Creator Store Props Z-Fighting Day Night]]

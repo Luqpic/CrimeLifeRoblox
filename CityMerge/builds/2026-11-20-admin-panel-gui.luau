@@ -310,6 +310,8 @@ make("UIPadding", { PaddingLeft = UDim.new(0, 12), PaddingRight = UDim.new(0, 12
 label(server, "LogCaption", "ACTION LOG (NEWEST FIRST)", 0, 100, 300, 20, 14, BOLD, C.muted)
 -- (2026-12-11, the map atmosphere batch) RAIN: the server-wide rain switch, a toggle like the ME page's
 button(server, "Rain", "RAIN", 488, 94, 120, 28, "weather").TextSize = 15
+-- (2026-12-11, the day and night cycle) SKIP TIME: the next sunrise, noon, sunset or midnight
+button(server, "SkipTime", "SKIP TIME", 360, 94, 120, 28, "skipTime").TextSize = 15
 local log = scroller(server, "Log", 0, 124, 608, 312, "list")
 log:FindFirstChildOfClass("UIListLayout").Padding = UDim.new(0, 2)
 

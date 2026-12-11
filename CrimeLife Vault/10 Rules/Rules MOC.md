@@ -42,4 +42,4 @@ Read [[Developer Statements]] (everything the developer has already said), then 
 
 [[Batch Workflow]] · [[Decisions MOC]] · [[Vault Conventions]]
 - [[Common Sense Completeness]]: the whole feature a player needs, not only the words asked (2026-12-01).
-- [[No Coplanar Faces]]: no two visible faces in one plane; run `BuildTools.ZFightCheck` on every build (2026-12-05 evening).
+- [[No Coplanar Faces]]: no two visible faces in one plane; step layers 0.06; run `BuildTools.ZFightCheck` on every build (2026-12-05 evening); the whole world is guarded by `ZFighting_Test` (2026-12-11).

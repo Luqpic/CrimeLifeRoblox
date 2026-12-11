@@ -523,6 +523,10 @@ wire(serverPage.Rain, function()
 end)
 workspace:GetAttributeChangedSignal("Weather"):Connect(renderRain)
 renderRain()
+-- SKIP TIME (2026-12-11): the next sunrise, noon, sunset or midnight for everyone.
+wire(serverPage.SkipTime, function()
+	act("skipTime")
+end)
 
 wire(serverPage.Send, function()
 	local reply = call("announce", { text = serverPage.Message.Text })

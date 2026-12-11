@@ -10,6 +10,13 @@ sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs 
 **Read this first after a context compaction.** It holds the request in progress, every answer the developer gave, what is done and what is next. Update it after each step. When a part is finished, it moves to a batch note in `70 Batches/` and the line here says so.
 
 
+## Request (2026-12-11): Creator Store props, no flower pots, z-fighting, day and night. DONE, saved (local file)
+Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-11 Creator Store Props Z-Fighting Day Night|2026-12-11 Creator Store Props Z-Fighting Day Night]]. Batch: [[70 Batches/2026-12-11 Creator Store Props Z-Fighting Day Night|2026-12-11 Creator Store Props Z-Fighting Day Night]].
+- [x] Kerb props, puddles and pigeons from the Creator Store; planters gone.
+- [x] Z-fighting: world scan 0 pairs (Edit and Play); `ZFighting_Test` guards it; rule [[No Coplanar Faces]].
+- [x] Day and night: `DayCycle`, `DayNight`, living sky, lamps, the top-bar clock, admin SKIP TIME.
+- [x] City 496 / 496, heist 788 / 0; local file saved by Claude (allowed); vault; commit and push.
+
 ## Request (2026-12-11, late night): driving polish, respawn, balance, driving animations. DONE, NOT saved
 Prompt: [[90 Reference/Original Prompts/Tycoon/2026-12-11 Driving System Polish Respawn Balance Animations|2026-12-11 Driving System Polish Respawn Balance Animations]] (no questions; Claude's judgement). Batch: [[70 Batches/2026-12-11 Driving Polish Reset Self-Righting Drive Animations|2026-12-11 Driving Polish Reset Self-Righting Drive Animations]].
 - [x] Research (DevForum raycast suspension, A-Chassis, anti-roll bars, arcade car physics).

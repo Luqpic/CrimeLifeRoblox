@@ -92,3 +92,9 @@ Calls about enemies, NPCs and how the player moves. The code is in [[Enemies and
 - Rain is a server-wide switch on the admin panel (owner), not a timed weather cycle; clear by default.
 - The skyline, the ground skirt and the grime collide with nothing: falling off the map and every ray-based system (footsteps, cars, civilians) behave as before.
 
+## Creator Store props, z-fighting, day and night (2026-12-11)
+[[70 Batches/2026-12-11 Creator Store Props Z-Fighting Day Night|2026-12-11 Creator Store Props Z-Fighting Day Night]]
+- Objects placed round the town (kerb props, puddles, pigeons) come from the Creator Store, made script-free; no flower pots. The skyline silhouettes stay self-built (picked).
+- The day and night cycle: 24 min (16 day, 8 night), Roblox's living sky, lamps at dusk; the state is one Workspace attribute plus the server clock, worked out by each client.
+- Night is bright enough to play (1.4, outdoor ambient 100, 108, 140): the first night (0.8) turned characters and trees black.
+- Z-fighting counts what a player can see: exact, or big and under 0.05, and not covered. A part grows at most 0.25 studs; beyond that it recedes. The world is guarded by `ZFighting_Test`.

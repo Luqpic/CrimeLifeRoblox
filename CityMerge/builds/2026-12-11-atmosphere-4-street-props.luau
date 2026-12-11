@@ -1,9 +1,10 @@
 -- Map atmosphere, part 4: street furniture (2026-12-11, the YorusDevs realism video, step 19 "empty streets look like
 -- a model"; picker "More street props"). Run in Edit; re-runnable (it rebuilds Map.Atmosphere.StreetProps).
--- Templates: ServerStorage.AtmosphereProps, free Creator Store models by AD Supply (plain anchored parts, no scripts:
--- TrashCan 119942855656665, Vending 91536927319213, Bollard 107496408059808, BikeRack 124711894300229,
--- ParkingMeter 131655168314506, BusStop 127531858332896, Planter 76501758898493) and a low-poly Hydrant
--- (4686745493, Feline_Developer). Checked script-free on insert.
+-- Templates: ServerStorage.AtmosphereProps, Creator Store mesh models only (the developer, 2026-12-11: "find from
+-- creator store, not create it yourself"), set up by 2026-12-11-atmosphere-props-templates.luau (scripts, sounds and
+-- cameras stripped, real size, pivot under the base, front toward the pivot's LookVector): TrashCan 135586002829822,
+-- Hydrant 11452670349, ParkingMeter 108526530258653, BusStop 12408068940, Bollard (City Bollard 1 of 115942669533764),
+-- BikeRack 16963566733, Vending 9554118875. The first set (AD Supply plain parts) and its flower planters are gone.
 -- Along both kerbs of every city road, in the furniture strip 2.2 studs onto the pavement, 45 to 70 studs apart, never
 -- within 32 studs of a road's end (the crossings), only where the pavement is clear: an overlap test finds lamps,
 -- trees, ATMs, signs, walls (invisible zones are ignored). Vending machines stand against a wall across the pavement,
@@ -24,7 +25,8 @@ local folder = Instance.new("Folder")
 folder.Name = "StreetProps"
 folder.Parent = root
 
-local WEIGHTS = { { "TrashCan", 26 }, { "ParkingMeter", 17 }, { "Hydrant", 14 }, { "Planter", 15 }, { "BikeRack", 7 }, { "Bollard", 8 }, { "Vending", 9 }, { "BusStop", 4 } }
+local WEIGHTS = { { "TrashCan", 30 }, { "ParkingMeter", 20 }, { "Hydrant", 17 }, { "BikeRack", 9 }, { "Bollard", 11 }, { "Vending", 9 }, { "BusStop", 4 } }
+-- (no flower planters: the developer, 2026-12-11, "remove the flower pots decoration, I don't like that")
 local TOTAL = 0
 for _, w in WEIGHTS do
 	TOTAL += w[2]
@@ -84,9 +86,6 @@ local function place(kind: string, cf: CFrame, gy: number)
 	m.Parent = folder
 end
 
-if T.Hydrant:GetScale() == 1 then
-	T.Hydrant:ScaleTo(1.8) -- (the mesh came at about 0.45 m; a hydrant is about 0.8 m)
-end
 local FOOT = {}
 for _, m in T:GetChildren() do
 	local _, s = m:GetBoundingBox()
@@ -134,17 +133,17 @@ for ri, road in roads do
 				look = -out
 			else
 				spot = kerb + out * 2.2
-				look = if kind == "BikeRack" then axis else -out
+				look = -out -- (every template's front is its LookVector; the bike rack's length runs across it)
 			end
 			if spot then
 				local gy = pavementAt(spot, roadTop)
 				-- the whole footprint on the pavement
-				local half = math.max(foot.X, foot.Z) / 2
-				local alongReach = if kind == "BikeRack" then foot.Z / 2 else foot.X / 2
+				local alongReach = foot.X / 2
 				if gy and pavementAt(spot + axis * alongReach, roadTop) and pavementAt(spot - axis * alongReach, roadTop) then
 					local cf = CFrame.lookAt(Vector3.new(spot.X, gy, spot.Z), Vector3.new(spot.X, gy, spot.Z) + look)
 					local box = CFrame.new(spot.X, gy + 0.3 + foot.Y / 2, spot.Z) * cf.Rotation
-					if clear(box, foot + Vector3.new(1.5, 0, 1.5)) then
+					-- (a vending machine stands against its wall: no margin behind it)
+					if clear(box, foot + (if kind == "Vending" then Vector3.new(1, -0.6, -0.4) else Vector3.new(1.5, 0, 1.5))) then
 						if kind == "Bollard" then
 							for k = -1, 1 do
 								local p = spot + axis * (k * 3.2)

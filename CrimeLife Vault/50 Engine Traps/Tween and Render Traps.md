@@ -86,3 +86,8 @@ In a grid of every weapon preview, six guns showed empty tiles and one showed a 
 - **`ContentProvider:PreloadAsync` on a raw `rbxassetid://` string reports Failure for Image assets that load fine;** preload a Decal carrying the id instead.
 - **Neon ignores the light.** A Neon wall is flat and full colour in sun and shade alike; as SmoothPlastic it is lit, and a pure yellow (1, 1, 0) in the blue-sky shade reads olive.
 
+## Z-fighting fixes and icons (2026-12-11)
+[[70 Batches/2026-12-11 Creator Store Props Z-Fighting Day Night|2026-12-11 Creator Store Props Z-Fighting Day Night]]
+- **Stepping every layer of a stack cascades.** Fixing coplanar faces by growing the smaller face 0.06 pass after pass pushed a pile of 0.033-stud sheets apart until one was 1 stud thick, and 19,337 parts grew. Cap the growth (0.25 per part), recede the face past it, and count only pairs a player can see (exact, or big faces under 0.05, not covered by a third part).
+- **A part pair can fight on two faces at once** (a stripe sunk in a floor: top and bottom). A scan that lists each pair of parts once reports only one; list per pair of parts and facing.
+- **A Decal inserted by `insert_asset` reads back `Texture = rbxassetid://<the decal id>`,** which an ImageLabel cannot load (`PreloadAsync` Failure). `rbxthumb://type=Asset&id=<decal id>&w=150&h=150` loads the decal's picture.

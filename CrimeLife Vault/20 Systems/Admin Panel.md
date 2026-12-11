@@ -103,3 +103,6 @@ So the viewer plays each character's own idle, with its prop where it has one. [
 
 ## RAIN on the SERVER tab (2026-12-11)
 `weather` (owner, `validate = toggle`) sets `Workspace.Weather` to "Rain" or nil; every client's `CityLife` reads it ([[World Look and Lighting]]). The SERVER page's **RAIN** toggle (`Pages.SERVER.Rain`, 488, 94, 120 x 28, cloned from ME's God toggle, lit while it rains) sits right of the log caption. Owner-only actions: 24 (`Admin_Test`). Built into `CityMerge/builds/2026-11-20-admin-panel-gui.luau` too. [[70 Batches/2026-12-11 Map Atmosphere Realism Lively|2026-12-11 Map Atmosphere Realism Lively]]
+
+## SKIP TIME on the SERVER tab (2026-12-11)
+`skipTime` (owner) moves `Workspace.DayOffset` so every client's clock jumps to the next sunrise, noon, sunset or midnight (`ReplicatedStorage.World.DayCycle.nextMark`, at least half an hour ahead), and answers "Time: 12:00 AM.". The button `Pages.SERVER.SkipTime` (360, 94, 120 x 28, cloned from RAIN) sits between the log caption and RAIN. Owner-only actions: 25 (`Admin_Test`). Built into `CityMerge/builds/2026-11-20-admin-panel-gui.luau` too. [[70 Batches/2026-12-11 Creator Store Props Z-Fighting Day Night|2026-12-11 Creator Store Props Z-Fighting Day Night]]

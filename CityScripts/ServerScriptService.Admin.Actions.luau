@@ -20,6 +20,7 @@ local LEVEL_CAP = require(ReplicatedStorage.Leveling.Constants).LEVEL_CAP
 local WALK_BASELINE = require(ReplicatedStorage.Movement.Constants).WALK_SPEED_BASELINE
 local MAX_CASH_CREDIT = require(ReplicatedStorage.HeistShared.Config).MaxCashCredit
 local CrewConfig = require(ReplicatedStorage.Crew.Config)
+local DayCycle = require(ReplicatedStorage.World.DayCycle)
 
 local ADMIN_TAG = "AdminSpawned"
 local NO_CHARACTER = "No character right now."
@@ -963,6 +964,17 @@ Actions.list = {
 		run = function(_ctx, _admin, a)
 			Workspace:SetAttribute("Weather", if a.on then "Rain" else nil)
 			return true, if a.on then "Rain on." else "Rain off."
+		end,
+	},
+	-- The day and night cycle (2026-12-11): jump everyone to the next sunrise, noon, sunset or midnight by moving
+	-- Workspace's DayOffset (every client works the clock out from it, ReplicatedStorage.World.DayCycle).
+	skipTime = {
+		role = "owner",
+		run = function(_ctx, _admin)
+			local now = Workspace:GetServerTimeNow()
+			local target = DayCycle.nextMark(DayCycle.clockAt(now, Workspace:GetAttribute("DayOffset") or 0))
+			Workspace:SetAttribute("DayOffset", DayCycle.offsetFor(now, target))
+			return true, `Time: {DayCycle.format(target)}.`
 		end,
 	},
 	stats = {

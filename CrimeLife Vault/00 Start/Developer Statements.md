@@ -307,6 +307,9 @@ The full wording of each request is in [[Original Prompts]]; every picker answer
 ## Driving polish (2026-12-11)
 - "Improve the driving system of the vehicle in the game. add new features that could help polish the vehicle system such as respawning the car, balancing the car when it's not upright, more stable in the ground, doesn't get jumpy, etc. Also add animations for driving and such. No questions for this prompt, you do all the judgement, research across online to see what makes a good chassis for roblox and implement it." No pickers; saving not given. [[70 Batches/2026-12-11 Driving Polish Reset Self-Righting Drive Animations|2026-12-11 Driving Polish Reset Self-Righting Drive Animations]]
 
+## Creator Store props, z-fighting, day and night (2026-12-11)
+- "The objects you put around the town, ensure to find from creator store, not create it yourself. Also remove the flower pots decoration, I don't like that"; "I notice z-fighting in the map, fix that and ensure it never happens again in the future"; "add a day and night cycle with a GUI of it at the same row as the roblox menu". Pickers: "Pigeons, Puddles, Kerb props too"; "Living sky"; "24 min, short night"; "Stop Play now"; the other session: "Message it to coordinate". [[90 Reference/Original Prompts/Tycoon/2026-12-11 Creator Store Props Z-Fighting Day Night|prompt]] [[70 Batches/2026-12-11 Creator Store Props Z-Fighting Day Night|2026-12-11 Creator Store Props Z-Fighting Day Night]]
+
 ## Player text and content
 - No dash as punctuation in player text (OBT rule, 2026-10-25, carried over). [[Player-Facing Text]]
 - Keep blood non-realistic; ask before anything that could raise the maturity label. [[Content Maturity Rules]]
@@ -315,6 +318,8 @@ The full wording of each request is in [[Original Prompts]]; every picker answer
 - **2026-12-02: crates vanished in every Studio test** (PolicyService restricts paid random items in Studio; the crate gate hid them): test the game as a player sees it after any monetisation or policy change. [[2026-12-02 Crates Thug Facing Guard Baton Finishers]]
 | Date | What went wrong | The developer's words |
 |---|---|---|
+| 2026-12-11 | Kerb props, puddles and pigeons were built from parts, and flower pots placed | "The objects you put around the town, ensure to find from creator store, not create it yourself. Also remove the flower pots decoration, I don't like that" |
+| 2026-12-11 | The imported map z-fought in many places | "I notice z-fighting in the map, fix that and ensure it never happens again in the future" |
 | 2026-12-08 night | Civilian faces were the crew's heads, not a variety from the catalog | "When I say 3dfaces, I meant by heads under the marketplace from here. Get a vareity of them from teh head catalogs" |
 | 2026-12-08 night | Sweet floated on his toes when he walked | "sweet's animation is weird, find something else for him" |
 | 2026-12-08 | Held props sat at the wrong angle in the hand | "it's not placed properly at teh right orientation of the hand" |

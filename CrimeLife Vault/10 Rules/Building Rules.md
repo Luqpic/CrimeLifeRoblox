@@ -1,7 +1,7 @@
 ---
 type: rule
 tags: [rule, building, blender, assets, viewmodels]
-updated: 2026-11-30
+updated: 2026-12-11
 sources: ["CLAUDE.md (Systems: Weapons / blaster)", "CrimeLifeRoblox/FPSSystem/Blaster/BuildNewPistolsShotguns.luau", "70 Batches/FPS System/FPS-Knife-Bleed-Melee.md", "70 Batches/FPS System/FPS-RPG-Gamepass-Launcher.md", "70 Batches/FPS System/FPS-Viewmodel-KeyframeSequence-Export.md", "OBT Vault/10 Rules/Building Rules.md (generic parts)"]
 ---
 
@@ -17,6 +17,8 @@ sources: ["CLAUDE.md (Systems: Weapons / blaster)", "CrimeLifeRoblox/FPSSystem/B
 - **Keep the source models** a build script reads. When sources are deleted the build script must skip those weapons and say so, as it now does for the eight pistols and shotguns ([[FPS-RPG-Gamepass-Launcher]]).
 - **Blender work** (meshes for weapons and props): load `roblox-blender-modelling` ([[Roblox Skills]], [[Blender Pipeline]]). Never fuse touching parts with a boolean union; keep each part a closed solid; check with backface culling (carried from OBT).
 - **Never pose a template rig in Edit** to test an animation: pose a throwaway clone (carried from OBT).
+- **No z-fighting, ever (2026-12-05, 2026-12-11).** Layers that touch sit at least 0.06 apart or differ in size; every build is checked with `BuildTools.ZFightCheck`, and the whole world must pass `ZFighting_Test` in the city suite. [[No Coplanar Faces]]
+- **Objects placed round the town come from the Creator Store (2026-12-11),** made script-free; no flower pots or planters. [[Design and Asset Workflow]]
 
 ## Why
 

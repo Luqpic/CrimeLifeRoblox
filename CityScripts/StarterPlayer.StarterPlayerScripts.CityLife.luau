@@ -4,16 +4,15 @@
 -- Client only: nothing here replicates.
 --   * Air: dust motes in the light round the camera; leaves and paper litter carried along the ground by
 --     Workspace.GlobalWind (outdoors only).
---   * Pigeons: small flocks on the pavement near you bob and peck; running at them, a car, or firing near them scatters
+--   * Pigeons (Creator Store models): small flocks on open ground near you bob and peck; running at them, a car, or firing near them scatters
 --     them with a wing flap (UI.SoundIds PigeonFlap1/2); a new flock lands somewhere else a little later.
 --   * Rain: while Workspace's Weather attribute is "Rain" (the admin panel's SERVER tab, RAIN), rain and splashes round
---     the camera (none under a roof), the rain bed and thunder, a darker, hazier sky, and the city's roads swap to the
---     wet scan (MaterialService CL_AsphaltWet) on this client. Clear weather tweens every value back.
+--     the camera (none under a roof), the rain bed and thunder, and the city's roads swap to the wet scan
+--     (MaterialService CL_AsphaltWet) on this client. The darker, hazier sky is DayNight's (rain over the hour's look).
 -- Phones (touch) run half the particles and one pigeon flock instead of two. The emitters carry PhoneRate so FarCuts
 -- does not halve them a second time.
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
-local Lighting = game:GetService("Lighting")
 local TweenService = game:GetService("TweenService")
 local UserInputService = game:GetService("UserInputService")
 local SoundService = game:GetService("SoundService")
@@ -179,61 +178,40 @@ RunService.Heartbeat:Connect(function()
 end)
 
 -- Pigeons -----------------------------------------------------------------------------------------------------------
-local GREY, DARK, NECK, WING, BEAK = Color3.fromRGB(128, 134, 148), Color3.fromRGB(96, 102, 116), Color3.fromRGB(86, 122, 112), Color3.fromRGB(108, 114, 128), Color3.fromRGB(45, 45, 48)
+-- Creator Store models (2026-12-11, the developer: "find from creator store, not create it yourself"):
+-- ReplicatedStorage.CityLifeAssets.PigeonStand (130289378938249, kyloren1134) on the ground, PigeonFly
+-- (137833851387818, Karimos2111, wings spread) in the air; both set up by the day-night build with the pivot under the
+-- feet and the head toward -Z, anchored and touching nothing.
+local ASSETS = ReplicatedStorage:WaitForChild("CityLifeAssets")
+local STAND = ASSETS:WaitForChild("PigeonStand") :: Model
+local FLY = ASSETS:WaitForChild("PigeonFly") :: Model
 
-local function bit(model: Model, name: string, size: Vector3, color: Color3, shape: Enum.PartType?): Part
-	local p = Instance.new("Part")
-	p.Name = name
-	p.Size = size
-	p.Color = color
-	p.Material = Enum.Material.SmoothPlastic
-	p.Shape = shape or Enum.PartType.Block
-	p.Anchored = true
-	p.CanCollide = false
-	p.CanQuery = false
-	p.CanTouch = false
-	p.CastShadow = false
-	p.Parent = model
-	return p
-end
-
--- One bird; its parts are placed from a root CFrame each frame (offsets in the bird's space, facing -Z).
-type Bird = { model: Model, parts: { [string]: Part }, root: CFrame, peck: number, nextMove: number, vel: Vector3?, flap: number }
-local SHAPE = {
-	Body = { CFrame.new(0, 0.32, 0), Vector3.new(0.5, 0.45, 0.8), GREY, Enum.PartType.Ball },
-	Neck = { CFrame.new(0, 0.55, -0.28), Vector3.new(0.34, 0.34, 0.34), NECK, Enum.PartType.Ball },
-	Head = { CFrame.new(0, 0.72, -0.38), Vector3.new(0.28, 0.28, 0.28), DARK, Enum.PartType.Ball },
-	Beak = { CFrame.new(0, 0.7, -0.55), Vector3.new(0.07, 0.07, 0.14), BEAK, nil },
-	WingL = { CFrame.new(-0.2, 0.36, 0.08) * CFrame.Angles(0, 0, 0.25), Vector3.new(0.06, 0.24, 0.62), WING, nil }, -- (folded)
-	WingR = { CFrame.new(0.2, 0.36, 0.08) * CFrame.Angles(0, 0, -0.25), Vector3.new(0.06, 0.24, 0.62), WING, nil },
-	Tail = { CFrame.new(0, 0.3, 0.5) * CFrame.Angles(math.rad(-15), 0, 0), Vector3.new(0.3, 0.05, 0.35), DARK, nil },
-}
+-- one bird: its model is placed from a root CFrame each frame
+type Bird = { model: Model, root: CFrame, peck: number, nextMove: number, vel: Vector3? }
 
 local function newBird(root: CFrame, parent: Instance): Bird
-	local m = Instance.new("Model")
-	m.Name = "Pigeon"
-	local parts = {}
-	for name, s in SHAPE do
-		parts[name] = bit(m, name, s[2], s[3], s[4])
-	end
+	local m = STAND:Clone()
+	m:PivotTo(root)
 	m.Parent = parent
-	return { model = m, parts = parts, root = root, peck = 0, nextMove = os.clock() + rng:NextNumber(0.5, 2), vel = nil, flap = 0 }
+	return { model = m, root = root, peck = 0, nextMove = os.clock() + rng:NextNumber(0.5, 2), vel = nil }
 end
 
+local PECK = CFrame.Angles(math.rad(-35), 0, 0)
 local function pose(b: Bird, now: number)
-	local headDip = if b.peck > now then CFrame.new(0, -0.22, -0.12) else CFrame.new()
-	local flapAngle = if b.vel then math.sin(now * 28) * math.rad(70) else 0
-	for name, s in SHAPE do
-		local offset = s[1]
-		if name == "Head" or name == "Beak" then
-			offset = headDip * offset
-		elseif name == "WingL" then
-			offset = offset * CFrame.Angles(0, 0, flapAngle)
-		elseif name == "WingR" then
-			offset = offset * CFrame.Angles(0, 0, -flapAngle)
-		end
-		b.parts[name].CFrame = b.root * offset
+	if b.vel then
+		b.model:PivotTo(b.root * CFrame.new(0, math.sin(now * 18) * 0.12, 0))
+	else
+		b.model:PivotTo(if b.peck > now then b.root * PECK else b.root)
 	end
+end
+
+-- take-off: the standing model becomes the wings-spread one
+local function takeOff(b: Bird)
+	local m = FLY:Clone()
+	m:PivotTo(b.root)
+	m.Parent = b.model.Parent
+	b.model:Destroy()
+	b.model = m
 end
 
 type Flock = { birds: { Bird }, center: Vector3, folder: Folder, fled: boolean }
@@ -300,6 +278,7 @@ local function scatter(flock: Flock)
 		task.delay(rng:NextNumber(0, 0.25), function()
 			b.vel = dir * rng:NextNumber(10, 14) + Vector3.new(0, rng:NextNumber(8, 12), 0)
 			b.root = CFrame.lookAt(b.root.Position, b.root.Position + dir)
+			takeOff(b)
 		end)
 	end
 	task.delay(4, function()
@@ -386,40 +365,7 @@ RunService.Heartbeat:Connect(function(dt)
 end)
 
 -- Rain --------------------------------------------------------------------------------------------------------------
-local atmosphere = Lighting:FindFirstChildOfClass("Atmosphere")
-local grade = Lighting:FindFirstChild("CinematicGrade") :: ColorCorrectionEffect?
-local sunRays = Lighting:FindFirstChildOfClass("SunRaysEffect")
-local bloom = Lighting:FindFirstChildOfClass("BloomEffect")
-local clouds = Workspace.Terrain:FindFirstChildOfClass("Clouds")
-
--- { instance, { property = rain value } }; the clear values are read once from Edit's look.
-local RAIN_LOOK: { { any } } = {
-	{ Lighting, { Brightness = 1.8, ExposureCompensation = -0.15 } },
-	{ atmosphere, { Density = 0.42, Haze = 2.4, Glare = 0, Color = Color3.fromRGB(158, 163, 173), Decay = Color3.fromRGB(115, 122, 140) } },
-	{ grade, { Saturation = -0.18, TintColor = Color3.fromRGB(230, 240, 255) } },
-	{ sunRays, { Intensity = 0 } },
-	{ bloom, { Intensity = 0.35 } },
-	{ clouds, { Cover = 0.88, Density = 0.85, Color = Color3.fromRGB(140, 145, 158) } },
-}
-local CLEAR_LOOK: { { any } } = {}
-for _, row in RAIN_LOOK do
-	local inst = row[1]
-	if inst then
-		local saved = {}
-		for prop in row[2] do
-			saved[prop] = inst[prop]
-		end
-		table.insert(CLEAR_LOOK, { inst, saved })
-	end
-end
-local FADE = TweenInfo.new(6, Enum.EasingStyle.Sine)
-local function look(rows: { { any } })
-	for _, row in rows do
-		if row[1] then
-			TweenService:Create(row[1], FADE, row[2]):Play()
-		end
-	end
-end
+-- (the rain's light, sky and clouds belong to StarterPlayerScripts.DayNight since 2026-12-11: one writer of the light)
 
 local main = SoundService:FindFirstChild("Main")
 local ambience = main and main:FindFirstChild("Ambience")
@@ -458,7 +404,6 @@ local function setWeather()
 		return
 	end
 	raining = now
-	look(if raining then RAIN_LOOK else CLEAR_LOOK)
 	wetAll()
 	if raining then
 		rainBed:Play()

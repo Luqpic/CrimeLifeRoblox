@@ -10,7 +10,7 @@ sources: ["[[2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]",
 **Skills:** `roblox-world-building`, `roblox-performance` (load these for work here)
 
 ## What it does
-The city's fixed golden hour, the film grade, the soft far blur and the interior lights of the robbery places. All of it lives in Edit (no script sets the look at runtime).
+The city's look: the golden hour, the film grade, the soft far blur and the interior lights of the robbery places live in Edit. Since 2026-12-11 a 24-minute day and night cycle runs in Play (`StarterPlayerScripts.DayNight`, the single writer of the light at runtime), with Edit's golden hour as its sunrise and sunset keyframe.
 
 ## Where it lives
 - `Lighting`: `LightingStyle` Realistic, `EnvironmentDiffuseScale` and `EnvironmentSpecularScale` 1 (from 2026-12-11; were 0.55 and 0.75), `ClockTime` 12 at latitude -48 (the low warm sun toward the Honey Sun Sky's painted sun), `Brightness` 3.4, `ColorShift_Top` (1, 0.839, 0.627), `ColorShift_Bottom` (0.14, 0.2, 0.25), `OutdoorAmbient` (0.5, 0.48, 0.49), `Ambient` (0.204, 0.180, 0.204), `ExposureCompensation` 0.1, `ShadowSoftness` 0.18.
@@ -54,17 +54,32 @@ From the YorusDevs realism video ([[70 Batches/2026-12-11 Map Atmosphere Realism
 - **Materials** (`MaterialService.CrimeLifeAtmosphere`): CC0 AmbientCG scans built by `Art/Materials/build_materials.py` (AO baked into colour, OpenGL normal, roughness), uploaded by `upload_materials.py` (`Art/Materials/ids.json`). CL_Asphalt (roads, colour 140 grey), CL_Pavement (footpaths), CL_Concrete (highways, the ground skirt), CL_Plaster / CL_PlasterP (city walls: a bright neutral map the part colour tints, so colours and pattern Textures stay), CL_AsphaltWet (rain, puddles). The robbery places keep their own materials.
 - **Grime and puddles** (`Map.Atmosphere.Grime`, `.Puddles`): wall-foot dirt (the fake contact shadow), rain streaks, manholes (14 steaming with `SteamHiss`), road patches, oil, 22 kerb puddles. Invisible carrier parts, nothing collides, queries or touches.
 - **Skyline** (`Map.Atmosphere.Skyline`, Persistent): far silhouettes in three rings, a ground skirt round the city and fill strips in the city's empty cells. SLIM on the 194 `Map.City.Buildings` models.
-- **Street props** (`Map.Atmosphere.StreetProps`, templates `ServerStorage.AtmosphereProps`): kerb furniture placed by rays and an overlap test.
+- **Street props** (`Map.Atmosphere.StreetProps`, templates `ServerStorage.AtmosphereProps`): kerb furniture placed by rays and an overlap test. Since 2026-12-11 all Creator Store models, no planters (see below).
 - **Billboards:** `LightInfluence` 0.45 and a `ScreenLight_<Face>` SurfaceLight on each screen.
-- **`StarterPlayerScripts.CityLife`** (client): dust, leaves and litter round the camera; pigeon flocks that scatter; the rain look while `Workspace.Weather == "Rain"` (set by the admin `weather` action). It tweens Lighting, Atmosphere, `CinematicGrade`, SunRays, Bloom and Clouds and puts them back exactly; no other live script writes those ([[Admin Panel]]).
+- **`StarterPlayerScripts.CityLife`** (client): dust, leaves and litter round the camera; pigeon flocks that scatter; rain drops, splashes, sound and wet roads while `Workspace.Weather == "Rain"` (set by the admin `weather` action). Since 2026-12-11 the rain's light is `DayNight`'s ([[Admin Panel]]).
 
 ### Extend it
 - A new material: a `material(...)` line in `build_materials.py`, upload, a row in part 1's `IDS` and `VARIANTS`, rerun part 1.
 - A new prop: insert it into `ServerStorage.AtmosphereProps` (check it is script-free), add a weight in part 4, rerun.
-- Rain values: `RAIN_LOOK` in `CityLife`.
+- Rain light: `rained()` in `DayNight` (laid over the hour's look).
 
 ### Watch out
 - A part's `Color` multiplies its MaterialVariant colour map: the roads' "Black" made the asphalt scan near black ([[Tween and Render Traps]]).
 - A glossy scan on a wide flat surface mirrors the sky at a low angle (the asphalt read navy until its roughness went 0.52 → 0.9).
 - The roads' `NIghtLights` are huge invisible parts at y 14: rays for ground or roofs must skip see-through parts.
 - Neon walls ignore light entirely; lit, their colours darken in the shade (the 326 Neon facades were kept Neon, [[Open Items]]).
+
+## Day and night, Creator Store props, z-fighting (2026-12-11)
+[[70 Batches/2026-12-11 Creator Store Props Z-Fighting Day Night|2026-12-11 Creator Store Props Z-Fighting Day Night]]
+- **The clock:** `ReplicatedStorage.World.DayCycle` (24 min: day 06:00 to 18:00 in 16 min, night in 8). Clients read `Workspace:GetServerTimeNow()` and `Workspace.DayOffset` (a phase); `ServerScriptService.DayCycleStart` starts a server at 07:30; the admin SKIP TIME moves `DayOffset`. Lamps on 18:21 to 05:39.
+- **`StarterPlayerScripts.DayNight`** (client), the only runtime writer of `Lighting` (ClockTime, latitude 0, brightness, ambients, colour shifts, environment scales), `Atmosphere`, `CinematicGrade`, `Bloom`, `SunRays` and `Terrain.Clouds`. Keyframes: NIGHT, BLUE, GOLDEN (Edit's look, read at start), MORNING, NOON; smoothstepped. Rain is laid over the hour (`rained`, 6 s fade).
+- **Sky:** `Lighting.LivingSky` (a default Sky: sun, moon, 3,000 stars). The painted Honey Sun Sky waits in `ServerStorage.LightingSpares` (move it back to undo).
+- **Lamps:** the city's own lamps, tagged by part 5 (`CityMerge/builds/2026-12-11-atmosphere-5-day-night.luau`): lights `StreetLamp` (336), Neon heads `StreetLampGlow` (359, SmoothPlastic by day).
+- **Clock:** `StarterGui.DayClock` (TopbarSafeInsets, DisplayOrder 2), a 44 px pill: sun or moon icon (Creator Store decals through `rbxthumb`) and the time.
+- **Props:** kerb props, the 22 puddles and the pigeons are Creator Store models (ids in the batch note), templates in `ServerStorage.AtmosphereProps` built from `ServerStorage.AtmosphereStaging`; pigeons in `ReplicatedStorage.CityLifeAssets` (`PigeonStand`, `PigeonFly`). No flower pots or planters.
+- **Z-fighting:** 18,608 parts stepped clear (at most 0.36), 33 duplicates quarantined; `ZFighting_Test` guards the world. [[No Coplanar Faces]]
+
+### Watch out
+- Any other script that writes `Lighting` in Play fights `DayNight` every frame: extend `DayNight` (a keyframe, an overlay like `rained`) instead.
+- The Edit look is the GOLDEN keyframe: changing Edit's lighting changes sunrise and sunset in Play.
+- A new lamp needs the tags (`StreetLamp` on its light, `StreetLampGlow` on its Neon head) or it stays on all day.

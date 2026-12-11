@@ -10,19 +10,24 @@ sources: [".superpowers/sdd/2026-11-17-known-issues-pass/progress.md", ".superpo
 Harvested on 2026-11-14 (city items added the same day; 2026-11-15 items from [[2026-11-15 FPS Systems Into City]] added; 2026-11-16 items from [[2026-11-16 Robbery Systems Into City]]; 2026-11-17 items from [[2026-11-17 Police and Wanted]] and [[2026-11-17 Known Issues Pass]]; 2026-11-18 items from [[2026-11-18 Open Items Pass]]; 2026-11-20 items from [[2026-11-20 Admin Animations Third Person]]) from every change log whose `Status:` or Notes say not verified, needs a person, follow-up or later. Each item names its source; the date is the source's date. When an item closes, remove it here and say so in the batch note. Systems: [[Systems MOC]]. How to re-check: [[Regression Suite]].
 
 ## Needs the developer
+- **After the Creator Store props, z-fighting and day-night batch (2026-12-11).** [[70 Batches/2026-12-11 Creator Store Props Z-Fighting Day Night|2026-12-11 Creator Store Props Z-Fighting Day Night]]
+  1. **Day and night:** play through a full cycle (24 min; SKIP TIME on the admin SERVER tab jumps to the next sunrise, noon, sunset or midnight). Say if the day or night should be longer, the night brighter or darker, or the lamps earlier.
+  2. **The clock:** check the pill sits right of Roblox's buttons on a phone and a tablet (Studio's capture does not draw Roblox's own buttons).
+  3. **The props:** look at the kerb props, puddles and pigeons (all Creator Store now). Say which to swap.
+  4. **After the z-fight fix:** 18,608 parts were stepped by up to 0.36 studs. Say if a trim or plate now looks thicker or offset; each changed part keeps its old Size and CFrame in `ZFightSize` / `ZFightCFrame`.
 - **After the driving polish batch (2026-12-11).** [[70 Batches/2026-12-11 Driving Polish Reset Self-Righting Drive Animations|2026-12-11 Driving Polish Reset Self-Righting Drive Animations]]
   1. **Drive:** kerbs, jumps, crashes, drifts; say if any car still hops, bounces or feels too stiff (the tune is one table, `Chassis.TUNE_LIVE`).
   2. **Reset and righting:** press X (pad Y; RESET on a phone) when stuck; roll a car over and wait about 2 s. Say if it should be slower or faster.
   3. **Driver and passengers:** watch your character from outside while steering, reversing (looks back), boosting and crashing, and a crew member riding. Say if the leans should be stronger.
   4. **Phone and tablet:** check the RESET button sits clear (phones measured clear; on a tablet Roblox's big jump button already overlapped DRIFT and now RESET too).
   5. **Two players:** check others see your leans and look-back (the weights are set on your client).
-  6. **Save** the local file if you keep it (nothing was saved; the atmosphere batch is in the same session).
+  6. ~~Save~~: saved by Claude on 2026-12-11 with the day-night batch (that session agreed).
 - **After the map atmosphere batch (2026-12-11).** [[70 Batches/2026-12-11 Map Atmosphere Realism Lively|2026-12-11 Map Atmosphere Realism Lively]]
   1. **Look round the city** (local file, NOT saved): the scanned roads, pavements and walls, the grime, the puddles, the kerb props, the skyline from a rooftop, the pigeons. Say what reads wrong.
   2. **Neon facades:** the 326 glowing walls were left Neon to keep their colours (lit, yellow read olive in the shade). Say if they should become lit plaster anyway.
   3. **RAIN:** try the switch on the admin panel's SERVER tab, on a phone too (not seen on a device).
   4. **SLIM** works only in the cloud place with Team Create: check far buildings stay visible there.
-  5. **Save** the local file if you keep it (nothing was saved).
+  5. ~~Save~~: saved by Claude on 2026-12-11 with the day-night batch.
 - **After the low-poly car fleet (2026-12-11).** [[70 Batches/2026-12-11 Low-Poly Car Fleet From Design Review|2026-12-11 Low-Poly Car Fleet From Design Review]]
   1. **Look and drive:** spawn the cars (the new Executive Sedan at 45,000 too) and meet the unmarked police car (its grille lights flash). Say what still reads wrong.
   2. **Google Flow sheets:** send the turnaround sheets made from the review's prompts; Claude traces them for the new shapes.

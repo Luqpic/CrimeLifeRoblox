@@ -4,7 +4,7 @@
 --     contact shadow, done as decals): found by rays, one strip per flat run of wall.
 --   * Rain streaks: under the roofline of about a third of the long walls.
 --   * Roads: manholes (a quarter steam, with a hiss), patches and oil stains along the lanes, never at crossings.
---   * Puddles: a few wet patches at the kerbs (the CL_AsphaltWet variant: dark and near mirror).
+--   * Puddles: a few at the kerbs, the Creator Store puddle (14871452506) set up in ServerStorage.AtmosphereProps.
 -- Every piece is an anchored, invisible carrier part that nothing collides with, queries or touches, with no shadow.
 local Map = workspace.Map
 local rng = Random.new(1211)
@@ -19,6 +19,10 @@ local TEX = {
 }
 local STEAM_SOUND = "rbxassetid://124659588842240"
 local ASPHALT = Color3.fromRGB(140, 140, 142)
+-- Every layer sits clear of the surface under it (2026-12-11, z-fighting: 0.03 and 0.04 flickered at a distance;
+-- ZFighting_Test fails anything under 0.05). The carriers are 0.05 thick, so a decal face sits LIFT + 0.025 out.
+local LIFT_ROAD, LIFT_WALL = 0.1, 0.08
+local PUDDLE = game:GetService("ServerStorage").AtmosphereProps.Puddle -- Creator Store 14871452506 (Ruvyzat_4N4)
 
 local root = Map:FindFirstChild("Atmosphere") or Instance.new("Folder")
 root.Name = "Atmosphere"
@@ -129,7 +133,7 @@ for bi, model in buildings do
 				for _, s in run do
 					gy = math.min(gy, s.gy)
 				end
-				local base = Vector3.new(mid.X, gy, mid.Z) + n * 0.04
+				local base = Vector3.new(mid.X, gy, mid.Z) + n * LIFT_WALL
 				local look = CFrame.lookAt(base, base + n)
 				carrier("WallDirt", look * CFrame.new(0, 2.35, 0), Vector3.new(width, 5, 0.05), TEX.foot, Enum.NormalId.Front).Parent = grime
 				feet += 1
@@ -142,7 +146,7 @@ for bi, model in buildings do
 						local check = workspace:Raycast(Vector3.new(mid.X, y, mid.Z) + n * 4, -n * 10, wallParams)
 						if check and math.abs((check.Position - mid):Dot(n)) < 0.6 then
 							local w = math.min(width, rng:NextNumber(8, 16))
-							local p = Vector3.new(mid.X, y, mid.Z) + n * 0.05 + along * rng:NextNumber(-(width - w) / 2, (width - w) / 2)
+							local p = Vector3.new(mid.X, y, mid.Z) + n * (LIFT_WALL + 0.01) + along * rng:NextNumber(-(width - w) / 2, (width - w) / 2)
 							carrier("RainStreaks", CFrame.lookAt(p, p + n), Vector3.new(w, h, 0.05), TEX.streak, Enum.NormalId.Front).Parent = grime
 							streaks += 1
 						end
@@ -194,6 +198,7 @@ for _, road in roads do
 	local length = math.max(s.X, s.Z)
 	local axis = if alongX then road.CFrame.RightVector else road.CFrame.LookVector
 	local across = if alongX then road.CFrame.LookVector else road.CFrame.RightVector
+	local placed = {} -- this road's decals: a puddle keeps 9 studs from them (no overlapping layers)
 	local t = -length / 2 + 35
 	while t < length / 2 - 35 do
 		local roll = rng:NextNumber()
@@ -206,7 +211,7 @@ for _, road in roads do
 		local hit = topIs(road, p)
 		if hit then
 			local size = if kind == "manhole" then 3.4 elseif kind == "oil" then rng:NextNumber(4, 6.5) else rng:NextNumber(9, 14)
-			local cf = CFrame.new(hit + Vector3.new(0, 0.03, 0)) * CFrame.Angles(0, rng:NextNumber(0, math.pi * 2), 0)
+			local cf = CFrame.new(hit + Vector3.new(0, LIFT_ROAD, 0)) * CFrame.Angles(0, rng:NextNumber(0, math.pi * 2), 0)
 			local part = carrier(if kind == "manhole" then "Manhole" elseif kind == "oil" then "OilStain" else "RoadPatch", cf,
 				Vector3.new(size, 0.05, size), TEX[kind], Enum.NormalId.Top)
 			if kind == "patch" then
@@ -215,6 +220,7 @@ for _, road in roads do
 				part.Decal.Transparency = 0.25
 			end
 			part.Parent = grime
+			table.insert(placed, hit)
 			if kind == "manhole" then
 				manholes += 1
 				if steams < 14 and rng:NextNumber() < 0.3 then
@@ -262,6 +268,11 @@ for _, road in roads do
 		local side = if rng:NextNumber() < 0.5 then -1 else 1
 		p = road.Position + axis * rng:NextNumber(-length / 2 + 40, length / 2 - 40) + across * side * (width / 2 - rng:NextNumber(4.5, 7))
 		hit = topIs(road, p)
+		for _, q in placed do
+			if hit and (q - hit).Magnitude < 9 then
+				hit = nil
+			end
+		end
 		if hit then
 			break
 		end
@@ -269,21 +280,27 @@ for _, road in roads do
 	do
 		if hit then
 			puddleCount += 1
-			local m = Instance.new("Model")
+			local m = PUDDLE:Clone()
 			m.Name = "Puddle"
-			for i = 1, rng:NextInteger(2, 3) do
-				local c = Instance.new("Part")
-				c.Name = "Wet"
-				c.Shape = Enum.PartType.Cylinder
-				local dia = rng:NextNumber(3.5, 7)
-				c.Size = Vector3.new(0.05, dia, dia)
-				local o = axis * rng:NextNumber(-3, 3) + across * rng:NextNumber(-1, 1)
-				c.CFrame = CFrame.new(hit + o + Vector3.new(0, 0.025 + i * 0.012, 0)) * CFrame.Angles(0, 0, math.rad(90))
-				c.Material = Enum.Material.Asphalt
-				c.MaterialVariant = "CL_AsphaltWet"
-				c.Color = ASPHALT
-				quiet(c)
-				c.Parent = m
+			local _, size = m:GetBoundingBox()
+			m:ScaleTo(m:GetScale() * rng:NextNumber(4.5, 7.5) / math.max(size.X, size.Z))
+			local bcf, bsize = m:GetBoundingBox()
+			local lift = m:GetPivot().Position.Y - (bcf.Position.Y - bsize.Y / 2)
+			m:PivotTo(CFrame.new(hit + Vector3.new(0, lift + LIFT_ROAD, 0)) * CFrame.Angles(0, rng:NextNumber(0, math.pi * 2), 0))
+			-- the pavement slabs overlap the road's edge: step it in until its outer edge lands on asphalt
+			local toKerb = across * math.sign((hit - road.Position):Dot(across))
+			local _, footprint = m:GetBoundingBox()
+			local reach = math.max(footprint.X, footprint.Z) / 2 + 1
+			for _ = 1, 12 do
+				if topIs(road, m:GetPivot().Position + toKerb * reach) then
+					break
+				end
+				m:PivotTo(m:GetPivot() - toKerb)
+			end
+			for _, part in m:GetDescendants() do
+				if part:IsA("BasePart") then
+					quiet(part)
+				end
 			end
 			m.Parent = puddles
 		end
