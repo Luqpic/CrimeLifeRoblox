@@ -1,7 +1,7 @@
 ---
 type: decision
 tags: [decision, weapons, combat, melee]
-updated: 2026-12-09
+updated: 2026-12-12
 sources: ["CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Remove-Sniper.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Loadout-Melee-Shotgun-Sniper.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Loadout-Expansion-10-New-Guns.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Shotgun-Kill-Knockback.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Knife-Bleed-Melee.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Eight-New-Pistols-And-Shotguns.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Kill-Toast-Title-Buy-To-Equip-Knife-Backstab.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-RPG-Gamepass-Launcher.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Viewmodel-KeyframeSequence-Export.md", "CLAUDE.md (How to work in this project, rule 7)"]
 ---
 
@@ -100,3 +100,6 @@ Claude's calls:
 
 ## Players knocked down (2026-12-10)
 [[70 Batches/2026-12-10 Crew AI Bodyguard Revive Commands Strip Outlines|2026-12-10 Crew AI Bodyguard Revive Commands Strip Outlines]]. Picker "Revive you". A player is downed only when their crew can save them (a member within 90 studs, not a force field, not seated, once a minute); otherwise death as before. Downed: crawl at 4, tools away, the next hit kills, 20 s to bleed out.
+
+## A gun's sound type comes from its recording's label (2026-12-12)
+- CLAP's score alone put pistols, a machine gun, impacts and a silenced shot in the shotgun pool. A recording must be labelled as its gun type by its uploader before CLAP ranks it; correct type comes before variety (every gun gets its own recording before spare takes are handed out). [[70 Batches/2026-12-12 Gunshot Sounds Recheck|2026-12-12 Gunshot Sounds Recheck]]

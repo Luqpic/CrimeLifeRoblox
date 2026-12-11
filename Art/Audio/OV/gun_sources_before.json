@@ -1,0 +1,807 @@
+{
+ "Glock 17": {
+  "id": "4d2c3e23-686f-4e9c-a024-1723ac191ce9",
+  "title": "Gunshot001",
+  "tags": [
+   "gun",
+   "gunshot",
+   "industrial",
+   "machine",
+   "pistol"
+  ]
+ },
+ "PB": {
+  "id": "ff728bdc-769e-4b70-9d27-e6cea73b4da1",
+  "title": "9mm_gunshot.wav",
+  "tags": [
+   "9mm",
+   "gun",
+   "gun-shot",
+   "handgun",
+   "pistol",
+   "police"
+  ]
+ },
+ "USP Compact": {
+  "id": "345725d4-3f95-4d9f-b9c3-30f7c89ae96c",
+  "title": "Single Pistol Gunshot 2.wav",
+  "tags": [
+   "Gunshot",
+   "Handgun",
+   "Pistol"
+  ]
+ },
+ "Compact Pistol": {
+  "id": "31dff816-629d-454d-a5d4-77f0e0faf944",
+  "title": "Gunshots",
+  "tags": [
+   "gunshot",
+   "gunshots",
+   "shot"
+  ]
+ },
+ "SIG M17": {
+  "id": "dbec7542-53b8-4674-a2a3-09ab8609e726",
+  "title": "M9_noisegate-17.80.wav",
+  "tags": [
+   "9mm",
+   "dry",
+   "firing",
+   "gun",
+   "gunshot",
+   "pistol",
+   "shooting",
+   "shot",
+   "weapon"
+  ]
+ },
+ "MP443": {
+  "id": "8c43153c-2bf2-4d48-aa59-f8f954bb3ff4",
+  "title": "357 Magnum Ext.wav",
+  "tags": [
+   "357-Magnum",
+   "Exterior",
+   "Firearm",
+   "Firearms",
+   "Gun",
+   "Handgun",
+   "Pistol",
+   "Shots",
+   "Weapon"
+  ]
+ },
+ "M1911": {
+  "id": "d7248ae6-16e3-4a0c-89a0-d9195dd54166",
+  "title": "Flare Pistol- Gunshot",
+  "tags": [
+   "Firearm",
+   "Flare",
+   "FlarePistol",
+   "Gun",
+   "Orion",
+   "Pistol"
+  ]
+ },
+ "M45A1": {
+  "id": "fbe219bd-a886-4526-9ebc-23225aa3f7d2",
+  "title": "Gunshot_002.wav",
+  "tags": [
+   "9mm",
+   "blank",
+   "discharge",
+   "gun",
+   "gun-shot",
+   "gunshot",
+   "indoors",
+   "loud",
+   "pistol",
+   "shooting",
+   "shot",
+   "weapon"
+  ]
+ },
+ "Competition Pistol": {
+  "id": "706ce254-8491-4828-8ee8-fe60173a4131",
+  "title": "AR15 pistol shot",
+  "tags": [
+   "ar15",
+   "firing",
+   "gun",
+   "gunshot",
+   "handgun",
+   "pistol",
+   "shooting",
+   "shot",
+   "sidearm",
+   "weapon"
+  ]
+ },
+ "Smart Pistol": {
+  "id": "aa8b517e-339e-4d27-ad90-1aad20d1423f",
+  "title": "Gunshot_001.wav",
+  "tags": [
+   "9mm",
+   "blank",
+   "discharge",
+   "gun",
+   "gun-shot",
+   "gunshot",
+   "indoors",
+   "loud",
+   "pistol",
+   "shooting",
+   "shot",
+   "weapon"
+  ]
+ },
+ "Glock 18": {
+  "id": "c9a596cc-5b56-458e-93a1-62e23f16e078",
+  "title": "PPSh Shooting.wav",
+  "tags": [
+   "firing",
+   "gun",
+   "ppsh",
+   "PPSh-41",
+   "shooting",
+   "smg",
+   "weapon"
+  ]
+ },
+ "Machine Pistol": {
+  "id": "5475c789-ffb6-40c5-85ee-9a40a680848a",
+  "title": "Gun Battle Short.wav",
+  "tags": [
+   "Ammo",
+   "Auto",
+   "Automatic",
+   "Banging",
+   "Battle",
+   "Bullets",
+   "Explode",
+   "Explosion",
+   "Fast",
+   "Fire",
+   "Gun",
+   "Gunshot",
+   "Loud",
+   "Machine",
+   "Pistol",
+   "Rattle",
+   "Rifle",
+   "Scary",
+   "Scream",
+   "Shaking",
+   "Tank",
+   "Weapon",
+   "Weaponfire"
+  ]
+ },
+ "APS": {
+  "id": "4d2c3e23-686f-4e9c-a024-1723ac191ce9",
+  "title": "Gunshot001",
+  "tags": [
+   "gun",
+   "gunshot",
+   "industrial",
+   "machine",
+   "pistol"
+  ]
+ },
+ "Deagle": {
+  "id": "fa3fa92a-d2b8-41a8-a1ef-dd0bd3f2c217",
+  "title": "Rossi-Revolver_96kHz-24bit.wav",
+  "tags": [
+   "gun",
+   "gunshot",
+   "revolver",
+   "shot"
+  ]
+ },
+ "Mateba 2006M": {
+  "id": "edd50215-9853-4ab1-8a02-5883a63b67f3",
+  "title": "Revolver calibre 38 - v\u00e1rios disparos_01",
+  "tags": [
+   "armas",
+   "gun",
+   "gunshot",
+   "pistol",
+   "revolver",
+   "shooting",
+   "shot",
+   "tiros"
+  ]
+ },
+ "S&W 29": {
+  "id": "e324a70b-95fb-46cd-b1e1-e60131c93042",
+  "title": "Weapon_Revolver_Shots_Stereo.wav",
+  "tags": [
+   "fire",
+   "gun",
+   "gunshot",
+   "h5",
+   "hammer",
+   "handun",
+   "pistol",
+   "revolver",
+   "shot",
+   "trigger",
+   "weapon",
+   "zoom"
+  ]
+ },
+ "Magnum Revolver": {
+  "id": "74beb19b-b190-4234-8ea4-5bfe93e53d18",
+  "title": "snub_nose_357_magnum_noisegate-17.80.wav",
+  "tags": [
+   "dry",
+   "fire",
+   "firing",
+   "gun",
+   "gunshot",
+   "magnum",
+   "pistol",
+   "revolver",
+   "shooting",
+   "shot",
+   "weapon"
+  ]
+ },
+ "Snub Revolver": {
+  "id": "22530c60-046b-4dc1-9dc9-ba636ac6c46f",
+  "title": "Gunshot Revolver 22.wav",
+  "tags": [
+   "22",
+   "gun",
+   "gun-shot",
+   "shots"
+  ]
+ },
+ "Heavy Pistol": {
+  "id": "c1065a76-d281-4c36-827e-bbf7c8127440",
+  "title": "44 Magnum Remixed.wav",
+  "tags": [
+   "44-MAGUM",
+   "SCHOOL-PROJECT",
+   "gun",
+   "revolver"
+  ]
+ },
+ "Silenced Pistol": {
+  "id": "28e8b62a-be8c-411e-9b6b-5b8ddbd24fba",
+  "title": "Silenced Pistol Layered (Powerful)",
+  "tags": [
+   "Design",
+   "Silenced",
+   "Sound",
+   "firearms",
+   "gun",
+   "handgun",
+   "pistol",
+   "powerful",
+   "weapon"
+  ]
+ },
+ "MP5-SD": {
+  "id": "9e339105-3ecc-43b5-9378-c3120108bed6",
+  "title": "Silenced Gunshot 3.wav",
+  "tags": [
+   "Firearm",
+   "Silenced",
+   "Suppressed"
+  ]
+ },
+ "MP9": {
+  "id": "0662ac66-799b-45bb-a642-5bcfb325c526",
+  "title": "SMG Firing 04.wav",
+  "tags": [
+   "gun",
+   "guns",
+   "shooting",
+   "shot",
+   "weapon"
+  ]
+ },
+ "MP5": {
+  "id": "e8e4c902-1922-4138-9aa7-f0c66ef96262",
+  "title": "SMG Firing 02.wav",
+  "tags": [
+   "gun",
+   "guns",
+   "shooting",
+   "shot",
+   "weapon"
+  ]
+ },
+ "Kriss Vector": {
+  "id": "c9a596cc-5b56-458e-93a1-62e23f16e078",
+  "title": "PPSh Shooting.wav",
+  "tags": [
+   "firing",
+   "gun",
+   "ppsh",
+   "PPSh-41",
+   "shooting",
+   "smg",
+   "weapon"
+  ]
+ },
+ "MAC-10": {
+  "id": "c52e276d-03a5-4a93-aaed-54271890baa7",
+  "title": "SMG Firing 03.wav",
+  "tags": [
+   "gun",
+   "guns",
+   "shooting",
+   "shot",
+   "weapon"
+  ]
+ },
+ "Sig MPX": {
+  "id": "2725ca06-f725-4f9e-ba8e-0adb844abd18",
+  "title": "M3 Grease Gun Firing",
+  "tags": [
+   "grease",
+   "greasegun",
+   "gun",
+   "shot",
+   "smg",
+   "weapon"
+  ]
+ },
+ "FN P-90": {
+  "id": "7d348bc5-2309-4033-9d92-e01dac2ec696",
+  "title": "Thompson SMG Shot",
+  "tags": [
+   "gun",
+   "gunshot",
+   "military",
+   "rifle",
+   "shot",
+   "smg",
+   "submachine",
+   "thompson"
+  ]
+ },
+ "AK47": {
+  "id": "929a3285-7c62-4331-923c-b0a807f0864f",
+  "title": "Shot Rifle 39 mm.wav",
+  "tags": [
+   "ak47",
+   "automatic",
+   "firing",
+   "gun",
+   "military",
+   "rifle",
+   "shooting",
+   "shot",
+   "soundeffect",
+   "soundesign",
+   "weapon"
+  ]
+ },
+ "AKM": {
+  "id": "1283f091-def8-4685-bed1-329f372f1c8b",
+  "title": "Medium AR 5.wav",
+  "tags": [
+   "Automatic",
+   "Gunshot",
+   "Rifle"
+  ]
+ },
+ "AUG A-3": {
+  "id": "b768aec1-6bb1-45d0-904b-6b7278b831d9",
+  "title": "Medium AR 4.wav",
+  "tags": [
+   "Automatic",
+   "Gunshot",
+   "Rifle"
+  ]
+ },
+ "Scar L": {
+  "id": "6e32ef42-463f-4f1c-9125-5afd0e3208f6",
+  "title": "30-30 Lever Rifle Gunshot 2.wav",
+  "tags": [
+   "30-30",
+   "Colorado",
+   "Lever",
+   "REVERB",
+   "Shooting",
+   "Southern",
+   "action",
+   "army",
+   "firing",
+   "gun",
+   "military",
+   "mountainous",
+   "rifle",
+   "shooting",
+   "shot",
+   "terrain",
+   "war"
+  ]
+ },
+ "AR-18": {
+  "id": "5475c789-ffb6-40c5-85ee-9a40a680848a",
+  "title": "Gun Battle Short.wav",
+  "tags": [
+   "Ammo",
+   "Auto",
+   "Automatic",
+   "Banging",
+   "Battle",
+   "Bullets",
+   "Explode",
+   "Explosion",
+   "Fast",
+   "Fire",
+   "Gun",
+   "Gunshot",
+   "Loud",
+   "Machine",
+   "Pistol",
+   "Rattle",
+   "Rifle",
+   "Scary",
+   "Scream",
+   "Shaking",
+   "Tank",
+   "Weapon",
+   "Weaponfire"
+  ]
+ },
+ "M16A1": {
+  "id": "7530108f-727b-4ad9-ba4b-dbca80ac28b0",
+  "title": "Assault rifle suppressor gunshot.",
+  "tags": [
+   "audacity",
+   "crap",
+   "gun",
+   "Gunshot",
+   "pew",
+   "Rifle",
+   "shoot",
+   "shot",
+   "silencer",
+   "suppressor",
+   "weapon"
+  ]
+ },
+ "AR Carbine": {
+  "id": "389d6ea2-feb1-470b-b12e-92f4080ffdd5",
+  "title": "Gunshot",
+  "tags": [
+   "army",
+   "attack",
+   "battle",
+   "bullet",
+   "firing",
+   "gun",
+   "gun-shot",
+   "gunshot",
+   "handgun",
+   "military",
+   "pistol",
+   "rifle",
+   "shoot",
+   "shooting",
+   "shot",
+   "sniper",
+   "war",
+   "warfare",
+   "weapon"
+  ]
+ },
+ "Tactical Carbine": {
+  "id": "3337ac90-b455-42d6-bf74-76c8d9e66f0b",
+  "title": "Ak47 or pistol gunfire identify",
+  "tags": [
+   "ak47",
+   "bullet",
+   "crime-scene",
+   "field-recording",
+   "firing",
+   "gun",
+   "gunfire",
+   "gunshot",
+   "handgun",
+   "long-gun",
+   "military",
+   "pistol",
+   "rifle",
+   "shoot",
+   "shooting",
+   "shot",
+   "shotgun",
+   "weapon"
+  ]
+ },
+ "Classic Rifle": {
+  "id": null,
+  "title": null,
+  "tags": []
+ },
+ "AMB-17": {
+  "id": null,
+  "title": null,
+  "tags": []
+ },
+ "HCAR": {
+  "id": null,
+  "title": null,
+  "tags": []
+ },
+ "HK G3": {
+  "id": "08cfbf1c-59a5-4aec-8cf2-d0f91ba7cfea",
+  "title": "Rifle Gun Shot 02.wav",
+  "tags": [
+   "Attack",
+   "Fire",
+   "Firing",
+   "Game",
+   "Gun",
+   "Hunt",
+   "Rifle",
+   "Shoot",
+   "Shot",
+   "Sniper",
+   "Sniper-rifle",
+   "Target",
+   "Trenches",
+   "Warfare",
+   "Weapon",
+   "attack",
+   "fire",
+   "firing",
+   "game",
+   "gun",
+   "hunt",
+   "rifle",
+   "shoot",
+   "shot",
+   "sniper",
+   "sniper-rifle",
+   "target",
+   "trenches",
+   "warfare",
+   "weapon"
+  ]
+ },
+ "M14 EBR": {
+  "id": "395b9ac7-ae45-4d08-97bb-f2d14044b62f",
+  "title": "Rifle kaliber 6.5-55 compressed the spike by 12 dB.wav",
+  "tags": [
+   "explosion",
+   "fire",
+   "firing",
+   "gun",
+   "gunshot",
+   "hunt",
+   "projectile",
+   "rifle",
+   "shoot",
+   "shooting",
+   "shot",
+   "weapon"
+  ]
+ },
+ "Battle Rifle": {
+  "id": "d22abaa7-9202-4f87-887e-017cdd483537",
+  "title": "barreta M9 shot",
+  "tags": [
+   "M9",
+   "barreta",
+   "blood",
+   "gun",
+   "rifle",
+   "shot",
+   "sniper",
+   "sound",
+   "war"
+  ]
+ },
+ "DMR": {
+  "id": "33ab6fb2-7585-4eb3-b7b5-0f697f9d4a42",
+  "title": "REC_1_H4NFAR_STR.wav",
+  "tags": [
+   "12-guage",
+   "45",
+   "9mm",
+   "Gunshot",
+   "Gun-shot",
+   "rifle",
+   "sks"
+  ]
+ },
+ "M249": {
+  "id": "f27a5c49-99aa-4119-b9ac-695e96581e2f",
+  "title": "Machine Gun.wav",
+  "tags": [
+   "Ammo",
+   "Auto-Cannon",
+   "Automatic",
+   "Ballistic",
+   "Explosion",
+   "Gunshot",
+   "Machine-Gun",
+   "Shotgun",
+   "Shots"
+  ]
+ },
+ "Mossberg 590": {
+  "id": "7c4dc5da-1bb6-454f-b23e-6ae54a30a3cd",
+  "title": "S19-13 Classic western shotgun blast with reverb.wav",
+  "tags": [
+   "35mm-Mag",
+   "GUNS",
+   "Optical",
+   "SHOTGUN",
+   "Vintage"
+  ]
+ },
+ "Benelli M4": {
+  "id": "32f73617-6692-4e9d-a166-df14e699e304",
+  "title": "Shotgun_A1.wav",
+  "tags": [
+   "firearms",
+   "gun",
+   "gun-shot",
+   "gunshot",
+   "shell",
+   "shot",
+   "shotgun",
+   "synthesized"
+  ]
+ },
+ "Itacha Mag-10": {
+  "id": "c2d7c107-d7f6-468c-83aa-2643e5a6655f",
+  "title": "Shotgun Blast 1",
+  "tags": [
+   "bomb",
+   "experimental",
+   "explosion",
+   "shotgun",
+   "sound",
+   "soundeffect"
+  ]
+ },
+ "Spas 12": {
+  "id": "add1395f-5231-448e-b2db-68fecfdebcda",
+  "title": "Shotgun_A3.wav",
+  "tags": [
+   "Explosion",
+   "Gunshot",
+   "Hit",
+   "Shooting",
+   "Shotgun"
+  ]
+ },
+ "SPAS-13": {
+  "id": null,
+  "title": null,
+  "tags": []
+ },
+ "MP-153": {
+  "id": "ff728bdc-769e-4b70-9d27-e6cea73b4da1",
+  "title": "9mm_gunshot.wav",
+  "tags": [
+   "9mm",
+   "gun",
+   "gun-shot",
+   "handgun",
+   "pistol",
+   "police"
+  ]
+ },
+ "Remington 870": {
+  "id": "ac4d3fcc-7af1-4b7d-bc56-2a0dad3b511b",
+  "title": "Guns & Explosions Album - Bullet Impact 21.wav",
+  "tags": [
+   "battle",
+   "blast",
+   "blowup",
+   "burst",
+   "chock",
+   "combatant",
+   "detonation",
+   "explosion",
+   "explosive",
+   "fantasy",
+   "fighting",
+   "film",
+   "game",
+   "gun",
+   "impact",
+   "martial",
+   "metal",
+   "military",
+   "mortar",
+   "powerful",
+   "revolver",
+   "shotgun",
+   "soundscape",
+   "tank",
+   "video",
+   "war",
+   "warrior",
+   "weapons"
+  ]
+ },
+ "Sawed-Off 870": {
+  "id": "f27a5c49-99aa-4119-b9ac-695e96581e2f",
+  "title": "Machine Gun.wav",
+  "tags": [
+   "Ammo",
+   "Auto-Cannon",
+   "Automatic",
+   "Ballistic",
+   "Explosion",
+   "Gunshot",
+   "Machine-Gun",
+   "Shotgun",
+   "Shots"
+  ]
+ },
+ "Pump Action": {
+  "id": "2678fedb-a6d1-4565-90a3-5413c822baf9",
+  "title": "shotgun with clink.mp3",
+  "tags": [
+   "blast",
+   "clink",
+   "fire",
+   "gun",
+   "release",
+   "shoot",
+   "shot",
+   "shotgun"
+  ]
+ },
+ "Trench Shotgun": {
+  "id": "289cd862-5d3d-4b9a-8aef-3bf95d3e2d1e",
+  "title": "Guns & Explosions Album - Bullet Impact 14.wav",
+  "tags": [
+   "battle",
+   "blast",
+   "blowup",
+   "burst",
+   "chock",
+   "combatant",
+   "detonation",
+   "explosion",
+   "explosive",
+   "fantasy",
+   "fighting",
+   "film",
+   "game",
+   "gun",
+   "impact",
+   "martial",
+   "metal",
+   "military",
+   "mortar",
+   "powerful",
+   "revolver",
+   "shotgun",
+   "soundscape",
+   "tank",
+   "video",
+   "war",
+   "warrior",
+   "weapons"
+  ]
+ },
+ "Double Barrel": {
+  "id": "94273e53-425c-430a-a357-0d716810a831",
+  "title": "Silenced Shot",
+  "tags": [
+   "shot",
+   "silenced",
+   "fire",
+   "firing",
+   "gun",
+   "projectile",
+   "shooting",
+   "pow",
+   "weaponry"
+  ]
+ }
+}

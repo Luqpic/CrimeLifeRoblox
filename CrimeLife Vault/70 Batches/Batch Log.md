@@ -1,7 +1,7 @@
 ---
 type: moc
 tags: [batch, moc]
-updated: 2026-12-11
+updated: 2026-12-12
 sources: ["git log of Luqpic/CrimeLifeRoblox"]
 ---
 
@@ -13,6 +13,7 @@ Before 2026-11-14 every change was a change log (`FPSSystem/*.md`, `RobberySyste
 
 | Date | Place | Batch | What |
 |---|---|---|---|
+| 2026-12-12 | City (local file `Crimelife city .rbxl`, **saved by Claude**) | [[70 Batches/2026-12-12 Gunshot Sounds Recheck|2026-12-12 Gunshot Sounds Recheck]] | Every gun's shot traced to its source recording: 6 of 11 shotguns were pistols, a machine gun, bullet impacts or a silenced shot. Class pools now only take recordings labelled as that gun type; 23 guns redone, 31 kept; 3 files a gun, none shared; 130 uploads, 200 Sounds re-pointed, credits +14 |
 | 2026-12-11 | City (local file `Crimelife city .rbxl`, **saved by Claude**) | [[70 Batches/2026-12-11 Crew Levels Ryder Clips Car Hops Carry Grips Soft Alarm|2026-12-11 Crew Levels Ryder Clips Car Hops Carry Grips Soft Alarm]] | Crew levels on plates and the crew HUD (chip + XP line); Ryder's own idle, strut and run; crew jump and fall and the car hop in / climb out from OBT's clips, live; the supply carry clip with six fitted grips (camera hugged); the softer alarm uploaded; look-alike redesign declined. A looping diagnostic hung Studio (reopened, finished). City 498 / 498, heist 787 / 788 (a light-fade timing flake) |
 | 2026-12-11 | City (cloud **Crimelife Map**, saved by Claude, place version 15) | [[70 Batches/2026-12-11 Ryder Crew Jumps Street Originals Soft Alarm Car Unstick OBT Driving Carry|2026-12-11 Ryder Crew Jumps Street Originals Soft Alarm Car Unstick OBT Driving Carry]] | Crew never carried off mid-rob; a stopped car stays pass-through while anyone is inside it (walk out from under); 69 kerb doubles back to the map's own hydrant and bin; the bank alarm local and quieter (softer CC0 loop ready, upload blocked); OBT's hop in / climb out ported (dormant until its 4 clips exist), lean / look-back / boost layers gone, both hands on the wheel; carry and crew jump / fall hooks. Clips blocked: Blender closed, the Mac's DNS down. City 497 / 498 (a Bank slab left by the z-fight sweep, fixed), heist 788 / 0 |
 | 2026-12-11 | City (local file `Crimelife city.rbxl`, **saved by Claude**, allowed) | [[70 Batches/2026-12-11 Creator Store Props Z-Fighting Day Night|2026-12-11 Creator Store Props Z-Fighting Day Night]] | Kerb props, puddles and pigeons swapped to Creator Store models, flower pots gone; z-fighting fixed across the world (18,608 parts stepped at most 0.36 studs, 33 duplicates quarantined, 0 visible pairs) and guarded by `ZFighting_Test`; a 24-minute day and night (living sky, keyframed light, lamps at dusk, rain over any hour), a clock in the Roblox top-bar row, admin SKIP TIME. City 496 / 496, heist 788 / 0 |

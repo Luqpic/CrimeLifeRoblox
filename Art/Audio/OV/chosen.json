@@ -1586,5 +1586,10 @@
   "best": 5.32,
   "cuts": 14,
   "recordings": 14
+ },
+ "guns": {
+  "kept": 31,
+  "new": 23,
+  "round": 2
  }
 }

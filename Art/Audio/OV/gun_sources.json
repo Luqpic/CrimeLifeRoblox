@@ -1,0 +1,2304 @@
+{
+ "Glock 17": {
+  "class": "PistolLight",
+  "id": "4d2c3e23-686f-4e9c-a024-1723ac191ce9",
+  "title": "Gunshot001",
+  "creator": "mitchelk",
+  "tags": [
+   "gun",
+   "gunshot",
+   "industrial",
+   "machine",
+   "pistol"
+  ],
+  "kept": true,
+  "session_shared_with": [],
+  "takes": [
+   {
+    "source": "4d2c3e23-686f-4e9c-a024-1723ac191ce9",
+    "title": "Gunshot001",
+    "cut": "4d2c3e23-686f-4e9c-a024-1723ac191ce9_0_one16.wav",
+    "z": 4.99,
+    "pitch": 1.0
+   },
+   {
+    "source": "4d2c3e23-686f-4e9c-a024-1723ac191ce9",
+    "title": "Gunshot001",
+    "cut": "4d2c3e23-686f-4e9c-a024-1723ac191ce9_0_one16.wav",
+    "z": 4.99,
+    "pitch": 0.96
+   },
+   {
+    "source": "4d2c3e23-686f-4e9c-a024-1723ac191ce9",
+    "title": "Gunshot001",
+    "cut": "4d2c3e23-686f-4e9c-a024-1723ac191ce9_0_one16.wav",
+    "z": 4.99,
+    "pitch": 1.04
+   }
+  ]
+ },
+ "PB": {
+  "class": "PistolLight",
+  "id": "ff728bdc-769e-4b70-9d27-e6cea73b4da1",
+  "title": "9mm_gunshot.wav",
+  "creator": "mnslugger20",
+  "tags": [
+   "9mm",
+   "gun",
+   "gun-shot",
+   "handgun",
+   "pistol",
+   "police"
+  ],
+  "kept": true,
+  "session_shared_with": [],
+  "takes": [
+   {
+    "source": "ff728bdc-769e-4b70-9d27-e6cea73b4da1",
+    "title": "9mm_gunshot.wav",
+    "cut": "ff728bdc-769e-4b70-9d27-e6cea73b4da1_0_one16.wav",
+    "z": 4.96,
+    "pitch": 1.0
+   },
+   {
+    "source": "ff728bdc-769e-4b70-9d27-e6cea73b4da1",
+    "title": "9mm_gunshot.wav",
+    "cut": "ff728bdc-769e-4b70-9d27-e6cea73b4da1_0_one16.wav",
+    "z": 4.96,
+    "pitch": 0.96
+   },
+   {
+    "source": "ff728bdc-769e-4b70-9d27-e6cea73b4da1",
+    "title": "9mm_gunshot.wav",
+    "cut": "ff728bdc-769e-4b70-9d27-e6cea73b4da1_0_one16.wav",
+    "z": 4.96,
+    "pitch": 1.04
+   }
+  ]
+ },
+ "USP Compact": {
+  "class": "PistolLight",
+  "id": "345725d4-3f95-4d9f-b9c3-30f7c89ae96c",
+  "title": "Single Pistol Gunshot 2.wav",
+  "creator": "morganpurkis",
+  "tags": [
+   "Gunshot",
+   "Handgun",
+   "Pistol"
+  ],
+  "kept": true,
+  "session_shared_with": [],
+  "takes": [
+   {
+    "source": "345725d4-3f95-4d9f-b9c3-30f7c89ae96c",
+    "title": "Single Pistol Gunshot 2.wav",
+    "cut": "345725d4-3f95-4d9f-b9c3-30f7c89ae96c_0_one16.wav",
+    "z": 4.84,
+    "pitch": 1.0
+   },
+   {
+    "source": "345725d4-3f95-4d9f-b9c3-30f7c89ae96c",
+    "title": "Single Pistol Gunshot 2.wav",
+    "cut": "345725d4-3f95-4d9f-b9c3-30f7c89ae96c_0_one16.wav",
+    "z": 4.84,
+    "pitch": 0.96
+   },
+   {
+    "source": "345725d4-3f95-4d9f-b9c3-30f7c89ae96c",
+    "title": "Single Pistol Gunshot 2.wav",
+    "cut": "345725d4-3f95-4d9f-b9c3-30f7c89ae96c_0_one16.wav",
+    "z": 4.84,
+    "pitch": 1.04
+   }
+  ]
+ },
+ "Compact Pistol": {
+  "class": "PistolLight",
+  "id": "e41c6d70-2051-4b11-a714-8ba9ec6f2d1c",
+  "title": "9 mm blend pistol with added omph.wav",
+  "creator": "alexkandrell",
+  "tags": [
+   "9",
+   "big",
+   "fx",
+   "gun",
+   "mm",
+   "shot",
+   "single"
+  ],
+  "kept": false,
+  "session_shared_with": [],
+  "takes": [
+   {
+    "source": "e41c6d70-2051-4b11-a714-8ba9ec6f2d1c",
+    "title": "9 mm blend pistol with added omph.wav",
+    "cut": "e41c6d70-2051-4b11-a714-8ba9ec6f2d1c_0_one16.wav",
+    "z": 5.5,
+    "pitch": 1.0
+   },
+   {
+    "source": "e41c6d70-2051-4b11-a714-8ba9ec6f2d1c",
+    "title": "9 mm blend pistol with added omph.wav",
+    "cut": "e41c6d70-2051-4b11-a714-8ba9ec6f2d1c_0_one16.wav",
+    "z": 5.5,
+    "pitch": 0.96
+   },
+   {
+    "source": "e41c6d70-2051-4b11-a714-8ba9ec6f2d1c",
+    "title": "9 mm blend pistol with added omph.wav",
+    "cut": "e41c6d70-2051-4b11-a714-8ba9ec6f2d1c_0_one16.wav",
+    "z": 5.5,
+    "pitch": 1.04
+   }
+  ]
+ },
+ "SIG M17": {
+  "class": "PistolLight",
+  "id": "dbec7542-53b8-4674-a2a3-09ab8609e726",
+  "title": "M9_noisegate-17.80.wav",
+  "creator": "DarkShroom",
+  "tags": [
+   "9mm",
+   "dry",
+   "firing",
+   "gun",
+   "gunshot",
+   "pistol",
+   "shooting",
+   "shot",
+   "weapon"
+  ],
+  "kept": true,
+  "session_shared_with": [],
+  "takes": [
+   {
+    "source": "dbec7542-53b8-4674-a2a3-09ab8609e726",
+    "title": "M9_noisegate-17.80.wav",
+    "cut": "dbec7542-53b8-4674-a2a3-09ab8609e726_0_one16.wav",
+    "z": 4.42,
+    "pitch": 1.0
+   },
+   {
+    "source": "dbec7542-53b8-4674-a2a3-09ab8609e726",
+    "title": "M9_noisegate-17.80.wav",
+    "cut": "dbec7542-53b8-4674-a2a3-09ab8609e726_0_one16.wav",
+    "z": 4.42,
+    "pitch": 0.96
+   },
+   {
+    "source": "dbec7542-53b8-4674-a2a3-09ab8609e726",
+    "title": "M9_noisegate-17.80.wav",
+    "cut": "dbec7542-53b8-4674-a2a3-09ab8609e726_0_one16.wav",
+    "z": 4.42,
+    "pitch": 1.04
+   }
+  ]
+ },
+ "MP443": {
+  "class": "PistolLight",
+  "id": "3f68e18f-3fc5-4e94-bea0-dd3097849520",
+  "title": "[SEMI-RAW] P38 AC42 Shot (4)",
+  "creator": "smill.and.welson",
+  "tags": [
+   "9mm",
+   "9x19mm",
+   "ac42",
+   "fire",
+   "firing",
+   "german",
+   "germany",
+   "great-northwest-weaponry",
+   "gun",
+   "gun-shot",
+   "gunfire",
+   "gunshot",
+   "p38",
+   "pistol",
+   "shoot",
+   "shooting",
+   "shot",
+   "walther",
+   "ww2",
+   "wwii"
+  ],
+  "kept": false,
+  "session_shared_with": [],
+  "takes": [
+   {
+    "source": "3f68e18f-3fc5-4e94-bea0-dd3097849520",
+    "title": "[SEMI-RAW] P38 AC42 Shot (4)",
+    "cut": "3f68e18f-3fc5-4e94-bea0-dd3097849520_0_one16.wav",
+    "z": 5.26,
+    "pitch": 1.0
+   },
+   {
+    "source": "3f68e18f-3fc5-4e94-bea0-dd3097849520",
+    "title": "[SEMI-RAW] P38 AC42 Shot (4)",
+    "cut": "3f68e18f-3fc5-4e94-bea0-dd3097849520_0_one16.wav",
+    "z": 5.26,
+    "pitch": 0.96
+   },
+   {
+    "source": "3f68e18f-3fc5-4e94-bea0-dd3097849520",
+    "title": "[SEMI-RAW] P38 AC42 Shot (4)",
+    "cut": "3f68e18f-3fc5-4e94-bea0-dd3097849520_0_one16.wav",
+    "z": 5.26,
+    "pitch": 1.04
+   }
+  ]
+ },
+ "M1911": {
+  "class": "PistolLight",
+  "id": "acbc1ebe-252a-4965-8d8c-2e8a47641199",
+  "title": "Vektor CP1",
+  "creator": "areniporgen",
+  "tags": [
+   "9mm",
+   "gun",
+   "gunshot",
+   "pistol",
+   "weapon"
+  ],
+  "kept": false,
+  "session_shared_with": [],
+  "takes": [
+   {
+    "source": "acbc1ebe-252a-4965-8d8c-2e8a47641199",
+    "title": "Vektor CP1",
+    "cut": "acbc1ebe-252a-4965-8d8c-2e8a47641199_0_one16.wav",
+    "z": 5.19,
+    "pitch": 1.0
+   },
+   {
+    "source": "acbc1ebe-252a-4965-8d8c-2e8a47641199",
+    "title": "Vektor CP1",
+    "cut": "acbc1ebe-252a-4965-8d8c-2e8a47641199_0_one16.wav",
+    "z": 5.19,
+    "pitch": 0.96
+   },
+   {
+    "source": "acbc1ebe-252a-4965-8d8c-2e8a47641199",
+    "title": "Vektor CP1",
+    "cut": "acbc1ebe-252a-4965-8d8c-2e8a47641199_0_one16.wav",
+    "z": 5.19,
+    "pitch": 1.04
+   }
+  ]
+ },
+ "M45A1": {
+  "class": "PistolLight",
+  "id": "fbe219bd-a886-4526-9ebc-23225aa3f7d2",
+  "title": "Gunshot_002.wav",
+  "creator": "Brokenphono",
+  "tags": [
+   "9mm",
+   "blank",
+   "discharge",
+   "gun",
+   "gun-shot",
+   "gunshot",
+   "indoors",
+   "loud",
+   "pistol",
+   "shooting",
+   "shot",
+   "weapon"
+  ],
+  "kept": true,
+  "session_shared_with": [
+   "Smart Pistol"
+  ],
+  "takes": [
+   {
+    "source": "fbe219bd-a886-4526-9ebc-23225aa3f7d2",
+    "title": "Gunshot_002.wav",
+    "cut": "fbe219bd-a886-4526-9ebc-23225aa3f7d2_0_one16.wav",
+    "z": 4.25,
+    "pitch": 1.0
+   },
+   {
+    "source": "fbe219bd-a886-4526-9ebc-23225aa3f7d2",
+    "title": "Gunshot_002.wav",
+    "cut": "fbe219bd-a886-4526-9ebc-23225aa3f7d2_0_one16.wav",
+    "z": 4.25,
+    "pitch": 0.96
+   },
+   {
+    "source": "fbe219bd-a886-4526-9ebc-23225aa3f7d2",
+    "title": "Gunshot_002.wav",
+    "cut": "fbe219bd-a886-4526-9ebc-23225aa3f7d2_0_one16.wav",
+    "z": 4.25,
+    "pitch": 1.04
+   }
+  ]
+ },
+ "Competition Pistol": {
+  "class": "PistolLight",
+  "id": "b68d6861-38b0-4c51-bfcb-6ddcf4db6ddd",
+  "title": "handgun-one-shot.wav",
+  "creator": "DeltaCode",
+  "tags": [
+   "army",
+   "attack",
+   "computer-generated",
+   "firing",
+   "gun",
+   "handgun",
+   "military",
+   "one-shot",
+   "pistol",
+   "rifle",
+   "shooting",
+   "shot",
+   "single-shot",
+   "war",
+   "warfare",
+   "weapon"
+  ],
+  "kept": false,
+  "session_shared_with": [],
+  "takes": [
+   {
+    "source": "b68d6861-38b0-4c51-bfcb-6ddcf4db6ddd",
+    "title": "handgun-one-shot.wav",
+    "cut": "b68d6861-38b0-4c51-bfcb-6ddcf4db6ddd_0_one16.wav",
+    "z": 4.84,
+    "pitch": 1.0
+   },
+   {
+    "source": "b68d6861-38b0-4c51-bfcb-6ddcf4db6ddd",
+    "title": "handgun-one-shot.wav",
+    "cut": "b68d6861-38b0-4c51-bfcb-6ddcf4db6ddd_0_one16.wav",
+    "z": 4.84,
+    "pitch": 0.96
+   },
+   {
+    "source": "b68d6861-38b0-4c51-bfcb-6ddcf4db6ddd",
+    "title": "handgun-one-shot.wav",
+    "cut": "b68d6861-38b0-4c51-bfcb-6ddcf4db6ddd_0_one16.wav",
+    "z": 4.84,
+    "pitch": 1.04
+   }
+  ]
+ },
+ "Smart Pistol": {
+  "class": "PistolLight",
+  "id": "aa8b517e-339e-4d27-ad90-1aad20d1423f",
+  "title": "Gunshot_001.wav",
+  "creator": "Brokenphono",
+  "tags": [
+   "9mm",
+   "blank",
+   "discharge",
+   "gun",
+   "gun-shot",
+   "gunshot",
+   "indoors",
+   "loud",
+   "pistol",
+   "shooting",
+   "shot",
+   "weapon"
+  ],
+  "kept": true,
+  "session_shared_with": [
+   "M45A1"
+  ],
+  "takes": [
+   {
+    "source": "aa8b517e-339e-4d27-ad90-1aad20d1423f",
+    "title": "Gunshot_001.wav",
+    "cut": "aa8b517e-339e-4d27-ad90-1aad20d1423f_0_one16.wav",
+    "z": 4.11,
+    "pitch": 1.0
+   },
+   {
+    "source": "aa8b517e-339e-4d27-ad90-1aad20d1423f",
+    "title": "Gunshot_001.wav",
+    "cut": "aa8b517e-339e-4d27-ad90-1aad20d1423f_0_one16.wav",
+    "z": 4.11,
+    "pitch": 0.96
+   },
+   {
+    "source": "aa8b517e-339e-4d27-ad90-1aad20d1423f",
+    "title": "Gunshot_001.wav",
+    "cut": "aa8b517e-339e-4d27-ad90-1aad20d1423f_0_one16.wav",
+    "z": 4.11,
+    "pitch": 1.04
+   }
+  ]
+ },
+ "Glock 18": {
+  "class": "PistolAuto",
+  "id": "c9a596cc-5b56-458e-93a1-62e23f16e078",
+  "title": "PPSh Shooting.wav",
+  "creator": "coolabc",
+  "tags": [
+   "firing",
+   "gun",
+   "ppsh",
+   "PPSh-41",
+   "shooting",
+   "smg",
+   "weapon"
+  ],
+  "kept": true,
+  "session_shared_with": [],
+  "takes": [
+   {
+    "source": "c9a596cc-5b56-458e-93a1-62e23f16e078",
+    "title": "PPSh Shooting.wav",
+    "cut": "c9a596cc-5b56-458e-93a1-62e23f16e078_0_one16.wav",
+    "z": 5.49,
+    "pitch": 1.0
+   },
+   {
+    "source": "c9a596cc-5b56-458e-93a1-62e23f16e078",
+    "title": "PPSh Shooting.wav",
+    "cut": "c9a596cc-5b56-458e-93a1-62e23f16e078_0_one16.wav",
+    "z": 5.49,
+    "pitch": 0.96
+   },
+   {
+    "source": "c9a596cc-5b56-458e-93a1-62e23f16e078",
+    "title": "PPSh Shooting.wav",
+    "cut": "c9a596cc-5b56-458e-93a1-62e23f16e078_0_one16.wav",
+    "z": 5.49,
+    "pitch": 1.04
+   }
+  ]
+ },
+ "Machine Pistol": {
+  "class": "PistolAuto",
+  "id": "9b409342-5c37-42b7-85d1-48300987fb0a",
+  "title": "Uzi burst.mp3",
+  "creator": "CraftyIndividual",
+  "tags": [
+   "firing",
+   "gun",
+   "military",
+   "shooting",
+   "shot",
+   "spray",
+   "submachinegun",
+   "uzi",
+   "weapon"
+  ],
+  "kept": false,
+  "session_shared_with": [],
+  "takes": [
+   {
+    "source": "9b409342-5c37-42b7-85d1-48300987fb0a",
+    "title": "Uzi burst.mp3",
+    "cut": "9b409342-5c37-42b7-85d1-48300987fb0a_0_one16.wav",
+    "z": 5.68,
+    "pitch": 1.0
+   },
+   {
+    "source": "9b409342-5c37-42b7-85d1-48300987fb0a",
+    "title": "Uzi burst.mp3",
+    "cut": "9b409342-5c37-42b7-85d1-48300987fb0a_0_one16.wav",
+    "z": 5.68,
+    "pitch": 0.96
+   },
+   {
+    "source": "9b409342-5c37-42b7-85d1-48300987fb0a",
+    "title": "Uzi burst.mp3",
+    "cut": "9b409342-5c37-42b7-85d1-48300987fb0a_0_one16.wav",
+    "z": 5.68,
+    "pitch": 1.04
+   }
+  ]
+ },
+ "APS": {
+  "class": "PistolAuto",
+  "id": "6c3dc103-5c22-4972-be52-82973004d3ab",
+  "title": "MP5 submachine gun down the street.aif",
+  "creator": "Franki-01234",
+  "tags": [
+   "Army",
+   "MP5",
+   "SWAT",
+   "Submachine",
+   "combat",
+   "firearms",
+   "firefight",
+   "gun",
+   "gunfire",
+   "military",
+   "police",
+   "shootout",
+   "training",
+   "war",
+   "warfare"
+  ],
+  "kept": false,
+  "session_shared_with": [],
+  "takes": [
+   {
+    "source": "6c3dc103-5c22-4972-be52-82973004d3ab",
+    "title": "MP5 submachine gun down the street.aif",
+    "cut": "6c3dc103-5c22-4972-be52-82973004d3ab_0_one16.wav",
+    "z": 5.64,
+    "pitch": 1.0
+   },
+   {
+    "source": "4feeaed2-8341-4283-9ef6-3cbd51e3b4f9",
+    "title": "MP5 submachine gun down the block.aif",
+    "cut": "4feeaed2-8341-4283-9ef6-3cbd51e3b4f9_0_one16.wav",
+    "z": 3.79,
+    "pitch": 1.0
+   },
+   {
+    "source": "6c3dc103-5c22-4972-be52-82973004d3ab",
+    "title": "MP5 submachine gun down the street.aif",
+    "cut": "6c3dc103-5c22-4972-be52-82973004d3ab_0_one16.wav",
+    "z": 5.64,
+    "pitch": 0.96
+   }
+  ]
+ },
+ "Deagle": {
+  "class": "PistolHeavy",
+  "id": "fa3fa92a-d2b8-41a8-a1ef-dd0bd3f2c217",
+  "title": "Rossi-Revolver_96kHz-24bit.wav",
+  "creator": "ermfilm",
+  "tags": [
+   "gun",
+   "gunshot",
+   "revolver",
+   "shot"
+  ],
+  "kept": true,
+  "session_shared_with": [],
+  "takes": [
+   {
+    "source": "fa3fa92a-d2b8-41a8-a1ef-dd0bd3f2c217",
+    "title": "Rossi-Revolver_96kHz-24bit.wav",
+    "cut": "fa3fa92a-d2b8-41a8-a1ef-dd0bd3f2c217_0_one16.wav",
+    "z": 5.49,
+    "pitch": 1.0
+   },
+   {
+    "source": "fa3fa92a-d2b8-41a8-a1ef-dd0bd3f2c217",
+    "title": "Rossi-Revolver_96kHz-24bit.wav",
+    "cut": "fa3fa92a-d2b8-41a8-a1ef-dd0bd3f2c217_0_one16.wav",
+    "z": 5.49,
+    "pitch": 0.96
+   },
+   {
+    "source": "fa3fa92a-d2b8-41a8-a1ef-dd0bd3f2c217",
+    "title": "Rossi-Revolver_96kHz-24bit.wav",
+    "cut": "fa3fa92a-d2b8-41a8-a1ef-dd0bd3f2c217_0_one16.wav",
+    "z": 5.49,
+    "pitch": 1.04
+   }
+  ]
+ },
+ "Mateba 2006M": {
+  "class": "PistolHeavy",
+  "id": "edd50215-9853-4ab1-8a02-5883a63b67f3",
+  "title": "Revolver calibre 38 - v\u00e1rios disparos_01",
+  "creator": "reishugo",
+  "tags": [
+   "armas",
+   "gun",
+   "gunshot",
+   "pistol",
+   "revolver",
+   "shooting",
+   "shot",
+   "tiros"
+  ],
+  "kept": true,
+  "session_shared_with": [],
+  "takes": [
+   {
+    "source": "edd50215-9853-4ab1-8a02-5883a63b67f3",
+    "title": "Revolver calibre 38 - v\u00e1rios disparos_01",
+    "cut": "edd50215-9853-4ab1-8a02-5883a63b67f3_1_one16.wav",
+    "z": 5.25,
+    "pitch": 1.0
+   },
+   {
+    "source": "edd50215-9853-4ab1-8a02-5883a63b67f3",
+    "title": "Revolver calibre 38 - v\u00e1rios disparos_01",
+    "cut": "edd50215-9853-4ab1-8a02-5883a63b67f3_0_one16.wav",
+    "z": 5.24,
+    "pitch": 1.0
+   },
+   {
+    "source": "edd50215-9853-4ab1-8a02-5883a63b67f3",
+    "title": "Revolver calibre 38 - v\u00e1rios disparos_01",
+    "cut": "edd50215-9853-4ab1-8a02-5883a63b67f3_1_one16.wav",
+    "z": 5.25,
+    "pitch": 0.96
+   }
+  ]
+ },
+ "S&W 29": {
+  "class": "PistolHeavy",
+  "id": "e324a70b-95fb-46cd-b1e1-e60131c93042",
+  "title": "Weapon_Revolver_Shots_Stereo.wav",
+  "creator": "Nox_Sound",
+  "tags": [
+   "fire",
+   "gun",
+   "gunshot",
+   "h5",
+   "hammer",
+   "handun",
+   "pistol",
+   "revolver",
+   "shot",
+   "trigger",
+   "weapon",
+   "zoom"
+  ],
+  "kept": true,
+  "session_shared_with": [],
+  "takes": [
+   {
+    "source": "e324a70b-95fb-46cd-b1e1-e60131c93042",
+    "title": "Weapon_Revolver_Shots_Stereo.wav",
+    "cut": "e324a70b-95fb-46cd-b1e1-e60131c93042_0_one16.wav",
+    "z": 4.92,
+    "pitch": 1.0
+   },
+   {
+    "source": "e324a70b-95fb-46cd-b1e1-e60131c93042",
+    "title": "Weapon_Revolver_Shots_Stereo.wav",
+    "cut": "e324a70b-95fb-46cd-b1e1-e60131c93042_0_one16.wav",
+    "z": 4.92,
+    "pitch": 0.96
+   },
+   {
+    "source": "e324a70b-95fb-46cd-b1e1-e60131c93042",
+    "title": "Weapon_Revolver_Shots_Stereo.wav",
+    "cut": "e324a70b-95fb-46cd-b1e1-e60131c93042_0_one16.wav",
+    "z": 4.92,
+    "pitch": 1.04
+   }
+  ]
+ },
+ "Magnum Revolver": {
+  "class": "PistolHeavy",
+  "id": "74beb19b-b190-4234-8ea4-5bfe93e53d18",
+  "title": "snub_nose_357_magnum_noisegate-17.80.wav",
+  "creator": "DarkShroom",
+  "tags": [
+   "dry",
+   "fire",
+   "firing",
+   "gun",
+   "gunshot",
+   "magnum",
+   "pistol",
+   "revolver",
+   "shooting",
+   "shot",
+   "weapon"
+  ],
+  "kept": true,
+  "session_shared_with": [],
+  "takes": [
+   {
+    "source": "74beb19b-b190-4234-8ea4-5bfe93e53d18",
+    "title": "snub_nose_357_magnum_noisegate-17.80.wav",
+    "cut": "74beb19b-b190-4234-8ea4-5bfe93e53d18_0_one16.wav",
+    "z": 4.82,
+    "pitch": 1.0
+   },
+   {
+    "source": "74beb19b-b190-4234-8ea4-5bfe93e53d18",
+    "title": "snub_nose_357_magnum_noisegate-17.80.wav",
+    "cut": "74beb19b-b190-4234-8ea4-5bfe93e53d18_0_one16.wav",
+    "z": 4.82,
+    "pitch": 0.96
+   },
+   {
+    "source": "74beb19b-b190-4234-8ea4-5bfe93e53d18",
+    "title": "snub_nose_357_magnum_noisegate-17.80.wav",
+    "cut": "74beb19b-b190-4234-8ea4-5bfe93e53d18_0_one16.wav",
+    "z": 4.82,
+    "pitch": 1.04
+   }
+  ]
+ },
+ "Snub Revolver": {
+  "class": "PistolHeavy",
+  "id": "8c43153c-2bf2-4d48-aa59-f8f954bb3ff4",
+  "title": "357 Magnum Ext.wav",
+  "creator": "klangfabrik",
+  "tags": [
+   "357-Magnum",
+   "Exterior",
+   "Firearm",
+   "Firearms",
+   "Gun",
+   "Handgun",
+   "Pistol",
+   "Shots",
+   "Weapon"
+  ],
+  "kept": false,
+  "session_shared_with": [],
+  "takes": [
+   {
+    "source": "8c43153c-2bf2-4d48-aa59-f8f954bb3ff4",
+    "title": "357 Magnum Ext.wav",
+    "cut": "8c43153c-2bf2-4d48-aa59-f8f954bb3ff4_0_one16.wav",
+    "z": 5.42,
+    "pitch": 1.0
+   },
+   {
+    "source": "8c43153c-2bf2-4d48-aa59-f8f954bb3ff4",
+    "title": "357 Magnum Ext.wav",
+    "cut": "8c43153c-2bf2-4d48-aa59-f8f954bb3ff4_1_one16.wav",
+    "z": 5.22,
+    "pitch": 1.0
+   },
+   {
+    "source": "8c43153c-2bf2-4d48-aa59-f8f954bb3ff4",
+    "title": "357 Magnum Ext.wav",
+    "cut": "8c43153c-2bf2-4d48-aa59-f8f954bb3ff4_2_one16.wav",
+    "z": 5.12,
+    "pitch": 1.0
+   }
+  ]
+ },
+ "Heavy Pistol": {
+  "class": "PistolHeavy",
+  "id": "c1065a76-d281-4c36-827e-bbf7c8127440",
+  "title": "44 Magnum Remixed.wav",
+  "creator": "CrenshawZ10",
+  "tags": [
+   "44-MAGUM",
+   "SCHOOL-PROJECT",
+   "gun",
+   "revolver"
+  ],
+  "kept": true,
+  "session_shared_with": [],
+  "takes": [
+   {
+    "source": "c1065a76-d281-4c36-827e-bbf7c8127440",
+    "title": "44 Magnum Remixed.wav",
+    "cut": "c1065a76-d281-4c36-827e-bbf7c8127440_0_one16.wav",
+    "z": 4.41,
+    "pitch": 1.0
+   },
+   {
+    "source": "c1065a76-d281-4c36-827e-bbf7c8127440",
+    "title": "44 Magnum Remixed.wav",
+    "cut": "c1065a76-d281-4c36-827e-bbf7c8127440_0_one16.wav",
+    "z": 4.41,
+    "pitch": 0.96
+   },
+   {
+    "source": "c1065a76-d281-4c36-827e-bbf7c8127440",
+    "title": "44 Magnum Remixed.wav",
+    "cut": "c1065a76-d281-4c36-827e-bbf7c8127440_0_one16.wav",
+    "z": 4.41,
+    "pitch": 1.04
+   }
+  ]
+ },
+ "Silenced Pistol": {
+  "class": "Suppressed",
+  "id": "28e8b62a-be8c-411e-9b6b-5b8ddbd24fba",
+  "title": "Silenced Pistol Layered (Powerful)",
+  "creator": "Paul368",
+  "tags": [
+   "Design",
+   "Silenced",
+   "Sound",
+   "firearms",
+   "gun",
+   "handgun",
+   "pistol",
+   "powerful",
+   "weapon"
+  ],
+  "kept": true,
+  "session_shared_with": [],
+  "takes": [
+   {
+    "source": "28e8b62a-be8c-411e-9b6b-5b8ddbd24fba",
+    "title": "Silenced Pistol Layered (Powerful)",
+    "cut": "28e8b62a-be8c-411e-9b6b-5b8ddbd24fba_0_one16.wav",
+    "z": 5.32,
+    "pitch": 1.0
+   },
+   {
+    "source": "28e8b62a-be8c-411e-9b6b-5b8ddbd24fba",
+    "title": "Silenced Pistol Layered (Powerful)",
+    "cut": "28e8b62a-be8c-411e-9b6b-5b8ddbd24fba_0_one16.wav",
+    "z": 5.32,
+    "pitch": 0.96
+   },
+   {
+    "source": "28e8b62a-be8c-411e-9b6b-5b8ddbd24fba",
+    "title": "Silenced Pistol Layered (Powerful)",
+    "cut": "28e8b62a-be8c-411e-9b6b-5b8ddbd24fba_0_one16.wav",
+    "z": 5.32,
+    "pitch": 1.04
+   }
+  ]
+ },
+ "MP5-SD": {
+  "class": "Suppressed",
+  "id": "9e339105-3ecc-43b5-9378-c3120108bed6",
+  "title": "Silenced Gunshot 3.wav",
+  "creator": "morganpurkis",
+  "tags": [
+   "Firearm",
+   "Silenced",
+   "Suppressed"
+  ],
+  "kept": true,
+  "session_shared_with": [],
+  "takes": [
+   {
+    "source": "9e339105-3ecc-43b5-9378-c3120108bed6",
+    "title": "Silenced Gunshot 3.wav",
+    "cut": "9e339105-3ecc-43b5-9378-c3120108bed6_0_one16.wav",
+    "z": 5.1,
+    "pitch": 1.0
+   },
+   {
+    "source": "d92a729b-0524-462c-b436-8c289594a7cb",
+    "title": "Silenced Gunshot 2.wav",
+    "cut": "d92a729b-0524-462c-b436-8c289594a7cb_0_one16.wav",
+    "z": 4.11,
+    "pitch": 1.0
+   },
+   {
+    "source": "9e339105-3ecc-43b5-9378-c3120108bed6",
+    "title": "Silenced Gunshot 3.wav",
+    "cut": "9e339105-3ecc-43b5-9378-c3120108bed6_0_one16.wav",
+    "z": 5.1,
+    "pitch": 0.96
+   }
+  ]
+ },
+ "MP9": {
+  "class": "SMG",
+  "id": "0662ac66-799b-45bb-a642-5bcfb325c526",
+  "title": "SMG Firing 04.wav",
+  "creator": "GreenFireSound",
+  "tags": [
+   "gun",
+   "guns",
+   "shooting",
+   "shot",
+   "weapon"
+  ],
+  "kept": true,
+  "session_shared_with": [
+   "MP5",
+   "MAC-10"
+  ],
+  "takes": [
+   {
+    "source": "0662ac66-799b-45bb-a642-5bcfb325c526",
+    "title": "SMG Firing 04.wav",
+    "cut": "0662ac66-799b-45bb-a642-5bcfb325c526_0_one16.wav",
+    "z": 6.93,
+    "pitch": 1.0
+   },
+   {
+    "source": "0662ac66-799b-45bb-a642-5bcfb325c526",
+    "title": "SMG Firing 04.wav",
+    "cut": "0662ac66-799b-45bb-a642-5bcfb325c526_0_one16.wav",
+    "z": 6.93,
+    "pitch": 0.96
+   },
+   {
+    "source": "0662ac66-799b-45bb-a642-5bcfb325c526",
+    "title": "SMG Firing 04.wav",
+    "cut": "0662ac66-799b-45bb-a642-5bcfb325c526_0_one16.wav",
+    "z": 6.93,
+    "pitch": 1.04
+   }
+  ]
+ },
+ "MP5": {
+  "class": "SMG",
+  "id": "e8e4c902-1922-4138-9aa7-f0c66ef96262",
+  "title": "SMG Firing 02.wav",
+  "creator": "GreenFireSound",
+  "tags": [
+   "gun",
+   "guns",
+   "shooting",
+   "shot",
+   "weapon"
+  ],
+  "kept": true,
+  "session_shared_with": [
+   "MP9",
+   "MAC-10"
+  ],
+  "takes": [
+   {
+    "source": "e8e4c902-1922-4138-9aa7-f0c66ef96262",
+    "title": "SMG Firing 02.wav",
+    "cut": "e8e4c902-1922-4138-9aa7-f0c66ef96262_0_one16.wav",
+    "z": 5.98,
+    "pitch": 1.0
+   },
+   {
+    "source": "e8e4c902-1922-4138-9aa7-f0c66ef96262",
+    "title": "SMG Firing 02.wav",
+    "cut": "e8e4c902-1922-4138-9aa7-f0c66ef96262_0_one16.wav",
+    "z": 5.98,
+    "pitch": 0.96
+   },
+   {
+    "source": "e8e4c902-1922-4138-9aa7-f0c66ef96262",
+    "title": "SMG Firing 02.wav",
+    "cut": "e8e4c902-1922-4138-9aa7-f0c66ef96262_0_one16.wav",
+    "z": 5.98,
+    "pitch": 1.04
+   }
+  ]
+ },
+ "Kriss Vector": {
+  "class": "SMG",
+  "id": "65fe60b5-07a0-4bf4-bd45-70ff79c09ed9",
+  "title": "hv_uzi.wav",
+  "creator": "wildweasel",
+  "tags": [
+   "fire",
+   "gun",
+   "machine",
+   "uzi"
+  ],
+  "kept": false,
+  "session_shared_with": [],
+  "takes": [
+   {
+    "source": "65fe60b5-07a0-4bf4-bd45-70ff79c09ed9",
+    "title": "hv_uzi.wav",
+    "cut": "65fe60b5-07a0-4bf4-bd45-70ff79c09ed9_0_one16.wav",
+    "z": 3.2,
+    "pitch": 1.0
+   },
+   {
+    "source": "65fe60b5-07a0-4bf4-bd45-70ff79c09ed9",
+    "title": "hv_uzi.wav",
+    "cut": "65fe60b5-07a0-4bf4-bd45-70ff79c09ed9_0_one16.wav",
+    "z": 3.2,
+    "pitch": 0.96
+   },
+   {
+    "source": "65fe60b5-07a0-4bf4-bd45-70ff79c09ed9",
+    "title": "hv_uzi.wav",
+    "cut": "65fe60b5-07a0-4bf4-bd45-70ff79c09ed9_0_one16.wav",
+    "z": 3.2,
+    "pitch": 1.04
+   }
+  ]
+ },
+ "MAC-10": {
+  "class": "SMG",
+  "id": "c52e276d-03a5-4a93-aaed-54271890baa7",
+  "title": "SMG Firing 03.wav",
+  "creator": "GreenFireSound",
+  "tags": [
+   "gun",
+   "guns",
+   "shooting",
+   "shot",
+   "weapon"
+  ],
+  "kept": true,
+  "session_shared_with": [
+   "MP9",
+   "MP5"
+  ],
+  "takes": [
+   {
+    "source": "c52e276d-03a5-4a93-aaed-54271890baa7",
+    "title": "SMG Firing 03.wav",
+    "cut": "c52e276d-03a5-4a93-aaed-54271890baa7_0_one16.wav",
+    "z": 5.33,
+    "pitch": 1.0
+   },
+   {
+    "source": "c52e276d-03a5-4a93-aaed-54271890baa7",
+    "title": "SMG Firing 03.wav",
+    "cut": "c52e276d-03a5-4a93-aaed-54271890baa7_0_one16.wav",
+    "z": 5.33,
+    "pitch": 0.96
+   },
+   {
+    "source": "c52e276d-03a5-4a93-aaed-54271890baa7",
+    "title": "SMG Firing 03.wav",
+    "cut": "c52e276d-03a5-4a93-aaed-54271890baa7_0_one16.wav",
+    "z": 5.33,
+    "pitch": 1.04
+   }
+  ]
+ },
+ "Sig MPX": {
+  "class": "SMG",
+  "id": "2725ca06-f725-4f9e-ba8e-0adb844abd18",
+  "title": "M3 Grease Gun Firing",
+  "creator": "wadaltmon",
+  "tags": [
+   "grease",
+   "greasegun",
+   "gun",
+   "shot",
+   "smg",
+   "weapon"
+  ],
+  "kept": true,
+  "session_shared_with": [],
+  "takes": [
+   {
+    "source": "2725ca06-f725-4f9e-ba8e-0adb844abd18",
+    "title": "M3 Grease Gun Firing",
+    "cut": "2725ca06-f725-4f9e-ba8e-0adb844abd18_0_one16.wav",
+    "z": 3.0,
+    "pitch": 1.0
+   },
+   {
+    "source": "2725ca06-f725-4f9e-ba8e-0adb844abd18",
+    "title": "M3 Grease Gun Firing",
+    "cut": "2725ca06-f725-4f9e-ba8e-0adb844abd18_0_one16.wav",
+    "z": 3.0,
+    "pitch": 0.96
+   },
+   {
+    "source": "2725ca06-f725-4f9e-ba8e-0adb844abd18",
+    "title": "M3 Grease Gun Firing",
+    "cut": "2725ca06-f725-4f9e-ba8e-0adb844abd18_0_one16.wav",
+    "z": 3.0,
+    "pitch": 1.04
+   }
+  ]
+ },
+ "FN P-90": {
+  "class": "SMG",
+  "id": "7d348bc5-2309-4033-9d92-e01dac2ec696",
+  "title": "Thompson SMG Shot",
+  "creator": "wadaltmon",
+  "tags": [
+   "gun",
+   "gunshot",
+   "military",
+   "rifle",
+   "shot",
+   "smg",
+   "submachine",
+   "thompson"
+  ],
+  "kept": true,
+  "session_shared_with": [],
+  "takes": [
+   {
+    "source": "7d348bc5-2309-4033-9d92-e01dac2ec696",
+    "title": "Thompson SMG Shot",
+    "cut": "7d348bc5-2309-4033-9d92-e01dac2ec696_0_one16.wav",
+    "z": 2.63,
+    "pitch": 1.0
+   },
+   {
+    "source": "7d348bc5-2309-4033-9d92-e01dac2ec696",
+    "title": "Thompson SMG Shot",
+    "cut": "7d348bc5-2309-4033-9d92-e01dac2ec696_0_one16.wav",
+    "z": 2.63,
+    "pitch": 0.96
+   },
+   {
+    "source": "7d348bc5-2309-4033-9d92-e01dac2ec696",
+    "title": "Thompson SMG Shot",
+    "cut": "7d348bc5-2309-4033-9d92-e01dac2ec696_0_one16.wav",
+    "z": 2.63,
+    "pitch": 1.04
+   }
+  ]
+ },
+ "AK47": {
+  "class": "Rifle",
+  "id": "929a3285-7c62-4331-923c-b0a807f0864f",
+  "title": "Shot Rifle 39 mm.wav",
+  "creator": "Uberproduktion",
+  "tags": [
+   "ak47",
+   "automatic",
+   "firing",
+   "gun",
+   "military",
+   "rifle",
+   "shooting",
+   "shot",
+   "soundeffect",
+   "soundesign",
+   "weapon"
+  ],
+  "kept": true,
+  "session_shared_with": [],
+  "takes": [
+   {
+    "source": "929a3285-7c62-4331-923c-b0a807f0864f",
+    "title": "Shot Rifle 39 mm.wav",
+    "cut": "929a3285-7c62-4331-923c-b0a807f0864f_0_one16.wav",
+    "z": 6.54,
+    "pitch": 1.0
+   },
+   {
+    "source": "929a3285-7c62-4331-923c-b0a807f0864f",
+    "title": "Shot Rifle 39 mm.wav",
+    "cut": "929a3285-7c62-4331-923c-b0a807f0864f_0_one16.wav",
+    "z": 6.54,
+    "pitch": 0.96
+   },
+   {
+    "source": "929a3285-7c62-4331-923c-b0a807f0864f",
+    "title": "Shot Rifle 39 mm.wav",
+    "cut": "929a3285-7c62-4331-923c-b0a807f0864f_0_one16.wav",
+    "z": 6.54,
+    "pitch": 1.04
+   }
+  ]
+ },
+ "AKM": {
+  "class": "Rifle",
+  "id": "1283f091-def8-4685-bed1-329f372f1c8b",
+  "title": "Medium AR 5.wav",
+  "creator": "keybal",
+  "tags": [
+   "Automatic",
+   "Gunshot",
+   "Rifle"
+  ],
+  "kept": true,
+  "session_shared_with": [
+   "AUG A-3",
+   "AMB-17",
+   "Battle Rifle",
+   "DMR"
+  ],
+  "takes": [
+   {
+    "source": "1283f091-def8-4685-bed1-329f372f1c8b",
+    "title": "Medium AR 5.wav",
+    "cut": "1283f091-def8-4685-bed1-329f372f1c8b_0_one16.wav",
+    "z": 5.78,
+    "pitch": 1.0
+   },
+   {
+    "source": "9443a7bb-08f9-42ef-bfe0-a730182f146c",
+    "title": "Medium AR 3.wav",
+    "cut": "9443a7bb-08f9-42ef-bfe0-a730182f146c_0_one16.wav",
+    "z": 5.5,
+    "pitch": 1.0
+   },
+   {
+    "source": "17a15620-a63c-4c21-99fb-84773f9ea92c",
+    "title": "Medium AR 2.wav",
+    "cut": "17a15620-a63c-4c21-99fb-84773f9ea92c_0_one16.wav",
+    "z": 5.24,
+    "pitch": 1.0
+   }
+  ]
+ },
+ "AUG A-3": {
+  "class": "Rifle",
+  "id": "b768aec1-6bb1-45d0-904b-6b7278b831d9",
+  "title": "Medium AR 4.wav",
+  "creator": "keybal",
+  "tags": [
+   "Automatic",
+   "Gunshot",
+   "Rifle"
+  ],
+  "kept": true,
+  "session_shared_with": [
+   "AKM",
+   "AMB-17",
+   "Battle Rifle",
+   "DMR"
+  ],
+  "takes": [
+   {
+    "source": "b768aec1-6bb1-45d0-904b-6b7278b831d9",
+    "title": "Medium AR 4.wav",
+    "cut": "b768aec1-6bb1-45d0-904b-6b7278b831d9_0_one16.wav",
+    "z": 5.74,
+    "pitch": 1.0
+   },
+   {
+    "source": "7032174e-0508-40fd-8af9-fdf0472ac8bc",
+    "title": "Medium AR 6.wav",
+    "cut": "7032174e-0508-40fd-8af9-fdf0472ac8bc_0_one16.wav",
+    "z": 4.86,
+    "pitch": 1.0
+   },
+   {
+    "source": "b191473e-b0b8-4d41-87d4-1460e47e19b1",
+    "title": "Medium AR 7.wav",
+    "cut": "b191473e-b0b8-4d41-87d4-1460e47e19b1_1_one16.wav",
+    "z": 2.27,
+    "pitch": 1.0
+   }
+  ]
+ },
+ "Scar L": {
+  "class": "Rifle",
+  "id": "6e32ef42-463f-4f1c-9125-5afd0e3208f6",
+  "title": "30-30 Lever Rifle Gunshot 2.wav",
+  "creator": "Erokia",
+  "tags": [
+   "30-30",
+   "Colorado",
+   "Lever",
+   "REVERB",
+   "Shooting",
+   "Southern",
+   "action",
+   "army",
+   "firing",
+   "gun",
+   "military",
+   "mountainous",
+   "rifle",
+   "shooting",
+   "shot",
+   "terrain",
+   "war"
+  ],
+  "kept": true,
+  "session_shared_with": [],
+  "takes": [
+   {
+    "source": "6e32ef42-463f-4f1c-9125-5afd0e3208f6",
+    "title": "30-30 Lever Rifle Gunshot 2.wav",
+    "cut": "6e32ef42-463f-4f1c-9125-5afd0e3208f6_0_one16.wav",
+    "z": 5.47,
+    "pitch": 1.0
+   },
+   {
+    "source": "6e32ef42-463f-4f1c-9125-5afd0e3208f6",
+    "title": "30-30 Lever Rifle Gunshot 2.wav",
+    "cut": "6e32ef42-463f-4f1c-9125-5afd0e3208f6_0_one16.wav",
+    "z": 5.47,
+    "pitch": 0.96
+   },
+   {
+    "source": "6e32ef42-463f-4f1c-9125-5afd0e3208f6",
+    "title": "30-30 Lever Rifle Gunshot 2.wav",
+    "cut": "6e32ef42-463f-4f1c-9125-5afd0e3208f6_0_one16.wav",
+    "z": 5.47,
+    "pitch": 1.04
+   }
+  ]
+ },
+ "AR-18": {
+  "class": "Rifle",
+  "id": "69d74507-189d-43e6-af6f-99fac2f48d2b",
+  "title": "M16 Single Shot 4.flac",
+  "creator": "qubodup",
+  "tags": [
+   "army",
+   "auto",
+   "automatic",
+   "bullet",
+   "burst",
+   "bursts",
+   "fire",
+   "firing",
+   "gun",
+   "m16",
+   "military",
+   "projectile",
+   "rifle",
+   "semi-automatic",
+   "shooting",
+   "shot",
+   "weapon"
+  ],
+  "kept": false,
+  "session_shared_with": [
+   "Classic Rifle",
+   "HCAR"
+  ],
+  "takes": [
+   {
+    "source": "69d74507-189d-43e6-af6f-99fac2f48d2b",
+    "title": "M16 Single Shot 4.flac",
+    "cut": "69d74507-189d-43e6-af6f-99fac2f48d2b_0_one16.wav",
+    "z": 6.88,
+    "pitch": 1.0
+   },
+   {
+    "source": "69d74507-189d-43e6-af6f-99fac2f48d2b",
+    "title": "M16 Single Shot 4.flac",
+    "cut": "69d74507-189d-43e6-af6f-99fac2f48d2b_0_one16.wav",
+    "z": 6.88,
+    "pitch": 0.96
+   },
+   {
+    "source": "69d74507-189d-43e6-af6f-99fac2f48d2b",
+    "title": "M16 Single Shot 4.flac",
+    "cut": "69d74507-189d-43e6-af6f-99fac2f48d2b_0_one16.wav",
+    "z": 6.88,
+    "pitch": 1.04
+   }
+  ]
+ },
+ "M16A1": {
+  "class": "Rifle",
+  "id": "754f15fc-6a5d-4359-9f14-411db668fab5",
+  "title": "Izhmash Saiga MK-106.wav",
+  "creator": "areniporgen",
+  "tags": [
+   "ak47",
+   "gun",
+   "izhmash",
+   "kalashnikov",
+   "rifle",
+   "shooting",
+   "shot"
+  ],
+  "kept": false,
+  "session_shared_with": [],
+  "takes": [
+   {
+    "source": "754f15fc-6a5d-4359-9f14-411db668fab5",
+    "title": "Izhmash Saiga MK-106.wav",
+    "cut": "754f15fc-6a5d-4359-9f14-411db668fab5_0_one16.wav",
+    "z": 6.11,
+    "pitch": 1.0
+   },
+   {
+    "source": "754f15fc-6a5d-4359-9f14-411db668fab5",
+    "title": "Izhmash Saiga MK-106.wav",
+    "cut": "754f15fc-6a5d-4359-9f14-411db668fab5_0_one16.wav",
+    "z": 6.11,
+    "pitch": 0.96
+   },
+   {
+    "source": "754f15fc-6a5d-4359-9f14-411db668fab5",
+    "title": "Izhmash Saiga MK-106.wav",
+    "cut": "754f15fc-6a5d-4359-9f14-411db668fab5_0_one16.wav",
+    "z": 6.11,
+    "pitch": 1.04
+   }
+  ]
+ },
+ "AR Carbine": {
+  "class": "Rifle",
+  "id": "14def100-ed75-4495-a5ef-5052e9bf6b89",
+  "title": "S05-12 Rifle shot at some distance.wav",
+  "creator": "craigsmith",
+  "tags": [
+   "RIFLE",
+   "GUNS",
+   "35mm-Mag",
+   "Vintage",
+   "Optical"
+  ],
+  "kept": false,
+  "session_shared_with": [],
+  "takes": [
+   {
+    "source": "14def100-ed75-4495-a5ef-5052e9bf6b89",
+    "title": "S05-12 Rifle shot at some distance.wav",
+    "cut": "14def100-ed75-4495-a5ef-5052e9bf6b89_0_one16.wav",
+    "z": 3.53,
+    "pitch": 1.0
+   },
+   {
+    "source": "14def100-ed75-4495-a5ef-5052e9bf6b89",
+    "title": "S05-12 Rifle shot at some distance.wav",
+    "cut": "14def100-ed75-4495-a5ef-5052e9bf6b89_0_one16.wav",
+    "z": 3.53,
+    "pitch": 0.96
+   },
+   {
+    "source": "14def100-ed75-4495-a5ef-5052e9bf6b89",
+    "title": "S05-12 Rifle shot at some distance.wav",
+    "cut": "14def100-ed75-4495-a5ef-5052e9bf6b89_0_one16.wav",
+    "z": 3.53,
+    "pitch": 1.04
+   }
+  ]
+ },
+ "Tactical Carbine": {
+  "class": "Rifle",
+  "id": "2f6219ed-197c-4cde-a89c-66da544f7256",
+  "title": "zak.mp3",
+  "creator": "techres",
+  "tags": [
+   "ak",
+   "ak47",
+   "field-recorded",
+   "firing",
+   "fullauto",
+   "gun",
+   "gunshot",
+   "rifle"
+  ],
+  "kept": false,
+  "session_shared_with": [],
+  "takes": [
+   {
+    "source": "2f6219ed-197c-4cde-a89c-66da544f7256",
+    "title": "zak.mp3",
+    "cut": "2f6219ed-197c-4cde-a89c-66da544f7256_0_one16.wav",
+    "z": 2.0,
+    "pitch": 1.0
+   },
+   {
+    "source": "2f6219ed-197c-4cde-a89c-66da544f7256",
+    "title": "zak.mp3",
+    "cut": "2f6219ed-197c-4cde-a89c-66da544f7256_0_one16.wav",
+    "z": 2.0,
+    "pitch": 0.96
+   },
+   {
+    "source": "2f6219ed-197c-4cde-a89c-66da544f7256",
+    "title": "zak.mp3",
+    "cut": "2f6219ed-197c-4cde-a89c-66da544f7256_0_one16.wav",
+    "z": 2.0,
+    "pitch": 1.04
+   }
+  ]
+ },
+ "Classic Rifle": {
+  "class": "Rifle",
+  "id": "76c21dc0-0764-4d13-a361-50620546f759",
+  "title": "M16 Single Shot 5.flac",
+  "creator": "qubodup",
+  "tags": [
+   "army",
+   "bullet",
+   "fire",
+   "firing",
+   "gun",
+   "hit",
+   "m16",
+   "military",
+   "projectile",
+   "rifle",
+   "shooting",
+   "shot",
+   "single",
+   "target",
+   "weapon"
+  ],
+  "kept": false,
+  "session_shared_with": [
+   "AR-18",
+   "HCAR"
+  ],
+  "takes": [
+   {
+    "source": "76c21dc0-0764-4d13-a361-50620546f759",
+    "title": "M16 Single Shot 5.flac",
+    "cut": "76c21dc0-0764-4d13-a361-50620546f759_0_one16.wav",
+    "z": 6.79,
+    "pitch": 1.0
+   },
+   {
+    "source": "76c21dc0-0764-4d13-a361-50620546f759",
+    "title": "M16 Single Shot 5.flac",
+    "cut": "76c21dc0-0764-4d13-a361-50620546f759_0_one16.wav",
+    "z": 6.79,
+    "pitch": 0.96
+   },
+   {
+    "source": "76c21dc0-0764-4d13-a361-50620546f759",
+    "title": "M16 Single Shot 5.flac",
+    "cut": "76c21dc0-0764-4d13-a361-50620546f759_0_one16.wav",
+    "z": 6.79,
+    "pitch": 1.04
+   }
+  ]
+ },
+ "AMB-17": {
+  "class": "Rifle",
+  "id": "90adf32b-1e48-4717-8aa7-2f6758bfc06b",
+  "title": "Medium AR 8.wav",
+  "creator": "keybal",
+  "tags": [
+   "Automatic",
+   "Gunshot",
+   "Rifle"
+  ],
+  "kept": false,
+  "session_shared_with": [
+   "AKM",
+   "AUG A-3",
+   "Battle Rifle",
+   "DMR"
+  ],
+  "takes": [
+   {
+    "source": "90adf32b-1e48-4717-8aa7-2f6758bfc06b",
+    "title": "Medium AR 8.wav",
+    "cut": "90adf32b-1e48-4717-8aa7-2f6758bfc06b_0_one16.wav",
+    "z": 6.13,
+    "pitch": 1.0
+   },
+   {
+    "source": "90adf32b-1e48-4717-8aa7-2f6758bfc06b",
+    "title": "Medium AR 8.wav",
+    "cut": "90adf32b-1e48-4717-8aa7-2f6758bfc06b_0_one16.wav",
+    "z": 6.13,
+    "pitch": 0.96
+   },
+   {
+    "source": "90adf32b-1e48-4717-8aa7-2f6758bfc06b",
+    "title": "Medium AR 8.wav",
+    "cut": "90adf32b-1e48-4717-8aa7-2f6758bfc06b_0_one16.wav",
+    "z": 6.13,
+    "pitch": 1.04
+   }
+  ]
+ },
+ "HCAR": {
+  "class": "Battle",
+  "id": "f75dcc9d-d9b0-4f34-9c34-d42c39fd5183",
+  "title": "M16 Single Shot 1.flac",
+  "creator": "qubodup",
+  "tags": [
+   "army",
+   "bullet",
+   "fire",
+   "firing",
+   "gun",
+   "m16",
+   "military",
+   "projectile",
+   "rifle",
+   "shooting",
+   "shot",
+   "weapon"
+  ],
+  "kept": false,
+  "session_shared_with": [
+   "AR-18",
+   "Classic Rifle"
+  ],
+  "takes": [
+   {
+    "source": "f75dcc9d-d9b0-4f34-9c34-d42c39fd5183",
+    "title": "M16 Single Shot 1.flac",
+    "cut": "f75dcc9d-d9b0-4f34-9c34-d42c39fd5183_0_one16.wav",
+    "z": 5.91,
+    "pitch": 1.0
+   },
+   {
+    "source": "f75dcc9d-d9b0-4f34-9c34-d42c39fd5183",
+    "title": "M16 Single Shot 1.flac",
+    "cut": "f75dcc9d-d9b0-4f34-9c34-d42c39fd5183_0_one16.wav",
+    "z": 5.91,
+    "pitch": 0.96
+   },
+   {
+    "source": "f75dcc9d-d9b0-4f34-9c34-d42c39fd5183",
+    "title": "M16 Single Shot 1.flac",
+    "cut": "f75dcc9d-d9b0-4f34-9c34-d42c39fd5183_0_one16.wav",
+    "z": 5.91,
+    "pitch": 1.04
+   }
+  ]
+ },
+ "HK G3": {
+  "class": "Battle",
+  "id": "08cfbf1c-59a5-4aec-8cf2-d0f91ba7cfea",
+  "title": "Rifle Gun Shot 02.wav",
+  "creator": "MATRIXXX_",
+  "tags": [
+   "Attack",
+   "Fire",
+   "Firing",
+   "Game",
+   "Gun",
+   "Hunt",
+   "Rifle",
+   "Shoot",
+   "Shot",
+   "Sniper",
+   "Sniper-rifle",
+   "Target",
+   "Trenches",
+   "Warfare",
+   "Weapon",
+   "attack",
+   "fire",
+   "firing",
+   "game",
+   "gun",
+   "hunt",
+   "rifle",
+   "shoot",
+   "shot",
+   "sniper",
+   "sniper-rifle",
+   "target",
+   "trenches",
+   "warfare",
+   "weapon"
+  ],
+  "kept": true,
+  "session_shared_with": [],
+  "takes": [
+   {
+    "source": "08cfbf1c-59a5-4aec-8cf2-d0f91ba7cfea",
+    "title": "Rifle Gun Shot 02.wav",
+    "cut": "08cfbf1c-59a5-4aec-8cf2-d0f91ba7cfea_0_one16.wav",
+    "z": 5.11,
+    "pitch": 1.0
+   },
+   {
+    "source": "08cfbf1c-59a5-4aec-8cf2-d0f91ba7cfea",
+    "title": "Rifle Gun Shot 02.wav",
+    "cut": "08cfbf1c-59a5-4aec-8cf2-d0f91ba7cfea_0_one16.wav",
+    "z": 5.11,
+    "pitch": 0.96
+   },
+   {
+    "source": "08cfbf1c-59a5-4aec-8cf2-d0f91ba7cfea",
+    "title": "Rifle Gun Shot 02.wav",
+    "cut": "08cfbf1c-59a5-4aec-8cf2-d0f91ba7cfea_0_one16.wav",
+    "z": 5.11,
+    "pitch": 1.04
+   }
+  ]
+ },
+ "M14 EBR": {
+  "class": "Battle",
+  "id": "395b9ac7-ae45-4d08-97bb-f2d14044b62f",
+  "title": "Rifle kaliber 6.5-55 compressed the spike by 12 dB.wav",
+  "creator": "straget",
+  "tags": [
+   "explosion",
+   "fire",
+   "firing",
+   "gun",
+   "gunshot",
+   "hunt",
+   "projectile",
+   "rifle",
+   "shoot",
+   "shooting",
+   "shot",
+   "weapon"
+  ],
+  "kept": true,
+  "session_shared_with": [],
+  "takes": [
+   {
+    "source": "395b9ac7-ae45-4d08-97bb-f2d14044b62f",
+    "title": "Rifle kaliber 6.5-55 compressed the spike by 12 dB.wav",
+    "cut": "395b9ac7-ae45-4d08-97bb-f2d14044b62f_0_one16.wav",
+    "z": 4.81,
+    "pitch": 1.0
+   },
+   {
+    "source": "395b9ac7-ae45-4d08-97bb-f2d14044b62f",
+    "title": "Rifle kaliber 6.5-55 compressed the spike by 12 dB.wav",
+    "cut": "395b9ac7-ae45-4d08-97bb-f2d14044b62f_0_one16.wav",
+    "z": 4.81,
+    "pitch": 0.96
+   },
+   {
+    "source": "395b9ac7-ae45-4d08-97bb-f2d14044b62f",
+    "title": "Rifle kaliber 6.5-55 compressed the spike by 12 dB.wav",
+    "cut": "395b9ac7-ae45-4d08-97bb-f2d14044b62f_0_one16.wav",
+    "z": 4.81,
+    "pitch": 1.04
+   }
+  ]
+ },
+ "Battle Rifle": {
+  "class": "Battle",
+  "id": "a45503f4-c8f2-4d22-9996-14cd44af3a7c",
+  "title": "Medium AR 1.wav",
+  "creator": "keybal",
+  "tags": [
+   "Automatic",
+   "Gunshot",
+   "Rifle"
+  ],
+  "kept": false,
+  "session_shared_with": [
+   "AKM",
+   "AUG A-3",
+   "AMB-17",
+   "DMR"
+  ],
+  "takes": [
+   {
+    "source": "a45503f4-c8f2-4d22-9996-14cd44af3a7c",
+    "title": "Medium AR 1.wav",
+    "cut": "a45503f4-c8f2-4d22-9996-14cd44af3a7c_0_one16.wav",
+    "z": 5.4,
+    "pitch": 1.0
+   },
+   {
+    "source": "a45503f4-c8f2-4d22-9996-14cd44af3a7c",
+    "title": "Medium AR 1.wav",
+    "cut": "a45503f4-c8f2-4d22-9996-14cd44af3a7c_0_one16.wav",
+    "z": 5.4,
+    "pitch": 0.96
+   },
+   {
+    "source": "a45503f4-c8f2-4d22-9996-14cd44af3a7c",
+    "title": "Medium AR 1.wav",
+    "cut": "a45503f4-c8f2-4d22-9996-14cd44af3a7c_0_one16.wav",
+    "z": 5.4,
+    "pitch": 1.04
+   }
+  ]
+ },
+ "DMR": {
+  "class": "Battle",
+  "id": "47b39860-05ec-4011-8e72-b71c899e4d5f",
+  "title": "Medium AR 9.wav",
+  "creator": "keybal",
+  "tags": [
+   "Automatic",
+   "Gunshot",
+   "Rifle"
+  ],
+  "kept": false,
+  "session_shared_with": [
+   "AKM",
+   "AUG A-3",
+   "AMB-17",
+   "Battle Rifle"
+  ],
+  "takes": [
+   {
+    "source": "47b39860-05ec-4011-8e72-b71c899e4d5f",
+    "title": "Medium AR 9.wav",
+    "cut": "47b39860-05ec-4011-8e72-b71c899e4d5f_0_one16.wav",
+    "z": 5.32,
+    "pitch": 1.0
+   },
+   {
+    "source": "47b39860-05ec-4011-8e72-b71c899e4d5f",
+    "title": "Medium AR 9.wav",
+    "cut": "47b39860-05ec-4011-8e72-b71c899e4d5f_0_one16.wav",
+    "z": 5.32,
+    "pitch": 0.96
+   },
+   {
+    "source": "47b39860-05ec-4011-8e72-b71c899e4d5f",
+    "title": "Medium AR 9.wav",
+    "cut": "47b39860-05ec-4011-8e72-b71c899e4d5f_0_one16.wav",
+    "z": 5.32,
+    "pitch": 1.04
+   }
+  ]
+ },
+ "M249": {
+  "class": "LMG",
+  "id": "f27a5c49-99aa-4119-b9ac-695e96581e2f",
+  "title": "Machine Gun.wav",
+  "creator": "ShawnyBoy",
+  "tags": [
+   "Ammo",
+   "Auto-Cannon",
+   "Automatic",
+   "Ballistic",
+   "Explosion",
+   "Gunshot",
+   "Machine-Gun",
+   "Shotgun",
+   "Shots"
+  ],
+  "kept": true,
+  "session_shared_with": [],
+  "takes": [
+   {
+    "source": "f27a5c49-99aa-4119-b9ac-695e96581e2f",
+    "title": "Machine Gun.wav",
+    "cut": "f27a5c49-99aa-4119-b9ac-695e96581e2f_0_one16.wav",
+    "z": 6.89,
+    "pitch": 1.0
+   },
+   {
+    "source": "f27a5c49-99aa-4119-b9ac-695e96581e2f",
+    "title": "Machine Gun.wav",
+    "cut": "f27a5c49-99aa-4119-b9ac-695e96581e2f_0_one16.wav",
+    "z": 6.89,
+    "pitch": 0.96
+   },
+   {
+    "source": "f27a5c49-99aa-4119-b9ac-695e96581e2f",
+    "title": "Machine Gun.wav",
+    "cut": "f27a5c49-99aa-4119-b9ac-695e96581e2f_0_one16.wav",
+    "z": 6.89,
+    "pitch": 1.04
+   }
+  ]
+ },
+ "Mossberg 590": {
+  "class": "Shotgun",
+  "id": "7c4dc5da-1bb6-454f-b23e-6ae54a30a3cd",
+  "title": "S19-13 Classic western shotgun blast with reverb.wav",
+  "creator": "craigsmith",
+  "tags": [
+   "35mm-Mag",
+   "GUNS",
+   "Optical",
+   "SHOTGUN",
+   "Vintage"
+  ],
+  "kept": true,
+  "session_shared_with": [],
+  "takes": [
+   {
+    "source": "7c4dc5da-1bb6-454f-b23e-6ae54a30a3cd",
+    "title": "S19-13 Classic western shotgun blast with reverb.wav",
+    "cut": "7c4dc5da-1bb6-454f-b23e-6ae54a30a3cd_0_one16.wav",
+    "z": 5.6,
+    "pitch": 1.0
+   },
+   {
+    "source": "7c4dc5da-1bb6-454f-b23e-6ae54a30a3cd",
+    "title": "S19-13 Classic western shotgun blast with reverb.wav",
+    "cut": "7c4dc5da-1bb6-454f-b23e-6ae54a30a3cd_0_one16.wav",
+    "z": 5.6,
+    "pitch": 0.96
+   },
+   {
+    "source": "7c4dc5da-1bb6-454f-b23e-6ae54a30a3cd",
+    "title": "S19-13 Classic western shotgun blast with reverb.wav",
+    "cut": "7c4dc5da-1bb6-454f-b23e-6ae54a30a3cd_0_one16.wav",
+    "z": 5.6,
+    "pitch": 1.04
+   }
+  ]
+ },
+ "Benelli M4": {
+  "class": "Shotgun",
+  "id": "32f73617-6692-4e9d-a166-df14e699e304",
+  "title": "Shotgun_A1.wav",
+  "creator": "Deganoth",
+  "tags": [
+   "firearms",
+   "gun",
+   "gun-shot",
+   "gunshot",
+   "shell",
+   "shot",
+   "shotgun",
+   "synthesized"
+  ],
+  "kept": true,
+  "session_shared_with": [
+   "Spas 12"
+  ],
+  "takes": [
+   {
+    "source": "32f73617-6692-4e9d-a166-df14e699e304",
+    "title": "Shotgun_A1.wav",
+    "cut": "32f73617-6692-4e9d-a166-df14e699e304_0_one16.wav",
+    "z": 5.43,
+    "pitch": 1.0
+   },
+   {
+    "source": "32f73617-6692-4e9d-a166-df14e699e304",
+    "title": "Shotgun_A1.wav",
+    "cut": "32f73617-6692-4e9d-a166-df14e699e304_0_one16.wav",
+    "z": 5.43,
+    "pitch": 0.96
+   },
+   {
+    "source": "32f73617-6692-4e9d-a166-df14e699e304",
+    "title": "Shotgun_A1.wav",
+    "cut": "32f73617-6692-4e9d-a166-df14e699e304_0_one16.wav",
+    "z": 5.43,
+    "pitch": 1.04
+   }
+  ]
+ },
+ "Itacha Mag-10": {
+  "class": "Shotgun",
+  "id": "c2d7c107-d7f6-468c-83aa-2643e5a6655f",
+  "title": "Shotgun Blast 1",
+  "creator": "magnuswaker",
+  "tags": [
+   "bomb",
+   "experimental",
+   "explosion",
+   "shotgun",
+   "sound",
+   "soundeffect"
+  ],
+  "kept": true,
+  "session_shared_with": [],
+  "takes": [
+   {
+    "source": "c2d7c107-d7f6-468c-83aa-2643e5a6655f",
+    "title": "Shotgun Blast 1",
+    "cut": "c2d7c107-d7f6-468c-83aa-2643e5a6655f_0_one16.wav",
+    "z": 5.18,
+    "pitch": 1.0
+   },
+   {
+    "source": "c2d7c107-d7f6-468c-83aa-2643e5a6655f",
+    "title": "Shotgun Blast 1",
+    "cut": "c2d7c107-d7f6-468c-83aa-2643e5a6655f_0_one16.wav",
+    "z": 5.18,
+    "pitch": 0.96
+   },
+   {
+    "source": "c2d7c107-d7f6-468c-83aa-2643e5a6655f",
+    "title": "Shotgun Blast 1",
+    "cut": "c2d7c107-d7f6-468c-83aa-2643e5a6655f_0_one16.wav",
+    "z": 5.18,
+    "pitch": 1.04
+   }
+  ]
+ },
+ "Spas 12": {
+  "class": "Shotgun",
+  "id": "add1395f-5231-448e-b2db-68fecfdebcda",
+  "title": "Shotgun_A3.wav",
+  "creator": "Deganoth",
+  "tags": [
+   "Explosion",
+   "Gunshot",
+   "Hit",
+   "Shooting",
+   "Shotgun"
+  ],
+  "kept": true,
+  "session_shared_with": [
+   "Benelli M4"
+  ],
+  "takes": [
+   {
+    "source": "add1395f-5231-448e-b2db-68fecfdebcda",
+    "title": "Shotgun_A3.wav",
+    "cut": "add1395f-5231-448e-b2db-68fecfdebcda_0_one16.wav",
+    "z": 4.92,
+    "pitch": 1.0
+   },
+   {
+    "source": "add1395f-5231-448e-b2db-68fecfdebcda",
+    "title": "Shotgun_A3.wav",
+    "cut": "add1395f-5231-448e-b2db-68fecfdebcda_0_one16.wav",
+    "z": 4.92,
+    "pitch": 0.96
+   },
+   {
+    "source": "add1395f-5231-448e-b2db-68fecfdebcda",
+    "title": "Shotgun_A3.wav",
+    "cut": "add1395f-5231-448e-b2db-68fecfdebcda_0_one16.wav",
+    "z": 4.92,
+    "pitch": 1.04
+   }
+  ]
+ },
+ "SPAS-13": {
+  "class": "Shotgun",
+  "id": "d8220191-674c-4e07-9413-c573e8ab68d2",
+  "title": "Coachgun_Fire2.wav",
+  "creator": "PhreaKsAccount",
+  "tags": [
+   "blackpowder",
+   "coach-gun",
+   "coachgun",
+   "fire",
+   "gun",
+   "shoot",
+   "shotgun",
+   "weapon"
+  ],
+  "kept": false,
+  "session_shared_with": [],
+  "takes": [
+   {
+    "source": "d8220191-674c-4e07-9413-c573e8ab68d2",
+    "title": "Coachgun_Fire2.wav",
+    "cut": "d8220191-674c-4e07-9413-c573e8ab68d2_0_one16.wav",
+    "z": 6.58,
+    "pitch": 1.0
+   },
+   {
+    "source": "a4753f3a-212e-408e-89fd-b2cf9e1d44e0",
+    "title": "Coachgun_Fire2_dv.wav",
+    "cut": "a4753f3a-212e-408e-89fd-b2cf9e1d44e0_0_one16.wav",
+    "z": 6.14,
+    "pitch": 1.0
+   },
+   {
+    "source": "a78011e1-8117-401a-ba5d-4610e3ca7c1e",
+    "title": "Coachgun_Fire1_dv.wav",
+    "cut": "a78011e1-8117-401a-ba5d-4610e3ca7c1e_0_one16.wav",
+    "z": 5.98,
+    "pitch": 1.0
+   }
+  ]
+ },
+ "MP-153": {
+  "class": "Shotgun",
+  "id": "066eba9f-3acd-4ffc-b75c-24aaa11d7646",
+  "title": "Shotgun Shot 01.wav",
+  "creator": "MATRIXXX_",
+  "tags": [
+   "Attack",
+   "Cinematic",
+   "Film",
+   "Fire",
+   "Firing",
+   "Game",
+   "Gun",
+   "Hunt",
+   "Shoot",
+   "Shot",
+   "Shotgun",
+   "Target",
+   "Trenches",
+   "Warfare",
+   "Weapon",
+   "attack",
+   "cinematic",
+   "film",
+   "fire",
+   "firing",
+   "game",
+   "gun",
+   "hunt",
+   "shoot",
+   "shot",
+   "shotgun",
+   "target",
+   "trenches",
+   "warfare",
+   "weapon"
+  ],
+  "kept": false,
+  "session_shared_with": [],
+  "takes": [
+   {
+    "source": "066eba9f-3acd-4ffc-b75c-24aaa11d7646",
+    "title": "Shotgun Shot 01.wav",
+    "cut": "066eba9f-3acd-4ffc-b75c-24aaa11d7646_0_one16.wav",
+    "z": 5.2,
+    "pitch": 1.0
+   },
+   {
+    "source": "066eba9f-3acd-4ffc-b75c-24aaa11d7646",
+    "title": "Shotgun Shot 01.wav",
+    "cut": "066eba9f-3acd-4ffc-b75c-24aaa11d7646_0_one16.wav",
+    "z": 5.2,
+    "pitch": 0.96
+   },
+   {
+    "source": "066eba9f-3acd-4ffc-b75c-24aaa11d7646",
+    "title": "Shotgun Shot 01.wav",
+    "cut": "066eba9f-3acd-4ffc-b75c-24aaa11d7646_0_one16.wav",
+    "z": 5.2,
+    "pitch": 1.04
+   }
+  ]
+ },
+ "Remington 870": {
+  "class": "Shotgun",
+  "id": "65085d9b-ab85-4854-a6f1-719e6c8dd898",
+  "title": "Unrelenting Shotgun",
+  "creator": "Kodack",
+  "tags": [
+   "army",
+   "fire",
+   "firing",
+   "gun",
+   "heavy",
+   "military",
+   "shoot",
+   "shooting",
+   "shot",
+   "shotgun",
+   "sound",
+   "weapon"
+  ],
+  "kept": false,
+  "session_shared_with": [],
+  "takes": [
+   {
+    "source": "65085d9b-ab85-4854-a6f1-719e6c8dd898",
+    "title": "Unrelenting Shotgun",
+    "cut": "65085d9b-ab85-4854-a6f1-719e6c8dd898_0_one16.wav",
+    "z": 5.17,
+    "pitch": 1.0
+   },
+   {
+    "source": "65085d9b-ab85-4854-a6f1-719e6c8dd898",
+    "title": "Unrelenting Shotgun",
+    "cut": "65085d9b-ab85-4854-a6f1-719e6c8dd898_0_one16.wav",
+    "z": 5.17,
+    "pitch": 0.96
+   },
+   {
+    "source": "65085d9b-ab85-4854-a6f1-719e6c8dd898",
+    "title": "Unrelenting Shotgun",
+    "cut": "65085d9b-ab85-4854-a6f1-719e6c8dd898_0_one16.wav",
+    "z": 5.17,
+    "pitch": 1.04
+   }
+  ]
+ },
+ "Sawed-Off 870": {
+  "class": "Shotgun",
+  "id": "5ee582a1-92c7-4c65-9aa6-71e72a633e9c",
+  "title": "shotgun Gunshot.mp3",
+  "creator": "ONgiaunbg",
+  "tags": [
+   "gunshot",
+   "shot",
+   "shotgun"
+  ],
+  "kept": false,
+  "session_shared_with": [],
+  "takes": [
+   {
+    "source": "5ee582a1-92c7-4c65-9aa6-71e72a633e9c",
+    "title": "shotgun Gunshot.mp3",
+    "cut": "5ee582a1-92c7-4c65-9aa6-71e72a633e9c_0_one16.wav",
+    "z": 5.0,
+    "pitch": 1.0
+   },
+   {
+    "source": "5ee582a1-92c7-4c65-9aa6-71e72a633e9c",
+    "title": "shotgun Gunshot.mp3",
+    "cut": "5ee582a1-92c7-4c65-9aa6-71e72a633e9c_0_one16.wav",
+    "z": 5.0,
+    "pitch": 0.96
+   },
+   {
+    "source": "5ee582a1-92c7-4c65-9aa6-71e72a633e9c",
+    "title": "shotgun Gunshot.mp3",
+    "cut": "5ee582a1-92c7-4c65-9aa6-71e72a633e9c_0_one16.wav",
+    "z": 5.0,
+    "pitch": 1.04
+   }
+  ]
+ },
+ "Pump Action": {
+  "class": "Shotgun",
+  "id": "2678fedb-a6d1-4565-90a3-5413c822baf9",
+  "title": "shotgun with clink.mp3",
+  "creator": "CraftyIndividual",
+  "tags": [
+   "blast",
+   "clink",
+   "fire",
+   "gun",
+   "release",
+   "shoot",
+   "shot",
+   "shotgun"
+  ],
+  "kept": true,
+  "session_shared_with": [],
+  "takes": [
+   {
+    "source": "2678fedb-a6d1-4565-90a3-5413c822baf9",
+    "title": "shotgun with clink.mp3",
+    "cut": "2678fedb-a6d1-4565-90a3-5413c822baf9_0_one16.wav",
+    "z": 3.05,
+    "pitch": 1.0
+   },
+   {
+    "source": "2678fedb-a6d1-4565-90a3-5413c822baf9",
+    "title": "shotgun with clink.mp3",
+    "cut": "2678fedb-a6d1-4565-90a3-5413c822baf9_0_one16.wav",
+    "z": 3.05,
+    "pitch": 0.96
+   },
+   {
+    "source": "2678fedb-a6d1-4565-90a3-5413c822baf9",
+    "title": "shotgun with clink.mp3",
+    "cut": "2678fedb-a6d1-4565-90a3-5413c822baf9_0_one16.wav",
+    "z": 3.05,
+    "pitch": 1.04
+   }
+  ]
+ },
+ "Trench Shotgun": {
+  "class": "Shotgun",
+  "id": "bd4ada39-ed1d-4634-ba2e-392dc67f044d",
+  "title": "Shotgun Shot",
+  "creator": "LeMudCrab",
+  "tags": [
+   "Shotgun",
+   "flash",
+   "shot"
+  ],
+  "kept": false,
+  "session_shared_with": [],
+  "takes": [
+   {
+    "source": "bd4ada39-ed1d-4634-ba2e-392dc67f044d",
+    "title": "Shotgun Shot",
+    "cut": "bd4ada39-ed1d-4634-ba2e-392dc67f044d_0_one16.wav",
+    "z": 4.94,
+    "pitch": 1.0
+   },
+   {
+    "source": "bd4ada39-ed1d-4634-ba2e-392dc67f044d",
+    "title": "Shotgun Shot",
+    "cut": "bd4ada39-ed1d-4634-ba2e-392dc67f044d_0_one16.wav",
+    "z": 4.94,
+    "pitch": 0.96
+   },
+   {
+    "source": "bd4ada39-ed1d-4634-ba2e-392dc67f044d",
+    "title": "Shotgun Shot",
+    "cut": "bd4ada39-ed1d-4634-ba2e-392dc67f044d_0_one16.wav",
+    "z": 4.94,
+    "pitch": 1.04
+   }
+  ]
+ },
+ "Double Barrel": {
+  "class": "Shotgun",
+  "id": "1caf190b-f979-4668-81c5-096a1d3f26fa",
+  "title": "R11-57-Shotgun Blast.wav",
+  "creator": "craigsmith",
+  "tags": [
+   "Guns",
+   "Optical",
+   "Shotguns",
+   "Vintage"
+  ],
+  "kept": false,
+  "session_shared_with": [],
+  "takes": [
+   {
+    "source": "1caf190b-f979-4668-81c5-096a1d3f26fa",
+    "title": "R11-57-Shotgun Blast.wav",
+    "cut": "1caf190b-f979-4668-81c5-096a1d3f26fa_0_one16.wav",
+    "z": 4.48,
+    "pitch": 1.0
+   },
+   {
+    "source": "1caf190b-f979-4668-81c5-096a1d3f26fa",
+    "title": "R11-57-Shotgun Blast.wav",
+    "cut": "1caf190b-f979-4668-81c5-096a1d3f26fa_0_one16.wav",
+    "z": 4.48,
+    "pitch": 0.96
+   },
+   {
+    "source": "1caf190b-f979-4668-81c5-096a1d3f26fa",
+    "title": "R11-57-Shotgun Blast.wav",
+    "cut": "1caf190b-f979-4668-81c5-096a1d3f26fa_0_one16.wav",
+    "z": 4.48,
+    "pitch": 1.04
+   }
+  ]
+ }
+}

@@ -1,7 +1,7 @@
 ---
 type: trap
 tags: [trap, sound, assets, animation, images]
-updated: 2026-12-11
+updated: 2026-12-12
 sources: ["[[2026-12-09 Sound Overhaul earshot Voices]]", "[[2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]", "CLAUDE.md (Known traps)", "70 Batches/FPS System/FPS-Fall-Animation-Dead-Asset.md", "70 Batches/FPS System/FPS-Figma-1to1-Image-Export-And-Font-Fix.md", "70 Batches/FPS System/FPS-Skins-Card-Preview-Hover-Feedback-Vip-On-Hold.md", "70 Batches/FPS System/FPS-Viewmodel-KeyframeSequence-Export.md", "70 Batches/Robbery System/Slice-Transparency-And-Anchor-Fixes.md", "70 Batches/FPS System/FPS-Weapon-Icon-Decals.md", "CrimeLifeRoblox/FPSSystem/ViewmodelAnimations/README.md", "OBT Vault/50 Engine Traps/Sound and Asset Traps.md (generic traps)", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-3-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/progress.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -140,3 +140,9 @@ The Explosion sheet (115996111330046) never loaded, while the six sheets uploade
 - A probe judged on the whole script's warnings fails for a warning an earlier line made: count only what the probe adds.
 - Simplifying the silhouettes moved the body's sides in: mirror stalks of a fixed length no longer reached it and were dropped as loose shells. Size the stalk from the body's half-width at the mirror.
 - In a Play test, a car unanchored with no driver drops onto its belly with the wheels sunk into the road; when the springs wake they throw it over. Spawn it anchored and unanchor when the driver sits, as `VehicleService` does. [[70 Batches/2026-12-11 Low-Poly Car Fleet From Design Review|2026-12-11 Low-Poly Car Fleet From Design Review]]
+
+## CLAP cannot tell a shotgun from a rifle; Openverse tags lie (2026-12-12)
+- earshot's CLAP scores most gunshots higher for "assault rifle" than for "shotgun", whatever they are: as the only judge it let a 9mm pistol, a machine gun, two bullet impacts and a silenced shot into the shotgun pool. Use the uploader's title first.
+- Openverse tags are loose ("Machine Gun.wav" is tagged Shotgun), so a title that names a type wins; tags count only for a generic title, and joined tags must be split ("gun-shot gunshot" contains "shot gun").
+- Most CC0 gunshot recordings hold one shot: three different shots of one gun usually need the same session's other recordings, else pitch.
+- Openverse's anonymous API answers HTTP 403 after a burst of searches; a failed query is not cached, so a later run fills it. [[70 Batches/2026-12-12 Gunshot Sounds Recheck|2026-12-12 Gunshot Sounds Recheck]]

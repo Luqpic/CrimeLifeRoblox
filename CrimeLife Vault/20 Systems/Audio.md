@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, audio, ui]
-updated: 2026-12-11
+updated: 2026-12-12
 sources: ["[[2026-12-09 Sound Pass House UI Set]]", "[[2026-12-09 Sound Overhaul earshot Voices]]", "[[90 Reference/Original Prompts/Tycoon/2026-12-09 Car Exit Logos Own Car Crew Robs Sound Pass VoiceStudio]]", "CrimeLifeRoblox/Art/Audio/", "CrimeLifeRoblox/CityScripts/ReplicatedStorage.UI.Sounds.luau", "CrimeLifeRoblox/CityScripts/ReplicatedStorage.UI.SoundIds.luau", "CrimeLifeRoblox/CityScripts/ReplicatedStorage.UI.VoiceLines.luau"]
 ---
 
@@ -68,3 +68,11 @@ The bank alarm was heard map-wide (`AlarmSpeaker.AlarmSound` Inverse roll-off to
 `AlarmLoop` is 125237394837551 (was 86264239118051) in `ids.json`, `UI.SoundIds` and `HeistShared.Config.Sounds`; and on the
 place's `BankVault.AlarmSpeaker.AlarmSound`. In the local file the vault door's `Spinnyspin.Alarm` is the bell (`AlarmBell`). `upload_audio.py --update`
 records a replaced id only after its upload succeeds. [[70 Batches/2026-12-11 Crew Levels Ryder Clips Car Hops Carry Grips Soft Alarm|2026-12-11 Crew Levels Ryder Clips Car Hops Carry Grips Soft Alarm]]
+
+## Gun shots by label (2026-12-12)
+`openverse.py guns` builds each class's pool only from recordings labelled as that gun type (`gun_label_ok`: the title,
+or a generic title's tags; tested in `test_gun_labels.py`), gives every gun its own recording first, then three shots
+(own cuts, the same session's spare recordings, else +-4 % pitch); no file is shared. Each gun's source:
+`OV/gun_sources.json`. Re-run with `~/.local/share/uv/tools/earshot/bin/python openverse.py guns` (it keeps every gun
+whose recording is still labelled right), then `upload_audio.py --update` the changed files and re-point the place's
+Sounds old id to new. [[70 Batches/2026-12-12 Gunshot Sounds Recheck|2026-12-12 Gunshot Sounds Recheck]]

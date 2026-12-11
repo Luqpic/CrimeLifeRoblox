@@ -34,16 +34,66 @@ def slot(folder, name, queries, desc, maxlen=1.5, rms=-16, takes=1, kind="one"):
 
 # weapons: a class pool each, shared out per gun (see GUN_CLASSES)
 GUN_QUERIES = {
-    "PistolLight": (["pistol gunshot", "9mm pistol shot", "handgun shot"], "a single pistol gunshot"),
-    "PistolHeavy": (["revolver gunshot", "magnum revolver shot", "44 magnum"], "a single loud revolver gunshot"),
-    "PistolAuto": (["machine pistol", "uzi gunshot", "submachine gun shot"], "a single submachine gun shot"),
-    "Suppressed": (["silenced pistol", "suppressed gunshot", "silencer gun"], "a silenced pistol shot"),
-    "SMG": (["submachine gun single shot", "mp5 gunshot", "smg shot"], "a single submachine gun shot"),
-    "Rifle": (["assault rifle gunshot", "ak47 shot", "rifle gunshot"], "a single assault rifle gunshot"),
-    "Battle": (["rifle shot outdoor", "sniper rifle shot", "hunting rifle gunshot"], "a single powerful rifle gunshot"),
-    "LMG": (["machine gun shot", "heavy machine gun", "m249"], "a single heavy machine gun shot"),
-    "Shotgun": (["shotgun blast", "shotgun gunshot", "12 gauge shotgun"], "a single shotgun blast"),
+    "PistolLight": (["pistol gunshot", "9mm pistol shot", "handgun shot", "glock gunshot", "beretta pistol shot",
+                     "pistol shot single", "1911 pistol shot", "handgun firing"], "a single pistol gunshot"),
+    "PistolHeavy": (["revolver gunshot", "magnum revolver shot", "44 magnum", "357 magnum shot", "desert eagle shot",
+                     "revolver shot single"], "a single loud revolver gunshot"),
+    "PistolAuto": (["machine pistol", "uzi gunshot", "uzi firing", "mac 10 firing", "automatic pistol", "submachine gun firing",
+                    "smg burst"], "a single submachine gun shot"),
+    "Suppressed": (["silenced pistol", "suppressed gunshot", "silencer gun", "suppressed rifle", "silenced shot"],
+                   "a silenced pistol shot"),
+    "SMG": (["submachine gun single shot", "mp5 gunshot", "smg shot", "submachine gun firing", "thompson submachine gun",
+             "smg burst", "mp40", "ppsh"], "a single submachine gun shot"),
+    "Rifle": (["assault rifle gunshot", "ak47 shot", "rifle gunshot", "m16 rifle shot", "ar15 gunshot",
+               "assault rifle single shot", "ak47 firing", "m4 carbine shot", "rifle shot", "rifle firing", "military rifle",
+               "rifle single shot", "gunshot rifle"], "a single assault rifle gunshot"),
+    "Battle": (["rifle shot outdoor", "sniper rifle shot", "hunting rifle gunshot", "308 rifle shot", "bolt action rifle shot",
+                "m14 rifle", "large caliber rifle", "30-06 rifle", "sniper shot", "rifle fire", "308 gunshot"],
+               "a single powerful rifle gunshot"),
+    "LMG": (["machine gun shot", "heavy machine gun", "m249", "machine gun firing", "m60 machine gun"],
+            "a single heavy machine gun shot"),
+    "Shotgun": (["shotgun blast", "shotgun gunshot", "12 gauge shotgun", "shotgun shot", "shotgun firing", "pump shotgun shot",
+                 "double barrel shotgun", "shotgun fire outdoor", "12 gauge"], "a single shotgun blast"),
 }
+# What a recording's uploader called it decides its class (2026-12-11 night; developer: "some shotgun sounded like rifle
+# and some vice versa"). CLAP alone had let a 9mm pistol, a machine gun, two bullet impacts and a silenced shot into the
+# shotgun pool. A title that names a gun type must name this class's type and no other; a generic title ("Gunshot001")
+# falls back to the tags, which must then name exactly a compatible type.
+GUN_TYPES = {
+    "shotgun": r"shotgun|\bshot gun\b|12.?ga|gauge|guage|buckshot|double.?barrel",
+    "pistol": r"pistol|handgun|hand gun|\b9 ?mm\b|glock|beretta|barreta|\bm9\b|1911|sidearm|\bpb\b",
+    "revolver": r"revolver|magnum|357|\b44\b|desert eagle|deagle",
+    "smg": r"\bsmg\b|submachine|sub-machine|mp5|mp-5|thompson|ppsh|grease ?gun|\buzi\b|mac-?10|mp40|\bp90\b",
+    "rifle": r"rifle|ak-?47|\bakm\b|m16|\bm4\b|ar-?15|carbine|kalash|\bsks\b|30-30|sniper|\bfal\b|\bg3\b|\bm14\b",
+    "lmg": r"(?<!sub)(?<!sub-)machine.?gun|\blmg\b|m249|\bm60\b|minigun|gatling|auto-?cannon",
+    "silenced": r"silenc|suppress",
+}
+GUN_RULE = {  # class: (the type it must name, the types it may also name)
+    "PistolLight": ("pistol", {"pistol"}), "PistolHeavy": ("revolver", {"revolver", "pistol"}),
+    "PistolAuto": ("smg", {"smg", "pistol"}), "Suppressed": ("silenced", {"silenced", "pistol", "smg", "rifle"}),
+    "SMG": ("smg", {"smg"}), "Rifle": ("rifle", {"rifle"}), "Battle": ("rifle", {"rifle"}), "LMG": ("lmg", {"lmg"}),
+    "Shotgun": ("shotgun", {"shotgun"}),
+}
+GUN_BAD_TITLE = (r"reload|magazine|\bmag\b|cock|rack|slide|\bbolt\b(?! ?action)|chamber|click|\bdry\b|empty|impact|ricochet|"
+                 r"whiz|fly-?by|casing|shell (drop|load|insert)|loading|holster|\bdraw|handling|foley|airsoft|air ?(gun|rifle|pistol)|"
+                 r"\bbb\b|toy|cap gun|nerf|laser|blaster|sci-?fi|8-?bit|retro|cartoon|battle|\bwar\b|firefight|gunfight|ambien|"
+                 r"distant|far away|crowd|scene|firework|starter|flare|nail gun|stapler|identify|\.22|\b22\b|22lr|headshot|"
+                 r"blood|gore|flesh|body hit|shootout|shooting range|switch|selector")
+GUN_BAD_TAGS = (r"silenc|suppress|battle|\bwar\b|impact|ricochet|reload|flare|toy|airsoft|air-?gun|cartoon|8-?bit|headshot|"
+                r"blood|gore|flesh")
+
+
+def gun_label_ok(cls, title, tags):
+    must, may = GUN_RULE[cls]
+    t, g = (title or "").lower(), " | ".join(tags or []).lower()
+    if re.search(GUN_BAD_TITLE, t):
+        return False
+    named = {k for k, rx in GUN_TYPES.items() if re.search(rx, t)}
+    if not named:  # a generic title: the tags decide
+        if cls != "Suppressed" and re.search(GUN_BAD_TAGS, g):
+            return False
+        named = {k for k, rx in GUN_TYPES.items() if re.search(rx, g)}
+    return must in named and named <= may
 for fam, (q, d) in {
     "Pistol_Equip": (["pistol draw holster", "gun draw"], "a pistol drawn from a holster"),
     "Pistol_MagOut": (["pistol magazine release", "magazine eject"], "a pistol magazine released"),
@@ -209,8 +259,8 @@ for group, (q, d) in {
 
 # ------------------------------------------------------------------------------------------------ Openverse
 _last = [0.0]
-def search(q, kind):
-    params = {"q": q, "license": "cc0,pdm,by", "page_size": "8" if kind == "one" else "6"}  # (12 / 8 at first: too slow under memory pressure)
+def search(q, kind, page_size=None):
+    params = {"q": q, "license": "cc0,pdm,by", "page_size": str(page_size) if page_size else ("8" if kind == "one" else "6")}  # (12 / 8 at first: too slow under memory pressure)
     params["length"] = "shortest,short" if kind == "one" else "short"  # (loops: 30 s to 2 min; longer is many MB)
     key = hashlib.sha1(json.dumps(params, sort_keys=True).encode()).hexdigest()[:16]
     path = os.path.join(CACHE, "q_" + key + ".json")
@@ -231,7 +281,8 @@ def search(q, kind):
         return []
     _last[0] = time.time()
     res = [{k: r.get(k) for k in ("id", "title", "creator", "creator_url", "license", "license_version", "license_url",
-                                   "foreign_landing_url", "provider", "url", "duration", "filetype")} for r in data.get("results", [])]
+                                   "foreign_landing_url", "provider", "url", "duration", "filetype")}
+           | {"tags": [t.get("name", "") for t in r.get("tags") or []]} for r in data.get("results", [])]
     json.dump(res, open(path, "w"))
     return res
 
@@ -409,41 +460,151 @@ def write(s, picked):
         sf.write(os.path.join(folder, name + ".wav"), y, SR, subtype="PCM_16")
 
 # ------------------------------------------------------------------------------------------------ the guns
+# Round 2 (2026-12-11 night; developer: "some shotgun sounded like rifle and some vice versa, recheck and redo for those
+# that sound weird and unsuitable"; picker "Fix wrong ones + 3 varied shots"). Each class's pool is only recordings
+# labelled as that gun type (gun_label_ok); CLAP ranks their cuts. A gun whose recording passes the label rule and is
+# its own keeps it; the rest take the best unused recording of their class. Every gun's three shots are three different
+# cuts of its ONE recording (the same gun, natural variation; pitch variants only if it has fewer than three), and no
+# recording serves two guns. OV/gun_sources.json says where each gun's sound came from.
+GUN_SOURCES = os.path.join(OV, "gun_sources.json")
+GUN_POOL_RECS = 40  # labelled recordings per class at most
+GUN_TAKE_Z = 1.0  # a 2nd or 3rd shot from the gun's own recording needs only this (the label already vouches for it)
+
+
+def gun_cuts(rid, path):
+    x = path and load(path)
+    if x is None or len(x) < SR * 0.05:
+        return []
+    out = []
+    for n, (a, b) in enumerate(cuts(x, 1.6, "one")):
+        cp = os.path.join(CUTS, f"{rid}_{n}_one16.wav")
+        if not os.path.exists(cp):
+            sf.write(cp, x[a:b], SR, subtype="PCM_16")
+        if (b - a) >= SR * 0.12:
+            out.append(cp)
+    return out
+
+
+def gun_family(r):
+    """One recording session: the same uploader and title stem ("M16 Single Shot 1" and "... 5", "Coachgun_Fire2_dv")."""
+    t = re.sub(r"\.(wav|mp3|flac|aif+|ogg)$", "", (r.get("title") or "").lower())
+    words = [w for w in re.sub(r"[\W_\d]+", " ", t).split() if len(w) > 1 and w not in ("dv", "take")][:3]
+    return ((r.get("creator") or "").lower(), " ".join(words))
+
+
+def gun_pool(cls, exclude):
+    recs, seen = {}, set()
+    must = GUN_RULE[cls][0]  # (every class of the same type searches together: Rifle with Battle, SMG with PistolAuto)
+    queries = [q for c, (qs, _) in GUN_QUERIES.items() if GUN_RULE[c][0] == must for q in qs]
+    for q in dict.fromkeys(queries):
+        for r in search(q, "one", page_size=20):
+            if r["id"] in seen or r["id"] in exclude or not r.get("url") or (r.get("duration") or 0) > 30000:
+                continue
+            seen.add(r["id"])
+            if gun_label_ok(cls, r["title"], r.get("tags")):
+                recs[r["id"]] = r
+        if len(recs) >= GUN_POOL_RECS:
+            break
+    return recs
+
+
 def guns(credits, report):
-    man = json.load(open(os.path.join(HERE, "SFX", "Weapons", "manifest.json")))
-    by_class = {}
-    for gun, cls in man["classes"].items():
-        by_class.setdefault(cls, []).append(gun)
+    import glob
+    man = json.load(open(os.path.join(HERE, "SFX", "Weapons", "manifest.json")))["classes"]
+    prev_path = GUN_SOURCES if os.path.exists(GUN_SOURCES) else os.path.join(OV, "gun_sources_before.json")
+    prev = json.load(open(prev_path))
+    exclude = set(json.load(open(EXCLUDE_PATH))) if os.path.exists(EXCLUDE_PATH) else set()
     slug = lambda n: "".join(c for c in n.title() if c.isalnum())
-    for cls, gunlist in by_class.items():
-        if "best" in report.get("gun " + cls, {}):
-            continue  # (done on an earlier run)
-        qs, desc = GUN_QUERIES[cls]
-        s = dict(name="gun " + cls, queries=qs, desc=desc, maxlen=1.6, kind="one")
-        cands = candidates(s)
-        z = rank([c[0] for c in cands], desc) if cands else {}
-        good = [c for c in cands if z.get(c[0], -9) >= MIN_Z]
-        if not good:
-            report["gun " + cls] = {"kept": "no match"}
-            print(f"KEPT gun {cls}", flush=True)
+    # who keeps their recording: labelled as its class, and the first gun on it
+    keep, used = {}, set()
+    for gun, cls in man.items():
+        b = prev.get(gun) or {}
+        if b.get("id") and b["id"] not in used and gun_label_ok(cls, b.get("title"), b.get("tags")):
+            keep[gun] = b
+            used.add(b["id"])
+    fams_used = {gun_family({"title": b.get("title"), "creator": (credits.get(b["id"]) or {}).get("creator")})
+                 for b in keep.values()}  # a new gun takes a session no other gun plays, while there is one
+    # 1. each class's pool, its cuts ranked against the class's description
+    pools, by_recs = {}, {}
+    for cls in dict.fromkeys(man.values()):
+        gunlist = [g for g, c in man.items() if c == cls]
+        pool = gun_pool(cls, exclude)
+        for g in gunlist:  # a kept recording is in the pool even if today's search did not find it
+            if g in keep and keep[g]["id"] not in pool:
+                pool[keep[g]["id"]] = {"id": keep[g]["id"], "title": keep[g].get("title"), "tags": keep[g].get("tags")}
+        for rid, r in pool.items():
+            if not r.get("creator") and rid in credits:
+                r["creator"] = credits[rid].get("creator")
+        cutmap = {}
+        for rid, r in pool.items():
+            path = (glob.glob(os.path.join(CACHE, rid + ".*")) or [None])[0] or (r.get("url") and download(r))
+            for cp in gun_cuts(rid, path):
+                cutmap[cp] = rid
+        z = rank(list(cutmap), GUN_QUERIES[cls][1]) if cutmap else {}
+        by_rec = {}
+        for cp, rid in cutmap.items():
+            if z.get(cp, -9) >= GUN_TAKE_Z:
+                by_rec.setdefault(rid, []).append((z[cp], cp))
+        for v in by_rec.values():
+            v.sort(reverse=True)
+        pools[cls], by_recs[cls] = pool, by_rec
+        print(f"OK   gun {cls}: {len(pool)} labelled recordings, {len(by_rec)} usable", flush=True)
+
+    # 2. every gun's own recording first (the kept, then the best free one of its class, a session no gun plays first),
+    #    so variety never costs a gun its right sound
+    plan = {}
+    for gun, cls in man.items():
+        if gun in keep and keep[gun]["id"] in by_recs[cls]:
+            plan[gun] = (keep[gun]["id"], True)
+    for gun, cls in man.items():
+        if gun in plan:
             continue
-        files = {}
-        for c in sorted(good, key=lambda c: -z[c[0]]):
-            files.setdefault(c[1]["id"], []).append(c)
-        recs = list(files.values())
-        report["gun " + cls] = {"recordings": len(recs), "cuts": len(good), "best": round(max(z[c[0]] for c in good), 2)}
-        print(f"OK   gun {cls}: {len(recs)} recordings, {len(good)} cuts, best z {report['gun ' + cls]['best']}", flush=True)
-        for gi, gun in enumerate(gunlist):
-            rec = recs[gi % len(recs)]
-            pitch = 1 + 0.05 * ((gi // len(recs)) % 3) * (-1 if gi % 2 else 1)  # a reused recording, its own pitch
-            for t in range(3):
-                cp, r = rec[t % len(rec)]
-                credits[r["id"]] = credit(r)
-                x, _ = sf.read(cp, always_2d=True)
-                if pitch != 1:
-                    x = soxr.resample(x, SR, int(SR / pitch))
-                y = finish(x, -16 if cls == "Suppressed" else -12, "one")
-                sf.write(os.path.join(HERE, "SFX", "Weapons", f"{slug(gun)}_Shot{t + 1}.wav"), y, SR, subtype="PCM_16")
+        pool, by_rec = pools[cls], by_recs[cls]
+        score = lambda rid: sum(t[0] for t in by_rec[rid][:3]) / min(3, len(by_rec[rid]))
+        free = [rid for rid, v in by_rec.items() if v[0][0] >= MIN_Z and rid not in used]
+        free.sort(key=lambda rid: (gun_family(pool[rid]) in fams_used, -score(rid)))
+        if free:
+            plan[gun] = (free[0], False)
+            used.add(free[0])
+            fams_used.add(gun_family(pool[free[0]]))
+
+    # 3. three shots each: its recording's cuts, then the same session's recordings no gun plays, then +-4 % pitch
+    out = {}
+    for gun, cls in man.items():
+        if gun not in plan:
+            out[gun] = {"class": cls, "kept": "no labelled recording left: file unchanged"}
+            print(f"KEPT gun {gun}: no labelled recording left", flush=True)
+            continue
+        pool, by_rec = pools[cls], by_recs[cls]
+        rid, kept = plan[gun]
+        r = pool[rid]
+        takes = [(zz, cp, 1.0, rid) for zz, cp in by_rec[rid][:3]]
+        sibs = [x for x in by_rec if x not in used and gun_family(pool[x]) == gun_family(r)]
+        for sib in sorted(sibs, key=lambda x: -by_rec[x][0][0])[: 3 - len(takes)]:
+            used.add(sib)
+            takes.append((by_rec[sib][0][0], by_rec[sib][0][1], 1.0, sib))
+        for pitch in (0.96, 1.04)[: 3 - len(takes)]:
+            takes.append((takes[0][0], takes[0][1], pitch, rid))
+        for t, (zz, cp, pitch, src) in enumerate(takes):
+            x, _ = sf.read(cp, always_2d=True)
+            if pitch != 1:
+                x = soxr.resample(x, SR, int(SR / pitch))
+            y = finish(x, -16 if cls == "Suppressed" else -12, "one")
+            sf.write(os.path.join(HERE, "SFX", "Weapons", f"{slug(gun)}_Shot{t + 1}.wav"), y, SR, subtype="PCM_16")
+            if pool[src].get("url"):
+                credits[src] = credit(pool[src])
+        shared = [g for g, (o, _) in plan.items() if g != gun and gun_family(pools[man[g]][o]) == gun_family(r)]
+        out[gun] = {"class": cls, "id": rid, "title": r.get("title"), "creator": r.get("creator"), "tags": r.get("tags"),
+                    "kept": kept, "session_shared_with": shared,
+                    "takes": [{"source": src, "title": pool[src].get("title"), "cut": os.path.basename(cp),
+                               "z": round(zz, 2), "pitch": pitch} for zz, cp, pitch, src in takes]}
+        kinds = "".join("s" if k == 0 else ("c" if p == 1 and src == rid else ("f" if p == 1 else "p"))
+                        for k, (_, _, p, src) in enumerate(takes))
+        print(f"     {gun:20} {'kept' if kept else 'NEW '} {str(r.get('title'))[:46]:46} takes {kinds} z {takes[0][0]:.1f}"
+              + (f"  (session also: {', '.join(shared)})" if shared else ""), flush=True)
+    json.dump(out, open(GUN_SOURCES, "w"), indent=1)
+    report["guns"] = {"round": 2, "kept": sum(1 for v in out.values() if v.get("kept") is True),
+                      "new": sum(1 for v in out.values() if v.get("kept") is False)}
 
 
 def main(only):
@@ -451,7 +612,7 @@ def main(only):
         os.makedirs(d, exist_ok=True)
     credits = json.load(open(CREDITS_PATH)) if os.path.exists(CREDITS_PATH) else {}
     report = json.load(open(REPORT_PATH)) if os.path.exists(REPORT_PATH) else {}
-    if not only or "guns" in only:
+    if ("guns" in only) or (not only and not os.path.exists(GUN_SOURCES)):
         guns(credits, report)
         json.dump(credits, open(CREDITS_PATH, "w"), indent=1, sort_keys=True)
         json.dump(report, open(REPORT_PATH, "w"), indent=1, sort_keys=True)
