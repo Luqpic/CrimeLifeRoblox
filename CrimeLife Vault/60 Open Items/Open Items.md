@@ -11,13 +11,13 @@ Harvested on 2026-11-14 (city items added the same day; 2026-11-15 items from [[
 
 ## Needs the developer
 - **After the crew levels / Ryder clips / car hops / carry grips / alarm batch (2026-12-11, night).** [[70 Batches/2026-12-11 Crew Levels Ryder Clips Car Hops Carry Grips Soft Alarm|2026-12-11 Crew Levels Ryder Clips Car Hops Carry Grips Soft Alarm]]
-  1. **Stop Play in Studio (Shift+F5)** in "Crimelife city .rbxl": a diagnostic of Claude's left the test suite looping in Play's server and Studio's MCP cannot stop it. Do not close Studio (unsaved: this batch's scripts and the six carry grips). Then Claude: pushes `HeistShared.Config` and `UI.SoundIds` (alarm 125237394837551), sets `Workspace.BankVault.AlarmSpeaker.AlarmSound` and `Spinnyspin.Alarm` to it, re-runs the city suite (494 / 498 under the DNS outage: 3 `ProfileAdoption_Test` saves, 1 `Civilians_Test` furniture walk) and heist `RunAll`, camera home, saves.
+  1. Done: Studio reopened after the hang, alarm set, city 498 / 498, heist 787 / 788 (`HazardSpec` light fade flaked once under load), saved.
   2. **The redesign:** Claude will not copy film or game characters' looks; say if original looks by role (Marketplace items, verified ids, Legendary first) are wanted instead.
-  3. **This batch is in the local file** `Roblox Games/Crimelife city .rbxl`, the last one in the cloud "Crimelife Map" (version 15): say which place carries on, so the other gets the changes.
+  3. **The local file `Roblox Games/Crimelife city .rbxl` is the up-to-date place** (both 2026-12-11 batches); the cloud "Crimelife Map" (version 15) lacks this one. Say which place carries on.
   4. **Watch and listen:** Ryder's idle, strut and run (GIFs in `Blender/_skill/CrimeLife/Civilians/export/`), a crew jump, the hop in and climb out on a phone, the carry with each of the six items (the camera is hugged lens up), the new alarm.
 - **After the Ryder / street / alarm / car / crew / driving / carry batch (2026-12-11, later).** [[70 Batches/2026-12-11 Ryder Crew Jumps Street Originals Soft Alarm Car Unstick OBT Driving Carry|2026-12-11 Ryder Crew Jumps Street Originals Soft Alarm Car Unstick OBT Driving Carry]]
   1. **Done 2026-12-11 night** (clips made, uploaded and wired, grips fitted): [[70 Batches/2026-12-11 Crew Levels Ryder Clips Car Hops Carry Grips Soft Alarm|the next batch]].
-  2. **Alarm:** uploaded 2026-12-11 night (125237394837551), in the repo; the place's two Sounds wait on item 1 of the entry above. Listen and say if it is soft enough.
+  2. **Alarm:** done 2026-12-11 night (125237394837551 on the bank alarm). Listen and say if it is soft enough.
   3. **Street doubles:** look at the hydrants and bins (now the map's own). Say if another kerb prop should go.
   4. **Openverse clone:** keep or delete `Documents/Roblox/openverse` (only the search engine's code; the sounds come from its API).
 - **After the Creator Store props, z-fighting and day-night batch (2026-12-11).** [[70 Batches/2026-12-11 Creator Store Props Z-Fighting Day Night|2026-12-11 Creator Store Props Z-Fighting Day Night]]

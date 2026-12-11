@@ -10,7 +10,7 @@ sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs 
 **Read this first after a context compaction.** It holds the request in progress, every answer the developer gave, what is done and what is next. Update it after each step. When a part is finished, it moves to a batch note in `70 Batches/` and the line here says so.
 
 
-## Request (2026-12-11 night): Blender clips, crew levels, character redesign. DONE except Studio steps (Studio blocked, NOT saved)
+## Request (2026-12-11 night): Blender clips, crew levels, character redesign. DONE, saved (local file)
 Batch: [[70 Batches/2026-12-11 Crew Levels Ryder Clips Car Hops Carry Grips Soft Alarm|2026-12-11 Crew Levels Ryder Clips Car Hops Carry Grips Soft Alarm]].
 Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-11 Crew Levels Blender Clips Character Redesign|2026-12-11 Crew Levels Blender Clips Character Redesign]]. Place: the local file `Roblox Games/Crimelife city .rbxl` (Studio "Crimelife city .rbxl"), never published.
 - [x] Clips: Ryder idle, walk (strut), run; CrimeCarry (Blender, animate skill); jump, fall, CarHop, CarSeat, CarExitR, CarExitL from OBT's uploads. Wired and checked in Play.
@@ -18,7 +18,7 @@ Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-11 Crew Levels 
 - [x] Six carry grips fitted (Edit).
 - [x] Alarm uploaded (125237394837551); repo ids set.
 - [x] Redesign: look-alikes declined; original looks by role offered. Waiting for the developer's answer.
-- [ ] After the developer stops Play (Shift+F5; a looping diagnostic of Claude's blocks the MCP): push `HeistShared.Config` + `UI.SoundIds`, set both alarm Sounds, re-run city suite (494 / 498 under DNS outage) and heist `RunAll`, camera home, save.
+- [x] Studio reopened after the hang; alarm Sound set; city 498 / 498, heist 787 / 788; camera home; saved.
 - [x] Vault, commit and push.
 
 ## Request (2026-12-11, later): Ryder, street originals, softer alarm, car unstick, crew teleport, OBT driving, carry. PART DONE, saved (place version 15); clips and the alarm upload blocked
