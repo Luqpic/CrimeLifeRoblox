@@ -1,7 +1,7 @@
 ---
 type: decision
 tags: [decision, vault, docs, workflow]
-updated: 2026-11-20
+updated: 2026-12-11
 sources: ["CLAUDE.md (How to work in this project, rule 5)", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Batch Log.md", "CrimeLifeRoblox/.claude/skills"]
 ---
 
@@ -23,3 +23,6 @@ sources: ["CLAUDE.md (How to work in this project, rule 5)", "CrimeLifeRoblox/Cr
   - `PromptFolder/` (the original prompts: what was asked for, as opposed to what happened) moved into `90 Reference/Original Prompts/`.
   - The 23 `roblox-*` skills are available through the `CrimeLifeRoblox/.claude/skills` symlink; every system note carries a `Skills:` line naming the 1 to 3 that match.
 - **Before 2026-11-14 (standing rule from `CLAUDE.md`): one change log per change**, Summary / Cause / Changes / Notes, a `Status:` line saying what was verified live and what still needs a person, and one commit per log (`Add change log: <what changed>`). Notes carry the reasoning and the disproved theories. Batch notes keep that honesty.
+
+## Which place: the local file (2026-12-11 night)
+- The developer picked the local file `Roblox Games/Crimelife city .rbxl` (Studio "Crimelife city .rbxl", note the space) to carry on in; it holds every 2026-12-11 batch. The cloud "Crimelife Map" (version 15) is behind; moving work to the cloud is the developer's step. [[70 Batches/2026-12-11 Crew Levels Ryder Clips Car Hops Carry Grips Soft Alarm|2026-12-11 Crew Levels Ryder Clips Car Hops Carry Grips Soft Alarm]]

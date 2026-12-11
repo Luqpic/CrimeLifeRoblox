@@ -12,14 +12,14 @@ Harvested on 2026-11-14 (city items added the same day; 2026-11-15 items from [[
 ## Needs the developer
 - **After the crew levels / Ryder clips / car hops / carry grips / alarm batch (2026-12-11, night).** [[70 Batches/2026-12-11 Crew Levels Ryder Clips Car Hops Carry Grips Soft Alarm|2026-12-11 Crew Levels Ryder Clips Car Hops Carry Grips Soft Alarm]]
   1. Done: Studio reopened after the hang, alarm set, city 498 / 498, heist 787 / 788 (`HazardSpec` light fade flaked once under load), saved.
-  2. **The redesign:** Claude will not copy film or game characters' looks; say if original looks by role (Marketplace items, verified ids, Legendary first) are wanted instead.
-  3. **The local file `Roblox Games/Crimelife city .rbxl` is the up-to-date place** (both 2026-12-11 batches); the cloud "Crimelife Map" (version 15) lacks this one. Say which place carries on.
+  2. **The redesign:** the developer asked again for the closest iconic looks; Claude declined again (no recreations of film or game characters). Open: genre-archetype looks (an outlaw cowboy, a suited hitman, a street gangster) built from Marketplace items, if wanted.
+  3. **Place:** the developer picked the local file `Roblox Games/Crimelife city .rbxl` to carry on in (2026-12-11 night); moving it to the cloud stays the developer's step.
   4. **Watch and listen:** Ryder's idle, strut and run (GIFs in `Blender/_skill/CrimeLife/Civilians/export/`), a crew jump, the hop in and climb out on a phone, the carry with each of the six items (the camera is hugged lens up), the new alarm.
 - **After the Ryder / street / alarm / car / crew / driving / carry batch (2026-12-11, later).** [[70 Batches/2026-12-11 Ryder Crew Jumps Street Originals Soft Alarm Car Unstick OBT Driving Carry|2026-12-11 Ryder Crew Jumps Street Originals Soft Alarm Car Unstick OBT Driving Carry]]
   1. **Done 2026-12-11 night** (clips made, uploaded and wired, grips fitted): [[70 Batches/2026-12-11 Crew Levels Ryder Clips Car Hops Carry Grips Soft Alarm|the next batch]].
   2. **Alarm:** done 2026-12-11 night (125237394837551 on the bank alarm). Listen and say if it is soft enough.
   3. **Street doubles:** look at the hydrants and bins (now the map's own). Say if another kerb prop should go.
-  4. **Openverse clone:** keep or delete `Documents/Roblox/openverse` (only the search engine's code; the sounds come from its API).
+  4. **Openverse clone:** deleted 2026-12-11 night (developer's picker; moved to the Trash). Sounds keep coming from the API (`Art/Audio/openverse.py`).
 - **After the Creator Store props, z-fighting and day-night batch (2026-12-11).** [[70 Batches/2026-12-11 Creator Store Props Z-Fighting Day Night|2026-12-11 Creator Store Props Z-Fighting Day Night]]
   1. **Day and night:** play through a full cycle (24 min; SKIP TIME on the admin SERVER tab jumps to the next sunrise, noon, sunset or midnight). Say if the day or night should be longer, the night brighter or darker, or the lamps earlier.
   2. **The clock:** check the pill sits right of Roblox's buttons on a phone and a tablet (Studio's capture does not draw Roblox's own buttons).
