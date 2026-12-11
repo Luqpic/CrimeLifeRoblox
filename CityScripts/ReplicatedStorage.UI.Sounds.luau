@@ -23,7 +23,7 @@ Sounds.VOLUME = {
 	CrateTick = 0.4, CrateOpen = 0.7, RevealCommon = 0.75, RevealRare = 0.8, RevealEpic = 0.85, RevealLegendary = 0.9,
 	TimerTick = 0.4, TimerUrgent = 0.5, PuzzleSuccess = 0.7, PuzzleFail = 0.6, LockpickClick = 0.5, KeypadBeep = 0.45,
 	KeypadOk = 0.55, KeypadWrong = 0.55, WireCut = 0.6, HackChirp = 0.4, C4Tick = 0.5,
-	Hitmarker = 0.45, Headshot = 0.55, FinisherStamp = 0.8, WantedUp = 0.55, WantedClear = 0.5, Busted = 0.8, Wasted = 0.8,
+	Hitmarker = 0.6, Headshot = 0.7, FinisherStamp = 0.8, WantedUp = 0.55, WantedClear = 0.5, Busted = 0.8, Wasted = 0.8, -- (Hitmarker 0.45, Headshot 0.55 until 2026-12-12: "a stronger feedback")
 	CrewRecruit = 0.8, CrewLevelUp = 0.7, Pickup = 0.7, Drop = 0.7,
 } :: { [string]: number }
 

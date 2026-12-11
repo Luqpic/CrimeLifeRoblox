@@ -93,7 +93,7 @@ NpcHit.OnClientEvent:Connect(function(model: Model, partName: string, dir: Vecto
 	;(a:FindFirstChild("Sparks") :: ParticleEmitter):Emit(6 + t * 5)
 	;(a:FindFirstChild("Dust") :: ParticleEmitter):Emit(3 + t * 2)
 	if melee ~= true then
-		sound(SOUNDS.thud, at, 0.45 + 0.2 * t)
+		sound(SOUNDS.thud, at, 0.6 + 0.2 * t) -- (0.45 + 0.2 t until 2026-12-12: the thud now carries a punch layer, "a stronger feedback")
 	end
 	local now = os.clock()
 	if (t >= 1 or math.random() < 0.45) and now - (lastGrunt[model] or -math.huge) >= GRUNT_EVERY then

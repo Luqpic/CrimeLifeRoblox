@@ -76,3 +76,10 @@ or a generic title's tags; tested in `test_gun_labels.py`), gives every gun its 
 `OV/gun_sources.json`. Re-run with `~/.local/share/uv/tools/earshot/bin/python openverse.py guns` (it keeps every gun
 whose recording is still labelled right), then `upload_audio.py --update` the changed files and re-point the place's
 Sounds old id to new. [[70 Batches/2026-12-12 Gunshot Sounds Recheck|2026-12-12 Gunshot Sounds Recheck]]
+
+## Shots and hits mastered (2026-12-12)
+Every gun shot and the hit feedback (Hitmarker, Headshot, BodyHit) pass `openverse.py`'s `master()`: low-mids down,
+presence and air up, a harder attack, a short sub thump under the onset (per class in `GUN_MASTER`, per hit in
+`HIT_MASTER`), gentle saturation. Shots level at -10.5 dB RMS (silenced -14.5). Change the feel in those two tables,
+then `openverse.py guns-remaster` (the hits: re-run their slots), upload with `--update`, re-point the Sounds. Hit
+volumes: `UI.Sounds` Hitmarker 0.6, Headshot 0.7; `NpcHitReact` thud 0.6 + 0.2 t. [[70 Batches/2026-12-12 Sharper Punchier Gunshots and Hits|2026-12-12 Sharper Punchier Gunshots and Hits]]

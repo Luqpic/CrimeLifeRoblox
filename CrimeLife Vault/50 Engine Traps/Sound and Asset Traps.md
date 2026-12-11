@@ -146,3 +146,6 @@ The Explosion sheet (115996111330046) never loaded, while the six sheets uploade
 - Openverse tags are loose ("Machine Gun.wav" is tagged Shotgun), so a title that names a type wins; tags count only for a generic title, and joined tags must be split ("gun-shot gunshot" contains "shot gun").
 - Most CC0 gunshot recordings hold one shot: three different shots of one gun usually need the same session's other recordings, else pitch.
 - Openverse's anonymous API answers HTTP 403 after a burst of searches; a failed query is not cached, so a later run fills it. [[70 Batches/2026-12-12 Gunshot Sounds Recheck|2026-12-12 Gunshot Sounds Recheck]]
+
+## A sub thump levelled to the same loudness darkens a shot (2026-12-12)
+- Adding a strong low layer and then levelling every file to the same RMS pushes the crack down: at -6 dB under the peak the 40-120 Hz share went 0.036 to 0.261 and shotguns, battle rifles and heavy pistols got darker, the opposite of "sharper". Keep the thump around -14 to -20 dB and boost presence (3 to 5 kHz) where Freesound previews still have content; check the share over 3 kHz per class, not by ear-guess. CLAP's "punchy" does not track this. [[70 Batches/2026-12-12 Sharper Punchier Gunshots and Hits|2026-12-12 Sharper Punchier Gunshots and Hits]]

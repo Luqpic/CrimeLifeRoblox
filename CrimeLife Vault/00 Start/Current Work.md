@@ -10,6 +10,10 @@ sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs 
 **Read this first after a context compaction.** It holds the request in progress, every answer the developer gave, what is done and what is next. Update it after each step. When a part is finished, it moves to a batch note in `70 Batches/` and the line here says so.
 
 
+## Request (2026-12-12): sharper, punchier gunshots and hits. DONE, saved (local file)
+Batch: [[70 Batches/2026-12-12 Sharper Punchier Gunshots and Hits|2026-12-12 Sharper Punchier Gunshots and Hits]]. Pickers "Both", "Clear but natural".
+- [x] Mastering stage (`master`, `GUN_MASTER`, `HIT_MASTER`, `guns-remaster`); tuned by measurement; 165 uploads; 324 Sounds re-pointed; volumes up; saved; vault, commit, push.
+
 ## Request (2026-12-12): recheck every gunshot (shotguns sounding like rifles and back). DONE, saved (local file)
 Batch: [[70 Batches/2026-12-12 Gunshot Sounds Recheck|2026-12-12 Gunshot Sounds Recheck]]. Prompt: [[90 Reference/Original Prompts/Tycoon/2026-12-12 Gunshot Sounds Recheck|2026-12-12 Gunshot Sounds Recheck]]. Picker "Fix wrong ones + 3 varied shots"; the music note was withdrawn.
 - [x] Traced every gun to its source; label rule and two-pass assignment in `openverse.py`; 23 redone, 31 kept.

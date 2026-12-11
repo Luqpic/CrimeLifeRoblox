@@ -103,3 +103,6 @@ Claude's calls:
 
 ## A gun's sound type comes from its recording's label (2026-12-12)
 - CLAP's score alone put pistols, a machine gun, impacts and a silenced shot in the shotgun pool. A recording must be labelled as its gun type by its uploader before CLAP ranks it; correct type comes before variety (every gun gets its own recording before spare takes are handed out). [[70 Batches/2026-12-12 Gunshot Sounds Recheck|2026-12-12 Gunshot Sounds Recheck]]
+
+## Gunshot sharpness and punch live in the files (2026-12-12)
+- EQ, attack and a sub thump are rendered into each shot and hit file offline, not added as SoundEffects at run time (no cost on phones), and tuned per gun class: shotguns and battle rifles the heaviest thump, silenced guns the least. [[70 Batches/2026-12-12 Sharper Punchier Gunshots and Hits|2026-12-12 Sharper Punchier Gunshots and Hits]]

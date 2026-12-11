@@ -382,6 +382,106 @@ def finish(x, rms_db, kind, peak_db=-1.0):
     g = min(10 ** (rms_db / 20) / (np.sqrt(np.mean(loud ** 2)) + 1e-9), 10 ** (peak_db / 20) / (np.abs(m).max() + 1e-9))
     return m * g
 
+# ------------------------------------------------------------------------------------------------ mastering
+# Sharper and punchier shots and hits (2026-12-12; developer: "add sharpness to the sound since it sounds muffled, and I
+# need that impact sound to simulate a stronger feedback"; pickers "Both" (the shot's punch and the hit feedback),
+# "Clear but natural"). Sharpness: the boxy low-mids down, presence and air up, a harder attack. Punch: a short
+# sub-bass thump (a falling sine) under the onset. Gentle saturation, then finish() levels as before.
+from scipy.signal import lfilter
+
+
+def _biquad(kind, f, db, q=0.71):
+    """RBJ cookbook peaking / low-shelf / high-shelf filter coefficients at SR."""
+    a, w = 10 ** (db / 40), 2 * np.pi * f / SR
+    cw, al = np.cos(w), np.sin(w) / (2 * q)
+    if kind == "peak":
+        b = [1 + al * a, -2 * cw, 1 - al * a]; den = [1 + al / a, -2 * cw, 1 - al / a]
+    else:
+        sq = 2 * np.sqrt(a) * al
+        if kind == "low":
+            b = [a * ((a + 1) - (a - 1) * cw + sq), 2 * a * ((a - 1) - (a + 1) * cw), a * ((a + 1) - (a - 1) * cw - sq)]
+            den = [(a + 1) + (a - 1) * cw + sq, -2 * ((a - 1) + (a + 1) * cw), (a + 1) + (a - 1) * cw - sq]
+        else:
+            b = [a * ((a + 1) + (a - 1) * cw + sq), -2 * a * ((a - 1) + (a + 1) * cw), a * ((a + 1) + (a - 1) * cw - sq)]
+            den = [(a + 1) - (a - 1) * cw + sq, 2 * ((a - 1) - (a + 1) * cw), (a + 1) - (a - 1) * cw - sq]
+    return np.array(b) / den[0], np.array(den) / den[0]
+
+
+def _eq(m, bands):
+    for kind, f, db, *q in bands:
+        b, a = _biquad(kind, f, db, *(q or [0.71]))
+        m = lfilter(b, a, m)
+    return m
+
+
+def _follow(m, attack_ms, release_ms):
+    """A peak envelope follower."""
+    at, rt = np.exp(-1 / (SR * attack_ms / 1000)), np.exp(-1 / (SR * release_ms / 1000))
+    out, e = np.empty(len(m)), 0.0
+    for i, v in enumerate(np.abs(m)):
+        e = (at if v > e else rt) * e + (1 - (at if v > e else rt)) * v
+        out[i] = e
+    return out
+
+
+def _attack(m, db):
+    """Transient shaper: up to db more on the attack (a fast envelope ahead of a slow one)."""
+    if db <= 0:
+        return m
+    fast, slow = _follow(m, 0.3, 8), _follow(m, 12, 80)
+    g = np.clip(fast / (slow + 1e-9), 1, 10 ** (db / 20))
+    return m * g
+
+
+def _thump(n, f0, f1, ms, db, peak):
+    """A falling sine (f0 to f1 Hz) with a fast decay: the felt punch under a shot or a hit."""
+    t = np.arange(int(SR * ms / 1000 * 2.5)) / SR
+    f = f1 + (f0 - f1) * np.exp(-t / (ms / 1000 / 2))
+    y = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t / (ms / 1000))
+    y[: int(SR * 0.002)] *= np.linspace(0, 1, int(SR * 0.002))
+    out = np.zeros(n)
+    k = min(n, len(y))
+    out[:k] = y[:k] * peak * 10 ** (db / 20)
+    return out
+
+
+# class: (thump f0, f1 Hz, decay ms, level dB under the shot's peak, attack dB, presence dB at 3.5 kHz, air dB over 5 kHz)
+# Tuned by measurement (2026-12-12): a thump at -6 dB doubled the low end sevenfold and, levelled to the same loudness,
+# pushed the crack down (darker, not sharper). These settings raise the share over 3 kHz in every file (0.08 to about
+# 0.2) and roughly double the 40-120 Hz punch.
+GUN_MASTER = {
+    "Shotgun": (110, 42, 90, -14, 6, 5, 4), "Battle": (100, 45, 72, -15, 6, 5, 4), "LMG": (100, 45, 66, -16, 6, 5, 4),
+    "Rifle": (120, 50, 54, -17, 6, 5, 4), "PistolHeavy": (110, 48, 60, -16, 6, 5, 4), "PistolLight": (140, 60, 36, -19, 6, 5, 4),
+    "PistolAuto": (140, 60, 33, -20, 6, 5, 4), "SMG": (140, 60, 33, -20, 6, 5, 4), "Suppressed": (120, 55, 30, -24, 3, 3, 2),
+}
+GUN_RMS = {"Suppressed": -14.5}  # the rest -10.5 (was -12): 1.5 dB more felt impact, peaks still under -1 dB
+
+
+def master(x, thump, attack_db, presence_db, air_db, mud_db=-4.0):
+    m = x.mean(axis=1) if x.ndim > 1 else x
+    m = _eq(m, [("peak", 350, mud_db, 1.0), ("peak", 3500, presence_db, 0.8), ("high", 5000, air_db), ("low", 90, 1.5)])
+    m = _attack(m, attack_db)
+    a = np.abs(m)
+    onset = int(np.argmax(a > a.max() * 0.3))
+    if thump:
+        m = m + np.concatenate([np.zeros(onset), _thump(len(m) - onset, *thump, a.max())])
+    m = np.tanh(1.6 * m / (np.abs(m).max() + 1e-9)) / np.tanh(1.6)  # gentle saturation: denser, the peaks rounded
+    return m[:, None]
+
+
+def master_gun(x, cls):
+    f0, f1, ms, db, att, pres, air = GUN_MASTER[cls]
+    return master(x, (f0, f1, ms, db), att, pres, air)
+
+
+def gun_rms(cls):
+    return GUN_RMS.get(cls, -10.5)
+
+
+# hit feedback slots: (thump or None, attack dB, presence dB, air dB)
+HIT_MASTER = {"Hitmarker": (None, 5, 5, 4), "Headshot": ((150, 70, 35, -16), 4, 4, 4), "BodyHit": ((95, 40, 70, -12), 6, 4, 3)}
+
+
 # ------------------------------------------------------------------------------------------------ choosing
 def candidates(s):
     seen, out = set(json.load(open(EXCLUDE_PATH)) if os.path.exists(EXCLUDE_PATH) else []), []
@@ -453,6 +553,8 @@ def write(s, picked):
     os.makedirs(folder, exist_ok=True)
     for i, (cp, r) in enumerate(picked, 1):
         x, _ = sf.read(cp, always_2d=True)
+        if s["name"] in HIT_MASTER:
+            x = master(x, *HIT_MASTER[s["name"]])
         y = finish(x, s["rms"], s["kind"])
         name = s["name"] if s["takes"] == 1 else f"{s['name']}{i}"
         if s["folder"] == "SFX/Weapons" and s["takes"] > 1:  # Knife_Hit -> Knife_Hit1, Knife_Swing -> Knife_Swing1
@@ -589,7 +691,7 @@ def guns(credits, report):
             x, _ = sf.read(cp, always_2d=True)
             if pitch != 1:
                 x = soxr.resample(x, SR, int(SR / pitch))
-            y = finish(x, -16 if cls == "Suppressed" else -12, "one")
+            y = finish(master_gun(x, cls), gun_rms(cls), "one")
             sf.write(os.path.join(HERE, "SFX", "Weapons", f"{slug(gun)}_Shot{t + 1}.wav"), y, SR, subtype="PCM_16")
             if pool[src].get("url"):
                 credits[src] = credit(pool[src])
@@ -607,11 +709,28 @@ def guns(credits, report):
                       "new": sum(1 for v in out.values() if v.get("kept") is False)}
 
 
+def gun_remaster():
+    """Every gun's three shots again from OV/gun_sources.json's takes (the same cuts and pitches), mastered."""
+    man = json.load(open(os.path.join(HERE, "SFX", "Weapons", "manifest.json")))["classes"]
+    slug = lambda n: "".join(c for c in n.title() if c.isalnum())
+    for gun, v in json.load(open(GUN_SOURCES)).items():
+        for t, tk in enumerate(v.get("takes", [])):
+            x, _ = sf.read(os.path.join(CUTS, tk["cut"]), always_2d=True)
+            if tk["pitch"] != 1:
+                x = soxr.resample(x, SR, int(SR / tk["pitch"]))
+            cls = man[gun]
+            y = finish(master_gun(x, cls), gun_rms(cls), "one")
+            sf.write(os.path.join(HERE, "SFX", "Weapons", f"{slug(gun)}_Shot{t + 1}.wav"), y, SR, subtype="PCM_16")
+        print("REMASTERED", gun, flush=True)
+
+
 def main(only):
     for d in (CACHE, CUTS):
         os.makedirs(d, exist_ok=True)
     credits = json.load(open(CREDITS_PATH)) if os.path.exists(CREDITS_PATH) else {}
     report = json.load(open(REPORT_PATH)) if os.path.exists(REPORT_PATH) else {}
+    if "guns-remaster" in only:
+        return gun_remaster()
     if ("guns" in only) or (not only and not os.path.exists(GUN_SOURCES)):
         guns(credits, report)
         json.dump(credits, open(CREDITS_PATH, "w"), indent=1, sort_keys=True)
