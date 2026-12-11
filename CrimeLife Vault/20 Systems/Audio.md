@@ -63,3 +63,8 @@ The VoiceStudio voices (police, gangs, 45 crew) were removed at the developer's 
 
 ## Softer alarm (2026-12-11, later)
 The bank alarm was heard map-wide (`AlarmSpeaker.AlarmSound` Inverse roll-off to 10,000 studs). Now InverseTapered 15 to 150 at Volume 0.35, the vault's `Spinnyspin.Alarm` 12 to 61 at 0.45 (both cloned per robbery by `Heist.Services.AlarmEffects`). New `AlarmLoop` slot: a soft bell ring (CC0, freesound 572529), `ALERT.flac` barred in `OV/exclude.json`; the wav is ready, its upload waits for the network. [[70 Batches/2026-12-11 Ryder Crew Jumps Street Originals Soft Alarm Car Unstick OBT Driving Carry|2026-12-11 Ryder Crew Jumps Street Originals Soft Alarm Car Unstick OBT Driving Carry]]
+
+## Softer alarm uploaded (2026-12-11 night)
+`AlarmLoop` is 125237394837551 (was 86264239118051) in `ids.json`, `UI.SoundIds` and `HeistShared.Config.Sounds`; the
+place's `AlarmSpeaker.AlarmSound` and `Spinnyspin.Alarm` still to be set (Studio blocked). `upload_audio.py --update`
+records a replaced id only after its upload succeeds. [[70 Batches/2026-12-11 Crew Levels Ryder Clips Car Hops Carry Grips Soft Alarm|2026-12-11 Crew Levels Ryder Clips Car Hops Carry Grips Soft Alarm]]

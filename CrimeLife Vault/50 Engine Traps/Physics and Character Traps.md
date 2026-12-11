@@ -298,3 +298,6 @@ On an NPC, `CharacterAnimationController`'s generic path loads every child of `T
 ## A stopped car turned solid around the body under it (2026-12-11)
 - **Cause:** the car went back to its solid group by speed alone, with a player inside its box: stuck under it for good.
 - **Fix:** `Placement.carGroup` keeps it pass-through while a living, unseated humanoid is inside the Chassis box. [[70 Batches/2026-12-11 Ryder Crew Jumps Street Originals Soft Alarm Car Unstick OBT Driving Carry|2026-12-11 Ryder Crew Jumps Street Originals Soft Alarm Car Unstick OBT Driving Carry]]
+
+## Tool grips are made for one hand at the side (2026-12-11 night)
+- A Tool welds its Handle to the right hand: `Handle = RightHand * RightGripAttachment * Grip:Inverse()`. A two-hand carry clip moves that hand in front of the chest, so the old grips left items off-centre and low. Solve the grip from the clip's frozen pose: `Grip = (box target * Handle offset):Inverse() * RightHand.CFrame * RightGripAttachment.CFrame`. [[70 Batches/2026-12-11 Crew Levels Ryder Clips Car Hops Carry Grips Soft Alarm|2026-12-11 Crew Levels Ryder Clips Car Hops Carry Grips Soft Alarm]]

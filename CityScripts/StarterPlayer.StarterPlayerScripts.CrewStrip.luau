@@ -12,6 +12,7 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local UserInputService = game:GetService("UserInputService")
+local HttpService = game:GetService("HttpService")
 local Workspace = game:GetService("Workspace")
 
 local Kit = require(ReplicatedStorage:WaitForChild("UI"):WaitForChild("Kit"))
@@ -21,10 +22,13 @@ local Sounds = require(ReplicatedStorage.UI:WaitForChild("Sounds"))
 -- a member just rolled does not show here before its reveal (2026-12-10, developer: "When i roll a crew, tehy already
 -- show at teh top left side"; "Hide teh Crew HUD when you are in otehr menus")
 local Panels = require(ReplicatedStorage.UI:WaitForChild("Panels"))
+local Gacha = require(ReplicatedStorage:WaitForChild("Gacha"):WaitForChild("Config"))
 local command = ReplicatedStorage.Crew:WaitForChild("CrewCommand") :: RemoteEvent
 
 local NEAR = 200
 local SLOTS = 5
+-- the strip's width: 272 since the level chip (2026-12-11) took 36 px before the name (was 240; the name keeps its 120)
+local W = 272
 local me = Players.LocalPlayer
 
 local gui = Instance.new("ScreenGui")
@@ -48,7 +52,7 @@ list.Parent = root
 local header = Instance.new("Frame")
 header.Name = "Orders"
 header.BackgroundTransparency = 1
-header.Size = UDim2.fromOffset(240, 40)
+header.Size = UDim2.fromOffset(W, 40)
 header.LayoutOrder = 0
 header.Parent = root
 local hlist = Instance.new("UIListLayout")
@@ -93,7 +97,7 @@ local holdButton = orderButton("Hold", "HOLD", "U", "ButtonNavy")
 local status = Instance.new("TextLabel")
 status.Name = "Said"
 status.BackgroundTransparency = 1
-status.Size = UDim2.fromOffset(240, 16)
+status.Size = UDim2.fromOffset(W, 16)
 status.LayoutOrder = 1
 status.Text = ""
 status.TextSize = 13
@@ -105,12 +109,13 @@ status.Visible = false
 status.Parent = root
 pcall(Kit.text, status)
 
-type Card = { frame: Frame, stripe: Frame, name: TextLabel, kind: TextLabel, state: TextLabel, fill: Frame, dot: Frame }
+type Card = { frame: Frame, stripe: Frame, name: TextLabel, kind: TextLabel, state: TextLabel, fill: Frame, dot: Frame,
+	level: TextLabel, xp: Frame }
 local cards: { Card } = {}
 for i = 1, SLOTS do
 	local f = Instance.new("Frame")
 	f.Name = "Member" .. i
-	f.Size = UDim2.fromOffset(240, 46)
+	f.Size = UDim2.fromOffset(W, 46)
 	f.BackgroundColor3 = Color3.fromRGB(24, 28, 52)
 	f.BackgroundTransparency = 0.15
 	f.LayoutOrder = 1 + i
@@ -139,14 +144,31 @@ for i = 1, SLOTS do
 		pcall(Kit.text, l)
 		return l
 	end
-	local name = label("Name", 18, 5, 120, 14, Enum.TextXAlignment.Left)
+	-- its level (2026-12-11, developer: "modify the crew's HUD on the top left and their overhead to see their levels
+	-- too"; picker "LV chip + XP line"): a chip in its rarity's colour before the name, its XP to the next level along
+	-- the bottom. KitSkip: the kit's 14 px floor and padding are for text, the chip is drawn here.
+	local chip = Instance.new("TextLabel")
+	chip.Name = "Level"
+	chip:SetAttribute("KitSkip", true)
+	chip.Position = UDim2.fromOffset(18, 5)
+	chip.Size = UDim2.fromOffset(32, 15)
+	chip.BorderSizePixel = 0
+	chip.FontFace = Font.new(Kit.FONT, Enum.FontWeight.Bold)
+	chip.TextSize = 11
+	chip.TextColor3 = Color3.fromRGB(26, 22, 34)
+	chip.Parent = f
+	local chipCorner = Instance.new("UICorner")
+	chipCorner.CornerRadius = UDim.new(0, 5)
+	chipCorner.Parent = chip
+	-- (Kit.text pads 8 px a side: the text starts 4 px after the chip and has 114 px, where FOLLOWING begins)
+	local name = label("Name", 46, 5, 130, 14, Enum.TextXAlignment.Left)
 	local kind = label("Class", 18, 21, 90, 10, Enum.TextXAlignment.Left)
-	local state = label("Doing", 110, 5, 108, 12, Enum.TextXAlignment.Right)
+	local state = label("Doing", 142, 5, 108, 12, Enum.TextXAlignment.Right)
 	local track = Instance.new("Frame")
 	track.Name = "Health"
 	track.BorderSizePixel = 0
 	track.BackgroundColor3 = Color3.fromRGB(12, 14, 28)
-	track.Position = UDim2.fromOffset(110, 26)
+	track.Position = UDim2.fromOffset(142, 26)
 	track.Size = UDim2.fromOffset(108, 8)
 	track.Parent = f
 	local fill = Instance.new("Frame")
@@ -158,13 +180,26 @@ for i = 1, SLOTS do
 	local dot = Instance.new("Frame")
 	dot.Name = "Ability"
 	dot.Size = UDim2.fromOffset(8, 8)
-	dot.Position = UDim2.fromOffset(224, 27)
+	dot.Position = UDim2.fromOffset(256, 27)
 	dot.BorderSizePixel = 0
 	dot.Parent = f
 	local corner = Instance.new("UICorner")
 	corner.CornerRadius = UDim.new(1, 0)
 	corner.Parent = dot
-	cards[i] = { frame = f, stripe = stripe, name = name, kind = kind, state = state, fill = fill, dot = dot }
+	local xpTrack = Instance.new("Frame")
+	xpTrack.Name = "Xp"
+	xpTrack.BorderSizePixel = 0
+	xpTrack.BackgroundColor3 = Color3.fromRGB(52, 58, 96) -- (lighter than the card: an empty line still reads)
+	xpTrack.Position = UDim2.fromOffset(18, 39)
+	xpTrack.Size = UDim2.fromOffset(W - 26, 3)
+	xpTrack.Parent = f
+	local xp = Instance.new("Frame")
+	xp.Name = "Fill"
+	xp.BorderSizePixel = 0
+	xp.Size = UDim2.fromScale(0, 1)
+	xp.Parent = xpTrack
+	cards[i] = { frame = f, stripe = stripe, name = name, kind = kind, state = state, fill = fill, dot = dot, level = chip,
+		xp = xp }
 end
 
 gui.Parent = me:WaitForChild("PlayerGui")
@@ -187,7 +222,7 @@ local function layout()
 			key.Visible = not touch
 		end
 	end
-	header.Size = UDim2.fromOffset(240, h)
+	header.Size = UDim2.fromOffset(W, h)
 end
 layout()
 UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(layout)
@@ -296,6 +331,16 @@ UserInputService.InputBegan:Connect(function(input, processed)
 end)
 
 ------------------------------------------------------------------------------------------------ cards
+-- levels and XP: the roster the server publishes (RosterService: CrewRoster, JSON by character key)
+local roster: { [string]: any } = {}
+local function readRoster()
+	local ok, data = pcall(HttpService.JSONDecode, HttpService, me:GetAttribute("CrewRoster") or "")
+	roster = if ok and type(data) == "table" then data else {}
+end
+readRoster()
+me:GetAttributeChangedSignal("CrewRoster"):Connect(readRoster)
+local XP_BLUE, MAXED = Color3.fromRGB(110, 200, 255), Color3.fromRGB(255, 200, 60)
+
 local lastName: { [number]: string } = {}
 local lastKey: { [number]: string } = {}
 local GREEN, RED = Color3.fromRGB(150, 230, 90), Color3.fromRGB(235, 70, 60)
@@ -334,6 +379,15 @@ while true do
 		card.name.Text = string.upper(lastName[i] or "")
 		card.kind.Text = class
 		card.kind.TextColor3 = CrewConfig.CLASS_COLORS[class] or Color3.new(1, 1, 1)
+		local character = CrewConfig.byKey[key]
+		local entry = roster[key]
+		local level = tonumber(entry and entry.level) or 1
+		local maxed = character ~= nil and level >= CrewConfig.capOf(key)
+		card.level.Text = `LV {level}`
+		card.level.BackgroundColor3 = Gacha.COLORS[character and character.rarity] or Gacha.COLORS.Common
+		card.xp.BackgroundColor3 = if maxed then MAXED else XP_BLUE
+		card.xp.Size = UDim2.fromScale(if maxed then 1
+			else math.clamp((tonumber(entry and entry.xp) or 0) / CrewConfig.xpToNext(level), 0, 1), 1)
 		if down then
 			card.state.Text = `DOWN {math.ceil((backAt :: number) - now)}s`
 			card.state.TextColor3 = RED

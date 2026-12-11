@@ -636,7 +636,11 @@ Config.MOTION = {
 	Twitch = { "84723446194963", "82287937825556", "74820813879924" }, -- Nervous (Juno's): Badger
 	Penny = { "122097385843263", "113760072158746", "76917928086896" }, -- Spy Sneak (Kursed): Harry
 	LookoutLou = { "99224923005620", "75575021263805", "123627005007510" }, -- Sleepy / Tired (C4rpye's): Skinny Pete
-	Sparky = { "92257718838462", "81479153432625", "127895163284884" }, -- Hood Animation Pack (KYROMOVE): Ryder
+	-- Ryder (2026-12-11, developer: "Rework Ryder's idle animation"; pickers "New idle / walk / run for Ryder"): his own,
+	-- Blender/_skill/CrimeLife/Civilians/ryder_clips.py (a beat-bounce idle, a bouncy strut, a leaned-in run; the feet
+	-- travel at EnemyAI's 14.5 studs/s walk and the run's 19 x 1.3). Was the Hood Animation Pack (KYROMOVE):
+	-- 92257718838462, 81479153432625, 127895163284884
+	Sparky = { "135706227507070", "77393569313926", "133248838870714" },
 	Mumbles = { "102108639085000", "113074961771435", "131373539770808" }, -- Realistic Male, Natural (Juno's): Fredo
 	Dozer = { "96122614858245", "130885353839223", "115009773148655" }, -- Street Tough: Marv
 	-- the ten more (2026-12-08), each benched upright with a real stride
@@ -655,9 +659,10 @@ Config.MOTION = {
 } :: { [string]: { string } }
 
 -- Every member's jump (the take-off) and fall (the air loop) (2026-12-11, developer: "I didn't see Ryder's running and
--- jumping animation"; picker "Jump + fall for all crew"): EnemyAI's AnimJump and AnimFall. "" until uploaded: the hop
--- then shows the pose it was in, as before.
-Config.JUMP = { jump = "", fall = "" }
+-- jumping animation"; picker "Jump + fall for all crew"): EnemyAI's AnimJump and AnimFall. OBT's player jump and fall
+-- (Blender/_enemies/ids.json Player_Jump, Player_Fall: the same group's uploads; full body, Movement priority, so the
+-- weapon holds stay on top). "" would leave the pose it was in.
+Config.JUMP = { jump = "91554855671102", fall = "72913075022443" }
 
 -- "rbxassetid://<id>" of member `key`'s idle, or nil (then the shared idle plays).
 function Config.idleAnimation(key: string): string?

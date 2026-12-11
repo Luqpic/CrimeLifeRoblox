@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, robbery, heist, economy, hud]
-updated: 2026-12-09
+updated: 2026-12-11
 sources: ["70 Batches/2026-11-17 Heist Layers.md", "70 Batches/2026-11-17 Known Issues Pass.md", "70 Batches/2026-11-17 Police and Wanted.md", "CrimeLifeRoblox/CityMerge/police/final-run.md", "70 Batches/2026-11-16 Robbery Systems Into City.md", "CrimeLifeRoblox/CityMerge/after-import.md", "CrimeLifeRoblox/CityMerge/phase3/final-run.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Getaway-Distance-Replaces-Claim-Zone.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Performance-Optimization-And-Unification.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Post-Move-Fixes-And-GUI-Polish.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Timer-Hourglass-And-Duffel-Upgrade-GUI.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Global-Notifications-And-Location-Status-Billboards.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Supplier-Dialogue-On-Shared-Billboard-Engine.md", "CrimeLifeRoblox/CrimeLife Vault/90 Reference/Original Prompts/RobberySystem/Getaway-Distance-Claim-And-GUI.md", "CrimeLifeRoblox/CrimeLife Vault/90 Reference/Original Prompts/RobberySystem/Performance-Optimization-And-Unification.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-2-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-2-review.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-4-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/progress.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-17-heist-layers/final-review.md", ".superpowers/sdd/2026-11-18-open-items-pass/task-5-report.md", ".superpowers/sdd/2026-11-18-open-items-pass/task-6-report.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -228,3 +228,8 @@ The vault door's roll and close hold is 5 s (`VaultDoor.HOLD_DURATION`, was 10).
 - **Banking:** `LocationServer` and `HeistServer` add `CrewBags.total` to the getaway's `getDuffel` and `CrewBags.claim` to the payout (toast "Banked N Cash, M of it your crew's."), and `register` their bank's location name.
 - **The objects:** `RobbableObject.live` lists every object; `CrewRob(owner)` is a player's rob for the crew.
 - **The heist card:** "+12.5K CREW" in the bag row's caption, from the owner's attributes CrewBag and CrewBagAt. [[70 Batches/2026-12-09 Crew Rob With You Own Duffels|2026-12-09 Crew Rob With You Own Duffels]]
+
+## Carry clip and grips (2026-12-11 night)
+Every `IsSupplyCarryTool` (food box, barrel, ATM, camera, gold bar, jewel) plays `CrimeCarry` and sits centred between
+both hands: the six `ModelTemplates` grips were refitted (the barrel stood upright, the gold bar laid flat, the news
+camera hugged lens up with its legs angled down). Old and new values in the batch. [[70 Batches/2026-12-11 Crew Levels Ryder Clips Car Hops Carry Grips Soft Alarm|2026-12-11 Crew Levels Ryder Clips Car Hops Carry Grips Soft Alarm]]

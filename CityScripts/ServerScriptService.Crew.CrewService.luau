@@ -32,6 +32,7 @@ local ServerStorage = game:GetService("ServerStorage")
 local Workspace = game:GetService("Workspace")
 
 local CrewConfig = require(ReplicatedStorage.Crew.Config)
+local GachaConfig = require(ReplicatedStorage.Gacha.Config)
 local AnimeFX = require(ReplicatedStorage.Combat.AnimeFX)
 local Catalog = require(ReplicatedStorage.Vehicles.Catalog) -- (its SEAT_CLIPS)
 local DAMAGE_ATTRIBUTE = require(ReplicatedStorage.Blaster.Constants).DAMAGE_ATTRIBUTE
@@ -70,6 +71,7 @@ export type Member = {
 	target: string, -- Crew.Config.TARGETS
 	gear: string?,
 	name: string,
+	level: number?, -- the roster's (its plate's chip, `showLevel`); nil for CrewDemo's Rookies
 	hold: Vector3?,
 	health: number?, -- health and damage multipliers: level, stars, trait, The Boss (Crew.Config.memberStats, B5 / B6)
 	damage: number?,
@@ -665,6 +667,45 @@ local function plateText(member: Member): string
 	return string.upper(`{member.name} · {CrewConfig.classOf(member.key)}`) -- (its kind: 2026-12-10, was "· <owner>'s crew")
 end
 
+-- Its level on its plate: a chip in its rarity's colour left of the name (2026-12-11, developer: "modify the crew's HUD
+-- on the top left and their overhead to see their levels too"; picker "Chip left of the name"). KitSkip: Kit.text would
+-- pad and outline it; the chip is drawn here. Made once, its text and colour set again on a level up.
+local function showLevel(member: Member, character: Model)
+	local plate = character:FindFirstChild("CrewGUI", true)
+	local info = plate and plate:FindFirstChild("Info", true)
+	local name = info and info:FindFirstChild("Name")
+	if not info or not name or not name:IsA("TextLabel") then
+		return
+	end
+	local chip = info:FindFirstChild("Level") :: TextLabel?
+	if not chip then
+		name.Position, name.Size = UDim2.fromScale(0.6, 0.5), UDim2.fromScale(0.76, 0.75)
+		local c = Instance.new("TextLabel")
+		c.Name = "Level"
+		c:SetAttribute("KitSkip", true)
+		c.AnchorPoint = Vector2.new(0, 0.5)
+		c.Position = UDim2.fromScale(0.02, 0.5)
+		c.Size = UDim2.fromScale(0.2, 0.75)
+		c.BorderSizePixel = 0
+		c.FontFace = Font.new("rbxasset://fonts/families/FredokaOne.json", Enum.FontWeight.Bold) -- (UI.Kit.FONT)
+		c.TextScaled = true
+		c.TextColor3 = Color3.fromRGB(26, 22, 34)
+		local corner = Instance.new("UICorner")
+		corner.CornerRadius = UDim.new(0.35, 0)
+		corner.Parent = c
+		local pad = Instance.new("UIPadding")
+		pad.PaddingTop, pad.PaddingBottom = UDim.new(0.14, 0), UDim.new(0.14, 0)
+		pad.PaddingLeft, pad.PaddingRight = UDim.new(0.08, 0), UDim.new(0.08, 0)
+		pad.Parent = c
+		c.Parent = info
+		chip = c
+	end
+	local label = chip :: TextLabel
+	local rarity = CrewConfig.byKey[member.key] and CrewConfig.byKey[member.key].rarity
+	label.BackgroundColor3 = GachaConfig.COLORS[rarity] or Color3.fromRGB(170, 176, 188)
+	label.Text = `LV {member.level or 1}`
+end
+
 local function spawnMember(member: Member, at: Vector3?)
 	if not at then
 		member.backAt = os.clock() + 2 -- (the owner between lives: soon again)
@@ -722,6 +763,7 @@ local function spawnMember(member: Member, at: Vector3?)
 	if plate and fill and fill:IsA("Frame") then
 		plate.Name = "CrewGUI"
 		fill.BackgroundColor3 = GREEN
+		showLevel(member, character)
 	end
 	local folder = Workspace:FindFirstChild("Enemies")
 	if not folder then
@@ -758,8 +800,8 @@ local function remove(member: Member)
 end
 
 -- What each slot asks for: the roster's (RosterService.slotMember), or CrewDemo's Rookies following.
-type Want = { key: string, order: string, target: string, gear: string?, name: string, hold: Vector3?, health: number?,
-	damage: number? }
+type Want = { key: string, order: string, target: string, gear: string?, name: string, level: number?, hold: Vector3?,
+	health: number?, damage: number? }
 local function wanted(owner: Player): { [number]: Want }
 	local demo = math.clamp(math.floor(tonumber(Workspace:GetAttribute("CrewDemo")) or 0), 0, CrewService.MAX)
 	local want = {}
@@ -807,6 +849,10 @@ local function sync(owner: Player)
 						label.Text = plateText(member)
 					end
 				end
+				if ai and member.level ~= w.level then
+					member.level = w.level
+					showLevel(member, ai.character)
+				end
 				if ai then
 					applySettings(member, ai)
 					if statsChanged then
@@ -814,14 +860,14 @@ local function sync(owner: Player)
 					end
 				end
 			end
-			member.name = w.name
+			member.name, member.level = w.name, w.level
 		end
 	end
 	local root
 	for index, w in want do
 		if not crew[index] then
 			local member: Member = { owner = owner, index = index, key = w.key, order = w.order, target = w.target,
-				gear = w.gear, name = w.name, hold = w.hold, health = w.health, damage = w.damage }
+				gear = w.gear, name = w.name, level = w.level, hold = w.hold, health = w.health, damage = w.damage }
 			local post = postOf(member)
 			if post then
 				crew[index] = member

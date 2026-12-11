@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, animation, movement, roll, ledge, city]
-updated: 2026-12-08
+updated: 2026-12-11
 sources: ["[[2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]", ".superpowers/sdd/2026-11-20-admin-anim-thirdperson/progress.md", ".superpowers/sdd/2026-11-20-admin-anim-thirdperson/task-1-report.md", ".superpowers/sdd/2026-11-20-admin-anim-thirdperson/task-1-review.md", "CityMerge/after-import.md (Task 1 and Task 1 review fixes, 2026-11-20)", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -73,3 +73,9 @@ With the shoulder view on (the root faces the camera), `Movement` blends the dir
 
 ## Carry clip hook (2026-12-11, later)
 `InteractionAnimations` plays `Combat.Clips` use `Carry` (`CrimeCarry`, not made yet) looped at Action while the character holds a Tool with `IsSupplyCarryTool`; arms and torso only, so the walk and run keep the legs. [[70 Batches/2026-12-11 Ryder Crew Jumps Street Originals Soft Alarm Car Unstick OBT Driving Carry|2026-12-11 Ryder Crew Jumps Street Originals Soft Alarm Car Unstick OBT Driving Carry]]
+
+## Carry clip made (2026-12-11 night)
+`CrimeCarry` 112042466464220 (1.6 s loop, both hands at the chest, a small bob; `ryder_clips.py`). Each carry tool's
+`Grip` is fitted to this pose (table in the batch). A new carry tool needs its grip computed the same way:
+`Grip = (target box CFrame * Handle offset):Inverse() * RightHand.CFrame * RightGripAttachment.CFrame`, with the clip
+frozen at 0. [[70 Batches/2026-12-11 Crew Levels Ryder Clips Car Hops Carry Grips Soft Alarm|2026-12-11 Crew Levels Ryder Clips Car Hops Carry Grips Soft Alarm]]

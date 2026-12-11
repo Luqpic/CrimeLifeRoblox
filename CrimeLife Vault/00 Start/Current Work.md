@@ -10,14 +10,25 @@ sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs 
 **Read this first after a context compaction.** It holds the request in progress, every answer the developer gave, what is done and what is next. Update it after each step. When a part is finished, it moves to a batch note in `70 Batches/` and the line here says so.
 
 
+## Request (2026-12-11 night): Blender clips, crew levels, character redesign. DONE except Studio steps (Studio blocked, NOT saved)
+Batch: [[70 Batches/2026-12-11 Crew Levels Ryder Clips Car Hops Carry Grips Soft Alarm|2026-12-11 Crew Levels Ryder Clips Car Hops Carry Grips Soft Alarm]].
+Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-11 Crew Levels Blender Clips Character Redesign|2026-12-11 Crew Levels Blender Clips Character Redesign]]. Place: the local file `Roblox Games/Crimelife city .rbxl` (Studio "Crimelife city .rbxl"), never published.
+- [x] Clips: Ryder idle, walk (strut), run; CrimeCarry (Blender, animate skill); jump, fall, CarHop, CarSeat, CarExitR, CarExitL from OBT's uploads. Wired and checked in Play.
+- [x] Crew levels: chip on the plate, chip and XP line on the crew strip.
+- [x] Six carry grips fitted (Edit).
+- [x] Alarm uploaded (125237394837551); repo ids set.
+- [x] Redesign: look-alikes declined; original looks by role offered. Waiting for the developer's answer.
+- [ ] After the developer stops Play (Shift+F5; a looping diagnostic of Claude's blocks the MCP): push `HeistShared.Config` + `UI.SoundIds`, set both alarm Sounds, re-run city suite (494 / 498 under DNS outage) and heist `RunAll`, camera home, save.
+- [x] Vault, commit and push.
+
 ## Request (2026-12-11, later): Ryder, street originals, softer alarm, car unstick, crew teleport, OBT driving, carry. PART DONE, saved (place version 15); clips and the alarm upload blocked
 Batch: [[70 Batches/2026-12-11 Ryder Crew Jumps Street Originals Soft Alarm Car Unstick OBT Driving Carry|2026-12-11 Ryder Crew Jumps Street Originals Soft Alarm Car Unstick OBT Driving Carry]].
 Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-11 Ryder Street Variants Alarm Car Stuck Crew Teleport Driving Carry|2026-12-11 Ryder Street Variants Alarm Car Stuck Crew Teleport Driving Carry]]. Place: **Crimelife Map** (cloud, placeId 127108882026285, the developer's own account; Studio id changes on restart), saved by Claude after each verified part, never published.
 - [x] Crew never teleported mid-rob (`rescue` ignores a robbing member; any put-beside stops its rob clip).
 - [x] Car unstick: a car stays `CarFast` while a person is inside its box (server and driver's client, one shared rule).
 - [x] Street originals: the Creator Store hydrant and trash can become copies of the map's `FireHydrant` and `BinDesign_1`.
-- [ ] Softer alarm: a quieter CC0 loop from Openverse on both alarm Sounds. (Range and volume done; the loop is chosen, `AlarmLoop.wav`, upload blocked by the Mac's DNS.)
-- [ ] BLOCKED (Blender closed, no network) Clips (animate-roblox-characters): Ryder idle, walk, run; crew jump and fall; CarHop, CarSeat, CarExitR, CarExitL; supply carry.
+- [x] Softer alarm: uploaded in the next request (the place's two Sounds still pending there).
+- [x] Clips: done in the next request.
 - [x] Code for the clips, dormant until ids exist (layers off and hands IK done now); then wire the ids: Ryder's MOTION; EnemyAI jump/fall for crew; VehicleClient hop in/out, calm sit with hands IK, lean/boost/look-back layers off; carry clip for every CarryState tool.
 - [x] Tests, Play checks, save, vault, commit and push.
 

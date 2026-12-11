@@ -114,3 +114,9 @@ The developer heard no engine: it played at 0.22 on a quiet loop. `VehicleFX` no
 - **Under a car:** `Placement.carGroup(chassis, now)` is the one rule for both callers (`CarCrash`, `VehicleClient`): `CarFast` above 12 studs/s, `Car` below 8 or anchored, and a car that would be `Car` stays `CarFast` while `Placement.personInside` finds a living, unseated humanoid in its Chassis box (checked every 0.25 s). Test `CarGroup_Test`.
 - **Hop in, climb out (OBT's):** `ServerScriptService.Vehicles.SeatHop` (`hopIn` from the seat prompts; `Remotes.Exit` from F, Out, a passenger's SPACE) and `VehicleClient` "hop in, climb out" (`hopCarry`, `exitCarry`). Rider group `CarRider` while moving through the car. Dormant until `Catalog.hopReady()` (CarHop, CarSeat, CarExitR, CarExitL all set); until then getting in and out is the old way. No client prediction of the hop (OBT predicts it): add it if the round trip shows.
 - **Calm sit:** `DriveIdle` and `DriveCrash` only; both hands on the wheel even reversing. [[70 Batches/2026-12-11 Ryder Crew Jumps Street Originals Soft Alarm Car Unstick OBT Driving Carry|2026-12-11 Ryder Crew Jumps Street Originals Soft Alarm Car Unstick OBT Driving Carry]]
+
+## The hop in and climb out are live (2026-12-11 night)
+`Catalog.SEAT_CLIPS` holds OBT's own `CarHop` 104117151492407, `CarSeat` 87939094083864, `CarExitR` 123396508213680 and
+`CarExitL` 84970218261650, so `Catalog.hopReady()` is true and `SeatHop` / `VehicleClient` hop the driver in and climb
+them out over the side (walked live: seated at 1.04 s, out 6.1 studs to the side). Clearing any one id returns to the
+old way in and out. [[70 Batches/2026-12-11 Crew Levels Ryder Clips Car Hops Carry Grips Soft Alarm|2026-12-11 Crew Levels Ryder Clips Car Hops Carry Grips Soft Alarm]]

@@ -230,3 +230,7 @@ Like the test hydrators ([[Unit Test Runner]]), a module required from `execute_
 
 ## Flags that outlive the job they belonged to (2026-12-11)
 - The crew's follow flags (`moving`, `toSpot`) stayed set after a rob started, and `rescue` (which runs first) read them as "stuck following": a robber was teleported beside its owner. Gate a check on the job the member is in now (`not member.rob`), not on leftovers. [[70 Batches/2026-12-11 Ryder Crew Jumps Street Originals Soft Alarm Car Unstick OBT Driving Carry|2026-12-11 Ryder Crew Jumps Street Originals Soft Alarm Car Unstick OBT Driving Carry]]
+
+## Iterating a callable table calls it (2026-12-11 night)
+- `for k in t do` over a table with a `__call` metamethod does not walk its keys: Luau treats it as an iterator function and calls `t(nil, last)` until it returns nil. `RunUnitTest` is such a table (since 2026-11-18), so a quick "list its keys" ran the whole suite forever in Play's server, passing each result table on as the timeout ("compare number < table"). Use `pairs(t)` to walk keys.
+- A Studio `execute_luau` that never returns blocks that Studio's MCP queue: every later call (state, Stop) times out. Only Studio's own Stop ends it; never run an open-ended loop through MCP. [[70 Batches/2026-12-11 Crew Levels Ryder Clips Car Hops Carry Grips Soft Alarm|2026-12-11 Crew Levels Ryder Clips Car Hops Carry Grips Soft Alarm]]

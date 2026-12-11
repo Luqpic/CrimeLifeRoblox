@@ -304,7 +304,7 @@ end)
 -- Carrying supplies (2026-12-11, developer: "Add a carry objects animation (for carrying illegal supplies)"): while the
 -- character holds a Tool marked IsSupplyCarryTool (CarryState's food box, barrel, ATM, camera, gold bar, jewel), the
 -- Carry clip holds it in both arms in front, at Action (arms and torso: the walk and run keep the legs; the one-shot
--- PickUp plays over it). Not uploaded yet: nothing plays.
+-- PickUp plays over it).
 local carryTrack: AnimationTrack? = nil
 local function watchCarry(character: Model)
 	local function refresh()

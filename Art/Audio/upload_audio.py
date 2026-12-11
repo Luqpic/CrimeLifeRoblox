@@ -58,11 +58,12 @@ for f in files:
     if only and name not in only:
         continue
     if name in update and entry in ids:
+        new = "rbxassetid://" + str(upload(f, f"CL_{folder}_{name}"))  # first: a failed upload records nothing
         old_path = os.path.join(HERE, "ids_replaced.json")
         old = json.load(open(old_path)) if os.path.exists(old_path) else {}
         old.setdefault(entry, []).append(ids[entry])
         json.dump(old, open(old_path, "w"), indent=1, sort_keys=True)
-        ids[entry] = "rbxassetid://" + str(upload(f, f"CL_{folder}_{name}"))
+        ids[entry] = new
         json.dump(ids, open(IDS, "w"), indent=1, sort_keys=True)
         print("REPLACED", entry, ids[entry], flush=True)
         continue

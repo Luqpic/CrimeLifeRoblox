@@ -1,7 +1,7 @@
 ---
 type: tool
 tags: [tool, skills, animation, blender, mcp]
-updated: 2026-12-09
+updated: 2026-12-11
 sources: ["70 Batches/2026-12-02 Finisher and Dazed Rework With Animation Skill.md", ".claude/skills/animate-roblox-characters/SKILL.md and references/*.md (github.com/dillydog580/animate-roblox-characters, commit 9f73625)", ".mcp.json", "OBT Vault/40 Tools/Animation Skill and Blender MCP.md (same setup)", "70 Batches/2026-12-02 Animation Skill and Blender MCP.md"]
 ---
 
@@ -141,3 +141,19 @@ Related: [[Animation Pipeline]] · [[Roblox Skills]] · [[Tools MOC]]
 - **Hands on a steering wheel are the game's IK,** not the clip's: the preview arms only stand in. R15 hands and forearms are a stud wide, so two hands on a 0.5 rim meet in the middle; grip 0.62 out at 70 degrees.
 - **Sign check by numbers:** the rig's side angle leans right when positive (the head 0.21 studs right of the waist at +7); the head bone's -Z is its facing.
 - **Renders cost about 1 s a view at 200 px:** 88 frames x 3 views took three calls of 60-120 s. `Drive_work.blend`, `drive_clips.py`, `gif/DriveClips.gif`. [[70 Batches/2026-12-11 Driving Polish Reset Self-Righting Drive Animations|2026-12-11 Driving Polish Reset Self-Righting Drive Animations]]
+
+## Learned on Ryder's locomotion and the carry (2026-12-11 night)
+- `ryder_clips.py` on `Ryder_work.blend` (a copy of Crew_work.blend). Importing `crew_clips` / `getup_clips` makes
+  `CS.build` getup_clips' version: it **ignores a `"feet"` field** (forced FK); plant feet with `plantLeft` / `plantRight`
+  `(dr, df, du, yaw, pitch)` plus `kneeLeft` / `kneeRight`. The first walk drifted 2.0 studs because of this.
+- **In-place locomotion audit:** a walk's planted foot slides backward in the rig's own space by design. Parent the
+  armature to an empty keyed forward at the clip's ground speed (`treadmill_audit`), so a planted foot stands still in
+  world space for `audit_action`; remove the empty after.
+- Match the ground speed to the game: EnemyAI plays the walk at speed / 14.5 and the run at x1.3, so the feet travel
+  14.5 and 19 studs/s per clip second. Roblox's 14.5 to 16 studs/s is a jog for a 5-stud rig: a "walk" there reads as a strut.
+- **Two-hand carry:** hands nearer than R 1.4 or lower than U 3.6 clip the forearms into the UpperTorso (0.05 to 0.21);
+  `civ.search_hand` found R 1.4, F 1.3, U 3.6 (elbows about 65°).
+- The R15 elbow joint sits outboard of the shoulder at rest (33° from vertical): a measured "abduction" there is the
+  block geometry, not a bad pose.
+- Run QC: knee flex over 150° and the elbow crease limit (78°) are what fail first; soften the swing points and keep the
+  elbow plus swing under 78.

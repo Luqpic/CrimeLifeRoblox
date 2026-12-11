@@ -1,7 +1,7 @@
 ---
 type: decision
 tags: [decision, admin, animation, camera, third-person, workflow]
-updated: 2026-12-09
+updated: 2026-12-11
 sources: [".superpowers/sdd/2026-11-20-admin-anim-thirdperson/progress.md", ".superpowers/sdd/2026-11-20-admin-anim-thirdperson/admin-design.md", ".superpowers/sdd/2026-11-20-admin-anim-thirdperson/task-1-report.md", ".superpowers/sdd/2026-11-20-admin-anim-thirdperson/task-3-4-report.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -48,5 +48,10 @@ Calls from 2026-11-20 ([[2026-11-20 Admin Animations Third Person]]). The reques
 - The death camera stops at anchored world only, never at a body or a car.
 - Developer: "ensure no builds have this issue in the future" (z-fighting): rule [[No Coplanar Faces]], checker `ServerStorage.BuildTools.ZFightCheck` run at the end of every build.
 - Police roasts while cuffed: picker "Cheeky, kid-safe roasts" (no swearing, no threats). [[70 Batches/2026-12-05 Evening Stomp Facing Death Cam Cuff View Worker Civilians|2026-12-05 Evening Stomp Facing Death Cam Cuff View Worker Civilians]]
+
+## Crew motion from OBT where it exists; Ryder's walk is a strut (2026-12-11 night)
+- The crew's jump and fall and the car hop in / climb out reuse OBT's player uploads (same group) instead of new clips.
+- Ryder's "walk" is a strut timed to the crew follow speed (14.5 studs/s): a true walking pace would slide at that speed.
+- The look-alike redesign was declined by Claude (no copies of film or game characters, renamed or not); original looks by role were offered. [[70 Batches/2026-12-11 Crew Levels Ryder Clips Car Hops Carry Grips Soft Alarm|2026-12-11 Crew Levels Ryder Clips Car Hops Carry Grips Soft Alarm]]
 
 Related: [[Weapon and Combat Decisions]], [[Vault and Documentation Decisions]], [[Decisions MOC]].

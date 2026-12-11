@@ -24,6 +24,9 @@ Clips.ids = {
 	CrimeRegisterLoop = "rbxassetid://101184137161568", -- scooping notes into the pockets, a glance over the shoulder (loop)
 	CrimeATMHack = "rbxassetid://129665113168110", -- a device pushed into the card slot, a hand onto the keypad (0.8 s)
 	CrimeATMLoop = "rbxassetid://126060298340458", -- fast taps, a look at the screen, the notes pulled from the cash slot (loop)
+	-- (2026-12-11, Civilians/ryder_clips.py, uploaded as Player_CrimeCarry) the supply crate hugged at the chest between the
+	-- forearms, a slow two-beat bob (loop, arms only)
+	CrimeCarry = "rbxassetid://112042466464220",
 	-- The finishers, round 3 (Blender, the animate-roblox-characters skill, uploaded 2026-12-02 night as Player_Crime*R3;
 	-- real joint limits, no clipping between the two): the wounded enemy's loop and three paired moves (the player's swing,
 	-- the enemy's fall; markers Impact / Impact1 / Impact2 and Kill, frames in Enemy.Scripts.Finishers.MOVES).

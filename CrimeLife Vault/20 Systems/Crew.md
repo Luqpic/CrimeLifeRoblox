@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, crew, npc-ai, enemies]
-updated: 2026-12-09
+updated: 2026-12-11
 sources: ["[[2026-12-09 AI Combat Speed Movement Spectacle]]", "[[2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]", "[[2026-12-06 Crew B2 One Follower]]", "[[2026-12-06 Crew B3 Roster and Recruit Crate]]", "[[2026-12-06 Crew B4 Crew Menu]]", "[[2026-12-06 Crew B5 Training and Upgrades]]", "[[2026-12-06 Crew B6 Characters Looks Traits Abilities]]", "[[2026-12-07 Crew Icons]]", "[[2026-12-07 Night Real Names Idles Props Police Crew Polish]]", "[[Crew Roster Plan]]", "[[2026-12-09 Crew Weapon Animations]]", "CrimeLifeRoblox/CityScripts/ServerScriptService.Crew.CrewService.luau", "CrimeLifeRoblox/CityScripts/ServerScriptService.Crew.WeaponAnims.luau"]
 ---
 
@@ -240,3 +240,12 @@ A crew passenger plays RideIdle (`Vehicles.Catalog.SEAT_CLIPS`, Action2 over the
 
 ## Never carried off mid-rob; jump and fall (2026-12-11, later)
 `CrewService.rescue` counts a member stuck only while it follows (`not member.rob`, AI in Patrol): the follow flags (`moving`, `toSpot`) outlive the walk, and a member robbing 60 studs away was put beside its owner still in its rob clip. Any put-beside (`besideOwner`) now calls `CrewRobbery.stop` first. Jump and fall: `Crew.Config.JUMP` -> attributes `AnimJump` / `AnimFall` -> `EnemyAI:_airState` (the gait stops in the air; a Freefall under 0.2 s keeps it). Ids `""` until the clips are made; Ryder's new idle, walk and run likewise. [[70 Batches/2026-12-11 Ryder Crew Jumps Street Originals Soft Alarm Car Unstick OBT Driving Carry|2026-12-11 Ryder Crew Jumps Street Originals Soft Alarm Car Unstick OBT Driving Carry]]
+
+## Levels on the plate and the strip; Ryder's own clips; jump and fall (2026-12-11 night)
+- **Levels:** `RosterService.SlotMember.level` feeds `CrewService.showLevel`: a chip "LV n" in the rarity's `Gacha.COLORS`
+  colour left of the name on `CrewGUI.Info` (`KitSkip`), set again when the roster's level changes. `CrewStrip` cards
+  are 272 px wide (`W`, was 240): a 32 x 15 chip before the name, a 3 px XP line along the bottom.
+- **Ryder (`Sparky`):** `MOTION` is his own `RyderIdle` 135706227507070, `RyderWalk` 77393569313926 (a strut timed to
+  EnemyAI's 14.5 studs/s), `RyderRun` 133248838870714 (19 studs/s x1.3); source `Blender/_skill/CrimeLife/Civilians/ryder_clips.py`.
+- **Jump and fall:** `Config.JUMP` = OBT's player Jump 91554855671102 and Fall 72913075022443 (EnemyAI `AnimJump` / `AnimFall`).
+[[70 Batches/2026-12-11 Crew Levels Ryder Clips Car Hops Carry Grips Soft Alarm|2026-12-11 Crew Levels Ryder Clips Car Hops Carry Grips Soft Alarm]]

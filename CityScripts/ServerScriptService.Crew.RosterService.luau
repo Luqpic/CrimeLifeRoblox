@@ -667,8 +667,8 @@ end
 
 -- What Crew.CrewService needs about the member in `slot`, or nil (no member, a closed slot, or away training): its key,
 -- order (Config.orderOf), first target, gear, name, hold spot, and health and damage multipliers (Config.memberStats).
-export type SlotMember = { key: string, order: string, target: string, gear: string?, name: string, hold: Vector3?,
-	health: number, damage: number }
+export type SlotMember = { key: string, order: string, target: string, gear: string?, name: string, level: number,
+	hold: Vector3?, health: number, damage: number }
 function RosterService.slotMember(player: Player, slot: number): SlotMember?
 	local state = states[player]
 	if not state or not open(player, state)(slot) then
@@ -692,6 +692,7 @@ function RosterService.slotMember(player: Player, slot: number): SlotMember?
 		gear = if not Config.OWN_WEAPON[key] and member.gear and gearAllowed(player, key, member.gear) then member.gear
 			else Config.defaultGear(key),
 		name = nameOf(state, key),
+		level = member.level, -- (its plate's chip: CrewService.showLevel)
 		hold = hold,
 		health = health,
 		damage = damage,
