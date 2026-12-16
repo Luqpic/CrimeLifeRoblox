@@ -188,6 +188,9 @@ function MasterComputer.new(model: Model, deps)
 	prompt.ActionText = PROMPT_ACTION_TEXT
 	prompt.ObjectText = deps.objectText or PROMPT_OBJECT_TEXT
 	prompt.HoldDuration = PROMPT_HOLD_DURATION
+	-- a guard or officer at the desk hid "Hack" (2026-12-16 Casino playtest); the other computers' prompts need no line of
+	-- sight either
+	prompt.RequiresLineOfSight = false
 	prompt.Enabled = false
 	prompt.Parent = part
 

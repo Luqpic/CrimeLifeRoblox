@@ -50,11 +50,11 @@ local function canDamageHumanoid(shooter: Player | Model, taggedHumanoid: Humano
 		if shooterFaction and taggedFaction and shooterFaction ~= taggedFaction and taggedCharacter:GetAttribute("WitnessRole") ~= "Guard" then
 			return true
 		end
-		-- a player's crew in that player's heist fights its guards (2026-12-10, developer: "when I fought the police at the
-		-- underground right after the lasers, the crew didn't even help me"); their deaths count as any guard's
+		-- a player's crew fights a guard in that player's heist (2026-12-10, developer: "when I fought the police at the
+		-- underground right after the lasers, the crew didn't even help me") and one that fights the player (2026-12-16:
+		-- "my crew won't attack ready made polices"): Crew.Rivals.crewMayFightGuard, the rule EnemyAI targets by
 		if shooterFaction == "Crew" and taggedFaction == "Police" and taggedCharacter:GetAttribute("WitnessRole") == "Guard" then
-			local owner = Players:GetPlayerByUserId(shooter:GetAttribute("CrewOwner") or 0)
-			return owner ~= nil and owner:GetAttribute("InHeist") == true
+			return Rivals.crewMayFightGuard(shooter, taggedCharacter)
 		end
 		if taggedCharacter and CollectionService:HasTag(taggedCharacter, EnemyConstants.ENEMY_TAG) then
 			return false

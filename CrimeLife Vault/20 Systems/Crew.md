@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, crew, npc-ai, enemies]
-updated: 2026-12-11
+updated: 2026-12-16
 sources: ["[[2026-12-09 AI Combat Speed Movement Spectacle]]", "[[2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]", "[[2026-12-06 Crew B2 One Follower]]", "[[2026-12-06 Crew B3 Roster and Recruit Crate]]", "[[2026-12-06 Crew B4 Crew Menu]]", "[[2026-12-06 Crew B5 Training and Upgrades]]", "[[2026-12-06 Crew B6 Characters Looks Traits Abilities]]", "[[2026-12-07 Crew Icons]]", "[[2026-12-07 Night Real Names Idles Props Police Crew Polish]]", "[[Crew Roster Plan]]", "[[2026-12-09 Crew Weapon Animations]]", "CrimeLifeRoblox/CityScripts/ServerScriptService.Crew.CrewService.luau", "CrimeLifeRoblox/CityScripts/ServerScriptService.Crew.WeaponAnims.luau"]
 ---
 
@@ -249,3 +249,13 @@ A crew passenger plays RideIdle (`Vehicles.Catalog.SEAT_CLIPS`, Action2 over the
   EnemyAI's 14.5 studs/s), `RyderRun` 133248838870714 (19 studs/s x1.3); source `Blender/_skill/CrimeLife/Civilians/ryder_clips.py`.
 - **Jump and fall:** `Config.JUMP` = OBT's player Jump 91554855671102 and Fall 72913075022443 (EnemyAI `AnimJump` / `AnimFall`).
 [[70 Batches/2026-12-11 Crew Levels Ryder Clips Car Hops Carry Grips Soft Alarm|2026-12-11 Crew Levels Ryder Clips Car Hops Carry Grips Soft Alarm]]
+
+## Guards, threats and the leash (2026-12-16)
+[[70 Batches/2026-12-16 Robbery Places Playtest and Polish|2026-12-16 Robbery Places Playtest and Polish]]. The developer: "my crew won't attack ready made polices that are in the new station place" (picker "When they fight you").
+- **Guards are seen:** posted guards are `GuardPost` rigs, not EnemyAIs, so `EnemyAI:_findHostileNpc` now also weighs Witness-tagged rigs with `WitnessRole` "Guard" for a crew member.
+- **One guard rule:** `Crew.Rivals.crewMayFightGuard(crew, guard)`: the owner `InHeist`, or the guard's `Foe<UserId>` attribute (server time until; `Rivals.guardFoeKey`, `markGuardFoe`) is live. Marked by `GuardPost` (it targets the owner: 10 s after; provoked: 30 s; a crew member's hit provokes it against the owner) and `CrewTactics` (a guard's hit on the owner or a member: 10 s; ATTACK: 20 s). Seam `EnemyAI.crewMayFightGuard` (was `crewInHeist`); `canDamageHumanoid` uses the same rule. ATTACK may name a guard anywhere.
+- **Threats are fair game:** the `EnemyAI.ordered` hook (set by `CrewTactics.start`) answers ordered OR threat: whoever hurt the owner or a member in the last `THREAT_FOR` s is fought, police with no stars included (civilians have no faction: never).
+- **Robbing stops under fire:** `CrewRobbery.step` drops the job while `CrewTactics.threats(owner)` has anyone near, and goes back after.
+- **Another floor:** a threat more than `CrewService.OTHER_FLOOR` (7) studs above or below sends the member to its owner's side (no path up a ladder or to a balcony); the stuck rescue does the rest.
+- **The leash:** the break-off (`DROP_AT` against a threat, `DROP_NEAR` else) clears the target with the state (it used to resume the chase forever), and `rankWithThreats` refuses targets farther from the owner than the leash.
+- Measured: no robbery, a provoked News Station guard: engaged in 1 s, down in 3 s; unprovoked guards left alone 10 s; robbing member to Fighting 0.4 s after the first hit; SlowFoods store police with stars cleared: both down in 10 s; a member fighting 1,750 studs from its teleported owner: beside the owner in 0.5 s. `Crew_Test` 37 (new: guard foes, threats are fair game).

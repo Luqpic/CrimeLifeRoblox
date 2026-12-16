@@ -18,6 +18,14 @@ local templateConfig = require(ReplicatedStorage.Enemy.templateConfig)
 local EditRig = require(ServerScriptService.Heist.EditRig)
 local EnemyAI = require(ServerScriptService.Enemy.Scripts.EnemyAI) :: any
 local Tactics = require(ServerScriptService.Enemy.Scripts.Tactics)
+local Rivals = require(ReplicatedStorage.Crew.Rivals)
+
+-- s a guard stays a player's foe (Crew.Rivals.crewMayFightGuard: that player's crew may fight it) after it last had
+-- them as its target (2026-12-16, developer: "my crew won't attack ready made polices")
+local FOE_HOLD = 10
+local function isPlayer(x: any): boolean
+	return typeof(x) == "Instance" and x:IsA("Player")
+end
 
 local GuardPost = {}
 GuardPost.__index = GuardPost
@@ -223,6 +231,12 @@ local function listenForHits()
 		local post = postByHumanoid[humanoid]
 		if post and typeof(attacker) == "Instance" and attacker:IsA("Player") then
 			post:Provoke(attacker)
+		elseif post and typeof(attacker) == "Instance" and attacker:IsA("Model") and attacker:GetAttribute("Faction") == "Crew" then
+			-- a player's crew hit it (2026-12-16): it turns on that crew's owner, as if they had shot it themselves
+			local owner = Players:GetPlayerByUserId(attacker:GetAttribute("CrewOwner") or 0)
+			if owner then
+				post:Provoke(owner)
+			end
 		end
 	end)
 end
@@ -877,6 +891,9 @@ function GuardPost:Update()
 		end)
 		else nil
 	self:_track(target, now)
+	if isPlayer(target) and self._guard then
+		Rivals.markGuardFoe(self._guard, target.UserId, FOE_HOLD) -- (it fights them: their crew may fight it back)
+	end
 
 	-- No robber in sight for ENGAGE_HOLD (2026-11-20 night): a beat round the post at its own pace, cover given back.
 	if not target and now - (self._lastSightAt or -math.huge) >= (if self._melee then MELEE_MEMORY else ENGAGE_HOLD) then
@@ -953,6 +970,9 @@ function GuardPost:Provoke(player)
 	local now = self.now()
 	self._provoked[player] = now + (self.config.GuardProvokeSeconds or 0)
 	self._activated = true
+	if isPlayer(player) and self._guard then
+		Rivals.markGuardFoe(self._guard, player.UserId, math.max(self.config.GuardProvokeSeconds or 0, FOE_HOLD))
+	end
 	-- Combat balance (2026-11-20): the hit makes it flinch like every NPC shooter (Combat.FLINCH_*), at most once per
 	-- Combat.FLINCH_COOLDOWN.
 	if now - self._flinchedAt < Combat.FLINCH_COOLDOWN then return end

@@ -193,7 +193,8 @@ Config.IllegalSupplierIdleAnim = "125474693216077"
 -- too, not just SlowFoods (boxes). Was previously duplicated as 6 separate
 -- literal strings across those 3 files; centralized here so a future
 -- wording change is a single-line edit again.
-Config.SupplyCarryingRefusalMessage = "You need to drop the Supplies first before robbing."
+-- (2026-12-16 playtest: the same refusal covers the ripped ATM, the gold bar and the Jewel, not only supplies)
+Config.SupplyCarryingRefusalMessage = "Put down what you're carrying first."
 
 -- Global notification popups (spec addendum): the human-readable phrase for
 -- each location, used to compose "<Phrase> is open." and "<player> is robbing

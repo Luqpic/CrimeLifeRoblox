@@ -1,7 +1,7 @@
 ---
 type: trap
 tags: [trap, physics, character, humanoid, raycast]
-updated: 2026-12-11
+updated: 2026-12-16
 sources: ["[[2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]", "70 Batches/FPS System/FPS-Carried-Weapons-Absorbed-Hits.md", "70 Batches/FPS System/FPS-Clustered-Enemies-Stop-Attacking.md", "70 Batches/FPS System/Enemies-Climbing-Each-Other-And-Nameplate-Gap.md", "70 Batches/FPS System/FPS-Shotgun-Kill-Knockback.md", "70 Batches/FPS System/FPS-RPG-Gamepass-Launcher.md", "70 Batches/FPS System/FPS-Viewmodel-KeyframeSequence-Export.md", "70 Batches/FPS System/FPS-Knife-Bleed-Melee.md", "70 Batches/FPS System/FPS-Baton-Stun-Becomes-A-Stagger.md", "OBT Vault/50 Engine Traps/Physics and Character Traps.md (generic traps)", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-1-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-2-report.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -301,3 +301,7 @@ On an NPC, `CharacterAnimationController`'s generic path loads every child of `T
 
 ## Tool grips are made for one hand at the side (2026-12-11 night)
 - A Tool welds its Handle to the right hand: `Handle = RightHand * RightGripAttachment * Grip:Inverse()`. A two-hand carry clip moves that hand in front of the chest, so the old grips left items off-centre and low. Solve the grip from the clip's frozen pose: `Grip = (box target * Handle offset):Inverse() * RightHand.CFrame * RightGripAttachment.CFrame`. [[70 Batches/2026-12-11 Crew Levels Ryder Clips Car Hops Carry Grips Soft Alarm|2026-12-11 Crew Levels Ryder Clips Car Hops Carry Grips Soft Alarm]]
+
+## Pathfinding cannot use a ladder of plain parts (2026-12-16)
+- The News Station's roof ladder (rungs every 2 studs, x -678.6, z 1104.5) is plain Parts: `AgentCanClimb` follows TrussParts only, so `ComputeAsync` finds no route up and the crew cannot follow a player who climbs it. A player climbs it fine. The crew's stuck rescue puts members beside their owner. Measured: ground to roof NoPath, roof to ground a path (a drop).
+- **Also:** a cover point closer than a body's radius to a box (0.93 studs) makes a guard climb into the box and stick there; keep cover points 3+ studs clear. [[70 Batches/2026-12-16 Robbery Places Playtest and Polish|2026-12-16 Robbery Places Playtest and Polish]]

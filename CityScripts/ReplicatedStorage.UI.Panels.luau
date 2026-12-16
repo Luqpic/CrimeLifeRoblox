@@ -261,6 +261,35 @@ player.CharacterAdded:Connect(function()
 	held = false -- a new body starts free; the controls come back with it
 end)
 
+-- A free, shown cursor while any panel is open, over an equipped gun's centre lock (2026-12-16, developer: "ensure the
+-- cursor is always a free cursor when there's a frame GUI on the screen while you are equiping a weapon so your screen is
+-- not stuck on your camera"): CameraAuthority's top "Panel" claims. Every frame GUI opens through here.
+local CameraAuthority = require(game:GetService("ReplicatedStorage"):WaitForChild("Modules"):WaitForChild("CameraAuthority"))
+local function freeCursor(on: boolean)
+	if on then
+		CameraAuthority.MouseBehavior:Set("Panel", Enum.MouseBehavior.Default)
+		CameraAuthority.MouseIconEnabled:Set("Panel", true)
+	else
+		CameraAuthority.MouseBehavior:Clear("Panel")
+		CameraAuthority.MouseIconEnabled:Clear("Panel")
+	end
+end
+local modals: { [string]: true } = {}
+local function syncCursor()
+	freeCursor(openName ~= nil or next(modals) ~= nil)
+end
+
+-- A small card with buttons that is not a full panel (the crew challenge invite, the how-to card): the cursor is free
+-- while it shows and the HUD stays (2026-12-16 Bank playtest: the how-to card popped up at a robbery's start with the
+-- cursor locked to the gun). Call it with the card's visibility each time that changes; cheap when unchanged.
+function Panels.modal(name: string, on: boolean)
+	if (modals[name] == true) == on then
+		return
+	end
+	modals[name] = if on then true else nil
+	syncCursor()
+end
+
 function Panels.opened(name: string, close: () -> ())
 	closers[name] = close
 
@@ -284,6 +313,7 @@ function Panels.opened(name: string, close: () -> ())
 	openName = name
 	setHudHidden(true)
 	holdPlayer(MENUS[name] == true)
+	syncCursor()
 	notify()
 end
 
@@ -297,6 +327,7 @@ function Panels.closed(name: string)
 	require(script.Parent:WaitForChild("Sounds")).play("Close") -- (house sound, 2026-12-09)
 	setHudHidden(false)
 	holdPlayer(false)
+	syncCursor()
 	notify()
 end
 

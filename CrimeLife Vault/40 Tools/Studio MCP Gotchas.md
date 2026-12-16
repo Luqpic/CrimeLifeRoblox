@@ -1,7 +1,7 @@
 ---
 type: tool
 tags: [tools, mcp, testing, gotchas]
-updated: 2026-12-09
+updated: 2026-12-16
 sources: ["docs/superpowers/plans/2026-09-23-persistence-phase-3.md (The medium)", "70 Batches/FPS System/FPS-Skins-Card-Detached-And-Palette-Expansion.md", "70 Batches/FPS System/Notification-Card-Fix-And-Weapon-HUD-Move.md", "70 Batches/FPS System/FPS-Hotbar-Icon-Clash-And-Drag-Drop-Feel.md", "70 Batches/FPS System/FPS-Quest-Givers-Law-Enforcement-Outfits.md", "70 Batches/FPS System/FPS-Skins-Card-Sticky-Fix-Responsive-Scale-Budget.md", ".superpowers/sdd/uploaded-asset-ids.md", "OBT Vault/40 Tools/Studio MCP Gotchas.md (generic parts)"]
 ---
 
@@ -137,3 +137,12 @@ Three `ProfileAdoption_Test` cases (a Police kill, and the two `CashService.hydr
 - `HttpService:GetAsync("http://127.0.0.1:...")` from `execute_luau` now fails: "domain 127.0.0.1:8774 is not in the Assistant HTTP allowlist". Push big scripts with `multi_edit` (new script: `className` and an empty `old_string`), then compare Adler-32 with the mirror.
 - `open_cloud_invoke` uploads only from folders approved in Assistant Settings > MCP Permissions (`Art/Audio/SFX/World` is not). Never copy a file elsewhere to get round it.
 - With the Mac's DNS down, Studio loads no animation at all (every track Length 0, TimePosition 0, "Failed to load animation ... DnsResolve"): judge no clip in that state. [[70 Batches/2026-12-11 Ryder Crew Jumps Street Originals Soft Alarm Car Unstick OBT Driving Carry|2026-12-11 Ryder Crew Jumps Street Originals Soft Alarm Car Unstick OBT Driving Carry]]
+
+## Playtest agents and prompt holds (2026-12-16)
+- A character placed in mid-air falls, and the fall cancels a prompt hold (HoldBegan, HoldEnded 0.6 s later): raycast down and stand at the hit + 3. No PivotTo loop during a hold.
+- `PromptShown` does not fire again for a prompt already shown: a "never shown" check that connects after you arrived lies. Hold it and read `PromptButtonHoldBegan` instead.
+- Same-key prompts with `OnePerButton` show one at a time; `InputHoldBegin` on the hidden one does nothing (the SlowFoods Take Key and the registers share E).
+- Client `Humanoid:MoveTo` is overridden by the default controls (`PlayerModule:GetControls():Disable()` first); a character holding a gun ignores it anyway.
+- `Humanoid.MaxHealth = 1e6` on the server keeps a tester alive and lets hits land; a ForceField stops the hits that make crew threats. Admin `clearAllStars` avoids busts (and before this batch also stopped the crew from fighting police).
+- A puzzle opened from a test script closes at once if its host part is far from the player: pass a part at the player's feet.
+- `screen_capture` worked in Play this batch (the fingerprint panel, the how-to card). [[70 Batches/2026-12-16 Robbery Places Playtest and Polish|2026-12-16 Robbery Places Playtest and Polish]]

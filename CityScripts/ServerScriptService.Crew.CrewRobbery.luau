@@ -27,6 +27,7 @@ local RobbableObject = require(ReplicatedStorage.SharedSystems.RobbableObject) :
 local CrewBags = require(ServerScriptService.Heist.Services.CrewBags)
 local DuffelDrop = require(ServerScriptService.Heist.Services.DuffelDrop) :: any
 local DuffelBagAttachment = require(ServerScriptService.Heist.Services.DuffelBagAttachment) :: any
+local CrewTactics = require(ServerScriptService.Crew.CrewTactics)
 
 local CrewRobbery = {}
 CrewRobbery.ROB_RANGE = 90 -- studs from its owner: the objects a member goes for
@@ -190,6 +191,13 @@ function CrewRobbery.step(member: any, ai: any, now: number): boolean
 	if not run or not root or not CrewConfig.canRob(member.key) or not CrewRobbery.ROB_ORDERS[member.order]
 		or (ai.rootPart.Position - root.Position).Magnitude > CrewRobbery.LEASH
 	then
+		stop(member, ai)
+		return false
+	end
+	-- Under fire, the fight comes first (2026-12-16, playtest: a member kept robbing registers for 10 s while a News
+	-- Station guard shot its owner dead): while anyone near its owner hurt them or the crew, or was named by an ATTACK
+	-- order (Crew.CrewTactics' threats), a robber drops its job and fights; it goes back to robbing once they're gone.
+	if not ai.peaceful and CrewTactics.threats(owner, root.Position)[1] then
 		stop(member, ai)
 		return false
 	end

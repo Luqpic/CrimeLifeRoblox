@@ -387,9 +387,22 @@ local function refreshPicks()
 	checkButton.TextColor3 = if n == 4 then C.deep else C.muted
 end
 
+-- A frame that really clips: ClipsDescendants skips a rotated child, and every print is drawn tilted (up to about
+-- 35 degrees) and larger than its box, so the target spilled over its frame and the panel border (2026-12-16 Bank
+-- playtest) and a piece window over its neighbours. A CanvasGroup draws its content into its own rectangle.
+local function clipper(parent: Instance): CanvasGroup
+	local clip = Instance.new("CanvasGroup")
+	clip.Name = "Clip"
+	clip.BackgroundTransparency = 1
+	clip.BorderSizePixel = 0
+	clip.Size = UDim2.fromScale(1, 1)
+	clip.Parent = parent
+	return clip
+end
+
 local function setupFingerprint(data: any)
 	targetPrint:ClearAllChildren()
-	drawPrint(targetPrint, data.target, 1, C.accent)
+	drawPrint(clipper(targetPrint), data.target, 1, C.accent)
 	selected = {}
 	for i = 1, 8 do
 		local view = piece(i):FindFirstChild("View") :: Frame
@@ -403,7 +416,7 @@ local function setupFingerprint(data: any)
 			holder.Position = UDim2.fromOffset(-p.x * k, -p.y * k)
 			holder.Size = UDim2.fromOffset(PRINT_W * k, PRINT_H * k)
 			drawPrint(holder, p.print, k, SOFT)
-			holder.Parent = view
+			holder.Parent = clipper(view)
 		end
 	end
 	refreshPicks()

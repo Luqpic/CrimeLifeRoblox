@@ -1,7 +1,7 @@
 ---
 type: rule
 tags: [rule, gui, ui]
-updated: 2026-11-20
+updated: 2026-12-16
 sources: ["CLAUDE.md (Systems: UI; Known traps)", "70 Batches/FPS System/FPS-Banner-Title-Centring-And-UI-Fades.md", "70 Batches/FPS System/Close-Button-Unified-With-Robbery.md", "70 Batches/FPS System/FPS-Dialogue-Responses-Clickable-Fix.md", "70 Batches/FPS System/FPS-Figma-UI-Bugfix-Pass.md", "OBT Vault/10 Rules/GUI Rules.md (generic parts)"]
 ---
 
@@ -9,6 +9,7 @@ sources: ["CLAUDE.md (Systems: UI; Known traps)", "70 Batches/FPS System/FPS-Ban
 
 ## Rule
 
+- **A frame GUI frees the cursor** (developer, 2026-12-16: "ensure the cursor is always a free cursor when there's a frame GUI on the screen while you are equiping a weapon so your screen is not stuck on your camera. Apply this to future modules"). Every panel, puzzle, keypad, dialog and menu opens through `UI.Panels` (`Panels.opened` / `Panels.closed`); a small card with buttons that is not a full panel (an invite, a how-to card) calls `Panels.modal(name, visible)`. Panels holds `CameraAuthority`'s top "Panel" claims (MouseBehavior Default, MouseIconEnabled true) while any is up, over an equipped gun. Never write `UserInputService.MouseBehavior` or `MouseIconEnabled` directly. Check in Play with a gun out: open reads Default / true, closed LockCenter / false. [[70 Batches/2026-12-16 Robbery Places Playtest and Polish|2026-12-16 Robbery Places Playtest and Polish]]
 - **Route through the shared UI modules.** `UI.Panels` owns HUD visibility and panel exclusivity; `UI.Effects` owns hover, click and close-button behaviour; `UI.Transitions` owns fades; `UI.Theme` holds the look; `Modules.CameraAuthority` arbitrates camera claims; `Modules.MenuFovBlur` reference-counts blur; `Modules.NotificationController` owns toasts. A new panel uses them; it does not rebuild them ([[Shared Code Extended by Attributes]]).
 - **Clickable UI lives under the player's PlayerGui.** A GUI parented into the world is drawn but never hit-tested for the mouse; point a PlayerGui GUI at the world object with `Adornee` instead ([[Billboard and World GUI Traps]]).
 - **Panel art is Figma-exported slices at 4x** via the REST `/v1/images` pipeline ([[Figma and UI Art Pipeline]]). **Titles are baked into the banner artwork**, so re-centring a title is an export change, not a layout property.

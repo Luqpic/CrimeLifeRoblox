@@ -10,7 +10,13 @@
 --   CameraOffset:          Shoulder > ADS > Crouch
 --   MinZoomDistance:       Glide > Shoulder > Blaster > BobbingCamera
 --   MaxZoomDistance:       Glide > Shoulder > Blaster > BobbingCamera
---   MouseBehavior:         Blaster > ShiftLock
+--   MouseBehavior:         Panel > Blaster > ShiftLock
+--   MouseIconEnabled:      Panel > Blaster
+--
+-- "Panel" (UI.Panels, 2026-12-16, developer: "ensure the cursor is always a free cursor when there's a frame GUI on the
+-- screen while you are equiping a weapon so your screen is not stuck on your camera. Apply this to future modules"):
+-- while any panel is open the cursor is free and shown, over the equipped gun's LockCenter and hidden cursor. Every frame
+-- GUI opens through UI.Panels, so a new one gets this for nothing.
 --   MouseDeltaSensitivity: ADS
 --
 -- "Shoulder" (Blaster.Scripts.ShoulderCamera, 2026-11-20) is the third-person shoulder view: it outranks ADS (aiming
@@ -161,7 +167,10 @@ local function writeMouseBehavior(value: Enum.MouseBehavior)
 	applyingMouseBehavior = false
 end
 
-CameraAuthority.MouseBehavior = PropertyAuthority.new(Enum.MouseBehavior.Default, { "Blaster", "ShiftLock" }, writeMouseBehavior)
+CameraAuthority.MouseBehavior = PropertyAuthority.new(Enum.MouseBehavior.Default, { "Panel", "Blaster", "ShiftLock" }, writeMouseBehavior)
+CameraAuthority.MouseIconEnabled = PropertyAuthority.new(true, { "Panel", "Blaster" }, function(value: boolean)
+	UserInputService.MouseIconEnabled = value
+end)
 
 CameraAuthority.MouseDeltaSensitivity = PropertyAuthority.new(1, { "ADS" }, function(value: number)
 	UserInputService.MouseDeltaSensitivity = value

@@ -30,7 +30,7 @@ return function(t)
 	end
 
 	local savedWanted = EnemyAI.crewWanted
-	local savedInHeist = EnemyAI.crewInHeist
+	local savedGuardRule = EnemyAI.crewMayFightGuard
 	local ok, err = pcall(function()
 		t.test("rescue (2026-12-11): a robbing member is never put beside its owner; a follower's stuck clock runs", function()
 			local function fake(rob: any?)
@@ -95,17 +95,17 @@ return function(t)
 			end
 			expect.truthy(fakeEnemy(crew):_accepts(cop))
 			expect.truthy(fakeEnemy(cop):_accepts(crew))
-			EnemyAI.crewInHeist = function()
+			EnemyAI.crewMayFightGuard = function()
 				return false
 			end
 			expect.falsy(fakeEnemy(crew):_accepts(guard))
 			expect.falsy(fakeEnemy(guard):_accepts(crew))
-			EnemyAI.crewInHeist = function()
+			EnemyAI.crewMayFightGuard = function()
 				return true -- (2026-12-10: a crew fights the guards of its owner's heist)
 			end
 			expect.truthy(fakeEnemy(crew):_accepts(guard))
 			expect.truthy(fakeEnemy(guard):_accepts(crew))
-			EnemyAI.crewInHeist = savedInHeist
+			EnemyAI.crewMayFightGuard = savedGuardRule
 			expect.falsy(fakeEnemy(crew):_accepts(crew2))
 			EnemyAI.crewWanted = savedWanted
 		end)
@@ -120,7 +120,7 @@ return function(t)
 
 		t.test("wanted: a member with no owner in the game is not", function()
 			expect.falsy(EnemyAI.crewWanted(crew))
-			expect.falsy(EnemyAI.crewInHeist(crew))
+			expect.falsy(EnemyAI.crewMayFightGuard(crew, guard))
 		end)
 
 		t.test("crew AI pass (2026-12-10): threats first for THREAT_FOR s, never its own side, gone when far or dead", function()
@@ -145,15 +145,53 @@ return function(t)
 			expect.equal(#CrewTactics.threats(owner, Vector3.new(0, 500, 10)), 0)
 		end)
 
-		t.test("ATTACK orders (2026-12-10): gangs and police yes, guards only in the heist, never civilians or crews; an ordered officer is fair game", function()
+		t.test("guard foes (2026-12-16): a guard that fights the owner is fair game for the crew until its mark runs out", function()
+			local Rivals = require(game:GetService("ReplicatedStorage").Crew.Rivals)
+			expect.equal(Rivals.guardFoeKey(-1), "Foen1")
+			local foe = Instance.new("Model")
+			table.insert(made, foe)
+			Rivals.markGuardFoe(foe, 42, 5)
+			local untilAt = foe:GetAttribute("Foe42")
+			expect.truthy(typeof(untilAt) == "number" and untilAt > workspace:GetServerTimeNow() + 4)
+			local live = game:GetService("Players"):GetPlayers()[1]
+			if live and live:GetAttribute("InHeist") ~= true then
+				local mine = Instance.new("Model")
+				mine:SetAttribute("Faction", "Crew")
+				mine:SetAttribute("CrewOwner", live.UserId)
+				table.insert(made, mine)
+				expect.falsy(Rivals.crewMayFightGuard(mine, foe))
+				Rivals.markGuardFoe(foe, live.UserId, 5)
+				expect.truthy(Rivals.crewMayFightGuard(mine, foe))
+				foe:SetAttribute(Rivals.guardFoeKey(live.UserId), workspace:GetServerTimeNow() - 1)
+				expect.falsy(Rivals.crewMayFightGuard(mine, foe))
+			end
+		end)
+
+		t.test("threats are fair game (2026-12-16): an officer who hurt the owner, stars or not", function()
+			local live = game:GetService("Players"):GetPlayers()[1]
+			if not live or not EnemyAI.ordered then
+				return -- (needs the running server's hook and a player: run it in Play)
+			end
+			local CrewTactics = require(ServerScriptService.Crew.CrewTactics)
+			local mine = npc("Crew")
+			mine:SetAttribute("CrewOwner", live.UserId)
+			local officer = npc("Police")
+			EnemyAI.crewWanted = function()
+				return false
+			end
+			expect.falsy(fakeEnemy(mine):_hostileTo(officer))
+			CrewTactics.threat(live, officer, 5)
+			expect.truthy(fakeEnemy(mine):_hostileTo(officer))
+			EnemyAI.crewWanted = savedWanted
+		end)
+
+		t.test("ATTACK orders (2026-12-10; guards anywhere since 2026-12-16): gangs, police and guards yes, never civilians or crews; an ordered officer is fair game", function()
 			local CrewTactics = require(ServerScriptService.Crew.CrewTactics)
 			local owner = Instance.new("Folder") -- (a stand-in with attributes)
 			local civ = Instance.new("Model")
 			table.insert(made, civ)
 			expect.truthy(CrewTactics.attackable(owner :: any, thug))
 			expect.truthy(CrewTactics.attackable(owner :: any, cop))
-			expect.falsy(CrewTactics.attackable(owner :: any, guard))
-			owner:SetAttribute("InHeist", true)
 			expect.truthy(CrewTactics.attackable(owner :: any, guard))
 			expect.falsy(CrewTactics.attackable(owner :: any, civ))
 			expect.falsy(CrewTactics.attackable(owner :: any, crew2))
@@ -783,7 +821,7 @@ return function(t)
 		end)
 	end)
 	EnemyAI.crewWanted = savedWanted
-	EnemyAI.crewInHeist = savedInHeist
+	EnemyAI.crewMayFightGuard = savedGuardRule
 	for _, model in made do
 		model:Destroy()
 	end

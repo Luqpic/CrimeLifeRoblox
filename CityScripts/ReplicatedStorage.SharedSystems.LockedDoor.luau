@@ -215,6 +215,9 @@ function LockedDoor.new(model: Model, deps)
 	prompt.ActionText = PROMPT_ACTION_TEXT
 	prompt.ObjectText = deps.objectText or PROMPT_OBJECT_TEXT
 	prompt.HoldDuration = PROMPT_HOLD_DURATION
+	-- The handle sits in the door: the door's own parts blocked the line of sight from in front and behind, so "Pick Lock"
+	-- showed only from the side (2026-12-16 playtest, the SlowFoods storage door). The reach check stays (_canStillPick).
+	prompt.RequiresLineOfSight = false
 	prompt.Enabled = false
 	prompt.Parent = promptPart
 

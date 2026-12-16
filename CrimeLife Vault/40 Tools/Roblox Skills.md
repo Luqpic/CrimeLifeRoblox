@@ -1,7 +1,7 @@
 ---
 type: tool
 tags: [tool, skills, workflow]
-updated: 2026-12-04
+updated: 2026-12-16
 sources: ["Documents/Roblox/.claude/skills/roblox-*/SKILL.md (symlinked at CrimeLifeRoblox/.claude/skills)", "~/.claude/skills/roblox-blender-modelling", "Documents/Roblox/.claude/skills/animate-roblox-characters/SKILL.md", "CrimeLifeRoblox/FPSSystem/**/*.luau (grep counts, 2026-11-14)", "OBT Vault/40 Tools/Roblox Skills.md (shape)"]
 ---
 
@@ -74,6 +74,9 @@ Measured on 2026-11-14 with grep over the **40 `.luau` mirrors** in `CrimeLifeRo
 | Monetization | `MarketplaceService`, ProcessReceipt | Not in the mirrors (0 of 40); gamepass code lives in Studio only ([[Gamepasses]]) | Read it live before changing it |
 | Animation authoring (`animate-roblox-characters`) | GUI Blender only, exaggerated stylized motion, planted feet within 0.02 studs | The developer picks the route per clip (2026-12-02); Route B's clip rules: faithful, start on the idle pose, upper-body attacks, feet at 0.00 | Full list in [[Animation Skill and Blender MCP]] |
 | Publishing | Open Cloud place publishing | **Never publish**; the developer saves ([[Save and Publish Rules]]) | Developer's rule |
+
+## Skills the developer named on 2026-12-16
+Installed in `~/.claude/skills/` (read first; their scripts run only local ffmpeg, ffprobe and a local Chrome): `roblox-trailer`, `roblox-vfx`, `roblox-game-pipeline`, `roblox-ui-maker`, `studify`, `roblox-game-score`. Picked for CrimeLife: roblox-game-pipeline (its QA phase: logs clean, measured, a defect list with repro), roblox-vfx (layered effects, timing beats, checked frame by frame), roblox-ui-maker (its property sweep: text that doesn't fit, overlaps, clipping, tap size). Not stud style (the developer). Where they differ, CrimeLife wins: the official Roblox_Studio MCP, not the community one; CrimeLife's own effect runtime (`Combat.AnimeFX`) and GUI kit; no new world objects; no meshlab. [[70 Batches/2026-12-16 Robbery Places Playtest and Polish|2026-12-16 Robbery Places Playtest and Polish]]
 
 ## Skill catalogue
 

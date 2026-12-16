@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, camera, input]
-updated: 2026-12-09
+updated: 2026-12-16
 sources: ["CLAUDE.md (Systems, Known traps)", "CrimeLifeRoblox/FPSSystem/ViewmodelAnimations/BlasterController.luau", "CrimeLifeRoblox/FPSSystem/ViewmodelAnimations/ViewModelController.luau", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-UltimateUIPack-Effects-Integration.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Landing-Camera-Jolt.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Landing-Jolt-Root-Cause.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Rifle-Enemy-Balance-Death-Camera-Cleanup.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Monetization-Cosmetics-Spec.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Shared-UI-Effects-FOV-Blur-And-Sounds.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-3-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-3-review.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/progress.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -62,3 +62,8 @@ ADS zoom: 0.4 s Quad in-out (`AIM_IN_TIME`), the offset 0.36 s; ShoulderCamera's
 
 ## Your body in every Scriptable shot (2026-12-09)
 While the camera is Scriptable, `CameraAuthority` puts `LocalTransparencyModifier` back to 0 on the character's own parts, accessories and face. In first person, Roblox's camera had left it at 1, so finishers, dialogue, the crew and crate stages, the death screen and car shots filmed you invisible. Back holsters, pocket copies and Tools keep their own handling. A new first-person action needs nothing more. [[70 Batches/2026-12-09 Overnight Stomp Crawl Finishers First Person Cuffs Turfs Cars Crew Looks Legend Damage|2026-12-09 Overnight Stomp Crawl Finishers First Person Cuffs Turfs Cars Crew Looks Legend Damage]]
+
+## The Panel claim and the mouse icon (2026-12-16)
+[[70 Batches/2026-12-16 Robbery Places Playtest and Polish|2026-12-16 Robbery Places Playtest and Polish]]. Developer: a frame GUI on screen frees the cursor even with a weapon out, in every module from now on.
+- `MouseBehavior` priorities Panel > Blaster > ShiftLock; new channel `CameraAuthority.MouseIconEnabled` (default true, Panel > Blaster). `UI.Panels` holds "Panel" (Default, icon shown) while any panel or modal card is up; `Blaster.Scripts.GuiController` hides the icon through the channel (it wrote `UserInputService.MouseIconEnabled` directly).
+- Measured: gun out LockCenter / hidden; a panel open Default / shown; closed LockCenter / hidden, the gun still out. The shoulder camera already stands aside while a panel is open.

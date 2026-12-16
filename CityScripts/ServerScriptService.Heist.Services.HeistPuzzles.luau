@@ -355,6 +355,13 @@ function HeistPuzzles.isBusy(player: Player): boolean
 	return attempts[player] ~= nil
 end
 
+-- Test seam (2026-12-16, the robbery playtest): a player's live attempt state (for the fingerprint, `.answer[i]` marks
+-- the right pieces) for a server test script to solve a puzzle through the real GUI. Server only: no remote sends it.
+function HeistPuzzles.peek(player: Player): any?
+	local a = attempts[player]
+	return a and a.state
+end
+
 function HeistPuzzles.cancel(player: Player)
 	local a = attempts[player]
 	if a then

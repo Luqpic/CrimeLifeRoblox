@@ -17,6 +17,8 @@ local Workspace = game:GetService("Workspace")
 local CrewConfig = require(ReplicatedStorage:WaitForChild("Crew"):WaitForChild("Config"))
 local Effects = require(ReplicatedStorage:WaitForChild("UI"):WaitForChild("Effects"))
 local NotificationController = require(ReplicatedStorage:WaitForChild("Modules"):WaitForChild("NotificationController"))
+-- (the invite and the how-to card free the cursor while they show, over an equipped gun: UI.Panels.modal, 2026-12-16)
+local Panels = require(ReplicatedStorage:WaitForChild("UI"):WaitForChild("Panels"))
 
 local player = Players.LocalPlayer
 local gui = script.Parent :: ScreenGui
@@ -113,10 +115,12 @@ end
 Effects.bind(h.Ok)
 h.Ok.Activated:Connect(function()
 	hint.Visible = false
+	Panels.modal("CrewHint", false)
 	remotes.HintSeen:FireServer()
 end)
 local function paintHint()
 	hint.Visible = player:GetAttribute("ShowHint") == true
+	Panels.modal("CrewHint", hint.Visible)
 end
 player:GetAttributeChangedSignal("ShowHint"):Connect(paintHint)
 paintHint()
@@ -125,5 +129,6 @@ while true do
 	paintTurf()
 	paintFight()
 	paintInvite()
+	Panels.modal("CrewInvite", invite.Visible)
 	task.wait(0.25)
 end

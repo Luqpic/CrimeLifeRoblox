@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, robbery, heist, economy, hud]
-updated: 2026-12-11
+updated: 2026-12-16
 sources: ["70 Batches/2026-11-17 Heist Layers.md", "70 Batches/2026-11-17 Known Issues Pass.md", "70 Batches/2026-11-17 Police and Wanted.md", "CrimeLifeRoblox/CityMerge/police/final-run.md", "70 Batches/2026-11-16 Robbery Systems Into City.md", "CrimeLifeRoblox/CityMerge/after-import.md", "CrimeLifeRoblox/CityMerge/phase3/final-run.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Getaway-Distance-Replaces-Claim-Zone.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Performance-Optimization-And-Unification.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Post-Move-Fixes-And-GUI-Polish.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Timer-Hourglass-And-Duffel-Upgrade-GUI.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Global-Notifications-And-Location-Status-Billboards.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Supplier-Dialogue-On-Shared-Billboard-Engine.md", "CrimeLifeRoblox/CrimeLife Vault/90 Reference/Original Prompts/RobberySystem/Getaway-Distance-Claim-And-GUI.md", "CrimeLifeRoblox/CrimeLife Vault/90 Reference/Original Prompts/RobberySystem/Performance-Optimization-And-Unification.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-2-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-2-review.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-4-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/progress.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-17-heist-layers/final-review.md", ".superpowers/sdd/2026-11-18-open-items-pass/task-5-report.md", ".superpowers/sdd/2026-11-18-open-items-pass/task-6-report.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -233,3 +233,16 @@ The vault door's roll and close hold is 5 s (`VaultDoor.HOLD_DURATION`, was 10).
 Every `IsSupplyCarryTool` (food box, barrel, ATM, camera, gold bar, jewel) plays `CrimeCarry` and sits centred between
 both hands: the six `ModelTemplates` grips were refitted (the barrel stood upright, the gold bar laid flat, the news
 camera hugged lens up with its legs angled down). Old and new values in the batch. [[70 Batches/2026-12-11 Crew Levels Ryder Clips Car Hops Carry Grips Soft Alarm|2026-12-11 Crew Levels Ryder Clips Car Hops Carry Grips Soft Alarm]]
+
+## Playtest pass (2026-12-16)
+[[70 Batches/2026-12-16 Robbery Places Playtest and Polish|2026-12-16 Robbery Places Playtest and Polish]]. A Sonnet playtest agent per place, Claude's review and fixes, replays.
+- **News Station zone:** `NewsStationZones.NewsroomZone` ran 44 studs past the east wall (the street, the parking lot and the exit spawn counted as inside: walking past armed started a robbery; an ejected robber landed inside). Now the building's walls (CFrame (-653.55, 20.5, 1040.1), Size 55.1 x 37 x 127; old in `OldSize` / `OldCFrame`). The other exit spawns are outside their zones.
+- **The roof floor** (3 safes, the locked door, GuardPost1) is reached by the rung ladder at the north-west end (x -678.6, z 1104.5); pathfinding can't use it ([[Physics and Character Traps]]).
+- **Locked doors:** `LockedDoor`'s Pick Lock needs no line of sight (the door hid it front and back).
+- **Carry refusal:** `Config.SupplyCarryingRefusalMessage` "Put down what you're carrying first."
+- **Bank:** a pressed `Terminal` switches its prompt off (Rearm brings it back); `HeistMarkers.CoverPoint4` moved clear of a cover box (0.93 studs: a guard climbed in and stuck; old in `OldPosition`; all six now 3.19+); `DeathVolume` kills an NPC that falls in (a police officer stood in the pit for good), crew excepted.
+- **Casino boot:** `RobbableObject` takes the model's own `CashBurstEmitter` when the part nearest the pivot has none (the 288-part gold piles halted `CasinoServer` at boot, so the jackpots, cameras, computers, door, lift and police plan never ran); `CasinoServer.robbable` builds each object in a pcall and warns.
+- **Test seam:** `Heist.Services.HeistPuzzles.peek(player)` returns a live attempt's state (the fingerprint's `.answer`), server only.
+- Measured passes: bank-ins once just past 200 studs (SlowFoods 5,000 on a 4,000 cap with the storage safe; Gas2Go rip 9,000, widget 146 / 51 / 7 / 0), timer voids, ATM rebuilt next opening, Bank route terminal / C4 / lift / fingerprint / vault door. Not reached by a bot: the Bank obby, the lockpick needle, the gold bar over the ledges ([[Open Items]]).
+- **Bank-in burst:** `Heist.Services.Net:NotifyRobberySuccess` drops `Combat.AnimeFX` "Bank" (gold flash, ring, the coin raining, sparkles) at the robber for every bank-in, seen by everyone near.
+- **Casino:** `MasterComputer`'s Hack needs no line of sight.

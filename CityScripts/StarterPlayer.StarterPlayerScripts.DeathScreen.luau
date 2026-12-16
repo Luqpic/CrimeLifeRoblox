@@ -199,6 +199,9 @@ local panParams = RaycastParams.new()
 panParams.FilterType = Enum.RaycastFilterType.Exclude
 panParams.RespectCanCollide = true
 local function panBlock(start: Vector3, reach: Vector3): RaycastResult?
+	if reach.Magnitude > 1000 then
+		reach = reach.Unit * 1000 -- (a cast longer than 1024 studs errors every frame)
+	end
 	for _ = 1, 4 do
 		local hit = Workspace:Spherecast(start, PAN_RADIUS, reach, panParams)
 		local root = hit and hit.Instance.AssemblyRootPart
@@ -218,6 +221,11 @@ local function startPan(character: Model)
 		return
 	end
 	local from = camera.CFrame.Position
+	-- a camera far from the body (it had not caught up after a teleport or a lift ride; 2026-12-16 Bank playtest: 1,454
+	-- studs) starts the pan just behind and over the body instead
+	if (from - body.Position).Magnitude > 80 then
+		from = body.Position + Vector3.new(0, 4, 0) - camera.CFrame.LookVector * Vector3.new(1, 0, 1) * 8
+	end
 	local away = (from - body.Position) * Vector3.new(1, 0, 1)
 	if away.Magnitude < 1 then
 		away = -camera.CFrame.LookVector * Vector3.new(1, 0, 1)

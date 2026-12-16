@@ -377,6 +377,7 @@ local function keepPost(member: Member, ai: any, post: Vector3, now: number)
 end
 
 -- EnemyAI's `follow` hook: a patrol think that found no target.
+CrewService.OTHER_FLOOR = 7 -- studs of height: a threat this far above or below is on another floor (follow)
 local function follow(member: Member, ai: any, now: number)
 	member.toSpot = false
 	local post = postOf(member)
@@ -409,7 +410,14 @@ local function follow(member: Member, ai: any, now: number)
 			member.moving = true
 			relax(member, ai, false)
 			ai:_releaseFacing()
-			ai:_followPath(threatRoot.Position, math.max(ownerHum.WalkSpeed, 16) + 6, now)
+			-- one on another floor (2026-12-16, playtest: the News Station's balcony guard shot its owner for 18 s while
+			-- the crew stood below; no path leads up there): to its owner's side instead, in the shooter's sight, where
+			-- EnemyAI's search finds it
+			local goal = threatRoot.Position
+			if math.abs(goal.Y - root.Position.Y) > CrewService.OTHER_FLOOR then
+				goal = ownerRoot.Position
+			end
+			ai:_followPath(goal, math.max(ownerHum.WalkSpeed, 16) + 6, now)
 			return
 		end
 	end
@@ -500,7 +508,18 @@ end
 -- then the member's own first-target setting.
 local function rankWithThreats(member: Member, base: ((any, number) -> number)?): (any, number) -> number
 	return function(other: any, distance: number): number
-		if CrewTactics.isThreat(member.owner, other.character) then
+		local threat = CrewTactics.isThreat(member.owner, other.character)
+		-- never one further from its owner than the fight leash (DROP_AT against a threat, DROP_NEAR else): EnemyAI
+		-- searches round the member, so a member left far off (its owner teleported or respawned) kept finding the nearest
+		-- hostile there and never came back (2026-12-16 playtest: 18 s by a Casino guard 1,900 studs from its owner)
+		local ownerRoot = ownerParts(member.owner)
+		local at = other.rootPart
+		if ownerRoot and at and (at.Position - ownerRoot.Position).Magnitude
+			> (if threat then CrewService.DROP_AT else CrewService.DROP_NEAR)
+		then
+			return math.huge
+		end
+		if threat then
 			return distance - FIRST * 2
 		end
 		return if base then base(other, distance) else distance
@@ -1264,6 +1283,9 @@ local function tick(member: Member, EnemyAI: any)
 	if state == EnemyAI.State.Search or (state ~= EnemyAI.State.Patrol and state ~= EnemyAI.State.Dead
 		and (not anchor or (anchor - ai.rootPart.Position).Magnitude > limit))
 	then
+		-- the target goes too (2026-12-16 playtest): kept, it pulled the member straight back into the chase on its next
+		-- think, so it never followed and was never rescued (left by a Casino guard 1,900 studs from its owner)
+		ai:_setTarget(nil)
 		ai:_setState(EnemyAI.State.Patrol)
 	end
 	-- robbing with its owner (2026-12-09 evening, Crew.CrewRobbery)

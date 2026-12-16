@@ -187,6 +187,15 @@ end
 -- can never drift from the real, server-set balance.
 function Net:NotifyRobberySuccess(player)
 	self.remotes.RobberySuccess:FireClient(player)
+	-- The payoff in the world (2026-12-16, roblox-vfx): a gold burst and the coin thrown up round the robber, seen by
+	-- everyone near (Combat.AnimeFX "Bank"). Every bank-in comes through here: a bag (LocationServer, HeistServer) and a
+	-- heavy carry (CarryGetaway). A spec's stand-in player has no character: nothing.
+	local character = typeof(player) == "Instance" and player:IsA("Player") and player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	if root and root:IsA("BasePart") then
+		local AnimeFX = require(ReplicatedStorage:WaitForChild("Combat"):WaitForChild("AnimeFX")) :: any
+		AnimeFX.at(root.Position, "Bank", nil, 7)
+	end
 end
 
 -- Server -> ONE client: "show your code-entry GUI for this specific safe"

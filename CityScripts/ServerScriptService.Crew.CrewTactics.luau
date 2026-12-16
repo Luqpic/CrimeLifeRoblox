@@ -15,6 +15,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local CrewConfig = require(ReplicatedStorage.Crew.Config)
+local Rivals = require(ReplicatedStorage.Crew.Rivals)
 
 local CrewTactics = {}
 CrewTactics.THREAT_FOR = 10
@@ -81,16 +82,14 @@ function CrewTactics.threats(owner: Player, at: Vector3?): { Model }
 	return out
 end
 
--- What an ATTACK may name: a gang member, an officer, a guard in the owner's heist (CrewService checks the rest:
--- not its own side, alive, near). Civilians and other players' crews are not the crew's to attack.
+-- What an ATTACK may name: a gang member, an officer, a posted guard (since 2026-12-16 anywhere: ordering it makes the
+-- guard the owner's foe, Crew.Rivals.crewMayFightGuard) (CrewService checks the rest: not its own side, alive, near).
+-- Civilians and other players' crews are not the crew's to attack.
 function CrewTactics.attackable(owner: Player, model: Model): (boolean, string?)
 	local faction = model:GetAttribute("Faction")
 	if faction == "Criminal" then
 		return true
 	elseif faction == "Police" then
-		if model:GetAttribute("WitnessRole") == "Guard" and owner:GetAttribute("InHeist") ~= true then
-			return false, "Guards only in your heist"
-		end
 		return true
 	end
 	return false, if faction == "Crew" then "Not another crew" else "Not a civilian"
@@ -144,6 +143,9 @@ function CrewTactics.start(crews: { [Player]: any }, onRegroup: (Player) -> ())
 		local owner = victim and ownerOf(victim)
 		if owner and crews[owner] then
 			CrewTactics.threat(owner, attacker :: Model, CrewTactics.THREAT_FOR)
+			if (attacker :: Model):GetAttribute("WitnessRole") == "Guard" then
+				Rivals.markGuardFoe(attacker :: Model, owner.UserId, CrewTactics.THREAT_FOR) -- (a guard that hurts you or the crew)
+			end
 		end
 	end)
 
@@ -181,6 +183,9 @@ function CrewTactics.start(crews: { [Player]: any }, onRegroup: (Player) -> ())
 			local list = ordered[player] or {}
 			ordered[player] = list
 			list[model] = os.clock() + CrewTactics.ATTACK_FOR
+			if model:GetAttribute("WitnessRole") == "Guard" then
+				Rivals.markGuardFoe(model, player.UserId, CrewTactics.ATTACK_FOR) -- (canDamageHumanoid lets the crew's shots land)
+			end
 			-- sent at an officer: the police fight that crew back for the while (EnemyAI._hostileTo, AggroUntil)
 			if model:GetAttribute("Faction") == "Police" then
 				for _, member in crews[player] or {} do
@@ -200,9 +205,12 @@ function CrewTactics.start(crews: { [Player]: any }, onRegroup: (Player) -> ())
 		end
 	end)
 
+	-- fair game for a crew: what its owner named with ATTACK, and (2026-12-16, picker "When they fight you"; playtest: the
+	-- SlowFoods store police shot a starless owner for 25 s while the crew stood 2 studs off) whoever hurt the owner or a
+	-- member in the last THREAT_FOR s, police or guards included, stars or not. Civilians have no faction: never.
 	require(ServerScriptService.Enemy.Scripts.EnemyAI).ordered = function(crew: Model, model: Model): boolean
 		local owner = Players:GetPlayerByUserId(crew:GetAttribute("CrewOwner") or 0)
-		return owner ~= nil and CrewTactics.isOrdered(owner, model)
+		return owner ~= nil and (CrewTactics.isOrdered(owner, model) or CrewTactics.isThreat(owner, model))
 	end
 	Players.PlayerRemoving:Connect(function(player)
 		threats[player] = nil

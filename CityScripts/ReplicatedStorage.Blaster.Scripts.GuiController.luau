@@ -8,6 +8,7 @@ local InputCategorizer = require(script.Parent.InputCategorizer)
 local disconnectAndClear = require(ReplicatedStorage.Utility.disconnectAndClear)
 local WeaponIcons = require(ReplicatedStorage.UI.WeaponIconsDiagonal) :: { [string]: string }
 local Panels = require(ReplicatedStorage.UI.Panels)
+local CameraAuthority = require(ReplicatedStorage.Modules.CameraAuthority)
 local Kit = require(ReplicatedStorage.UI.Kit)
 local Transitions = require(ReplicatedStorage.UI.Transitions)
 
@@ -451,7 +452,7 @@ function GuiController:enable()
 		self:slide(true)
 	end
 
-	UserInputService.MouseIconEnabled = false
+	CameraAuthority.MouseIconEnabled:Set("Blaster", false) -- (an open panel's "Panel" claim shows it anyway)
 end
 
 function GuiController:disable()
@@ -467,7 +468,7 @@ function GuiController:disable()
 		self:slide(false)
 	end
 
-	UserInputService.MouseIconEnabled = true
+	CameraAuthority.MouseIconEnabled:Clear("Blaster")
 end
 
 function GuiController:destroy()

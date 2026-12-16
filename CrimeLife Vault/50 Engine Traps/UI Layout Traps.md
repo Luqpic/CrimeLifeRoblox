@@ -1,7 +1,7 @@
 ---
 type: trap
 tags: [trap, ui, layout, gui]
-updated: 2026-12-08
+updated: 2026-12-16
 sources: ["CLAUDE.md (Known traps)", "70 Batches/FPS System/*.md and 70 Batches/Robbery System/*.md (cited per trap)", "OBT Vault/50 Engine Traps/UI Layout Traps.md (generic traps)"]
 ---
 
@@ -247,3 +247,7 @@ With `TextWrapped`, a word wider than the box is split across lines: the admin C
 - **Symptom:** robbing a register, the player stays locked in the rob clip ("stuck in a loop").
 - **Cause:** a ProximityPrompt destroyed mid-hold (a crew member robbed it) never fires `PromptButtonHoldEnded`, and `InteractionAnimations` waited for it.
 - **Fix:** also end on the prompt's `Destroying`, its removal from the tree, or `PromptHidden`. [[70 Batches/2026-12-10 Crew Strip Menus Register Loop Attack Order Alarm|2026-12-10 Crew Strip Menus Register Loop Attack Order Alarm]]
+
+## A rotated child spills out of a clipping frame (2026-12-16)
+- **Cause:** `ClipsDescendants` does not clip a rotated descendant (known since 2026-09-19); the fingerprint puzzle draws every print tilted and larger than its box, so the target spilled over the panel border and each piece window over its neighbours.
+- **Fix:** put the rotated content inside a `CanvasGroup` sized to the window (`HeistPuzzleController.clipper`): a CanvasGroup draws into its own rectangle. [[70 Batches/2026-12-16 Robbery Places Playtest and Polish|2026-12-16 Robbery Places Playtest and Polish]]

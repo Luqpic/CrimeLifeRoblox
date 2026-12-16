@@ -23,6 +23,8 @@ AnimeFX.SHEETS = {
 	Slash = "rbxassetid://92306815826282",
 	Flame = "rbxassetid://135205324484782",
 	Ring = "rbxassetid://88058171984902",
+	-- a still image, not a sheet: the game's own coin, the one every robbed object bursts (CashBurstEmitter; layer still)
+	Coin = "rbxassetid://134682502484497",
 } :: { [string]: string }
 
 export type Layer = {
@@ -36,6 +38,12 @@ export type Layer = {
 	light: number?, -- LightEmission
 	colour: Color3?, -- its own colour (else the marker's, else white)
 	z: number?, -- ZOffset (drawn in front)
+	-- (2026-12-16, the bank-in burst, roblox-vfx's beats: a flash, then the body, then the sparkle)
+	still: boolean?, -- one image, not a 4x4 flipbook (fades out over its last fifth)
+	delay: number?, -- s after the marker
+	grow: number?, -- its size at the end of its life, times the start
+	drag: number?, -- Drag: the half-life of its speed, s
+	spin: number?, -- RotSpeed between -spin and spin, degrees/s
 }
 
 local WHITE = Color3.new(1, 1, 1)
@@ -84,6 +92,16 @@ AnimeFX.RECIPES = {
 		{ sheet = "Sparkle", count = 10, size = 0.12, life = 0.9, speed = 9, spread = 180, light = 1, z = 1 },
 		{ sheet = "Puff", count = 4, size = 0.25, life = 1.1, speed = 5, spread = 180 },
 	},
+	-- a bag or a heavy carry banked at the getaway (2026-12-16, the robbery's payoff; roblox-vfx: a gold flash, a
+	-- shockwave, the game's coin thrown up and raining down, a gold sparkle last). Heist.Services.Net drops it at the robber
+	Bank = {
+		{ sheet = "Impact", count = 1, size = 1.3, life = 0.3, light = 1, colour = Color3.fromRGB(255, 238, 170), z = 3 },
+		{ sheet = "Ring", count = 1, size = 1.4, life = 0.55, light = 1, colour = Color3.fromRGB(255, 200, 60), z = 2, delay = 0.04 },
+		{ sheet = "Coin", still = true, count = 18, size = 0.15, life = 1.25, speed = 30, spread = 38, rise = -45, drag = 0.8,
+			spin = 360, z = 1, delay = 0.06 },
+		{ sheet = "Sparkle", count = 12, size = 0.3, life = 0.9, speed = 9, spread = 180, rise = 2, light = 1,
+			colour = Color3.fromRGB(255, 226, 120), z = 2, delay = 0.15 },
+	},
 	-- Lupin's calling card: a smoke bomb with a glint
 	Card = {
 		{ sheet = "Puff", count = 6, size = 0.6, life = 1.4, speed = 5, spread = 180 },
@@ -95,7 +113,7 @@ AnimeFX.RECIPES = {
 function AnimeFX.duration(recipe: string, seconds: number?): number
 	local longest = 0
 	for _, layer in AnimeFX.RECIPES[recipe] or {} do
-		longest = math.max(longest, layer.life * 1.1)
+		longest = math.max(longest, (layer.delay or 0) + layer.life * 1.1)
 	end
 	return longest + (seconds or 0)
 end
@@ -109,11 +127,23 @@ function AnimeFX.emitter(layer: Layer, colour: Color3?, size: number): ParticleE
 	local e = Instance.new("ParticleEmitter")
 	e.Name = "AnimeFX" .. layer.sheet
 	e.Texture = texture
-	e.FlipbookLayout = Enum.ParticleFlipbookLayout.Grid4x4
-	e.FlipbookMode = Enum.ParticleFlipbookMode.OneShot
+	if layer.still then
+		e.FlipbookLayout = Enum.ParticleFlipbookLayout.None
+		e.Transparency = NumberSequence.new({
+			NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.8, 0), NumberSequenceKeypoint.new(1, 1),
+		})
+	else
+		e.FlipbookLayout = Enum.ParticleFlipbookLayout.Grid4x4
+		e.FlipbookMode = Enum.ParticleFlipbookMode.OneShot
+		e.Transparency = NumberSequence.new(0)
+	end
 	e.Color = ColorSequence.new(layer.colour or colour or WHITE)
-	e.Size = NumberSequence.new(layer.size * size)
-	e.Transparency = NumberSequence.new(0)
+	local from = layer.size * size
+	e.Size = if layer.grow then NumberSequence.new(from, from * layer.grow) else NumberSequence.new(from)
+	e.Drag = layer.drag or 0
+	if layer.spin then
+		e.RotSpeed = NumberRange.new(-layer.spin, layer.spin)
+	end
 	e.Lifetime = NumberRange.new(layer.life * 0.9, layer.life * 1.1)
 	e.Speed = NumberRange.new((layer.speed or 0) * 0.6, layer.speed or 0)
 	e.SpreadAngle = Vector2.new(layer.spread or 0, layer.spread or 0)
@@ -186,7 +216,15 @@ function AnimeFX.play(part: Instance): number
 			continue
 		end
 		e.Parent = part
-		e:Emit(layer.count)
+		if layer.delay and layer.delay > 0 then
+			task.delay(layer.delay, function()
+				if e.Parent then
+					e:Emit(layer.count)
+				end
+			end)
+		else
+			e:Emit(layer.count)
+		end
 		played += 1
 		if seconds > 0 then
 			e.Rate = layer.count / layer.life

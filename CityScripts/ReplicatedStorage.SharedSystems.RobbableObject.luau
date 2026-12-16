@@ -81,6 +81,9 @@ function RobbableObject.new(model: Model, deps)
 	-- disabled/zero-rate emitter, :Emit()'d at rob time, never cloned or
 	-- destroyed (spec addendum, 2026-09-14).
 	local burstEmitter = part:FindFirstChildOfClass("ParticleEmitter")
+		-- a big model's burst can sit on another part than the one nearest its pivot (the casino's 288-part gold piles: this
+		-- assert stopped CasinoServer at boot, 2026-12-16 playtest): the model's own CashBurstEmitter then
+		or model:FindFirstChild("CashBurstEmitter", true) :: ParticleEmitter?
 	assert(burstEmitter, "RobbableObject requires a pre-placed ParticleEmitter on " .. model:GetFullName() .. "'s attach part")
 
 	assert(deps.bank, "RobbableObject requires bank")

@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, robbery, ui, prompts, shared]
-updated: 2026-12-08
+updated: 2026-12-16
 sources: ["CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Figma-ProximityPrompt-Redesign.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/Figma-ProximityPrompt-Redesign.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Prompt-Size-And-Ring-Starts-Empty.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Prompt-Liquid-Fill-And-Animations.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Prompt-Liquid-Shape-And-Hover-Lift.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Prompt-Circle-Liquid-And-Glow.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Prompt-Closes-When-Disabled.md"]
 ---
 
@@ -80,3 +80,6 @@ A prompt with `ShowIfPlayerAttribute` shows only to players who have that attrib
 - **Release:** releasing the prompt clears the prop. Spamming the remote ends with no prop.
 - **Grips:** in `HeldProps.GRIPS`, measured on the clips. Blocky fists are a stud wide, so a grip inside the fist hides the prop ([[Physics and Character Traps]]).
 - **Test:** `HeldProps_Test`. [[70 Batches/2026-12-07 Night Real Names Idles Props Police Crew Polish|2026-12-07 Night Real Names Idles Props Police Crew Polish]]
+
+## Locked doors and testing holds (2026-12-16)
+`LockedDoor`'s Pick Lock prompt has `RequiresLineOfSight = false` (the door's parts hid it from front and back). For automated holds: stand on the floor (a fall cancels a hold), no PivotTo during the hold, and same-key OnePerButton prompts show one at a time. [[70 Batches/2026-12-16 Robbery Places Playtest and Polish|2026-12-16 Robbery Places Playtest and Polish]]

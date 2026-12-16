@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, robbery, puzzles, ui]
-updated: 2026-12-02
+updated: 2026-12-16
 sources: ["CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/NewsStation-Hacking-Randomize-Word-Button.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Puzzle-Prompt-Guard-Cash-Logo-And-GUI-Fades.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/UI-Bug-Fixes-Notification-HUD-Lockpick-Titles.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Shared-UI-Effects-FOV-Blur-And-Sounds.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Figma-Slices-Imported-To-Studio.md", "CrimeLifeRoblox/CrimeLife Vault/90 Reference/Original Prompts/RobberySystem/Performance-Optimization-And-Unification.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-2-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-2-review.md", ".superpowers/sdd/2026-11-18-open-items-pass/task-5-report.md", ".superpowers/sdd/2026-11-18-open-items-pass/task-6-report.md"]
 ---
 
@@ -73,3 +73,6 @@ See [[Batch Log]].
 
 ## Closed at death (2026-12-02)
 A puzzle open at death closes and stays closed after respawn: `DeathScreen` calls `UI.Panels.closeCurrent()` (the panel's own closer, which also tells the server) before it records which GUIs were on, and records `Enabled and UI.Transitions.shown(gui) ~= false` (a GUI closed a moment ago is still on for its fade-out). Before, the lockpick and the reels came back on at respawn. [[2026-12-02 Puzzle Death Slot Reels Glued Overheads Combat Feel]]
+
+## Fingerprint clipping, terminal prompts, a test seam (2026-12-16)
+`HeistPuzzleController.clipper`: every fingerprint print (target and pieces) draws inside a CanvasGroup, because a tilted print is not clipped by `ClipsDescendants` ([[UI Layout Traps]]). A pressed Bank terminal's prompt switches off. `HeistPuzzles.peek(player)` (server only) returns a live attempt's state for a test script. Every puzzle panel frees the cursor through `UI.Panels`. [[70 Batches/2026-12-16 Robbery Places Playtest and Polish|2026-12-16 Robbery Places Playtest and Polish]]

@@ -1,7 +1,7 @@
 ---
 type: open
 tags: [open-items, bugs, watch-list]
-updated: 2026-12-12
+updated: 2026-12-16
 sources: [".superpowers/sdd/2026-11-17-known-issues-pass/progress.md", ".superpowers/sdd/2026-11-17-police-and-wanted/progress.md", "CrimeLifeRoblox/CityMerge/police/final-run.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/*.md (Status lines and Notes)", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/*.md (Status lines and Notes)", "CrimeLifeRoblox/docs/superpowers/specs/2026-09-23-persistence-phase-3-design.md", "CrimeLifeRoblox/docs/superpowers/specs/2026-09-23-renown-phase-2-design.md", ".superpowers/sdd/2026-11-18-open-items-pass/open-items-closure.md", ".superpowers/sdd/2026-11-18-open-items-pass/progress.md", ".superpowers/sdd/2026-11-18-open-items-pass/task-1-report.md to task-6-report.md", ".superpowers/sdd/2026-11-20-admin-anim-thirdperson/progress.md", ".superpowers/sdd/2026-11-20-admin-anim-thirdperson/task-1-report.md to task-3-4-report.md", ".superpowers/sdd/2026-11-20-admin-anim-thirdperson/task-1-review.md, task-2-review.md, task-3-4-review.md, task-3-security-review.md", "CityMerge/after-import.md (2026-11-20 blocks)"]
 ---
 
@@ -10,6 +10,12 @@ sources: [".superpowers/sdd/2026-11-17-known-issues-pass/progress.md", ".superpo
 Harvested on 2026-11-14 (city items added the same day; 2026-11-15 items from [[2026-11-15 FPS Systems Into City]] added; 2026-11-16 items from [[2026-11-16 Robbery Systems Into City]]; 2026-11-17 items from [[2026-11-17 Police and Wanted]] and [[2026-11-17 Known Issues Pass]]; 2026-11-18 items from [[2026-11-18 Open Items Pass]]; 2026-11-20 items from [[2026-11-20 Admin Animations Third Person]]) from every change log whose `Status:` or Notes say not verified, needs a person, follow-up or later. Each item names its source; the date is the source's date. When an item closes, remove it here and say so in the batch note. Systems: [[Systems MOC]]. How to re-check: [[Regression Suite]].
 
 ## Needs the developer
+- **After the robbery playtest (2026-12-16).** [[70 Batches/2026-12-16 Robbery Places Playtest and Polish|2026-12-16 Robbery Places Playtest and Polish]]
+  1. **Play each robbery with your crew** and say if the crew now fights like you expect: the News Station guards (walk in and shoot one; also before you start), the store police at SlowFoods and Gas2Go, the Bank's guard room, the Casino.
+  2. **The checks a bot could not do:** the Bank obby by hand (the moving platform), a deposit box lockpick, the gold bar back over the carrier ledges, then banking the Bank bag and the gold bar; the Casino's underground run (see the Casino round in the batch note).
+  3. **Free cursor:** open any panel with a gun out (a puzzle, a keypad, the crate, the how-to card): the cursor should be free and shown, and the gun's crosshair lock back when it closes.
+  4. Say if the dropped ATM's timer (back to the wall after `SupplyDespawnTime`) is too short for a 9,000 carry, and if a 2-star bust at the small stores comes too fast for the crew to help.
+- **Open from the playtest (Claude):** the Bank's inner timed police stood idle 28 to 39 studs from a robber at the vault door for 20 s (B10, not investigated); SF5 (a crew member chasing with no police near, target never identified); sound ids 86958877432595, 88801896548939 and 134782976018004 (`UI.SoundIds`) are being loaded as animations somewhere ("Asset type does not match"); asset 124987465 "not found" in the log.
 - **After the sharper, punchier shots and hits (2026-12-12).** [[70 Batches/2026-12-12 Sharper Punchier Gunshots and Hits|2026-12-12 Sharper Punchier Gunshots and Hits]]
   1. **Listen in game** (or first the before/after file Claude made): say if the guns want more or less snap or thump; it is one table, `GUN_MASTER` in `Art/Audio/openverse.py`, then `openverse.py guns-remaster`, upload, re-point.
 - **After the gunshot recheck (2026-12-12).** [[70 Batches/2026-12-12 Gunshot Sounds Recheck|2026-12-12 Gunshot Sounds Recheck]]

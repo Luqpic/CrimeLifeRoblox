@@ -241,15 +241,10 @@ local function mine(model: Model): boolean
 	return model:GetAttribute("Faction") == "Crew" and model:GetAttribute("CrewOwner") == me.UserId
 end
 
--- what an ATTACK may name (as Crew.CrewTactics.attackable): gangs and police; guards only in your heist
+-- what an ATTACK may name (as Crew.CrewTactics.attackable): gangs, police and posted guards (since 2026-12-16 anywhere)
 local function attackable(model: Model): (boolean, string?)
 	local faction = model:GetAttribute("Faction")
-	if faction == "Criminal" then
-		return true
-	elseif faction == "Police" then
-		if model:GetAttribute("WitnessRole") == "Guard" and me:GetAttribute("InHeist") ~= true then
-			return false, "Guards only in your heist"
-		end
+	if faction == "Criminal" or faction == "Police" then
 		return true
 	end
 	return false, if faction == "Crew" then "Not another crew" else "They can't attack civilians"

@@ -229,7 +229,9 @@ lasers = byTag[T.CasinoLaser] or {}
 -- Robbables into the bag.
 local function robbable(tag: string, template: ProximityPrompt, amount: number, soundName: string?)
 	for _, model in ipairs(CollectionService:GetTagged(tag)) do
-		local obj = RobbableObject.new(model, {
+		-- one bad model never stops the casino (2026-12-16: a gold pile's assert halted this script at boot, so the jackpots,
+		-- cameras, computers, the door, the lift and the police plan below never ran)
+		local built, obj = pcall(RobbableObject.new, model, {
 			bank = bank,
 			promptTemplate = template,
 			amount = amount,
@@ -240,7 +242,11 @@ local function robbable(tag: string, template: ProximityPrompt, amount: number, 
 			end,
 			isBlocked = carrying,
 		})
-		bank:RegisterComponent(obj)
+		if built then
+			bank:RegisterComponent(obj)
+		else
+			warn("[CasinoServer] " .. model:GetFullName() .. " is not robbable: " .. tostring(obj))
+		end
 	end
 end
 robbable(T.CasinoATM, ReplicatedStorage.HeistShared.PromptTemplates.RobATMPrompt, Config.ATMRobAmount, "ATMRobSound")

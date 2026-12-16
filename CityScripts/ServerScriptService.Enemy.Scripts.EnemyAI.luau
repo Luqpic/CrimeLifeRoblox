@@ -711,21 +711,41 @@ function EnemyAI:_findHostileNpc(): (Model?, Humanoid?)
 	local eyePosition = self:_eyePosition()
 	local rank = self.rank
 	local best, bestHumanoid, bestScore = nil, nil, math.huge
+	-- `other`: an EnemyAI, or a stand-in { character, humanoid, rootPart } for a posted guard (the shape `rank` reads)
+	local function weigh(other: any)
+		local humanoid = other.humanoid
+		local aimPosition = humanoid.Health > 0 and getAimPosition(humanoid)
+		local distance = if aimPosition then (aimPosition - eyePosition).Magnitude else math.huge
+		local score = if rank and aimPosition then rank(other, distance) else distance
+		if distance > self.config.detectionRadius or score >= bestScore then
+			return
+		end
+		if ShotResolver.hasLineOfSight(self.character, eyePosition, humanoid) then
+			best, bestHumanoid, bestScore = other.character, humanoid, score
+		end
+	end
 	for other in activeEnemies do
 		if other == self or other.destroyed or other.state == STATE.Dead or outOfFight(other.character)
 			or not self:_hostileTo(other.character)
 		then
 			continue
 		end
-		local humanoid = other.humanoid
-		local aimPosition = humanoid.Health > 0 and getAimPosition(humanoid)
-		local distance = if aimPosition then (aimPosition - eyePosition).Magnitude else math.huge
-		local score = if rank and aimPosition then rank(other, distance) else distance
-		if distance > self.config.detectionRadius or score >= bestScore then
-			continue
-		end
-		if ShotResolver.hasLineOfSight(self.character, eyePosition, humanoid) then
-			best, bestHumanoid, bestScore = other.character, humanoid, score
+		weigh(other)
+	end
+	-- Posted heist guards (Heist.Components.GuardPost: Witness-tagged rigs with WitnessRole "Guard") are not EnemyAIs, so a
+	-- crew never saw one: it stood by while a guard shot its owner (2026-12-16, developer: "my crew won't attack ready made
+	-- polices that are in the new station place"). A crew member weighs them like any NPC; _hostileTo decides
+	-- (Crew.Rivals.crewMayFightGuard).
+	if self:_faction() == "Crew" and not self.peaceful then
+		for _, guard in CollectionService:GetTagged("Witness") do
+			if guard:GetAttribute("WitnessRole") ~= "Guard" or not guard:IsA("Model") or outOfFight(guard) then
+				continue
+			end
+			local humanoid = guard:FindFirstChildOfClass("Humanoid")
+			local root = guard:FindFirstChild("HumanoidRootPart")
+			if humanoid and root and humanoid.Health > 0 and self:_hostileTo(guard) then
+				weigh({ character = guard, humanoid = humanoid, rootPart = root })
+			end
 		end
 	end
 	return best, bestHumanoid
@@ -1060,23 +1080,24 @@ function EnemyAI:_hostileTo(model: Model): boolean
 		return true
 	end
 	-- A player's crew and the police fight only while that player is wanted (2026-12-06, crew phase B2).
-	-- Heist guards (Police, WitnessRole Guard) and a crew fight only in that crew's owner's heist (since 2026-12-10, the
-	-- crew AI pass: before it they left each other alone and the crew watched its owner fight the vault guards).
+	-- Heist guards (Police, WitnessRole Guard) and a crew fight in that crew's owner's heist (2026-12-10, the crew AI pass)
+	-- and, since 2026-12-16 (picker "When they fight you"), whenever the guard fights the owner: Crew.Rivals.crewMayFightGuard.
 	if mine == POLICE_FACTION and theirs == "Crew" then
-		return if self.character:GetAttribute("WitnessRole") == "Guard" then EnemyAI.crewInHeist(model) else EnemyAI.crewWanted(model)
+		return if self.character:GetAttribute("WitnessRole") == "Guard" then EnemyAI.crewMayFightGuard(model, self.character) else EnemyAI.crewWanted(model)
 	elseif mine == "Crew" and theirs == POLICE_FACTION then
-		return if model:GetAttribute("WitnessRole") == "Guard" then EnemyAI.crewInHeist(self.character) else EnemyAI.crewWanted(self.character)
+		return if model:GetAttribute("WitnessRole") == "Guard" then EnemyAI.crewMayFightGuard(self.character, model) else EnemyAI.crewWanted(self.character)
 	end
 	return true
 end
 
--- Crew.CrewTactics sets it: (crew member, model) -> was that model named by its owner's ATTACK order (still on)?
+-- Crew.CrewTactics sets it: (crew member, model) -> was that model named by its owner's ATTACK order (still on), or did
+-- it hurt the owner or a member lately (a threat, since 2026-12-16)?
 EnemyAI.ordered = nil :: ((Model, Model) -> boolean)?
 
--- Whether a crew member's owner is in a heist (Heist.BankInstance's player attribute InHeist).
-function EnemyAI.crewInHeist(crew: Model): boolean
-	local owner = Players:GetPlayerByUserId(crew:GetAttribute("CrewOwner") or 0)
-	return owner ~= nil and owner:GetAttribute("InHeist") == true
+-- Whether crew member `crew` may fight posted guard `guard` (its owner in a heist, or the guard its owner's foe:
+-- Crew.Rivals.crewMayFightGuard); a seam for Crew_Test.
+function EnemyAI.crewMayFightGuard(crew: Model, guard: Model): boolean
+	return Rivals.crewMayFightGuard(crew, guard)
 end
 
 -- Whether a crew member's owner (attribute CrewOwner, a UserId) is wanted; a seam for Crew_Test.

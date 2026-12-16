@@ -89,6 +89,10 @@ function Terminal:Press(player): (boolean, string?)
 	if not self.bank:SetTerminal(self.id) then
 		return false, "already_pressed"
 	end
+	-- done: no "Activate" left on a lit terminal that would open nothing (2026-12-16 Bank playtest); Rearm brings it back
+	if self._prompt then
+		self._prompt.Enabled = false
+	end
 
 	-- Pre-placed Sound (spec addendum, 2026-08-28) -- referenced by explicit
 	-- path, never constructed here.

@@ -1,7 +1,7 @@
 ---
 type: reference
 tags: [start, developer, rules, statements]
-updated: 2026-12-11
+updated: 2026-12-16
 sources: ["90 Reference/Original Prompts/Tycoon/ (all 12 prompts, 2026-11-14 to 2026-11-30)", "80 Decisions/ (all nine decision notes)", "10 Rules/ (the quotes each rule cites)", "~/.claude/projects/-Users-luqpic-Documents-Roblox/memory/ (CrimeLife-relevant entries)"]
 ---
 
@@ -312,6 +312,12 @@ The full wording of each request is in [[Original Prompts]]; every picker answer
 
 ## Ryder, street doubles, alarm, under a car, crew teleport, driving, carry (2026-12-11, later)
 - "Rework Ryder's idle animation and idk if it's me or not but I didn't see Ryder's running and jumping animation"; "duplicate variants of the same street objects such as the fire hydrant, stick with the original low poly designs. Apply this to all the street objects that has a second variant"; "I don't like the robbery alarm background noise"; "Sometimes when I get run over by a car and I am underneath it, I get stuck"; "when my crew is robbing something, they still teleport to me while playing their robbing animation which is awkward"; "Driving animation looks awkward, take inspo from OBT's driving animation"; "Add a carry objects animation (for carrying illegal supplies)". Pickers: "Crimelife Map"; "A different, softer loop"; "The OBT way"; Ryder all four (jump + fall for all crew, new idle, new run, new walk). [[90 Reference/Original Prompts/Tycoon/2026-12-11 Ryder Street Variants Alarm Car Stuck Crew Teleport Driving Carry|prompt]] [[70 Batches/2026-12-11 Ryder Crew Jumps Street Originals Soft Alarm Car Unstick OBT Driving Carry|2026-12-11 Ryder Crew Jumps Street Originals Soft Alarm Car Unstick OBT Driving Carry]]
+
+## Robbery playtest, free cursor, new skills (2026-12-16)
+- "I want you polish up the robbery places, I notice that my crew won't attack ready made polices that are in the new station place"; "I need you to assign an agent that will play test and try to break the robbery systems, you will review and overcome them and then play test it again to ensure it's been fixed. I believe the robbery places have alot of bugs right now. Do one by one for each ofthem" (pickers: crew fights guards "When they fight you"; agent "Sonnet 5.5"; "Yes, save after each place").
+- New skills to try: roblox-trailer, roblox-vfx, roblox-game-pipeline, roblox-ui-maker, studify, roblox-game-score installed; picked roblox-game-pipeline, roblox-vfx, roblox-ui-maker: "I don't want stud style".
+- **Free cursor, every module:** "ensure the cursor is always a free cursor when there's a frame GUI on the screen while you are equiping a weapon so your screen is not stuck on your camera. Apply this to future modukes (save to memory)". [[GUI Rules]]
+- The News Station roof: "There's a ladder that you can go to teh end of teh news station that leads you up". [[70 Batches/2026-12-16 Robbery Places Playtest and Polish|2026-12-16 Robbery Places Playtest and Polish]] [[90 Reference/Original Prompts/Tycoon/2026-12-16 Robbery Places Polish Playtest Agent New Skills|prompt]]
 
 ## Player text and content
 - No dash as punctuation in player text (OBT rule, 2026-10-25, carried over). [[Player-Facing Text]]

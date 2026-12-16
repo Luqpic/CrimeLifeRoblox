@@ -56,4 +56,32 @@ function Rivals.rivals(a: Side, b: Side): boolean
 	return ta ~= nil and ta == turfOf(b)
 end
 
+-- Posted heist guards (Heist.Components.GuardPost: WitnessRole "Guard") and a player's crew (2026-12-16, developer: "my
+-- crew won't attack ready made polices that are in the new station place"; picker "When they fight you"). A crew may fight
+-- a guard while its owner is in a heist (player attribute InHeist) or while that guard is the owner's foe: it targets or
+-- was provoked by the owner, it hit the owner or a member, or the owner ordered ATTACK on it. The foe mark is the guard's
+-- attribute Foe<UserId> (server time until), written by GuardPost and Crew.CrewTactics through markGuardFoe.
+function Rivals.guardFoeKey(userId: number): string
+	return "Foe" .. (string.gsub(tostring(userId), "-", "n")) -- (a Studio test player's id is negative)
+end
+
+-- Server: `guard` is `userId`'s foe for at least `seconds` more (written at most once a second while it holds).
+function Rivals.markGuardFoe(guard: Instance, userId: number, seconds: number)
+	local key = Rivals.guardFoeKey(userId)
+	local untilAt = workspace:GetServerTimeNow() + seconds
+	if (tonumber(guard:GetAttribute(key)) or 0) < untilAt - 1 then
+		guard:SetAttribute(key, untilAt)
+	end
+end
+
+-- Whether crew model `crew` may fight posted guard `guard` now (EnemyAI's targets, canDamageHumanoid's shots).
+function Rivals.crewMayFightGuard(crew: Model, guard: Instance): boolean
+	local owner = Players:GetPlayerByUserId(Rivals.ownerOf(crew) or 0)
+	if not owner then
+		return false
+	end
+	return owner:GetAttribute("InHeist") == true
+		or (tonumber(guard:GetAttribute(Rivals.guardFoeKey(owner.UserId))) or 0) > workspace:GetServerTimeNow()
+end
+
 return Rivals
