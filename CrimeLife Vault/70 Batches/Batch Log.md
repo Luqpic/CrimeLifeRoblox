@@ -1,7 +1,7 @@
 ---
 type: moc
 tags: [batch, moc]
-updated: 2026-12-16
+updated: 2026-12-17
 sources: ["git log of Luqpic/CrimeLifeRoblox"]
 ---
 
@@ -13,6 +13,7 @@ Before 2026-11-14 every change was a change log (`FPSSystem/*.md`, `RobberySyste
 
 | Date | Place | Batch | What |
 |---|---|---|---|
+| 2026-12-17 | City (local file `Crimelife city .rbxl`, **saved by Claude**) | [[70 Batches/2026-12-17 Realistic Injuries Purple Gore Injury Clips Throwables|2026-12-17 Realistic Injuries Purple Gore Injury Clips Throwables]] | Realistic injuries on every NPC: wounds where they are hit (on the clothes), per-limb damage (limp, worse aim, a dropped gun, a hanging broken limb, the crawl), limbs cut by the machete, axe, knife, blasts and point-blank shotguns (clean purple caps), purple spurts, splats and pools, pain faces (scream, hurt, terror, dead), a Gore setting on the player card; 9 injury clips (arm loss, maimed run, limp, drag crawl, armless worm, bleed-out); finishers draw blood; the throw warning redone (ring, countdown fill, icon), a Creator Store grenade and a Sculta molotov; players thrown by blasts (their own client applies the push); 511 / 511 |
 | 2026-12-16 | City (local file `Crimelife city .rbxl`, **saved by Claude** after each place) | [[70 Batches/2026-12-16 Robbery Places Playtest and Polish|2026-12-16 Robbery Places Playtest and Polish]] | A Sonnet playtest agent broke each robbery place, Claude fixed, the agent replayed. The crew now sees and fights posted guards (they were not EnemyAIs) and anyone who hurts you, drops a rob under fire, comes to you from another floor or far away; the News Station zone trimmed to its walls; locked doors and the casino Hack shown from any side; a guard stuck in a Bank cover box; police in the pit die; the fingerprint clipped; the death pan's cast fixed; the Casino's boot crash fixed (nothing past its gold piles ever ran). Free cursor on every frame GUI (`CameraAuthority` "Panel", `UI.Panels.modal`). A bank-in burst (roblox-vfx) and a UI sweep (roblox-ui-maker). Crew 37/37, heist 788/0. |
 | 2026-12-12 | City (local file `Crimelife city .rbxl`, **saved by Claude**) | [[70 Batches/2026-12-12 Sharper Punchier Gunshots and Hits|2026-12-12 Sharper Punchier Gunshots and Hits]] | Every gunshot sharper (energy over 3 kHz 0.08 to 0.20) with a felt thump scaled by gun type and 1.5 dB louder; hitmarker brighter, headshot and body thud punchier and louder in game. A mastering stage in `openverse.py`; 165 uploads, 324 Sounds re-pointed |
 | 2026-12-12 | City (local file `Crimelife city .rbxl`, **saved by Claude**) | [[70 Batches/2026-12-12 Gunshot Sounds Recheck|2026-12-12 Gunshot Sounds Recheck]] | Every gun's shot traced to its source recording: 6 of 11 shotguns were pistols, a machine gun, bullet impacts or a silenced shot. Class pools now only take recordings labelled as that gun type; 23 guns redone, 31 kept; 3 files a gun, none shared; 130 uploads, 200 Sounds re-pointed, credits +14 |

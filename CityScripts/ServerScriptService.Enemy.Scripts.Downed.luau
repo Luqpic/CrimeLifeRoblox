@@ -33,11 +33,12 @@ Downed.CIVILIAN_AT = 0.35
 Downed.CRAWL_TIME = 8
 Downed.CRAWL_SPEED = 2.6
 Downed.LAST_HEALTH = 5
+Downed.MAIMED_CRAWL = 0.55 -- the drag and the worm go this much of CRAWL_SPEED
 Downed.ATTRIBUTE = "Downed"
 local STEP = 0.25
 local LAND_WAIT = 6 -- s at most a thrown body takes to land before it crawls
 
-type State = { crawl: AnimationTrack?, walkSpeed: number, held: boolean? }
+type State = { crawl: AnimationTrack?, walkSpeed: number, held: boolean?, speed: number? }
 local states: { [Model]: State } = {}
 
 function Downed.isDown(model: Instance): boolean
@@ -102,6 +103,28 @@ function Downed.hold(model: Model)
 	root.Anchored = true
 end
 
+-- A body already crawling that lost its second leg or both arms (Enemy.Scripts.Injuries sets CrawlClip): its crawl
+-- turns into that clip, slower.
+function Downed.restyle(model: Model)
+	local state = states[model]
+	local humanoid = model:FindFirstChildOfClass("Humanoid")
+	local animator = humanoid and humanoid:FindFirstChildOfClass("Animator")
+	local use = model:GetAttribute("CrawlClip")
+	if not (state and state.crawl and animator and type(use) == "string") then
+		return
+	end
+	local track = Clips.track(animator, use, RagdollController.clipCache(humanoid :: Humanoid))
+	if not track or track == state.crawl then
+		return
+	end
+	state.crawl:Stop(0.25)
+	track.Priority = Enum.AnimationPriority.Action4
+	track.Looped = true
+	track:Play(0.25)
+	state.crawl = track
+	state.speed = Downed.CRAWL_SPEED * Downed.MAIMED_CRAWL
+end
+
 function Downed.start(model: Model, from: Vector3?, onUp: (() -> ())?): boolean
 	local humanoid = model:FindFirstChildOfClass("Humanoid")
 	local root = humanoid and humanoid.RootPart
@@ -143,12 +166,22 @@ function Downed.start(model: Model, from: Vector3?, onUp: (() -> ())?): boolean
 			return
 		end
 		-- (RagdollController's own track when it recovered it into the crawl: one track, already playing)
-		local crawl = Clips.track(animator :: Animator, "Crawl", RagdollController.clipCache(humanoid))
+		-- No legs or no arms (Enemy.Scripts.Injuries' CrawlClip, 2026-12-17): DragCrawl or ArmlessWorm instead, slower; the
+		-- recovery's own crawl hands over to it
+		local cache = RagdollController.clipCache(humanoid)
+		local use = model:GetAttribute("CrawlClip")
+		local crawl = if type(use) == "string" then Clips.track(animator :: Animator, use, cache) else nil
+		local speed = if crawl then Downed.CRAWL_SPEED * Downed.MAIMED_CRAWL else Downed.CRAWL_SPEED
+		if crawl and cache.Crawl and cache.Crawl.IsPlaying then
+			cache.Crawl:Stop(0.25)
+		end
+		crawl = crawl or Clips.track(animator :: Animator, "Crawl", cache)
 		if not crawl then
 			finish(model, state)
 			return
 		end
 		state.crawl = crawl
+		state.speed = speed
 		crawl.Priority = Enum.AnimationPriority.Action4
 		crawl.Looped = true
 		if not crawl.IsPlaying then
@@ -158,12 +191,15 @@ function Downed.start(model: Model, from: Vector3?, onUp: (() -> ())?): boolean
 		local away = if from then Vector3.new(root.Position.X - from.X, 0, root.Position.Z - from.Z) else -root.CFrame.LookVector
 		away = if away.Magnitude > 0.1 then away.Unit else -root.CFrame.LookVector
 		local t0 = os.clock()
+		-- Maimed (a limb lost or a leg ruined, Enemy.Scripts.Injuries, 2026-12-17): never gets up; after CRAWL_TIME it
+		-- lies where it got to, still struggling, until it bleeds out or is finished
 		while states[model] == state and not state.held and humanoid.Parent and humanoid.Health > 0
-			and os.clock() - t0 < Downed.CRAWL_TIME do
-			humanoid.WalkSpeed = Downed.CRAWL_SPEED
-			humanoid:MoveTo(root.Position + away * 6)
+			and (os.clock() - t0 < Downed.CRAWL_TIME or model:GetAttribute("Maimed")) do
+			local resting = os.clock() - t0 >= Downed.CRAWL_TIME
+			humanoid.WalkSpeed = if resting then 0 else state.speed or speed
+			humanoid:MoveTo(if resting then root.Position else root.Position + away * 6)
 			local moving = Vector3.new(root.AssemblyLinearVelocity.X, 0, root.AssemblyLinearVelocity.Z).Magnitude > 0.8
-			crawl:AdjustSpeed(if moving then 1 else 0.35)
+			;(state.crawl or crawl):AdjustSpeed(if moving then 1 else 0.35) -- (restyle may swap it)
 			task.wait(STEP)
 		end
 		if states[model] ~= state or state.held then

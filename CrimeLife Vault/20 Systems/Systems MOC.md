@@ -1,7 +1,7 @@
 ---
 type: moc
 tags: [moc, system]
-updated: 2026-12-06
+updated: 2026-12-17
 sources: ["CLAUDE.md (Instance tree, Systems)", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Batch Log.md"]
 ---
 
@@ -17,6 +17,7 @@ What exists in CrimeLife and where it lives, one note per system. Each note has 
 - [[Audio]]: the house UI sounds (synthesized, `UI.Sounds` / `UI.SoundIds`), the licensed realistic ones, VoiceStudio voices (2026-12-09).
 - [[Damage Direction]]: the on-screen hit-direction indicator.
 - [[Ragdoll]]: player and enemy ragdolls.
+- [[Injuries and Gore]]: NPC wounds, per-limb damage, cut limbs, purple blood, pain faces, injury clips, the Gore setting (2026-12-17).
 
 ## Progression and economy
 

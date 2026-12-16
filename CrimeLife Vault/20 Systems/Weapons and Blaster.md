@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, weapons, combat, blaster]
-updated: 2026-12-08
+updated: 2026-12-17
 sources: ["[[2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]", "70 Batches/2026-11-17 Known Issues Pass.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Loadout-*.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Shotgun-Kill-Knockback.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Carried-Weapons-Absorbed-Hits.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-RPG-*.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Eight-New-Pistols-And-Shotguns.md", "CrimeLifeRoblox/FPSSystem/Blaster/ShotResolver.luau", "CrimeLifeRoblox/FPSSystem/Blaster/BuildNewPistolsShotguns.luau", "CLAUDE.md (Systems)", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-3-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-3-review.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/progress.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -129,6 +129,9 @@ The ammo card's bullet is a child of the card (48 px, left), hidden for melee. `
 
 ## Ammo card and gun swaps (2026-12-01 late night)
 Bullet centred (0.5 Y); the weapon picture in `ArtClip`, 6 px inside the rim (`GuiController` finds `WeaponArt` recursively). A gun to gun swap keeps the camera: see [[Viewmodels and Weapon Animation]]. [[2026-12-01 Inner Frames Cash Icons Rarity Radar NPC Bars Gun Swap]]
+
+## Injuries on every ray (2026-12-17)
+`ShotResolver.applyDamage` calls `Injuries.hit` for every ray on an NPC (after the damage), `explode` calls `Injuries.blast`; `flingRagdoll` pushes a player through `RagdollController.push`. [[Injuries and Gore]] [[70 Batches/2026-12-17 Realistic Injuries Purple Gore Injury Clips Throwables|2026-12-17 Realistic Injuries Purple Gore Injury Clips Throwables]]
 
 See [[Batch Log]].
 

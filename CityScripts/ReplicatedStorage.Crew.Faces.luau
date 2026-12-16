@@ -23,8 +23,21 @@ Faces.POSES = {
 	neutral = {},
 	frown = { LeftBrowLowerer = 0.9, RightBrowLowerer = 0.9, LeftLipCornerDown = 0.5, RightLipCornerDown = 0.5, LipPresser = 0.4 },
 	grin = { LeftLipCornerPuller = 1, RightLipCornerPuller = 1, LeftCheekRaiser = 0.6, RightCheekRaiser = 0.6, JawDrop = 0.2 },
-	wince = { LeftEyeClosed = 0.8, RightEyeClosed = 0.8, LeftNoseWrinkler = 0.7, RightNoseWrinkler = 0.7,
-		LeftLipStretcher = 0.7, RightLipStretcher = 0.7, LeftBrowLowerer = 0.6, RightBrowLowerer = 0.6 },
+	-- a hit (2026-12-17, picker "Full pain cycle": a real grimace, teeth showing, was a squint)
+	wince = { LeftEyeClosed = 0.9, RightEyeClosed = 0.9, LeftNoseWrinkler = 0.9, RightNoseWrinkler = 0.9,
+		LeftLipStretcher = 0.9, RightLipStretcher = 0.9, LeftBrowLowerer = 1, RightBrowLowerer = 1,
+		LeftUpperLipRaiser = 0.6, RightUpperLipRaiser = 0.6, JawDrop = 0.3 },
+	-- the injury layer (Faces.injury): a big hit or a lost limb, a lasting pain while hurt, terror, the dead face
+	scream = { JawDrop = 1, LeftEyeClosed = 0.55, RightEyeClosed = 0.55, LeftBrowLowerer = 0.8, RightBrowLowerer = 0.8,
+		LeftLipStretcher = 1, RightLipStretcher = 1, LeftUpperLipRaiser = 0.8, RightUpperLipRaiser = 0.8,
+		LeftNoseWrinkler = 0.7, RightNoseWrinkler = 0.7 },
+	hurt = { LeftBrowLowerer = 0.6, RightBrowLowerer = 0.6, LeftInnerBrowRaiser = 0.5, RightInnerBrowRaiser = 0.5,
+		LeftEyeClosed = 0.35, RightEyeClosed = 0.35, LeftLipStretcher = 0.5, RightLipStretcher = 0.5,
+		LeftLipCornerDown = 0.4, RightLipCornerDown = 0.4, JawDrop = 0.15 },
+	terror = { LeftInnerBrowRaiser = 1, RightInnerBrowRaiser = 1, LeftOuterBrowRaiser = 0.8, RightOuterBrowRaiser = 0.8,
+		LeftEyeUpperLidRaiser = 1, RightEyeUpperLidRaiser = 1, LeftLipStretcher = 1, RightLipStretcher = 1, JawDrop = 0.7,
+		LeftLipCornerDown = 0.5, RightLipCornerDown = 0.5 },
+	dead = { LeftEyeClosed = 0.7, RightEyeClosed = 0.55, JawDrop = 0.4, LeftLipCornerDown = 0.2, RightLipCornerDown = 0.2 },
 	smile = { LeftLipCornerPuller = 0.7, RightLipCornerPuller = 0.7, LeftCheekRaiser = 0.4, RightCheekRaiser = 0.4 },
 	scared = { LeftInnerBrowRaiser = 1, RightInnerBrowRaiser = 1, LeftOuterBrowRaiser = 0.6, RightOuterBrowRaiser = 0.6,
 		LeftEyeUpperLidRaiser = 0.8, RightEyeUpperLidRaiser = 0.8, LeftLipStretcher = 0.6, RightLipStretcher = 0.6, JawDrop = 0.3 },
@@ -35,6 +48,9 @@ Faces.POSES = {
 } :: { [string]: { [string]: number } }
 Faces.BLINK = { every = { 2, 5 }, hold = 0.12 } -- a blink every 2 to 5 s, eyes shut for 0.12 s
 Faces.WINCE = 0.5 -- s after a hit
+Faces.SCREAM = 0.9 -- s after a big hit (BIG_HIT of its health or more in one go) or a lost limb (x 1.6)
+Faces.BIG_HIT = 0.2
+Faces.HURT_AT = 0.3 -- a limb's hurt (Enemy.Scripts.Injuries' Hurt<Limb>) that shows a lasting pain
 Faces.GRIN = 1.5 -- s after an ability
 -- a civilian's resting face, by how it talks (Civilians.CivilianService.MOODS)
 Faces.REST = { friendly = "cheerful", chatty = "cheerful", grumpy = "grumpy", shy = "tired" } :: { [string]: string }
@@ -87,6 +103,33 @@ function Faces.civilian(now: number, winceUntil: number, model: Instance): strin
 	return Faces.REST[model:GetAttribute("CivMood") :: any] or "neutral"
 end
 
+-- The injury layer over both moods (2026-12-17, picker "Full pain cycle"): nil leaves the mood's own face (its
+-- wince included). Dead, then a big hit's scream, then the hit's wince, then terror (a limb lost, maimed, running
+-- disarmed, being finished), then a lasting pain (under half health, down, or a hurt limb).
+local HURT_LIMBS = { "Head", "Torso", "LeftArm", "RightArm", "LeftLeg", "RightLeg" }
+function Faces.injury(now: number, screamUntil: number, winceUntil: number, model: Instance, health: number,
+	maxHealth: number): string?
+	if health <= 0 then
+		return "dead"
+	elseif now < screamUntil then
+		return "scream"
+	elseif now < winceUntil then
+		return nil
+	elseif model:GetAttribute("LimbLost") or model:GetAttribute("Maimed") or model:GetAttribute("Fleeing")
+		or model:GetAttribute("TakenDown") then
+		return "terror"
+	elseif health < maxHealth * 0.5 or model:GetAttribute("Downed") then
+		return "hurt"
+	end
+	for _, limb in HURT_LIMBS do
+		local hurt = model:GetAttribute("Hurt" .. limb)
+		if typeof(hurt) == "number" and hurt >= Faces.HURT_AT then
+			return "hurt"
+		end
+	end
+	return nil
+end
+
 function Faces.controls(model: Instance): FaceControls?
 	local head = model:FindFirstChild("Head")
 	return if head and head:GetAttribute("OwnFace") then head:FindFirstChildOfClass("FaceControls") else nil
@@ -109,7 +152,8 @@ function Faces.pose(model: Instance, name: string, blink: boolean?): boolean
 	return true
 end
 
-type State = { nextBlink: number, blinkUntil: number, winceUntil: number, grinUntil: number, shown: string }
+type State = { nextBlink: number, blinkUntil: number, winceUntil: number, grinUntil: number, shown: string,
+	screamUntil: number, humanoid: Humanoid? }
 
 -- Client: every crew face in the Workspace near the camera follows its member.
 function Faces.start()
@@ -127,18 +171,25 @@ function Faces.start()
 		if Players:GetPlayerFromCharacter(model) then
 			return
 		end
-		local state: State = { nextBlink = os.clock() + rng:NextNumber(0, 3), blinkUntil = 0, winceUntil = 0, grinUntil = 0, shown = "" }
-		tracked[model] = state
 		local humanoid = model:FindFirstChildOfClass("Humanoid")
+		local state: State = { nextBlink = os.clock() + rng:NextNumber(0, 3), blinkUntil = 0, winceUntil = 0, grinUntil = 0, shown = "",
+			screamUntil = 0, humanoid = humanoid }
+		tracked[model] = state
 		if humanoid then
 			local last = humanoid.Health
 			humanoid.HealthChanged:Connect(function(health)
 				if health < last - 0.5 then
 					state.winceUntil = os.clock() + Faces.WINCE
+					if last - health >= humanoid.MaxHealth * Faces.BIG_HIT then
+						state.screamUntil = os.clock() + Faces.SCREAM
+					end
 				end
 				last = health
 			end)
 		end
+		model:GetAttributeChangedSignal("LimbLost"):Connect(function()
+			state.screamUntil = os.clock() + Faces.SCREAM * 1.6
+		end)
 		model:GetAttributeChangedSignal("AbilityAt"):Connect(function()
 			state.grinUntil = os.clock() + Faces.GRIN
 		end)
@@ -176,8 +227,12 @@ function Faces.start()
 				state.blinkUntil = now + Faces.BLINK.hold
 				state.nextBlink = now + rng:NextNumber(Faces.BLINK.every[1], Faces.BLINK.every[2])
 			end
-			local blink = now < state.blinkUntil
-			local mood = if model:GetAttribute("Faction") == nil then Faces.civilian(now, state.winceUntil, model)
+			local hum = state.humanoid
+			local injury = if hum then Faces.injury(now, state.screamUntil, state.winceUntil, model, hum.Health, hum.MaxHealth)
+				else nil
+			local blink = now < state.blinkUntil and injury ~= "dead" and injury ~= "scream"
+			local mood = if injury then injury
+				elseif model:GetAttribute("Faction") == nil then Faces.civilian(now, state.winceUntil, model)
 				else Faces.mood(now, state.winceUntil, state.grinUntil, model:GetAttribute("Aware") == true,
 					model:GetAttribute("Wounded") == true)
 			local shown = mood .. (if blink then "*" else "")

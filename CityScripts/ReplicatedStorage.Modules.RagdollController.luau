@@ -238,6 +238,10 @@ function RagdollController.ragdoll(character: Model, options: RagdollOptions?)
 	-- because the collision group covers it too.
 	local useCollisionGroup = ensureCollisionGroup()
 	for _, descendant in character:GetDescendants() do
+		-- wounds and stump caps (Combat.Gore, 2026-12-17) are looks only: never switched on to collide
+		if CollectionService:HasTag(descendant, "Gore") then
+			continue
+		end
 		if descendant:IsA("BasePart") then
 			local isCarried = descendant:FindFirstAncestorOfClass("Tool") ~= nil
 
@@ -580,6 +584,27 @@ local function waitSettled(character: Model)
 	end
 end
 
+-- A velocity for every body part of a limp character (not a carried Tool's). A player's body stays their own client's
+-- physics even while limp (keepOwner, so a stagger never rubber-bands), and a server write never shows there: the
+-- player was never thrown by a blast (2026-12-17, developer: "the player should be flinged from the explosion while
+-- ragdolled"). Their own client applies it instead (Combat.Remotes.RagdollPush, StarterPlayerScripts.RagdollPushClient).
+function RagdollController.push(character: Model, velocity: Vector3)
+	local player = Players:GetPlayerFromCharacter(character)
+	if player and RunService:IsServer() then
+		local combat = game:GetService("ReplicatedStorage"):FindFirstChild("Combat")
+		local remote = combat and combat:FindFirstChild("Remotes") and combat.Remotes:FindFirstChild("RagdollPush")
+		if remote and remote:IsA("RemoteEvent") then
+			remote:FireClient(player, velocity)
+		end
+		return
+	end
+	for _, part in character:GetDescendants() do
+		if part:IsA("BasePart") and not part:FindFirstAncestorOfClass("Tool") then
+			part.AssemblyLinearVelocity = velocity
+		end
+	end
+end
+
 export type StaggerOptions = {
 	-- trip forward with the body's own motion instead of dropping where it stands
 	keepMomentum: boolean?,
@@ -606,11 +631,7 @@ function RagdollController.stagger(character: Model, duration: number, options: 
 	})
 	local push = options and options.push
 	if push then
-		for _, part in character:GetDescendants() do
-			if part:IsA("BasePart") and not part:FindFirstAncestorOfClass("Tool") then
-				part.AssemblyLinearVelocity = push
-			end
-		end
+		RagdollController.push(character, push)
 	end
 	task.delay(duration, function()
 		waitSettled(character)

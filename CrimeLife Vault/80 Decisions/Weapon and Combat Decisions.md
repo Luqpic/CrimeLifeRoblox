@@ -1,7 +1,7 @@
 ---
 type: decision
 tags: [decision, weapons, combat, melee]
-updated: 2026-12-12
+updated: 2026-12-17
 sources: ["CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Remove-Sniper.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Loadout-Melee-Shotgun-Sniper.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Loadout-Expansion-10-New-Guns.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Shotgun-Kill-Knockback.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Knife-Bleed-Melee.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Eight-New-Pistols-And-Shotguns.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Kill-Toast-Title-Buy-To-Equip-Knife-Backstab.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-RPG-Gamepass-Launcher.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Viewmodel-KeyframeSequence-Export.md", "CLAUDE.md (How to work in this project, rule 7)"]
 ---
 
@@ -106,3 +106,8 @@ Claude's calls:
 
 ## Gunshot sharpness and punch live in the files (2026-12-12)
 - EQ, attack and a sub thump are rendered into each shot and hit file offline, not added as SoundEffects at run time (no cost on phones), and tuned per gun class: shotguns and battle rifles the heaviest thump, silenced guns the least. [[70 Batches/2026-12-12 Sharper Punchier Gunshots and Hits|2026-12-12 Sharper Punchier Gunshots and Hits]]
+
+## Realistic injuries, purple gore (2026-12-17)
+- Picked: stylised purple (clean caps, no bone or meat; likely Moderate); Machete, Fire Axe, Knife, blasts and point-blank shotguns cut; limbs off alive or dead; per-limb injuries; full pain faces; spurts, drips, pools and splats (capped, 30 s); every NPC incl. the crew; a Gore setting on by default; Claude saves; "Apply for finishers too".
+- Mid-batch: injury clips for seamless transitions (Claude chose the set: arm loss, maimed run, limp, drag crawl, armless worm, bleed-out; a leg lost is a physics fall); the throw warning redone; players thrown by blasts; a Creator Store grenade, a Sculta molotov.
+- Claude's calls: SEVER_AT 0.75; never the head; no crew limb alive; an off arm keeps the gun; no clutch across the body (R15 proportions); bleed-out after 25 s credited to the attacker; grenade lift 0.9. [[70 Batches/2026-12-17 Realistic Injuries Purple Gore Injury Clips Throwables|2026-12-17 Realistic Injuries Purple Gore Injury Clips Throwables]]

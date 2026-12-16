@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, enemies, npc-ai, fps]
-updated: 2026-12-09
+updated: 2026-12-17
 sources: ["[[2026-12-09 AI Combat Speed Movement Spectacle]]", "70 Batches/2026-11-17 Known Issues Pass.md", "70 Batches/2026-11-17 Police and Wanted.md", "CLAUDE.md (Instance tree, Systems)", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Enemy-AI-6-Types.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Enemy-Roster-Rework-3-New-Recruits.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Miss-Tracers-And-Spawn-Cap.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/Enemy-Spread-Spawn-Rate-And-Slot-Click-Equip.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Clustered-Enemies-Stop-Attacking.md", "CrimeLifeRoblox/CrimeLife Vault/90 Reference/Original Prompts/FPSSystem/FPS-Enemy-AI-6-Types.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-1-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-1-review.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -133,6 +133,11 @@ Details: [[2026-11-20 Combat Feel]].
 - 2026-09-15: stunned enemies resume automatic fire. [[FPS-Weaponary-Tab-Overflow-EmptyLabel-BatonIcon-EnemyStun-Fixes]]
 - 2026-09-12: per-enemy recoil override for the two rifle types. [[FPS-Upgrade-Button-Sounds-Recoil-Respawn-Hotbar-PFP-Landing]]
 - 2026-09-11: six types with dedicated spawners; `StringValue` spawn tags; damage to 20%, enemy recoil; rifle rebalance, `StandardEnemy`/`HeavyEnemy` removed; enemy melee swing delay; 30% tiered cash drops. [[FPS-Enemy-AI-6-Types]] [[FPS-Spawner-Rework-Enemy-Nerf-Death-Inventory]] [[FPS-Rifle-Enemy-Balance-Death-Camera-Cleanup]] [[FPS-Death-Screen-Stuck-Crowbar-Desync-Lean-Turning-Errors]] [[FPS-Billboard-Scale-And-Cash-Drop-System]]
+
+## Injuries, maimed crawls, throwables (2026-12-17)
+- EnemyAI: `_fireOnce` refuses while `Disarmed`; `_applyAimError` x `AimPenalty`; a stunned `Fleeing` body keeps its walk speed (as `Downed`); `outOfFight` includes `Fleeing`. Set by `Enemy.Scripts.Injuries` ([[Injuries and Gore]]).
+- Downed: a `Maimed` body crawls for good (after `CRAWL_TIME` it lies struggling); `CrawlClip` (DragCrawl, ArmlessWorm) at `MAIMED_CRAWL` 0.55 of the speed; `Downed.restyle(model)` swaps a playing crawl.
+- Throwables: the Grenade and Molotov models (Combat.ThrowableModels: a Creator Store frag mesh, a Sculta molotov), tumbling (tag `ThrownProjectile`); the grenade lies on its side through the fuse; the warning is a `ThrowableWarning` marker (Kind, Mode Incoming / Burn, Radius, Start, Impact, Blast, Until) drawn by `StarterPlayerScripts.ThrowableWarningClient`; `GRENADE_LIFT` 0.9 and `GRENADE_EDGE_PUSH` 0.6 throw bodies up and out. [[70 Batches/2026-12-17 Realistic Injuries Purple Gore Injury Clips Throwables|2026-12-17 Realistic Injuries Purple Gore Injury Clips Throwables]]
 
 See [[Batch Log]].
 

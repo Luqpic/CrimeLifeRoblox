@@ -1,7 +1,7 @@
 ---
 type: trap
 tags: [trap, physics, character, humanoid, raycast]
-updated: 2026-12-16
+updated: 2026-12-17
 sources: ["[[2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]", "70 Batches/FPS System/FPS-Carried-Weapons-Absorbed-Hits.md", "70 Batches/FPS System/FPS-Clustered-Enemies-Stop-Attacking.md", "70 Batches/FPS System/Enemies-Climbing-Each-Other-And-Nameplate-Gap.md", "70 Batches/FPS System/FPS-Shotgun-Kill-Knockback.md", "70 Batches/FPS System/FPS-RPG-Gamepass-Launcher.md", "70 Batches/FPS System/FPS-Viewmodel-KeyframeSequence-Export.md", "70 Batches/FPS System/FPS-Knife-Bleed-Melee.md", "70 Batches/FPS System/FPS-Baton-Stun-Becomes-A-Stagger.md", "OBT Vault/50 Engine Traps/Physics and Character Traps.md (generic traps)", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-1-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-2-report.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -305,3 +305,12 @@ On an NPC, `CharacterAnimationController`'s generic path loads every child of `T
 ## Pathfinding cannot use a ladder of plain parts (2026-12-16)
 - The News Station's roof ladder (rungs every 2 studs, x -678.6, z 1104.5) is plain Parts: `AgentCanClimb` follows TrussParts only, so `ComputeAsync` finds no route up and the crew cannot follow a player who climbs it. A player climbs it fine. The crew's stuck rescue puts members beside their owner. Measured: ground to roof NoPath, roof to ground a path (a drop).
 - **Also:** a cover point closer than a body's radius to a box (0.93 studs) makes a guard climb into the box and stick there; keep cover points 3+ studs clear. [[70 Batches/2026-12-16 Robbery Places Playtest and Polish|2026-12-16 Robbery Places Playtest and Polish]]
+
+## A player's ragdoll ignores the server's velocity (2026-12-17)
+- A player stagger keeps the player's own network ownership (keepOwner, no rubber-band), so `AssemblyLinearVelocity` written on the server is overwritten by the client: blasts never threw players (0.9 studs). Send the velocity to that client (`RagdollController.push`). [[70 Batches/2026-12-17 Realistic Injuries Purple Gore Injury Clips Throwables|2026-12-17 Realistic Injuries Purple Gore Injury Clips Throwables]]
+
+## Position a welded clone after parenting it (2026-12-17)
+- A template's WeldConstraint takes its offset when the clone enters the world: `part.Position = from` before `part.Parent = Workspace` left the molotov's rag 2,084 studs behind. Parent first, then set the CFrame. [[70 Batches/2026-12-17 Realistic Injuries Purple Gore Injury Clips Throwables|2026-12-17 Realistic Injuries Purple Gore Injury Clips Throwables]]
+
+## Wounds under layered clothing (2026-12-17)
+- A ray against the body parts alone puts a decal on the skin, hidden under a coat or vest. Ray against the whole model for the visible surface (skipping tools and hats far from the skin) and the body parts for which limb was hit. [[70 Batches/2026-12-17 Realistic Injuries Purple Gore Injury Clips Throwables|2026-12-17 Realistic Injuries Purple Gore Injury Clips Throwables]]

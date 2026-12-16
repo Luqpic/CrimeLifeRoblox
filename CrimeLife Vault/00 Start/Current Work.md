@@ -1,7 +1,7 @@
 ---
 type: reference
 tags: [start, in-progress]
-updated: 2026-12-12
+updated: 2026-12-17
 sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs Combat Stealth Gacha]]"]
 ---
 
@@ -9,6 +9,16 @@ sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs 
 
 **Read this first after a context compaction.** It holds the request in progress, every answer the developer gave, what is done and what is next. Update it after each step. When a part is finished, it moves to a batch note in `70 Batches/` and the line here says so.
 
+
+## Request (2026-12-17): realistic injuries, purple blood, limb loss, wounds, pain faces; injury clips; throwables. DONE, saved (local file)
+Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-17 Realistic Injuries Purple Blood Limb Loss Wound Faces|2026-12-17 Realistic Injuries Purple Blood Limb Loss Wound Faces]]. Place: local file `Roblox Games/Crimelife city .rbxl` (Studio "Crimelife city .rbxl"); Claude saves after each verified part; never published.
+Picks: stylised purple (clean stumps), cutters Machete / Fire Axe / Knife / blasts and point-blank shotguns, limbs off alive or dead, per-limb injuries, full pain faces, spurts / drips / pools / splats, all NPCs incl. crew, Gore setting on by default, finishers too.
+- [x] Study note: [[Injury Ragdoll Study]].
+- [x] Server: per-limb damage, wounds, bone breaks, limb loss (alive and dead), AI effects, blasts, point-blank shotguns, finishers.
+- [x] Client: spurts, drips, pools, splats; the Gore setting.
+- [x] Faces: pain, scream, hurt, terror, dead.
+- [x] Mid-batch: 9 injury clips (Blender, uploaded, wired); the throw warning, a store grenade, a Sculta molotov, players thrown by blasts.
+- [x] Tests (511 / 511), Play checks, save, vault, commit and push. Batch: [[70 Batches/2026-12-17 Realistic Injuries Purple Gore Injury Clips Throwables|2026-12-17 Realistic Injuries Purple Gore Injury Clips Throwables]]
 
 ## Request (2026-12-16): robbery places playtest and polish, one place at a time; try the new skills. DONE, saved (local file)
 Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-16 Robbery Places Polish Playtest Agent New Skills|2026-12-16 Robbery Places Polish Playtest Agent New Skills]]. Place: local file `Roblox Games/Crimelife city .rbxl` (Studio "Crimelife city .rbxl"); Claude saves after each place passes; never published.

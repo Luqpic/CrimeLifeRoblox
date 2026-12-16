@@ -1,7 +1,7 @@
 ---
 type: trap
 tags: [trap, luau, scripting, signals]
-updated: 2026-12-16
+updated: 2026-12-17
 sources: ["[[2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]", ".superpowers/sdd/2026-11-17-police-and-wanted/task-1-report.md", ".superpowers/sdd/2026-11-17-police-and-wanted/task-2-report.md", ".superpowers/sdd/2026-11-17-police-and-wanted/task-4-report.md", "docs/superpowers/plans/2026-09-23-persistence-phase-3.md (The medium)", "70 Batches/FPS System/FPS-Spraypaint-Phase-2.md", "70 Batches/FPS System/FPS-Persistence-Phase-3.md", "70 Batches/FPS System/Notification-Queue-While-Panel-Open.md", "70 Batches/Robbery System/Puzzle-Prompt-Guard-Cash-Logo-And-GUI-Fades.md", "70 Batches/FPS System/FPS-Knife-Bleed-Melee.md", "70 Batches/FPS System/FPS-New-Guns-Missing-MuzzleAttachment-Fix.md", "70 Batches/FPS System/FPS-Enemy-Search-State-Spin-Fix.md", "70 Batches/Robbery System/Performance-Optimization-And-Unification.md", "OBT Vault/50 Engine Traps/Luau and Scripting Traps.md (generic traps)", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -239,3 +239,8 @@ Like the test hydrators ([[Unit Test Runner]]), a module required from `execute_
 ## Setting a state does not end a fight (2026-12-16)
 - **Cause:** the crew's break-off set `EnemyAI` back to Patrol but left `ai.target`; the next think resumed the chase, so the member never followed or was rescued (it stayed 1,900 studs from its owner).
 - **Fix:** `ai:_setTarget(nil)` with the state change. The same family as [[#Flags that outlive the job they belonged to (2026-12-11)]]. [[70 Batches/2026-12-16 Robbery Places Playtest and Polish|2026-12-16 Robbery Places Playtest and Polish]]
+
+## An Instance key in a weak table can vanish (2026-12-17)
+- **Symptom:** Gore off then on again left every wound hidden: `showAll` found nothing to restore.
+- **Cause:** the table of hidden things was `{__mode = "k"}`; an Instance's Lua wrapper can be collected while the Instance lives, and its weak entry goes with it.
+- **Fix:** a plain table, pruned of destroyed entries every 200 inserts. Keep weak keys for objects you own (tables), not Instances. [[70 Batches/2026-12-17 Realistic Injuries Purple Gore Injury Clips Throwables|2026-12-17 Realistic Injuries Purple Gore Injury Clips Throwables]]

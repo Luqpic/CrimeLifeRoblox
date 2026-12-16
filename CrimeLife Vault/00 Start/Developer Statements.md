@@ -1,7 +1,7 @@
 ---
 type: reference
 tags: [start, developer, rules, statements]
-updated: 2026-12-16
+updated: 2026-12-17
 sources: ["90 Reference/Original Prompts/Tycoon/ (all 12 prompts, 2026-11-14 to 2026-11-30)", "80 Decisions/ (all nine decision notes)", "10 Rules/ (the quotes each rule cites)", "~/.claude/projects/-Users-luqpic-Documents-Roblox/memory/ (CrimeLife-relevant entries)"]
 ---
 
@@ -319,9 +319,14 @@ The full wording of each request is in [[Original Prompts]]; every picker answer
 - **Free cursor, every module:** "ensure the cursor is always a free cursor when there's a frame GUI on the screen while you are equiping a weapon so your screen is not stuck on your camera. Apply this to future modukes (save to memory)". [[GUI Rules]]
 - The News Station roof: "There's a ladder that you can go to teh end of teh news station that leads you up". [[70 Batches/2026-12-16 Robbery Places Playtest and Polish|2026-12-16 Robbery Places Playtest and Polish]] [[90 Reference/Original Prompts/Tycoon/2026-12-16 Robbery Places Polish Playtest Agent New Skills|prompt]]
 
+## Realistic injuries, injury clips, throwables (2026-12-17)
+- "For crimelife, I want to add more realism. Analyse and study those ragdoll games wehre they simulate real injuries with pruple blood. Apply those realistic ragdoll engine to our NPCs (enemies, polices and civilians). Limbs can also be cut with teh right melee weapons, and you see can see gunshot wounds on the people you shoot, tehir aniamted faces also react to it too." Pickers in [[Weapon and Combat Decisions]]; "Apply for finishers too." [[Injuries and Gore]]
+- "Add any injured animation to ensure the injury transition becomes seamless and consider situations where you cut their hands that holds weapons or both legs where they can' twalk and all that. Get creatove and explore possibilities, then create aniamtions for that"
+- "Also along the way, improve teh VFX for the projectile warning, the player should be flinged from teh explosion while ragdolled, use a low poly grenade or molotov from creator store but if you can't find, scult using sculta". Props the store lacks: Sculta ([[Design and Asset Workflow]]). [[70 Batches/2026-12-17 Realistic Injuries Purple Gore Injury Clips Throwables|2026-12-17 Realistic Injuries Purple Gore Injury Clips Throwables]] [[90 Reference/Original Prompts/Tycoon/2026-12-17 Realistic Injuries Purple Blood Limb Loss Wound Faces|prompt]]
+
 ## Player text and content
 - No dash as punctuation in player text (OBT rule, 2026-10-25, carried over). [[Player-Facing Text]]
-- Keep blood non-realistic; ask before anything that could raise the maturity label. [[Content Maturity Rules]]
+- Keep blood non-realistic; ask before anything that could raise the maturity label. [[Content Maturity Rules]] (2026-12-17: stylised purple gore on NPCs chosen, with a Gore setting.)
 
 ## Corrections the developer had to make (never repeat these)
 - **2026-12-02: crates vanished in every Studio test** (PolicyService restricts paid random items in Studio; the crate gate hid them): test the game as a player sees it after any monetisation or policy change. [[2026-12-02 Crates Thug Facing Guard Baton Finishers]]

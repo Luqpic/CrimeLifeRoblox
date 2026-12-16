@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, melee, combat]
-updated: 2026-12-09
+updated: 2026-12-17
 sources: ["CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Knife-Bleed-Melee.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Baton-Stun-Becomes-A-Stagger.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Melee-Shop-View-And-Bleed-Effect.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Melee-Hit-And-LevelUp-VFX.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Crowbar-*.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Weaponary-Melee-Display-Fixes-And-Baton.md", "CrimeLifeRoblox/FPSSystem/Blaster/ShotResolver.luau", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-3-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-3-review.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/progress.md"]
 ---
 
@@ -89,6 +89,9 @@ New melee: clone the Baton / Crowbar Tool and viewmodel, keep `Body` as the invi
 - 2026-09-11: multi-ray cone. [[FPS-Crowbar-Hitbox-And-Shotgun-Cooldown-Fix]]
 - 2026-09-11: Crowbar sounds and impact, flash removed. [[FPS-Loadout-Bugfixes-Sounds-VFX]]
 - 2026-09-11: Crowbar added. [[FPS-Loadout-Melee-Shotgun-Sniper]]
+
+## Cutting and breaking (2026-12-17)
+- `SeversLimbs` (Machete 1, Fire Axe 1.25, Knife 0.6) cuts a limb; `BreaksBones` (Baseball Bat, Crowbar, Baton: every copy in the place) lets the elbow or knee go. The knife's bleed particle is purple (`ReplicatedStorage.VFX.BloodParticle`, tagged Gore). Finishers: `Injuries.finish` on the killing blow (a blade may take a limb). [[Injuries and Gore]] [[70 Batches/2026-12-17 Realistic Injuries Purple Gore Injury Clips Throwables|2026-12-17 Realistic Injuries Purple Gore Injury Clips Throwables]]
 
 See [[Batch Log]].
 

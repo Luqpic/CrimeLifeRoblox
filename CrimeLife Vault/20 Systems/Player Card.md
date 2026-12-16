@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, ui, player-card]
-updated: 2026-12-01
+updated: 2026-12-17
 sources: ["CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Player-Card-System.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/Player-Card-XP-Bar.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Figma-UI-Bugfix-Pass-4.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Figma-UI-Bugfix-Pass-5.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Player-Nameplates-And-LevelUp-Fix.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Criminal-Ranks-Overhead-Health-Icons-Toast-Icons.md", "CrimeLifeRoblox/CrimeLife Vault/90 Reference/Original Prompts/FPSSystem/FPS-Player-Card-System.md", "CrimeLifeRoblox/FPSSystem/Stats/KillStatsService.luau"]
 ---
 
@@ -58,5 +58,8 @@ A HUD button opens a card with the player's display name, Roblox profile photo, 
 
 ## Stats inner frame (2026-12-01 late night)
 The XP, health and cash rows sit on a Card (`StatsContainer`, `KitBackOutset` 12). [[2026-12-01 Inner Frames Cash Icons Rarity Radar NPC Bars Gun Swap]]
+
+## GORE button (2026-12-17)
+On your own card the bottom row splits: SOUND CREDITS left, GORE: ON / OFF right (10 px apart), a clone of the challenge pill; it fires `Combat.Remotes.SetGore` and follows the player attribute `GoreOff`. [[Injuries and Gore]] [[70 Batches/2026-12-17 Realistic Injuries Purple Gore Injury Clips Throwables|2026-12-17 Realistic Injuries Purple Gore Injury Clips Throwables]]
 
 See [[Batch Log]].

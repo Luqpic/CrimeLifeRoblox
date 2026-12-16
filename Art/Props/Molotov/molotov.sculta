@@ -1,0 +1,10 @@
+# Molotov (2026-12-17, CrimeLife: the gangs' thrown molotov; the developer: "use a low poly grenade or molotov from
+# creator store but if you can't find, sculpt using sculta"). Low poly: an 8-sided bottle, a rag in the neck.
+# Units: 1 = the bottle's height (Studio scales the MeshParts).
+bottle = revolve([(0.0, 0.0), (0.25, 0.0), (0.27, 0.03), (0.27, 0.52), (0.22, 0.64), (0.11, 0.74), (0.09, 0.8), (0.09, 0.93), (0.105, 0.95), (0.105, 1.0), (0.0, 1.0)], segs=8)
+  | mat("glass", color=(0.1, 0.32, 0.14), metallic=0.0, roughness=0.12)
+# the rag: stuffed in the neck, a knot on top, a tail hanging down the side (all one piece, touching the neck)
+_plug = cone(0.075, 0.095, 0.16, segs=6) | move(0, 0, 0.9)
+_knot = icosphere(0.12, subdiv=0) | scale(1.1, 0.95, 0.75) | move(0.01, 0, 1.065)  # (seated on the mouth: at 1.1 a gap showed)
+_tail = box(0.13, 0.04, 0.28) | rot(4, 0, 6) | move(0.02, -0.106, 0.9)  # (against the neck; draped down the neck; leaning out it read as a stick)
+rag = _plug | add(_knot) | add(_tail) | mat("cloth", color=(0.86, 0.8, 0.66), metallic=0.0, roughness=0.95)

@@ -29,6 +29,8 @@ local Constants = require(ReplicatedStorage.Blaster.Constants)
 local Combat = require(ReplicatedStorage.Enemy.Combat)
 local ENEMY_TAG = require(ReplicatedStorage.Enemy.Constants).ENEMY_TAG
 local HitReaction = require(game:GetService("ServerScriptService").Enemy.Scripts.HitReaction)
+-- Wounds, limb hurt and cut limbs on NPCs (2026-12-17, realistic injuries): every ray's hit and every blast
+local Injuries = require(game:GetService("ServerScriptService").Enemy.Scripts.Injuries)
 local MeleeMoves = require(script.Parent.MeleeMoves)
 local castRays = require(ReplicatedStorage.Blaster.Utility.castRays)
 local canDamageHumanoid = require(ReplicatedStorage.Blaster.Utility.canDamageHumanoid)
@@ -151,6 +153,11 @@ local function flingRagdoll(taggedHumanoid: Humanoid, direction: Vector3, speed:
 		end
 
 		local velocity = direction * speed + Vector3.new(0, speed * FLING_UPWARD_RATIO, 0)
+		-- a player's body is their own client's physics: it throws itself (RagdollController.push, 2026-12-17)
+		if Players:GetPlayerFromCharacter(character) then
+			RagdollController.push(character, velocity)
+			return
+		end
 		for _, descendant in character:GetDescendants() do
 			-- A carried weapon is welded to the hand and follows the arm on its own; pushing it
 			-- separately only fights that weld.
@@ -381,6 +388,7 @@ local function applyBleed(shooter: Player | Model, taggedHumanoid: Humanoid, dur
 		local emitter = bloodTemplate:Clone()
 		emitter.Name = BLEED_EMITTER_NAME
 		emitter.Enabled = true
+		CollectionService:AddTag(emitter, "Gore") -- (purple since 2026-12-17; hidden with Gore off, GoreClient)
 		emitter.Parent = bleedHost
 	end
 
@@ -575,6 +583,7 @@ local function explode(shooter: Player | Model, weapon: Tool, position: Vector3,
 		DeathCause.note(humanoid, "blast", shooter)
 		humanoid:TakeDamage(revive().absorb(humanoid, dealt))
 		taggedEvent:Fire(shooter, humanoid, dealt)
+		Injuries.blast(humanoid, position, radius, dealt, shooter) -- (NPCs only: wounds, torn limbs up close)
 		if shooterIsPlayer then
 			damagedEvent:Fire(shooter, humanoid, dealt)
 		end
@@ -782,6 +791,10 @@ function ShotResolver.resolveShot(request: ShotRequest): ShotResult
 		DeathCause.note(taggedHumanoid, if isMeleeHit then "melee" else "shot", shooter)
 		taggedHumanoid:TakeDamage(revive().absorb(taggedHumanoid, appliedDamage))
 		taggedEvent:Fire(shooter, taggedHumanoid, appliedDamage)
+		-- the wound where this ray went in, the limb's hurt, a cut (Enemy.Scripts.Injuries; NPCs only, every ray)
+		if not Players:GetPlayerFromCharacter(taggedHumanoid.Parent) then
+			Injuries.hit(taggedHumanoid, origin.Position, rayResult.position, rayResult.instance, appliedDamage, weapon, shooter)
+		end
 		-- Enemy hit reactions (combat, 2026-11-20): a player's hit on an NPC flashes and pushes it, a headshot staggers
 		-- it, a close shotgun blast knocks it down (HitReaction), once per shot per enemy. Since 2026-12-09 afternoon an
 		-- NPC's hit does the same (picker "Hit reactions between NPCs": crew, gangs and police showed nothing when hit).

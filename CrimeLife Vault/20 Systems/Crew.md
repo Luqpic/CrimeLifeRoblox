@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, crew, npc-ai, enemies]
-updated: 2026-12-16
+updated: 2026-12-17
 sources: ["[[2026-12-09 AI Combat Speed Movement Spectacle]]", "[[2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]", "[[2026-12-06 Crew B2 One Follower]]", "[[2026-12-06 Crew B3 Roster and Recruit Crate]]", "[[2026-12-06 Crew B4 Crew Menu]]", "[[2026-12-06 Crew B5 Training and Upgrades]]", "[[2026-12-06 Crew B6 Characters Looks Traits Abilities]]", "[[2026-12-07 Crew Icons]]", "[[2026-12-07 Night Real Names Idles Props Police Crew Polish]]", "[[Crew Roster Plan]]", "[[2026-12-09 Crew Weapon Animations]]", "CrimeLifeRoblox/CityScripts/ServerScriptService.Crew.CrewService.luau", "CrimeLifeRoblox/CityScripts/ServerScriptService.Crew.WeaponAnims.luau"]
 ---
 
@@ -259,3 +259,6 @@ A crew passenger plays RideIdle (`Vehicles.Catalog.SEAT_CLIPS`, Action2 over the
 - **Another floor:** a threat more than `CrewService.OTHER_FLOOR` (7) studs above or below sends the member to its owner's side (no path up a ladder or to a balcony); the stuck rescue does the rest.
 - **The leash:** the break-off (`DROP_AT` against a threat, `DROP_NEAR` else) clears the target with the state (it used to resume the chase forever), and `rankWithThreats` refuses targets farther from the owner than the leash.
 - Measured: no robbery, a provoked News Station guard: engaged in 1 s, down in 3 s; unprovoked guards left alone 10 s; robbing member to Fighting 0.4 s after the first hit; SlowFoods store police with stars cleared: both down in 10 s; a member fighting 1,750 studs from its teleported owner: beside the owner in 0.5 s. `Crew_Test` 37 (new: guard foes, threats are fair game).
+
+## Injuries (2026-12-17)
+Crew members take wounds, the limp, the aim penalty and the pain faces, but never lose a limb alive and are never disarmed (their revive would bring them back short of one). [[Injuries and Gore]] [[70 Batches/2026-12-17 Realistic Injuries Purple Gore Injury Clips Throwables|2026-12-17 Realistic Injuries Purple Gore Injury Clips Throwables]]

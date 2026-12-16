@@ -14,7 +14,15 @@
 --            credit, death cause "blast", the stagger).
 --   molotov  a fire patch MOLOTOV_RADIUS studs for MOLOTOV_SECONDS (the Flame aura, a burst): MOLOTOV_DAMAGE every
 --            MOLOTOV_TICK s to everyone it may hurt standing in it (no throw, no stagger: they walk out).
--- lob(from, to, colour, material, seconds, land) is the shared arc (Crew.CrewAbilities' flasks and grenades too).
+-- lob(from, to, colour, material, seconds, land, kind?) is the shared arc.
+-- 2026-12-17 (developer: "improve the VFX for the projectile warning, the player should be flinged from the explosion
+-- while ragdolled, use a low poly grenade or molotov from creator store"): the thrown thing is Combat.ThrowableModels'
+-- Grenade (a Creator Store frag mesh, its hidden backdoor script removed) or Molotov (Studio's mesh generator, a burning
+-- rag), tumbling (tag ThrownProjectile: ThrowableWarningClient gives it a trail, and the grenade a blinking light);
+-- the grenade lies where it lands through its fuse. The warning is a marker (tag ThrowableWarning: Kind, Mode Incoming
+-- or Burn, Radius and the server times Start, Impact, Blast, Until) each client draws: a spinning hazard ring, a fill
+-- that reaches the rim at the blast, an icon over it pulsing faster as it nears (ThrowableWarningClient). A player in
+-- the blast is thrown on their own screen (RagdollController.push).
 local HouseSounds = require(game:GetService("ReplicatedStorage"):WaitForChild("UI"):WaitForChild("SoundIds")) -- (the sound overhaul, 2026-12-09 evening: earshot)
 local Debris = game:GetService("Debris")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -46,6 +54,10 @@ Throwables.GRENADE_RADIUS = 11
 Throwables.GRENADE_DAMAGE = 35
 Throwables.GRENADE_EDGE = 0.4
 Throwables.GRENADE_PUSH = 40
+-- the push's upward share (2026-12-17: flat, a player slid 17 studs along the floor and rose 0.4; now thrown up and out,
+-- harder near the middle: GRENADE_PUSH at the centre down to GRENADE_EDGE_PUSH of it at the rim)
+Throwables.GRENADE_LIFT = 0.9
+Throwables.GRENADE_EDGE_PUSH = 0.6
 Throwables.MOLOTOV_RADIUS = 7
 Throwables.MOLOTOV_SECONDS = 4.5
 Throwables.MOLOTOV_TICK = 0.5
@@ -55,7 +67,10 @@ local SOUND = {
 	glass = HouseSounds.GlassBreak, -- (was Roblox library, Pro Sound Effects "Glass Break 1" (as Crew.CrewAbilities))
 	whoosh = HouseSounds.Whoosh, -- (was the cars' whoosh (Vehicles.VehicleFX))
 }
-local RING = { Grenade = Color3.fromRGB(255, 45, 45), Molotov = Color3.fromRGB(255, 140, 30) }
+local CollectionService = game:GetService("CollectionService")
+Throwables.WARNING_TAG = "ThrowableWarning"
+Throwables.PROJECTILE_TAG = "ThrownProjectile"
+local MODELS = ReplicatedStorage.Combat:WaitForChild("ThrowableModels")
 
 local random = Random.new()
 local lastByGang: { [string]: number } = {}
@@ -102,23 +117,43 @@ local function marker(at: Vector3, seconds: number): BasePart
 	return part
 end
 
--- The arc (see the top): a ball from `from` to `to` over `seconds`, then `land(to)`.
-function Throwables.lob(from: Vector3, to: Vector3, colour: Color3, material: Enum.Material, seconds: number, land: (Vector3) -> ())
-	local part = Instance.new("Part")
-	part.Anchored, part.CanCollide, part.CanQuery, part.CanTouch = true, false, false, false
-	part.Shape, part.Size, part.Color, part.Material = Enum.PartType.Ball, Vector3.one * 0.7, colour, material
-	part.Position = from
+-- The arc (see the top): from `from` to `to` over `seconds`, then `land(to, part)`. With `kind`, the thing is that model
+-- (tumbling, tagged ThrownProjectile) and `land` owns it (destroys it); without, a ball destroyed on landing.
+function Throwables.lob(from: Vector3, to: Vector3, colour: Color3, material: Enum.Material, seconds: number,
+	land: (Vector3, BasePart?) -> (), kind: string?)
+	local template = kind and MODELS:FindFirstChild(kind)
+	local part: BasePart
+	if template and template:IsA("BasePart") then
+		part = template:Clone()
+		part:SetAttribute("Kind", kind)
+		CollectionService:AddTag(part, Throwables.PROJECTILE_TAG)
+	else
+		local ball = Instance.new("Part")
+		ball.Anchored, ball.CanCollide, ball.CanQuery, ball.CanTouch = true, false, false, false
+		ball.Shape, ball.Size, ball.Color, ball.Material = Enum.PartType.Ball, Vector3.one * 0.7, colour, material
+		part = ball
+	end
+	-- (parented first: a welded child's weld takes its offset when it enters the world; moved before that, the
+	-- molotov's rag stayed 2,000 studs behind at the template's spot)
 	part.Parent = Workspace
+	part.CFrame = CFrame.new(from)
 	local height = math.max(3, (to - from).Magnitude * 0.25)
+	local turn = CFrame.Angles(random:NextNumber(0.25, 0.4), random:NextNumber(-0.15, 0.15), 0) -- the tumble, a step
 	task.spawn(function()
 		local steps = math.max(4, math.floor(seconds / 0.03))
+		local spin = CFrame.identity
 		for i = 1, steps do
 			local a = i / steps
-			part.Position = from:Lerp(to, a) + Vector3.new(0, height * 4 * a * (1 - a), 0)
+			spin *= turn
+			part.CFrame = CFrame.new(from:Lerp(to, a) + Vector3.new(0, height * 4 * a * (1 - a), 0)) * spin
 			task.wait(0.03)
 		end
-		part:Destroy()
-		land(to)
+		if template then
+			land(to, part)
+		else
+			part:Destroy()
+			land(to)
+		end
 	end)
 end
 
@@ -145,21 +180,28 @@ local function groundAt(at: Vector3): Vector3?
 	return if hit then hit.Position else nil
 end
 
--- The warning ring where it lands, for `seconds`.
-local function ring(at: Vector3, radius: number, colour: Color3, seconds: number): BasePart
-	local disc = Instance.new("Part")
-	disc.Name = "ThrowableRing"
-	disc.Shape = Enum.PartType.Cylinder
-	disc.Anchored, disc.CanCollide, disc.CanQuery, disc.CanTouch = true, false, false, false
-	disc.Material = Enum.Material.Neon
-	disc.Color = colour
-	disc.Transparency = 0.6
-	disc.CastShadow = false
-	disc.Size = Vector3.new(0.12, radius * 2, radius * 2)
-	disc.CFrame = CFrame.new(at + Vector3.new(0, 0.08, 0)) * CFrame.Angles(0, 0, math.rad(90))
-	disc.Parent = Workspace
-	Debris:AddItem(disc, seconds)
-	return disc
+-- The warning where it lands (see the top): `mode` Incoming (it lands in `impactIn` s, goes off in `blastIn`) or Burn
+-- (the fire's patch for `seconds`). Each client draws it.
+local function warning(at: Vector3, radius: number, kind: string, mode: string, impactIn: number, blastIn: number,
+	seconds: number): BasePart
+	local mark = Instance.new("Part")
+	mark.Name = "ThrowableWarning"
+	mark.Anchored, mark.CanCollide, mark.CanQuery, mark.CanTouch = true, false, false, false
+	mark.Transparency = 1
+	mark.Size = Vector3.one
+	mark.Position = at
+	local now = Workspace:GetServerTimeNow()
+	mark:SetAttribute("Kind", kind)
+	mark:SetAttribute("Mode", mode)
+	mark:SetAttribute("Radius", radius)
+	mark:SetAttribute("Start", now)
+	mark:SetAttribute("Impact", now + impactIn)
+	mark:SetAttribute("Blast", now + blastIn)
+	mark:SetAttribute("Until", now + seconds)
+	CollectionService:AddTag(mark, Throwables.WARNING_TAG)
+	mark.Parent = Workspace -- (last: a client sees it whole)
+	Debris:AddItem(mark, seconds + 0.5)
+	return mark
 end
 
 -- Everyone `thrower` may hurt within `radius` of `at`: humanoid, flat distance.
@@ -192,8 +234,9 @@ local function grenade(thrower: Model, at: Vector3)
 		local dealt = Throwables.GRENADE_DAMAGE * (1 - (1 - Throwables.GRENADE_EDGE) * falloff)
 		local root = humanoid.RootPart :: BasePart
 		local away = Vector3.new(root.Position.X - at.X, 0, root.Position.Z - at.Z)
-		ShotResolver.hurt(thrower, humanoid, dealt, if away.Magnitude > 0.3 then away.Unit else Vector3.xAxis,
-			Throwables.GRENADE_PUSH, "Grenade")
+		local flat = if away.Magnitude > 0.3 then away.Unit else Vector3.xAxis
+		ShotResolver.hurt(thrower, humanoid, dealt, (flat + Vector3.new(0, Throwables.GRENADE_LIFT, 0)).Unit,
+			Throwables.GRENADE_PUSH * (1 - (1 - Throwables.GRENADE_EDGE_PUSH) * falloff), "Grenade")
 	end
 end
 
@@ -204,7 +247,7 @@ local function molotov(thrower: Model, at: Vector3)
 	sound(mark, SOUND.whoosh, 0.6)
 	AnimeFX.at(at, "Blast", Color3.fromRGB(255, 120, 30), Throwables.MOLOTOV_RADIUS * 1.2)
 	AnimeFX.aura(mark, Color3.fromRGB(255, 130, 40), seconds, Throwables.MOLOTOV_RADIUS * 0.9)
-	ring(at, Throwables.MOLOTOV_RADIUS, RING.Molotov, seconds)
+	warning(at, Throwables.MOLOTOV_RADIUS, "Molotov", "Burn", 0, 0, seconds)
 	local events = ServerScriptService.Blaster.Events
 	task.spawn(function()
 		for _ = 1, math.floor(seconds / Throwables.MOLOTOV_TICK) do
@@ -251,16 +294,27 @@ function Throwables.throw(ai: any, target: Vector3, kind: string)
 		local hand = character:FindFirstChild("LeftHand") or character:FindFirstChild("RightHand")
 		local from = if hand and hand:IsA("BasePart") then hand.Position else ai.rootPart.Position + Vector3.new(0, 1.5, 0)
 		local wait = Throwables.FLIGHT + (if kind == "Grenade" then Throwables.FUSE else 0)
-		ring(land, radius, RING[kind], wait)
+		warning(land, radius, kind, "Incoming", Throwables.FLIGHT, wait, wait + 0.15)
 		Throwables.lob(from, land, if kind == "Grenade" then Color3.fromRGB(60, 75, 45) else Color3.fromRGB(150, 90, 40),
-			if kind == "Grenade" then Enum.Material.Metal else Enum.Material.Glass, Throwables.FLIGHT, function(at)
+			if kind == "Grenade" then Enum.Material.Metal else Enum.Material.Glass, Throwables.FLIGHT, function(at, part)
 				if kind == "Grenade" then
+					-- it lies on its side where it landed, blinking (the client), until it goes off
+					if part then
+						part.CFrame = CFrame.new(at + Vector3.new(0, part.Size.X / 2, 0))
+							* CFrame.Angles(0, random:NextNumber(0, 2 * math.pi), math.rad(90))
+					end
 					task.wait(Throwables.FUSE)
+					if part then
+						part:Destroy()
+					end
 					grenade(character, at)
 				else
+					if part then
+						part:Destroy() -- (the glass breaks: molotov's sound)
+					end
 					molotov(character, at)
 				end
-			end)
+			end, kind)
 	end)
 end
 

@@ -1,0 +1,13 @@
+# Gore texture uploads (2026-12-17)
+
+Drawn by `tools/vfx/gore_textures.py`, uploaded with the Studio MCP `upload_image`. Grey/white, tinted purple in Studio.
+
+| Texture | Asset id |
+|---|---|
+| GoreWound.png | rbxassetid://108428762903319 |
+| GoreSlash.png | rbxassetid://82501897162705 |
+| GoreSplat.png | rbxassetid://124936728414848 |
+| GorePool.png | rbxassetid://97834316049640 |
+| GoreDrop.png | rbxassetid://137924374677683 |
+| GoreSpray.png | rbxassetid://81829594914281 |
+| GoreStump.png | rbxassetid://91382507621086 |

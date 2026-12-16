@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, persistence, datastore, saves]
-updated: 2026-12-06
+updated: 2026-12-17
 sources: ["CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Persistence-Phase-3.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/Per-Weapon-Spraypaint.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/Revert-Global-Spraypaint-Balance.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Weaponary-Persistence-Sorting-Sounds-3D-Display.md", "CrimeLifeRoblox/docs/superpowers/specs/2026-09-23-persistence-phase-3-design.md", "CrimeLifeRoblox/.superpowers/sdd/2026-09-23-persistence-phase-3/progress.md", "CrimeLifeRoblox/FPSSystem/Persistence/Schema.luau", "CrimeLifeRoblox/FPSSystem/Persistence/ProfileGateway.luau", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-4-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-4-review.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/progress.md", ".superpowers/sdd/2026-11-18-open-items-pass/task-5-report.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -73,5 +73,8 @@ Quest state is saved in the city since 2026-11-15 (`quests` and `questCompletion
 - 2026-09-23: Spraypaint Phase 2 shipped session-only with the schema written down for later. [[FPS-Spraypaint-Phase-2]]
 - 2026-09-15: weapon ownership tracked server-side and restored on every spawn (still session-only). [[FPS-Weaponary-Persistence-Sorting-Sounds-3D-Display]]
 - 2026-09-11: leveling added session-only, matching cash. [[FPS-Kill-Leveling-System]]
+
+## goreOff (2026-12-17)
+Profile field `goreOff` (default false): `Persistence.Scripts.GoreSetting` hydrates the player attribute `GoreOff` and saves the GORE button's change (remote `SetGore`, boolean only, 0.5 s between). [[70 Batches/2026-12-17 Realistic Injuries Purple Gore Injury Clips Throwables|2026-12-17 Realistic Injuries Purple Gore Injury Clips Throwables]]
 
 See [[Batch Log]].

@@ -94,7 +94,8 @@ end
 -- a player can too. Players' characters never carry these.
 local function outOfFight(model: Instance?): boolean
 	return model ~= nil and model:IsA("Model") and (model:GetAttribute("Downed") == true
-		or model:GetAttribute("Wounded") == true or model:GetAttribute("TakenDown") == true)
+		or model:GetAttribute("Wounded") == true or model:GetAttribute("TakenDown") == true
+		or model:GetAttribute("Fleeing") == true) -- (disarmed and running, Enemy.Scripts.Injuries)
 end
 EnemyAI.outOfFight = outOfFight
 
@@ -1263,6 +1264,11 @@ function EnemyAI:_applyAimError(trueOrigin: CFrame, targetHumanoid: Humanoid, se
 	local focusSeconds = if self.sightSince then now - self.sightSince else 0
 	local errorDegrees =
 		NpcFire.errorDegrees(self.config.aim, distance, targetRoot, now - (self.targetAcquiredTime or 0), focusSeconds)
+	-- a hurt arm spoils the aim (Enemy.Scripts.Injuries' AimPenalty, 2026-12-17)
+	local penalty = self.character:GetAttribute("AimPenalty")
+	if typeof(penalty) == "number" then
+		errorDegrees *= penalty
+	end
 	return NpcFire.aimOrigin(trueOrigin.Position, trueOrigin.Position + trueOrigin.LookVector, errorDegrees, seed)
 end
 
@@ -1309,6 +1315,10 @@ function EnemyAI:_accumulateRecoil()
 end
 
 function EnemyAI:_fireOnce(): boolean
+	-- its gun arm ruined or cut off (Enemy.Scripts.Injuries, 2026-12-17): the gun is on the floor
+	if self.character:GetAttribute("Disarmed") then
+		return false
+	end
 	local weapon = self.weapon
 	if weapon:GetAttribute(BlasterConstants.RELOADING_ATTRIBUTE) then
 		return false
@@ -2137,7 +2147,8 @@ function EnemyAI:think(now: number)
 		end
 		self:_releaseFacing()
 		-- (a Downed body crawls away while stunned: Enemy.Scripts.Downed sets its speed and its way, 2026-12-05 night)
-		if not self.character:GetAttribute("Downed") then
+		-- (and one running with its gun arm gone: Enemy.Scripts.Injuries' flee, 2026-12-17)
+		if not (self.character:GetAttribute("Downed") or self.character:GetAttribute("Fleeing")) then
 			self.humanoid.WalkSpeed = 0
 		end
 		return

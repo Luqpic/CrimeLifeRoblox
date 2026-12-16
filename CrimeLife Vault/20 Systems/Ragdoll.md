@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, combat, physics, ragdoll]
-updated: 2026-12-05
+updated: 2026-12-17
 sources: ["CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Baton-Stun-Becomes-A-Stagger.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Shotgun-Kill-Knockback.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-RPG-Gamepass-Launcher.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Upgrade-Button-Sounds-Recoil-Respawn-Hotbar-PFP-Landing.md", "CrimeLifeRoblox/CrimeLife Vault/90 Reference/Original Prompts/FPSSystem/FPS-Rifle-Enemy-Balance-Death-Camera-Cleanup.md", "CrimeLifeRoblox/CrimeLife Vault/90 Reference/Original Prompts/FPSSystem/FPS-Death-Screen-Stuck-Crowbar-Desync-Lean-Turning-Errors.md", "CrimeLifeRoblox/FPSSystem/Blaster/ShotResolver.luau"]
 ---
 
@@ -47,6 +47,11 @@ Any knock-down effect should call `RagdollController.stagger` (it restores captu
 - 2026-09-11: camera resets on death (joints are not broken). [[FPS-Rifle-Enemy-Balance-Death-Camera-Cleanup]]
 - 2026-09-11: Lean / Turning disabled for the AnimationConstraint rig. [[FPS-Death-Screen-Stuck-Crowbar-Desync-Lean-Turning-Errors]]
 - 2026-09-11: velocity zeroing noted as by design. [[FPS-Loadout-Melee-Shotgun-Sniper]]
+
+## Players thrown, gore parts (2026-12-17)
+- `RagdollController.push(character, velocity)`: every body part (not a Tool's) takes it; for a player it goes to that player's client (remote `Combat.Remotes.RagdollPush`, `StarterPlayerScripts.RagdollPushClient`, after `IsRagdolled` arrives and a frame): a player's ragdoll keeps their own physics (keepOwner), so server writes never showed. `stagger`'s push and `ShotResolver.flingRagdoll` go through it. Measured on a grenade: 0.9 studs before, 12.7 and 2.8 up after.
+- `ragdoll` leaves anything tagged `Gore` (wounds, stump caps) out of its collision pass.
+- Cut limbs and the crawl styles: [[Injuries and Gore]]. [[70 Batches/2026-12-17 Realistic Injuries Purple Gore Injury Clips Throwables|2026-12-17 Realistic Injuries Purple Gore Injury Clips Throwables]]
 
 See [[Batch Log]].
 

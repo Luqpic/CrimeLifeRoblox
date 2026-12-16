@@ -74,6 +74,17 @@ Clips.ids = {
 	GetUpFront = "rbxassetid://111525987826309", -- face down: push-up, hands and knees, one knee, stand
 	-- (2026-12-05 night, Blender/_skill/CrimeLife/Civilians/crawl_clips.py)
 	CivCrawl = "rbxassetid://106404834402258", -- a wounded crawl on the belly, in place, 1.2 s loop (Enemy.Scripts.Downed)
+	-- Injuries (2026-12-17, Blender/_skill/CrimeLife/Civilians/injury_clips.py, uploaded as Player_Inj*; played by
+	-- Enemy.Scripts.Injuries and Downed). R = the right arm or leg is the hurt one, L its mirror.
+	InjArmLossR = "rbxassetid://122753664056921", -- the arm comes off: a jolt, curled over it, a hand to the head, a glance back (1 s, upper body)
+	InjArmLossL = "rbxassetid://95252065198985",
+	InjMaimedRunR = "rbxassetid://130624099721063", -- running hunched over the hurt side, the free arm pumping, looking back (loop, upper body)
+	InjMaimedRunL = "rbxassetid://89054682191775",
+	InjLimpR = "rbxassetid://80693255032632", -- a limp on a shot leg: a short dip onto it, a long stance on the good one (loop, legs; 3.6 studs/s at rate 1)
+	InjLimpL = "rbxassetid://110583155157419",
+	InjDragCrawl = "rbxassetid://87950126357571", -- both legs gone: dragged face down by the arms, legs dead (loop, 1.5 s)
+	InjArmlessWorm = "rbxassetid://72776880110435", -- both arms gone: knees drawn under, a push forward (loop, 1.3 s)
+	InjBleedOut = "rbxassetid://93363354013781", -- from the crawl: a last weak reach, the head down on its cheek, a last breath (1.8 s)
 	CivStomp = "rbxassetid://104787083803484", -- the stomp finisher, the player's side: the heel lands at 0.23 s (frame 7, 2026-12-09)
 	-- the ground finishers (2026-12-09, Blender/_skill/CrimeLife/Civilians/ground_clips.py; Combat.FinisherMoves.GROUND)
 	CivGround1 = "rbxassetid://92706324957092", -- HAMMER TIME: both fists down on the back at 0.7 s
@@ -133,6 +144,17 @@ Clips.uses = {
 	GetUpBack = { "GetUpBack" },
 	GetUpFront = { "GetUpFront" },
 	Crawl = { "CivCrawl" }, -- (2026-12-05 night) downed and crawling away: civilians, police and gangs
+	-- (2026-12-17) injuries: Downed's crawl for a body with no legs or no arms (attribute CrawlClip), the bleed-out at its
+	-- end, the limb lost alive and the run after it, the limp (Enemy.Scripts.Injuries)
+	DragCrawl = { "InjDragCrawl" },
+	ArmlessWorm = { "InjArmlessWorm" },
+	BleedOut = { "InjBleedOut" },
+	ArmLossR = { "InjArmLossR" },
+	ArmLossL = { "InjArmLossL" },
+	MaimedRunR = { "InjMaimedRunR" },
+	MaimedRunL = { "InjMaimedRunL" },
+	LimpR = { "InjLimpR" },
+	LimpL = { "InjLimpL" },
 	Stomp = { "CivStomp" }, -- the stomp on someone on the ground (Enemy.Scripts.Finishers)
 	Ground1 = { "CivGround1" }, -- (the ground finishers, Enemy.Scripts.Finishers)
 	Ground2 = { "CivGround2" }, -- (the ground finishers, Enemy.Scripts.Finishers)

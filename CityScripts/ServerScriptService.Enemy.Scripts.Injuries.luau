@@ -1,0 +1,934 @@
+-- Injuries (2026-12-17; developer: "Apply those realistic ragdoll engine to our NPCs (enemies, polices and civilians).
+-- Limbs can also be cut with the right melee weapons, and you can see gunshot wounds on the people you shoot"; study:
+-- Hyper Realistic Ragdoll's per-part damage; pickers in Combat.Gore's header). Every NPC hit lands here: per ray from
+-- Blaster.ShotResolver (after its damage), from its blasts, and from the finishers. Players are never touched.
+--   hit(humanoid, from, point, part, damage, weapon, attacker)   a wound where it went in (a hole, a blade's slash, a
+--        blunt bruise; a shotgun up to SHOTGUN_WOUNDS), the clients' spurt and splat (Combat.Remotes.Gore), and the hurt
+--        of the limb it hit: damage / MaxHealth x LIMB_SCALE, 1 = ruined. Total health is unchanged (picker).
+--   A hurt leg limps (every walk speed the AI writes x the limp); a ruined or broken leg drops it to the crawl
+--   (Enemy.Scripts.Downed) for good. A hurt arm spoils the aim (attribute AimPenalty, EnemyAI); a ruined or broken gun
+--   arm drops the gun (Disarmed) and it runs (Fleeing), then collapses. Bats, crowbars and batons (BreaksBones) break
+--   the bone: the elbow or knee joint lets go and the limb hangs. A heavy head hit dazes. Civilians and anyone running
+--   hold the wound with a free hand (IKControl).
+--   A blade (SeversLimbs: the cutting power) takes a limb off at the joint above the part it hit once that limb's hurt
+--   reaches SEVER_AT / power, alive or dead; any killing blade blow may take it (chance = power); a shotgun kill within
+--   POINT_BLANK tears it; a close blast tears one or two. A limb lost alive: a leg drops it to the crawl, an arm
+--   disarms it and it runs; then it is Maimed (crawling, never up) and bleeds out after BLEED_OUT (the kill is the
+--   attacker's). Never a crew member's limb while alive (its revive would bring it back short of one).
+--   Healed back to full (a revive, a medic): the hurt, broken bones and wounds go.
+local CollectionService = game:GetService("CollectionService")
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerScriptService = game:GetService("ServerScriptService")
+local Workspace = game:GetService("Workspace")
+
+local Gore = require(ReplicatedStorage.Combat.Gore)
+local Clips = require(ReplicatedStorage.Combat.Clips)
+local RagdollController = require(ReplicatedStorage.Modules.RagdollController) :: any
+local Downed = require(script.Parent:WaitForChild("Downed")) :: any
+local RunService = game:GetService("RunService")
+
+-- The injury clips (2026-12-17, developer: "Add any injured animation to ensure the injury transition becomes seamless
+-- and consider situations where you cut their hands that holds weapons or both legs where they can't walk";
+-- Blender/_skill/CrimeLife/Civilians/injury_clips.py, Combat.Clips Inj*):
+--   an arm off alive (or the gun arm broken): ArmLoss<side> (the jolt, curled over it, a hand to the head, a glance back)
+--     straight into MaimedRun<side> (hunched over the hurt side, the free arm pumping) while it runs, RUN_SECONDS
+--   a leg off or ruined: a real ragdoll fall (RagdollController.stagger) that Downed recovers straight into the crawl;
+--     no legs: DragCrawl (dragged by the arms), no arms: ArmlessWorm (attribute CrawlClip, Downed plays it)
+--   bleeding out while down: BleedOut from the crawl's pose, then the death
+--   a hurt leg walking: Limp<side> over the legs (Action), at the body's speed / LIMP_CLIP_SPEED
+
+local Injuries = {}
+Injuries.LIMB_SCALE = 1.6
+Injuries.LIMP_AT = 0.25
+Injuries.LIMP_MAX = 0.55 -- share of the speed a ruined leg loses
+Injuries.SEVER_AT = 0.75 -- (0.6 took an 85-health smuggler's arm in one machete chop: two now, one with the axe)
+Injuries.POINT_BLANK = 7
+Injuries.MAX_WOUNDS = 10
+Injuries.WOUND_GAP = 0.12
+Injuries.SHOTGUN_WOUNDS = 3
+Injuries.AIM_PENALTY = 2 -- aim error x (1 + this x the gun arm's hurt)
+Injuries.HEAD_DAZE_AT = 0.6
+Injuries.FLEE_TIME = 7
+Injuries.FLEE_SPEED = 15
+Injuries.BLEED_OUT = 25
+Injuries.CLUTCH_SECONDS = 5
+Injuries.CUT_GAP = 0.3
+Injuries.SEE_RANGE = 150
+Injuries.RUN_SECONDS = 9
+Injuries.SHOCK_SECONDS = 1 -- the arm-loss clip's length
+Injuries.LIMP_CLIP_SPEED = 3.6 -- studs/s the limp's planted foot travels at rate 1
+Injuries.LIMP_TICK = 0.15
+
+local remotes = ReplicatedStorage.Combat.Remotes
+local goreRemote = remotes:FindFirstChild("Gore") :: UnreliableRemoteEvent
+
+-- the joint's child part (where both its AnimationConstraint and BallSocket sit), its parent part, and the parts below
+local CHILD = { LeftShoulder = "LeftUpperArm", LeftElbow = "LeftLowerArm", LeftHip = "LeftUpperLeg", LeftKnee = "LeftLowerLeg",
+	RightShoulder = "RightUpperArm", RightElbow = "RightLowerArm", RightHip = "RightUpperLeg", RightKnee = "RightLowerLeg" }
+local PARENT = { LeftShoulder = "UpperTorso", LeftElbow = "LeftUpperArm", LeftHip = "LowerTorso", LeftKnee = "LeftUpperLeg",
+	RightShoulder = "UpperTorso", RightElbow = "RightUpperArm", RightHip = "LowerTorso", RightKnee = "RightUpperLeg" }
+local CHAIN = {
+	LeftShoulder = { "LeftUpperArm", "LeftLowerArm", "LeftHand" }, LeftElbow = { "LeftLowerArm", "LeftHand" },
+	RightShoulder = { "RightUpperArm", "RightLowerArm", "RightHand" }, RightElbow = { "RightLowerArm", "RightHand" },
+	LeftHip = { "LeftUpperLeg", "LeftLowerLeg", "LeftFoot" }, LeftKnee = { "LeftLowerLeg", "LeftFoot" },
+	RightHip = { "RightUpperLeg", "RightLowerLeg", "RightFoot" }, RightKnee = { "RightLowerLeg", "RightFoot" },
+}
+local LIMB_OF_JOINT = { LeftShoulder = "LeftArm", LeftElbow = "LeftArm", RightShoulder = "RightArm", RightElbow = "RightArm",
+	LeftHip = "LeftLeg", LeftKnee = "LeftLeg", RightHip = "RightLeg", RightKnee = "RightLeg" }
+local LIMBS = { "Head", "Torso", "LeftArm", "RightArm", "LeftLeg", "RightLeg" }
+
+type State = {
+	hurt: { [string]: number }, wounds: { BasePart }, lastWound: number, burst: number,
+	limp: number, base: number?, lastSet: number?, writing: boolean?,
+	broken: { [string]: boolean }, attacker: Instance?, dazedAt: number, conns: { RBXScriptConnection }, cutAt: number,
+	humanoid: Humanoid, tracks: { [string]: AnimationTrack }, run: AnimationTrack?, runUntil: number,
+}
+local states: { [Model]: State } = {}
+
+local function isCrew(model: Model): boolean
+	return model:GetAttribute("Faction") == "Crew"
+end
+
+local function isCivilian(model: Model): boolean
+	return CollectionService:HasTag(model, "Civilian") or CollectionService:HasTag(model, "Witness")
+end
+
+local function aiFor(humanoid: Humanoid): any?
+	local EnemyAI = require(script.Parent.EnemyAI) :: any -- (lazy: EnemyAI requires the ShotResolver that requires this)
+	for _, ai in EnemyAI.getLive() do
+		if ai.humanoid == humanoid then
+			return ai
+		end
+	end
+	return nil
+end
+
+-- the clients within SEE_RANGE: (kind, at, normal, dir, style, damage)
+local function tell(at: Vector3, ...)
+	if not goreRemote then
+		return
+	end
+	for _, player in Players:GetPlayers() do
+		local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+		if root and (root.Position - at).Magnitude <= Injuries.SEE_RANGE then
+			goreRemote:FireClient(player, ...)
+		end
+	end
+end
+
+local function forget(model: Model)
+	local s = states[model]
+	if s then
+		states[model] = nil
+		for _, c in s.conns do
+			c:Disconnect()
+		end
+	end
+end
+
+local function setLimp(humanoid: Humanoid, s: State)
+	if s.base and humanoid.WalkSpeed > 0 then
+		s.writing = true
+		s.lastSet = s.base * s.limp
+		humanoid.WalkSpeed = s.lastSet :: number
+		s.writing = false
+	end
+end
+
+local function stateOf(model: Model, humanoid: Humanoid): State
+	local existing = states[model]
+	if existing then
+		return existing
+	end
+	local s: State = { hurt = {}, wounds = {}, lastWound = 0, burst = 0, limp = 1, broken = {}, dazedAt = 0, conns = {}, cutAt = 0,
+		humanoid = humanoid, tracks = {}, runUntil = 0 }
+	states[model] = s
+	s.base = humanoid.WalkSpeed
+	-- the limp: every walk speed the AI (or anyone) writes comes out x the limp; the crawl keeps its own
+	table.insert(s.conns, humanoid:GetPropertyChangedSignal("WalkSpeed"):Connect(function()
+		local v = humanoid.WalkSpeed
+		if s.writing or v == s.lastSet then
+			return
+		end
+		s.base = v
+		if s.limp < 1 and v > 0 and not Downed.isDown(model) then
+			setLimp(humanoid, s)
+		end
+	end))
+	table.insert(s.conns, humanoid.HealthChanged:Connect(function(health)
+		if health >= humanoid.MaxHealth * 0.95 and next(s.hurt) then
+			Injuries.heal(model)
+		end
+	end))
+	table.insert(s.conns, model.AncestryChanged:Connect(function()
+		if not model.Parent then
+			forget(model)
+		end
+	end))
+	return s
+end
+
+-- the body parts (the ray finds the skin, not a hat)
+local function bodyParts(model: Model): { BasePart }
+	local list = {}
+	for _, child in model:GetChildren() do
+		if child:IsA("BasePart") and Gore.LIMB[child.Name] and child.CanQuery then
+			table.insert(list, child)
+		end
+	end
+	return list
+end
+
+-- Where the round went in: the body part, the point and the surface's normal (a ray from `from` through `point`
+-- against the body alone; a player's claimed shot carries a point at the body's depth, not on its skin).
+local function surfaceHit(model: Model, from: Vector3, point: Vector3, part: Instance?): (BasePart?, Vector3, Vector3)
+	local dir = point - from
+	if dir.Magnitude > 0.05 then
+		local params = RaycastParams.new()
+		params.FilterType = Enum.RaycastFilterType.Include
+		params.FilterDescendantsInstances = bodyParts(model)
+		local result = Workspace:Raycast(from, dir.Unit * (dir.Magnitude + 6), params)
+		if result and result.Instance:IsA("BasePart") then
+			return result.Instance, result.Position, result.Normal
+		end
+	end
+	local fallback = if part and part:IsA("BasePart") and part.Parent == model and Gore.LIMB[part.Name] then part
+		else model:FindFirstChild("UpperTorso") :: BasePart?
+	if not fallback then
+		return nil, point, Vector3.yAxis
+	end
+	local out = if dir.Magnitude > 0.05 then -dir.Unit else fallback.CFrame.LookVector
+	return fallback, fallback.Position + out * math.min(fallback.Size.X, fallback.Size.Z) * 0.5, out
+end
+
+-- The visible surface the round met first on its way to the skin (a coat, a vest, a hat: layered clothes and
+-- accessories cover the body parts), so the wound shows. Nil when it met the skin itself, a held tool or nothing near.
+local function outerHit(model: Model, from: Vector3, skin: Vector3): RaycastResult?
+	local dir = skin - from
+	if dir.Magnitude < 0.05 then
+		return nil
+	end
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Include
+	params.FilterDescendantsInstances = { model }
+	local r = Workspace:Raycast(from, dir.Unit * (dir.Magnitude + 0.2), params)
+	if r and r.Instance:IsA("BasePart") and r.Instance.Transparency < 1 and not Gore.LIMB[r.Instance.Name]
+		and not r.Instance:FindFirstAncestorOfClass("Tool") and (r.Position - skin).Magnitude < 1.5 then
+		return r
+	end
+	return nil
+end
+
+local function goreTag(instance: Instance)
+	CollectionService:AddTag(instance, Gore.TAG)
+end
+
+local function cosmeticPart(name: string, size: Vector3): Part
+	local p = Instance.new("Part")
+	p.Name = name
+	p.Size = size
+	p.CanCollide, p.CanQuery, p.CanTouch, p.Massless, p.CastShadow, p.Anchored = false, false, false, true, false, false
+	return p
+end
+
+local function weldTo(p: BasePart, host: BasePart)
+	local weld = Instance.new("WeldConstraint")
+	weld.Part0, weld.Part1 = host, p
+	weld.Parent = p
+	p.Parent = host
+end
+
+local function dripper(host: BasePart, rate: number, seconds: number, speed: number?)
+	local e = Instance.new("ParticleEmitter")
+	e.Name = "GoreDrip"
+	e.Texture = Gore.TEXTURE.Drop
+	e.Color = ColorSequence.new(Gore.DROP, Gore.DARK)
+	e.LightInfluence = 1
+	e.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.09), NumberSequenceKeypoint.new(1, 0.06) })
+	e.Lifetime = NumberRange.new(0.45, 0.8)
+	e.Speed = NumberRange.new(speed or 0.4, (speed or 0.4) * 1.6)
+	e.SpreadAngle = Vector2.new(if speed then 18 else 40, if speed then 18 else 40)
+	e.EmissionDirection = if speed then Enum.NormalId.Right else Enum.NormalId.Front
+	e.Acceleration = Vector3.new(0, -70, 0)
+	e.Rate = rate
+	e.Parent = host
+	goreTag(e)
+	task.delay(seconds, function()
+		if e.Parent then
+			e.Enabled = false
+		end
+	end)
+	return e
+end
+
+local WOUND_SIZE = { shot = Vector3.new(0.55, 0.55, 0.05), slash = Vector3.new(1.15, 0.45, 0.05),
+	bruise = Vector3.new(0.85, 0.85, 0.05), blast = Vector3.new(0.95, 0.95, 0.05) }
+
+local function addWound(s: State, part: BasePart, at: Vector3, normal: Vector3, kind: string): BasePart
+	local p = cosmeticPart("Wound", WOUND_SIZE[kind] or WOUND_SIZE.shot)
+	p.Transparency = 1
+	-- the decal's top toward the sky, so its drips run down; a blade's slash lies at a slant
+	local roll = if kind == "slash" then math.rad(math.random(-50, 50)) else math.rad(math.random(-15, 15))
+	p.CFrame = CFrame.lookAt(at + normal * 0.02, at + normal * 2, Vector3.yAxis) * CFrame.Angles(0, 0, roll)
+	local decal = Instance.new("Decal")
+	decal.Texture = if kind == "slash" then Gore.TEXTURE.Slash elseif kind == "bruise" then Gore.TEXTURE.Splat else Gore.TEXTURE.Wound
+	decal.Color3 = if kind == "bruise" then Gore.BRUISE else Gore.COLOR
+	decal.Transparency = if kind == "bruise" then 0.45 else 0
+	decal.Face = Enum.NormalId.Front
+	decal.Parent = p
+	p:SetAttribute("Kind", kind)
+	weldTo(p, part)
+	goreTag(p)
+	table.insert(s.wounds, p)
+	if #s.wounds > Injuries.MAX_WOUNDS then
+		local old = table.remove(s.wounds, 1)
+		if old then
+			old:Destroy()
+		end
+	end
+	return p
+end
+
+-- How far `part`'s box reaches from its centre along `dir` (a unit vector): where a cap on that side sits.
+local function reach(part: BasePart, dir: Vector3): number
+	local d = part.CFrame:VectorToObjectSpace(dir)
+	return math.abs(d.X) * part.Size.X / 2 + math.abs(d.Y) * part.Size.Y / 2 + math.abs(d.Z) * part.Size.Z / 2
+end
+
+-- A clean purple cap on a cut (stylised: no bone, no meat), on `host`'s surface toward the joint `at`, facing out
+-- along the part's own axis (not the lost piece's, which a bent elbow points elsewhere); the body's side bleeds.
+local function stump(host: BasePart, at: Vector3, width: number, limbSide: boolean)
+	local outward = at - host.Position
+	outward = if outward.Magnitude > 0.05 then outward.Unit else host.CFrame.UpVector
+	at = host.Position + outward * reach(host, outward) * 0.95
+	local d = math.clamp(width * 0.85, 0.35, 1.2)
+	local cap = cosmeticPart("Stump", Vector3.new(0.1, d, d))
+	cap.Shape = Enum.PartType.Cylinder
+	cap.Color = Gore.DARK
+	cap.Material = Enum.Material.SmoothPlastic
+	local up = if math.abs(outward.Y) < 0.9 then Vector3.yAxis else Vector3.xAxis
+	local side = outward:Cross(up).Unit
+	cap.CFrame = CFrame.fromMatrix(at, outward, side)
+	local face = Instance.new("Decal")
+	face.Texture = Gore.TEXTURE.Stump
+	face.Color3 = Gore.COLOR
+	face.Face = Enum.NormalId.Right -- (the cylinder's round face along +X = outward)
+	face.Parent = cap
+	cap:SetAttribute("LimbSide", limbSide)
+	weldTo(cap, host)
+	goreTag(cap)
+	CollectionService:AddTag(cap, Gore.STUMP_TAG)
+	if not limbSide then
+		-- a spurt, then a steady run, then drips
+		local spurt = dripper(cap, 45, 1.6, 9)
+		task.delay(1.7, function()
+			if spurt.Parent then
+				spurt.Rate, spurt.Enabled = 10, true
+				spurt.Speed = NumberRange.new(2, 4)
+				task.delay(6, function()
+					if spurt.Parent then
+						spurt.Rate = 3
+						task.delay(10, function()
+							if spurt.Parent then
+								spurt.Enabled = false
+							end
+						end)
+					end
+				end)
+			end
+		end)
+	else
+		dripper(cap, 4, 4)
+	end
+end
+
+-- Cuts `model` at `jointName` (Combat.Gore.CUT_JOINT): the joint's AnimationConstraint and BallSocket go, the parts
+-- below fall as one piece (bullets pass through it: CanQuery off), both sides get a cap. False when there is nothing to
+-- cut there (gone already, or a joint above it went first).
+function Injuries.sever(model: Model, jointName: string, push: Vector3?): boolean
+	local child = model:FindFirstChild(CHILD[jointName] or "")
+	local parent = model:FindFirstChild(PARENT[jointName] or "")
+	if not (child and parent and child:IsA("BasePart") and parent:IsA("BasePart")) or not parent.CanQuery then
+		return false
+	end
+	local anim = child:FindFirstChild(jointName)
+	local ball = child:FindFirstChild(jointName .. "BallSocket")
+	if not (anim or ball) then
+		return false
+	end
+	local attachment = parent:FindFirstChild(jointName .. "RigAttachment") :: Attachment?
+	local at = if attachment then attachment.WorldPosition else child.Position
+	-- every piece below the cut remembers where it sat on `parent` (GoreClient puts it back there with Gore off)
+	for _, name in CHAIN[jointName] do
+		local piece = model:FindFirstChild(name)
+		if piece and piece:IsA("BasePart") and piece:GetAttribute("CutFrom") == nil then -- (cut lower down already: keeps its own)
+			piece:SetAttribute("CutFrom", parent.Name)
+			piece:SetAttribute("CutOffset", parent.CFrame:ToObjectSpace(piece.CFrame))
+		end
+	end
+	if anim then
+		anim:Destroy()
+	end
+	if ball then
+		ball:Destroy()
+	end
+	for _, name in CHAIN[jointName] do
+		local piece = model:FindFirstChild(name)
+		if piece and piece:IsA("BasePart") then
+			piece.CanQuery, piece.CanTouch, piece.CanCollide, piece.Massless = false, false, true, false
+			piece.CollisionGroup = "Ragdoll" -- (RagdollController's group: the floor, never other bodies)
+			CollectionService:AddTag(piece, Gore.SEVERED_TAG)
+		end
+	end
+	pcall(child.SetNetworkOwner, child, nil)
+	local outward = child.Position - at
+	outward = if outward.Magnitude > 0.05 then outward.Unit else -parent.CFrame.UpVector
+	child.AssemblyLinearVelocity += (push or outward) * 10 + Vector3.new(0, 8, 0)
+	local width = math.min(child.Size.X, child.Size.Z)
+	stump(parent, at, width, false)
+	stump(child, at, width, true)
+	model:SetAttribute("LimbLost", true)
+	model:SetAttribute("LimbLostAt", Workspace:GetServerTimeNow())
+	model:SetAttribute("Lost" .. LIMB_OF_JOINT[jointName], true) -- (the crawl it can still do: crawlClip)
+	tell(at, "sever", at, outward, push or outward, "sever", 0)
+	return true
+end
+
+-- A bone broken by a blunt weapon: the elbow or knee lets go (its BallSocket holds), so the limb hangs.
+local function breakBone(model: Model, s: State, limb: string)
+	local jointName = Gore.BREAK_JOINT[limb]
+	local child = jointName and model:FindFirstChild(CHILD[jointName])
+	local anim = child and child:FindFirstChild(jointName)
+	if anim and anim:IsA("AnimationConstraint") and not s.broken[jointName] then
+		s.broken[jointName] = true
+		anim.Enabled = false
+		model:SetAttribute("Broken" .. limb, true)
+	end
+end
+
+-- Holds the wound with the hand on the wound's own side (an IKControl on the humanoid) for `seconds`. Never across the
+-- body: at R15 proportions any hand brought across the chest sinks the forearm into it (searched in Blender,
+-- 2026-12-17), so a wound on an arm or the head is not held.
+local function clutch(model: Model, humanoid: Humanoid, wound: BasePart, seconds: number)
+	local host = wound.Parent :: Instance
+	local limb = Gore.LIMB[host.Name]
+	local side
+	if limb == "LeftLeg" or limb == "RightLeg" then
+		side = if limb == "LeftLeg" then "Left" else "Right"
+	elseif limb == "Torso" and host:IsA("BasePart") then
+		side = if host.CFrame:PointToObjectSpace(wound.Position).X < 0 then "Left" else "Right"
+	else
+		return
+	end
+	local upper = model:FindFirstChild(side .. "UpperArm")
+	local lower = model:FindFirstChild(side .. "LowerArm")
+	local hand = model:FindFirstChild(side .. "Hand")
+	local shoulder = upper and upper:FindFirstChild(side .. "Shoulder")
+	local elbow = lower and lower:FindFirstChild(side .. "Elbow")
+	if not (hand and shoulder and elbow and (elbow :: AnimationConstraint).Enabled) then
+		return -- that arm is cut or broken
+	end
+	local target = wound:FindFirstChild("Hold")
+	if not target then
+		target = Instance.new("Attachment")
+		target.Name = "Hold"
+		target.Parent = wound
+	end
+	local control = humanoid:FindFirstChild("ClutchIK") :: any
+	if not control then
+		control = Instance.new("IKControl")
+	end
+	control.Name = "ClutchIK"
+	control.Type = Enum.IKControlType.Position
+	control.ChainRoot = upper
+	control.EndEffector = hand
+	control.Target = target
+	control.Weight = 0.85
+	control.Enabled = true
+	control.Parent = humanoid
+	local token = (control:GetAttribute("Token") or 0) + 1
+	control:SetAttribute("Token", token)
+	task.delay(seconds, function()
+		if control.Parent and control:GetAttribute("Token") == token then
+			control.Enabled = false
+		end
+	end)
+end
+
+-- A clip from Combat.Clips on this body (one track per use, cached on its state).
+local function clip(humanoid: Humanoid, s: State, use: string, looped: boolean, priority: Enum.AnimationPriority?): AnimationTrack?
+	local animator = humanoid:FindFirstChildOfClass("Animator")
+	local track = animator and Clips.track(animator, use, s.tracks)
+	if track then
+		track.Looped = looped
+		track.Priority = priority or Enum.AnimationPriority.Action4
+	end
+	return track
+end
+
+-- Out of the fight for a run's clip: down, being finished, a ragdoll or dead.
+local function grounded(model: Model, humanoid: Humanoid): boolean
+	return humanoid.Health <= 0 or Downed.isDown(model) or model:GetAttribute("TakenDown") == true
+		or RagdollController.isRagdolled(model)
+end
+
+-- The arm just lost (or the gun arm broken): the jolt, then the maimed run while it runs (the limp loop stops it).
+local function shock(model: Model, humanoid: Humanoid, s: State, limb: string)
+	if grounded(model, humanoid) then
+		return -- (a standing body's clip, never over a crawl or a ragdoll)
+	end
+	local side = if limb == "LeftArm" then "L" else "R"
+	local loss = clip(humanoid, s, "ArmLoss" .. side, false)
+	local run = clip(humanoid, s, "MaimedRun" .. side, true)
+	s.runUntil = os.clock() + Injuries.RUN_SECONDS
+	if loss then
+		loss:Play(0.05)
+	end
+	if run then
+		task.delay(if loss and loss.Length > 0 then loss.Length - 0.12 else 0.9, function()
+			if model.Parent and not grounded(model, humanoid) and os.clock() < s.runUntil then
+				run:Play(0.15) -- (ArmLoss ends on its first pose)
+				s.run = run
+			end
+		end)
+	end
+end
+
+-- A real fall before the crawl: a ragdoll stagger that Downed recovers straight into the crawl's first pose.
+local function fall(model: Model, from: Vector3?)
+	if RagdollController.isRagdolled(model) or model:GetAttribute("GettingUp") then
+		return
+	end
+	local root = model:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not root then
+		return
+	end
+	local away = if from then (root.Position - from) * Vector3.new(1, 0, 1) else -root.CFrame.LookVector
+	away = if away.Magnitude > 0.1 then away.Unit else -root.CFrame.LookVector
+	root.Anchored = false -- (a civilian's root is held while it stands)
+	RagdollController.stagger(model, 0.6, { keepMomentum = true, push = away * 7 + Vector3.new(0, 5, 0) })
+end
+
+-- Which crawl a Maimed body can do: none without legs (dragged by the arms), none without arms (the worm).
+local function crawlClip(model: Model, s: State?): string?
+	local function out(limb: string): boolean
+		return model:GetAttribute("Lost" .. limb) == true or model:GetAttribute("Broken" .. limb) == true
+			or (s ~= nil and (s.hurt[limb] or 0) >= 1)
+	end
+	if model:GetAttribute("LostLeftArm") and model:GetAttribute("LostRightArm") then
+		return "ArmlessWorm"
+	elseif out("LeftLeg") and out("RightLeg") then
+		return "DragCrawl"
+	end
+	return nil
+end
+
+local function bleedOut(model: Model, humanoid: Humanoid)
+	local s = states[model]
+	if not model.Parent or humanoid.Health <= 0 or model:GetAttribute("TakenDown") then
+		return
+	end
+	-- down and crawling: the last reach and the head on the floor, then the death
+	local last = s and Downed.isDown(model) and clip(humanoid, s, "BleedOut", false)
+	if last then
+		Downed.hold(model)
+		for _, track in humanoid:FindFirstChildOfClass("Animator"):GetPlayingAnimationTracks() do
+			if track ~= last and track.Priority == Enum.AnimationPriority.Action4 then
+				track:Stop(0.3)
+			end
+		end
+		last:Play(0.3)
+		task.wait(if last.Length > 0 then last.Length else 1.8)
+		if not model.Parent or humanoid.Health <= 0 or model:GetAttribute("TakenDown") then
+			return
+		end
+	elseif not Downed.isDown(model) then
+		fall(model, nil)
+	end
+	local amount = humanoid.Health
+	humanoid:TakeDamage(amount)
+	local attacker = s and s.attacker
+	if attacker and attacker.Parent then
+		local events = ServerScriptService.Blaster.Events
+		events.Tagged:Fire(attacker, humanoid, amount)
+		events.Eliminated:Fire(attacker, humanoid, amount, "Bleed")
+	end
+end
+
+-- Down for good: the crawl that never gets up (Downed keeps a Maimed body down), then it bleeds out.
+local function collapse(model: Model, humanoid: Humanoid, from: Vector3?)
+	if humanoid.Health <= 0 then
+		return
+	end
+	if model:GetAttribute("Maimed") then
+		-- down already: a second leg or both arms gone changes how it crawls
+		local style = crawlClip(model, states[model])
+		if style and style ~= model:GetAttribute("CrawlClip") then
+			model:SetAttribute("CrawlClip", style)
+			Downed.restyle(model)
+		end
+		return
+	end
+	model:SetAttribute("Maimed", true)
+	model:SetAttribute("CrawlClip", crawlClip(model, states[model]))
+	fall(model, from)
+	Downed.start(model, from)
+	local root = humanoid.RootPart
+	if root then
+		root:SetAttribute("StunnedUntil", os.clock() + Injuries.BLEED_OUT + 5)
+	end
+	task.delay(Injuries.BLEED_OUT, bleedOut, model, humanoid)
+end
+
+-- Runs (an AI fighter that lost its gun arm): away from `from` for FLEE_TIME, holding the wound, then collapses.
+local function flee(model: Model, humanoid: Humanoid, from: Vector3?)
+	local root = humanoid.RootPart
+	if not root or model:GetAttribute("Fleeing") or model:GetAttribute("Maimed") then
+		return
+	end
+	model:SetAttribute("Fleeing", true)
+	root:SetAttribute("StunnedUntil", math.max(root:GetAttribute("StunnedUntil") or 0, os.clock() + Injuries.FLEE_TIME))
+	task.spawn(function()
+		local t0 = os.clock()
+		while model.Parent and humanoid.Health > 0 and os.clock() - t0 < Injuries.FLEE_TIME and not Downed.isDown(model)
+			and not model:GetAttribute("TakenDown") do
+			local away = if from then Vector3.new(root.Position.X - from.X, 0, root.Position.Z - from.Z) else -root.CFrame.LookVector
+			away = if away.Magnitude > 0.1 then away.Unit else -root.CFrame.LookVector
+			humanoid.WalkSpeed = Injuries.FLEE_SPEED
+			humanoid:MoveTo(root.Position + away * 12)
+			task.wait(0.4)
+		end
+		model:SetAttribute("Fleeing", nil)
+		if model.Parent and humanoid.Health > 0 and not Downed.isDown(model) and not model:GetAttribute("TakenDown") then
+			collapse(model, humanoid, from)
+		end
+	end)
+end
+
+-- The gun leaves the hand (its grip weld goes; the Tool stays in the model, so the AI's reference holds), and the AI
+-- may not fire again (EnemyAI's _fireOnce reads Disarmed). A cut-off gun hand keeps its gun: it falls with the arm.
+local function disarm(model: Model)
+	if model:GetAttribute("Disarmed") then
+		return
+	end
+	model:SetAttribute("Disarmed", true)
+	local hand = model:FindFirstChild("RightHand")
+	if hand and CollectionService:HasTag(hand, Gore.SEVERED_TAG) then
+		return
+	end
+	local grip = hand and hand:FindFirstChild("RightGrip")
+	if grip then
+		grip:Destroy()
+	end
+	local tool = model:FindFirstChildOfClass("Tool")
+	local handle = tool and tool:FindFirstChild("Handle")
+	if handle and handle:IsA("BasePart") then
+		-- (the handle alone colliding let a pistol drop through the floor: every visible part lands)
+		for _, d in (tool :: Tool):GetDescendants() do
+			if d:IsA("BasePart") then
+				d.CollisionGroup = "Ragdoll"
+				d.CanCollide = d == handle or d.Transparency < 1
+			end
+		end
+		pcall(handle.SetNetworkOwner, handle, nil)
+	end
+end
+
+-- After a limb is lost alive: a leg drops it for good; an arm disarms it and it runs (a civilian runs on its own).
+local function afterLoss(model: Model, humanoid: Humanoid, limb: string, from: Vector3?)
+	if humanoid.Health <= 0 then
+		return
+	end
+	if limb == "LeftLeg" or limb == "RightLeg" or Downed.isDown(model) or model:GetAttribute("Maimed") then
+		collapse(model, humanoid, from) -- (down already: it only changes how it crawls)
+		return
+	end
+	local s = states[model]
+	if s then
+		shock(model, humanoid, s, limb)
+	end
+	if isCivilian(model) then
+		task.delay(Injuries.BLEED_OUT, bleedOut, model, humanoid)
+	else
+		if limb == "RightArm" then
+			disarm(model) -- (the gun hand: an off arm lost leaves the gun in hand, held while it runs)
+		end
+		if aiFor(humanoid) then
+			flee(model, humanoid, from)
+		else
+			-- (a guard with no AI to run with drops after the jolt: its ragdoll would stop the clip at once)
+			task.delay(Injuries.SHOCK_SECONDS, collapse, model, humanoid, from)
+		end
+	end
+end
+
+local function setAim(model: Model, s: State)
+	local arm = math.max(s.hurt.RightArm or 0, (s.hurt.LeftArm or 0) * 0.5)
+	model:SetAttribute("AimPenalty", if arm > 0.05 then 1 + Injuries.AIM_PENALTY * math.min(arm, 1) else nil)
+end
+
+-- What the limb's hurt does to a living body.
+local function applyHurt(model: Model, humanoid: Humanoid, s: State, limb: string, blunt: boolean, from: Vector3?)
+	local h = s.hurt[limb] or 0
+	model:SetAttribute("Hurt" .. limb, math.round(math.min(h, 1) * 100) / 100)
+	local crew = isCrew(model)
+	local ruined = h >= 1 or (blunt and h >= 0.5)
+	if limb == "LeftLeg" or limb == "RightLeg" then
+		local worst = math.max(s.hurt.LeftLeg or 0, s.hurt.RightLeg or 0)
+		s.limp = if worst >= Injuries.LIMP_AT then 1 - Injuries.LIMP_MAX * math.min(worst, 1) else 1
+		setLimp(humanoid, s)
+		if ruined and not crew then
+			if blunt then
+				breakBone(model, s, limb)
+			end
+			collapse(model, humanoid, from)
+		end
+	elseif limb == "LeftArm" or limb == "RightArm" then
+		setAim(model, s)
+		if ruined and not crew then
+			if blunt then
+				breakBone(model, s, limb)
+			end
+			if limb == "RightArm" and not isCivilian(model) and not model:GetAttribute("Disarmed") then
+				disarm(model)
+				shock(model, humanoid, s, limb)
+				if aiFor(humanoid) then
+					flee(model, humanoid, from)
+				else
+					task.delay(Injuries.SHOCK_SECONDS, collapse, model, humanoid, from)
+				end
+			end
+		end
+	elseif limb == "Head" and h >= Injuries.HEAD_DAZE_AT and os.clock() - s.dazedAt > 5 and not crew then
+		s.dazedAt = os.clock()
+		local HitReaction = require(script.Parent.HitReaction) :: any
+		HitReaction.daze(humanoid, 1.5)
+	end
+end
+
+local function npcBody(humanoid: Humanoid): Model?
+	local model = humanoid.Parent
+	if model and model:IsA("Model") and not Players:GetPlayerFromCharacter(model) and model:FindFirstChild("UpperTorso") then
+		return model
+	end
+	return nil
+end
+
+-- One ray's hit on an NPC (ShotResolver, after its damage). `from` is the shot's origin, `point` where the ray met the
+-- body, `damage` what it dealt, `attacker` the Player or NPC model.
+function Injuries.hit(humanoid: Humanoid, from: Vector3, point: Vector3, part: Instance?, damage: number, weapon: Instance?,
+	attacker: Instance?)
+	local model = npcBody(humanoid)
+	if not model or model:GetAttribute("TakenDown") then
+		return
+	end
+	local s = stateOf(model, humanoid)
+	s.attacker = attacker or s.attacker
+	local bodyPart, at, normal = surfaceHit(model, from, point, part)
+	if not bodyPart then
+		return
+	end
+	local limb = Gore.LIMB[bodyPart.Name]
+	local category = weapon and weapon:GetAttribute("Category")
+	local melee = weapon ~= nil and weapon:GetAttribute("meleeHitEffect") ~= nil
+	local power = weapon and weapon:GetAttribute(Gore.SEVERS_ATTRIBUTE)
+	local blunt = weapon ~= nil and weapon:GetAttribute(Gore.BREAKS_ATTRIBUTE) == true
+	local kind = if typeof(power) == "number" then "slash" elseif melee then "bruise" else "shot"
+	local dir = at - from
+	dir = if dir.Magnitude > 0.01 then dir.Unit else -normal
+
+	local now = os.clock()
+	if now - s.lastWound >= Injuries.WOUND_GAP then
+		s.burst = 0
+	end
+	if s.burst < (if category == "Shotgun" then Injuries.SHOTGUN_WOUNDS else 1) then
+		s.burst += 1
+		s.lastWound = now
+		local outer = outerHit(model, from, at)
+		local wound = if outer then addWound(s, outer.Instance :: BasePart, outer.Position, outer.Normal, kind)
+			else addWound(s, bodyPart, at, normal, kind)
+		if kind ~= "bruise" then
+			dripper(wound, 3, 6)
+		end
+		tell(wound.Position, "hit", wound.Position, wound.CFrame.LookVector, dir, kind, damage) -- (on the clothes if any)
+		if humanoid.Health > 0 and (isCivilian(model) or model:GetAttribute("Disarmed")) and os.clock() > s.runUntil then
+			clutch(model, humanoid, wound, Injuries.CLUTCH_SECONDS)
+		end
+	end
+
+	local h = (s.hurt[limb] or 0) + damage / math.max(humanoid.MaxHealth, 1) * Injuries.LIMB_SCALE
+	s.hurt[limb] = h
+	-- one cut per swing or blast of pellets (an axe's rays took the elbow and then the shoulder in one swing)
+	local joint = if now - s.cutAt > Injuries.CUT_GAP then Gore.CUT_JOINT[bodyPart.Name] else nil
+	if humanoid.Health <= 0 then
+		-- the killing blow: a blade may take the limb it hit, a point-blank shotgun tears it
+		if joint and ((typeof(power) == "number" and math.random() < math.min(power, 1))
+			or (category == "Shotgun" and (at - from).Magnitude <= Injuries.POINT_BLANK and math.random() < 0.7)) then
+			if Injuries.sever(model, joint, dir) then
+				s.cutAt = now
+			end
+		end
+		return
+	end
+	if joint and typeof(power) == "number" and power > 0 and h >= Injuries.SEVER_AT / power and not isCrew(model) then
+		if Injuries.sever(model, joint, dir) then
+			s.cutAt = now
+			afterLoss(model, humanoid, LIMB_OF_JOINT[joint], from)
+			return
+		end
+	end
+	applyHurt(model, humanoid, s, limb, blunt, from)
+end
+
+-- A blast (ShotResolver's explode, after its damage): a wound on the side facing it; a body killed within half the
+-- radius loses one or two of the limbs nearest it.
+function Injuries.blast(humanoid: Humanoid, center: Vector3, radius: number, damage: number, attacker: Instance?)
+	local model = npcBody(humanoid)
+	if not model then
+		return
+	end
+	local s = stateOf(model, humanoid)
+	s.attacker = attacker or s.attacker
+	local parts = bodyParts(model)
+	table.sort(parts, function(a, b)
+		return (a.Position - center).Magnitude < (b.Position - center).Magnitude
+	end)
+	local nearest = parts[1]
+	if not nearest then
+		return
+	end
+	local toward = center - nearest.Position
+	toward = if toward.Magnitude > 0.05 then toward.Unit else Vector3.yAxis
+	local at = nearest.Position + toward * math.min(nearest.Size.X, nearest.Size.Z) * 0.5
+	addWound(s, nearest, at, toward, "blast")
+	tell(at, "hit", at, toward, -toward, "blast", damage)
+	local limb = Gore.LIMB[nearest.Name]
+	s.hurt[limb] = (s.hurt[limb] or 0) + damage / math.max(humanoid.MaxHealth, 1) * Injuries.LIMB_SCALE
+	local root = humanoid.RootPart
+	if humanoid.Health <= 0 then
+		if root and (root.Position - center).Magnitude <= radius * 0.5 then
+			local cut, taken = 0, {}
+			for _, part in parts do
+				local joint = Gore.CUT_JOINT[part.Name]
+				local which = joint and LIMB_OF_JOINT[joint]
+				if which and not taken[which] and Injuries.sever(model, joint, -toward) then
+					taken[which] = true
+					cut += 1
+					if cut >= 2 or math.random() < 0.5 then
+						break
+					end
+				end
+			end
+		end
+		return
+	end
+	applyHurt(model, humanoid, s, limb, false, center)
+end
+
+-- A finisher's killing blow (Enemy.Scripts.Finishers, just before its kill): blood and a wound where it lands; a
+-- blade (`tool` with SeversLimbs) may take an arm or a leg; a stomp or a blunt move leaves a bruise.
+function Injuries.finish(humanoid: Humanoid, tool: Instance?, attacker: Instance?, kind: string?)
+	local model = npcBody(humanoid)
+	local torso = model and model:FindFirstChild("UpperTorso") :: BasePart?
+	if not (model and torso) then
+		return
+	end
+	local s = stateOf(model, humanoid)
+	s.attacker = attacker or s.attacker
+	local power = tool and tool:GetAttribute(Gore.SEVERS_ATTRIBUTE)
+	local front = torso.CFrame.LookVector
+	local at = torso.Position + front * torso.Size.Z * 0.5
+	local wound = if typeof(power) == "number" then "slash" else "bruise"
+	addWound(s, torso, at, front, wound)
+	tell(at, "hit", at, front, -front, if wound == "bruise" then "blunt" else wound, 40)
+	if typeof(power) == "number" and math.random() < math.min(power, 1) * 0.85 then
+		local joints = { "LeftShoulder", "RightShoulder", "LeftElbow", "RightElbow", "LeftKnee", "RightKnee" }
+		Injuries.sever(model, joints[math.random(#joints)], front)
+	end
+end
+
+-- Back to full health: the hurt, the limp, broken bones and the wounds go (a cut limb stays cut).
+function Injuries.heal(model: Model)
+	local s = states[model]
+	if not s then
+		return
+	end
+	s.hurt = {}
+	s.limp = 1
+	for _, limb in LIMBS do
+		model:SetAttribute("Hurt" .. limb, nil)
+		model:SetAttribute("Broken" .. limb, nil)
+	end
+	model:SetAttribute("AimPenalty", nil)
+	for jointName in s.broken do
+		local child = model:FindFirstChild(CHILD[jointName])
+		local anim = child and child:FindFirstChild(jointName)
+		if anim and anim:IsA("AnimationConstraint") then
+			anim.Enabled = true
+		end
+	end
+	s.broken = {}
+	for _, w in s.wounds do
+		w:Destroy()
+	end
+	s.wounds = {}
+	local humanoid = model:FindFirstChildOfClass("Humanoid")
+	if humanoid and s.base then
+		s.writing = true
+		humanoid.WalkSpeed = s.base
+		s.writing = false
+	end
+end
+
+-- The limp and the maimed run, every LIMP_TICK: a body with a hurt leg walking plays Limp<side> (Action, over the legs)
+-- at its own speed; the run stops once it is down, taken down, a ragdoll, dead or past RUN_SECONDS.
+local function tick()
+	for model, s in states do
+		local humanoid = s.humanoid
+		local root = humanoid.RootPart
+		if not root then
+			continue
+		end
+		local down = grounded(model, humanoid)
+		if s.run and s.run.IsPlaying and (down or os.clock() > s.runUntil) then
+			s.run:Stop(0.3)
+		end
+		local speed = (root.AssemblyLinearVelocity * Vector3.new(1, 0, 1)).Magnitude
+		local side = if (s.hurt.LeftLeg or 0) > (s.hurt.RightLeg or 0) then "L" else "R"
+		local want = s.limp < 1 and not down and humanoid.SeatPart == nil and speed > 1.5
+		for _, sd in { "L", "R" } do
+			local track = s.tracks["Limp" .. sd]
+			if want and sd == side then
+				track = track or clip(humanoid, s, "Limp" .. sd, true, Enum.AnimationPriority.Action)
+				if track then
+					if not track.IsPlaying then
+						track:Play(0.25)
+					end
+					track:AdjustSpeed(math.clamp(speed / Injuries.LIMP_CLIP_SPEED, 0.6, 2.2))
+				end
+			elseif track and track.IsPlaying then
+				track:Stop(0.25)
+			end
+		end
+	end
+end
+
+if RunService:IsServer() then
+	local acc = 0
+	RunService.Heartbeat:Connect(function(dt)
+		acc += dt
+		if acc >= Injuries.LIMP_TICK then
+			acc = 0
+			tick()
+		end
+	end)
+end
+
+-- test seams
+Injuries._state = function(model: Model): State?
+	return states[model]
+end
+Injuries._crawlClip = crawlClip
+
+return Injuries

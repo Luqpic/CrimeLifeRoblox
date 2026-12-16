@@ -1,7 +1,7 @@
 ---
 type: rule
 tags: [rule, workflow, assets, design, blender, creator-store]
-updated: 2026-11-30
+updated: 2026-12-17
 sources: ["The developer's request and picker answers, 2026-11-30 (evening): [[2026-11-30 Genre Study and Training Workflow]]", "The developer's request, 2026-11-30: [[2026-11-30 Casino Redo Gacha UI Weapons Redo Guards]]"]
 ---
 
@@ -15,6 +15,7 @@ How anything visible is made for CrimeLife: a screen, a prop, a weapon, a wired 
 2. **The asset ladder: World > Creator Store > Blender** (picker "World > Store > Blender"). Stop at the first step that works.
    1. **The world.** Search the place for an object that already does the job (buttons, computers, ATMs, registers, doors, lights, screens, crates, cars), including `ServerStorage.CityQuarantine.Duplicates`. Wire and script it where it stands. Do not move it unless asked.
    2. **The Creator Store**, only when the world has nothing and the developer asked for the thing: a low-poly, cartoon model in the game's style. Strip it to geometry (free models hide scripts, GUIs and remotes; [[Sound and Asset Traps]]). Keep the source in `ServerStorage`.
+   - **Props the store does not have: Sculta** (developer, 2026-12-17: "use a low poly grenade or molotov from creator store but if you can't find, sculpt using sculta"; the cars since 2026-12-10). `.sculta` in `Art/Props/<Name>/`, GLB straight to Open Cloud (`Art/Props/upload_props.py`). Not Studio's mesh generator. [[70 Batches/2026-12-17 Realistic Injuries Purple Gore Injury Clips Throwables|2026-12-17 Realistic Injuries Purple Gore Injury Clips Throwables]]
    3. **Blender**, only when the store has nothing that fits: model it from online reference images with `roblox-blender-modelling` ([[Blender Pipeline]]), never as a pile of Studio parts.
    - Guns and melee: always the Creator Store, low-poly (developer, 2026-11-30).
 3. **Design first in Claude Design** (picker "Screens + prop concepts"):

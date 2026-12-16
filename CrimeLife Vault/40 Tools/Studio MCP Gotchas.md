@@ -1,7 +1,7 @@
 ---
 type: tool
 tags: [tools, mcp, testing, gotchas]
-updated: 2026-12-16
+updated: 2026-12-17
 sources: ["docs/superpowers/plans/2026-09-23-persistence-phase-3.md (The medium)", "70 Batches/FPS System/FPS-Skins-Card-Detached-And-Palette-Expansion.md", "70 Batches/FPS System/Notification-Card-Fix-And-Weapon-HUD-Move.md", "70 Batches/FPS System/FPS-Hotbar-Icon-Clash-And-Drag-Drop-Feel.md", "70 Batches/FPS System/FPS-Quest-Givers-Law-Enforcement-Outfits.md", "70 Batches/FPS System/FPS-Skins-Card-Sticky-Fix-Responsive-Scale-Budget.md", ".superpowers/sdd/uploaded-asset-ids.md", "OBT Vault/40 Tools/Studio MCP Gotchas.md (generic parts)"]
 ---
 
@@ -146,3 +146,5 @@ Three `ProfileAdoption_Test` cases (a Police kill, and the two `CashService.hydr
 - `Humanoid.MaxHealth = 1e6` on the server keeps a tester alive and lets hits land; a ForceField stops the hits that make crew threats. Admin `clearAllStars` avoids busts (and before this batch also stopped the crew from fighting police).
 - A puzzle opened from a test script closes at once if its host part is far from the player: pass a part at the player's feet.
 - `screen_capture` worked in Play this batch (the fingerprint panel, the how-to card). [[70 Batches/2026-12-16 Robbery Places Playtest and Polish|2026-12-16 Robbery Places Playtest and Polish]]
+
+- **Captures in Play (2026-12-17):** `screen_capture` ignores its camera arguments in Play (the game's camera wins): pin the client camera with `BindToRenderStep` at Last + 10 (Scriptable) and unbind after. It takes about 10 s, so slow a timed effect down for the photo. It does not show `AlwaysOnTop` BillboardGuis (switch them off for a photo; they draw in game). [[70 Batches/2026-12-17 Realistic Injuries Purple Gore Injury Clips Throwables|2026-12-17 Realistic Injuries Purple Gore Injury Clips Throwables]]

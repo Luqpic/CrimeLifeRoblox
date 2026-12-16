@@ -70,6 +70,9 @@ Finishers.FPS = FinisherMoves.FPS
 Finishers.MOVES = FinisherMoves.MOVES
 Finishers.PROP_FALLBACK = "Baseball Bat" -- ServerStorage.Weapons: in the hand of a player who owns no melee weapon
 local Downed = require(script.Parent:WaitForChild("Downed")) :: any
+-- Finishers draw blood too (2026-12-17, developer: "Apply for finishers too"): the killing blow's wound, and a blade's
+-- may take an arm or a leg (Enemy.Scripts.Injuries.finish). The chokehold stays clean (a silent kill).
+local Injuries = require(script.Parent:WaitForChild("Injuries")) :: any
 local MELEE_ATTRIBUTE = "meleeHitEffect" -- (Blaster.Constants.MELEE_HIT_EFFECT_ATTRIBUTE: set on every melee weapon)
 
 -- Has the enemy not noticed the player? An EnemyAI with no target, or searching (it lost sight; 2026-11-21, developer:
@@ -507,6 +510,7 @@ local function finisher(player: Player, humanoid: Humanoid, enemyRoot: BasePart,
 		return root.Parent ~= nil and own.Health > 0 and model.Parent ~= nil
 	end, function()
 		launch(function()
+			Injuries.finish(humanoid, armed, player, "Finish")
 			kill(player, humanoid, "Finish")
 		end, humanoid, enemyRoot, enemyTrack, move, -dir, playerCFrame.RightVector)
 	end, function()
@@ -569,6 +573,7 @@ local function stomp(player: Player, humanoid: Humanoid, model: Model, root: Bas
 		return root.Parent ~= nil and own.Health > 0 and model.Parent ~= nil
 	end, function()
 		if humanoid.Health > 0 then
+			Injuries.finish(humanoid, nil, player, "Stomp")
 			kill(player, humanoid, "Stomp")
 		end
 	end, function()
@@ -670,6 +675,7 @@ function Finishers.npcFinish(ai: any, humanoid: Humanoid): boolean
 			return root.Parent ~= nil and own.Health > 0 and model.Parent ~= nil
 		end, function()
 			if humanoid.Health > 0 then
+				Injuries.finish(humanoid, nil, character, "Stomp")
 				npcKill(character, humanoid, "Stomp")
 			end
 		end, function()
@@ -727,6 +733,7 @@ function Finishers.npcFinish(ai: any, humanoid: Humanoid): boolean
 		return root.Parent ~= nil and own.Health > 0 and model.Parent ~= nil
 	end, function()
 		launch(function()
+			Injuries.finish(humanoid, if move.unarmed then nil else ai.weapon, character, "Finish")
 			npcKill(character, humanoid, "Finish")
 		end, humanoid, enemyRoot, enemyTrack, move, -dir, ownCFrame.RightVector)
 	end, function()

@@ -60,6 +60,9 @@ Schema.template = {
 	-- Crew B5 (2026-12-06): the member in training ("" none) and when it is done (os.time()).
 	crewTrainKey = "",
 	crewTrainEnds = 0,
+	-- The Gore setting (2026-12-17, picker "Setting, on by default"): true hides the purple blood, wounds and cut limbs
+	-- on this player's screen (player attribute GoreOff; Persistence.Scripts.GoreSetting, GoreClient).
+	goreOff = false,
 }
 
 -- Values that are COMPUTED from something else and must never be written.

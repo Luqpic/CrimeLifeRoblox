@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, civilians, npc-ai, dialogue, animation]
-updated: 2026-12-08
+updated: 2026-12-17
 sources: ["[[2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]", "70 Batches/2026-12-03 Eight Bug Fixes and Street Civilians.md", "70 Batches/2026-12-03 Civilians Round 2 Weapons Cars.md", "CrimeLifeRoblox/CityScripts/ServerScriptService.Civilians.CivilianService.luau", "CrimeLifeRoblox/CityScripts/ServerScriptService.Civilians.AvatarPool.luau", "CrimeLifeRoblox/CityScripts/StarterPlayer.StarterPlayerScripts.CivilianClient.luau"]
 ---
 
@@ -132,3 +132,6 @@ Developer: Criminal Life's ragdoll civilians (pickers: thrown by cars, knocked d
 - `MODES.film` / `CivilianService.film(at, seconds)`: up to `FILM_MAX` 4 calm, standing civilians within `FILM_RANGE` 45 studs, holding nothing but a backpack and in sight, face the finisher, play CivFilm (137966278538313) with a phone in both hands (`FILM_GRIP`), shout a `LINES.film` line, flash (PointLight 0.15 s, shutter 9113678227) every 0.5 to 1.6 s, then flee. `crime` never picks a filming civilian to call the cops.
 - `HEADS` are Roblox's own dynamic heads (developer: "I prefer they use the ones under roblox").
 - The 12 robbery workers' limbs carry the head's skin tone (they were grey, 127, 127, 127, under a tinted head: the "grey arms when robbed"). [[70 Batches/2026-12-08 Late Grey Arms Roblox Heads Ten Finishers Optimisation|2026-12-08 Late Grey Arms Roblox Heads Ten Finishers Optimisation]]
+
+## Injuries (2026-12-17)
+Civilians and robbery workers take wounds, limb loss and the injury clips like anyone ([[Injuries and Gore]]); a shot civilian holds a torso or leg wound with the hand on that side; one who loses an arm plays ArmLoss and the maimed run and bleeds out after 25 s; faces scream, hurt, terror and the dead face (`Crew.Faces.injury`). [[70 Batches/2026-12-17 Realistic Injuries Purple Gore Injury Clips Throwables|2026-12-17 Realistic Injuries Purple Gore Injury Clips Throwables]]

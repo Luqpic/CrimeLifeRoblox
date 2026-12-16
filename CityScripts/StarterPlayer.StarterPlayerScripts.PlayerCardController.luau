@@ -175,10 +175,40 @@ local function openCard(target: Player)
 		if mirrored and mirrored:IsA("TextLabel") then
 			mirrored.Text = "SOUND CREDITS"
 		end
+		-- GORE on/off beside it (2026-12-17, picker "Setting, on by default"; saved: Persistence.Scripts.GoreSetting):
+		-- the row splits in two, 10 px apart
+		local row, size = challenge.Position, challenge.Size
+		credits.Size = UDim2.new(0.5, (size.X.Offset - 10) / 2, size.Y.Scale, size.Y.Offset)
+		local goreButton = credits:Clone()
+		goreButton.Name = "GoreButton"
+		goreButton.Position = UDim2.new(0.5, row.X.Offset + size.X.Offset / 2 + 5, row.Y.Scale, row.Y.Offset)
+		local function goreText()
+			local text = if player:GetAttribute("GoreOff") == true then "GORE: OFF" else "GORE: ON"
+			if goreButton:IsA("TextButton") then
+				goreButton.Text = text
+			end
+			local kit = goreButton:FindFirstChild("KitText", true)
+			if kit and kit:IsA("TextLabel") then
+				kit.Text = text
+			end
+		end
+		goreText()
+		local watch = player:GetAttributeChangedSignal("GoreOff"):Connect(goreText)
+		goreButton.Destroying:Once(function()
+			watch:Disconnect()
+		end)
 		credits.Parent = challenge.Parent
+		goreButton.Parent = challenge.Parent
 		Effects.bind(credits)
+		Effects.bind(goreButton)
 		credits.Activated:Connect(function()
 			showCredits(card)
+		end)
+		goreButton.Activated:Connect(function()
+			local remote = ReplicatedStorage.Combat.Remotes:FindFirstChild("SetGore") :: RemoteEvent?
+			if remote then
+				remote:FireServer(player:GetAttribute("GoreOff") ~= true)
+			end
 		end)
 	end
 	local combatRecord = card:WaitForChild("CombatRecord")
