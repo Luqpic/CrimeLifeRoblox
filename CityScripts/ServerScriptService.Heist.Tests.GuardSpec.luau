@@ -5,7 +5,13 @@ return function()
 	local BankInstance = TestRunner.freshRequire(game.ServerScriptService.Heist.BankInstance)
 	local Config = TestRunner.freshRequire(game.ReplicatedStorage.HeistShared.Config)
 	local Combat = require(game.ReplicatedStorage.Enemy.Combat)
+	local FarSleep = require(game.ServerScriptService.Enemy.Scripts.FarSleep)
 	local suite = TestRunner.new("Guard")
+	-- Far sleep (2026-12-17 night): these posts stand far from every player, where a passive guard would sleep off its
+	-- beat; here a player is always near (this fresh copy only), except in the far sleep spec
+	GuardPost._farAway = function()
+		return false
+	end
 	-- The session-only lifecycle (the Bank's before 2026-11-20, still the one without GuardsAlwaysPosted).
 	local sessionOnly = table.clone(Config)
 	sessionOnly.GuardsAlwaysPosted = nil
@@ -577,6 +583,36 @@ return function()
 		local beat = post._walkGoal or post._walkDone
 		expect.truthy(beat ~= nil and (beat - marker.Position).Magnitude <= 14 + 1e-6, "no robber in sight: still a beat round the post")
 		expect.equal(post._humanoid.WalkSpeed, post._walkSpeed, "at its own speed")
+		post:Destroy()
+		marker:Destroy()
+		floor:Destroy()
+	end)
+
+	suite:test("far sleep: a passive guard with no player near stands anchored off its beat; a robbery wakes it", function(expect)
+		local marker = tempMarker(Vector3.new(0, 4000, 0))
+		local floor = tempMarker(Vector3.new(0, 3999, 0))
+		floor.Size = Vector3.new(40, 1, 40)
+		local state = "Idle"
+		local noCover = table.clone(Config)
+		noCover.Tags = {}
+		local post = GuardPost.new(marker, { config = noCover, now = function() return 100 end,
+			bank = { GetState = function() return state end },
+			spawnGuard = function() return rig(false) end })
+		post._candidates = function() return {} end
+		post._farAway = function() return true end -- nobody near
+		post:Update()
+		local root = post._guard.PrimaryPart
+		expect.truthy(FarSleep.asleep(root) and root.Anchored, "asleep and anchored")
+		expect.equal(post._walkGoal, nil, "off its beat")
+		post._farAway = function() return false end -- a player walks up
+		post:Update()
+		expect.truthy(not FarSleep.asleep(root) and not root.Anchored, "a player near wakes it")
+		post._farAway = function() return true end
+		post:Update()
+		expect.truthy(FarSleep.asleep(root), "asleep again once alone")
+		state = "Active"
+		post:Update()
+		expect.truthy(not FarSleep.asleep(root) and not root.Anchored, "a robbery wakes it")
 		post:Destroy()
 		marker:Destroy()
 		floor:Destroy()

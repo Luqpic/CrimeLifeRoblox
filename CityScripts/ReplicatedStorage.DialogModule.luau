@@ -294,13 +294,33 @@ end
 ------------------------------------------------------------------------------------------------ prompts: never from behind
 -- Every NPC prompt (tag NPCprompt) shows only while no conversation is open, and a registered NPC's only while you are in
 -- front of it. Checked a few times a second.
+-- (2026-12-17 night optimisation: a prompt further than its own reach is left as it is; it cannot show from there, and
+-- it is checked again as you come near)
+local function promptAt(prompt: ProximityPrompt): Vector3?
+	local holder = prompt.Parent
+	if holder and holder:IsA("Attachment") then
+		return holder.WorldPosition
+	elseif holder and holder:IsA("BasePart") then
+		return holder.Position
+	elseif holder and holder:IsA("Model") then
+		return holder:GetPivot().Position
+	end
+	return nil
+end
+
 local function refreshPrompts()
 	local seen: { [ProximityPrompt]: boolean } = {}
+	local me = playerRoot()
+	local mine = me and me.Position
 	local function check(prompt: ProximityPrompt)
 		if seen[prompt] then
 			return
 		end
 		seen[prompt] = true
+		local at = mine and promptAt(prompt)
+		if at and (at - mine).Magnitude > prompt.MaxActivationDistance + 8 then
+			return
+		end
 		local self = registry[prompt]
 		-- `blocked`: the owner turned this NPC's talk off (a civilian holding a grudge against you)
 		local want = current == nil and (self == nil or (not self.blocked and inFront(self)))
@@ -331,11 +351,33 @@ end)
 -- AnimationConstraint's Attachment0), found again when the NPC streams in.
 local ShoulderCamera = require(ReplicatedStorage:WaitForChild("Blaster"):WaitForChild("Scripts"):WaitForChild("ShoulderCamera"))
 
+-- (2026-12-17 night optimisation: every registered NPC in the city was looked up each frame; now only those near enough
+-- to look at you, or with the head still turned, picked NEAR_EVERY s apart with NEAR_MARGIN studs to spare)
+local NEAR_EVERY, NEAR_MARGIN = 0.25, 12
+local nearNpcs: { any } = {}
+local nearAt = 0
 RunService.RenderStepped:Connect(function(dt: number)
 	local myChar = player.Character
 	local myHead = myChar and myChar:FindFirstChild("Head") :: BasePart?
 	local a = 1 - math.exp(-8 * dt)
-	for _, self in npcs do
+	local now = os.clock()
+	if now >= nearAt then
+		nearAt = now + NEAR_EVERY
+		table.clear(nearNpcs)
+		for _, self in npcs do
+			if self.npc.Parent then
+				local head = self.headPart
+				if not (head and head.Parent == self.npc) then
+					head = self.npc:FindFirstChild("Head") :: BasePart?
+					self.headPart = head
+				end
+				if self.posed or (myHead and head and (myHead.Position - head.Position).Magnitude < LOOK_RANGE + NEAR_MARGIN) then
+					table.insert(nearNpcs, self)
+				end
+			end
+		end
+	end
+	for _, self in nearNpcs do
 		if not self.npc.Parent then
 			continue
 		end

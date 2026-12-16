@@ -42,6 +42,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 local Workspace = game:GetService("Workspace")
 
 local AvatarPool = require(script.Parent.AvatarPool)
+local FarSleep = require(ServerScriptService.Enemy.Scripts.FarSleep)
 local DeathGrunt = require(ServerScriptService.Enemy.Scripts.DeathGrunt)
 local PoliceBrain = require(ServerScriptService.Wanted.PoliceBrain)
 local PolicePatrols = require(ServerScriptService.Wanted.PolicePatrols)
@@ -1289,6 +1290,7 @@ local function setMode(civ: any, mode: string, data: any?)
 	if civ.dead then
 		return
 	end
+	FarSleep.wake(civ.root) -- (any change of mode: on its feet again, MODES.normal)
 	-- down on the ground (MODES.down): a new fright waits until it is up again
 	if civ.mode == "down" and mode ~= "down" and mode ~= "downed"
 		and (civ.model:GetAttribute("IsRagdolled") or civ.model:GetAttribute("GettingUp")) then
@@ -1918,9 +1920,18 @@ MODES.normal = function(civ: any, token: number)
 		dropProp(civ)
 	end
 	if not near then
-		pause(civ, token, 3) -- nobody near: it stands (no pathfinding) until someone comes
+		-- nobody near: it stands (no pathfinding) until someone comes; 30 studs further out it also leaves the physics step
+		-- (2026-12-17 night, picker "Fewer NPCs far away": anchored, Enemy.Scripts.FarSleep; damage or a seat wakes it)
+		if not civ.seatSpot and FarSleep.far(here, ACTIVE + 30) then
+			FarSleep.sleep(civ.root, civ.humanoid)
+			if FarSleep.asleep(civ.root) then
+				updateLocomotion(civ) -- (stood still: the idle clip, not a walk in place; the loop skips sleepers)
+			end
+		end
+		pause(civ, token, 3)
 		return
 	end
+	FarSleep.wake(civ.root)
 	if civ.seedLoc and visit(civ, token) then
 		return
 	end
@@ -3243,7 +3254,7 @@ function CivilianService.start()
 		while true do
 			local dt = task.wait(0.15)
 			for _, civ in civs do
-				if not civ.dead then
+				if not civ.dead and not FarSleep.asleep(civ.root) then -- (asleep: anchored and standing, FarSleep)
 					-- a weld (a prop in the hand, a seat) hands the body back to auto ownership, and a nearby player's client
 					-- then ran it: the server's MoveTo stuttered at every waypoint and the jittery replicated speed flipped
 					-- the walk and run clips (measured 2026-12-03: 24 of 40 client-owned, 19 -> 0 -> 19 studs/s)

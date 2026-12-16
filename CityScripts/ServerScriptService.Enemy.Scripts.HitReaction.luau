@@ -87,15 +87,24 @@ RunService.PreSimulation:Connect(function(dt)
 			bodies[character] = nil
 			continue
 		end
+		-- (2026-12-17 night optimisation: a body leaves the loop once its springs have settled, about 0.4 s after the
+		-- last kick, instead of being stepped for the full 2 s; a big fight had 0.2 s of every 20 s here)
+		local moving = false
 		for name, spring in body.springs do
 			spring.speed += (-spring.angle * STIFF - spring.speed * DAMP) * step
 			spring.angle += spring.speed * step
+			if spring.angle.Magnitude > 0.002 or spring.speed.Magnitude > 0.02 then
+				moving = true
+			end
 			local joint = body.joints[name]
 			if joint and joint.Parent and joint.Enabled then
 				local a = spring.angle
 				joint.Transform = joint.Transform * CFrame.Angles(
 					math.clamp(a.X, -MAX_ANGLE, MAX_ANGLE), math.clamp(a.Y, -MAX_ANGLE, MAX_ANGLE), math.clamp(a.Z, -MAX_ANGLE, MAX_ANGLE))
 			end
+		end
+		if not moving then
+			bodies[character] = nil
 		end
 	end
 end)

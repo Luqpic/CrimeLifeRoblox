@@ -14,6 +14,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
 local Gore = require(ReplicatedStorage:WaitForChild("Combat"):WaitForChild("Gore"))
@@ -24,6 +25,12 @@ local RANGE = 150
 local MAX_MARKS = 40
 local MARK_LIFE = 30
 local FADE = 2
+-- Phones (2026-12-17 night, picker "Lower effects on phones"; a touch screen, as CityLife decides it): fewer, shorter
+-- marks, half the spray, no second spray out the far side, no streak on a flying limb, a trail drop every other step.
+local PHONE_MARKS, PHONE_LIFE, PHONE_SPRAY = 16, 15, 0.5
+local function phone(): boolean
+	return UserInputService.PreferredInput == Enum.PreferredInput.Touch
+end
 
 local function on(): boolean
 	return Gore.isOn(player)
@@ -40,7 +47,7 @@ folder.Name = "GoreMarks"
 folder.Parent = Workspace
 local marks: { BasePart } = {}
 
-local function mark(at: Vector3, normal: Vector3, texture: string, size: number, grow: number?)
+local function mark(at: Vector3, normal: Vector3, texture: string, size: number, grow: number?, life: number?)
 	local up = if math.abs(normal.Y) > 0.9 then Vector3.zAxis else Vector3.yAxis
 	local p = Instance.new("Part")
 	p.Name = "GoreMark"
@@ -58,7 +65,7 @@ local function mark(at: Vector3, normal: Vector3, texture: string, size: number,
 	decal.Parent = p
 	p.Parent = folder
 	table.insert(marks, p)
-	if #marks > MAX_MARKS then
+	while #marks > (if phone() then PHONE_MARKS else MAX_MARKS) do
 		local old = table.remove(marks, 1)
 		if old then
 			old:Destroy()
@@ -67,7 +74,7 @@ local function mark(at: Vector3, normal: Vector3, texture: string, size: number,
 	if grow then
 		TweenService:Create(p, TweenInfo.new(grow, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Size = full }):Play()
 	end
-	task.delay(MARK_LIFE, function()
+	task.delay(math.min(life or MARK_LIFE, if phone() then PHONE_LIFE else math.huge), function()
 		if not p.Parent then
 			return
 		end
@@ -154,6 +161,7 @@ local function burst(at: Vector3, dir: Vector3, style: string, scale: number)
 	local a = emitters()
 	a.WorldCFrame = CFrame.lookAt(at, at + dir) * CFrame.Angles(-math.pi / 2, 0, 0) -- (+Y, the emitters' Top, along dir)
 	local n = COUNT[style] or COUNT.shot
+	scale *= if phone() then PHONE_SPRAY else 1
 	;(a:FindFirstChild("Spray") :: ParticleEmitter):Emit(math.ceil(n[1] * scale))
 	;(a:FindFirstChild("Drops") :: ParticleEmitter):Emit(math.ceil(n[2] * scale))
 end
@@ -167,7 +175,7 @@ goreRemote.OnClientEvent:Connect(function(kind: unknown, at: unknown, normal: un
 	local below = surface(at, Vector3.new(0, -9, 0))
 	if kind == "hit" then
 		burst(at, normal, s, 1)
-		if s == "shot" then
+		if s == "shot" and not phone() then
 			burst(at + dir * 1.2, dir, s, 0.6) -- out the far side
 		end
 		if s ~= "bruise" and s ~= "blunt" then
@@ -215,10 +223,59 @@ CollectionService:GetInstanceAddedSignal("Corpse"):Connect(function(model)
 		poolUnder(torso, 4 + math.random() * 1.5)
 	end
 end)
+-- A body's stump leaves drops behind it as it runs or crawls (2026-12-17 night, picker "Bleeding trail"): a small
+-- splat each TRAIL_STEP studs it moves, for TRAIL_SECONDS after the cut, gone after TRAIL_LIFE s.
+local TRAIL_STEP, TRAIL_SECONDS, TRAIL_LIFE = 1.6, 25, 15
+local trails: { [BasePart]: { last: Vector3, untilT: number } } = {}
 CollectionService:GetInstanceAddedSignal(Gore.STUMP_TAG):Connect(function(cap)
 	if cap:IsA("BasePart") then
 		poolUnder(cap, if cap:GetAttribute("LimbSide") then 1.3 else 2.2)
+		if not cap:GetAttribute("LimbSide") then
+			trails[cap] = { last = cap.Position, untilT = os.clock() + TRAIL_SECONDS }
+		end
 	end
+end)
+task.spawn(function()
+	while true do
+		task.wait(0.25)
+		local now = os.clock()
+		for cap, t in trails do
+			if not cap.Parent or now > t.untilT then
+				trails[cap] = nil
+			elseif on() and (cap.Position - t.last).Magnitude >= TRAIL_STEP * (if phone() then 2 else 1) and near(cap.Position) then
+				t.last = cap.Position
+				local below = surface(cap.Position + Vector3.new(0, 0.5, 0), Vector3.new(0, -9, 0))
+				if below and below.Normal.Y > 0.6 then
+					mark(below.Position, below.Normal, Gore.TEXTURE.Splat, 0.55 + math.random() * 0.35, nil, TRAIL_LIFE)
+				end
+			end
+		end
+	end
+end)
+
+-- A cut piece flying off: a purple streak for its first second and a half (picker "Limbs fly with the blow").
+CollectionService:GetInstanceAddedSignal(Gore.SEVERED_TAG):Connect(function(piece)
+	if not (piece:IsA("BasePart") and on() and near(piece.Position)) or phone() then
+		return
+	end
+	local a0, a1 = Instance.new("Attachment"), Instance.new("Attachment")
+	local half = math.max(piece.Size.X, piece.Size.Y, piece.Size.Z) * 0.3
+	a0.Position, a1.Position = Vector3.new(0, half, 0), Vector3.new(0, -half, 0)
+	a0.Parent, a1.Parent = piece, piece
+	local trail = Instance.new("Trail")
+	trail.Attachment0, trail.Attachment1 = a0, a1
+	trail.Color = ColorSequence.new(Gore.DROP, Gore.DARK)
+	trail.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.15), NumberSequenceKeypoint.new(1, 1) })
+	trail.Lifetime = 0.3
+	trail.LightInfluence = 1
+	trail.Parent = piece
+	task.delay(1.5, function()
+		trail.Enabled = false
+		task.wait(0.4)
+		trail:Destroy()
+		a0:Destroy()
+		a1:Destroy()
+	end)
 end)
 
 ------------------------------------------------------------------------------------------------ Gore off

@@ -187,7 +187,7 @@ local STAND = ASSETS:WaitForChild("PigeonStand") :: Model
 local FLY = ASSETS:WaitForChild("PigeonFly") :: Model
 
 -- one bird: its model is placed from a root CFrame each frame
-type Bird = { model: Model, root: CFrame, peck: number, nextMove: number, vel: Vector3? }
+type Bird = { model: Model, root: CFrame, peck: number, nextMove: number, vel: Vector3?, shown: CFrame? }
 
 local function newBird(root: CFrame, parent: Instance): Bird
 	local m = STAND:Clone()
@@ -197,11 +197,15 @@ local function newBird(root: CFrame, parent: Instance): Bird
 end
 
 local PECK = CFrame.Angles(math.rad(-35), 0, 0)
+-- (2026-12-17 night optimisation: a standing bird is moved only when its pose changes, not every frame; the flocks'
+-- PivotTo was the client's largest frame cost in a profile)
 local function pose(b: Bird, now: number)
-	if b.vel then
-		b.model:PivotTo(b.root * CFrame.new(0, math.sin(now * 18) * 0.12, 0))
-	else
-		b.model:PivotTo(if b.peck > now then b.root * PECK else b.root)
+	local cf = if b.vel then b.root * CFrame.new(0, math.sin(now * 18) * 0.12, 0)
+		elseif b.peck > now then b.root * PECK
+		else b.root
+	if cf ~= b.shown then
+		b.shown = cf
+		b.model:PivotTo(cf)
 	end
 end
 

@@ -44,6 +44,7 @@ local Throwables = require(ServerScriptService.Enemy.Scripts.Throwables)
 local Arrests = require(ServerScriptService.Wanted.Arrests)
 local Clips = require(ReplicatedStorage.Combat.Clips)
 local HeldProps = require(ReplicatedStorage.HeldProps)
+local FarSleep = require(ServerScriptService.Enemy.Scripts.FarSleep)
 
 local taggedEvent = ServerScriptService.Blaster.Events.Tagged
 
@@ -2120,6 +2121,33 @@ function EnemyAI:_thinkSearch(now: number)
 	end
 end
 
+-- Far sleep (2026-12-17 night, picker "Fewer NPCs far away"; Enemy.Scripts.FarSleep): true while this enemy sleeps,
+-- anchored and not thinking. Calm is patrolling with no target, no owner to follow (crew) and on its own feet; it is
+-- looked at once a second, and damage or a seat wakes it at once (FarSleep).
+function EnemyAI:_farAsleep(now: number): boolean
+	local root = self.rootPart
+	local asleep = FarSleep.asleep(root)
+	if not asleep and now < (self.sleepCheckAt or 0) then
+		return false
+	end
+	self.sleepCheckAt = now + 1
+	local calm = self.state == STATE.Patrol and self.target == nil and not self.follow and self.humanoid.Health > 0
+		and not self.character:GetAttribute("Downed") and not self.character:GetAttribute("IsRagdolled")
+	if calm and FarSleep.want(root.Position, asleep) then
+		if not asleep then
+			self:_stopMoving()
+			FarSleep.sleep(root, self.humanoid)
+			self.lastSpeedPosition = root.Position -- (stands: the idle clip)
+			self:_updateLocomotionAnimation()
+		end
+		return FarSleep.asleep(root)
+	end
+	if asleep then
+		FarSleep.wake(root)
+	end
+	return false
+end
+
 function EnemyAI:think(now: number)
 	if self.destroyed or self.state == STATE.Dead then
 		return
@@ -2420,6 +2448,10 @@ function EnemyAI._ensureScheduler()
 				continue
 			end
 			if now < enemy.nextThinkTime or enemy.thinking then
+				continue
+			end
+			if enemy:_farAsleep(now) then -- (looked at again in a second)
+				enemy.nextThinkTime = now + 1
 				continue
 			end
 

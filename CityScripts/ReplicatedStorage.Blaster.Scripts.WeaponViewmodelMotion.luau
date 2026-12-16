@@ -324,6 +324,13 @@ function Motion:equip()
 	self.equipAge=0
 end
 
+-- The draw run backwards (2026-12-17 night, picker "a matching draw and put-away motion in first person"): the weapon
+-- drops out of view over `seconds` (ViewModelController holds the viewmodel that long after an unequip).
+function Motion:putAway(seconds)
+	self.swing=nil self.reloadState=nil self.recover=nil self.equipAge=nil self.aimTarget=0
+	self.putAge=0 self.putTime=math.max(seconds,.05)
+end
+
 function Motion:setAiming(value)
 	self.aimTarget=if value and self.kind~="melee" then 1 else 0
 end
@@ -385,6 +392,12 @@ function Motion:step(dt,speed,sprinting)
 		p.Body=sample({{0,drawPoses[self.kind]},{.65,pose(0,.035,-.055,3,-1,-3)},{1,I}},t)
 		p.LeftArm=sample({{0,pose(-.12,-.12,.15,14,-12,-12)},{.8,I},{1,I}},t)
 		if t>=1 then self.equipAge=nil end
+	end
+	if self.putAge then
+		self.putAge+=dt
+		local t=math.min(self.putAge/self.putTime,1)
+		p.Body=sample({{0,I},{.35,pose(0,.035,-.055,3,-1,-3)},{1,drawPoses[self.kind]}},t,true)
+		p.LeftArm=sample({{0,I},{.2,I},{1,pose(-.12,-.12,.15,14,-12,-12)}},t,true)
 	end
 	local r=self.reloadState
 	if r then
@@ -470,7 +483,7 @@ function Motion:reset()
 	self.active=false
 	self.clock=0 self.stride=0 self.aim=0 self.aimTarget=0 self.sprint=0 self.move=0
 	self.recoil=0 self.recoilVelocity=0 self.lastShot=-100
-	self.swing=nil self.reloadState=nil self.recover=nil self.equipAge=nil self.poses={}
+	self.swing=nil self.reloadState=nil self.recover=nil self.equipAge=nil self.putAge=nil self.poses={}
 	for _,data in self.joints do data.joint.C0=data.original data.joint.Transform=data.transform end
 end
 

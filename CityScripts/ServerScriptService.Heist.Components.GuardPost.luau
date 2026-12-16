@@ -17,6 +17,7 @@ local locomotionAnimations = require(ReplicatedStorage.Movement.Scripts.locomoti
 local templateConfig = require(ReplicatedStorage.Enemy.templateConfig)
 local EditRig = require(ServerScriptService.Heist.EditRig)
 local EnemyAI = require(ServerScriptService.Enemy.Scripts.EnemyAI) :: any
+local FarSleep = require(ServerScriptService.Enemy.Scripts.FarSleep)
 local Tactics = require(ServerScriptService.Enemy.Scripts.Tactics)
 local Rivals = require(ReplicatedStorage.Crew.Rivals)
 
@@ -845,6 +846,12 @@ function GuardPost:_staggered(target): boolean
 	return typeof(stunnedUntil) == "number" and os.clock() < stunnedUntil + self.config.GuardFireInterval
 end
 
+-- No player near enough to keep a passive guard awake (FarSleep). A method so the specs, whose posts stand far from
+-- every player, can stand one near.
+function GuardPost:_farAway(at: Vector3, asleep: boolean): boolean
+	return FarSleep.want(at, asleep)
+end
+
 function GuardPost:Update()
 	local active = self.bank:GetState() == "Active"
 	if not active then
@@ -869,8 +876,25 @@ function GuardPost:Update()
 	-- it walks its beat.
 	if not active and not self:_anyProvoked() and not self:_anyWantedNear() then
 		self:_track(nil)
+		-- Far sleep (2026-12-17 night, picker "Fewer NPCs far away"; Enemy.Scripts.FarSleep): a passive guard with no
+		-- player near stands anchored, off its beat, until one comes (or it is hurt)
+		local asleep = FarSleep.asleep(root)
+		if self._humanoid and self:_farAway(root.Position, asleep) then
+			if not asleep then
+				self:_endWalk()
+				FarSleep.sleep(root, self._humanoid)
+			end
+			if FarSleep.asleep(root) then
+				return
+			end
+		elseif asleep then
+			FarSleep.wake(root)
+		end
 		self:_patrol(now)
 		return
+	end
+	if FarSleep.asleep(root) then -- (a robbery, a provocation or a wanted player near: awake at once)
+		FarSleep.wake(root)
 	end
 	local candidates = self:_candidates()
 

@@ -135,3 +135,7 @@ Developer: Criminal Life's ragdoll civilians (pickers: thrown by cars, knocked d
 
 ## Injuries (2026-12-17)
 Civilians and robbery workers take wounds, limb loss and the injury clips like anyone ([[Injuries and Gore]]); a shot civilian holds a torso or leg wound with the hand on that side; one who loses an arm plays ArmLoss and the maimed run and bleeds out after 25 s; faces scream, hurt, terror and the dead face (`Crew.Faces.injury`). [[70 Batches/2026-12-17 Realistic Injuries Purple Gore Injury Clips Throwables|2026-12-17 Realistic Injuries Purple Gore Injury Clips Throwables]]
+
+## Far sleep, bruises (2026-12-17 night)
+- `MODES.normal`: a walker with no seat spot and no player within ACTIVE + 30 studs sleeps (`Enemy.Scripts.FarSleep`: anchored, out of physics) before its pause, its clip set to idle once (the 0.15 s locomotion loop skips sleepers, and a sleeper 290 to 512 studs off is still streamed in: it walked in place without it); a player near or `setMode` wakes it.
+- Civilians bruise from melee, finishers and cars like every NPC ([[Injuries and Gore]]). [[70 Batches/2026-12-17 Realistic Limbs Decapitation Bruises Equip Clips Optimisation|2026-12-17 Realistic Limbs Decapitation Bruises Equip Clips Optimisation]]

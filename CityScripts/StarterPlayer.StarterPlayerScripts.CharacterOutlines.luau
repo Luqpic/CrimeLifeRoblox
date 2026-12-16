@@ -86,6 +86,12 @@ workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(function()
 	end
 end)
 
+-- (2026-12-17 night optimisation: a character keeps its outline while it stays among the nearest LIMIT; the pool was
+-- handed out again in distance order every EVERY s, so in a fight the outlines swapped bodies all the time, and colours
+-- were written even when they had not changed)
+local holder: { [Model]: Highlight } = {}
+local free: { Highlight } = table.clone(pool)
+local wanted: { [Model]: boolean } = {}
 local near: { { model: Model, d: number } } = {}
 while true do
 	local camera = workspace.CurrentCamera
@@ -116,19 +122,37 @@ while true do
 			return a.d < b.d
 		end)
 	end
-	for i, h in pool do
-		local entry = near[i]
-		if entry then
-			local look = LOOK[sideOf(entry.model)]
-			if h.Adornee ~= entry.model then
-				h.Adornee = entry.model
-			end
-			h.OutlineColor = look[1]
-			h.OutlineTransparency = look[2]
-			h.Enabled = true
-		elseif h.Enabled then
+	table.clear(wanted)
+	for i = 1, math.min(LIMIT, #near) do
+		wanted[near[i].model] = true
+	end
+	for model, h in holder do
+		if not wanted[model] then
+			holder[model] = nil
 			h.Enabled = false
 			h.Adornee = nil
+			table.insert(free, h)
+		end
+	end
+	for model in wanted do
+		local h = holder[model]
+		if not h then
+			h = table.remove(free)
+			if not h then
+				break
+			end
+			holder[model] = h
+			h.Adornee = model
+		end
+		local look = LOOK[sideOf(model)]
+		if h.OutlineColor ~= look[1] then
+			h.OutlineColor = look[1]
+		end
+		if h.OutlineTransparency ~= look[2] then
+			h.OutlineTransparency = look[2]
+		end
+		if not h.Enabled then
+			h.Enabled = true
 		end
 	end
 	task.wait(EVERY)

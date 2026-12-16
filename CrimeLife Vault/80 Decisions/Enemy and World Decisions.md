@@ -1,7 +1,7 @@
 ---
 type: decision
 tags: [decision, enemies, npc, movement]
-updated: 2026-12-11
+updated: 2026-12-17
 sources: ["[[2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Enemy-Roster-Rework-3-New-Recruits.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Sprint-Landing-Dead-Stop.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-All-Landings-Dead-Stop.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Quest-Givers-Law-Enforcement-Outfits.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Miss-Tracers-And-Spawn-Cap.md"]
 ---
 
@@ -102,3 +102,9 @@ Calls about enemies, NPCs and how the player moves. The code is in [[Enemies and
 ## Jump and fall by attribute (2026-12-11, later)
 - Picker "Jump + fall for all crew": through `EnemyAI`'s `AnimJump` / `AnimFall`, so any NPC can have them; the crew's come from `Crew.Config.JUMP`.
 - Street doubles: the map's own low-poly hydrant and bin win over the Creator Store copies ("stick with the original low poly designs"). [[70 Batches/2026-12-11 Ryder Crew Jumps Street Originals Soft Alarm Car Unstick OBT Driving Carry|2026-12-11 Ryder Crew Jumps Street Originals Soft Alarm Car Unstick OBT Driving Carry]]
+
+## Far sleep and the phone effects tier (2026-12-17 night)
+[[70 Batches/2026-12-17 Realistic Limbs Decapitation Bruises Equip Clips Optimisation|2026-12-17 Realistic Limbs Decapitation Bruises Equip Clips Optimisation]]
+- Picked for the lag: "Code and effects first", "Lower effects on phones", "Fewer NPCs far away" (not shorter-lived bodies); lag felt in "Big fights".
+- Far sleep: SLEEP 560, WAKE 520 studs (outside the 512 streaming radius; a gap so a body at the edge does not flicker). Only calm NPCs (patrol, no target, not hurt, not seated); any damage wakes. Anchoring, not despawning: the city keeps its people.
+- The phone tier follows `UserInputService.PreferredInput` Touch (CityLife's rule), not `TouchEnabled`: 16 blood marks, 15 s, half the spray, no streaks, half the hit sparks.

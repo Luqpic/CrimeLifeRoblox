@@ -90,8 +90,10 @@ NpcHit.OnClientEvent:Connect(function(model: Model, partName: string, dir: Vecto
 	local a = effects()
 	local away = -dir
 	a.WorldCFrame = CFrame.lookAt(at, at + away) * CFrame.Angles(-math.pi / 2, 0, 0) -- emit back toward the shooter
-	;(a:FindFirstChild("Sparks") :: ParticleEmitter):Emit(6 + t * 5)
-	;(a:FindFirstChild("Dust") :: ParticleEmitter):Emit(3 + t * 2)
+	-- (half on a touch screen: 2026-12-17 night, picker "Lower effects on phones")
+	local k = if game:GetService("UserInputService").PreferredInput == Enum.PreferredInput.Touch then 0.5 else 1
+	;(a:FindFirstChild("Sparks") :: ParticleEmitter):Emit(math.ceil((6 + t * 5) * k))
+	;(a:FindFirstChild("Dust") :: ParticleEmitter):Emit(math.ceil((3 + t * 2) * k))
 	if melee ~= true then
 		sound(SOUNDS.thud, at, 0.6 + 0.2 * t) -- (0.45 + 0.2 t until 2026-12-12: the thud now carries a punch layer, "a stronger feedback")
 	end

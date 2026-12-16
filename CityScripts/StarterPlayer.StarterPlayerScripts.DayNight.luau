@@ -188,7 +188,17 @@ local shownText = ""
 
 -- Loop --------------------------------------------------------------------------------------------------------------
 local rain = 0
-RunService.RenderStepped:Connect(function(dt)
+-- (2026-12-17 night optimisation: the light is set 10 times a second, not every frame; a 24-minute day moves the sun
+-- 0.025 degrees in that time, and the twenty Lighting writes a frame were the client's third largest cost)
+local APPLY_EVERY = 0.1
+local since = APPLY_EVERY
+RunService.RenderStepped:Connect(function(frameDt)
+	since += frameDt
+	if since < APPLY_EVERY then
+		return
+	end
+	local dt = since
+	since = 0
 	local clock = DayCycle.clockAt(Workspace:GetServerTimeNow(), Workspace:GetAttribute("DayOffset") or 0)
 	local wantRain = if Workspace:GetAttribute("Weather") == "Rain" then 1 else 0
 	rain += math.clamp(wantRain - rain, -dt / 6, dt / 6)

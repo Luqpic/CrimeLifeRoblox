@@ -11,3 +11,4 @@ Drawn by `tools/vfx/gore_textures.py`, uploaded with the Studio MCP `upload_imag
 | GoreDrop.png | rbxassetid://137924374677683 |
 | GoreSpray.png | rbxassetid://81829594914281 |
 | GoreStump.png | rbxassetid://91382507621086 |
+| GoreBruise.png | rbxassetid://131182268416708 |

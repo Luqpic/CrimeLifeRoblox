@@ -141,6 +141,14 @@ Details: [[2026-11-20 Combat Feel]].
 
 See [[Batch Log]].
 
+## Far sleep (2026-12-17 night)
+`ServerScriptService.Enemy.Scripts.FarSleep` (picker "Fewer NPCs far away"): a calm NPC with no player root within SLEEP 560 studs stands anchored (out of physics), its root marked `FarAsleep`; it wakes (unanchored, server-owned again) within WAKE 520, on any HealthChanged, a seat, or leaving the Workspace. `sleep` skips a root anchored by design, a dead body and a seated one; `wake` only undoes its own sleep.
+- `EnemyAI:_farAsleep(now)`, checked once a second before the scheduler spawns a think: calm = Patrol, no target, no follow, alive, not Downed, not a ragdoll. A sleeper skips its think (next in 1 s). An `investigate` (police dispatch, PolicePatrols' respond) sets Search, which wakes it.
+- `GuardPost`: a passive guard (no robbery, not provoked, no wanted player near) ends its walk and sleeps; anything else wakes it. `GuardPost:_farAway` is a method so the heist specs can stand a player near.
+- `PolicePatrols` starts no leg for a sleeping officer.
+- `HitReaction`: a body leaves the spring loop once settled (about 0.4 s after the last kick), not after 2 s.
+- Measured in a fixed 16-enemy fight: server Lua 3.44 to 2.84 s per 20 s, physics 7.74 to 6.85 ms, 80 asleep. [[70 Batches/2026-12-17 Realistic Limbs Decapitation Bruises Equip Clips Optimisation|2026-12-17 Realistic Limbs Decapitation Bruises Equip Clips Optimisation]]
+
 ## Open space, hit springs on the server (2026-12-02 night)
 `EnemyAI._openness(at, dir, reach)` / `_faceOpen(avoid?)`: patrol dwell glances (every 1.4 to 3 s), the search look-around and patrol destinations (the most open of 5) all turn toward open space, so officers no longer face walls; walking releases the facing (`_releaseFacing`). Police: an idle earpiece touch every 25 to 60 s (half the time), callouts on spotting, losing, reloading, an officer down and the suspect down (`PoliceBrain.say`), the squad roles in `_thinkAttack`, and `onDamagedBy` tells `PoliceBrain.onOfficerShot` before the retaliation check.
 `Enemy.Scripts.HitReaction` now kicks joint springs on the server (`PreSimulation`, neck, waist, shoulders, knees; stiffness 170, damping 13, kick by tier x9, max 55°, 2 s per body): a client `Transform` on a server-owned rig shows nothing (see [[Physics and Character Traps]]). `react(humanoid, from, weapon, isHeadshot, part?, point?)`; each hit goes to players within 150 through `Enemy.NpcHit` for `NpcHitReact` (sparks, dust, thud 9113568338, a grunt 118159008749338 at most every 1.3 s). Measured: torso lean 22° on a hit against 8° idle. [[2026-12-02 Police Squad AI Golden Hour Robbery Triggers]]

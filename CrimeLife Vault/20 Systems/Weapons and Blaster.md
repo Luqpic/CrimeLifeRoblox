@@ -95,6 +95,7 @@ Details: [[2026-11-20 Readable Gunfights and Level Toughness]].
 The ammo card's bullet is a child of the card (48 px, left), hidden for melee. `UI.Panels` returns every HUD piece it sent away, across duplicate ReticleGui/BlasterGui (one per weapon), so a weapon got while a panel was open keeps its crosshair and card. [[2026-12-01 Drag Previews NPC Chat Thread Puzzle Fixes Red Errors]]
 
 ## History
+- 2026-12-17 (night): draw and put-away clips per gun type, blade and blunt; the four reach ids restored. [[70 Batches/2026-12-17 Realistic Limbs Decapitation Bruises Equip Clips Optimisation|2026-12-17 Realistic Limbs Decapitation Bruises Equip Clips Optimisation]]
 - 2026-12-02 (night): category clips for AutoRifle, Pistol, Shotgun, Launcher and the new sprint (`Blaster.CategoryClips`, `CharacterAnimationController`, `BackHolsterClient`; see the section above). [[2026-12-02 Weapon Clips Per Category and Sprint Remake]]
 - 2026-12-01 (night): ammo bullet, crosshair after panels. [[2026-12-01 Drag Previews NPC Chat Thread Puzzle Fixes Red Errors]]
 - 2026-12-01 (evening): aim lean and back holster fit. [[2026-12-01 Outline Weight Hex Stats Avatar Frame Car Prompts]]
@@ -149,6 +150,25 @@ Third-person clips per gun category, made with the animate-roblox-characters ski
 - **AutoRifle / Shotgun / Launcher:** bladed (chest turned 50 deg), high-ready Hold, the left hand at its furthest clean reach (rifle: the magazine well; shotgun: just ahead of the trigger guard, pump stroke 0.3; RPG: under the tube). Reloads: rifle magazine swap (no handle rack), shotgun one shell per call, RPG mimed (rocket pushed along the tube; it loads 6 studs ahead).
 - **Pistol:** Hold a low one-handed carry, Aim a two-handed raise (developer: "hands down ... only when you aim (hands up)"); `RaiseToShoot`. Reload racks the slide from its left flank. Since 2026-12-05 late the Hold (92236529238673) keys the torso, head and right arm only (`make_ks.py` mask `upper_r`): the left arm swings with the walk (developer: "the left hand stays stagnant while you walk with a pistol"). [[70 Batches/2026-12-05 Late Stomp Crawl Pose Finisher Sounds Pistol Walk|2026-12-05 Late Stomp Crawl Pose Finisher Sounds Pistol Walk]]
 Play check (local file): all 30 clips load; draws, holds, Aim, Fire / FirePump (Remington pumps, Benelli does not), reloads (shells chain), raise to shoot, armed sprint in step with the legs.
+
+## Draw and put-away clips (2026-12-17 night)
+The developer: "the weapons just slide in and out". The cause: the 2026-12-09 sound overhaul put sound ids into `BackHolsterClient`'s four reach clips (Player_DrawBack 118493053629758, Player_Holster 91951139932565, Player_DrawHip 97325774339378, Player_HolsterHip 79490172117922); restored. Then 16 new upper-body clips (Action4, group 4998611, `Blender/_skill/CrimeLife/Weapons/equip_clips.py` + `make_ks.py`, review GIFs in `Blender/_skill/CrimeLife/Weapons/gif/`):
+
+| Clip | Id | Clip | Id |
+|---|---|---|---|
+| AR HolsterBack | 103368242752831 | AR HolsterHip | 132816652298748 |
+| PI HolsterBack | 79115763690763 | PI HolsterHip | 129800563192120 |
+| SG HolsterBack | 132304054433092 | SG HolsterHip | 98010892035343 |
+| RL HolsterBack | 96022314243090 | RL HolsterHip | 84981611616983 |
+| MeleeBlade EquipBack | 78324489940201 | MeleeBlade EquipHip | 127406396796630 |
+| MeleeBlade HolsterBack | 137445482797073 | MeleeBlade HolsterHip | 128627711175728 |
+| MeleeBlunt EquipBack | 114607624448118 | MeleeBlunt EquipHip | 83629204822035 |
+| MeleeBlunt HolsterBack | 79551902895195 | MeleeBlunt HolsterHip | 131840751490839 |
+
+- `Blaster.CategoryClips` rows carry `HolsterBack` / `HolsterHip` and `BackStow` / `HipStow` (seconds until the weapon leaves the hand: AR, SG, RL 0.6 / 0.433; Pistol 0.433 / 0.333).
+- `BackHolsterClient` has a local `MELEE` table (Blade, Blunt: Equip/Holster ids, BackGrab 0.2, BackDrawn 0.367, HipGrab 0.167, BackStow, HipStow, Fade 0.25); `clipsOf(tool)` = the category row, else the melee row by kind. The stowed copy rides the hand until `BackStow - 0.15`, then settles on the back (or the pocket at `HipStow`); without a row the old timer.
+- The melee put-aways are their draws played backwards. Players have no fists tool, so no fist clips were made for them.
+- First person: [[Viewmodels and Weapon Animation]] (the arm lowers before the camera leaves).
 
 ## Shot event, streaming guard, holster timing (2026-12-03)
 `ShotResolver` fires the BindableEvent `ServerScriptService.Blaster.Events.Shot(shooter, origin)` for every resolved gunshot (never a melee swing); civilians scatter from it ([[Civilians]]). `ShotReplication` checks for the Handle and Sounds: a far shooter's Tool can stream in before its Handle. `BackHolsterClient` clones the back and pocket copies at `ChildRemoved`: a step later the server's out-of-step part update had moved the bat's Body 5 studs off its Handle and the copy floated (developer: "the bat would be in teh air"). [[2026-12-03 Eight Bug Fixes and Street Civilians]]

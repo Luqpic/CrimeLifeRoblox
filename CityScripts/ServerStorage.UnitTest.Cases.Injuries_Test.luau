@@ -43,12 +43,85 @@ return function(t)
 		return c
 	end
 
-	t.test("Gore: a hand or forearm is cut at the elbow, a shin at the knee, an upper arm at the shoulder; the head never", function()
-		expect.equal(Gore.CUT_JOINT.LeftHand, "LeftElbow")
+	t.test("Gore: the nearest joint: a hand at the wrist, a forearm at the elbow, a foot at the ankle, the head at the neck", function()
+		expect.equal(Gore.CUT_JOINT.LeftHand, "LeftWrist")
+		expect.equal(Gore.CUT_JOINT.LeftLowerArm, "LeftElbow")
+		expect.equal(Gore.CUT_JOINT.RightFoot, "RightAnkle")
 		expect.equal(Gore.CUT_JOINT.RightLowerLeg, "RightKnee")
 		expect.equal(Gore.CUT_JOINT.RightUpperArm, "RightShoulder")
-		expect.equal(Gore.CUT_JOINT.Head, nil)
+		expect.equal(Gore.CUT_JOINT.Head, "Neck")
+		expect.equal(Gore.CUT_JOINT.UpperTorso, nil)
 		expect.equal(Gore.LIMB.LeftFoot, "LeftLeg")
+	end)
+
+	t.test("a hand cut at the wrist leaves the forearm on; thrown off along the blow", function()
+		local model, humanoid = body("Criminal")
+		humanoid.Health = 0
+		task.wait()
+		shoot(humanoid, "LeftHand", 60, weapons:FindFirstChild("Fire Axe"))
+		local hand = model:FindFirstChild("LeftHand") :: BasePart
+		expect.falsy(hand:FindFirstChild("LeftWrist"))
+		expect.truthy((model:FindFirstChild("LeftLowerArm") :: BasePart):FindFirstChild("LeftElbow"))
+		expect.truthy(hand.AssemblyLinearVelocity.Magnitude > 15)
+		model:Destroy()
+	end)
+
+	t.test("decapitation: an axe's killing blow takes the head; a living head never comes off", function()
+		local model, humanoid = body("Criminal")
+		local s = nil
+		for _ = 1, 4 do
+			shoot(humanoid, "Head", 60, weapons:FindFirstChild("Fire Axe"))
+		end
+		expect.truthy((model:FindFirstChild("Head") :: BasePart):FindFirstChild("Neck")) -- alive: hurt, never off
+		humanoid.Health = 0
+		task.wait()
+		task.wait(0.35) -- (past the cut gap)
+		shoot(humanoid, "Head", 60, weapons:FindFirstChild("Fire Axe"))
+		expect.falsy((model:FindFirstChild("Head") :: BasePart):FindFirstChild("Neck"))
+		expect.equal(model:GetAttribute("LostHead"), true)
+		expect.equal(count(model, Gore.STUMP_TAG), 2)
+		model:Destroy()
+	end)
+
+	t.test("concentrated gunfire: a third of its health on one limb within half a second rolls the cut, once a burst", function()
+		local keep = Injuries.BURST_CHANCE
+		Injuries.BURST_CHANCE = 1
+		local model, humanoid = body("Criminal")
+		for _ = 1, 3 do
+			shoot(humanoid, "LeftUpperArm", 10, weapons:FindFirstChild("AK47"))
+		end
+		local upper = model:FindFirstChild("LeftUpperArm") :: BasePart
+		expect.truthy(upper:FindFirstChild("LeftShoulder")) -- 30 of 100: not yet
+		shoot(humanoid, "LeftUpperArm", 10, weapons:FindFirstChild("AK47"))
+		expect.falsy(upper:FindFirstChild("LeftShoulder")) -- 40: cut
+		Injuries.BURST_CHANCE = 0
+		local model2, humanoid2 = body("Criminal")
+		for _ = 1, 6 do
+			shoot(humanoid2, "RightUpperLeg", 10, weapons:FindFirstChild("AK47"))
+		end
+		expect.truthy((model2:FindFirstChild("RightUpperLeg") :: BasePart):FindFirstChild("RightHip"))
+		Injuries.BURST_CHANCE = keep
+		model:Destroy()
+		model2:Destroy()
+	end)
+
+	t.test("bruises: a bat's hit bruises the skin (tag Bruise, not Gore); a car bruises the side it hit", function()
+		local model, humanoid = body("Criminal")
+		shoot(humanoid, "UpperTorso", 40, weapons:FindFirstChild("Baseball Bat"))
+		expect.equal(count(model, Gore.BRUISE_TAG), 1)
+		expect.equal(count(model, Gore.TAG), 0)
+		local model2, humanoid2 = body("Criminal")
+		local root = model2:FindFirstChild("HumanoidRootPart") :: BasePart
+		Injuries.bump(humanoid2, -root.CFrame.RightVector, 30, nil) -- (a car from the right, driving left)
+		expect.equal(count(model2, Gore.BRUISE_TAG), 3)
+		for _, d in model2:GetDescendants() do
+			if CollectionService:HasTag(d, Gore.BRUISE_TAG) then
+				-- on the right side of the body
+				expect.truthy(root.CFrame:PointToObjectSpace((d :: BasePart).Position).X > 0)
+			end
+		end
+		model:Destroy()
+		model2:Destroy()
 	end)
 
 	t.test("a shot leaves one wound where it went in, facing out; a shotgun blast up to SHOTGUN_WOUNDS", function()
@@ -189,6 +262,7 @@ return function(t)
 		expect.equal(model:GetAttribute("AimPenalty"), nil)
 		expect.equal(((model:FindFirstChild("LeftLowerArm") :: BasePart):FindFirstChild("LeftElbow") :: AnimationConstraint).Enabled, true)
 		expect.equal(count(model, Gore.TAG), 0)
+		expect.equal(count(model, Gore.BRUISE_TAG), 0)
 		model:Destroy()
 	end)
 end

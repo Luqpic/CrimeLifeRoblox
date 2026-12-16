@@ -314,3 +314,8 @@ On an NPC, `CharacterAnimationController`'s generic path loads every child of `T
 
 ## Wounds under layered clothing (2026-12-17)
 - A ray against the body parts alone puts a decal on the skin, hidden under a coat or vest. Ray against the whole model for the visible surface (skipping tools and hats far from the skin) and the body parts for which limb was hit. [[70 Batches/2026-12-17 Realistic Injuries Purple Gore Injury Clips Throwables|2026-12-17 Realistic Injuries Purple Gore Injury Clips Throwables]]
+
+## A cut or an unanchor hands a body back to automatic ownership (2026-12-17 night)
+- **Symptom:** every body cut by a blade or a blast was gone in 2 s (fell through the world); an NPC woken from far sleep could jitter near a player.
+- **Cause:** breaking a joint splits the body into two assemblies, and unanchoring a root makes a new one: each goes back to automatic network ownership, a near player's client takes it, and on that client a body in the Corpse group does not collide with the floor.
+- **Fix:** `SetNetworkOwner(nil)` on each new root right after the cut or the unanchor (pcall, only while in the Workspace), and again once the split settles. [[70 Batches/2026-12-17 Realistic Limbs Decapitation Bruises Equip Clips Optimisation|2026-12-17 Realistic Limbs Decapitation Bruises Equip Clips Optimisation]]

@@ -238,8 +238,8 @@ function RagdollController.ragdoll(character: Model, options: RagdollOptions?)
 	-- because the collision group covers it too.
 	local useCollisionGroup = ensureCollisionGroup()
 	for _, descendant in character:GetDescendants() do
-		-- wounds and stump caps (Combat.Gore, 2026-12-17) are looks only: never switched on to collide
-		if CollectionService:HasTag(descendant, "Gore") then
+		-- wounds, stump caps and bruises (Combat.Gore, 2026-12-17) are looks only: never switched on to collide
+		if CollectionService:HasTag(descendant, "Gore") or CollectionService:HasTag(descendant, "Bruise") then
 			continue
 		end
 		if descendant:IsA("BasePart") then
@@ -263,7 +263,8 @@ function RagdollController.ragdoll(character: Model, options: RagdollOptions?)
 			-- 5. Drop whatever the character was carrying into the ragdoll. A body that was sprinting
 			-- at 38 studs/s, or that was mid-animation, would otherwise start its ragdoll with that
 			-- momentum and spin, which compounds with anything else pushing on it.
-			if not (options and options.keepMomentum) then
+			-- (a limb cut off by the killing blow keeps its throw: it is no part of the body any more)
+			if not (options and options.keepMomentum) and not CollectionService:HasTag(descendant, "SeveredLimb") then
 				descendant.AssemblyLinearVelocity = Vector3.zero
 				descendant.AssemblyAngularVelocity = Vector3.zero
 			end

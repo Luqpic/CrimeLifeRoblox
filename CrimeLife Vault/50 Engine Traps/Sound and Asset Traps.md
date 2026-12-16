@@ -1,7 +1,7 @@
 ---
 type: trap
 tags: [trap, sound, assets, animation, images]
-updated: 2026-12-12
+updated: 2026-12-17
 sources: ["[[2026-12-09 Sound Overhaul earshot Voices]]", "[[2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]", "CLAUDE.md (Known traps)", "70 Batches/FPS System/FPS-Fall-Animation-Dead-Asset.md", "70 Batches/FPS System/FPS-Figma-1to1-Image-Export-And-Font-Fix.md", "70 Batches/FPS System/FPS-Skins-Card-Preview-Hover-Feedback-Vip-On-Hold.md", "70 Batches/FPS System/FPS-Viewmodel-KeyframeSequence-Export.md", "70 Batches/Robbery System/Slice-Transparency-And-Anchor-Fixes.md", "70 Batches/FPS System/FPS-Weapon-Icon-Decals.md", "CrimeLifeRoblox/FPSSystem/ViewmodelAnimations/README.md", "OBT Vault/50 Engine Traps/Sound and Asset Traps.md (generic traps)", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-3-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/progress.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -149,3 +149,8 @@ The Explosion sheet (115996111330046) never loaded, while the six sheets uploade
 
 ## A sub thump levelled to the same loudness darkens a shot (2026-12-12)
 - Adding a strong low layer and then levelling every file to the same RMS pushes the crack down: at -6 dB under the peak the 40-120 Hz share went 0.036 to 0.261 and shotguns, battle rifles and heavy pistols got darker, the opposite of "sharper". Keep the thump around -14 to -20 dB and boost presence (3 to 5 kHz) where Freesound previews still have content; check the share over 3 kHz per class, not by ear-guess. CLAP's "punchy" does not track this. [[70 Batches/2026-12-12 Sharper Punchier Gunshots and Hits|2026-12-12 Sharper Punchier Gunshots and Hits]]
+
+## A sound id in an animation slot (2026-12-17 night)
+- **Symptom:** weapons slid on and off the back with no hand reaching for them; the log said "Asset type does not match" for three sound ids (open since 2026-12-16).
+- **Cause:** a sound overhaul (commit 690e6d9, 2026-12-09) replaced `BackHolsterClient`'s four reach clip ids with `HouseSounds` ids; `LoadAnimation` fails on a sound and the code fell back to the bare slide.
+- **Fix:** the clip ids restored. A bulk id swap must only touch the slots of its own asset type: grep the changed ids' uses before committing. [[70 Batches/2026-12-17 Realistic Limbs Decapitation Bruises Equip Clips Optimisation|2026-12-17 Realistic Limbs Decapitation Bruises Equip Clips Optimisation]]

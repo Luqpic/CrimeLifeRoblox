@@ -54,6 +54,15 @@ Injuries.FLEE_SPEED = 15
 Injuries.BLEED_OUT = 25
 Injuries.CLUTCH_SECONDS = 5
 Injuries.CUT_GAP = 0.3
+-- 2026-12-17 night (developer: "The limb system need to be more realistic ... decapitate the head by slicing off the
+-- head or shotgun on the head ... when the body gets too much bullet at once, you can have a chance to shoot off the
+-- limb"; pickers in Weapon and Combat Decisions):
+Injuries.THROW_SPEED = 20 -- studs/s a cut limb leaves along the blow (a blast or shotgun: more)
+Injuries.THROW_SPIN = 14 -- rad/s at most
+Injuries.BURST_WINDOW = 0.5 -- s: gunfire on one limb within this counts as one burst
+Injuries.BURST_SHARE = 1 / 3 -- of MaxHealth in one burst on one limb...
+Injuries.BURST_CHANCE = 0.35 -- ...takes it off this often (alive or on the kill; the head on the kill only)
+Injuries.MAX_BRUISES = 8
 Injuries.SEE_RANGE = 150
 Injuries.RUN_SECONDS = 9
 Injuries.SHOCK_SECONDS = 1 -- the arm-loss clip's length
@@ -64,18 +73,26 @@ local remotes = ReplicatedStorage.Combat.Remotes
 local goreRemote = remotes:FindFirstChild("Gore") :: UnreliableRemoteEvent
 
 -- the joint's child part (where both its AnimationConstraint and BallSocket sit), its parent part, and the parts below
-local CHILD = { LeftShoulder = "LeftUpperArm", LeftElbow = "LeftLowerArm", LeftHip = "LeftUpperLeg", LeftKnee = "LeftLowerLeg",
-	RightShoulder = "RightUpperArm", RightElbow = "RightLowerArm", RightHip = "RightUpperLeg", RightKnee = "RightLowerLeg" }
-local PARENT = { LeftShoulder = "UpperTorso", LeftElbow = "LeftUpperArm", LeftHip = "LowerTorso", LeftKnee = "LeftUpperLeg",
-	RightShoulder = "UpperTorso", RightElbow = "RightUpperArm", RightHip = "LowerTorso", RightKnee = "RightUpperLeg" }
+local CHILD = { LeftShoulder = "LeftUpperArm", LeftElbow = "LeftLowerArm", LeftWrist = "LeftHand", LeftHip = "LeftUpperLeg",
+	LeftKnee = "LeftLowerLeg", LeftAnkle = "LeftFoot", RightShoulder = "RightUpperArm", RightElbow = "RightLowerArm",
+	RightWrist = "RightHand", RightHip = "RightUpperLeg", RightKnee = "RightLowerLeg", RightAnkle = "RightFoot", Neck = "Head" }
+local PARENT = { LeftShoulder = "UpperTorso", LeftElbow = "LeftUpperArm", LeftWrist = "LeftLowerArm", LeftHip = "LowerTorso",
+	LeftKnee = "LeftUpperLeg", LeftAnkle = "LeftLowerLeg", RightShoulder = "UpperTorso", RightElbow = "RightUpperArm",
+	RightWrist = "RightLowerArm", RightHip = "LowerTorso", RightKnee = "RightUpperLeg", RightAnkle = "RightLowerLeg",
+	Neck = "UpperTorso" }
 local CHAIN = {
 	LeftShoulder = { "LeftUpperArm", "LeftLowerArm", "LeftHand" }, LeftElbow = { "LeftLowerArm", "LeftHand" },
+	LeftWrist = { "LeftHand" },
 	RightShoulder = { "RightUpperArm", "RightLowerArm", "RightHand" }, RightElbow = { "RightLowerArm", "RightHand" },
-	LeftHip = { "LeftUpperLeg", "LeftLowerLeg", "LeftFoot" }, LeftKnee = { "LeftLowerLeg", "LeftFoot" },
+	RightWrist = { "RightHand" },
+	LeftHip = { "LeftUpperLeg", "LeftLowerLeg", "LeftFoot" }, LeftKnee = { "LeftLowerLeg", "LeftFoot" }, LeftAnkle = { "LeftFoot" },
 	RightHip = { "RightUpperLeg", "RightLowerLeg", "RightFoot" }, RightKnee = { "RightLowerLeg", "RightFoot" },
+	RightAnkle = { "RightFoot" },
+	Neck = { "Head" },
 }
-local LIMB_OF_JOINT = { LeftShoulder = "LeftArm", LeftElbow = "LeftArm", RightShoulder = "RightArm", RightElbow = "RightArm",
-	LeftHip = "LeftLeg", LeftKnee = "LeftLeg", RightHip = "RightLeg", RightKnee = "RightLeg" }
+local LIMB_OF_JOINT = { LeftShoulder = "LeftArm", LeftElbow = "LeftArm", LeftWrist = "LeftArm", RightShoulder = "RightArm",
+	RightElbow = "RightArm", RightWrist = "RightArm", LeftHip = "LeftLeg", LeftKnee = "LeftLeg", LeftAnkle = "LeftLeg",
+	RightHip = "RightLeg", RightKnee = "RightLeg", RightAnkle = "RightLeg", Neck = "Head" }
 local LIMBS = { "Head", "Torso", "LeftArm", "RightArm", "LeftLeg", "RightLeg" }
 
 type State = {
@@ -83,6 +100,8 @@ type State = {
 	limp: number, base: number?, lastSet: number?, writing: boolean?,
 	broken: { [string]: boolean }, attacker: Instance?, dazedAt: number, conns: { RBXScriptConnection }, cutAt: number,
 	humanoid: Humanoid, tracks: { [string]: AnimationTrack }, run: AnimationTrack?, runUntil: number,
+	fire: { [string]: { t: number, dmg: number, rolled: boolean } }, bruises: { BasePart },
+	pellets: { t: number, parts: { [string]: boolean } },
 }
 local states: { [Model]: State } = {}
 
@@ -142,7 +161,7 @@ local function stateOf(model: Model, humanoid: Humanoid): State
 		return existing
 	end
 	local s: State = { hurt = {}, wounds = {}, lastWound = 0, burst = 0, limp = 1, broken = {}, dazedAt = 0, conns = {}, cutAt = 0,
-		humanoid = humanoid, tracks = {}, runUntil = 0 }
+		humanoid = humanoid, tracks = {}, runUntil = 0, fire = {}, bruises = {}, pellets = { t = 0, parts = {} } }
 	states[model] = s
 	s.base = humanoid.WalkSpeed
 	-- the limp: every walk speed the AI (or anyone) writes comes out x the limp; the crawl keeps its own
@@ -345,8 +364,9 @@ end
 
 -- Cuts `model` at `jointName` (Combat.Gore.CUT_JOINT): the joint's AnimationConstraint and BallSocket go, the parts
 -- below fall as one piece (bullets pass through it: CanQuery off), both sides get a cap. False when there is nothing to
--- cut there (gone already, or a joint above it went first).
-function Injuries.sever(model: Model, jointName: string, push: Vector3?): boolean
+-- cut there (gone already, or a joint above it went first). The piece is thrown along `push` at `speed` (THROW_SPEED)
+-- with a spin (picker "Limbs fly with the blow"); GoreClient gives it a trail and a pool where it lands.
+function Injuries.sever(model: Model, jointName: string, push: Vector3?, speed: number?): boolean
 	local child = model:FindFirstChild(CHILD[jointName] or "")
 	local parent = model:FindFirstChild(PARENT[jointName] or "")
 	if not (child and parent and child:IsA("BasePart") and parent:IsA("BasePart")) or not parent.CanQuery then
@@ -381,10 +401,30 @@ function Injuries.sever(model: Model, jointName: string, push: Vector3?): boolea
 			CollectionService:AddTag(piece, Gore.SEVERED_TAG)
 		end
 	end
-	pcall(child.SetNetworkOwner, child, nil)
 	local outward = child.Position - at
 	outward = if outward.Magnitude > 0.05 then outward.Unit else -parent.CFrame.UpVector
-	child.AssemblyLinearVelocity += (push or outward) * 10 + Vector3.new(0, 8, 0)
+	local along = ((push or outward) + outward * 0.35).Unit
+	local throw = along * (speed or Injuries.THROW_SPEED) + Vector3.new(0, 9, 0)
+	local spin = Vector3.new(math.random() - 0.5, math.random() - 0.5, math.random() - 0.5) * 2 * Injuries.THROW_SPIN
+	-- the cut splits the body in two assemblies and both fall back to automatic ownership: a near player's screen took
+	-- them, where a body is in the Corpse group (CorpseClient: no collision with the floor), and they fell through the
+	-- world (every cut body gone in 2 s, 2026-12-17 night). Server-owned again, now and once the split settles.
+	local function pin()
+		for _, d in model:GetChildren() do
+			if d:IsA("BasePart") and not d.Anchored then
+				pcall(d.SetNetworkOwner, d, nil)
+			end
+		end
+	end
+	pin()
+	task.defer(pin)
+	for _, name in CHAIN[jointName] do
+		local piece = model:FindFirstChild(name)
+		if piece and piece:IsA("BasePart") then
+			piece.AssemblyLinearVelocity = throw
+			piece.AssemblyAngularVelocity = spin
+		end
+	end
 	local width = math.min(child.Size.X, child.Size.Z)
 	stump(parent, at, width, false)
 	stump(child, at, width, true)
@@ -393,6 +433,32 @@ function Injuries.sever(model: Model, jointName: string, push: Vector3?): boolea
 	model:SetAttribute("Lost" .. LIMB_OF_JOINT[jointName], true) -- (the crawl it can still do: crawlClip)
 	tell(at, "sever", at, outward, push or outward, "sever", 0)
 	return true
+end
+
+-- A bruise (2026-12-17 night, picker "NPCs, kept with Gore off"): a coloured blotch on the skin where a strong blow
+-- landed, sized and darkened by `strength` (0..1); not tagged Gore (it stays with Gore off), tagged Bruise; at most
+-- MAX_BRUISES a body, the oldest goes; healed away with the rest.
+local function bruise(s: State, part: BasePart, at: Vector3, normal: Vector3, strength: number)
+	strength = math.clamp(strength, 0.2, 1)
+	local size = 0.55 + 0.75 * strength
+	local p = cosmeticPart("Bruise", Vector3.new(size, size * (0.8 + math.random() * 0.3), 0.05))
+	p.Transparency = 1
+	p.CFrame = CFrame.lookAt(at + normal * 0.015, at + normal * 2, Vector3.yAxis) * CFrame.Angles(0, 0, math.random() * math.pi * 2)
+	local decal = Instance.new("Decal")
+	decal.Texture = Gore.TEXTURE.Bruise
+	decal.Transparency = 0.45 - 0.35 * strength
+	decal.Face = Enum.NormalId.Front
+	decal.Parent = p
+	weldTo(p, part)
+	CollectionService:AddTag(p, Gore.BRUISE_TAG)
+	table.insert(s.bruises, p)
+	if #s.bruises > Injuries.MAX_BRUISES then
+		local old = table.remove(s.bruises, 1)
+		if old then
+			old:Destroy()
+		end
+	end
+	return p
 end
 
 -- A bone broken by a blunt weapon: the elbow or knee lets go (its BallSocket holds), so the limb hangs.
@@ -745,15 +811,18 @@ function Injuries.hit(humanoid: Humanoid, from: Vector3, point: Vector3, part: I
 	if s.burst < (if category == "Shotgun" then Injuries.SHOTGUN_WOUNDS else 1) then
 		s.burst += 1
 		s.lastWound = now
-		local outer = outerHit(model, from, at)
-		local wound = if outer then addWound(s, outer.Instance :: BasePart, outer.Position, outer.Normal, kind)
-			else addWound(s, bodyPart, at, normal, kind)
-		if kind ~= "bruise" then
+		if kind == "bruise" then
+			-- a blunt blow or a punch: a bruise on the skin, no blood (2026-12-17 night)
+			bruise(s, bodyPart, at, normal, damage / 40)
+		else
+			local outer = outerHit(model, from, at)
+			local wound = if outer then addWound(s, outer.Instance :: BasePart, outer.Position, outer.Normal, kind)
+				else addWound(s, bodyPart, at, normal, kind)
 			dripper(wound, 3, 6)
-		end
-		tell(wound.Position, "hit", wound.Position, wound.CFrame.LookVector, dir, kind, damage) -- (on the clothes if any)
-		if humanoid.Health > 0 and (isCivilian(model) or model:GetAttribute("Disarmed")) and os.clock() > s.runUntil then
-			clutch(model, humanoid, wound, Injuries.CLUTCH_SECONDS)
+			tell(wound.Position, "hit", wound.Position, wound.CFrame.LookVector, dir, kind, damage) -- (on the clothes if any)
+			if humanoid.Health > 0 and (isCivilian(model) or model:GetAttribute("Disarmed")) and os.clock() > s.runUntil then
+				clutch(model, humanoid, wound, Injuries.CLUTCH_SECONDS)
+			end
 		end
 	end
 
@@ -761,18 +830,60 @@ function Injuries.hit(humanoid: Humanoid, from: Vector3, point: Vector3, part: I
 	s.hurt[limb] = h
 	-- one cut per swing or blast of pellets (an axe's rays took the elbow and then the shoulder in one swing)
 	local joint = if now - s.cutAt > Injuries.CUT_GAP then Gore.CUT_JOINT[bodyPart.Name] else nil
-	if humanoid.Health <= 0 then
-		-- the killing blow: a blade may take the limb it hit, a point-blank shotgun tears it
-		if joint and ((typeof(power) == "number" and math.random() < math.min(power, 1))
-			or (category == "Shotgun" and (at - from).Magnitude <= Injuries.POINT_BLANK and math.random() < 0.7)) then
-			if Injuries.sever(model, joint, dir) then
+	local dead = humanoid.Health <= 0
+	if joint == "Neck" and not dead then
+		joint = nil -- (the head comes off on a killing blow only)
+	end
+	-- concentrated gunfire (picker "Concentrated fire"): BURST_SHARE of its health on one limb within BURST_WINDOW rolls
+	-- BURST_CHANCE, once a burst; never a crew member's limb alive
+	local burstCut = false
+	if not melee and joint then
+		local f = s.fire[limb]
+		if not f or now - f.t > Injuries.BURST_WINDOW then
+			f = { t = now, dmg = 0, rolled = false }
+			s.fire[limb] = f
+		end
+		f.dmg += damage
+		if not f.rolled and f.dmg >= humanoid.MaxHealth * Injuries.BURST_SHARE then
+			f.rolled = true
+			burstCut = math.random() < Injuries.BURST_CHANCE and (dead or not isCrew(model))
+		end
+	end
+	local heavy = category == "Shotgun" or burstCut
+	-- every part one blast's pellets hit (they land one by one and only the killing one gets here dead: a torso
+	-- pellet killing a body shot in the face too took no head, 0 heads in 5 point-blank kills, 2026-12-17 night)
+	if category == "Shotgun" then
+		if now - s.pellets.t > Injuries.WOUND_GAP then
+			s.pellets = { t = now, parts = {} }
+		end
+		s.pellets.parts[bodyPart.Name] = true
+		-- a pellet whose line ran through the head counts for it even when the gun held at the face stopped it (an
+		-- aiming gunman's pistol and hand took every pellet aimed at the face: no head ever came off)
+		local head = model:FindFirstChild("Head")
+		if head and head:IsA("BasePart") and head.CanQuery then
+			local toHead = head.Position - from
+			local along = toHead:Dot(dir)
+			if along > 0 and (toHead - dir * along).Magnitude < head.Size.Y * 0.55 then
+				s.pellets.parts.Head = true
+			end
+		end
+	end
+	if dead and category == "Shotgun" and (at - from).Magnitude <= Injuries.POINT_BLANK and now - s.cutAt > Injuries.CUT_GAP then
+		joint = if s.pellets.parts.Head then "Neck" else joint -- ("shotgun on the head")
+	end
+	if dead then
+		-- the killing blow: a blade may take the limb (or the head) it hit, a point-blank shotgun tears it, a burst may
+		if joint and (burstCut or (typeof(power) == "number" and math.random() < math.min(power, 1))
+			or (category == "Shotgun" and (at - from).Magnitude <= Injuries.POINT_BLANK
+				and math.random() < (if joint == "Neck" then 0.85 else 0.7))) then
+			if Injuries.sever(model, joint, dir, if heavy then 32 else nil) then
 				s.cutAt = now
 			end
 		end
 		return
 	end
-	if joint and typeof(power) == "number" and power > 0 and h >= Injuries.SEVER_AT / power and not isCrew(model) then
-		if Injuries.sever(model, joint, dir) then
+	if joint and (burstCut or (typeof(power) == "number" and power > 0 and h >= Injuries.SEVER_AT / power and not isCrew(model))) then
+		if Injuries.sever(model, joint, dir, if heavy then 30 else nil) then
 			s.cutAt = now
 			afterLoss(model, humanoid, LIMB_OF_JOINT[joint], from)
 			return
@@ -839,12 +950,43 @@ function Injuries.finish(humanoid: Humanoid, tool: Instance?, attacker: Instance
 	local power = tool and tool:GetAttribute(Gore.SEVERS_ATTRIBUTE)
 	local front = torso.CFrame.LookVector
 	local at = torso.Position + front * torso.Size.Z * 0.5
-	local wound = if typeof(power) == "number" then "slash" else "bruise"
-	addWound(s, torso, at, front, wound)
-	tell(at, "hit", at, front, -front, if wound == "bruise" then "blunt" else wound, 40)
-	if typeof(power) == "number" and math.random() < math.min(power, 1) * 0.85 then
-		local joints = { "LeftShoulder", "RightShoulder", "LeftElbow", "RightElbow", "LeftKnee", "RightKnee" }
-		Injuries.sever(model, joints[math.random(#joints)], front)
+	if typeof(power) == "number" then
+		addWound(s, torso, at, front, "slash")
+		tell(at, "hit", at, front, -front, "slash", 40)
+		if math.random() < math.min(power, 1) * 0.85 then
+			-- (the kill follows at once, so the head may go: picker "slicing off the head", twice the odds of one limb)
+			local joints = { "Neck", "Neck", "LeftShoulder", "RightShoulder", "LeftElbow", "RightElbow", "LeftKnee", "RightKnee" }
+			Injuries.sever(model, joints[math.random(#joints)], front)
+		end
+	else
+		-- a beating: a bruise on the chest and one on the face, a little spray (2026-12-17 night)
+		bruise(s, torso, at, front, 1)
+		local head = model:FindFirstChild("Head")
+		if head and head:IsA("BasePart") then
+			bruise(s, head, head.Position + head.CFrame.LookVector * head.Size.Z * 0.5, head.CFrame.LookVector, 0.8)
+		end
+		tell(at, "hit", at, front, -front, "blunt", 40)
+	end
+end
+
+-- A car's hit (ShotResolver.hurt, cause Car; 2026-12-17 night): bruises on the side the car hit, by how hard.
+function Injuries.bump(humanoid: Humanoid, direction: Vector3, amount: number, attacker: Instance?)
+	local model = npcBody(humanoid)
+	local root = humanoid.RootPart
+	if not (model and root) or direction.Magnitude < 0.1 then
+		return
+	end
+	local s = stateOf(model, humanoid)
+	s.attacker = attacker or s.attacker
+	local toward = -direction.Unit -- (the side facing the car)
+	local parts = bodyParts(model)
+	table.sort(parts, function(a, b)
+		return (a.Position - root.Position):Dot(toward) > (b.Position - root.Position):Dot(toward)
+	end)
+	local strength = amount / math.max(humanoid.MaxHealth, 1) * 2
+	for i = 1, math.min(3, #parts) do
+		local p = parts[i]
+		bruise(s, p, p.Position + toward * math.min(p.Size.X, p.Size.Z) * 0.5, toward, strength)
 	end
 end
 
@@ -873,6 +1015,10 @@ function Injuries.heal(model: Model)
 		w:Destroy()
 	end
 	s.wounds = {}
+	for _, b in s.bruises do
+		b:Destroy()
+	end
+	s.bruises = {}
 	local humanoid = model:FindFirstChildOfClass("Humanoid")
 	if humanoid and s.base then
 		s.writing = true

@@ -212,7 +212,7 @@ local function step(now: number)
 			ai.spawnPosition = respond
 			ai:investigate(respond)
 			slot.leg = nil
-		elseif ai.state == "Patrol" then
+		elseif ai.state == "Patrol" and not ai.rootPart:GetAttribute("FarAsleep") then -- (asleep: no legs, FarSleep)
 			-- arrival is the AI's (nextPatrolPoint); this only starts a patrol and unsticks one
 			if slot.leg == nil or now - slot.legSince > Constants.PATROL_LEG_TIMEOUT then
 				newLeg(slot, now)

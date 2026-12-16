@@ -121,8 +121,28 @@ def stump(size):
     return alpha, value
 
 
+def bruise(size):
+    """A bruise (2026-12-17 night): a soft, blotchy patch in colour (the decal is not tinted): deep purple-blue in the
+    middle, reddish purple round it, a faint yellow-green rim; mottled, edges soft (a bruise has no hard edge)."""
+    x, y = vt.tex_coords(size)
+    wx, wy = vt.tex_warp(x, y, 0.12, 3, seed=31)
+    body = vt.tex_blob(wx, wy, 0.62, lumps=7, roughness=0.55, seed=33)
+    n = vt.tex_noise(size, 6, 4, seed=35)
+    r = np.clip(np.hypot(wx, wy) / 0.75, 0, 1)
+    alpha = vt.tex_edge(body, 0.0, 0.18) * (0.55 + 0.45 * n) * (1 - 0.35 * r)
+    core = np.array([62, 36, 104]) / 255
+    mid = np.array([112, 44, 84]) / 255
+    rim = np.array([150, 146, 74]) / 255
+    t1 = np.clip(r / 0.6, 0, 1)[..., None]
+    t2 = np.clip((r - 0.6) / 0.4, 0, 1)[..., None]
+    rgb = core * (1 - t1) + mid * t1
+    rgb = rgb * (1 - t2) + rim * t2
+    rgb = rgb * (0.85 + 0.3 * n[..., None])
+    return np.concatenate([rgb, alpha[..., None]], axis=-1)
+
+
 if __name__ == "__main__":
     for name, fn, size in [("GoreWound", wound, 256), ("GoreSlash", slash, 512), ("GoreSplat", splat, 512),
                            ("GorePool", pool, 512), ("GoreDrop", drop, 128), ("GoreSpray", spray, 256),
-                           ("GoreStump", stump, 256)]:
+                           ("GoreStump", stump, 256), ("GoreBruise", bruise, 256)]:
         print(vt.draw_texture(name, fn, size=size))

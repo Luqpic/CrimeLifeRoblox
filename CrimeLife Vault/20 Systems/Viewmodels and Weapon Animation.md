@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, weapons, animation, viewmodel]
-updated: 2026-12-03
+updated: 2026-12-17
 sources: ["CrimeLifeRoblox/FPSSystem/ViewmodelAnimations/README.md", "CrimeLifeRoblox/FPSSystem/ViewmodelAnimations/*.luau", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Viewmodel-*.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Melee-Viewmodel-Swing.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Baton-Viewmodel-Real-Mesh-Fix.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-AK47-Display-Fix-11-New-Guns-Integration.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -46,6 +46,7 @@ Third person is now the shoulder camera ([[Weapons and Blaster]]), and the chara
 - Sounds with inaccessible assets throw authorization errors in Studio.
 
 ## History
+- 2026-12-17 (night): first-person put-away (`WeaponViewmodelMotion:putAway`, `ViewModelController` PUT_AWAY 0.22 s). [[70 Batches/2026-12-17 Realistic Limbs Decapitation Bruises Equip Clips Optimisation|2026-12-17 Realistic Limbs Decapitation Bruises Equip Clips Optimisation]]
 - 2026-12-03: grey hands fixed (sleeves re-read the avatar while held). [[70 Batches/2026-12-03 Arrests Death Causes Unique Civilians|2026-12-03 Arrests Death Causes Unique Civilians]]
 - 2026-11-20: third person = shoulder camera; hold clips load in the cloud place; legs layer under a held tool. [[2026-11-20 Admin Animations Third Person]]
 - 2026-09-25: RPG `launcher` reload, rocket on `RoundJoint`. [[FPS-RPG-Reload-Hand-Carries-Rocket]]
@@ -68,3 +69,6 @@ See [[Batch Log]].
 
 ## Sleeves follow the avatar (2026-12-03)
 `ViewModelController.applyArmsClothing` colours the sleeves with the character's arm colour and textures them with its shirt on build, on every `enable` and once a second while held (`dressedAt`): tools are given at spawn, often before the avatar's appearance loads, and the old one-time read left the hands grey all life. Measured: a late colour change reached the sleeves in 0.26 s. The viewmodel model is `Workspace.<WeaponName>` on the client. [[70 Batches/2026-12-03 Arrests Death Causes Unique Civilians|2026-12-03 Arrests Death Causes Unique Civilians]]
+
+## First-person put-away (2026-12-17 night)
+`ViewModelController.disable` in first person (not third person, not gliding in, CameraMode LockFirstPerson) calls `motion:putAway(PUT_AWAY 0.22)` and binds `ViewModelPutAway` to the render step, which keeps posing the viewmodel as it drops off screen (`WeaponViewmodelMotion` samples Body and LeftArm keys to the kind's draw pose); `putDone` unbinds it and parents the model away. The camera reset (`handBack`) waits for it; a gun-to-gun swap (`equippedCount` > 0) ends it at once and keeps first person. Measured: the arm went x 1.24 to 2.83 in about 0.18 s, then gone; the camera went back to Classic. [[70 Batches/2026-12-17 Realistic Limbs Decapitation Bruises Equip Clips Optimisation|2026-12-17 Realistic Limbs Decapitation Bruises Equip Clips Optimisation]]

@@ -20,6 +20,11 @@
 	its own clips instead (EquipBack, EquipHip, at 1x, played to their end: they finish in the category's Hold), the back
 	slide timed to them (BackGrab / BackDrawn), and on a hip draw the Tool hidden on every screen until HipGrab (the hand
 	reaches the holster first).
+	2026-12-17 night (developer: "tehre needs to be an equiping and dequiping animation, the weapons just slide in and
+	out"): the reach clips' ids are back (a sound overhaul had swapped them for sounds); every gun category puts away with
+	its own clip (HolsterBack / HolsterHip: its draw run backwards), the weapon riding the hand until the hand lets go
+	(BackStow / HipStow); blades and blunt weapons draw and put away with clips of their own (MELEE), the draw fading
+	into the weapon's Idle.
 ]]
 local HouseSounds = require(game:GetService("ReplicatedStorage"):WaitForChild("UI"):WaitForChild("SoundIds")) -- (the sound overhaul, 2026-12-09 evening: earshot)
 local Players = game:GetService("Players")
@@ -28,11 +33,42 @@ local RunService = game:GetService("RunService")
 
 local player = Players.LocalPlayer
 local CategoryClips = require(ReplicatedStorage:WaitForChild("Blaster"):WaitForChild("CategoryClips"))
-local function clipsOf(tool: Tool)
-	return CategoryClips[tool:GetAttribute("Category")]
-end
-local DRAW, HOLSTER = HouseSounds.Equip, HouseSounds.GetUp
-local DRAW_HIP, HOLSTER_HIP = HouseSounds.Equip, HouseSounds.Crouch
+-- Melee's rows, as CategoryClips' (kept apart: CharacterAnimationController plays a CategoryClips row's Hold), by kindOf.
+-- Built in Blender (Blender/_skill/CrimeLife/Weapons/equip_clips.py), group 4998611. Fade: the draw fades into the
+-- Tool's own Idle this many seconds before its end (it ends on the Idle's pose as measured, not on every avatar's).
+local MELEE = {
+	Blade = { -- over the shoulder, pulled up, a forward cut, up into the guard; off the thigh, flicked up, flipped upright
+		EquipBack = "rbxassetid://78324489940201",
+		EquipHip = "rbxassetid://127406396796630",
+		HolsterBack = "rbxassetid://137445482797073",
+		HolsterHip = "rbxassetid://128627711175728",
+		BackGrab = 0.2, -- frame 7
+		BackDrawn = 0.367, -- frame 12: up over the shoulder
+		HipGrab = 0.167, -- frame 6
+		BackStow = 0.633, -- put-away frame 20
+		HipStow = 0.6, -- put-away frame 19
+		Fade = 0.25,
+	},
+	Blunt = { -- onto the shoulder, a bounce, the left hand takes it; off the thigh, a low swing out, onto the shoulder
+		EquipBack = "rbxassetid://114607624448118",
+		EquipHip = "rbxassetid://83629204822035",
+		HolsterBack = "rbxassetid://79551902895195",
+		HolsterHip = "rbxassetid://131840751490839",
+		BackGrab = 0.2,
+		BackDrawn = 0.367,
+		HipGrab = 0.167,
+		BackStow = 0.7, -- put-away frame 22
+		HipStow = 0.633, -- put-away frame 20
+		Fade = 0.25,
+	},
+}
+local PUT_FADE = 0.2 -- a put-away ends at rest and fades into the idle
+-- The reach clips (group 4998611: Player_DrawBack, Player_Holster, Player_DrawHip, Player_HolsterHip). The 2026-12-09
+-- sound overhaul swapped these four for sound ids (HouseSounds.Equip / GetUp / Crouch): no clip loaded ("Asset type
+-- does not match"), so every put-away and every melee draw only slid (developer, 2026-12-17: "the weapons just slide in
+-- and out"). Restored 2026-12-17.
+local DRAW, HOLSTER = "rbxassetid://118493053629758", "rbxassetid://91951139932565"
+local DRAW_HIP, HOLSTER_HIP = "rbxassetid://97325774339378", "rbxassetid://79490172117922"
 -- (was OBT's timings: the hip clips fade out before their last key, so the arm eases into the hold or the idle)
 local POCKET_IN = 0.38
 local STOP_AT = { drawHip = 0.3, holsterHip = 0.5 }
@@ -84,6 +120,10 @@ local function kindOf(tool: Tool): string?
 	return "Pistol"
 end
 
+local function clipsOf(tool: Tool)
+	return CategoryClips[tool:GetAttribute("Category")] or MELEE[kindOf(tool) or ""]
+end
+
 local function playSound(c: Model, tool: Tool, putAway: boolean)
 	local kind = kindOf(tool)
 	local spec = kind and SOUNDS[kind]
@@ -111,7 +151,8 @@ end
 
 local tracks = setmetatable({}, { __mode = "k" }) :: { [Animator]: { [string]: AnimationTrack } }
 local fading = setmetatable({}, { __mode = "k" }) :: { [AnimationTrack]: {} }
-local function clip(character: Model, which: string?, id: string?)
+-- fade: stop with this fade that many seconds before the clip's end (a melee draw into the Idle, a put-away into rest)
+local function clip(character: Model, which: string?, id: string?, fade: number?)
 	if character ~= player.Character then
 		return
 	end
@@ -127,12 +168,13 @@ local function clip(character: Model, which: string?, id: string?)
 	if not t then
 		t = {}
 		local wanted = { draw = DRAW, holster = HOLSTER, drawHip = DRAW_HIP, holsterHip = HOLSTER_HIP }
-		for _, row in CategoryClips do -- the category draws, keyed "draw@<id>" / "drawHip@<id>"
-			if row.EquipBack then
-				wanted["draw@" .. row.EquipBack] = row.EquipBack
-			end
-			if row.EquipHip then
-				wanted["drawHip@" .. row.EquipHip] = row.EquipHip
+		for _, rows in { CategoryClips, MELEE } do -- each row's draws and put-aways, keyed "draw@<id>" and so on
+			for _, row in rows do
+				for which, field in { draw = "EquipBack", drawHip = "EquipHip", holster = "HolsterBack", holsterHip = "HolsterHip" } do
+					if row[field] then
+						wanted[which .. "@" .. row[field]] = row[field]
+					end
+				end
 			end
 		end
 		for key, clipId in wanted do
@@ -176,18 +218,22 @@ local function clip(character: Model, which: string?, id: string?)
 		return
 	end
 	pcall(function()
-		if id then -- a category draw: 1x to its end (it lands in the category's Hold)
+		if id then -- a row's clip: 1x to its end (a gun's draw lands in the category's Hold)
 			tr:Play(0.05, 1, 1)
 		else
 			tr:Play(FADE_IN[which] or 0.08, 1, if which == "draw" then DRAW_SPEED else 1)
 		end
 	end)
-	if STOP_AT[which] and not id then
+	local stopAt, stopFade = STOP_AT[which], FADE_OUT[which]
+	if id then
+		stopAt, stopFade = if fade and tr.Length > fade then tr.Length - fade else nil, fade
+	end
+	if stopAt then
 		local token = {}
 		fading[tr] = token
-		task.delay(STOP_AT[which], function()
+		task.delay(stopAt, function()
 			if fading[tr] == token and tr.IsPlaying then
-				tr:Stop(FADE_OUT[which])
+				tr:Stop(stopFade)
 			end
 		end)
 	end
@@ -235,7 +281,7 @@ local function draw(c: Model, tool: Tool)
 	end
 	local row = clipsOf(tool)
 	local grabAt, drawEnd = if row then row.BackGrab else GRAB, if row then row.BackDrawn else DRAW_END
-	clip(c, "draw", row and row.EquipBack)
+	clip(c, "draw", row and row.EquipBack, row and row.Fade)
 	local hand, torso = c:FindFirstChild("RightHand") :: BasePart?, c:FindFirstChild("UpperTorso") :: BasePart?
 	local grip = hand and hand:WaitForChild("RightGrip", 0.5)
 	local rest = m:GetAttribute("RestC0")
@@ -279,7 +325,8 @@ local function putAway(c: Model, tool: Tool)
 	if not (hum and hum.Health > 0) then
 		return
 	end
-	clip(c, "holster")
+	local row = clipsOf(tool)
+	clip(c, "holster", row and row.HolsterBack, PUT_FADE)
 	local hand, torso = c:FindFirstChild("RightHand") :: BasePart?, c:FindFirstChild("UpperTorso") :: BasePart?
 	local att = hand and hand:FindFirstChild("RightGripAttachment") :: Attachment?
 	local root = m.PrimaryPart
@@ -289,10 +336,13 @@ local function putAway(c: Model, tool: Tool)
 		return
 	end
 	stopSlide(c)
+	-- with a put-away clip the weapon rides the hand and settles onto the back in the last 0.15 s before the let-go
+	local stow = if row and row.BackStow then row.BackStow else PUT_END
+	local from = if row and row.BackStow then math.max(stow - 0.15, 0) else 0
 	local grip, t0 = tool.Grip, os.clock()
 	busy[c] = RunService.PreRender:Connect(function()
 		local k = os.clock() - t0
-		if not (weld.Parent and hand.Parent and torso.Parent) or k >= PUT_END then
+		if not (weld.Parent and hand.Parent and torso.Parent) or k >= stow then
 			if weld.Parent then
 				weld.C0 = rest
 			end
@@ -300,7 +350,7 @@ local function putAway(c: Model, tool: Tool)
 			return
 		end
 		local inHand = hand.CFrame * att.CFrame * grip:Inverse()
-		local want = inHand:Lerp(torso.CFrame * rest, smooth(k / PUT_END))
+		local want = inHand:Lerp(torso.CFrame * rest, smooth((k - from) / (stow - from)))
 		weld.C0 = torso.CFrame:Inverse() * want
 	end)
 end
@@ -328,7 +378,7 @@ local function copyOf(tool: Tool): Instance?
 	return if ok then copy else nil
 end
 
-local function pocketIn(c: Model, tool: Tool, copy: Instance)
+local function pocketIn(c: Model, tool: Tool, copy: Instance, seconds: number)
 	local hum = c:FindFirstChildOfClass("Humanoid")
 	local hand = c:FindFirstChild("RightHand")
 	local att = hand and hand:FindFirstChild("RightGripAttachment") :: Attachment?
@@ -377,7 +427,7 @@ local function pocketIn(c: Model, tool: Tool, copy: Instance)
 	dropPocket(c)
 	model.Parent = c
 	pocketing[c] = model
-	task.delay(POCKET_IN, function()
+	task.delay(seconds, function()
 		if pocketing[c] == model then
 			dropPocket(c)
 		elseif model.Parent then
@@ -433,7 +483,7 @@ local function watch(c: Model)
 				hideUntilGrab(c, x, row.HipGrab)
 			end
 			if c == player.Character then
-				clip(c, "drawHip", row and row.EquipHip)
+				clip(c, "drawHip", row and row.EquipHip, row and row.Fade)
 			end
 		end
 	end)
@@ -459,11 +509,13 @@ local function watch(c: Model)
 				return
 			end
 			playSound(c, x, true)
-			if copy then
-				pocketIn(c, x, copy)
+			local row = clipsOf(x)
+			local own = row and row.HolsterHip
+			if copy then -- (with its own put-away clip the copy rides the hand down to the holster)
+				pocketIn(c, x, copy, if own then row.HipStow else POCKET_IN)
 			end
 			if c == player.Character then
-				clip(c, "holsterHip")
+				clip(c, "holsterHip", own, if own then PUT_FADE else nil)
 			end
 		end)
 	end)

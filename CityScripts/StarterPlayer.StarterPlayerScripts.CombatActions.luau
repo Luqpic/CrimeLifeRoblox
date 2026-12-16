@@ -30,9 +30,15 @@ local function pick(): (Model?, string?)
 	end
 	local crouched = root:GetAttribute("IsCrouching") == true
 	local best, bestKind, bestDistance = nil, nil, math.huge
+	-- (2026-12-17 night optimisation: the distance first, then the lookups; every tagged body in the city was looked into
+	-- ten times a second)
+	local here = root.Position
 	for _, tag in { ENEMY_TAG, "Civilian" } do
 		for _, model in CollectionService:GetTagged(tag) do
 			local body = model:IsA("Model") and model.PrimaryPart
+			if not body or (here - body.Position).Magnitude > FINISH_RANGE then
+				continue
+			end
 			local humanoid = model:FindFirstChildOfClass("Humanoid")
 			if body and humanoid and humanoid.Health > 0 and model:GetAttribute("TakenDown") ~= true
 				and model:GetAttribute("Crawling") == true and model:GetAttribute("Faction") ~= "Crew" then
@@ -48,6 +54,9 @@ local function pick(): (Model?, string?)
 	end
 	for _, model in CollectionService:GetTagged(ENEMY_TAG) do
 		local enemyRoot = model:IsA("Model") and model.PrimaryPart
+		if not enemyRoot or (here - enemyRoot.Position).Magnitude > FINISH_RANGE then -- (FINISH_RANGE > TAKEDOWN_RANGE)
+			continue
+		end
 		local humanoid = model:FindFirstChildOfClass("Humanoid")
 		-- (never a player's crew: Crew.CrewService, 2026-12-06)
 		if enemyRoot and humanoid and humanoid.Health > 0 and model:GetAttribute("Faction") ~= "Crew" then

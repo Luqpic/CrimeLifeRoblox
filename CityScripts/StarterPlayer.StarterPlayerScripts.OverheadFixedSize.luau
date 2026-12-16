@@ -92,7 +92,9 @@ RunService.RenderStepped:Connect(function()
 	if not camera then
 		return
 	end
-	local eye = camera.CFrame.Position
+	local view = camera.CFrame
+	local eye = view.Position
+	local look = view.LookVector
 	-- pixels a stud covers one stud from the camera
 	local perStud = camera.ViewportSize.Y / (2 * math.tan(math.rad(camera.FieldOfView) / 2))
 	for bb, plate in plates do
@@ -104,9 +106,10 @@ RunService.RenderStepped:Connect(function()
 		if not (bb.Enabled and anchor and anchor:IsA("BasePart")) then
 			continue
 		end
-		local at = (anchor :: BasePart).Position + bb.StudsOffsetWorldSpace + camera.CFrame:VectorToWorldSpace(bb.StudsOffset)
+		local at = (anchor :: BasePart).Position + bb.StudsOffsetWorldSpace + view:VectorToWorldSpace(bb.StudsOffset)
 		local d = (at - eye).Magnitude
-		if d > bb.MaxDistance then
+		-- (2026-12-17 night optimisation: one behind the camera is not drawn; it is sized when it comes round)
+		if d > bb.MaxDistance or (d > 4 and (at - eye):Dot(look) < 0) then
 			continue
 		end
 		local f = math.clamp(perStud / math.max(d, 0.5) / PX_PER_STUD, GLUE_MIN_SCALE, GLUE_MAX_SCALE)

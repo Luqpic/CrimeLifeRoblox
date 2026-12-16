@@ -244,3 +244,12 @@ Like the test hydrators ([[Unit Test Runner]]), a module required from `execute_
 - **Symptom:** Gore off then on again left every wound hidden: `showAll` found nothing to restore.
 - **Cause:** the table of hidden things was `{__mode = "k"}`; an Instance's Lua wrapper can be collected while the Instance lives, and its weak entry goes with it.
 - **Fix:** a plain table, pruned of destroyed entries every 200 inserts. Keep weak keys for objects you own (tables), not Instances. [[70 Batches/2026-12-17 Realistic Injuries Purple Gore Injury Clips Throwables|2026-12-17 Realistic Injuries Purple Gore Injury Clips Throwables]]
+
+## The script profiler needs a plugin context; durations are seconds (2026-12-17 night)
+- **Symptom:** `ScriptProfilerService.OnNewData:Connect` in a temporary Script threw "lacking capability Plugin"; first readings looked 1000 times too large.
+- **Fix:** run the profiler from the MCP's Server `execute_luau` (it can drive the client too: `ClientStart(player, 1000)`). `TotalDuration` is in seconds (a 0.25 s busy loop read 0.248). `Workspace.StreamingTargetRadius` cannot be read by game scripts either (PluginOrOpenCloud): a test that needs it hard-codes the place's value. [[Performance Measurement]] [[70 Batches/2026-12-17 Realistic Limbs Decapitation Bruises Equip Clips Optimisation|2026-12-17 Realistic Limbs Decapitation Bruises Equip Clips Optimisation]]
+
+## A far-away spec meets the far sleep (2026-12-17 night)
+- **Symptom:** after far sleep, the heist spec "a guard walks a beat round its post" failed, and the balcony spec beside it passed for the wrong reason.
+- **Cause:** spec posts stand at y 4000, far from every player, where a passive guard now sleeps instead of walking.
+- **Fix:** the far check is a method (`GuardPost:_farAway`) that the spec's fresh copy (`TestRunner.freshRequire`) stubs to "a player is near"; the sleep has its own spec. Any new distance-gated behaviour needs the same seam, or every far-away spec silently stops testing. [[70 Batches/2026-12-17 Realistic Limbs Decapitation Bruises Equip Clips Optimisation|2026-12-17 Realistic Limbs Decapitation Bruises Equip Clips Optimisation]]

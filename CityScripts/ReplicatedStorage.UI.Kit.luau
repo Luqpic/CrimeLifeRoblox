@@ -194,6 +194,12 @@ end
 -- resting size: a pop or hover scale cancels out (the old fit read AbsoluteSize mid pop-in and kept a thin rim).
 -- A 3D SurfaceGui keeps the design weight. In Play the fit follows the box and the screen.
 local fitted: { [Instance]: string } = setmetatable({}, { __mode = "k" }) :: any
+-- A piece on a world board (BillboardGui) is fitted again at most REFIT_EVERY s apart (2026-12-17 night optimisation:
+-- OverheadFixedSize rescales every overhead each frame as the camera moves, and each rescale refitted every piece on
+-- it, though an even rescale leaves the fit as it was); a piece on the screen still follows at once.
+local REFIT_EVERY = 0.3
+local refitDue: { [Instance]: boolean } = setmetatable({}, { __mode = "k" }) :: any
+local refitLoop = false
 local function fitSlice(img: ImageLabel | ImageButton, name: string)
 	local p = Kit.PIECES[name]
 	if not p or not p.slice then
@@ -213,10 +219,29 @@ local function fitSlice(img: ImageLabel | ImageButton, name: string)
 		img.SliceScale = k
 	end
 	if IS_PLAY and fitted[img] == nil then
+		local world = lc ~= nil and lc:IsA("BillboardGui")
 		img:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
 			local current = fitted[img]
-			if current then
+			if not current then
+				return
+			elseif not world then
 				fitSlice(img, current)
+				return
+			end
+			refitDue[img] = true
+			if not refitLoop then
+				refitLoop = true
+				task.delay(REFIT_EVERY, function()
+					refitLoop = false
+					local batch = refitDue
+					refitDue = setmetatable({}, { __mode = "k" }) :: any
+					for due in batch do
+						local n = fitted[due]
+						if n and due.Parent then
+							fitSlice(due :: any, n)
+						end
+					end
+				end)
 			end
 		end)
 	end

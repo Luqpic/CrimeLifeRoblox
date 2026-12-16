@@ -16,6 +16,7 @@ Gore.TEXTURE = {
 	Drop = "rbxassetid://137924374677683",
 	Spray = "rbxassetid://81829594914281",
 	Stump = "rbxassetid://91382507621086",
+	Bruise = "rbxassetid://131182268416708", -- (in colour: the decal is not tinted)
 }
 Gore.COLOR = Color3.fromRGB(150, 40, 210) -- the purple
 Gore.DARK = Color3.fromRGB(80, 14, 120)
@@ -28,10 +29,13 @@ Gore.TAG = "Gore"
 -- cut from) and CutOffset (its CFrame in that part's space at the cut): with Gore off GoreClient puts a copy back there.
 Gore.SEVERED_TAG = "SeveredLimb"
 Gore.STUMP_TAG = "GoreStump"
+-- Bruises (2026-12-17 night): not gore (picker "kept with Gore off"), their own tag; never collide (RagdollController).
+Gore.BRUISE_TAG = "Bruise"
 Gore.OFF_ATTRIBUTE = "GoreOff"
 
--- Body part -> limb (the per-limb damage), and the joint a cut on that part takes off (the joint above the part hit;
--- a hand or forearm goes at the elbow, a foot or shin at the knee). The head and torso are never cut.
+-- Body part -> limb (the per-limb damage), and the joint a cut on that part takes off: the nearest joint above the part
+-- hit (2026-12-17 night, picker "Cut at the nearest joint": a hand at the wrist, a forearm at the elbow, a foot at the
+-- ankle; the head at the neck, on a killing blow only). The torso is never cut.
 Gore.LIMB = {
 	Head = "Head",
 	UpperTorso = "Torso", LowerTorso = "Torso",
@@ -41,10 +45,11 @@ Gore.LIMB = {
 	RightUpperLeg = "RightLeg", RightLowerLeg = "RightLeg", RightFoot = "RightLeg",
 } :: { [string]: string }
 Gore.CUT_JOINT = {
-	LeftUpperArm = "LeftShoulder", LeftLowerArm = "LeftElbow", LeftHand = "LeftElbow",
-	RightUpperArm = "RightShoulder", RightLowerArm = "RightElbow", RightHand = "RightElbow",
-	LeftUpperLeg = "LeftHip", LeftLowerLeg = "LeftKnee", LeftFoot = "LeftKnee",
-	RightUpperLeg = "RightHip", RightLowerLeg = "RightKnee", RightFoot = "RightKnee",
+	Head = "Neck",
+	LeftUpperArm = "LeftShoulder", LeftLowerArm = "LeftElbow", LeftHand = "LeftWrist",
+	RightUpperArm = "RightShoulder", RightLowerArm = "RightElbow", RightHand = "RightWrist",
+	LeftUpperLeg = "LeftHip", LeftLowerLeg = "LeftKnee", LeftFoot = "LeftAnkle",
+	RightUpperLeg = "RightHip", RightLowerLeg = "RightKnee", RightFoot = "RightAnkle",
 } :: { [string]: string }
 -- The joint a broken bone lets go (blunt weapons): the limb hangs from there.
 Gore.BREAK_JOINT = { LeftArm = "LeftElbow", RightArm = "RightElbow", LeftLeg = "LeftKnee", RightLeg = "RightKnee" } :: { [string]: string }

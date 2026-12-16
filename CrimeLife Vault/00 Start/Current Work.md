@@ -10,6 +10,15 @@ sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs 
 **Read this first after a context compaction.** It holds the request in progress, every answer the developer gave, what is done and what is next. Update it after each step. When a part is finished, it moves to a batch note in `70 Batches/` and the line here says so.
 
 
+## Request (2026-12-17 night): realistic limbs, decapitation, bruises, gun cuts, equip clips, optimisation. DONE, saved (local file)
+Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-17 Realistic Limbs Decapitation Bruises Equip Clips Optimisation|2026-12-17 Realistic Limbs Decapitation Bruises Equip Clips Optimisation]]. Local file; Claude saves after each part; never published.
+- [x] Restore the four reach clip ids in BackHolsterClient (the slide).
+- [x] Limbs: nearest joint (wrist, ankle), thrown with spin and a trail, a bleeding trail; decapitation (blade, point-blank shotgun); concentrated gunfire (1/3 health on a limb in 0.5 s, 35 %).
+- [x] Bruises (melee, finishers, cars), not gore.
+- [x] Equip clips: gun put-aways, blade / blunt draws and put-aways (no fists tool for players), first-person put-away.
+- [x] Optimisation: measure a big fight (server + client), fix code and effects, phone effect tier, far NPCs paused.
+- [x] Tests (city 519 / 520 then the new test fixed, heist 789 / 0), saves, vault, commit, push. Moved to [[70 Batches/2026-12-17 Realistic Limbs Decapitation Bruises Equip Clips Optimisation|2026-12-17 Realistic Limbs Decapitation Bruises Equip Clips Optimisation]].
+
 ## Request (2026-12-17): realistic injuries, purple blood, limb loss, wounds, pain faces; injury clips; throwables. DONE, saved (local file)
 Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-17 Realistic Injuries Purple Blood Limb Loss Wound Faces|2026-12-17 Realistic Injuries Purple Blood Limb Loss Wound Faces]]. Place: local file `Roblox Games/Crimelife city .rbxl` (Studio "Crimelife city .rbxl"); Claude saves after each verified part; never published.
 Picks: stylised purple (clean stumps), cutters Machete / Fire Axe / Knife / blasts and point-blank shotguns, limbs off alive or dead, per-limb injuries, full pain faces, spurts / drips / pools / splats, all NPCs incl. crew, Gore setting on by default, finishers too.

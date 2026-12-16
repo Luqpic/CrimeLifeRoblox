@@ -33,6 +33,40 @@ screenGui.ResetOnSpawn = false
 screenGui.IgnoreGuiInset = true
 screenGui.Parent = playerGui
 
+-- (2026-12-17 night optimisation: a hit from the side an arrow already points to, within SAME_SIDE, shows that arrow
+-- again from the start instead of a new one; at most MAX_ARROWS. Under fire from a crowd every bullet cloned an arrow,
+-- and each new arrow was restyled by KitSkinner.)
+local SAME_SIDE = math.rad(20)
+local MAX_ARROWS = 8
+type Arrow = { gui: TextLabel, angle: number, token: number, tween: Tween? }
+local arrows: { Arrow } = {}
+
+local function fade(a: Arrow)
+	a.token += 1
+	local token = a.token
+	if a.tween then
+		a.tween:Cancel()
+	end
+	a.gui.TextTransparency = 0
+	task.wait(HOLD_TIME)
+	if a.token ~= token or not a.gui.Parent then
+		return
+	end
+	local tween = TweenService:Create(a.gui, TweenInfo.new(FADE_TIME, Enum.EasingStyle.Quad, Enum.EasingDirection.In),
+		{ TextTransparency = 1 })
+	a.tween = tween
+	tween:Play()
+	tween.Completed:Wait()
+	if a.token ~= token then
+		return
+	end
+	local i = table.find(arrows, a)
+	if i then
+		table.remove(arrows, i)
+	end
+	a.gui:Destroy()
+end
+
 local function showIndicator(attackerPosition: Vector3)
 	local cameraPosition = camera.CFrame.Position
 	local toAttacker = attackerPosition - cameraPosition
@@ -53,27 +87,31 @@ local function showIndicator(attackerPosition: Vector3)
 	local cross = toAttacker:Cross(lookVector) -- order matters, see the note above
 	local angle = math.atan2(cross.Y, dot) -- 0 ahead, +90 right, -90 left, 180 behind
 
-	local indicator = damageArrowTemplate:Clone()
-	indicator.Rotation = math.deg(angle)
+	local arrow: Arrow? = nil
+	for _, a in arrows do
+		if math.abs(math.atan2(math.sin(angle - a.angle), math.cos(angle - a.angle))) < SAME_SIDE then
+			arrow = a
+			break
+		end
+	end
+	if not arrow then
+		if #arrows >= MAX_ARROWS then
+			return
+		end
+		local gui = damageArrowTemplate:Clone()
+		gui.Parent = screenGui
+		arrow = { gui = gui, angle = angle, token = 0, tween = nil }
+		table.insert(arrows, arrow :: Arrow)
+	end
+	local a = arrow :: Arrow
+	a.angle = angle
+	a.gui.Rotation = math.deg(angle)
 	-- Screen Y grows downward, hence the negated cosine: angle 0 puts it above centre.
-	indicator.Position = UDim2.new(
+	a.gui.Position = UDim2.new(
 		0.5, math.sin(angle) * RADIUS,
 		0.5, -math.cos(angle) * RADIUS
 	)
-	indicator.Parent = screenGui
-
-	task.wait(HOLD_TIME)
-	if not indicator.Parent then
-		return
-	end
-	local tween = TweenService:Create(
-		indicator,
-		TweenInfo.new(FADE_TIME, Enum.EasingStyle.Quad, Enum.EasingDirection.In),
-		{ TextTransparency = 1 }
-	)
-	tween:Play()
-	tween.Completed:Wait()
-	indicator:Destroy()
+	fade(a)
 end
 
 -- Each hit gets its own arrow on its own thread, so hits from several directions in quick

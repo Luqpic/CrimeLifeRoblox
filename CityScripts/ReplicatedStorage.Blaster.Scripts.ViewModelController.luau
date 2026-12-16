@@ -30,6 +30,10 @@ local viewModels = ReplicatedStorage.Blaster.ViewModels
 -- camera setup: the reset only actually runs once the count confirms no weapon is equipped at all.
 local UNEQUIPPED_ZOOM_DISTANCE = 10
 local equippedCount = 0
+-- The first-person put-away (2026-12-17 night): after an unequip in first person the viewmodel stays PUT_AWAY s on
+-- its own render step while the weapon drops out of view (its draw run backwards), then the camera leaves the head.
+local PUT_AWAY = 0.22
+local PUT_AWAY_BIND = "ViewModelPutAway"
 
 local ViewModelController = {}
 ViewModelController.__index = ViewModelController
@@ -438,6 +442,7 @@ function ViewModelController:enable()
 	end
 	CameraAuthority.MouseBehavior:Set("Blaster", Enum.MouseBehavior.LockCenter)
 
+	pcall(RunService.UnbindFromRenderStep, RunService, PUT_AWAY_BIND) -- (drawn again mid put-away)
 	RunService:BindToRenderStep(
 		Constants.VIEW_MODEL_BIND_NAME,
 		Enum.RenderPriority.Camera.Value + 1,
@@ -466,8 +471,24 @@ function ViewModelController:disable()
 	equippedCount -= 1
 
 	RunService:UnbindFromRenderStep(Constants.VIEW_MODEL_BIND_NAME)
-	self.model.Parent = nil
 	self:stopHidingToolInstances()
+	-- First person: the weapon drops out of view before it goes; a weapon drawn meanwhile cuts it short (a swap).
+	local putting = not self.thirdPerson and not self.glidingIn and player.CameraMode == Enum.CameraMode.LockFirstPerson
+	if putting then
+		self.motion:putAway(PUT_AWAY)
+		RunService:BindToRenderStep(PUT_AWAY_BIND, Enum.RenderPriority.Camera.Value + 1, function(deltaTime: number)
+			self.model:PivotTo(camera.CFrame * Constants.VIEW_MODEL_OFFSET * self.motion:step(deltaTime, 0, false))
+		end)
+	else
+		self.model.Parent = nil
+	end
+	local function putDone()
+		pcall(RunService.UnbindFromRenderStep, RunService, PUT_AWAY_BIND)
+		if not self.enabled then
+			self.model.Parent = nil
+			self.motion:reset()
+		end
+	end
 
 	-- The view is handed back only when no weapon follows (2026-12-01, developer: "When I switch my guns, the camera has
 	-- to readjust, no need to do that when I am holding a gun and switching to a gun, I need the screen to be smooth"):
@@ -475,7 +496,7 @@ function ViewModelController:disable()
 	-- skipped when equippedCount says another weapon is out. The shoulder view (its offset, zoom and facing), the
 	-- first person lock and the mouse lock then carry straight over to the next gun; it used to drop them and blend back.
 	self.glidingIn = false
-	task.defer(function()
+	local function handBack()
 		if equippedCount > 0 then
 			return
 		end
@@ -489,9 +510,23 @@ function ViewModelController:disable()
 		-- Pull the camera back to a clear third-person distance so it's obvious no weapon is active: a glide there
 		-- (2026-11-21; it was pinned for one frame, a cut from first person).
 		CameraAuthority.glideZoom(UNEQUIPPED_ZOOM_DISTANCE)
+	end
+	task.defer(function()
+		if not putting then
+			handBack()
+		elseif equippedCount > 0 then
+			putDone()
+		else
+			task.delay(PUT_AWAY, function()
+				putDone()
+				handBack()
+			end)
+		end
 	end)
 
-	self.motion:reset()
+	if not putting then
+		self.motion:reset()
+	end
 	self.trailSequence += 1
 	if self.trail then self.trail.Enabled = false end
 	if self.toolTrail then self.toolTrail.Enabled = false end
@@ -524,6 +559,7 @@ end
 function ViewModelController:destroy()
 	disconnectAndClear(self.connections)
 	self:disable()
+	pcall(RunService.UnbindFromRenderStep, RunService, PUT_AWAY_BIND) -- (no put-away for a weapon that is gone)
 	self.motion:destroy()
 	self.model:Destroy()
 end

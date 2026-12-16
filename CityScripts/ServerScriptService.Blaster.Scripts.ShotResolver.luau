@@ -161,7 +161,8 @@ local function flingRagdoll(taggedHumanoid: Humanoid, direction: Vector3, speed:
 		for _, descendant in character:GetDescendants() do
 			-- A carried weapon is welded to the hand and follows the arm on its own; pushing it
 			-- separately only fights that weld.
-			if descendant:IsA("BasePart") and not descendant:FindFirstAncestorOfClass("Tool") then
+			if descendant:IsA("BasePart") and not descendant:FindFirstAncestorOfClass("Tool")
+				and not CollectionService:HasTag(descendant, "SeveredLimb") then -- (a cut limb keeps its own throw, Injuries)
 				-- With a hit part, it leads and the body follows (each ragdoll part is its own assembly).
 				descendant.AssemblyLinearVelocity = if not hitPart then velocity
 					elseif descendant == hitPart then velocity * HIT_PART_LEAD
@@ -615,6 +616,10 @@ function ShotResolver.hurt(attacker: (Player | Model)?, humanoid: Humanoid, amou
 		return
 	end
 	DeathCause.note(humanoid, if cause == "Car" then "ram" elseif cause ~= "CarExplosion" then "blast" elseif lethal then "wreck" else "carblast", attacker)
+	-- a car's hit bruises the side it hit (Enemy.Scripts.Injuries, 2026-12-17 night; NPCs only)
+	if cause == "Car" then
+		Injuries.bump(humanoid, direction, amount, attacker)
+	end
 	local dealt = if lethal then humanoid.Health else amount
 	if lethal then
 		humanoid.Health = 0
