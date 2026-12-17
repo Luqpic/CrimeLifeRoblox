@@ -1,9 +1,9 @@
 --!strict
 -- Who may fight whom between players' sides (crew phase B7, 2026-12-07; picker "Rival crews and players"). A side is a
--- player and their crew (crew models carry CrewOwner, the player's UserId). Two sides are rivals only in the same turf
--- (the attribute Turf: on a Player for the player, on a crew model for that member; set by Crew.TurfService) or in a
--- crew challenge between them (the owner Player's attribute Challenge; Crew.ChallengeService). Everywhere else a crew
--- never hurts a player and nobody hurts a crew, as before B7. Shared: canDamageHumanoid (client and server) and EnemyAI
+-- player and their crew (crew models carry CrewOwner, the player's UserId). Two sides are rivals in the same turf
+-- (the attribute Turf: on a Player for the player, on a crew model for that member; set by Crew.TurfService), in a
+-- crew challenge between them (the owner Player's attribute Challenge; Crew.ChallengeService), or in a feud (since
+-- 2026-12-17 night: one side hurt the other, Crew.FeudService). Otherwise a crew never hurts a player or a crew. Shared: canDamageHumanoid (client and server) and EnemyAI
 -- read it, so the rule cannot drift between them.
 local Players = game:GetService("Players")
 
@@ -42,10 +42,49 @@ local function challengeOf(x: Side): string?
 	return if typeof(id) == "string" and id ~= "" then id else nil
 end
 
+-- Feuds (2026-12-17 night; developer: "sharpen the crew system. Especially what happens when a crew engages with another
+-- crew"; picker "Feud on any hit"): whoever on one player's side (the player or a crew member) hurts another player's
+-- side makes the two sides rivals for FEUD_FOR s, renewed by each hit (Crew.FeudService marks it). Kept on both players
+-- as the attribute Feud<UserId> (server time until), so the client's canDamageHumanoid reads the same rule; one side
+-- that is not a player in the server (a test rig's owner) is read from the other's attribute alone.
+Rivals.FEUD_FOR = 30
+
+function Rivals.feudKey(userId: number): string
+	return "Feud" .. (string.gsub(tostring(userId), "-", "n"))
+end
+
+local function feudUntil(owner: number, other: number): number
+	local player = Players:GetPlayerByUserId(owner)
+	return if player then tonumber(player:GetAttribute(Rivals.feudKey(other))) or 0 else 0
+end
+
+-- Whether the sides of UserIds `a` and `b` are in a feud now.
+function Rivals.feuding(a: number, b: number): boolean
+	local now = workspace:GetServerTimeNow()
+	return feudUntil(a, b) > now or feudUntil(b, a) > now
+end
+
+-- Server: the sides of `a` and `b` feud for at least `seconds` more (written at most twice a second while it holds).
+function Rivals.markFeud(a: number, b: number, seconds: number)
+	local untilAt = workspace:GetServerTimeNow() + seconds
+	for _, pair in { { a, b }, { b, a } } do
+		local player = Players:GetPlayerByUserId(pair[1])
+		if player and feudUntil(pair[1], pair[2]) < untilAt - 0.5 then
+			player:SetAttribute(Rivals.feudKey(pair[2]), untilAt)
+		end
+	end
+end
+
+-- Bases stay safe (picker "Feud on any hit"): a player shielded on a plot (CityMap.PlotService's PlotSafe) or a crew
+-- member standing on one (its own PlotSafe, the same service) is nobody's rival.
+local function safe(x: Side): boolean
+	return x:GetAttribute("PlotSafe") == true
+end
+
 -- Whether a and b (each a Player or a crew model) are on rival sides that may fight now.
 function Rivals.rivals(a: Side, b: Side): boolean
 	local oa, ob = Rivals.ownerOf(a), Rivals.ownerOf(b)
-	if not oa or not ob or oa == ob then
+	if not oa or not ob or oa == ob or safe(a) or safe(b) then
 		return false
 	end
 	local ca = challengeOf(a)
@@ -53,7 +92,7 @@ function Rivals.rivals(a: Side, b: Side): boolean
 		return true
 	end
 	local ta = turfOf(a)
-	return ta ~= nil and ta == turfOf(b)
+	return (ta ~= nil and ta == turfOf(b)) or Rivals.feuding(oa, ob)
 end
 
 -- Posted heist guards (Heist.Components.GuardPost: WitnessRole "Guard") and a player's crew (2026-12-16, developer: "my

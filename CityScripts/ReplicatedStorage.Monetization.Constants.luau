@@ -49,6 +49,9 @@ Constants.Gamepasses = {
 	-- STAND-IN: an existing pass the developer owns ("MINOR ADMIN"), so the unlock can be tested for real
 	-- in Studio. Replace it with the real RPG pass id in the production universe.
 	{ key = "RPG", name = "RPG", description = "Unlocks the RPG rocket launcher", robux = 499, gamepassId = 10904398 },
+	-- Your crew's duffels hold twice as much (2026-12-17 night, picker "By rarity, x2 pass"; Crew.Config.bagMult).
+	-- PASTE the real pass id here; robux is display only (the real price lives on the pass).
+	{ key = "CrewDuffelX2", name = "CREW DUFFELS X2", description = "Your crew carry twice the cash", robux = 299, gamepassId = 0 },
 	-- The heist duffel passes (folded in from the heist's GamepassManager, 2026-11-18): PASTE each real
 	-- pass id here, nowhere else. Sold from the duffel upgrade dialog, not the Gamepasses panel
 	-- (`shop = false`), so they carry no price (robux 0 is never shown). GamepassManager holds only their

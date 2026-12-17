@@ -69,11 +69,12 @@ local function canDamageHumanoid(shooter: Player | Model, taggedHumanoid: Humano
 		return true
 	end
 
-	-- If the shooter tagged a non-player humanoid then allow damage, except a player's crew (2026-12-06, crew phase B2),
-	-- which a rival player may shoot in a turf or a challenge (B7, Crew.Rivals); never your own
+	-- If the shooter tagged a non-player humanoid then allow damage, except a player's crew (2026-12-06, crew phase B2):
+	-- never your own, and none standing on a plot (bases stay safe). Since 2026-12-17 night (picker "Feud on any hit")
+	-- another player's crew may be shot anywhere else: the hit starts a feud (Crew.FeudService), and that crew fights back.
 	if not taggedPlayer then
 		if taggedCharacter ~= nil and taggedCharacter:GetAttribute("Faction") == "Crew" then
-			return Rivals.rivals(shooter, taggedCharacter :: Model)
+			return Rivals.ownerOf(taggedCharacter :: Model) ~= shooter.UserId and taggedCharacter:GetAttribute("PlotSafe") ~= true
 		end
 		return true
 	end

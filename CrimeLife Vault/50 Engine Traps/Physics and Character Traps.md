@@ -319,3 +319,13 @@ On an NPC, `CharacterAnimationController`'s generic path loads every child of `T
 - **Symptom:** every body cut by a blade or a blast was gone in 2 s (fell through the world); an NPC woken from far sleep could jitter near a player.
 - **Cause:** breaking a joint splits the body into two assemblies, and unanchoring a root makes a new one: each goes back to automatic network ownership, a near player's client takes it, and on that client a body in the Corpse group does not collide with the floor.
 - **Fix:** `SetNetworkOwner(nil)` on each new root right after the cut or the unanchor (pcall, only while in the Workspace), and again once the split settles. [[70 Batches/2026-12-17 Realistic Limbs Decapitation Bruises Equip Clips Optimisation|2026-12-17 Realistic Limbs Decapitation Bruises Equip Clips Optimisation]]
+
+## Invisible, non-collidable parts still stop raycasts (2026-12-17 night)
+- **Symptom:** a bag dropped over a road landed 13 studs up, on nothing you could see.
+- **Cause:** a part with `CanCollide` false and `Transparency` 1 still has `CanQuery` true by default, so `workspace:Raycast` hits it. The city's `SurfaceLightRoad` planes (one 694 x 669 studs) sat 13 studs over the roads.
+- **Fix:** ground and drop rays use `RaycastParams.RespectCanCollide = true`; decorative light planes get `CanQuery = false`. Never turn `CanQuery` off on invisible zone parts: spatial queries need it. [[70 Batches/2026-12-17 Robbery AI Crew Bag Limit Crew Feuds|2026-12-17 Robbery AI Crew Bag Limit Crew Feuds]]
+
+## Anchoring a falling body freezes it in the air (2026-12-17 night)
+- **Symptom:** a bandit hung anchored 1.4 studs above the ground, in Freefall.
+- **Cause:** far sleep anchored a "calm" NPC that was still falling.
+- **Fix:** `FarSleep.sleep` refuses an airborne body (Freefall, FallingDown, Ragdoll, Physics, Jumping, or falling faster than 4 studs/s); its owner asks again after it lands. [[70 Batches/2026-12-17 Robbery AI Crew Bag Limit Crew Feuds|2026-12-17 Robbery AI Crew Bag Limit Crew Feuds]]

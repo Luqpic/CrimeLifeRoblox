@@ -289,11 +289,23 @@ local function setPills(row: Instance, on: string?)
 	end
 end
 
+-- The member's duffel in a robbery (2026-12-17 night, picker "By rarity, x2 pass"): its share of the robbery's bag.
+local function bagOf(key: string): string
+	if not CrewConfig.canRob(key) then
+		return ""
+	end
+	local mult = CrewConfig.bagMult(player)
+	local share = math.floor(CrewConfig.bagShare(key) * mult * 100 + 0.5)
+	return `\n<font color="#B8BECC">DUFFEL: {share}% of the base bag</font>`
+		.. (if mult > 1 then " · CREW DUFFELS X2" else ` · x2 with CREW DUFFELS in the STORE`)
+end
+
 local function traitsOf(key: string): string
 	local character = CrewConfig.byKey[key]
 	return `<font color="{GREEN}">+ {character.plus}</font>    <font color="{ORANGE}">− {character.minus}</font>`
 		.. (if character.ability then `\n<font color="{GOLD}">ABILITY: {character.ability}</font>`
 			.. (if CrewConfig.ABILITY_LIVE[key] then "" else ` <font color="#B8BECC">· SOON</font>`) else "")
+		.. bagOf(key)
 end
 
 local function infoOf(key: string, member: any): string

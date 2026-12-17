@@ -59,3 +59,8 @@ Calls about the **Robbery System** place. The code is in [[Robbery Heists and Ge
 
 ## Carry grips fitted per tool (2026-12-11 night)
 - Each supply tool's `Grip` is computed from `CrimeCarry`'s frozen hand pose so the item sits centred between both hands; a long item is turned to fit (barrel upright, gold bar flat, news camera hugged lens up with its legs angled down). [[70 Batches/2026-12-11 Crew Levels Ryder Clips Car Hops Carry Grips Soft Alarm|2026-12-11 Crew Levels Ryder Clips Car Hops Carry Grips Soft Alarm]]
+
+## Crew bags and bag stakes (2026-12-17 night)
+- A crew member's bag is a share of the place's base bag by rarity (Common 25 %, Rare 35 %, Epic 50 %, Legendary 75 %), x2 with CREW DUFFELS X2. It robs while below its cap, and its last take may top it over: every member can rob even at a small store.
+- Bag stakes: a dropped duffel within 45 studs of its owner is picked up by a crew member with room (what fits; the rest stays). A walk or grab that gets nowhere for 4 s is given up for 20 s.
+- Timed heist police skip a spawn side whose last path check found no way to a robber (20 s). [[70 Batches/2026-12-17 Robbery AI Crew Bag Limit Crew Feuds|2026-12-17 Robbery AI Crew Bag Limit Crew Feuds]]

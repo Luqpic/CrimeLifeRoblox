@@ -339,6 +339,11 @@ The full wording of each request is in [[Original Prompts]]; every picker answer
 ## Combat camera (2026-12-17, latest)
 - "I want you to overhaul the combat camera feedback system so that the camera dynamically reacts to combat alongside the sound design." Key lines: "Avoid using one generic camera shake for everything"; "A successful hit should feel substantially more impactful"; "Avoid excessive FOV pulsing"; "Do not trigger camera shake independently from the actual gameplay event if the corresponding event can be shared"; "Do not sacrifice aiming precision, player control, visibility, or responsiveness for cinematic effects." Picks: "Punchy, aim stays easy", "Kick, then mostly recover", extras "Shake slider, Melee hit-stop, FOV punches, Damage screen effects". [[Camera Authority]] [[Weapons and Blaster]] [[Melee]]
 
+## Robbery AI, crew bag limit, crew feuds, physics (2026-12-17, night)
+- "There were alot of inconsistencies to teh robbery, you still need to continuously imrpove the AI system of the enemeis and the crew, there. Also set a limit to duffelbag size for crew, however you can upgrade their duffelsize by gaempass. Also I need you to add more ideas and sharpen the crew system. Especially what happens when a crew engages with another crew". Picks: "By rarity, x2 pass", "Feud on any hit", all four extras ("Standoff and callouts", "Smarter crew fights", "Bag stakes", "Retreat and rewards"), "Playtest agent, you save". [[Crew]]
+- "Also please do ensure the physics in teh game line up, have an agent study all teh physics in the game, report what's wrong and seems unlogical such as objects floating liike duffelbags, ect. Then fix it."
+- "I am going out now so now questions for this pormpt" (no pickers; carry on to the end). [[70 Batches/2026-12-17 Robbery AI Crew Bag Limit Crew Feuds|2026-12-17 Robbery AI Crew Bag Limit Crew Feuds]]
+
 ## Player text and content
 - No dash as punctuation in player text (OBT rule, 2026-10-25, carried over). [[Player-Facing Text]]
 - Keep blood non-realistic; ask before anything that could raise the maturity label. [[Content Maturity Rules]] (2026-12-17: stylised purple gore on NPCs chosen, with a Gore setting.)

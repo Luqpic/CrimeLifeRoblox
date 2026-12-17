@@ -71,4 +71,5 @@ RosterService.start() -- (B5: the training timer, crew XP from kills and banked 
 
 TurfService.start() -- (B7: the turfs' loop and payouts)
 ChallengeService.start()
+require(script.Parent.FeudService).start() -- (2026-12-17 night: feuds between two players' sides)
 require(script.Parent.CrewService).start() -- (loops: last)

@@ -2,7 +2,8 @@
 -- The crew-against-crew HUD and the one-time how-to-play card (crew phase B7, 2026-12-07). StarterGui.CrewFightGui,
 -- built in Edit from the kit's HUD card and prompt panel:
 --   Cards.Turf    the gang turf you stand in: whose it is, what it does, the take bar while your crew takes it
---   Cards.Fight   a crew challenge: the time left, who is still standing on each side
+--   Cards.Fight   a crew challenge: the time left, who is still standing on each side; else a feud (2026-12-17 night):
+--                 its time left, the knockouts each way, outnumbered
 --   Invite        another player's challenge to answer (ACCEPT / DECLINE, a countdown)
 --   Hint          the card a player sees once: the quests are gone, this is the game
 -- Server side: Crew.TurfService (player attribute Turf, ReplicatedStorage.Crew.Turfs), Crew.ChallengeService
@@ -66,10 +67,24 @@ end
 
 local function paintFight()
 	local id = player:GetAttribute("Challenge")
-	fightCard.Visible = typeof(id) == "string"
+	-- a feud (2026-12-17 night, Crew.FeudService: FeudVs, FeudEnds, FeudCount) shows on the same card while no challenge is on
+	local feudEnds = tonumber(player:GetAttribute("FeudEnds"))
+	local feud = typeof(id) ~= "string" and feudEnds ~= nil and feudEnds > Workspace:GetServerTimeNow()
+	fightCard.Visible = typeof(id) == "string" or feud
 	if not fightCard.Visible then
 		return
 	end
+	if feud then
+		local left = math.max(0, math.ceil((feudEnds :: number) - Workspace:GetServerTimeNow()))
+		text(f.Title, "CREW FEUD")
+		text(f.Count, string.format("%d:%02d", left // 60, left % 60))
+		text(f.Current, "vs " .. string.upper(tostring(player:GetAttribute("FeudVs") or "")))
+		local mine, theirs = string.match(tostring(player:GetAttribute("FeudCount") or ""), "^(%d+)|(%d+)$")
+		text(f.Next, if player:GetAttribute("CrewOutnumbered") == true then `Outnumbered! Your crew falls back to you. KOs {mine or 0} to {theirs or 0}.`
+			else `KOs {mine or 0} to {theirs or 0}. Each hit keeps it going.`)
+		return
+	end
+	text(f.Title, "CREW FIGHT")
 	local left = math.max(0, math.floor((tonumber(player:GetAttribute("ChallengeEnds")) or 0) - Workspace:GetServerTimeNow()))
 	text(f.Count, string.format("%d:%02d", left // 60, left % 60))
 	text(f.Current, "vs " .. string.upper(tostring(player:GetAttribute("ChallengeVs") or "")))

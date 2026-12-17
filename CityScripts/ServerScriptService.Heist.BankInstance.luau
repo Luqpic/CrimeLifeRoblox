@@ -281,6 +281,11 @@ function BankInstance:GetDuffelCap(player): number
 	return self.config.DuffelCap * self.duffelCapMultiplier(player)
 end
 
+-- The location's bag before any player's pass (a crew member's bag is a share of it: Crew.CrewRobbery.capFor).
+function BankInstance:GetBaseDuffelCap(): number
+	return self.config.DuffelCap
+end
+
 -- Base accrual rate times this player's Duffel Speed+ multiplier (1x if not
 -- owned). Exposed publicly, not just used internally by Accrue, so the
 -- client-facing rate HeistServer sends for extrapolation can never drift

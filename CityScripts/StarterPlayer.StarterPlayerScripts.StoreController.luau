@@ -24,7 +24,7 @@ local Icons = require(UI:WaitForChild("Icons"))
 -- each pass's picture in its card's plate (2026-12-02: the cards read like the cash ones)
 local PASS_ICONS = {
 	DoubleCash = "Cash", DoubleXp = "XP", Vip = "Admin", ExtraSlot = "Slots", FastReload = "Reload",
-	InfiniteSprint = "Sprint", RPG = "RPG",
+	InfiniteSprint = "Sprint", RPG = "RPG", CrewDuffelX2 = "Duffel",
 }
 
 local player = Players.LocalPlayer

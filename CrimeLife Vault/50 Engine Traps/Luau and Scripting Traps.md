@@ -266,3 +266,9 @@ Like the test hydrators ([[Unit Test Runner]]), a module required from `execute_
 
 ## An edited module stays cached in Edit (2026-12-17)
 In Edit mode, `require` in `execute_luau` keeps returning the first copy of a module for the whole session; edits made after it (and edits to the test case itself) do not show. A test run gave the same failures word for word after the fixes. Run tests of edited modules in Play (a fresh VM), or restart Studio. [[70 Batches/2026-12-17 Combat Camera Feedback Overhaul|2026-12-17 Combat Camera Feedback Overhaul]]
+
+## A thread dies with the Script that started it (2026-12-17 night)
+A module's `task.spawn` runs in the calling script's context: when that Script is destroyed, the thread is killed. Duffels dropped from a test's temporary Script never expired (their 120 s timer loop died with it), which looked like a game bug. Keep a temporary Script alive until what it started is finished, or drive the game through its own scripts. [[70 Batches/2026-12-17 Robbery AI Crew Bag Limit Crew Feuds|2026-12-17 Robbery AI Crew Bag Limit Crew Feuds]]
+
+## EnemyAI never re-picks an NPC target mid-fight (2026-12-17 night)
+`EnemyAI:_preferBetterTarget` returns early for a non-police NPC already on a Model target, so a crew member keeps its first NPC target until it drops; a `rank` hook only acts at the moment of picking. Re-targeting a crew member mid-fight is `CrewService.spreadStep`'s job (once a second). [[70 Batches/2026-12-17 Robbery AI Crew Bag Limit Crew Feuds|2026-12-17 Robbery AI Crew Bag Limit Crew Feuds]]

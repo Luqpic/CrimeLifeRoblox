@@ -438,6 +438,12 @@ function EnemyAI:_extendLeash(targetPosition: Vector3)
 	if not radius then
 		return
 	end
+	-- a crew member kept tight to its owner (2026-12-17 night, Crew.CrewService: the bodyguard, an outnumbered crew) never
+	-- chases out past it
+	if self.tightLeash then
+		self.leashSlackUntil = nil
+		return
+	end
 	local slack = if self:_isMelee() then Tactics.MELEE_CHASE_SLACK else Tactics.GUN_CHASE_SLACK
 	self.leashSlack = slack
 	self.leashSlackUntil = if Tactics.mayChaseOut(self.spawnPosition, targetPosition, radius, slack)

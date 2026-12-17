@@ -10,6 +10,7 @@
 --             owner stood until a regroup); one every MIN_GAP s
 --   helpers   a following Hacker or Thief near the owner helps with a heist puzzle (Heist.Services.HeistPuzzles.helper)
 --   classes   each character's kind (Config.classOf) on its plate and the HUD strip
+local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
@@ -47,6 +48,20 @@ local function aliveModel(model: Model): boolean
 	return humanoid ~= nil and humanoid.Health > 0
 end
 
+-- A posted guard fighting the owner (2026-12-17 night playtest: robbing members went on robbing until a guard's first
+-- hit landed, 1.1 s one run and 2.6 s the next): its Foe<UserId> mark (Heist.Components.GuardPost sets it while the
+-- owner is its target, FOE_HOLD s; Crew.Rivals) makes it a threat from the moment it takes them, not from its first
+-- hit. Not one down or being finished. (`owner` must be a Player: Crew_Test's stand-in keys have no marks.)
+local function guardFighting(owner: any, model: Instance): boolean
+	if typeof(owner) ~= "Instance" or not model:IsA("Model") or model:GetAttribute("WitnessRole") ~= "Guard"
+		or model:GetAttribute("Downed") == true or model:GetAttribute("TakenDown") == true
+	then
+		return false
+	end
+	return (tonumber(model:GetAttribute(Rivals.guardFoeKey(owner.UserId))) or 0) > workspace:GetServerTimeNow()
+		and aliveModel(model :: Model)
+end
+
 function CrewTactics.threat(owner: Player, model: Model, seconds: number)
 	if ownerOf(model) == owner then
 		return -- (never its own side)
@@ -58,12 +73,19 @@ end
 
 -- The live threats to `owner` near `at` (the owner's position), nearest first.
 function CrewTactics.threats(owner: Player, at: Vector3?): { Model }
-	local list = threats[owner]
+	local list = threats[owner] or {}
 	local out = {}
-	if not list then
-		return out
-	end
 	local now = os.clock()
+	if at and typeof(owner) == "Instance" then
+		for _, guard in CollectionService:GetTagged("Witness") do
+			local root = guard:FindFirstChild("HumanoidRootPart") :: BasePart?
+			if not list[guard] and root and (root.Position - at).Magnitude <= CrewTactics.THREAT_LOOK
+				and guardFighting(owner, guard)
+			then
+				table.insert(out, guard)
+			end
+		end
+	end
 	for model, untilAt in list do
 		local root = model:FindFirstChild("HumanoidRootPart") :: BasePart?
 		if now > untilAt or not aliveModel(model) or not root
@@ -100,9 +122,17 @@ function CrewTactics.isOrdered(owner: Player, model: Model): boolean
 	return list ~= nil and (list[model] or 0) > os.clock()
 end
 
+-- A threat that went down stays one DOWNED_GRACE s longer (2026-12-17 night, Gas2Go playtest: a downed officer holds its
+-- fire, so its last hit aged out while it crawled and a starless owner's crew left it to get up again; finishers ask
+-- `_hostileTo`, which asks this).
+CrewTactics.DOWNED_GRACE = 15
 function CrewTactics.isThreat(owner: Player, model: Model): boolean
 	local list = threats[owner]
-	return list ~= nil and (list[model] or 0) > os.clock()
+	local untilAt = list and list[model] or 0
+	if untilAt > 0 and model:GetAttribute("Downed") == true then
+		untilAt += CrewTactics.DOWNED_GRACE
+	end
+	return untilAt > os.clock() or guardFighting(owner, model)
 end
 
 function CrewTactics.ordersOf(owner: Player): Orders
@@ -134,10 +164,16 @@ end
 function CrewTactics.start(crews: { [Player]: any }, onRegroup: (Player) -> ())
 	local events = ServerScriptService:WaitForChild("Blaster"):WaitForChild("Events")
 	events:WaitForChild("Tagged").Event:Connect(function(attacker: unknown, humanoid: unknown)
-		if typeof(attacker) ~= "Instance" or not (attacker :: Instance):IsA("Model") or typeof(humanoid) ~= "Instance"
-			or not (humanoid :: Instance):IsA("Humanoid")
-		then
-			return -- (a player shooting: their own rivalry, not a crew's business)
+		if typeof(attacker) ~= "Instance" or typeof(humanoid) ~= "Instance" or not (humanoid :: Instance):IsA("Humanoid") then
+			return
+		end
+		-- a player who hurts you or a member is a threat too (2026-12-17 night, picker "Feud on any hit": Crew.FeudService
+		-- makes the two sides rivals, so the crew may fight them); before, a player's shots were never the crew's business
+		if (attacker :: Instance):IsA("Player") then
+			attacker = (attacker :: Player).Character
+		end
+		if typeof(attacker) ~= "Instance" or not (attacker :: Instance):IsA("Model") then
+			return
 		end
 		local victim = (humanoid :: Humanoid).Parent
 		local owner = victim and ownerOf(victim)

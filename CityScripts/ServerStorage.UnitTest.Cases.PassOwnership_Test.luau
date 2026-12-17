@@ -275,7 +275,7 @@ return function(t)
 				table.insert(shown, pass.key)
 			end
 		end
-		expect.equal(table.concat(shown, ","), "DoubleCash,DoubleXp,Vip,ExtraSlot,FastReload,InfiniteSprint,RPG")
+		expect.equal(table.concat(shown, ","), "DoubleCash,DoubleXp,Vip,ExtraSlot,FastReload,InfiniteSprint,RPG,CrewDuffelX2")
 		expect.equal(hidden.DuffelCapacityX2, 0)
 		expect.equal(hidden.DuffelCapacityX4, 0)
 		expect.equal(hidden.DuffelSpeedBoost, 0)

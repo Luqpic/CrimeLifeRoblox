@@ -330,6 +330,25 @@ return function()
 		folder:Destroy()
 	end)
 
+	suite:test("a side with no path to a robber (its last check) gets no new officers for REACH_MEMORY s (2026-12-17 night, B10)", function(expect)
+		local robber = standIn(3)
+		local inner = Instance.new("Part")
+		inner.Position = Vector3.new(200, 5000, 0)
+		local f = fixture({ players = { robber }, inner = { inner } })
+		f.bank:TryStart(robber)
+		f.inside[robber] = true
+		f.police._reach[inner] = { ok = false, at = 1119 } -- (the steer found no way from the inner side)
+		f.at(1120)
+		local function near(ai, part)
+			return (ai.position - part.Position).Magnitude <= SCATTER * 1.5
+		end
+		expect.equal(#f.spawned, 3, "the wave still comes")
+		for _, ai in ipairs(f.spawned) do
+			expect.truthy(near(ai, f.marker), "all on the side that reaches the robber")
+		end
+		robber.Character:Destroy()
+	end)
+
 	suite:test("the timed plan takes the two sides in turn; the vault plan has its own markers, filter and patrol, unsteered", function(expect)
 		local robber = standIn(3)
 		local inner, upper = Instance.new("Part"), Instance.new("Part")

@@ -6,8 +6,8 @@
 --   robbers   a following member that can rob (Crew.Config.canRob: all but Marv and Trevor) takes the nearest open
 --             object within ROB_RANGE of its owner that no other member has claimed and that fits its bag, runs to
 --             it, robs it for the prompt's hold time (Penny: Config trait robSpeed) with the player's own clip
---             (Combat.Clips Register / ATM) and puts the cash in its own bag (Heist.Services.CrewBags: its owner's
---             bag cap x Config.bagShare by rarity). It wears a duffel while the bag has cash (the players'
+--             (Combat.Clips Register / ATM) and puts the cash in its own bag (Heist.Services.CrewBags: the base bag
+--             x Config.bagShare by rarity x the CREW DUFFELS X2 pass: capFor). It wears a duffel while the bag has cash (the players'
 --             Heist.Services.DuffelBagAttachment). Nothing left that fits: it follows and fights as usual.
 --   guards    a member that cannot rob holds an entrance (the location's *AccessBarrier parts within GUARD_LOOK of the
 --             run's objects, one each in turn, GUARD_OUT studs outside), through CrewService's post (keepPost).
@@ -150,9 +150,10 @@ local function stop(member: any, ai: any?)
 end
 CrewRobbery.stop = stop -- (CrewService.besideOwner: a member put beside its owner drops its rob and its clip first)
 
--- What a member is robbing for (its own bag's room): its owner's bag cap x its rarity's share.
+-- What a member is robbing for (its own bag's room): the location's base bag x its rarity's share x the owner's CREW
+-- DUFFELS X2 pass (2026-12-17 night, picker "By rarity, x2 pass"; the owner's own bag passes no longer count).
 function CrewRobbery.capFor(member: any, bank: any): number
-	return bank:GetDuffelCap(member.owner) * CrewConfig.bagShare(member.key)
+	return bank:GetBaseDuffelCap() * CrewConfig.bagShare(member.key) * CrewConfig.bagMult(member.owner)
 end
 
 -- An entrance to hold while its owner robs, for a member that cannot rob (CrewService's postOf), else nil.
@@ -181,6 +182,93 @@ function CrewRobbery.post(member: any): Vector3?
 	return spot
 end
 
+-- Bag stakes (2026-12-17 night; picker "Bag stakes"): a dropped duffel within GRAB_RANGE of its owner (a player's or a
+-- crew member's, Heist.Services.DuffelDrop.live), with room in this member's bag for it (only one robbery's cash in a
+-- bag): the nearest robber runs over and takes what fits (DuffelDrop:TakeSome), so after a fight the winners collect
+-- the losers' bags. True while busy with it.
+CrewRobbery.GRAB_RANGE = 45
+
+-- Never stuck walking (2026-12-17 night, Gas2Go playtest: a member walked into a wall toward a register for 60 s): a
+-- walk to an object or a bag that gains less than 1.5 studs in WALK_STUCK s is given up, and that member skips it for
+-- SKIP_FOR s (another member, or its owner, may still reach it).
+CrewRobbery.WALK_STUCK = 4
+CrewRobbery.SKIP_FOR = 20
+local function skipped(member: any, thing: any, now: number): boolean
+	return member.skip ~= nil and (member.skip[thing] or 0) > now
+end
+-- True while the walk still gets closer (`d`: studs to go).
+local function progressing(member: any, job: any, d: number, now: number): boolean
+	if not job.bestD or d < job.bestD - 1.5 then
+		job.bestD, job.sinceAt = d, now
+		return true
+	end
+	if now - job.sinceAt < CrewRobbery.WALK_STUCK then
+		return true
+	end
+	member.skip = member.skip or setmetatable({}, { __mode = "k" })
+	member.skip[job.object] = now + CrewRobbery.SKIP_FOR
+	return false
+end
+CrewRobbery.progressing = progressing -- (CrewRobbery_Test)
+local function grabStep(member: any, ai: any, owner: Player, root: BasePart, now: number): boolean
+	local job = member.rob
+	if job and job.phase ~= "grab" then
+		return false
+	end
+	if not job then
+		local mine = CrewBags.bag(owner, member.index)
+		local best, bestDistance = nil, math.huge
+		for bag, dropper in DuffelDrop.live do
+			local holder = claimed[bag]
+			local bank = dropper.instance
+			if bag.Parent and not skipped(member, bag, now) and (holder == nil or holder == member or not holder.rob or holder.rob.object ~= bag)
+				and (bag:GetPivot().Position - root.Position).Magnitude <= CrewRobbery.GRAB_RANGE
+				and (mine == 0 or CrewBags.bag(owner, member.index, bank) > 0)
+				and CrewRobbery.capFor(member, bank) - CrewBags.bag(owner, member.index, bank) >= 1
+			then
+				local d = (bag:GetPivot().Position - ai.rootPart.Position).Magnitude
+				if d < bestDistance then
+					best, bestDistance = bag, d
+				end
+			end
+		end
+		if not best then
+			return false
+		end
+		claimed[best] = member
+		job = { object = best, phase = "grab", dropper = DuffelDrop.live[best] }
+		member.rob = job
+	end
+	local bag = job.object
+	if not bag.Parent or DuffelDrop.live[bag] ~= job.dropper then
+		stop(member, ai)
+		return false
+	end
+	local at = bag:GetPivot().Position
+	local togo = flat(at - ai.rootPart.Position).Magnitude
+	if togo > CrewRobbery.REACH then
+		if not progressing(member, job, togo, now) then
+			stop(member, ai)
+			return false
+		end
+		ai.moveLockUntil = now + CrewRobbery.TICK + 0.1
+		ai:_releaseFacing()
+		ai:_followPath(at, ai.config.chaseSpeed, now)
+		ai:_updateLocomotionAnimation()
+		return true
+	end
+	local bank = job.dropper.instance
+	local taken = job.dropper:TakeSome(bag, owner, CrewRobbery.capFor(member, bank) - CrewBags.bag(owner, member.index, bank))
+	stop(member, ai)
+	if taken > 0 then
+		CrewBags.add(owner, bank, member.index, taken)
+		wear(member, ai, true)
+		local Callouts = require(ServerScriptService.Enemy.Scripts.Callouts) :: any
+		Callouts.say(ai.character, "Grab", 0.8)
+	end
+	return true
+end
+
 -- CrewService's tick, before anything else: rob for its owner (see the top). True while busy with it.
 function CrewRobbery.step(member: any, ai: any, now: number): boolean
 	local owner: Player = member.owner
@@ -188,7 +276,7 @@ function CrewRobbery.step(member: any, ai: any, now: number): boolean
 	CrewBags.publish(owner)
 	wear(member, ai, CrewBags.bag(owner, member.index) > 0)
 	local root = ownerRoot(owner)
-	if not run or not root or not CrewConfig.canRob(member.key) or not CrewRobbery.ROB_ORDERS[member.order]
+	if not root or not CrewConfig.canRob(member.key) or not CrewRobbery.ROB_ORDERS[member.order]
 		or (ai.rootPart.Position - root.Position).Magnitude > CrewRobbery.LEASH
 	then
 		stop(member, ai)
@@ -198,6 +286,13 @@ function CrewRobbery.step(member: any, ai: any, now: number): boolean
 	-- Station guard shot its owner dead): while anyone near its owner hurt them or the crew, or was named by an ATTACK
 	-- order (Crew.CrewTactics' threats), a robber drops its job and fights; it goes back to robbing once they're gone.
 	if not ai.peaceful and CrewTactics.threats(owner, root.Position)[1] then
+		stop(member, ai)
+		return false
+	end
+	if grabStep(member, ai, owner, root, now) then
+		return true
+	end
+	if not run then
 		stop(member, ai)
 		return false
 	end
@@ -220,7 +315,10 @@ function CrewRobbery.step(member: any, ai: any, now: number): boolean
 	end
 	local cap = CrewRobbery.capFor(member, run.bank)
 	local have = CrewBags.bag(owner, member.index, run.bank)
-	if job and (not job.object:IsOpenFor(owner) or have + job.object.amount > cap) then
+	-- Its bag takes objects while it is below its cap, and the last take may top it over (2026-12-17 night playtest: a
+	-- Common's 1,000 bag at SlowFoods fitted no 2,000 register, so the crew never robbed there; a dropped bag picked up by
+	-- a player lands over a full bag the same way). Rarity still decides how many takes a member gets.
+	if job and (not job.object:IsOpenFor(owner) or have >= cap) then
 		stop(member, ai)
 		job = nil
 	end
@@ -229,7 +327,7 @@ function CrewRobbery.step(member: any, ai: any, now: number): boolean
 		for _, object in run.open do
 			local holder = claimed[object]
 			if (holder == nil or holder == member or not holder.rob or holder.rob.object ~= object)
-				and have + object.amount <= cap
+				and have < cap and not skipped(member, object, now)
 				and (object.part.Position - root.Position).Magnitude <= CrewRobbery.ROB_RANGE
 				-- never the one its owner stands at (2026-12-10, developer: "When I rob a register, I am stuck in a loop":
 				-- a member robbed the register the owner was holding, its prompt went mid-hold and the owner's rob clip
@@ -250,7 +348,12 @@ function CrewRobbery.step(member: any, ai: any, now: number): boolean
 		member.rob = job
 	end
 	local target: Vector3 = job.object.part.Position
-	if flat(target - ai.rootPart.Position).Magnitude > CrewRobbery.REACH then
+	local togo = flat(target - ai.rootPart.Position).Magnitude
+	if togo > CrewRobbery.REACH then
+		if job.phase == "walk" and not progressing(member, job, togo, now) then
+			stop(member, ai)
+			return false
+		end
 		ai.moveLockUntil = now + CrewRobbery.TICK + 0.1 -- (EnemyAI.think waits: this walk is the member's)
 		ai:_releaseFacing()
 		ai:_followPath(target, ai.config.chaseSpeed, now)

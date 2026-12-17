@@ -16,7 +16,8 @@ return function(t)
 		function bank:GetState() return self.state end
 		function bank:GetRunId() return self.runId end
 		function bank:IsParticipant(p) return self.inRun[p] == true end
-		function bank:GetDuffelCap() return 1000 end
+		function bank:GetDuffelCap() return 4000 end -- (the owner's own passes: never the crew's)
+		function bank:GetBaseDuffelCap() return 1000 end
 		return bank
 	end
 	local owner = game:GetService("Players"):GetPlayers()[1] or (Instance.new("Folder") :: any)
@@ -34,6 +35,40 @@ return function(t)
 			expect.equal(CrewConfig.canRob(character.key), string.find(character.minus, "can't rob", 1, true) == nil)
 		end
 		expect.truthy(CrewConfig.BAG_SHARE.Common < CrewConfig.BAG_SHARE.Rare and CrewConfig.BAG_SHARE.Epic < CrewConfig.BAG_SHARE.Legendary)
+	end)
+
+	t.test("the crew bag limit (2026-12-17 night): a share of the base bag, x2 with CREW DUFFELS only", function()
+		local CrewRobbery = require(ServerScriptService.Crew.CrewRobbery)
+		local bank = standInBank()
+		local who = Instance.new("Folder") -- (a stand-in owner: only its pass attribute is read)
+		expect.equal(CrewConfig.BAG_SHARE.Common, 0.25)
+		expect.equal(CrewConfig.BAG_SHARE.Legendary, 0.75)
+		expect.equal(CrewRobbery.capFor({ key = "Rookie", owner = who }, bank), 250)
+		expect.equal(CrewRobbery.capFor({ key = "Goldie", owner = who }, bank), 750)
+		who:SetAttribute("GamepassOwned_" .. CrewConfig.BAG_PASS, true)
+		expect.equal(CrewRobbery.capFor({ key = "Rookie", owner = who }, bank), 500)
+		expect.equal(CrewRobbery.capFor({ key = "Goldie", owner = who }, bank), 1500)
+		-- the pass is a real shop entry whose key the crew reads
+		local Constants = require(ReplicatedStorage.Monetization.Constants)
+		local found = false
+		for _, pass in Constants.Gamepasses do
+			found = found or pass.key == CrewConfig.BAG_PASS
+		end
+		expect.truthy(found)
+		expect.equal(Constants.ownedAttributeFor(CrewConfig.BAG_PASS), "GamepassOwned_" .. CrewConfig.BAG_PASS)
+		who:Destroy()
+	end)
+
+	t.test("never stuck walking (2026-12-17 night): no 1.5 studs gained in WALK_STUCK s gives the object up for SKIP_FOR s", function()
+		local CrewRobbery = require(ServerScriptService.Crew.CrewRobbery)
+		local object = {}
+		local member, job = {}, { object = object }
+		expect.truthy(CrewRobbery.progressing(member, job, 20, 0))
+		expect.truthy(CrewRobbery.progressing(member, job, 19, 3)) -- (under 1.5 gained, still inside WALK_STUCK)
+		expect.truthy(CrewRobbery.progressing(member, job, 17, 3.5)) -- (gained: the clock starts over)
+		expect.truthy(CrewRobbery.progressing(member, job, 16.5, 7))
+		expect.falsy(CrewRobbery.progressing(member, job, 16.5, 3.5 + CrewRobbery.WALK_STUCK + 0.1))
+		expect.equal(member.skip[object], 3.5 + CrewRobbery.WALK_STUCK + 0.1 + CrewRobbery.SKIP_FOR)
 	end)
 
 	t.test("crew bags: count only in their own live run, bank with the owner, a dead member's bag taken out", function()

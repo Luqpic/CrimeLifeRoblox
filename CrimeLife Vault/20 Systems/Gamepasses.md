@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, monetisation, gamepass, fps]
-updated: 2026-12-01
+updated: 2026-12-17
 sources: ["CrimeLifeRoblox/docs/superpowers/specs/2026-09-22-cosmetics-monetisation-design.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Monetization-Cosmetics-Spec.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-RPG-Gamepass-Launcher.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-RPG-Preview-Flip-Real-Pass-Sounds-Icons.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Gamepass-Shop-Scrolling-Grid.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Shop-Polish-And-Denied-Feedback.md", ".superpowers/sdd/2026-11-18-open-items-pass/task-6-report.md", ".superpowers/sdd/2026-11-18-open-items-pass/progress.md"]
 ---
 
@@ -32,6 +32,9 @@ Robux sales in the FPS place: game passes shown in the Gamepasses panel, and dev
 - **One purchase confirm for every pass.** `onPurchaseFinished(player, id, purchased)` sets the attribute only after `UserOwnsGamePassAsync` agrees (`CONFIRM_ATTEMPTS` 3, `CONFIRM_RETRY_SECONDS` 2, off the event thread, stops if the player left). An event for id 0 or for an id outside the pass list matches nothing and makes no call; an owned or in-flight event makes no web call; one pending retry per player and pass; `PassOwnership.forget` on `PlayerRemoving`. Before, the city handler set true on the event alone and matched an id-0 event to `DoubleCash`.
 - **The heist duffel passes live here too.** `DuffelCapacityX2`, `DuffelCapacityX4` and `DuffelSpeedBoost` are entries in `Monetization.Constants.Gamepasses` with `shop = false` (id `0`, never shown; `GamepassShopController` skips them, the panel stays 7 tiles). **Paste each real id in `ReplicatedStorage.Monetization.Constants.Gamepasses` and nowhere else** (RPG's stand-in 10904398 is still to swap). `SharedSystems.GamepassManager` is now a thin adapter: multipliers by pass key, `PlayerOwnsGamepass` reads the attribute (x4 first, no stacking); no ids, cache or network.
 - The duffel dialog's X2 / X4 buttons fire `Monetization.Remotes.PromptGamepassPurchase` with the pass key; the server prompts only a configured id (an unconfigured one logs "has no id configured yet" and does nothing). Specs: `ServerStorage.UnitTest.Cases.PassOwnership_Test` (city) and the heist suite's `GamepassManager` spec.
+
+## CREW DUFFELS X2 (2026-12-17 night)
+- `CrewDuffelX2` ("CREW DUFFELS X2", "Your crew carry twice the cash", R$299 suggested, id `0`): shown in the STORE's gamepass tab (COMING SOON until the id is pasted in `Monetization.Constants.Gamepasses`), icon `Duffel` (`StoreController.PASS_ICONS`). Read through `Crew.Config.bagMult(player)` (attribute `GamepassOwned_CrewDuffelX2`); the owner's Duffel X2 / X4 no longer stretch crew bags. `PassOwnership_Test` lists it. [[70 Batches/2026-12-17 Robbery AI Crew Bag Limit Crew Feuds|2026-12-17 Robbery AI Crew Bag Limit Crew Feuds]]
 
 ## Extend it
 - New pass: add an entry to `Monetization.Constants.Gamepasses`; the panel grid scrolls, so more passes just add rows.

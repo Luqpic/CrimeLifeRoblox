@@ -149,4 +149,15 @@ while true do
 			end
 		end
 	end
+	-- crew members on a plot (2026-12-17 night, picker "Feud on any hit": bases stay safe): no rival player or crew may
+	-- hurt or target one there (Crew.Rivals, canDamageHumanoid); police and gangs as before
+	for _, model in CollectionService:GetTagged("Enemy") do
+		local root = model:GetAttribute("Faction") == "Crew" and model:FindFirstChild("HumanoidRootPart")
+		if root and root:IsA("BasePart") then
+			local safe = onAPlot(root.Position) or nil
+			if model:GetAttribute("PlotSafe") ~= safe then
+				model:SetAttribute("PlotSafe", safe)
+			end
+		end
+	end
 end

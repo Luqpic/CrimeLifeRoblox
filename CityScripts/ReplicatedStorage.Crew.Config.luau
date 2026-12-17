@@ -511,7 +511,18 @@ end
 -- tehy can also carry duffel bag sizes for you too actually. (for crew that can rob)"; pickers "Rob + own duffel",
 -- "By rarity"): every member but the noRob ones (Marv, Trevor: "can't rob") robs into its own bag, BAG_SHARE of its
 -- owner's bag cap by rarity (Crew.CrewRobbery).
-Config.BAG_SHARE = { Common = 0.5, Rare = 0.75, Epic = 1, Legendary = 1.5 } :: { [string]: number }
+-- The limit (2026-12-17 night, developer: "set a limit to duffelbag size for crew, however you can upgrade their duffelsize
+-- by gaempass"; picker "By rarity, x2 pass"): a share of the robbery's BASE bag (the owner's own Duffel X2 / X4 no
+-- longer stretch it), doubled by the CREW DUFFELS X2 pass (BAG_PASS, Monetization.Constants).
+Config.BAG_SHARE = { Common = 0.25, Rare = 0.35, Epic = 0.5, Legendary = 0.75 } :: { [string]: number }
+Config.BAG_PASS = "CrewDuffelX2"
+Config.BAG_PASS_MULT = 2
+
+-- The crew bag pass's multiplier for `player` (its ownership attribute, published by Monetization's PassOwnership).
+function Config.bagMult(player: Instance?): number
+	local owned = player and player:GetAttribute("GamepassOwned_" .. Config.BAG_PASS) == true
+	return if owned then Config.BAG_PASS_MULT else 1
+end
 
 function Config.canRob(key: string): boolean
 	return Config.trait(key).noRob ~= true

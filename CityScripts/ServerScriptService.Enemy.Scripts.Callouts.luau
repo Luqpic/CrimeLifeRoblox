@@ -31,6 +31,12 @@ Callouts.LINES = {
 	crewCheer = { "Clear!", "That's how we do it!", "Turf's ours!", "Who's next?", "Too easy, boss!" },
 	crewThrow = { "Fire in the hole!", "Heads up!" },
 	crewRob = { "Got the cash!", "Bag's filling up!", "Easy money!", "Cha-ching!", "Grabbed it, boss!" }, -- (Crew.CrewRobbery)
+	-- crew against crew (2026-12-17 night, picker "Standoff and callouts"; Crew.CrewService, Crew.FeudService, Crew.CrewRobbery)
+	crewRival = { "Rival crew!", "Easy now...", "Who's this lot?", "Keep walking.", "Don't even think about it.",
+		"Eyes on them, boss." },
+	crewFeud = { "They want a war? Fine!", "Crew war!", "Nobody hits our boss!", "Get them!", "Big mistake!" },
+	crewFallBack = { "Fall back!", "Too many of them!", "On the boss, now!", "Back up, back up!", "Patch me up!" },
+	crewGrab = { "Their bag's ours!", "Finders keepers!", "Grabbed their bag, boss!", "Thanks for the cash!" },
 }
 for key, lines in Callouts.LINES do
 	PoliceBrain.LINES[key] = lines

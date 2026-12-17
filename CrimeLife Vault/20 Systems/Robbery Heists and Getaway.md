@@ -246,3 +246,10 @@ camera hugged lens up with its legs angled down). Old and new values in the batc
 - Measured passes: bank-ins once just past 200 studs (SlowFoods 5,000 on a 4,000 cap with the storage safe; Gas2Go rip 9,000, widget 146 / 51 / 7 / 0), timer voids, ATM rebuilt next opening, Bank route terminal / C4 / lift / fingerprint / vault door. Not reached by a bot: the Bank obby, the lockpick needle, the gold bar over the ledges ([[Open Items]]).
 - **Bank-in burst:** `Heist.Services.Net:NotifyRobberySuccess` drops `Combat.AnimeFX` "Bank" (gold flash, ring, the coin raining, sparkles) at the robber for every bank-in, seen by everyone near.
 - **Casino:** `MasterComputer`'s Hack needs no line of sight.
+
+## Dropped and worn bags, heist police sides (2026-12-17 night)
+- `DuffelDrop:Drop` looks down `GROUND_RAY` 250 studs with `RespectCanCollide` (characters and `workspace.Enemies` ignored): bags dropped from high up or over the old invisible light planes land on the ground. `DuffelDrop.live` and `TakeSome` let a crew member take what fits of a dropped bag.
+- The worn duffel (`DuffelBagAttachment`, players and crew): `WORN_SCALE` 0.75 at (0, -0.2, 0.95) behind the UpperTorso, massless, non-collidable (it ran through the torso).
+- `SuppliesServer.computeDropCFrame` drops a carry at the carrier's spot when a wall is 2 studs ahead.
+- `HeistPolice`: a spawn side whose last steering path check found no way to a robber gets no new officers for `REACH_MEMORY` 20 s (B10, the Bank's inner side behind a gate).
+- `Bank.TeleportOutsideAfterFailedRobbery` anchored and non-collidable. [[70 Batches/2026-12-17 Robbery AI Crew Bag Limit Crew Feuds|2026-12-17 Robbery AI Crew Bag Limit Crew Feuds]]

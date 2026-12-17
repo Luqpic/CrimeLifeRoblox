@@ -18,6 +18,7 @@ local LOOK = {
 	crew = { Color3.fromRGB(175, 235, 200), 0.25 },
 	police = { Color3.fromRGB(70, 150, 255), 0.05 },
 	gang = { Color3.fromRGB(235, 60, 60), 0.05 },
+	rival = { Color3.fromRGB(255, 120, 30), 0 }, -- (2026-12-17 night: a player or crew your side feuds or fights with)
 	player = { Color3.new(1, 1, 1), 0.2 },
 	other = { Color3.fromRGB(200, 200, 200), 0.65 },
 }
@@ -54,14 +55,17 @@ for _, d in workspace:GetDescendants() do
 end
 workspace.DescendantAdded:Connect(consider)
 
+local Rivals = require(game:GetService("ReplicatedStorage"):WaitForChild("Crew"):WaitForChild("Rivals"))
+
+-- (a rival side: Crew.Rivals, a feud, a turf or a challenge: orange, 2026-12-17 night)
 local function sideOf(model: Model): string
 	local player = Players:GetPlayerFromCharacter(model)
 	if player then
-		return "player"
+		return if player ~= me and Rivals.rivals(me, player) then "rival" else "player"
 	end
 	local faction = model:GetAttribute("Faction")
 	if faction == "Crew" then
-		return if model:GetAttribute("CrewOwner") == me.UserId then "mine" else "crew"
+		return if model:GetAttribute("CrewOwner") == me.UserId then "mine" elseif Rivals.rivals(me, model) then "rival" else "crew"
 	elseif faction == "Police" then
 		return "police"
 	elseif faction == "Criminal" then

@@ -58,6 +58,15 @@ return function(t)
 		model:Destroy()
 	end)
 
+	t.test("a body falling does not sleep (2026-12-17 night: one hung anchored in mid-air)", function()
+		local model, root, humanoid = rig()
+		root.AssemblyLinearVelocity = Vector3.new(0, -20, 0)
+		FarSleep.sleep(root, humanoid)
+		expect.equal(FarSleep.asleep(root), false)
+		expect.equal(root.Anchored, false)
+		model:Destroy()
+	end)
+
 	t.test("a dead body does not sleep", function()
 		local model, root, humanoid = rig()
 		humanoid.Health = 0

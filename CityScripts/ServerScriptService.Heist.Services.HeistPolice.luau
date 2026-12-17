@@ -86,6 +86,8 @@ end
 -- vaultMarkers and vaultFilter(player) (optional: the vault plan's own markers and an extra test for its targets),
 -- goldPlan and goldMarkers (optional, together: the gold room plan, 2026-11-21),
 -- isInside(player); seams: now, spawn, room, reaches, players, wait, addSquadHold, addActiveRobbery.
+HeistPolice.REACH_MEMORY = 20 -- s a side's failed path check keeps new officers off it
+
 function HeistPolice.new(deps)
 	local dispatcher = require(ServerScriptService.Wanted.PoliceDispatcher)
 	assert(deps.markers and #deps.markers > 0, "HeistPolice needs at least one HeistPoliceSpawn marker")
@@ -105,6 +107,7 @@ function HeistPolice.new(deps)
 		_origin = setmetatable({}, { __mode = "k" }), -- [officer] = the first marker of the side it stood up on
 		_steerTurn = 0,
 		_steering = false,
+		_reach = {}, -- [a side's first marker] = { ok, at }: its last path check to a robber (_steer)
 		_insideAtStart = {}, -- [player] = true: inside the building when this session started
 		_session = 0, -- bumped by every clear: a wave still sending from an earlier session stops
 	}, HeistPolice)
@@ -173,6 +176,7 @@ function HeistPolice:_clear()
 		entry.officers, entry.startedAt, entry.fired = {}, nil, 0
 	end
 	self._insideAtStart = {}
+	self._reach = {}
 	self._session += 1
 end
 
@@ -235,8 +239,18 @@ function HeistPolice:_sendWave(entry, index: number?, size: number?, cap: number
 			if self._session ~= session or self.bank:GetState() ~= "Active" or self.room() <= 0 or self:_alive(entry) >= cap then
 				break
 			end
-			entry.next = entry.next % #entry.markers + 1
-			local marker = entry.markers[entry.next]
+			-- the next marker in turn, skipping a side whose last path check found no way to a robber (2026-12-17 night,
+			-- open B10: the Bank's inner side stood its officers behind a closed gate, idle 28 to 39 studs from the robber)
+			local marker
+			for _ = 1, #entry.markers do
+				entry.next = entry.next % #entry.markers + 1
+				local known = self._reach[entry.sideOf[entry.markers[entry.next]]]
+				if not (known and not known.ok and self.now() - known.at < HeistPolice.REACH_MEMORY) then
+					marker = entry.markers[entry.next]
+					break
+				end
+			end
+			marker = marker or entry.markers[entry.next] -- (every side cut off: as before)
 			local scatter = Constants.HEIST_POLICE_SCATTER
 			local position = marker.Position
 				+ Vector3.new((math.random() * 2 - 1) * scatter, 0, (math.random() * 2 - 1) * scatter)
@@ -316,6 +330,7 @@ function HeistPolice:_steer(robbers: { BasePart })
 	task.spawn(function()
 		local ok, reaches = pcall(self.reaches, from, goal)
 		self._steering = false
+		self._reach[side] = { ok = ok and reaches == true, at = self.now() }
 		if ok and reaches then
 			for _, ai in idle do
 				if not ai.destroyed then

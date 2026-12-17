@@ -49,6 +49,14 @@ return function(t)
 			local follower, followerAi = fake(nil)
 			expect.equal(CrewService.rescue(follower, followerAi, ownerRoot, ownerHum, 0), false)
 			expect.equal(follower.stuckSince, 0) -- (its clock started: STUCK_FOR s more without closing in puts it)
+			-- under its owner on another floor (2026-12-17 night): near across, still stuck
+			local upstairs = { Position = Vector3.new(0, 12, -3), CFrame = CFrame.new(0, 12, -3) }
+			local under, underAi = fake(nil)
+			expect.equal(CrewService.rescue(under, underAi, upstairs, ownerHum, 0), false)
+			expect.equal(under.stuckSince, 0)
+			local level, levelAi = fake(nil)
+			expect.equal(CrewService.rescue(level, levelAi, { Position = Vector3.new(0, 0, -3), CFrame = CFrame.new(0, 0, -3) }, ownerHum, 0), false)
+			expect.equal(level.stuckSince, nil) -- (the same floor, near: fine)
 		end)
 
 		t.test("spots: rows of three, 4 studs apart, the first row 5 behind the owner", function()
@@ -143,6 +151,90 @@ return function(t)
 			CrewTactics.threat(owner, foe, 5)
 			h.Health = 0
 			expect.equal(#CrewTactics.threats(owner, Vector3.new(0, 500, 10)), 0)
+			-- a threat that went down stays one DOWNED_GRACE s longer (2026-12-17 night); never one that was not a threat
+			local crawler = Instance.new("Model")
+			table.insert(made, crawler)
+			local owner2 = {} :: any
+			CrewTactics.threat(owner2, crawler, -5) -- (its last hit aged out 5 s ago)
+			expect.falsy(CrewTactics.isThreat(owner2, crawler))
+			crawler:SetAttribute("Downed", true)
+			expect.truthy(CrewTactics.isThreat(owner2, crawler))
+			expect.falsy(CrewTactics.isThreat({} :: any, crawler))
+		end)
+
+		t.test("feuds (2026-12-17 night): a hit makes two sides rivals for FEUD_FOR s, never on a plot; outnumbered; results", function()
+			local Rivals = require(game:GetService("ReplicatedStorage").Crew.Rivals)
+			local FeudService = require(ServerScriptService.Crew.FeudService)
+			expect.equal(Rivals.feudKey(-5), "Feudn5")
+			expect.equal(Rivals.FEUD_FOR, 30)
+			expect.truthy(FeudService.outnumbered(1, 3))
+			expect.falsy(FeudService.outnumbered(2, 3))
+			expect.falsy(FeudService.outnumbered(0, 4)) -- (nobody left to fall back)
+			expect.equal(FeudService.result(3, 1), "WON")
+			expect.equal(FeudService.result(1, 3), "LOST")
+			expect.equal(FeudService.result(2, 2), "EVEN")
+			local live = game:GetService("Players"):GetPlayers()[1]
+			if not live then
+				return -- (the rest needs a player: run it in Play)
+			end
+			local mine, theirs = npc("Crew"), npc("Crew")
+			mine:SetAttribute("CrewOwner", live.UserId)
+			theirs:SetAttribute("CrewOwner", -4242) -- (a side with no player in the server: read from the live player's mark)
+			live:SetAttribute(Rivals.feudKey(-4242), nil)
+			expect.falsy(Rivals.rivals(mine, theirs))
+			expect.falsy(canDamageHumanoid(theirs, hum(mine)))
+			Rivals.markFeud(live.UserId, -4242, 5)
+			expect.truthy(Rivals.feuding(-4242, live.UserId))
+			expect.truthy(Rivals.rivals(mine, theirs))
+			expect.equal(Rivals.rivals(theirs, live), live:GetAttribute("PlotSafe") ~= true) -- (a player shielded on a plot: nobody's)
+			expect.truthy(canDamageHumanoid(theirs, hum(mine)))
+			expect.truthy(fakeEnemy(mine):_hostileTo(theirs))
+			expect.equal(fakeEnemy(theirs):_accepts(live), live:GetAttribute("PlotSafe") ~= true)
+			theirs:SetAttribute("PlotSafe", true)
+			expect.falsy(Rivals.rivals(mine, theirs)) -- (on a plot: nobody's rival)
+			theirs:SetAttribute("PlotSafe", nil)
+			live:SetAttribute(Rivals.feudKey(-4242), workspace:GetServerTimeNow() - 1)
+			expect.falsy(Rivals.rivals(mine, theirs)) -- (run out)
+			live:SetAttribute(Rivals.feudKey(-4242), nil)
+			-- the side of a hitter or a victim
+			expect.equal(FeudService.sideOf(live), live.UserId)
+			expect.equal(FeudService.sideOf(hum(theirs)), -4242)
+			expect.equal(FeudService.sideOf(hum(thug)), nil)
+		end)
+
+		t.test("sharper fights (2026-12-17 night): the bodyguard is a healer, else a tank, else the lowest slot, and only with two out", function()
+			local owner = Instance.new("Folder") -- (a stand-in key)
+			local function m(index: number, key: string)
+				return { index = index, key = key, order = "Follow", ai = { destroyed = false, peaceful = false } }
+			end
+			CrewService.crews[owner :: any] = { [1] = m(1, "Rookie") }
+			expect.equal(CrewService.bodyguardOf(owner :: any), nil)
+			CrewService.crews[owner :: any] = { [1] = m(1, "Rookie"), [2] = m(2, "Twitch") }
+			expect.equal(CrewService.bodyguardOf(owner :: any).index, 1)
+			CrewService.crews[owner :: any] = { [1] = m(1, "Rookie"), [2] = m(2, "Twitch"), [3] = m(3, "Patch") }
+			expect.equal(CrewService.bodyguardOf(owner :: any).key, "Patch") -- (a healer)
+			CrewService.crews[owner :: any] = nil
+			owner:Destroy()
+		end)
+
+		t.test("sharper fights (2026-12-17 night): each takes its own opponent, the badly hurt are finished, Legendaries duel", function()
+			local owner = { Character = nil } -- (no character: no leash check; no threats)
+			local a, b = npc("Crew"), npc("Crew")
+			local me = { index = 1, key = "Rookie", owner = owner }
+			CrewService.crews[owner :: any] = { me, { index = 2, ai = { destroyed = false, target = a } } }
+			local rank = CrewService.rankWithThreats(me :: any, nil)
+			local function view(model: Model)
+				return { character = model }
+			end
+			expect.equal(rank(view(a), 10), 10 + CrewService.SPREAD) -- (a teammate is on it)
+			expect.equal(rank(view(b), 10), 10)
+			hum(b).Health = hum(b).MaxHealth * 0.2
+			expect.equal(rank(view(b), 10), 10 - CrewService.FINISH)
+			hum(b).Health = hum(b).MaxHealth
+			me.key = "Goldie"
+			b:SetAttribute("CrewKey", "Titan")
+			expect.equal(CrewService.rankWithThreats(me :: any, nil)(view(b), 10), 10 - CrewService.DUEL)
+			CrewService.crews[owner :: any] = nil
 		end)
 
 		t.test("guard foes (2026-12-16): a guard that fights the owner is fair game for the crew until its mark runs out", function()
@@ -164,6 +256,16 @@ return function(t)
 				expect.truthy(Rivals.crewMayFightGuard(mine, foe))
 				foe:SetAttribute(Rivals.guardFoeKey(live.UserId), workspace:GetServerTimeNow() - 1)
 				expect.falsy(Rivals.crewMayFightGuard(mine, foe))
+				-- a guard fighting the owner is a threat from its foe mark, before its first hit (2026-12-17 night)
+				local CrewTactics = require(ServerScriptService.Crew.CrewTactics)
+				foe:SetAttribute("WitnessRole", "Guard")
+				Instance.new("Humanoid").Parent = foe
+				foe.Parent = workspace
+				expect.falsy(CrewTactics.isThreat(live, foe))
+				Rivals.markGuardFoe(foe, live.UserId, 5)
+				expect.truthy(CrewTactics.isThreat(live, foe))
+				foe:SetAttribute("Downed", true)
+				expect.falsy(CrewTactics.isThreat(live, foe)) -- (down: left to the finishers)
 			end
 		end)
 
@@ -232,11 +334,16 @@ return function(t)
 			expect.equal(PlayerRevive.absorb(h, 10), 10)
 		end)
 
-		t.test("damage: a player never hurts a crew; police and gangs do; crews never hurt each other", function()
-			local player = { IsA = function(_, class: string): boolean
+		t.test("damage: a player never hurts their own crew or one on a plot, may hit another's (a feud); police and gangs do; crews never hurt each other", function()
+			local player = { UserId = crew:GetAttribute("CrewOwner"), IsA = function(_, class: string): boolean
 				return class == "Player"
 			end }
-			expect.falsy(canDamageHumanoid(player :: any, hum(crew)))
+			local stranger = { UserId = -777, IsA = player.IsA }
+			expect.falsy(canDamageHumanoid(player :: any, hum(crew))) -- (their own)
+			expect.truthy(canDamageHumanoid(stranger :: any, hum(crew))) -- (2026-12-17 night: starts a feud)
+			crew:SetAttribute("PlotSafe", true)
+			expect.falsy(canDamageHumanoid(stranger :: any, hum(crew))) -- (bases stay safe)
+			crew:SetAttribute("PlotSafe", nil)
 			expect.truthy(canDamageHumanoid(player :: any, hum(thug))) -- (as before)
 			expect.truthy(canDamageHumanoid(cop, hum(crew)))
 			expect.truthy(canDamageHumanoid(thug, hum(crew)))

@@ -64,10 +64,21 @@ end
 -- SupplyObject's own physics-active state carry it down from there --
 -- deliberately not trying to compute a "resting on the floor" position by
 -- hand.
+-- Two studs ahead of the carrier, unless a wall is there (2026-12-17 night physics audit: facing a wall, the load was put
+-- inside it and the physics pushed it out at speed): then at the carrier's own spot. It is unanchored and falls from
+-- there.
+local dropParams = RaycastParams.new()
+dropParams.FilterType = Enum.RaycastFilterType.Exclude
+dropParams.RespectCanCollide = true
 local function computeDropCFrame(character): CFrame?
 	local root = character:FindFirstChild("HumanoidRootPart")
 	if not root then return character:GetPivot() end -- fallback, matches prior behavior
-	return root.CFrame * CFrame.new(0, 0, -2)
+	local ahead = root.CFrame * CFrame.new(0, 0, -2)
+	dropParams.FilterDescendantsInstances = { character }
+	if workspace:Raycast(root.Position, ahead.Position - root.Position + root.CFrame.LookVector * 1.5, dropParams) then
+		return root.CFrame
+	end
+	return ahead
 end
 
 -- Dialog wiring: the conversation is opened CLIENT-side now, straight off the same

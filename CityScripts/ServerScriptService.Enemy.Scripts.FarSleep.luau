@@ -48,8 +48,21 @@ function FarSleep.wake(root: BasePart)
 end
 
 -- Anchors a calm, standing body (not one already anchored by its own design: a posted guard stays as it is).
+-- Never one in the air (2026-12-17 night physics audit: a bandit put to sleep mid-fall hung anchored 1.4 studs over the
+-- ground): falling, knocked down, ragdolled or dropping; its owner asks again next think, once it has landed.
+local AIRBORNE = {
+	[Enum.HumanoidStateType.Freefall] = true,
+	[Enum.HumanoidStateType.FallingDown] = true,
+	[Enum.HumanoidStateType.Ragdoll] = true,
+	[Enum.HumanoidStateType.Physics] = true,
+	[Enum.HumanoidStateType.Jumping] = true,
+}
+function FarSleep.airborne(root: BasePart, humanoid: Humanoid): boolean
+	return AIRBORNE[humanoid:GetState()] == true or root.AssemblyLinearVelocity.Y < -4
+end
+
 function FarSleep.sleep(root: BasePart, humanoid: Humanoid)
-	if root.Anchored or FarSleep.asleep(root) or humanoid.Health <= 0 or humanoid.SeatPart then
+	if root.Anchored or FarSleep.asleep(root) or humanoid.Health <= 0 or humanoid.SeatPart or FarSleep.airborne(root, humanoid) then
 		return
 	end
 	humanoid:MoveTo(root.Position)

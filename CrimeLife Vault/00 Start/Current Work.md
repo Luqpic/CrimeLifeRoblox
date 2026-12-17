@@ -10,6 +10,15 @@ sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs 
 **Read this first after a context compaction.** It holds the request in progress, every answer the developer gave, what is done and what is next. Update it after each step. When a part is finished, it moves to a batch note in `70 Batches/` and the line here says so.
 
 
+## Request (2026-12-17, night): robbery AI round, crew bag limit + pass, crew feuds, physics audit. DONE
+Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-17 Robbery AI Crew Bag Limit Crew Feuds|2026-12-17 Robbery AI Crew Bag Limit Crew Feuds]]. Local file `Crimelife city .rbxl` (Studio id 93f1d95e); Claude saves after each verified part; never published.
+- [x] 1. Crew bags: rarity shares of the base bag (25 / 35 / 50 / 75 %), owner passes out, CREW DUFFELS X2 pass (id 0 until the developer pastes it); the last take may top a bag over (SlowFoods SF1).
+- [x] 2. Feuds: any hit between two players' sides makes them rivals 30 s (renewed); crews defend you from players.
+- [x] 3. Extras: standoff and callouts, smarter fights (spread, duels, fall back, a bodyguard), bag stakes, retreat and rewards (XP, bounty, WON / LOST).
+- [x] 4. Robbery AI round: Sonnet playtest agent per place (enemies and crew), fix, replay, save (News Station, SlowFoods, Gas2Go replayed; Bank and Casino one round each).
+- [x] 4b. Added mid-batch: physics audit (agent), fixes, saved.
+- [x] 5. Tests (city 555 / 555, heist 791 / 0), vault, commit, push. Batch: [[70 Batches/2026-12-17 Robbery AI Crew Bag Limit Crew Feuds|2026-12-17 Robbery AI Crew Bag Limit Crew Feuds]]
+
 ## Request (2026-12-17, evening): fight lag after the audio and camera batches. DONE, saved (local file)
 Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-17 Fight Lag After Audio and Camera|2026-12-17 Fight Lag After Audio and Camera]]. Studio Play on the Mac; choppy the whole fight + freezes at moments; since today's batches; code first, keep the look, lighter effects in big fights. Mid-batch: leave OBT alone; the developer restarted CrimeLife Studio.
 - [x] 1. The Mac first: two Studios, OBT in Play, swap full, kernel_task on 1.6 to 2.5 cores.
