@@ -329,6 +329,10 @@ The full wording of each request is in [[Original Prompts]]; every picker answer
 - "Also tehre needs to be an equiping and dequiping animation, the weapons just slide in and out as of now" [[Weapons and Blaster]]
 - "After you are done with this, do heavy optimisation as I notice the game became laggier. Also ask me questions now if you have as I want to sleep now" Picks in [[Enemy and World Decisions]]: code and effects first, lower effects on phones, fewer NPCs far away; lag felt in big fights; Claude saves after each part. [[70 Batches/2026-12-17 Realistic Limbs Decapitation Bruises Equip Clips Optimisation|2026-12-17 Realistic Limbs Decapitation Bruises Equip Clips Optimisation]] [[90 Reference/Original Prompts/Tycoon/2026-12-17 Realistic Limbs Decapitation Bruises Equip Clips Optimisation|prompt]]
 
+## Gore sensitivity, gore sounds, combat audio (2026-12-17, later)
+- "The gore system is not sensitive enough, I meant by the limbs doesn't come off easily, teh decapitation is quite rare and you have to aim it precisely to get it. Also I need gore sounds to each type of hit and their injury sounds. Also do this:" (a combat sound overhaul brief, in the prompt). Picks: "Generous", "Real recorded voices", "Punchy, not gross", "Sliders on the player card". [[Injuries and Gore]] [[Audio]]
+- "You can also use sounds from creator store too if there's better sounds" (only Roblox's licensed libraries are taken: [[Weapon and Combat Decisions]]). [[70 Batches/2026-12-17 Gore Sensitivity Gore Sounds Combat Audio Overhaul|2026-12-17 Gore Sensitivity Gore Sounds Combat Audio Overhaul]]
+
 ## Player text and content
 - No dash as punctuation in player text (OBT rule, 2026-10-25, carried over). [[Player-Facing Text]]
 - Keep blood non-realistic; ask before anything that could raise the maturity label. [[Content Maturity Rules]] (2026-12-17: stylised purple gore on NPCs chosen, with a Gore setting.)

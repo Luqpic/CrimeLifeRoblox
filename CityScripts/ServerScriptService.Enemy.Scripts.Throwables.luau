@@ -30,6 +30,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 local Workspace = game:GetService("Workspace")
 
 local AnimeFX = require(ReplicatedStorage.Combat.AnimeFX)
+local CombatAudio = require(ReplicatedStorage.Combat.CombatAudio)
 local Clips = require(ReplicatedStorage.Combat.Clips)
 local canDamageHumanoid = require(ReplicatedStorage.Blaster.Utility.canDamageHumanoid)
 local findOwningHumanoid = require(ReplicatedStorage.Blaster.Utility.findOwningHumanoid)
@@ -227,7 +228,10 @@ local function grenade(thrower: Model, at: Vector3)
 	boom.ExplosionType = Enum.ExplosionType.NoCraters
 	boom.Visible = false
 	boom.Parent = Workspace
-	sound(AnimeFX.at(at, "Blast", nil, Throwables.GRENADE_RADIUS * 1.2), SOUND.boom, 0.8)
+	AnimeFX.at(at, "Blast", nil, Throwables.GRENADE_RADIUS * 1.2)
+	-- the boom on each client (2026-12-17 later, Combat.CombatAudio.explosion): near, the boom and its fallout; far, the far
+	-- boom (was one server Sound heard 160 studs out)
+	CombatAudio.cue("explosion", at, 2500)
 	local ShotResolver = require(ServerScriptService.Blaster.Scripts.ShotResolver) :: any
 	for humanoid, d in victims(thrower, at, Throwables.GRENADE_RADIUS) do
 		local falloff = math.clamp(d / Throwables.GRENADE_RADIUS, 0, 1)

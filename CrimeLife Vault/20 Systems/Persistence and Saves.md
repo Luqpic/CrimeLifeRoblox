@@ -77,4 +77,7 @@ Quest state is saved in the city since 2026-11-15 (`quests` and `questCompletion
 ## goreOff (2026-12-17)
 Profile field `goreOff` (default false): `Persistence.Scripts.GoreSetting` hydrates the player attribute `GoreOff` and saves the GORE button's change (remote `SetGore`, boolean only, 0.5 s between). [[70 Batches/2026-12-17 Realistic Injuries Purple Gore Injury Clips Throwables|2026-12-17 Realistic Injuries Purple Gore Injury Clips Throwables]]
 
+## volCombat, volAmbience, volInterface (2026-12-17, later)
+Profile fields (default 1): `Persistence.Scripts.GoreSetting` hydrates the player attributes `VolCombat`, `VolAmbience`, `VolInterface` (clamped 0 to 1) and saves the card's sliders (remote `Combat.Remotes.SetVolume`: a known attribute, a number, not NaN, 0.1 s between, rounded to 0.01). [[70 Batches/2026-12-17 Gore Sensitivity Gore Sounds Combat Audio Overhaul|2026-12-17 Gore Sensitivity Gore Sounds Combat Audio Overhaul]]
+
 See [[Batch Log]].

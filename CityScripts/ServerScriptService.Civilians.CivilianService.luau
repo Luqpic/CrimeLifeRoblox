@@ -2706,6 +2706,8 @@ local function warm()
 		local model, hairs = CivilianService._build(item.entry)
 		if model then
 			local style = if type(item.entry) == "table" then item.entry.style else nil
+			-- a woman's look hurts and dies in a woman's voice (2026-12-17 later, Combat.CombatAudio, DeathGrunt)
+			model:SetAttribute("Voice", if style == "f" then "f" else nil)
 			table.insert(templates, { model = model, key = item.key, hairs = hairs or {}, style = style, usedAt = -math.huge })
 		end
 		task.wait(if #templates < WARM_TEMPLATES then WARM_EVERY else 30)

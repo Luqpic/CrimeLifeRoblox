@@ -41,6 +41,10 @@ function Sounds.get(name: string): Sound?
 		sound.Name = key
 		sound.SoundId = id
 		sound.Volume = Sounds.VOLUME[name] or 0.5
+		-- (2026-12-17 later) in the Interface group: the Interface slider on the player card
+		local main = SoundService:FindFirstChild("Main")
+		local interface = main and main:FindFirstChild("Interface")
+		sound.SoundGroup = if interface and interface:IsA("SoundGroup") then interface else nil
 		sound.Parent = SoundService
 	end
 	return sound

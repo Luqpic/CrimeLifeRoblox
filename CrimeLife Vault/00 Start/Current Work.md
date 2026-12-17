@@ -10,6 +10,15 @@ sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs 
 **Read this first after a context compaction.** It holds the request in progress, every answer the developer gave, what is done and what is next. Update it after each step. When a part is finished, it moves to a batch note in `70 Batches/` and the line here says so.
 
 
+## Request (2026-12-17, later): gore sensitivity, gore and injury sounds, combat sound overhaul. DONE, saved (local file)
+Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-17 Gore Sensitivity Gore Sounds Combat Sound Overhaul|2026-12-17 Gore Sensitivity Gore Sounds Combat Sound Overhaul]]. Local file; Claude saved after each part; never published. Picks: Generous gore, real recorded pain voices, punchy not gross, sliders on the player card. Mid-batch: Creator Store allowed.
+- [x] 1. Gore sensitivity (Generous): `Injuries.cutJoint`, per-joint cut damage, SEVER_AT 0.6, POINT_BLANK 15, heavy headshots, bursts 1/5 in 0.8 s (two rounds at least).
+- [x] 2. Sounds: 53 takes from Roblox's licensed Pro Sound Effects library (`Art/Audio/store.py`), measured in Studio; Openverse moans rejected (speech).
+- [x] 3. `Combat.CombatAudio`: static mix groups, pooled playback, gaps, voice caps, indoor / far / suppressed, flybys.
+- [x] 4. Wiring: shots, impacts, gore and voices, reloads (others' by `_reloading`), hurt, low health, block / parry / explosion cues, kill thump.
+- [x] 5. COMBAT / AMBIENCE / INTERFACE sliders in the card's SOUND panel, saved (`SetVolume`).
+- [x] 6. QA (server-driven fight, real AK and machete, reload, low health, slider), city 535 / 535, heist 789 / 0, vault, commit, push. Batch: [[70 Batches/2026-12-17 Gore Sensitivity Gore Sounds Combat Audio Overhaul|2026-12-17 Gore Sensitivity Gore Sounds Combat Audio Overhaul]]
+
 ## Request (2026-12-17 night): realistic limbs, decapitation, bruises, gun cuts, equip clips, optimisation. DONE, saved (local file)
 Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-17 Realistic Limbs Decapitation Bruises Equip Clips Optimisation|2026-12-17 Realistic Limbs Decapitation Bruises Equip Clips Optimisation]]. Local file; Claude saves after each part; never published.
 - [x] Restore the four reach clip ids in BackHolsterClient (the slide).

@@ -33,6 +33,16 @@ return function(t)
 		local from = part.Position + part.CFrame.LookVector * 8
 		Injuries.hit(humanoid, from, part.Position, part, damage, weapon, nil)
 	end
+	-- a blow at `offset` (in the part's own space) from `distance` studs in front of the part
+	local function hitAt(humanoid: Humanoid, partName: string, offset: Vector3, damage: number, weapon: Instance?, distance: number?)
+		local part = (humanoid.Parent :: Model):FindFirstChild(partName) :: BasePart
+		local at = part.CFrame:PointToWorldSpace(offset)
+		local from = at + part.CFrame.LookVector * (distance or 8)
+		Injuries.hit(humanoid, from, at, part, damage, weapon, nil)
+	end
+	local function joined(model: Model, childName: string, jointName: string): boolean
+		return (model:FindFirstChild(childName) :: BasePart):FindFirstChild(jointName) ~= nil
+	end
 	local function count(model: Model, tag: string): number
 		local c = 0
 		for _, d in model:GetDescendants() do
@@ -83,17 +93,15 @@ return function(t)
 		model:Destroy()
 	end)
 
-	t.test("concentrated gunfire: a third of its health on one limb within half a second rolls the cut, once a burst", function()
+	t.test("concentrated gunfire: a fifth of its health on one limb within 0.8 s rolls the cut, once a burst", function()
 		local keep = Injuries.BURST_CHANCE
 		Injuries.BURST_CHANCE = 1
 		local model, humanoid = body("Criminal")
-		for _ = 1, 3 do
-			shoot(humanoid, "LeftUpperArm", 10, weapons:FindFirstChild("AK47"))
-		end
-		local upper = model:FindFirstChild("LeftUpperArm") :: BasePart
-		expect.truthy(upper:FindFirstChild("LeftShoulder")) -- 30 of 100: not yet
 		shoot(humanoid, "LeftUpperArm", 10, weapons:FindFirstChild("AK47"))
-		expect.falsy(upper:FindFirstChild("LeftShoulder")) -- 40: cut
+		local upper = model:FindFirstChild("LeftUpperArm") :: BasePart
+		expect.truthy(upper:FindFirstChild("LeftShoulder")) -- 10 of 100: not yet
+		shoot(humanoid, "LeftUpperArm", 10, weapons:FindFirstChild("AK47"))
+		expect.falsy(upper:FindFirstChild("LeftShoulder")) -- 20: cut
 		Injuries.BURST_CHANCE = 0
 		local model2, humanoid2 = body("Criminal")
 		for _ = 1, 6 do
@@ -151,10 +159,13 @@ return function(t)
 	end)
 
 	t.test("a hurt leg limps: every walk speed written comes out slower", function()
+		local keep = Injuries.BURST_CHANCE
+		Injuries.BURST_CHANCE = 0 -- (three rounds on one leg are a burst: kept on here)
 		local model, humanoid = body("Criminal")
 		for _ = 1, 3 do
 			shoot(humanoid, "LeftUpperLeg", 10, weapons:FindFirstChild("AK47"))
 		end
+		Injuries.BURST_CHANCE = keep
 		expect.near(model:GetAttribute("HurtLeftLeg") :: number, 0.48, 0.01)
 		humanoid.WalkSpeed = 16
 		task.wait()
@@ -249,6 +260,78 @@ return function(t)
 		shoot(humanoid, "RightLowerArm", 40, weapons:FindFirstChild("Baseball Bat"))
 		expect.equal(model:GetAttribute("Disarmed"), nil)
 		model:Destroy()
+	end)
+
+	-- 2026-12-17 later (picker "Generous": "the limbs doesn't come off easily, teh decapitation is quite rare")
+	t.test("a torso blow cuts at the nearest joint: high in the middle the neck, high at the side a shoulder, low the shoulder or hip on that side", function()
+		local model = body("Criminal")
+		local upper = model:FindFirstChild("UpperTorso") :: BasePart
+		local lower = model:FindFirstChild("LowerTorso") :: BasePart
+		local function at(part: BasePart, x: number, y: number): Vector3
+			return part.CFrame:PointToWorldSpace(Vector3.new(x * part.Size.X / 2, y * part.Size.Y / 2, -part.Size.Z / 2))
+		end
+		expect.equal(Injuries.cutJoint(model, upper, at(upper, 0, 0.8)), "Neck")
+		expect.equal(Injuries.cutJoint(model, upper, at(upper, -0.9, 0.7)), "LeftShoulder")
+		expect.equal(Injuries.cutJoint(model, upper, at(upper, 0.3, -0.6)), "RightShoulder")
+		expect.equal(Injuries.cutJoint(model, lower, at(lower, -0.5, 0)), "LeftHip")
+		expect.equal(Injuries.cutJoint(model, model:FindFirstChild("LeftHand") :: BasePart, (model:FindFirstChild("LeftHand") :: BasePart).Position), "LeftWrist")
+		Injuries.sever(model, "Neck")
+		expect.equal(Injuries.cutJoint(model, upper, at(upper, 0, 0.8)) ~= "Neck", true) -- (gone: the nearer shoulder)
+		model:Destroy()
+	end)
+
+	t.test("a machete: two chops on the chest's side take that arm off alive; a killing chop high on the chest takes the head", function()
+		local machete = weapons:FindFirstChild("Machete")
+		local model, humanoid = body("Criminal")
+		hitAt(humanoid, "UpperTorso", Vector3.new(-0.7, -0.3, -0.5), 35, machete)
+		expect.truthy(joined(model, "LeftUpperArm", "LeftShoulder")) -- one chop: not yet
+		task.wait(0.35) -- (past the cut gap)
+		hitAt(humanoid, "UpperTorso", Vector3.new(-0.7, -0.3, -0.5), 35, machete)
+		expect.falsy(joined(model, "LeftUpperArm", "LeftShoulder"))
+		expect.equal(model:GetAttribute("LostLeftArm"), true)
+		expect.truthy(joined(model, "Head", "Neck")) -- alive: the head stays
+		humanoid.Health = 0
+		task.wait(0.35)
+		hitAt(humanoid, "UpperTorso", Vector3.new(0, 0.6, -0.5), 35, machete)
+		expect.falsy(joined(model, "Head", "Neck"))
+		model:Destroy()
+	end)
+
+	t.test("a shotgun kill within POINT_BLANK (15) tears off the joint nearest the blast; from further, nothing", function()
+		local keep = Injuries.SHOTGUN_LIMB_CHANCE
+		Injuries.SHOTGUN_LIMB_CHANCE = 1
+		local shotgun = weapons:FindFirstChild("Remington 870")
+		local model, humanoid = body("Criminal")
+		humanoid.Health = 0
+		task.wait()
+		hitAt(humanoid, "LeftUpperLeg", Vector3.zero, 16, shotgun, 12)
+		expect.falsy(joined(model, "LeftUpperLeg", "LeftHip"))
+		local model2, humanoid2 = body("Criminal")
+		humanoid2.Health = 0
+		task.wait()
+		hitAt(humanoid2, "LeftUpperLeg", Vector3.zero, 16, shotgun, 20)
+		expect.truthy(joined(model2, "LeftUpperLeg", "LeftHip"))
+		Injuries.SHOTGUN_LIMB_CHANCE = keep
+		model:Destroy()
+		model2:Destroy()
+	end)
+
+	t.test("a heavy gun's killing headshot takes the head (HEAVY_GUN); a light pistol's does not", function()
+		local keep = Injuries.HEAVY_HEAD_CHANCE
+		Injuries.HEAVY_HEAD_CHANCE = 1
+		local model, humanoid = body("Criminal")
+		humanoid.Health = 0
+		task.wait()
+		shoot(humanoid, "Head", 52, weapons:FindFirstChild("Magnum Revolver"))
+		expect.falsy(joined(model, "Head", "Neck"))
+		local model2, humanoid2 = body("Criminal")
+		humanoid2.Health = 0
+		task.wait()
+		shoot(humanoid2, "Head", 22, weapons:FindFirstChild("Glock 17"))
+		expect.truthy(joined(model2, "Head", "Neck")) -- (one round is no burst either)
+		Injuries.HEAVY_HEAD_CHANCE = keep
+		model:Destroy()
+		model2:Destroy()
 	end)
 
 	t.test("healed to full: the hurt, the aim penalty, broken bones and wounds go", function()

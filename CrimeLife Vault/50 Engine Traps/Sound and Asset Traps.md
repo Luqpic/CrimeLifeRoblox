@@ -154,3 +154,19 @@ The Explosion sheet (115996111330046) never loaded, while the six sheets uploade
 - **Symptom:** weapons slid on and off the back with no hand reaching for them; the log said "Asset type does not match" for three sound ids (open since 2026-12-16).
 - **Cause:** a sound overhaul (commit 690e6d9, 2026-12-09) replaced `BackHolsterClient`'s four reach clip ids with `HouseSounds` ids; `LoadAnimation` fails on a sound and the code fell back to the bare slide.
 - **Fix:** the clip ids restored. A bulk id swap must only touch the slots of its own asset type: grep the changed ids' uses before committing. [[70 Batches/2026-12-17 Realistic Limbs Decapitation Bruises Equip Clips Optimisation|2026-12-17 Realistic Limbs Decapitation Bruises Equip Clips Optimisation]]
+
+## Combat audio traps (2026-12-17, later)
+### EqualizerSoundEffect has no MidRange
+- **Symptom:** a script building the mix groups stopped halfway ("MidRange is not a valid member").
+- **Fix:** set `LowGain`, `MidGain`, `HighGain` only (the bands are fixed). [[70 Batches/2026-12-17 Gore Sensitivity Gore Sounds Combat Audio Overhaul|2026-12-17 Gore Sensitivity Gore Sounds Combat Audio Overhaul]]
+
+### The toolbox v1 search leaves out Roblox's licensed audio
+- **Symptom:** the public marketplace search returned only user uploads (many ripped from other games); `verifiedCreatorsOnly` did not help.
+- **Fix:** `https://apis.roblox.com/toolbox-service/v2/assets:search?searchCategoryType=Audio&query=...` and keep creator ProSoundEffects or Roblox (`Art/Audio/store.py`). [[70 Batches/2026-12-17 Gore Sensitivity Gore Sounds Combat Audio Overhaul|2026-12-17 Gore Sensitivity Gore Sounds Combat Audio Overhaul]]
+
+### The Open Cloud key cannot download Store audio
+- **Symptom:** asset delivery answers 403 "Scope not authorized", so a Store sound cannot be ranked offline with earshot.
+- **Fix:** measure it in Studio: an `AudioPlayer` (Asset) wired to an `AudioAnalyzer` only (not the speakers), played in Edit, `PeakLevel` / `RmsLevel` sampled each Heartbeat (length, rms, onset, attack). [[70 Batches/2026-12-17 Gore Sensitivity Gore Sounds Combat Audio Overhaul|2026-12-17 Gore Sensitivity Gore Sounds Combat Audio Overhaul]]
+
+### PreloadAsync on id strings, hit again
+- The 2026-12-09 entry above: the new module first preloaded bare id strings and logged "Asset type does not match" for all 61. Preload Sound instances. [[70 Batches/2026-12-17 Gore Sensitivity Gore Sounds Combat Audio Overhaul|2026-12-17 Gore Sensitivity Gore Sounds Combat Audio Overhaul]]

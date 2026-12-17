@@ -3,6 +3,9 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local Constants = require(ReplicatedStorage.Blaster.Constants)
+-- the impact sounds (2026-12-17 later): a round on the world by its surface, a round into a player, a melee weapon's own
+-- Hit, all through Combat.CombatAudio (pooled, in the mix)
+local CombatAudio = require(ReplicatedStorage:WaitForChild("Combat"):WaitForChild("CombatAudio"))
 
 local environmentImpactTemplate = ReplicatedStorage.Blaster.Objects.EnvironmentImpact
 local characterImpactTemplate = ReplicatedStorage.Blaster.Objects.CharacterImpact
@@ -127,24 +130,9 @@ local function impactEffect(weapon: Tool?, position: Vector3, normal: Vector3, i
 		-- one is picked per landed hit -- the Knife carries two so repeated stabs do not machine-gun
 		-- the same clip. Every other weapon still has a plain Sound here and takes the first branch.
 		local sounds = weapon:FindFirstChild("Sounds")
-		local hitSource = sounds and sounds:FindFirstChild("Hit")
-		local hitSound: Sound? = nil
-		if hitSource and hitSource:IsA("Sound") then
-			hitSound = hitSource
-		elseif hitSource then
-			local options = {}
-			for _, child in hitSource:GetChildren() do
-				if child:IsA("Sound") then
-					table.insert(options, child)
-				end
-			end
-			hitSound = if #options > 0 then options[math.random(1, #options)] else nil
-		end
+		local hitSound = CombatAudio.pick(sounds and sounds:FindFirstChild("Hit"))
 		if hitSound then
-			local sound = hitSound:Clone()
-			sound.Parent = impact
-			sound:Play()
-			lifetime = math.max(lifetime, sound.TimeLength + 0.1)
+			CombatAudio.template(hitSound, position, CombatAudio.group("Bodies"), { priority = 3 })
 		end
 
 		Debris:AddItem(impact, lifetime)
@@ -160,7 +148,9 @@ local function impactEffect(weapon: Tool?, position: Vector3, normal: Vector3, i
 		-- sparks thrown back out of the hit toward the shooter (the template's cone, 2026-12-02)
 		impact.SparkEmitter:Emit(14)
 		impact.CircleEmitter:Emit(2)
+		CombatAudio.playerHit(position, hitPart, weapon)
 	else
+		CombatAudio.surface(position, normal, hitPart, weapon)
 		impact = environmentImpactTemplate:Clone()
 		impact.CFrame = CFrame.lookAlong(position, normal)
 		impact.Parent = Workspace

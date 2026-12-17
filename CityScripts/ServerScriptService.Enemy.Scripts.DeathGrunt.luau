@@ -12,6 +12,11 @@ local IDS = { -- the death grunts in gang voices (VoiceStudio, the sound overhau
 	HouseSounds.Death3,
 }
 local VOLUME = 0.45
+-- (2026-12-17 later) a woman's look (attribute Voice "f", CivilianService) cries out in a woman's voice: Pro Sound Effects
+-- "Female Voices, Short Screams" (Combat.CombatAudio.SETS.HurtF), levelled; every death grunt is in the Voices group
+-- (SoundService.Main.Combat.Voices: the Combat slider)
+local CombatAudio = require(game:GetService("ReplicatedStorage"):WaitForChild("Combat"):WaitForChild("CombatAudio"))
+local FEMALE = CombatAudio.SETS.HurtF
 
 local DeathGrunt = {}
 
@@ -22,8 +27,15 @@ function DeathGrunt.play(character: Model)
 	end
 	local sound = Instance.new("Sound")
 	sound.Name = "DeathGrunt"
-	sound.SoundId = IDS[math.random(#IDS)]
-	sound.Volume = VOLUME
+	if character:GetAttribute("Voice") == "f" and FEMALE then
+		local take = FEMALE.takes[math.random(#FEMALE.takes)]
+		sound.SoundId = "rbxassetid://" .. tostring(take.id)
+		sound.Volume = math.clamp(10 ^ ((FEMALE.target - (take.rms or FEMALE.target)) / 20), 0.05, 4)
+	else
+		sound.SoundId = IDS[math.random(#IDS)]
+		sound.Volume = VOLUME
+	end
+	sound.SoundGroup = CombatAudio.group("Voices")
 	sound.PlaybackSpeed = 0.94 + math.random() * 0.12
 	sound.RollOffMinDistance = 8
 	sound.RollOffMaxDistance = 90

@@ -134,6 +134,15 @@ Bullet centred (0.5 Y); the weapon picture in `ArtClip`, 6 px inside the rim (`G
 ## Injuries on every ray (2026-12-17)
 `ShotResolver.applyDamage` calls `Injuries.hit` for every ray on an NPC (after the damage), `explode` calls `Injuries.blast`; `flingRagdoll` pushes a player through `RagdollController.push`. [[Injuries and Gore]] [[70 Batches/2026-12-17 Realistic Injuries Purple Gore Injury Clips Throwables|2026-12-17 Realistic Injuries Purple Gore Injury Clips Throwables]]
 
+## Combat audio (2026-12-17, later)
+Shots, impacts, flybys and reloads play through `Combat.CombatAudio` ([[Audio]]):
+- `ShotReplication`: others' shots by distance and room, and flybys.
+- `ViewModelController`: your shots and mechanics.
+- `impactEffect`: surfaces, players' bodies, a melee weapon's own Hit.
+- Others' reloads from the Tool's `_reloading`.
+- New Tool attribute `Suppressed` (MP5-SD, Silenced Pistol): never booms far.
+- The kill ding gets a low thump (`GuiController`); every hit mark is in the Interface group. [[70 Batches/2026-12-17 Gore Sensitivity Gore Sounds Combat Audio Overhaul|2026-12-17 Gore Sensitivity Gore Sounds Combat Audio Overhaul]]
+
 See [[Batch Log]].
 
 ## Combat feel (2026-12-02 evening)

@@ -63,6 +63,11 @@ Schema.template = {
 	-- The Gore setting (2026-12-17, picker "Setting, on by default"): true hides the purple blood, wounds and cut limbs
 	-- on this player's screen (player attribute GoreOff; Persistence.Scripts.GoreSetting, GoreClient).
 	goreOff = false,
+	-- The volume sliders (2026-12-17 later, picker "Sliders on the player card"): 0..1 on the mix's Combat, Ambience and
+	-- Interface groups (player attributes VolCombat, VolAmbience, VolInterface; Persistence.Scripts.GoreSetting).
+	volCombat = 1,
+	volAmbience = 1,
+	volInterface = 1,
 }
 
 -- Values that are COMPUTED from something else and must never be written.

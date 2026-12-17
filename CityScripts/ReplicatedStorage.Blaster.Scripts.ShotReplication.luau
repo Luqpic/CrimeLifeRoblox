@@ -3,7 +3,9 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local drawRayResults = require(script.Parent.Parent.Utility.drawRayResults)
 local castRays = require(script.Parent.Parent.Utility.castRays)
-local playRoundSoundFromSource = require(script.Parent.Parent.Utility.playRandomSoundFromSource)
+-- (the shot's sound through Combat.CombatAudio since 2026-12-17 later: the Far, Indoor or Outdoor bus by where it was
+-- fired, pooled; and a whiz when a round passes close by this camera)
+local CombatAudio = require(ReplicatedStorage:WaitForChild("Combat"):WaitForChild("CombatAudio"))
 
 local remotes = ReplicatedStorage.Blaster.Remotes
 local replicateShotRemote = remotes.ReplicateShot
@@ -35,11 +37,12 @@ local function onReplicateShotEvent(blaster: Tool, position: Vector3, rayResults
 		-- Play SFX
 		local source = muzzle or handle
 		if sounds and source then
-			playRoundSoundFromSource(sounds.Shoot, source)
+			CombatAudio.shot(sounds:FindFirstChild("Shoot"), source, blaster, false)
 		end
 	end
 
 	drawRayResults(blaster, position, rayResults)
+	CombatAudio.flyby(position, rayResults, if blaster and blaster:IsDescendantOf(game) then blaster else nil)
 end
 
 replicateShotRemote.OnClientEvent:Connect(onReplicateShotEvent)

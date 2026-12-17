@@ -18,6 +18,9 @@ local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
 local Gore = require(ReplicatedStorage:WaitForChild("Combat"):WaitForChild("Gore"))
+-- each hit's gore sound (2026-12-17 later, Combat.CombatAudio.gore): a blade's wet layer by its kind, the cut, the crack
+-- and choke of a decapitation, a living body's scream, a bone breaking (kind "bone": a sound only)
+local CombatAudio = require(ReplicatedStorage.Combat:WaitForChild("CombatAudio"))
 local goreRemote = ReplicatedStorage.Combat:WaitForChild("Remotes"):WaitForChild("Gore") :: UnreliableRemoteEvent
 local player = Players.LocalPlayer
 
@@ -167,10 +170,14 @@ local function burst(at: Vector3, dir: Vector3, style: string, scale: number)
 end
 
 goreRemote.OnClientEvent:Connect(function(kind: unknown, at: unknown, normal: unknown, dir: unknown, style: unknown,
-	damage: unknown)
+	damage: unknown, extra: unknown, model: unknown)
 	if not on() or typeof(at) ~= "Vector3" or typeof(normal) ~= "Vector3" or typeof(dir) ~= "Vector3" or not near(at) then
 		return
 	end
+	-- extra: the hit's sound kind ("stab", "slash", "chop", "blast"), or the cut joint; model: the body
+	local body = if typeof(model) == "Instance" and model:IsA("Model") then model else nil
+	CombatAudio.gore(if type(kind) == "string" then kind else "", at, if type(extra) == "string" then extra else nil, body,
+		if type(extra) == "string" then extra else nil)
 	local s = if type(style) == "string" then style else "shot"
 	local below = surface(at, Vector3.new(0, -9, 0))
 	if kind == "hit" then

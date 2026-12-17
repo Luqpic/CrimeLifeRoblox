@@ -32,6 +32,7 @@ local HitReaction = require(game:GetService("ServerScriptService").Enemy.Scripts
 -- Wounds, limb hurt and cut limbs on NPCs (2026-12-17, realistic injuries): every ray's hit and every blast
 local Injuries = require(game:GetService("ServerScriptService").Enemy.Scripts.Injuries)
 local MeleeMoves = require(script.Parent.MeleeMoves)
+local CombatAudio = require(ReplicatedStorage.Combat.CombatAudio) -- (the clash and explosion cues, 2026-12-17 later)
 local castRays = require(ReplicatedStorage.Blaster.Utility.castRays)
 local canDamageHumanoid = require(ReplicatedStorage.Blaster.Utility.canDamageHumanoid)
 local findOwningHumanoid = require(ReplicatedStorage.Blaster.Utility.findOwningHumanoid)
@@ -540,6 +541,8 @@ local function explode(shooter: Player | Model, weapon: Tool, position: Vector3,
 		sound:Play()
 		Debris:AddItem(point, math.max(sound.TimeLength, 1) + 1)
 	end
+	-- the fallout under it near, the far boom past CombatAudio.EXPLOSION_FAR (2026-12-17 later; its own Impact stays)
+	CombatAudio.cue("explosion", position, 2500, impactSound ~= nil)
 
 	local victims: { [Humanoid]: true } = {}
 	local cars: { [Model]: true } = {}
@@ -744,6 +747,11 @@ function ShotResolver.resolveShot(request: ShotRequest): ShotResult
 				defended[taggedHumanoid] = defence
 				if parried then
 					MeleeMoves.stunAttacker(shooter)
+				end
+				-- the clash, once a swing: a parry rings, a block lands on the guard (each near client plays it)
+				local guard = taggedHumanoid.RootPart
+				if guard and (parried or factor < 1) then
+					CombatAudio.cue(if parried then "parry" else "block", guard.Position + Vector3.new(0, 1.5, 0))
 				end
 			end
 			if defence.parried then

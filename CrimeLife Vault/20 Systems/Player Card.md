@@ -62,4 +62,7 @@ The XP, health and cash rows sit on a Card (`StatsContainer`, `KitBackOutset` 12
 ## GORE button (2026-12-17)
 On your own card the bottom row splits: SOUND CREDITS left, GORE: ON / OFF right (10 px apart), a clone of the challenge pill; it fires `Combat.Remotes.SetGore` and follows the player attribute `GoreOff`. [[Injuries and Gore]] [[70 Batches/2026-12-17 Realistic Injuries Purple Gore Injury Clips Throwables|2026-12-17 Realistic Injuries Purple Gore Injury Clips Throwables]]
 
+## SOUND panel and volume sliders (2026-12-17, later)
+SOUND CREDITS is now **SOUND**: it opens the panel over the card with COMBAT, AMBIENCE and INTERFACE sliders (0 to 100, tap or drag, mouse or touch, a 34 px grab strip; the list stops scrolling while one is held) above the credits. The sound follows at once (player attribute set on the client); on release `Combat.Remotes.SetVolume(attribute, value)` saves it ([[Persistence and Saves]]). The list's layout sorts by LayoutOrder (a new UIListLayout sorted by Name). [[70 Batches/2026-12-17 Gore Sensitivity Gore Sounds Combat Audio Overhaul|2026-12-17 Gore Sensitivity Gore Sounds Combat Audio Overhaul]]
+
 See [[Batch Log]].

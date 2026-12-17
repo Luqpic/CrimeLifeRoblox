@@ -11,8 +11,7 @@ local Constants = require(ReplicatedStorage.Blaster.Constants)
 local CameraAuthority = require(ReplicatedStorage.Modules.CameraAuthority)
 local disconnectAndClear = require(ReplicatedStorage.Utility.disconnectAndClear)
 local WeaponViewmodelMotion = require(script.Parent.WeaponViewmodelMotion)
-local playSoundFromSource = require(script.Parent.Parent.Utility.playSoundFromSource)
-local playRandomSoundFromSource = require(script.Parent.Parent.Utility.playRandomSoundFromSource)
+local CombatAudio = require(game:GetService("ReplicatedStorage"):WaitForChild("Combat"):WaitForChild("CombatAudio"))
 local SkinApplier = require(ReplicatedStorage.Cosmetics.SkinApplier)
 local ShoulderCamera = require(script.Parent.ShoulderCamera)
 
@@ -185,12 +184,17 @@ function ViewModelController.new(blaster: Tool)
 		trailSequence = 0,
 	}
 	setmetatable(self, ViewModelController)
+	-- your own weapon's sounds, on this screen through Combat.CombatAudio (2026-12-17 later): a shot through the Indoor or
+	-- Outdoor bus by where you stand, the rest (reload, equip) through Combat; pooled, never a new Sound per shot
 	self.motion = WeaponViewmodelMotion.new(viewModel, blaster, function(name)
 		local sound = sounds:FindFirstChild(name)
-		if sound and sound:IsA("Sound") then
-			playSoundFromSource(sound, SoundService)
-		elseif sound and sound:IsA("Folder") and #sound:GetChildren() > 0 then
-			playRandomSoundFromSource(sound, SoundService)
+		if name == "Shoot" then
+			CombatAudio.shot(sound, nil, blaster, true)
+		else
+			local template = CombatAudio.pick(sound)
+			if template then
+				CombatAudio.template(template, nil, CombatAudio.group("Combat"), { priority = 2 })
+			end
 		end
 	end)
 

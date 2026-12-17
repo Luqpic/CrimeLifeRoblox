@@ -49,6 +49,14 @@ local dryFireSound = script.DryFire
 -- A headshot has its own sound on top of the higher ding (2026-12-02, combat brief: "distinct audio differentiation
 -- between standard body hits and headshots"): Creator Store "Headshot Ding" 118799613600209.
 local headshotSound = script:FindFirstChild("Headshot") :: Sound?
+-- (2026-12-17 later, the combat sound overhaul) the hit marks are in the Interface group (its slider on the player card),
+-- and a kill lands a low thump under its ding (Combat.CombatAudio KillThump): a kill reads apart from a hit by weight
+local CombatAudio = require(ReplicatedStorage:WaitForChild("Combat"):WaitForChild("CombatAudio"))
+for _, s in { hitmarkerSound, dryFireSound, headshotSound } do
+	if s then
+		(s :: Sound).SoundGroup = CombatAudio.group("Interface")
+	end
+end
 
 local AMMO_TEXT_FORMAT_STRING = `<font transparency="0.5">%s</font>%s`
 
@@ -402,6 +410,9 @@ function GuiController:showHitmarker(kind: string?)
 		hitmarkerSound.PlaybackSpeed = mark.pitch
 		hitmarkerSound.Volume = HITMARKER_SOUND_VOLUME * mark.volume
 		hitmarkerSound:Play()
+		if kind == "kill" then
+			CombatAudio.play("KillThump", nil, { pitch = 0.6 })
+		end
 		if kind == "headshot" and headshotSound then
 			headshotSound:Play()
 		end

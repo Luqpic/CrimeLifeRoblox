@@ -10,6 +10,12 @@ sources: [".superpowers/sdd/2026-11-17-known-issues-pass/progress.md", ".superpo
 Harvested on 2026-11-14 (city items added the same day; 2026-11-15 items from [[2026-11-15 FPS Systems Into City]] added; 2026-11-16 items from [[2026-11-16 Robbery Systems Into City]]; 2026-11-17 items from [[2026-11-17 Police and Wanted]] and [[2026-11-17 Known Issues Pass]]; 2026-11-18 items from [[2026-11-18 Open Items Pass]]; 2026-11-20 items from [[2026-11-20 Admin Animations Third Person]]) from every change log whose `Status:` or Notes say not verified, needs a person, follow-up or later. Each item names its source; the date is the source's date. When an item closes, remove it here and say so in the batch note. Systems: [[Systems MOC]]. How to re-check: [[Regression Suite]].
 
 ## Needs the developer
+- **After the gore sensitivity and combat audio batch (2026-12-17, later).** [[70 Batches/2026-12-17 Gore Sensitivity Gore Sounds Combat Audio Overhaul|2026-12-17 Gore Sensitivity Gore Sounds Combat Audio Overhaul]]
+  1. **Listen to a fight** (guns near and far, full auto, a shotgun, the machete and axe, a bat, a grenade, getting hit, low health): say which sounds are too loud, too quiet or wrong. Each set's level is one number (`CombatAudio.SETS`), each group's volume one too.
+  2. **Gore:** say if limbs and heads now come off often enough, or too often.
+  3. **The SOUND button** on your card: the three sliders, on a phone too.
+  4. **Two players:** another player's shots, reloads and hits.
+- **Open from the combat audio batch (Claude):** not heard by ear (levels by measurement); block / parry, the RPG cue and the kill thump not triggered by a real fight; Indoor reverb only checked under a test slab; slider persistence after a rejoin (no DataStore in Studio); no MicroProfiler run; `AmbCity` 113356549160785 and a placed Sound 1541634 "not approved for the requester" (from before this batch: the city ambience bed is silent in Studio).
 - **After the limbs, bruises, equip clips and optimisation batch (2026-12-17 night).** [[70 Batches/2026-12-17 Realistic Limbs Decapitation Bruises Equip Clips Optimisation|2026-12-17 Realistic Limbs Decapitation Bruises Equip Clips Optimisation]]
   1. **A big fight** (where you felt the lag): say if it is smoother now, on a phone too if you can. Far NPCs now stand still (anchored) until you come within about 520 studs.
   2. **Draw and put away** every gun type, a blade and a blunt weapon, in third and first person (the arm lowers before the camera leaves). Review GIFs: `Blender/_skill/CrimeLife/Weapons/gif/`.

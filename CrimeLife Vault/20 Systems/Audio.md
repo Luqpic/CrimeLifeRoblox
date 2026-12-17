@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, audio, ui]
-updated: 2026-12-12
+updated: 2026-12-17
 sources: ["[[2026-12-09 Sound Pass House UI Set]]", "[[2026-12-09 Sound Overhaul earshot Voices]]", "[[90 Reference/Original Prompts/Tycoon/2026-12-09 Car Exit Logos Own Car Crew Robs Sound Pass VoiceStudio]]", "CrimeLifeRoblox/Art/Audio/", "CrimeLifeRoblox/CityScripts/ReplicatedStorage.UI.Sounds.luau", "CrimeLifeRoblox/CityScripts/ReplicatedStorage.UI.SoundIds.luau", "CrimeLifeRoblox/CityScripts/ReplicatedStorage.UI.VoiceLines.luau"]
 ---
 
@@ -42,7 +42,7 @@ The VoiceStudio voices (police, gangs, 45 crew) were removed at the developer's 
 | Robbery props | RobKaching (registers, ATMs, slots, the supplier), SupplyPickup (gold, safes, supply pickups), SupplyDrop, ButtonPress; a dropped duffel picked up: Pickup (`DuffelDrop`) |
 | The law | `PoliceCars` (SirenLoop), `PoliceClient` (SirenShort for backup, Squelch on radio lines) |
 | Cars | `VehicleFX` (EngineLoop, Skid, Whoosh), `CarCrashClient` (CarCrash, WoodSnap, Brush, MetalClang, BodyHit), horns (`VehicleService`, `TrafficService`) |
-| Bodies | `NpcHitReact` (BodyHit, Grunt1 to 4 at random), `DeathGrunt` (Death1 to 3), `Finishers` cues (`FinisherMoves`: FinPunch1 to 3, FinSlap, FinBoom1/2, FinZoom, FinSwish, FinFlick, FinClub1/2, Whoosh, WoodSnap, BodyFall) |
+| Bodies | `NpcHitReact` through `CombatAudio.body` (flesh with Gore on, BodyHit with it off, Grunt1 to 4 or a woman's hurt; since 2026-12-17, later), `DeathGrunt` (Death1 to 3; a woman's look: HurtF; group Voices), `Finishers` cues (`FinisherMoves`: FinPunch1 to 3, FinSlap, FinBoom1/2, FinZoom, FinSwish, FinFlick, FinClub1/2, Whoosh, WoodSnap, BodyFall) |
 | The player's body | `RbxCharacterSounds` (Death1, Fall, GetUp, Splash); jumps and landings stay the Footsteps system's |
 | Crew and gangs | `CrewAbilities` (Laugh, GlassBreak, Explosion, Whoosh, Heartbeat, LiftDing), `Throwables`, `EnemyMoves` lunge (Whoosh) |
 | Ambience | `AmbienceClient`: the camera's zone picks one bed, crossfaded over 1.6 s; SoundGroup `Main.Ambience` |
@@ -83,3 +83,21 @@ presence and air up, a harder attack, a short sub thump under the onset (per cla
 `HIT_MASTER`), gentle saturation. Shots level at -10.5 dB RMS (silenced -14.5). Change the feel in those two tables,
 then `openverse.py guns-remaster` (the hits: re-run their slots), upload with `--update`, re-point the Sounds. Hit
 volumes: `UI.Sounds` Hitmarker 0.6, Headshot 0.7; `NpcHitReact` thud 0.6 + 0.2 t. [[70 Batches/2026-12-12 Sharper Punchier Gunshots and Hits|2026-12-12 Sharper Punchier Gunshots and Hits]]
+
+## Combat audio (2026-12-17, later)
+`ReplicatedStorage.Combat.CombatAudio` plays every combat sound on the client (started by `StarterPlayerScripts.CombatAudioClient`):
+- **The mix:** static SoundGroups under `SoundService.Main`:
+  - **Combat** (Glue compressor; LowHealth EQ under 25 % health) holds Outdoor (Slap echo), Indoor (Room reverb), Far (Air EQ + Tail reverb), Impacts, Bodies and Voices.
+  - **Ambience** ducks under Combat (side chain).
+  - **Interface** (UI.Sounds, hit marks).
+  - The player's sliders COMBAT / AMBIENCE / INTERFACE set the three group volumes (attributes `VolCombat`, `VolAmbience`, `VolInterface`; [[Player Card]]).
+- **The sets:** 29 sets, 53 Store takes from Roblox's licensed Pro Sound Effects library (`Art/Audio/store.py`, measured in Studio, levelled by `target` rms, `offset` to the hit) plus 8 house sounds. Gore sets are silent with Gore off.
+- **Playback:** pooled (32 3D, 12 2D; a full pool takes its oldest sound of no higher priority), a gap per set, no take twice running, pitch jitter.
+- **Where it plays:**
+  - Shots: others' through Far past 90 studs, Indoor or Outdoor nearer (a roof ray); suppressed guns (Tool attribute `Suppressed`) never far; yours 2D.
+  - Rounds: flybys within 7 studs; surfaces by material.
+  - Bodies and voices: NPC hits (`CombatAudio.body`), gore (`CombatAudio.gore`), voices capped 3 at once; a woman's look (attribute `Voice` "f") in a woman's voice; moans every 5 to 9 s when down.
+  - Others' reloads from `_reloading`.
+  - Server cues over `Combat.Remotes.CombatCue` (block, parry, explosion).
+  - Your own body: hurt thump, low health heartbeat, kill thump.
+- **Change a level:** the set's `target` in `CombatAudio.SETS`; a new take: measure its rms in Studio (AudioAnalyzer) and add it. [[70 Batches/2026-12-17 Gore Sensitivity Gore Sounds Combat Audio Overhaul|2026-12-17 Gore Sensitivity Gore Sounds Combat Audio Overhaul]]

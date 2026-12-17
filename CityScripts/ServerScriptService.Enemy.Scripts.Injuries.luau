@@ -42,8 +42,8 @@ local Injuries = {}
 Injuries.LIMB_SCALE = 1.6
 Injuries.LIMP_AT = 0.25
 Injuries.LIMP_MAX = 0.55 -- share of the speed a ruined leg loses
-Injuries.SEVER_AT = 0.75 -- (0.6 took an 85-health smuggler's arm in one machete chop: two now, one with the axe)
-Injuries.POINT_BLANK = 7
+Injuries.SEVER_AT = 0.6 -- a blade's cut, per joint: two machete chops on 100 health, one with the axe (0.75 until 2026-12-17 later)
+Injuries.POINT_BLANK = 15 -- a shotgun kill this close tears something off (7 until 2026-12-17 later)
 Injuries.MAX_WOUNDS = 10
 Injuries.WOUND_GAP = 0.12
 Injuries.SHOTGUN_WOUNDS = 3
@@ -59,9 +59,18 @@ Injuries.CUT_GAP = 0.3
 -- limb"; pickers in Weapon and Combat Decisions):
 Injuries.THROW_SPEED = 20 -- studs/s a cut limb leaves along the blow (a blast or shotgun: more)
 Injuries.THROW_SPIN = 14 -- rad/s at most
-Injuries.BURST_WINDOW = 0.5 -- s: gunfire on one limb within this counts as one burst
-Injuries.BURST_SHARE = 1 / 3 -- of MaxHealth in one burst on one limb...
-Injuries.BURST_CHANCE = 0.35 -- ...takes it off this often (alive or on the kill; the head on the kill only)
+Injuries.BURST_WINDOW = 0.8 -- s: gunfire on one limb within this counts as one burst
+Injuries.BURST_SHARE = 1 / 5 -- of MaxHealth in one burst on one limb...
+Injuries.BURST_CHANCE = 0.6 -- ...takes it off this often (alive or on the kill; the head on the kill only)
+Injuries.SHOTGUN_BURST_SHARE = 1 / 3 -- (a blast is 8 pellets: its own, stricter line)
+Injuries.SHOTGUN_BURST_CHANCE = 0.35
+-- 2026-12-17 later (developer: "The gore system is not sensitive enough, I meant by the limbs doesn't come off easily, teh
+-- decapitation is quite rare and you have to aim it precisely to get it"; picker "Generous"):
+Injuries.SHOTGUN_HEAD_CHANCE = 0.9 -- a shotgun kill within POINT_BLANK whose pellets crossed the head
+Injuries.SHOTGUN_LIMB_CHANCE = 0.8 -- ...else the joint nearest the blast
+Injuries.HEAVY_GUN = 35 -- a gun's base damage from which a killing headshot may take the head (DMR, revolvers, heavy pistols)
+Injuries.HEAVY_HEAD_CHANCE = 0.7
+Injuries.BLAST_CUT_SHARE = 0.75 -- a blast kill within this share of its radius takes one or two limbs (0.5 until then)
 Injuries.MAX_BRUISES = 8
 Injuries.SEE_RANGE = 150
 Injuries.RUN_SECONDS = 9
@@ -100,8 +109,8 @@ type State = {
 	limp: number, base: number?, lastSet: number?, writing: boolean?,
 	broken: { [string]: boolean }, attacker: Instance?, dazedAt: number, conns: { RBXScriptConnection }, cutAt: number,
 	humanoid: Humanoid, tracks: { [string]: AnimationTrack }, run: AnimationTrack?, runUntil: number,
-	fire: { [string]: { t: number, dmg: number, rolled: boolean } }, bruises: { BasePart },
-	pellets: { t: number, parts: { [string]: boolean } },
+	fire: { [string]: { t: number, dmg: number, n: number, rolled: boolean } }, bruises: { BasePart },
+	pellets: { t: number, parts: { [string]: boolean } }, cut: { [string]: number },
 }
 local states: { [Model]: State } = {}
 
@@ -161,7 +170,7 @@ local function stateOf(model: Model, humanoid: Humanoid): State
 		return existing
 	end
 	local s: State = { hurt = {}, wounds = {}, lastWound = 0, burst = 0, limp = 1, broken = {}, dazedAt = 0, conns = {}, cutAt = 0,
-		humanoid = humanoid, tracks = {}, runUntil = 0, fire = {}, bruises = {}, pellets = { t = 0, parts = {} } }
+		humanoid = humanoid, tracks = {}, runUntil = 0, fire = {}, bruises = {}, pellets = { t = 0, parts = {} }, cut = {} }
 	states[model] = s
 	s.base = humanoid.WalkSpeed
 	-- the limp: every walk speed the AI (or anyone) writes comes out x the limp; the crawl keeps its own
@@ -362,6 +371,49 @@ local function stump(host: BasePart, at: Vector3, width: number, limbSide: boole
 	end
 end
 
+-- Still joined at `jointName` (its child has the joint, its parent is no cut piece itself).
+local function cuttable(model: Model, jointName: string): boolean
+	local child = model:FindFirstChild(CHILD[jointName] or "")
+	local parent = model:FindFirstChild(PARENT[jointName] or "")
+	return child ~= nil and parent ~= nil and parent:IsA("BasePart") and parent.CanQuery
+		and (child:FindFirstChild(jointName) ~= nil or child:FindFirstChild(jointName .. "BallSocket") ~= nil)
+end
+
+-- The joint a blade, a shotgun or a blast cuts for a blow at `at` on `part` (2026-12-17 later, picker "Generous";
+-- developer: "the limbs doesn't come off easily, teh decapitation is quite rare and you have to aim it precisely"). A limb
+-- or the head: its own (Gore.CUT_JOINT). Most blows land on the torso, which has none: the upper torso's top half cuts at
+-- the neck or a shoulder, whichever is nearer the blow; its lower half the shoulder on that side; the lower torso the hip
+-- on that side. Only joints still on; nil when none is left there.
+function Injuries.cutJoint(model: Model, part: BasePart, at: Vector3): string?
+	local own = Gore.CUT_JOINT[part.Name]
+	if own then
+		return own
+	end
+	local here = part.CFrame:PointToObjectSpace(at)
+	local candidates
+	if part.Name == "UpperTorso" then
+		candidates = if here.Y >= 0 then { "Neck", "LeftShoulder", "RightShoulder" }
+			else { if here.X < 0 then "LeftShoulder" else "RightShoulder" }
+	elseif part.Name == "LowerTorso" then
+		candidates = { if here.X < 0 then "LeftHip" else "RightHip" }
+	else
+		return nil
+	end
+	local best, bestDistance = nil, math.huge
+	for _, jointName in candidates do
+		if cuttable(model, jointName) then
+			local parent = model:FindFirstChild(PARENT[jointName]) :: BasePart
+			local attachment = parent:FindFirstChild(jointName .. "RigAttachment") :: Attachment?
+			local where = if attachment then attachment.WorldPosition else (model:FindFirstChild(CHILD[jointName]) :: BasePart).Position
+			local distance = (where - at).Magnitude
+			if distance < bestDistance then
+				best, bestDistance = jointName, distance
+			end
+		end
+	end
+	return best
+end
+
 -- Cuts `model` at `jointName` (Combat.Gore.CUT_JOINT): the joint's AnimationConstraint and BallSocket go, the parts
 -- below fall as one piece (bullets pass through it: CanQuery off), both sides get a cap. False when there is nothing to
 -- cut there (gone already, or a joint above it went first). The piece is thrown along `push` at `speed` (THROW_SPEED)
@@ -431,7 +483,7 @@ function Injuries.sever(model: Model, jointName: string, push: Vector3?, speed: 
 	model:SetAttribute("LimbLost", true)
 	model:SetAttribute("LimbLostAt", Workspace:GetServerTimeNow())
 	model:SetAttribute("Lost" .. LIMB_OF_JOINT[jointName], true) -- (the crawl it can still do: crawlClip)
-	tell(at, "sever", at, outward, push or outward, "sever", 0)
+	tell(at, "sever", at, outward, push or outward, "sever", 0, jointName, model) -- (the joint and body: CombatAudio.gore)
 	return true
 end
 
@@ -470,6 +522,8 @@ local function breakBone(model: Model, s: State, limb: string)
 		s.broken[jointName] = true
 		anim.Enabled = false
 		model:SetAttribute("Broken" .. limb, true)
+		local at = (child :: BasePart).Position -- (the crack, 2026-12-17 later: CombatAudio.gore "bone")
+		tell(at, "bone", at, Vector3.yAxis, Vector3.yAxis, "bone", 0, nil, model)
 	end
 end
 
@@ -819,7 +873,11 @@ function Injuries.hit(humanoid: Humanoid, from: Vector3, point: Vector3, part: I
 			local wound = if outer then addWound(s, outer.Instance :: BasePart, outer.Position, outer.Normal, kind)
 				else addWound(s, bodyPart, at, normal, kind)
 			dripper(wound, 3, 6)
-			tell(wound.Position, "hit", wound.Position, wound.CFrame.LookVector, dir, kind, damage) -- (on the clothes if any)
+			-- (+ the sound's kind and the body, 2026-12-17 later: Combat.CombatAudio.gore; a blade by its power: the knife
+			-- stabs, the machete slashes, the axe chops)
+			local sfx = if kind == "slash" and typeof(power) == "number"
+				then (if power < 0.8 then "stab" elseif power > 1.1 then "chop" else "slash") else kind
+			tell(wound.Position, "hit", wound.Position, wound.CFrame.LookVector, dir, kind, damage, sfx, model) -- (on the clothes if any)
 			if humanoid.Health > 0 and (isCivilian(model) or model:GetAttribute("Disarmed")) and os.clock() > s.runUntil then
 				clutch(model, humanoid, wound, Injuries.CLUTCH_SECONDS)
 			end
@@ -829,24 +887,36 @@ function Injuries.hit(humanoid: Humanoid, from: Vector3, point: Vector3, part: I
 	local h = (s.hurt[limb] or 0) + damage / math.max(humanoid.MaxHealth, 1) * Injuries.LIMB_SCALE
 	s.hurt[limb] = h
 	-- one cut per swing or blast of pellets (an axe's rays took the elbow and then the shoulder in one swing)
-	local joint = if now - s.cutAt > Injuries.CUT_GAP then Gore.CUT_JOINT[bodyPart.Name] else nil
+	local fresh = now - s.cutAt > Injuries.CUT_GAP
 	local dead = humanoid.Health <= 0
+	-- the joint the limb hit has of its own (gunfire bursts), and the one a blade or shotgun cuts: a torso blow takes the
+	-- nearest joint (Injuries.cutJoint, picker "Generous")
+	local ownJoint = if fresh then Gore.CUT_JOINT[bodyPart.Name] else nil
+	local joint = if fresh and (typeof(power) == "number" or category == "Shotgun") then Injuries.cutJoint(model, bodyPart, at)
+		else ownJoint
+	if ownJoint == "Neck" and not dead then
+		ownJoint = nil -- (the head comes off on a killing blow only)
+	end
 	if joint == "Neck" and not dead then
-		joint = nil -- (the head comes off on a killing blow only)
+		joint = nil
 	end
 	-- concentrated gunfire (picker "Concentrated fire"): BURST_SHARE of its health on one limb within BURST_WINDOW rolls
-	-- BURST_CHANCE, once a burst; never a crew member's limb alive
+	-- BURST_CHANCE, once a burst (a shotgun's pellets by their own, stricter line); never a crew member's limb alive
 	local burstCut = false
-	if not melee and joint then
+	if not melee and ownJoint then
 		local f = s.fire[limb]
 		if not f or now - f.t > Injuries.BURST_WINDOW then
-			f = { t = now, dmg = 0, rolled = false }
+			f = { t = now, dmg = 0, n = 0, rolled = false }
 			s.fire[limb] = f
 		end
 		f.dmg += damage
-		if not f.rolled and f.dmg >= humanoid.MaxHealth * Injuries.BURST_SHARE then
+		f.n += 1
+		local share = if category == "Shotgun" then Injuries.SHOTGUN_BURST_SHARE else Injuries.BURST_SHARE
+		-- (two rounds at least: "too much bullet at once"; one 22-damage pistol round met the fifth alone)
+		if not f.rolled and f.n >= 2 and f.dmg >= humanoid.MaxHealth * share then
 			f.rolled = true
-			burstCut = math.random() < Injuries.BURST_CHANCE and (dead or not isCrew(model))
+			local chance = if category == "Shotgun" then Injuries.SHOTGUN_BURST_CHANCE else Injuries.BURST_CHANCE
+			burstCut = math.random() < chance and (dead or not isCrew(model))
 		end
 	end
 	local heavy = category == "Shotgun" or burstCut
@@ -868,26 +938,47 @@ function Injuries.hit(humanoid: Humanoid, from: Vector3, point: Vector3, part: I
 			end
 		end
 	end
-	if dead and category == "Shotgun" and (at - from).Magnitude <= Injuries.POINT_BLANK and now - s.cutAt > Injuries.CUT_GAP then
-		joint = if s.pellets.parts.Head then "Neck" else joint -- ("shotgun on the head")
-	end
 	if dead then
-		-- the killing blow: a blade may take the limb (or the head) it hit, a point-blank shotgun tears it, a burst may
-		if joint and (burstCut or (typeof(power) == "number" and math.random() < math.min(power, 1))
-			or (category == "Shotgun" and (at - from).Magnitude <= Injuries.POINT_BLANK
-				and math.random() < (if joint == "Neck" then 0.85 else 0.7))) then
-			if Injuries.sever(model, joint, dir, if heavy then 32 else nil) then
-				s.cutAt = now
+		-- the killing blow (picker "Generous"): a blade takes the joint nearest the blow (the head above the chest) as
+		-- often as its power; a shotgun within POINT_BLANK the head its pellets crossed ("shotgun on the head") or the
+		-- nearest joint; a burst the limb it hit; a heavy gun's headshot the head
+		local cut = nil
+		if fresh and typeof(power) == "number" then
+			cut = if joint and math.random() < math.min(power, 1) then joint else nil
+		elseif fresh and category == "Shotgun" and (at - from).Magnitude <= Injuries.POINT_BLANK then
+			local target = if s.pellets.parts.Head and cuttable(model, "Neck") then "Neck" else joint
+			local chance = if target == "Neck" then Injuries.SHOTGUN_HEAD_CHANCE else Injuries.SHOTGUN_LIMB_CHANCE
+			cut = if target and math.random() < chance then target else nil
+		elseif burstCut then
+			cut = ownJoint
+		elseif fresh and not melee and bodyPart.Name == "Head" then
+			local base = weapon and weapon:GetAttribute("damage")
+			if typeof(base) == "number" and base >= Injuries.HEAVY_GUN and math.random() < Injuries.HEAVY_HEAD_CHANCE then
+				cut = "Neck"
 			end
+		end
+		if cut and Injuries.sever(model, cut, dir, if heavy or cut == "Neck" then 32 else nil) then
+			s.cutAt = now
 		end
 		return
 	end
-	if joint and (burstCut or (typeof(power) == "number" and power > 0 and h >= Injuries.SEVER_AT / power and not isCrew(model))) then
-		if Injuries.sever(model, joint, dir, if heavy then 30 else nil) then
-			s.cutAt = now
-			afterLoss(model, humanoid, LIMB_OF_JOINT[joint], from)
-			return
+	-- alive: a blade's chops on one joint add up (its own limb's earlier hurt counts) and cut at SEVER_AT / power (two
+	-- machete chops); a burst takes the limb it hit
+	local aliveCut = nil
+	if joint and typeof(power) == "number" and power > 0 and not isCrew(model) then
+		local level = (s.cut[joint] or 0) + damage / math.max(humanoid.MaxHealth, 1) * Injuries.LIMB_SCALE
+		s.cut[joint] = level
+		if math.max(level, if LIMB_OF_JOINT[joint] == limb then h else 0) >= Injuries.SEVER_AT / power then
+			aliveCut = joint
 		end
+	elseif burstCut then
+		aliveCut = ownJoint
+	end
+	if aliveCut and Injuries.sever(model, aliveCut, dir, if heavy then 30 else nil) then
+		s.cutAt = now
+		s.cut[aliveCut] = nil
+		afterLoss(model, humanoid, LIMB_OF_JOINT[aliveCut], from)
+		return
 	end
 	applyHurt(model, humanoid, s, limb, blunt, from)
 end
@@ -913,12 +1004,12 @@ function Injuries.blast(humanoid: Humanoid, center: Vector3, radius: number, dam
 	toward = if toward.Magnitude > 0.05 then toward.Unit else Vector3.yAxis
 	local at = nearest.Position + toward * math.min(nearest.Size.X, nearest.Size.Z) * 0.5
 	addWound(s, nearest, at, toward, "blast")
-	tell(at, "hit", at, toward, -toward, "blast", damage)
+	tell(at, "hit", at, toward, -toward, "blast", damage, "blast", model)
 	local limb = Gore.LIMB[nearest.Name]
 	s.hurt[limb] = (s.hurt[limb] or 0) + damage / math.max(humanoid.MaxHealth, 1) * Injuries.LIMB_SCALE
 	local root = humanoid.RootPart
 	if humanoid.Health <= 0 then
-		if root and (root.Position - center).Magnitude <= radius * 0.5 then
+		if root and (root.Position - center).Magnitude <= radius * Injuries.BLAST_CUT_SHARE then
 			local cut, taken = 0, {}
 			for _, part in parts do
 				local joint = Gore.CUT_JOINT[part.Name]
@@ -952,10 +1043,10 @@ function Injuries.finish(humanoid: Humanoid, tool: Instance?, attacker: Instance
 	local at = torso.Position + front * torso.Size.Z * 0.5
 	if typeof(power) == "number" then
 		addWound(s, torso, at, front, "slash")
-		tell(at, "hit", at, front, -front, "slash", 40)
-		if math.random() < math.min(power, 1) * 0.85 then
-			-- (the kill follows at once, so the head may go: picker "slicing off the head", twice the odds of one limb)
-			local joints = { "Neck", "Neck", "LeftShoulder", "RightShoulder", "LeftElbow", "RightElbow", "LeftKnee", "RightKnee" }
+		tell(at, "hit", at, front, -front, "slash", 40, if power < 0.8 then "stab" elseif power > 1.1 then "chop" else "slash", model)
+		if math.random() < math.min(power, 1) then -- (x 0.85 until 2026-12-17 later, picker "Generous")
+			-- (the kill follows at once, so the head may go: picker "slicing off the head", three times one limb's odds)
+			local joints = { "Neck", "Neck", "Neck", "LeftShoulder", "RightShoulder", "LeftElbow", "RightElbow", "LeftKnee", "RightKnee" }
 			Injuries.sever(model, joints[math.random(#joints)], front)
 		end
 	else
@@ -997,6 +1088,7 @@ function Injuries.heal(model: Model)
 		return
 	end
 	s.hurt = {}
+	s.cut = {}
 	s.limp = 1
 	for _, limb in LIMBS do
 		model:SetAttribute("Hurt" .. limb, nil)

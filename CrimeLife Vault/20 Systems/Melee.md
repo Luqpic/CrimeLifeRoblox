@@ -93,6 +93,10 @@ New melee: clone the Baton / Crowbar Tool and viewmodel, keep `Body` as the invi
 ## Cutting and breaking (2026-12-17)
 - `SeversLimbs` (Machete 1, Fire Axe 1.25, Knife 0.6) cuts a limb; `BreaksBones` (Baseball Bat, Crowbar, Baton: every copy in the place) lets the elbow or knee go. The knife's bleed particle is purple (`ReplicatedStorage.VFX.BloodParticle`, tagged Gore). Finishers: `Injuries.finish` on the killing blow (a blade may take a limb). [[Injuries and Gore]] [[70 Batches/2026-12-17 Realistic Injuries Purple Gore Injury Clips Throwables|2026-12-17 Realistic Injuries Purple Gore Injury Clips Throwables]]
 
+## Melee sounds in the mix (2026-12-17, later)
+- A weapon's own Hit plays pooled in the Bodies group (one clean hit, no thud). Under it, with Gore on, a quiet wet layer by blade: knife stab, machete slash, axe chop (pitched down); a blunt bone break cracks.
+- Block and parry: a cue from `ShotResolver` once a swing (Block on the guard, Parry rings). [[70 Batches/2026-12-17 Gore Sensitivity Gore Sounds Combat Audio Overhaul|2026-12-17 Gore Sensitivity Gore Sounds Combat Audio Overhaul]]
+
 See [[Batch Log]].
 
 ## Finishers (2026-12-02 afternoon)

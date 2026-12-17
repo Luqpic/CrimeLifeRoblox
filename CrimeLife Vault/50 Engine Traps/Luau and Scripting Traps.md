@@ -253,3 +253,8 @@ Like the test hydrators ([[Unit Test Runner]]), a module required from `execute_
 - **Symptom:** after far sleep, the heist spec "a guard walks a beat round its post" failed, and the balcony spec beside it passed for the wrong reason.
 - **Cause:** spec posts stand at y 4000, far from every player, where a passive guard now sleeps instead of walking.
 - **Fix:** the far check is a method (`GuardPost:_farAway`) that the spec's fresh copy (`TestRunner.freshRequire`) stubs to "a player is near"; the sleep has its own spec. Any new distance-gated behaviour needs the same seam, or every far-away spec silently stops testing. [[70 Batches/2026-12-17 Realistic Limbs Decapitation Bruises Equip Clips Optimisation|2026-12-17 Realistic Limbs Decapitation Bruises Equip Clips Optimisation]]
+
+## Studio tool traps met in the combat audio batch (2026-12-17, later)
+- **The city suite from `execute_luau` fails ProfileAdoption 3 times:** Script-registered hydrators (GoreSetting, CashService) are not in that call's module copy. Run the suite from a temporary Script in Play (535 / 535 that way). See "A plugin-context `execute_luau` holds its own module copies" above.
+- **A server `WaitForChild` on something the client made never returns** (client objects do not replicate) and holds the MCP queue; Play had to be stopped. Give every wait a timeout.
+- **`user_mouse_input` x / y are GUI space** (the same as `AbsolutePosition`, below the top bar): adding the 58 px inset pressed beside the slider. [[70 Batches/2026-12-17 Gore Sensitivity Gore Sounds Combat Audio Overhaul|2026-12-17 Gore Sensitivity Gore Sounds Combat Audio Overhaul]]

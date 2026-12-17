@@ -6,21 +6,14 @@
 -- and a grunt now and then, within RANGE of the camera. No thud on a melee hit (2026-12-03, developer: "There's liek this
 -- loud shotgun like sound when I hit civilians"; picker "One clean weapon hit"): the weapon's own Hit sound is the
 -- impact there (Blaster.Effects.impactEffect), and the thud 60 ms after it doubled it into a blast.
-local HouseSounds = require(game:GetService("ReplicatedStorage"):WaitForChild("UI"):WaitForChild("SoundIds")) -- (the sound overhaul, 2026-12-09 evening: earshot)
-local Debris = game:GetService("Debris")
+-- The sounds are Combat.CombatAudio's since 2026-12-17 later (CombatAudio.body): a round's flesh hit with Gore on (the
+-- house thud with it off), a grunt now and then (a woman's own voice), one voice per body per 1.3 s, pooled.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local CombatAudio = require(ReplicatedStorage:WaitForChild("Combat"):WaitForChild("CombatAudio"))
 
 local NpcHit = ReplicatedStorage:WaitForChild("Enemy"):WaitForChild("NpcHit") :: RemoteEvent
 
 local RANGE = 150
-local SOUNDS = {
-	thud = HouseSounds.BodyHit, -- (was Pro Sound Effects "Boxing Hits 9" (body impact))
-	-- the grunts: four of the gang voices (VoiceStudio, the sound overhaul), one at random
-	grunts = { HouseSounds.Grunt1, HouseSounds.Grunt2, HouseSounds.Grunt3, HouseSounds.Grunt4 },
-}
-local GRUNT_EVERY = 1.3
-
-local lastGrunt: { [Model]: number } = setmetatable({}, { __mode = "k" }) :: any
 
 -- reused effect attachment (sparks + dust), as OBT's crash effects
 local fx: Attachment? = nil
@@ -59,21 +52,6 @@ local function effects(): Attachment
 	return a
 end
 
-local function sound(id: string, at: Vector3, volume: number)
-	local a = Instance.new("Attachment")
-	a.WorldPosition = at
-	a.Parent = workspace.Terrain
-	local s = Instance.new("Sound")
-	s.SoundId = id
-	s.Volume = volume
-	s.PlaybackSpeed = 0.92 + math.random() * 0.16
-	s.RollOffMinDistance = 8
-	s.RollOffMaxDistance = 120
-	s.Parent = a
-	s:Play()
-	Debris:AddItem(a, 3)
-end
-
 NpcHit.OnClientEvent:Connect(function(model: Model, partName: string, dir: Vector3, tier: number, point: Vector3, melee: boolean?)
 	if typeof(model) ~= "Instance" or not model:IsA("Model") or typeof(dir) ~= "Vector3" then
 		return
@@ -94,12 +72,5 @@ NpcHit.OnClientEvent:Connect(function(model: Model, partName: string, dir: Vecto
 	local k = if game:GetService("UserInputService").PreferredInput == Enum.PreferredInput.Touch then 0.5 else 1
 	;(a:FindFirstChild("Sparks") :: ParticleEmitter):Emit(math.ceil((6 + t * 5) * k))
 	;(a:FindFirstChild("Dust") :: ParticleEmitter):Emit(math.ceil((3 + t * 2) * k))
-	if melee ~= true then
-		sound(SOUNDS.thud, at, 0.6 + 0.2 * t) -- (0.45 + 0.2 t until 2026-12-12: the thud now carries a punch layer, "a stronger feedback")
-	end
-	local now = os.clock()
-	if (t >= 1 or math.random() < 0.45) and now - (lastGrunt[model] or -math.huge) >= GRUNT_EVERY then
-		lastGrunt[model] = now
-		sound(SOUNDS.grunts[math.random(4)], root.Position + Vector3.yAxis * 1.5, 0.55)
-	end
+	CombatAudio.body(model, at, t, melee == true)
 end)

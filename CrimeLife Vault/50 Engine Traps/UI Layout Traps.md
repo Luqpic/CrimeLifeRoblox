@@ -1,7 +1,7 @@
 ---
 type: trap
 tags: [trap, ui, layout, gui]
-updated: 2026-12-16
+updated: 2026-12-17
 sources: ["CLAUDE.md (Known traps)", "70 Batches/FPS System/*.md and 70 Batches/Robbery System/*.md (cited per trap)", "OBT Vault/50 Engine Traps/UI Layout Traps.md (generic traps)"]
 ---
 
@@ -251,3 +251,8 @@ With `TextWrapped`, a word wider than the box is split across lines: the admin C
 ## A rotated child spills out of a clipping frame (2026-12-16)
 - **Cause:** `ClipsDescendants` does not clip a rotated descendant (known since 2026-09-19); the fingerprint puzzle draws every print tilted and larger than its box, so the target spilled over the panel border and each piece window over its neighbours.
 - **Fix:** put the rotated content inside a `CanvasGroup` sized to the window (`HeistPuzzleController.clipper`): a CanvasGroup draws into its own rectangle. [[70 Batches/2026-12-16 Robbery Places Playtest and Polish|2026-12-16 Robbery Places Playtest and Polish]]
+
+## A new UIListLayout sorts by Name (2026-12-17, later)
+- **Symptom:** sliders given LayoutOrder -9 to -7 sat at the very bottom of the SOUND panel's list.
+- **Cause:** `Instance.new("UIListLayout")` here came with `SortOrder` Name; LayoutOrder was ignored ("VolCombat" sorts after "TextLabel").
+- **Fix:** set `SortOrder = Enum.SortOrder.LayoutOrder` on every layout made in code. [[70 Batches/2026-12-17 Gore Sensitivity Gore Sounds Combat Audio Overhaul|2026-12-17 Gore Sensitivity Gore Sounds Combat Audio Overhaul]]
