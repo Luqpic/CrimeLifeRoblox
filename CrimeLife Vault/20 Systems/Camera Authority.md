@@ -81,3 +81,12 @@ While the camera is Scriptable, `CameraAuthority` puts `LocalTransparencyModifie
 - **Order:** undo at Camera-2 (only if the camera is still where it was left), apply at Camera+2. The recoil climb goes on at +2 without an undo (it is meant to stay). The FOV offset sits on top of CameraAuthority's claimed value with its own undo guard. The viewmodel follows at +3.
 - **Extend:** a new effect adds a preset to `CameraFX.PRESETS` and calls `play` / `near` where its sound plays. Never write `Camera.CFrame` for feedback directly.
 - **Test:** `ServerStorage.UnitTest.Cases.CameraFX_Test` (13).
+
+## Gaps under fire (2026-12-17, evening)
+[[70 Batches/2026-12-17 Fight Lag Camera Gaps Impact Cap|2026-12-17 Fight Lag Camera Gaps Impact Cap]]. A preset may carry `gap` and `group`; `play` drops a repeat inside the gap (`CameraFX._lastPlayed`, cleared by `reset`).
+- **Incoming fire** ("incoming": hurt, flinch, impactNear): 0.45 s. Near misses are a smooth nudge with no shake.
+- **Big hits** (hurtHeavy): 0.9 s.
+- **Body-hit tick** (hitConfirm): 0.25 s.
+- **Blur:** `CameraFXClient` blurs at most every 1.2 s (`BLUR_GAP`).
+- **Measured** on a fixed replay of heavy fire: view travel 93.2 to 12.0°/s.
+- **Extend:** a new reaction that can fire many times a second gets a gap (or joins "incoming").

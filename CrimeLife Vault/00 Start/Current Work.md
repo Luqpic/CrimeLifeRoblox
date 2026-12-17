@@ -10,6 +10,13 @@ sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs 
 **Read this first after a context compaction.** It holds the request in progress, every answer the developer gave, what is done and what is next. Update it after each step. When a part is finished, it moves to a batch note in `70 Batches/` and the line here says so.
 
 
+## Request (2026-12-17, evening): fight lag after the audio and camera batches. DONE, saved (local file)
+Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-17 Fight Lag After Audio and Camera|2026-12-17 Fight Lag After Audio and Camera]]. Studio Play on the Mac; choppy the whole fight + freezes at moments; since today's batches; code first, keep the look, lighter effects in big fights. Mid-batch: leave OBT alone; the developer restarted CrimeLife Studio.
+- [x] 1. The Mac first: two Studios, OBT in Play, swap full, kernel_task on 1.6 to 2.5 cores.
+- [x] 2. Fights measured (server + client profiler, frame probe, render stats, camera share): render-bound; today's code about 1 ms a frame; the camera never settled under fire.
+- [x] 3. CameraFX gaps, blur gap, others' impact cap.
+- [x] 4. Replay before / after, city 548 / 549, heist 789 / 0, vault, commit, push. Batch: [[70 Batches/2026-12-17 Fight Lag Camera Gaps Impact Cap|2026-12-17 Fight Lag Camera Gaps Impact Cap]]
+
 ## Request (2026-12-17, latest): combat camera feedback overhaul. DONE, saved (local file)
 Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-17 Combat Camera Feedback Overhaul|2026-12-17 Combat Camera Feedback Overhaul]]. Local file; Claude saved after each part; never published. Picks: "Punchy, aim stays easy", "Kick, then mostly recover", extras: shake slider, melee hit-stop, FOV punches, damage screen effects.
 - [x] 1. Audit (three uncoordinated writers, permanent random climb, viewmodel before the shake, invisible Explosions as cues).

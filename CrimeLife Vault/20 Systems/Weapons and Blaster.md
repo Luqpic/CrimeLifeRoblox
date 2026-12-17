@@ -208,3 +208,6 @@ Every weapon has its own sounds since the overhaul: 3 synthesized shots per gun 
   - `ShotReplication`: a whiz flinches you at its closest point.
   - `impactEffect`: another's round within 8 studs flinches you.
 - **Removed:** `Blaster.Scripts.CameraRecoiler` and the three RECOIL_* constants.
+
+## Impact cap in big fights (2026-12-17, evening)
+[[70 Batches/2026-12-17 Fight Lag Camera Gaps Impact Cap|2026-12-17 Fight Lag Camera Gaps Impact Cap]]. `impactEffect`: someone else's gun impact past `GUN_MAX_DISTANCE` 250 studs, or with `GUN_MAX_CONCURRENT` 12 alive, builds no rig and leaves no hole. Its sound (CombatAudio) and the near flinch still play. Your own rounds always show; melee keeps its own cap. Measured: 30.4 to 10.2 rigs a second with about 30 attackers.

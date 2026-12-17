@@ -159,6 +159,27 @@ return function(t)
 		expect.near(CameraFX.falloff(0, reach), 1, 1e-9)
 	end)
 
+	t.test("a repeat inside its gap is dropped; incoming fire (hurt, flinch, impactNear) shares one gap", function()
+		fresh()
+		local heavy = CameraFX._springs.heavy
+		local from = camPos + Vector3.new(10, 0, 0)
+		CameraFX.play("flinch", { from = from })
+		expect.truthy(heavy.rv.Magnitude > 0)
+		heavy.rv = Vector3.zero
+		CameraFX.play("impactNear", { from = from }) -- same group, inside the gap
+		expect.equal(heavy.rv.Magnitude, 0)
+		CameraFX.play("hurt", { from = from }) -- the same group too
+		expect.equal(heavy.rv.Magnitude, 0)
+		CameraFX.play("hurtHeavy", { from = from }) -- a big hit always kicks
+		expect.truthy(heavy.rv.Magnitude > 0)
+		heavy.rv = Vector3.zero
+		CameraFX._lastPlayed.incoming = os.clock() - CameraFX.PRESETS.impactNear.gap - 0.01
+		CameraFX.play("impactNear", { from = from }) -- the gap is over
+		expect.truthy(heavy.rv.Magnitude > 0)
+		fresh()
+		expect.equal(next(CameraFX._lastPlayed), nil) -- reset() forgets the gaps
+	end)
+
 	t.test("away() turns and pushes the view away from where a hit came from", function()
 		local turn, push = CameraFX.away(CFrame.identity, Vector3.new(0, 0, -10)) -- ahead
 		expect.truthy(turn.X > 0.8 and math.abs(turn.Y) < 1e-6)

@@ -51,6 +51,8 @@ export type Preset = {
 	awayPush: number?, -- studs pushed away from opts.from
 	shake: ShakeDef?,
 	stop: number?, -- seconds of hit-stop on opts.models
+	gap: number?, -- seconds: a repeat inside this is dropped (2026-12-17 evening: under fire the view never settled)
+	group: string?, -- presets that share one gap
 }
 export type Opts = { scale: number?, from: Vector3?, side: number?, models: { Instance? }? }
 
@@ -71,6 +73,9 @@ local springs: { [string]: Spring } = {
 	heavy = newSpring(16, 0.6), -- a weighty settle in ~0.35 s: blasts, landings, staggers, heavy guns
 }
 CameraFX._springs = springs
+-- when each gapped preset (or its group) last played (os.clock)
+local lastPlayed: { [string]: number } = {}
+CameraFX._lastPlayed = lastPlayed
 
 -- Presets (degrees, studs, seconds). Restraint first ("Punchy, aim stays easy"): gunfights get small fast kicks; the
 -- big moves are blasts, heavy blows, finishers and staggers.
@@ -100,15 +105,21 @@ CameraFX.PRESETS = {
 		shake = { amp = 1.9, freq = 12, dur = 0.5 }, stop = 0.08 } :: Preset,
 	finisherNear = { shake = { amp = 0.5, freq = 14, dur = 0.3 } } :: Preset,
 	-- your rounds (BlasterController, GuiController): a body hit is a crisp tick, a headshot and a kill a punch-in
-	hitConfirm = { fov = -0.35, shake = { amp = 0.08, freq = 32, dur = 0.06 } } :: Preset,
+	-- (gaps, 2026-12-17 evening, fight lag: a full-auto burst pulsed the FOV every round; 30 attackers hit you about 6 times
+	-- a second and their misses flinched you on top, so the view never settled. Incoming fire (a hit, a whiz, a round
+	-- striking near) now moves the view at most once per 0.45 s, a near miss as a smooth nudge with no shake; a big hit
+	-- kicks on its own, at most about once a second (quick hits added up made one every 0.4 s); every hit still reddens
+	-- the screen edges)
+	hitConfirm = { fov = -0.35, shake = { amp = 0.08, freq = 32, dur = 0.06 }, gap = 0.25 } :: Preset,
 	headshot = { kick = Vector3.new(0.25, 0, 0), fov = -1.2, shake = { amp = 0.15, freq = 30, dur = 0.08 } } :: Preset,
 	kill = { fov = -0.9, shake = { amp = 0.12, freq = 26, dur = 0.1 } } :: Preset,
 	-- others' rounds near you (ShotReplication, impactEffect): a flinch away
-	flinch = { away = 0.35, shake = { amp = 0.22, freq = 24, dur = 0.12 } } :: Preset,
-	impactNear = { away = 0.2, shake = { amp = 0.15, freq = 28, dur = 0.1 } } :: Preset,
+	flinch = { away = 0.35, gap = 0.45, group = "incoming" } :: Preset,
+	impactNear = { away = 0.2, gap = 0.45, group = "incoming" } :: Preset,
 	-- you are hit (CameraFXClient, from the hit's direction: Humanoid attribute HitFrom)
-	hurt = { away = 0.9, awayPush = 0.05, shake = { amp = 0.3, freq = 18, dur = 0.15 } } :: Preset,
-	hurtHeavy = { away = 2.2, awayPush = 0.15, fov = -2, shake = { amp = 0.7, freq = 12, dur = 0.3 } } :: Preset,
+	hurt = { away = 0.9, awayPush = 0.05, shake = { amp = 0.3, freq = 18, dur = 0.15 }, gap = 0.45, group = "incoming" }
+		:: Preset,
+	hurtHeavy = { away = 2.2, awayPush = 0.15, fov = -2, shake = { amp = 0.7, freq = 12, dur = 0.3 }, gap = 0.9 } :: Preset,
 	-- blasts (CameraFX.explosion)
 	blast = { away = 3, awayPush = 0.3, fov = 5, shake = { amp = 2.8, freq = 9, dur = 0.9, fadeIn = 0.015, pos = 0.12 } }
 		:: Preset,
@@ -300,6 +311,13 @@ function CameraFX.play(name: string, opts: Opts?)
 	if k <= 0 then
 		return
 	end
+	if p.gap then
+		local key, now = p.group or name, os.clock()
+		if now - (lastPlayed[key] or -math.huge) < p.gap then
+			return
+		end
+		lastPlayed[key] = now
+	end
 	local side = o.side or 1
 	if p.kick then
 		impulse(springs.fast, mirror(p.kick, side) * k)
@@ -412,6 +430,7 @@ function CameraFX.reset()
 	holdRot, holdFov = Vector3.zero, 0
 	climb = Vector2.zero
 	burst.blaster, burst.index = nil, 0
+	table.clear(lastPlayed)
 	frozenUntil = 0
 	thaw()
 end

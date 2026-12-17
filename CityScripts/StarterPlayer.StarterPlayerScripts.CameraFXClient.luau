@@ -31,6 +31,7 @@ local HEAVY_HIT = 0.25 -- of max health in one hit: hurtHeavy
 local BIG_HIT = 0.35 -- the blur
 local HIT_FRESH = 1 -- s: a HitFrom older than this belongs to another hit
 local NOTE_WAIT = 0.15 -- s a health drop waits for its note (it comes in the same frame)
+local BLUR_GAP = 1.2 -- s between hit blurs (2026-12-17 evening: under heavy fire it pulsed on and off)
 local BLAST_KINDS = { blast = true, carblast = true, wreck = true }
 
 ------------------------------------------------------------------------------------------------ the screen
@@ -111,7 +112,12 @@ local function wake()
 	end
 end
 
+local lastBlur = -math.huge
 local function blur(strength: number)
+	if os.clock() - lastBlur < BLUR_GAP then
+		return
+	end
+	lastBlur = os.clock()
 	hitBlur.Enabled = true
 	hitBlur.Size = 6 + 8 * strength
 	local tween = TweenService:Create(hitBlur, TweenInfo.new(0.4, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Size = 0 })

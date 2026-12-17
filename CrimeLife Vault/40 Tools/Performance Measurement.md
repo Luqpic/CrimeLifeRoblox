@@ -40,3 +40,12 @@ An unfocused Studio renders at about 9 to 16 FPS and GPU time reads 0 on this Ma
 - A ParticleEmitter's Rate is capped near 450; cost = capped emitters x lifetime.
 
 Related: [[Tools MOC]] · [[Measure Before and After]]
+
+## Fight lag pass (2026-12-17, evening)
+[[70 Batches/2026-12-17 Fight Lag Camera Gaps Impact Cap|2026-12-17 Fight Lag Camera Gaps Impact Cap]].
+- **The Mac first, every time:** `top -l 2 -s 2 -o cpu`. A second Studio in Play (OBT) took 1.5 cores, `kernel_task` 1.6 to 2.5 cores (memory compression or heat), and swap was full. The same scene then swung from 50 fps to under 10 fps, so live before / after numbers were not comparable.
+- **Compare logic by a fixed replay:** drive the real module with a seeded event stream at a fixed 60 Hz in real time (its gaps read `os.clock`), with the old and the new values. This was the only reliable check here.
+- **A per-script self-time table:** walk the profiler tree. `Nodes[i].Children` maps a function index (string key) to a node index; give each node's `Duration` to the nearest function with a `Source`, else to its caller. A top-level `Name nil:0` entry is a script.
+- **"asset nil:0" in the server profile** is Studio's own plugins (the Assistant's `StudioNetworking`, which carries the MCP calls, and the Explorer); leave it out. About 0.7 to 0.9 s per 20 s.
+- **CameraFX's own share:** read `camera.CFrame` at Camera+1 and Camera+3 (CameraFX applies at +2). Their difference is its offset, and its frame-to-frame change is its jitter. Total camera motion also holds knockback, teleports and crowd shoves.
+- **The render stats** `Stats.FrameRateManager` (RenderAverage, RenderThreadAverage, AverageGPU, AverageQualityLevel, AutoQuality) showed the client render-bound. `Lighting.Technology` cannot be read from the MCP client (RobloxScript capability).

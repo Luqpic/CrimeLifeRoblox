@@ -1,4 +1,5 @@
 local Debris = game:GetService("Debris")
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
@@ -91,6 +92,13 @@ end
 
 local activeMeleeImpacts = 0
 
+-- Gun impacts in a big fight (2026-12-17 evening, fight lag, "Lighter effects in big fights"): thirty attackers struck
+-- about 27 times a second, each a cloned spark rig and a hole. Someone else's round past GUN_MAX_DISTANCE, or over
+-- GUN_MAX_CONCURRENT effects alive at once, plays only its sound (and the near flinch); your own rounds always show.
+local GUN_MAX_DISTANCE = 250
+local GUN_MAX_CONCURRENT = 12
+local activeGunImpacts = 0
+
 -- `weapon` may be nil: ShotReplication calls through to drawRayResults even when the shooter's tool
 -- is not streamed in on this client, so it must never be indexed unguarded.
 -- `hitPart` (2026-12-02): what the ray hit, for the bullet hole's checks; nil from older callers.
@@ -143,6 +151,23 @@ local function impactEffect(weapon: Tool?, position: Vector3, normal: Vector3, i
 		return
 	end
 
+	local own = Players.LocalPlayer.Character
+	local mine = weapon ~= nil and own ~= nil and weapon:IsDescendantOf(own)
+	if isCharacter then
+		CombatAudio.playerHit(position, hitPart, weapon)
+	else
+		CombatAudio.surface(position, normal, hitPart, weapon)
+		if not mine then
+			CameraFX.near("impactNear", position, IMPACT_NEAR)
+		end
+	end
+	local camera = Workspace.CurrentCamera
+	if not mine and (activeGunImpacts >= GUN_MAX_CONCURRENT
+		or (camera ~= nil and (camera.CFrame.Position - position).Magnitude > GUN_MAX_DISTANCE)) then
+		return
+	end
+	activeGunImpacts += 1
+
 	local impact
 	if isCharacter then
 		impact = characterImpactTemplate:Clone()
@@ -152,13 +177,7 @@ local function impactEffect(weapon: Tool?, position: Vector3, normal: Vector3, i
 		-- sparks thrown back out of the hit toward the shooter (the template's cone, 2026-12-02)
 		impact.SparkEmitter:Emit(14)
 		impact.CircleEmitter:Emit(2)
-		CombatAudio.playerHit(position, hitPart, weapon)
 	else
-		CombatAudio.surface(position, normal, hitPart, weapon)
-		local own = game:GetService("Players").LocalPlayer.Character
-		if not (weapon and own and weapon:IsDescendantOf(own)) then
-			CameraFX.near("impactNear", position, IMPACT_NEAR)
-		end
 		impact = environmentImpactTemplate:Clone()
 		impact.CFrame = CFrame.lookAlong(position, normal)
 		impact.Parent = Workspace
@@ -177,6 +196,7 @@ local function impactEffect(weapon: Tool?, position: Vector3, normal: Vector3, i
 
 	-- the dust lives a little longer than the sparks
 	task.delay(if isCharacter then IMPACT_LIFETIME else IMPACT_LIFETIME + 0.4, function()
+		activeGunImpacts -= 1
 		impact:Destroy()
 	end)
 end

@@ -45,3 +45,6 @@ See [[Batch Log]].
 - **The client:** `CameraFXClient` turns the note into a kick away from the hit, red screen edges (that side strongest) and a blur on a big hit.
 - **The arrow:** it is still this system's, the one pointer. A second pointer, the HitArc, was built mid-batch and removed as a duplicate.
 - **Order:** Health replicates before the note, so a drop waits for its note (see [[Camera and Input Traps]]).
+
+## Quick hits add up (2026-12-17, evening)
+[[70 Batches/2026-12-17 Fight Lag Camera Gaps Impact Cap|2026-12-17 Fight Lag Camera Gaps Impact Cap]]. `CameraFXClient` adds up drops that arrive while waiting for a hit's note (0.15 s), so under heavy fire two light hits can count as one big hit. The big-hit kick (0.9 s) and the blur (1.2 s) have gaps for that reason. The edges still flash on every hit.

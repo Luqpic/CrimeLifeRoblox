@@ -131,3 +131,13 @@ Claude's calls:
   - **Hits on you:** the direction comes from DeathCause notes. The existing damage arrow stays the pointer (a second one was removed as a duplicate). A bleed tick only reddens the edges.
   - **Kept:** the bob, the sway and the sprint FOV.
   [[70 Batches/2026-12-17 Combat Camera Feedback Overhaul|2026-12-17 Combat Camera Feedback Overhaul]]
+
+## Fight lag (2026-12-17, evening)
+- Picked: "Code first, keep the look"; "Lighter effects in big fights"; OBT left open.
+- Claude's calls:
+  - **Gaps, not cuts:** camera reactions get gaps, none is cut. Incoming fire (hurt, flinch, impactNear) shares one gap of 0.45 s; hurtHeavy has its own 0.9 s; hitConfirm 0.25 s.
+  - **Near misses:** a nudge with no shake.
+  - **Hit blur:** every 1.2 s at most.
+  - **Others' gun impacts:** past 250 studs or over 12 alive, the sound only. Your own rounds always show; tracers stay.
+  - **OverheadFixedSize:** left as picked.
+  [[70 Batches/2026-12-17 Fight Lag Camera Gaps Impact Cap|2026-12-17 Fight Lag Camera Gaps Impact Cap]]
