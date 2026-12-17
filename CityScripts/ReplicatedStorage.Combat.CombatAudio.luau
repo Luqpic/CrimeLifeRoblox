@@ -446,13 +446,14 @@ end
 
 -- A round passing within FLYBY_RADIUS of this camera, from a shooter further than 14 studs away: one whiz at its
 -- closest point, louder the closer. Not melee or a flying round (the RPG), not a round that stopped before passing.
-function CombatAudio.flyby(origin: Vector3, rays: { any }, weapon: Instance?)
+-- Returns that closest point (ShotReplication flinches the camera there: Combat.CameraFX "flinch").
+function CombatAudio.flyby(origin: Vector3, rays: { any }, weapon: Instance?): Vector3?
 	if weapon and (weapon:GetAttribute("meleeHitEffect") ~= nil or typeof(weapon:GetAttribute("projectile")) == "string") then
-		return
+		return nil
 	end
 	local cam = camera()
 	if (cam - origin).Magnitude < 14 then
-		return
+		return nil
 	end
 	local best: Vector3? = nil
 	local bestDistance = CombatAudio.FLYBY_RADIUS
@@ -481,6 +482,7 @@ function CombatAudio.flyby(origin: Vector3, rays: { any }, weapon: Instance?)
 		CombatAudio.play("Flyby", best, { volume = 1.2 - 0.7 * bestDistance / CombatAudio.FLYBY_RADIUS,
 			pitch = if suppressed then 0.85 else 1 })
 	end
+	return best
 end
 
 ------------------------------------------------------------------------------------------------ bodies and voices
@@ -586,8 +588,9 @@ local function remote(): UnreliableRemoteEvent?
 end
 
 -- (server) Tells each player within `range` (CUE_RANGE) of `at` to play cue `name`: "block", "parry", "explosion"
--- (extra: true when the weapon has its own boom, the RPG's Impact: only the fallout and the far boom then).
-function CombatAudio.cue(name: string, at: Vector3, range: number?, extra: any?)
+-- (extra: true when the weapon has its own boom, the RPG's Impact: only the fallout and the far boom then). The same cue
+-- moves each camera (Combat.CameraFX through CameraFXClient, 2026-12-17): `power` scales a blast's reach (1: an RPG).
+function CombatAudio.cue(name: string, at: Vector3, range: number?, extra: any?, power: number?)
 	local r = remote()
 	if not r then
 		return
@@ -596,7 +599,7 @@ function CombatAudio.cue(name: string, at: Vector3, range: number?, extra: any?)
 	for _, player in Players:GetPlayers() do
 		local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
 		if root and (root.Position - at).Magnitude <= reach then
-			r:FireClient(player, name, at, extra)
+			r:FireClient(player, name, at, extra, power)
 		end
 	end
 end

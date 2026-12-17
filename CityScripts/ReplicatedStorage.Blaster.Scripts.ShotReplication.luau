@@ -6,6 +6,8 @@ local castRays = require(script.Parent.Parent.Utility.castRays)
 -- (the shot's sound through Combat.CombatAudio since 2026-12-17 later: the Far, Indoor or Outdoor bus by where it was
 -- fired, pooled; and a whiz when a round passes close by this camera)
 local CombatAudio = require(ReplicatedStorage:WaitForChild("Combat"):WaitForChild("CombatAudio"))
+-- a round passing close flinches the camera at the whiz's point (2026-12-17, Combat.CameraFX)
+local CameraFX = require(ReplicatedStorage:WaitForChild("Combat"):WaitForChild("CameraFX"))
 
 local remotes = ReplicatedStorage.Blaster.Remotes
 local replicateShotRemote = remotes.ReplicateShot
@@ -42,7 +44,10 @@ local function onReplicateShotEvent(blaster: Tool, position: Vector3, rayResults
 	end
 
 	drawRayResults(blaster, position, rayResults)
-	CombatAudio.flyby(position, rayResults, if blaster and blaster:IsDescendantOf(game) then blaster else nil)
+	local whiz = CombatAudio.flyby(position, rayResults, if blaster and blaster:IsDescendantOf(game) then blaster else nil)
+	if whiz then
+		CameraFX.near("flinch", whiz, CombatAudio.FLYBY_RADIUS)
+	end
 end
 
 replicateShotRemote.OnClientEvent:Connect(onReplicateShotEvent)

@@ -10,6 +10,14 @@ sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs 
 **Read this first after a context compaction.** It holds the request in progress, every answer the developer gave, what is done and what is next. Update it after each step. When a part is finished, it moves to a batch note in `70 Batches/` and the line here says so.
 
 
+## Request (2026-12-17, latest): combat camera feedback overhaul. DONE, saved (local file)
+Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-17 Combat Camera Feedback Overhaul|2026-12-17 Combat Camera Feedback Overhaul]]. Local file; Claude saved after each part; never published. Picks: "Punchy, aim stays easy", "Kick, then mostly recover", extras: shake slider, melee hit-stop, FOV punches, damage screen effects.
+- [x] 1. Audit (three uncoordinated writers, permanent random climb, viewmodel before the shake, invisible Explosions as cues).
+- [x] 2. `Combat.CameraFX` + `CameraFXClient`; old CameraShake / CameraShakeClient / CameraRecoiler deleted.
+- [x] 3. Wiring: recoil, reload, melee (swing, coil, heavy, hit-stop), hit confirm / headshot / kill, flyby, near impacts, finishers, crashes, lifts, DeathCause hit direction, explosion cues with power.
+- [x] 4. CAMERA SHAKE slider (SETTINGS panel, saved).
+- [x] 5. Tests (city 548 / 548, heist 789 / 0), Play QA by recorded camera traces, vault, commit, push. Batch: [[70 Batches/2026-12-17 Combat Camera Feedback Overhaul|2026-12-17 Combat Camera Feedback Overhaul]]
+
 ## Request (2026-12-17, later): gore sensitivity, gore and injury sounds, combat sound overhaul. DONE, saved (local file)
 Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-17 Gore Sensitivity Gore Sounds Combat Sound Overhaul|2026-12-17 Gore Sensitivity Gore Sounds Combat Sound Overhaul]]. Local file; Claude saved after each part; never published. Picks: Generous gore, real recorded pain voices, punchy not gross, sliders on the player card. Mid-batch: Creator Store allowed.
 - [x] 1. Gore sensitivity (Generous): `Injuries.cutJoint`, per-joint cut damage, SEVER_AT 0.6, POINT_BLANK 15, heavy headshots, bursts 1/5 in 0.8 s (two rounds at least).

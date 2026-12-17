@@ -81,3 +81,6 @@ Profile field `goreOff` (default false): `Persistence.Scripts.GoreSetting` hydra
 Profile fields (default 1): `Persistence.Scripts.GoreSetting` hydrates the player attributes `VolCombat`, `VolAmbience`, `VolInterface` (clamped 0 to 1) and saves the card's sliders (remote `Combat.Remotes.SetVolume`: a known attribute, a number, not NaN, 0.1 s between, rounded to 0.01). [[70 Batches/2026-12-17 Gore Sensitivity Gore Sounds Combat Audio Overhaul|2026-12-17 Gore Sensitivity Gore Sounds Combat Audio Overhaul]]
 
 See [[Batch Log]].
+
+## camShake (2026-12-17, latest)
+[[70 Batches/2026-12-17 Combat Camera Feedback Overhaul|2026-12-17 Combat Camera Feedback Overhaul]]. `Schema.camShake = 1`. `Persistence.Scripts.GoreSetting` maps `CamShake` to `camShake` (hydrated as a player attribute, set by `Combat.Remotes.SetVolume`, rounded, rate-limited).

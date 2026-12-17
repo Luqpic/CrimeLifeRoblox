@@ -258,3 +258,11 @@ Like the test hydrators ([[Unit Test Runner]]), a module required from `execute_
 - **The city suite from `execute_luau` fails ProfileAdoption 3 times:** Script-registered hydrators (GoreSetting, CashService) are not in that call's module copy. Run the suite from a temporary Script in Play (535 / 535 that way). See "A plugin-context `execute_luau` holds its own module copies" above.
 - **A server `WaitForChild` on something the client made never returns** (client objects do not replicate) and holds the MCP queue; Play had to be stopped. Give every wait a timeout.
 - **`user_mouse_input` x / y are GUI space** (the same as `AbsolutePosition`, below the top bar): adding the 58 px inset pressed beside the slider. [[70 Batches/2026-12-17 Gore Sensitivity Gore Sounds Combat Audio Overhaul|2026-12-17 Gore Sensitivity Gore Sounds Combat Audio Overhaul]]
+
+## `math.atan` takes one argument in Luau (2026-12-17)
+- **Symptom:** a spring's peak calibration was off by 23 to 49 %, so presets hit harder than written.
+- **Cause:** `math.atan(y, x)` silently ignores `x` in Luau (Lua 5.1 semantics).
+- **Fix:** use `math.atan2(y, x)`.
+
+## An edited module stays cached in Edit (2026-12-17)
+In Edit mode, `require` in `execute_luau` keeps returning the first copy of a module for the whole session; edits made after it (and edits to the test case itself) do not show. A test run gave the same failures word for word after the fixes. Run tests of edited modules in Play (a fresh VM), or restart Studio. [[70 Batches/2026-12-17 Combat Camera Feedback Overhaul|2026-12-17 Combat Camera Feedback Overhaul]]

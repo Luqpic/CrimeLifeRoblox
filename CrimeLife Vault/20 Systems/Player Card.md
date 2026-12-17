@@ -66,3 +66,8 @@ On your own card the bottom row splits: SOUND CREDITS left, GORE: ON / OFF right
 SOUND CREDITS is now **SOUND**: it opens the panel over the card with COMBAT, AMBIENCE and INTERFACE sliders (0 to 100, tap or drag, mouse or touch, a 34 px grab strip; the list stops scrolling while one is held) above the credits. The sound follows at once (player attribute set on the client); on release `Combat.Remotes.SetVolume(attribute, value)` saves it ([[Persistence and Saves]]). The list's layout sorts by LayoutOrder (a new UIListLayout sorted by Name). [[70 Batches/2026-12-17 Gore Sensitivity Gore Sounds Combat Audio Overhaul|2026-12-17 Gore Sensitivity Gore Sounds Combat Audio Overhaul]]
 
 See [[Batch Log]].
+
+## SETTINGS and CAMERA SHAKE (2026-12-17, latest)
+[[70 Batches/2026-12-17 Combat Camera Feedback Overhaul|2026-12-17 Combat Camera Feedback Overhaul]]. The SOUND button and panel are renamed SETTINGS.
+- A fourth slider, CAMERA SHAKE (`CamShake`, 0 to 100), sits under COMBAT / AMBIENCE / INTERFACE. It uses the same `SetVolume` remote and is saved as `camShake`.
+- Slider labels scale down to fit (MaxTextSize 13), because the Kit pads them 8 px a side. Measured: all four fit, and CAMERA SHAKE wraps to two lines.

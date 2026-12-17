@@ -11,6 +11,7 @@ local Panels = require(ReplicatedStorage.UI.Panels)
 local CameraAuthority = require(ReplicatedStorage.Modules.CameraAuthority)
 local Kit = require(ReplicatedStorage.UI.Kit)
 local Transitions = require(ReplicatedStorage.UI.Transitions)
+local CameraFX = require(ReplicatedStorage:WaitForChild("Combat"):WaitForChild("CameraFX"))
 
 -- 2026-12-01 (developer: "Put the weapon HUD (the one on the right) to the bottom left and make it slide instead of
 -- sudden cut when you equip and dequip"; picker "PC bottom left, phone by fire"; "I don't want to crowd the screen ...
@@ -140,6 +141,7 @@ function GuiController.new(blaster: Tool)
 		table.insert(self.connections, damageIndicator.OnClientEvent:Connect(function(_humanoid, _total, isHeadshot)
 			if self.enabled and isHeadshot then
 				self:showHitmarker("headshot")
+				CameraFX.play("headshot") -- with the headshot mark and its sound (2026-12-17, Combat.CameraFX)
 			end
 		end))
 	end
@@ -148,6 +150,7 @@ function GuiController.new(blaster: Tool)
 		table.insert(self.connections, killConfirmed.OnClientEvent:Connect(function()
 			if self.enabled then
 				self:showHitmarker("kill")
+				CameraFX.play("kill")
 			end
 		end))
 	end

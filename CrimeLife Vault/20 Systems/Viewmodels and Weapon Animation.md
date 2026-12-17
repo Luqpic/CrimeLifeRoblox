@@ -72,3 +72,8 @@ See [[Batch Log]].
 
 ## First-person put-away (2026-12-17 night)
 `ViewModelController.disable` in first person (not third person, not gliding in, CameraMode LockFirstPerson) calls `motion:putAway(PUT_AWAY 0.22)` and binds `ViewModelPutAway` to the render step, which keeps posing the viewmodel as it drops off screen (`WeaponViewmodelMotion` samples Body and LeftArm keys to the kind's draw pose); `putDone` unbinds it and parents the model away. The camera reset (`handBack`) waits for it; a gun-to-gun swap (`equippedCount` > 0) ends it at once and keeps first person. Measured: the arm went x 1.24 to 2.83 in about 0.18 s, then gone; the camera went back to Classic. [[70 Batches/2026-12-17 Realistic Limbs Decapitation Bruises Equip Clips Optimisation|2026-12-17 Realistic Limbs Decapitation Bruises Equip Clips Optimisation]]
+
+## Bind order and reload steps (2026-12-17, latest)
+[[70 Batches/2026-12-17 Combat Camera Feedback Overhaul|2026-12-17 Combat Camera Feedback Overhaul]].
+- The viewmodel and its put-away now bind at Camera+3 (were +1), after `Combat.CameraFX`'s offset at +2, so the gun moves with a kicked or shaken view instead of jittering against it.
+- The motion callback's reload sounds (MagOut, MagIn, Charger) also call `CameraFX.reloadStep`.

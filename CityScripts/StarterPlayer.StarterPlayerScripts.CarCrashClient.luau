@@ -82,10 +82,11 @@ local function chips(position: Vector3, color: Color3, material: Enum.Material, 
 	end
 end
 
--- Camera kick for whoever rides the car: the shared UI.CameraShake.
-local CameraShake = require(ReplicatedStorage:WaitForChild("UI"):WaitForChild("CameraShake"))
+-- Camera kick for whoever rides the car, and since 2026-12-17 for whoever stands near a crash or a knocked-down tree:
+-- Combat.CameraFX (was UI.CameraShake).
+local CameraFX = require(ReplicatedStorage:WaitForChild("Combat"):WaitForChild("CameraFX"))
 local function shake(amount: number)
-	CameraShake.shake(amount)
+	CameraFX.shake(amount)
 end
 
 local function ridesCar(car: Instance?): boolean
@@ -307,6 +308,7 @@ local function watch(obj: Instance)
 				local cf = boxOf(obj)
 				if (workspace.CurrentCamera.CFrame.Position - cf.Position).Magnitude < 300 then
 					playHit(obj, cf.Position)
+					CameraFX.near("crashNear", cf.Position, 35, { scale = if kindOf(obj) == "tree" then 0.8 else 0.4 })
 				end
 			end
 			fall(obj, fresh)
@@ -571,6 +573,8 @@ CarFx.OnClientEvent:Connect(function(kind: string, position: Vector3, amount: nu
 		chips(position, Color3.fromRGB(70, 70, 76), Enum.Material.Metal, math.floor(4 + 8 * a), 0.5, 10)
 		if mine then
 			shake(0.5 + 0.8 * a)
+		else
+			CameraFX.near("crashNear", position, 50, { scale = 0.5 + a }) -- a car slamming into something near you
 		end
 	elseif kind == "ram" then
 		sound(SOUNDS.body, position, 0.5 + 0.4 * a)

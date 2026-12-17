@@ -6,7 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local SoundService = game:GetService("SoundService")
 local TweenService = game:GetService("TweenService")
 
-local CameraShake = require(ReplicatedStorage:WaitForChild("UI"):WaitForChild("CameraShake"))
+local CameraShake = require(ReplicatedStorage:WaitForChild("Combat"):WaitForChild("CameraFX")) -- (2026-12-17: was UI.CameraShake)
 local remote = ReplicatedStorage:WaitForChild("LiftRemotes"):WaitForChild("LiftRide") :: RemoteEvent
 
 local HUM_ID = HouseSounds.LiftHum -- (was Creator Store "Dark Deception - Elevator Moving Loop")

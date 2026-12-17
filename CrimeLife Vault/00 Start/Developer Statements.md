@@ -333,6 +333,9 @@ The full wording of each request is in [[Original Prompts]]; every picker answer
 - "The gore system is not sensitive enough, I meant by the limbs doesn't come off easily, teh decapitation is quite rare and you have to aim it precisely to get it. Also I need gore sounds to each type of hit and their injury sounds. Also do this:" (a combat sound overhaul brief, in the prompt). Picks: "Generous", "Real recorded voices", "Punchy, not gross", "Sliders on the player card". [[Injuries and Gore]] [[Audio]]
 - "You can also use sounds from creator store too if there's better sounds" (only Roblox's licensed libraries are taken: [[Weapon and Combat Decisions]]). [[70 Batches/2026-12-17 Gore Sensitivity Gore Sounds Combat Audio Overhaul|2026-12-17 Gore Sensitivity Gore Sounds Combat Audio Overhaul]]
 
+## Combat camera (2026-12-17, latest)
+- "I want you to overhaul the combat camera feedback system so that the camera dynamically reacts to combat alongside the sound design." Key lines: "Avoid using one generic camera shake for everything"; "A successful hit should feel substantially more impactful"; "Avoid excessive FOV pulsing"; "Do not trigger camera shake independently from the actual gameplay event if the corresponding event can be shared"; "Do not sacrifice aiming precision, player control, visibility, or responsiveness for cinematic effects." Picks: "Punchy, aim stays easy", "Kick, then mostly recover", extras "Shake slider, Melee hit-stop, FOV punches, Damage screen effects". [[Camera Authority]] [[Weapons and Blaster]] [[Melee]]
+
 ## Player text and content
 - No dash as punctuation in player text (OBT rule, 2026-10-25, carried over). [[Player-Facing Text]]
 - Keep blood non-realistic; ask before anything that could raise the maturity label. [[Content Maturity Rules]] (2026-12-17: stylised purple gore on NPCs chosen, with a Gore setting.)

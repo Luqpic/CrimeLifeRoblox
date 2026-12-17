@@ -127,3 +127,11 @@ Crowbar Hit 111155812664366 (the axe's old one; the shop's, `EnemyTemplates.Thug
 - **Clip speed.** All finishers run at clip speed (no slow-mo last hit).
 - **Moves 4 to 13.** They were remade through animate-roblox-characters, with new gaps on moves 4, 5, 6, 9 and 10.
 [[70 Batches/2026-12-09 Overnight Stomp Crawl Finishers First Person Cuffs Turfs Cars Crew Looks Legend Damage|2026-12-09 Overnight Stomp Crawl Finishers First Person Cuffs Turfs Cars Crew Looks Legend Damage]]
+
+## The camera in a fight (2026-12-17, latest)
+[[70 Batches/2026-12-17 Combat Camera Feedback Overhaul|2026-12-17 Combat Camera Feedback Overhaul]]. All through `Combat.CameraFX`, scaled by `MeleeController:_weight()` (damage / 40, 0.7 to 1.5).
+- **Swing:** each combo step nudges the view along its slash ("swing", step 2 mirrored; step 3 "swingDown"), with the whoosh. The directions were checked against the clips.
+- **Coil:** a hold, "meleeCoil": it leans back and narrows the FOV by 3; `_dropCoil` clears it.
+- **Heavy:** the release lunges ("heavySwing"). `MeleeController.heavyShot` marks the shot so its hit lands as "meleeHeavyHit".
+- **Hit or miss:** a hit gets a kick, an FOV punch, a shake and a hit-stop (45 / 80 ms); a miss gets only the swing.
+- **Guard:** block and parry cues on your guard play "block" / "parry". Your swing bouncing off a guard within 0.7 s plays "swingBlocked". A stagger (`IsRagdolled`) plays "stagger". `CameraFX.lastSwingAt` tells these apart.

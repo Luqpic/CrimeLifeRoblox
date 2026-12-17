@@ -231,14 +231,10 @@ local function hand(ai: any): Vector3
 end
 
 -- A blast at `at`: the anime explosion (Combat.AnimeFX Blast), the heists' boom, then `damage` and a push to the
--- hostiles of `ai` within `radius`. An unseen engine Explosion stays as CameraShakeClient's cue (no physics:
--- BlastPressure 0, no joints broken).
+-- hostiles of `ai` within `radius`. Each client's camera and the fallout come from the combat cue (2026-12-17,
+-- Combat.CameraFX; was an unseen engine Explosion cueing the old shake); this boom is its own, so the cue plays none.
 local function blast(EnemyAI: any, ai: any, at: Vector3, radius: number, damage: number, push: number)
-	local boom = Instance.new("Explosion")
-	boom.Position, boom.BlastRadius, boom.BlastPressure, boom.DestroyJointRadiusPercent = at, radius, 0, 0
-	boom.ExplosionType = Enum.ExplosionType.NoCraters
-	boom.Visible = false
-	boom.Parent = Workspace
+	require(ReplicatedStorage.Combat.CombatAudio).cue("explosion", at, 2500, true, math.clamp(radius / 14, 0.6, 1.4))
 	sound(AnimeFX.at(at, "Blast", nil, radius * 1.4), SOUND.boom, 0.7)
 	for _, e in hostiles(EnemyAI, ai, at, radius) do
 		e.humanoid:TakeDamage(damage)

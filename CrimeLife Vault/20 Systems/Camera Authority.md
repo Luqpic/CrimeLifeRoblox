@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, camera, input]
-updated: 2026-12-16
+updated: 2026-12-17
 sources: ["CLAUDE.md (Systems, Known traps)", "CrimeLifeRoblox/FPSSystem/ViewmodelAnimations/BlasterController.luau", "CrimeLifeRoblox/FPSSystem/ViewmodelAnimations/ViewModelController.luau", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-UltimateUIPack-Effects-Integration.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Landing-Camera-Jolt.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Landing-Jolt-Root-Cause.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Rifle-Enemy-Balance-Death-Camera-Cleanup.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Monetization-Cosmetics-Spec.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Shared-UI-Effects-FOV-Blur-And-Sounds.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-3-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-3-review.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/progress.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -67,3 +67,17 @@ While the camera is Scriptable, `CameraAuthority` puts `LocalTransparencyModifie
 [[70 Batches/2026-12-16 Robbery Places Playtest and Polish|2026-12-16 Robbery Places Playtest and Polish]]. Developer: a frame GUI on screen frees the cursor even with a weapon out, in every module from now on.
 - `MouseBehavior` priorities Panel > Blaster > ShiftLock; new channel `CameraAuthority.MouseIconEnabled` (default true, Panel > Blaster). `UI.Panels` holds "Panel" (Default, icon shown) while any panel or modal card is up; `Blaster.Scripts.GuiController` hides the icon through the channel (it wrote `UserInputService.MouseIconEnabled` directly).
 - Measured: gun out LockCenter / hidden; a panel open Default / shown; closed LockCenter / hidden, the gun still out. The shoulder camera already stands aside while a panel is open.
+
+## CameraFX: every kick, shake and punch (2026-12-17, latest)
+[[70 Batches/2026-12-17 Combat Camera Feedback Overhaul|2026-12-17 Combat Camera Feedback Overhaul]]. `ReplicatedStorage.Combat.CameraFX` (started by `StarterPlayerScripts.CameraFXClient`) is the only code that moves the gameplay camera for feedback. It replaced `UI.CameraShake`, `CameraShakeClient` and `Blaster.Scripts.CameraRecoiler`.
+- **Requests:**
+  - `play(preset, {scale, from, side, models})` and `near(preset, at, range)` (falloff (1 - d / range)²);
+  - `explosion(at, power)`;
+  - `recoil(blaster, aiming)` and `reloadStep(name, blaster)`;
+  - `hold(source, rot?, fov?)` (eased; nil clears);
+  - `shake(amount, time)` (the old CameraShake call);
+  - `hitStop(seconds, models)`, `reset()` (respawn and death).
+- **Inside:** two springs, fast (w 30, z 0.72) and heavy (w 16, z 0.6), stepped exactly; a preset is the peak in degrees. Then Perlin shakes (up to 12) and eased holds. The sum goes through tanh caps (`MAX_ROT` 4 / 4 / 5°, `MAX_POS` 0.35, `MAX_FOV` 8) and is scaled by `slider` (player attribute `CamShake`).
+- **Order:** undo at Camera-2 (only if the camera is still where it was left), apply at Camera+2. The recoil climb goes on at +2 without an undo (it is meant to stay). The FOV offset sits on top of CameraAuthority's claimed value with its own undo guard. The viewmodel follows at +3.
+- **Extend:** a new effect adds a preset to `CameraFX.PRESETS` and calls `play` / `near` where its sound plays. Never write `Camera.CFrame` for feedback directly.
+- **Test:** `ServerStorage.UnitTest.Cases.CameraFX_Test` (13).

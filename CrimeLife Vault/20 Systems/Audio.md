@@ -101,3 +101,9 @@ volumes: `UI.Sounds` Hitmarker 0.6, Headshot 0.7; `NpcHitReact` thud 0.6 + 0.2 t
   - Server cues over `Combat.Remotes.CombatCue` (block, parry, explosion).
   - Your own body: hurt thump, low health heartbeat, kill thump.
 - **Change a level:** the set's `target` in `CombatAudio.SETS`; a new take: measure its rms in Studio (AudioAnalyzer) and add it. [[70 Batches/2026-12-17 Gore Sensitivity Gore Sounds Combat Audio Overhaul|2026-12-17 Gore Sensitivity Gore Sounds Combat Audio Overhaul]]
+
+## Shared with the camera (2026-12-17, latest)
+[[70 Batches/2026-12-17 Combat Camera Feedback Overhaul|2026-12-17 Combat Camera Feedback Overhaul]].
+- **The cue:** `CombatAudio.cue(name, at, range, extra, power)` passes `power` on. The explosion cue now also kicks each camera by distance (`CameraFX.explosion`), and every blast source sends it: RPG 1, car 1.3, crew blast by radius, grenade 0.9. The unseen engine `Explosion`s that cued the old shake are gone.
+- **The whiz:** `CombatAudio.flyby` returns the whiz point, and ShotReplication flinches the camera there.
+- **Settings:** the card's SOUND panel is now SETTINGS, with the CAMERA SHAKE slider under the three volumes.

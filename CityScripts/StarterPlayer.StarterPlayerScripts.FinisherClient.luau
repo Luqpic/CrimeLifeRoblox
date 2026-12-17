@@ -30,7 +30,9 @@ local TweenService = game:GetService("TweenService")
 local ENEMY_TAG = require(ReplicatedStorage:WaitForChild("Enemy"):WaitForChild("Constants")).ENEMY_TAG
 local UI = ReplicatedStorage:WaitForChild("UI")
 local Kit = require(UI:WaitForChild("Kit"))
-local CameraShake = require(UI:WaitForChild("CameraShake"))
+-- each blow moves the camera through Combat.CameraFX (2026-12-17; was UI.CameraShake): yours with a hit-stop on both
+-- bodies, others' near you by distance
+local CameraFX = require(ReplicatedStorage:WaitForChild("Combat"):WaitForChild("CameraFX"))
 local CinematicBars = require(UI:WaitForChild("CinematicBars"))
 local fxRemote = ReplicatedStorage:WaitForChild("Combat"):WaitForChild("Remotes"):WaitForChild("FinishFx") :: RemoteEvent
 local Clips = require(ReplicatedStorage.Combat:WaitForChild("Clips")) :: any
@@ -269,13 +271,10 @@ local function impact(model: Model, heavy: boolean, soundId: string, finisher: P
 
 	if finisher == player then
 		-- (the stomp's heel: a hard kick, picker "Low at their face")
-		CameraShake.shake(if onBack then 1.8 elseif heavy then 1.2 else 0.75, if onBack then 0.5 elseif heavy then 0.45 else 0.3)
+		CameraFX.play(if onBack then "finisherStomp" elseif heavy then "finisherHeavy" else "finisher",
+			{ models = { model, player.Character } })
 	else
-		local camera = workspace.CurrentCamera
-		local d = if camera then (camera.CFrame.Position - head.Position).Magnitude else math.huge
-		if d < SHAKE_RANGE then
-			CameraShake.shake((if heavy then 0.6 else 0.35) * (1 - d / SHAKE_RANGE) + 0.05, 0.3)
-		end
+		CameraFX.near("finisherNear", head.Position, SHAKE_RANGE, { scale = if heavy then 1.6 else 1 })
 	end
 end
 

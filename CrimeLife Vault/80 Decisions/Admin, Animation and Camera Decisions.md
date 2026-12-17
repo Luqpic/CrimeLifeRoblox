@@ -1,7 +1,7 @@
 ---
 type: decision
 tags: [decision, admin, animation, camera, third-person, workflow]
-updated: 2026-12-11
+updated: 2026-12-17
 sources: [".superpowers/sdd/2026-11-20-admin-anim-thirdperson/progress.md", ".superpowers/sdd/2026-11-20-admin-anim-thirdperson/admin-design.md", ".superpowers/sdd/2026-11-20-admin-anim-thirdperson/task-1-report.md", ".superpowers/sdd/2026-11-20-admin-anim-thirdperson/task-3-4-report.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -55,3 +55,6 @@ Calls from 2026-11-20 ([[2026-11-20 Admin Animations Third Person]]). The reques
 - The look-alike redesign was declined by Claude (no copies of film or game characters, renamed or not); original looks by role were offered. [[70 Batches/2026-12-11 Crew Levels Ryder Clips Car Hops Carry Grips Soft Alarm|2026-12-11 Crew Levels Ryder Clips Car Hops Carry Grips Soft Alarm]]
 
 Related: [[Weapon and Combat Decisions]], [[Vault and Documentation Decisions]], [[Decisions MOC]].
+
+## Camera layering (2026-12-17, latest)
+Render-step order for the gameplay camera: CameraFX undo (Camera-2), ShoulderCamera (Camera-1), the default camera and AimAssist (Camera), CameraFX apply (Camera+2), the viewmodel and its put-away (Camera+3). Scripted shots sit at +10 and up and own the camera; CameraFX's undo guard stands aside for them. Details: [[Camera Authority]]. [[70 Batches/2026-12-17 Combat Camera Feedback Overhaul|2026-12-17 Combat Camera Feedback Overhaul]]

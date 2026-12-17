@@ -10,12 +10,12 @@
 	  - the facing: AutoRotate off and the root turned to the camera heading, except while a move (roll, ledge climb:
 	    character attribute MoveAction) owns it; CustomShiftLock stands aside while character attribute ShoulderCam is set
 	  - the local Waist / Neck pitch, reported to the server (Remotes.AimPitch) so other players see it (AimPitchView)
-	FOV and mouse sensitivity while aiming stay BlasterController's "ADS" claims; recoil stays CameraRecoiler's.
+	FOV and mouse sensitivity while aiming stay BlasterController's "ADS" claims; recoil and every shake are Combat.CameraFX's (2026-12-17).
 	Never engages, and exits, while a UI.Panels panel is open, an NPC dialogue holds the camera, the character is dead,
 	seated, ragdolled (PlatformStand) or not the camera subject. ViewModelController enters it every frame it should be on.
 	The view the player picked with V is kept here for the session (respawns included): third person by default
 	(developer, 2026-11-20). OBT's scope first person, walking bob and fire shake are not ported: CrimeLife has no scoped
-	gun, "Bobbing Camera" already bobs, and CameraRecoiler already kicks.
+	gun, "Bobbing Camera" already bobs, and Combat.CameraFX kicks and shakes.
 ]]
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")

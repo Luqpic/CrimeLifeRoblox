@@ -193,3 +193,18 @@ The developer: "the weapons just slide in and out". The cause: the 2026-12-09 so
 
 ## Sounds (2026-12-09 evening)
 Every weapon has its own sounds since the overhaul: 3 synthesized shots per gun (9 class recipes, a seeded voice per gun), earshot mechanics per family (pistol, rifle, shotgun), melee swings and body hits with the weapon's material, the RPG's launch and blast. One volume per role. `Art/Audio/weapons.py`; every Tool copy re-pointed in Studio (124 Tools). [[70 Batches/2026-12-09 Sound Overhaul earshot Voices|2026-12-09 Sound Overhaul earshot Voices]] · [[Audio]]
+
+## Recoil by class and hit feedback (2026-12-17, latest)
+[[70 Batches/2026-12-17 Combat Camera Feedback Overhaul|2026-12-17 Combat Camera Feedback Overhaul]].
+- **Recoil:** `BlasterController:recoil()` calls `CameraFX.recoil(blaster, aiming)`; melee is excluded. The class comes from the gun's attributes:
+  - Shotgun category or several rays: shotgun. Launcher: launcher.
+  - Pistol: an auto is a machine pistol; damage 33+ or pitch 17+ is a magnum.
+  - Semi: marksman. Magazine 80+: LMG. Pitch 13+: battle. Damage 13 or less and 800+ rpm: SMG. Otherwise: rifle.
+  - A new gun needs no new data.
+- **The aim:** keeps 0.2 to 0.32 of the old climb (recoil / 10) on round 1, +0.025 a round. Each gun has its own seeded pattern. Aimed ×0.75, `Suppressed` ×0.65 with no FOV punch.
+- **Hit feedback:**
+  - `resolveHit`, on a tag: a gun plays "hitConfirm"; a melee blow plays "meleeHit" / "meleeHeavyHit" with a hit-stop on you, the viewmodel and the bodies hit.
+  - `GuiController`: "headshot" and "kill" with their marks.
+  - `ShotReplication`: a whiz flinches you at its closest point.
+  - `impactEffect`: another's round within 8 studs flinches you.
+- **Removed:** `Blaster.Scripts.CameraRecoiler` and the three RECOIL_* constants.

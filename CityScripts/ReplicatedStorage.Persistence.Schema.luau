@@ -68,6 +68,8 @@ Schema.template = {
 	volCombat = 1,
 	volAmbience = 1,
 	volInterface = 1,
+	-- The CAMERA SHAKE slider beside them (2026-12-17, Combat.CameraFX; player attribute CamShake): 0..1 on every camera kick.
+	camShake = 1,
 }
 
 -- Values that are COMPUTED from something else and must never be written.

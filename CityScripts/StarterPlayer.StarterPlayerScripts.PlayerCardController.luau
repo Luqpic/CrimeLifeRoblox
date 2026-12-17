@@ -53,7 +53,10 @@ end
 -- The volume sliders (2026-12-17 later, picker "Sliders on the player card"): COMBAT, AMBIENCE, INTERFACE, 0..100 on
 -- the mix's groups (Combat.CombatAudio.SLIDERS). Tap or drag a track (mouse or touch): the sound follows at once (the
 -- attribute set here), the server keeps it on release (Combat.Remotes.SetVolume, saved with the profile).
-local SLIDERS = { { "VolCombat", "COMBAT" }, { "VolAmbience", "AMBIENCE" }, { "VolInterface", "INTERFACE" } }
+-- Since 2026-12-17 (the combat camera brief, picker "Shake slider") CAMERA SHAKE too: 0..100 on every kick, shake and
+-- punch of Combat.CameraFX (attribute CamShake); the panel is SETTINGS now.
+local SLIDERS = { { "VolCombat", "COMBAT" }, { "VolAmbience", "AMBIENCE" }, { "VolInterface", "INTERFACE" },
+	{ "CamShake", "CAMERA SHAKE" } }
 local function slider(parent: Instance, attribute: string, label: string, order: number)
 	local row = Instance.new("Frame")
 	row.Name = attribute
@@ -73,6 +76,12 @@ local function slider(parent: Instance, attribute: string, label: string, order:
 	name.ZIndex = 52
 	name.Parent = row
 	local value = name:Clone()
+	-- (the kit pads a label 8 px a side: a long name like "CAMERA SHAKE" shrinks to fit its column; the rest stay at 13)
+	name.TextWrapped = true
+	name.TextScaled = true
+	local cap = Instance.new("UITextSizeConstraint")
+	cap.MaxTextSize = 13
+	cap.Parent = name
 	value.Size = UDim2.new(0.14, 0, 1, 0)
 	value.Position = UDim2.fromScale(0.86, 0)
 	value.TextXAlignment = Enum.TextXAlignment.Right
@@ -192,7 +201,7 @@ local function showSound(card: Instance)
 	title.Name = "Title"
 	title.BackgroundTransparency = 1
 	title.Size = UDim2.new(1, 0, 0, 34)
-	title.Text = "SOUND  (tap to close)"
+	title.Text = "SETTINGS  (tap to close)"
 	title.TextSize = 16
 	title.Font = Enum.Font.GothamBlack
 	title.TextColor3 = Color3.fromRGB(255, 200, 60)
@@ -295,11 +304,11 @@ local function openCard(target: Player)
 		credits.Visible = true
 		local label = if credits:IsA("TextButton") then credits else credits:FindFirstChildWhichIsA("TextLabel", true)
 		if label then
-			(label :: any).Text = "SOUND"
+			(label :: any).Text = "SETTINGS"
 		end
 		local mirrored = credits:FindFirstChild("KitText", true) -- (the kit draws a button's text in its own label)
 		if mirrored and mirrored:IsA("TextLabel") then
-			mirrored.Text = "SOUND"
+			mirrored.Text = "SETTINGS"
 		end
 		-- GORE on/off beside it (2026-12-17, picker "Setting, on by default"; saved: Persistence.Scripts.GoreSetting):
 		-- the row splits in two, 10 px apart

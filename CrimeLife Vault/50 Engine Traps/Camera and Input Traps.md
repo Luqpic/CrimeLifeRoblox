@@ -1,7 +1,7 @@
 ---
 type: trap
 tags: [trap, camera, input, prompts, mouse]
-updated: 2026-12-09
+updated: 2026-12-17
 sources: ["[[2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]", "CLAUDE.md (Known traps)", "70 Batches/FPS System/Enemy-Spread-Spawn-Rate-And-Slot-Click-Equip.md", "70 Batches/FPS System/Enemies-Climbing-Each-Other-And-Nameplate-Gap.md", "70 Batches/FPS System/FPS-Hotbar-Icon-Clash-And-Drag-Drop-Feel.md", "70 Batches/FPS System/FPS-Landing-Jolt-Root-Cause.md", "70 Batches/FPS System/FPS-Dialogue-Responses-Clickable-Fix.md", "OBT Vault/50 Engine Traps/Camera and Input Traps.md (generic traps)", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-3-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/progress.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -124,3 +124,13 @@ Some Play sessions run with the client camera stuck near (0, 8, 5) and `screen_c
 
 ## First person leaves your body invisible in a Scriptable shot (2026-12-09)
 In first person, Roblox's camera fades the character through `LocalTransparencyModifier`. It stops updating that once `Camera.CameraType` is Scriptable, so the fade stays at 1 and the player films an invisible self. This hit finishers, dialogue and every other cutscene shot. `CameraAuthority` puts the fade back to 0 on the character's own parts, accessories and face for as long as the camera is Scriptable. A new Scriptable shot needs nothing more. [[70 Batches/2026-12-09 Overnight Stomp Crawl Finishers First Person Cuffs Turfs Cars Crew Looks Legend Damage|2026-12-09 Overnight Stomp Crawl Finishers First Person Cuffs Turfs Cars Crew Looks Legend Damage]]
+
+## A camera offset must be taken off before the default camera runs (2026-12-17)
+- **Symptom:** a recoil or shake written into `Camera.CFrame` stays on the aim (the old recoiler climbed for good).
+- **Cause:** Roblox's camera (Camera priority 200) builds each frame from the current `camera.CFrame`, so whatever was added last frame is carried on.
+- **Fix:** add the visual offset after the camera (Camera+2) and take it off before it (Camera-2), only if the camera is still where it was left (a scripted shot may have set it). Only the part meant to stay (the recoil climb) is written without an undo. Anything that reads the view after the offset, such as the viewmodel, binds later (Camera+3).
+
+## Health replicates before the attributes set with it (2026-12-17)
+- **Symptom:** the hurt effect found no hit direction although the server set `HitFrom` / `HitAt` on the Humanoid just before the damage.
+- **Measured:** the client's `HealthChanged` fired 2 ms before the attribute change, in the same frame.
+- **Fix:** a health drop with no new note waits for the note (`HitAt` changed), with a short fallback (0.15 s) for damage that never gets one; a used note is never reused. [[70 Batches/2026-12-17 Combat Camera Feedback Overhaul|2026-12-17 Combat Camera Feedback Overhaul]]

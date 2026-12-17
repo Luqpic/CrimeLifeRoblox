@@ -256,3 +256,8 @@ With `TextWrapped`, a word wider than the box is split across lines: the admin C
 - **Symptom:** sliders given LayoutOrder -9 to -7 sat at the very bottom of the SOUND panel's list.
 - **Cause:** `Instance.new("UIListLayout")` here came with `SortOrder` Name; LayoutOrder was ignored ("VolCombat" sorts after "TextLabel").
 - **Fix:** set `SortOrder = Enum.SortOrder.LayoutOrder` on every layout made in code. [[70 Batches/2026-12-17 Gore Sensitivity Gore Sounds Combat Audio Overhaul|2026-12-17 Gore Sensitivity Gore Sounds Combat Audio Overhaul]]
+
+## The Kit pads labels 8 px a side (2026-12-17)
+- **Symptom:** the slider label "CAMERA SHAKE" ran over its track, then clipped to "CAMERA" once wrapped.
+- **Cause:** the Kit styling adds `KitPad` (8 px left and right, 4 px top and bottom), so an 85 px column holds 69 px of text and two 13 px lines need more than the 26 px left.
+- **Fix:** a long label gets `TextScaled` with a `UITextSizeConstraint` (MaxTextSize 13), so short labels stay at 13. Check with `TextFits`. [[70 Batches/2026-12-17 Combat Camera Feedback Overhaul|2026-12-17 Combat Camera Feedback Overhaul]]

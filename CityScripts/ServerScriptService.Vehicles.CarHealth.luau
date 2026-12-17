@@ -192,15 +192,10 @@ local function breakApart(car: Model, centre: Vector3)
 end
 
 local function boom(centre: Vector3)
-	local explosion = Instance.new("Explosion") -- unseen, no push, no broken joints: the camera shake's cue (the look is the
-	-- anime Blast on the RPGBlast below, Combat.AnimeFX, 2026-12-08)
-	explosion.Position = centre
-	explosion.BlastRadius = BLAST_RADIUS
-	explosion.BlastPressure = 0
-	explosion.DestroyJointRadiusPercent = 0
-	explosion.ExplosionType = Enum.ExplosionType.NoCraters
-	explosion.Visible = false
-	explosion.Parent = workspace
+	-- each client's camera kicks and its fallout plays from the combat cue (2026-12-17, Combat.CameraFX; it was an unseen
+	-- engine Explosion only there to cue the old shake); the car's own boom is below, so the cue does not play one. The
+	-- look is the anime Blast on the RPGBlast below (Combat.AnimeFX, 2026-12-08).
+	require(ReplicatedStorage.Combat.CombatAudio).cue("explosion", centre, 2500, true, 1.3)
 	local blast = ReplicatedStorage:FindFirstChild("Blaster") and ReplicatedStorage.Blaster.Objects:FindFirstChild("RPGBlast")
 	if blast then
 		local b = blast:Clone() :: BasePart

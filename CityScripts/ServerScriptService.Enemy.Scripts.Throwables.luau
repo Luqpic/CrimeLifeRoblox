@@ -8,8 +8,8 @@
 -- GROUP_RADIUS of the target, LONE_CHANCE otherwise. It stops, says so (Callouts "Throw") and throws overarm (the
 -- CrewThrow clip, released at RELEASE s) to where the target stands then: a ring on the ground there shows everyone
 -- where it lands for the whole flight (FLIGHT s), red for a grenade, orange for a molotov.
---   grenade  FUSE s after it lands: the anime Blast (Combat.AnimeFX), the heists' boom, an unseen engine Explosion
---            (CameraShakeClient's cue); everyone it may hurt (canDamageHumanoid) within GRENADE_RADIUS takes
+--   grenade  FUSE s after it lands: the anime Blast (Combat.AnimeFX), the explosion cue (each client's boom and camera:
+--            Combat.CombatAudio, Combat.CameraFX); everyone it may hurt (canDamageHumanoid) within GRENADE_RADIUS takes
 --            GRENADE_DAMAGE, down to GRENADE_EDGE of it at the rim, and is thrown (Blaster ShotResolver.hurt: kill
 --            credit, death cause "blast", the stagger).
 --   molotov  a fire patch MOLOTOV_RADIUS studs for MOLOTOV_SECONDS (the Flame aura, a burst): MOLOTOV_DAMAGE every
@@ -223,15 +223,11 @@ local function victims(thrower: Model, at: Vector3, radius: number): { [Humanoid
 end
 
 local function grenade(thrower: Model, at: Vector3)
-	local boom = Instance.new("Explosion") -- (no physics: CameraShakeClient's cue)
-	boom.Position, boom.BlastRadius, boom.BlastPressure, boom.DestroyJointRadiusPercent = at, Throwables.GRENADE_RADIUS, 0, 0
-	boom.ExplosionType = Enum.ExplosionType.NoCraters
-	boom.Visible = false
-	boom.Parent = Workspace
 	AnimeFX.at(at, "Blast", nil, Throwables.GRENADE_RADIUS * 1.2)
 	-- the boom on each client (2026-12-17 later, Combat.CombatAudio.explosion): near, the boom and its fallout; far, the far
-	-- boom (was one server Sound heard 160 studs out)
-	CombatAudio.cue("explosion", at, 2500)
+	-- boom (was one server Sound heard 160 studs out). The same cue kicks each camera (Combat.CameraFX; it replaced an
+	-- unseen engine Explosion that cued the old shake).
+	CombatAudio.cue("explosion", at, 2500, nil, 0.9)
 	local ShotResolver = require(ServerScriptService.Blaster.Scripts.ShotResolver) :: any
 	for humanoid, d in victims(thrower, at, Throwables.GRENADE_RADIUS) do
 		local falloff = math.clamp(d / Throwables.GRENADE_RADIUS, 0, 1)

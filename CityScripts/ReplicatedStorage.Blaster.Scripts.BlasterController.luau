@@ -9,7 +9,8 @@ local Workspace = game:GetService("Workspace")
 local Constants = require(ReplicatedStorage.Blaster.Constants)
 local CameraAuthority = require(ReplicatedStorage.Modules.CameraAuthority)
 local TouchInputController = require(script.Parent.TouchInputController)
-local CameraRecoiler = require(script.Parent.CameraRecoiler)
+-- every camera reaction (recoil, hits) through Combat.CameraFX (2026-12-17, the combat camera brief; was CameraRecoiler)
+local CameraFX = require(ReplicatedStorage:WaitForChild("Combat"):WaitForChild("CameraFX"))
 local ViewModelController = require(script.Parent.ViewModelController)
 local CharacterAnimationController = require(script.Parent.CharacterAnimationController)
 local MeleeController = require(script.Parent.MeleeController)
@@ -42,8 +43,6 @@ local ZOOMED_SENSITIVITY_SCALE = 0.5 -- Adjust this value to decrease sensitivit
 local AIM_ASSIST_BIND_NAME = "AimAssist"
 local AIM_ASSIST_CONE_ANGLE = math.rad(10)
 local AIM_STICK_SPEED = 0.01
-
-local random = Random.new()
 
 local BlasterController = {}
 BlasterController.__index = BlasterController
@@ -105,18 +104,14 @@ function BlasterController:canReload(): boolean
 	return self:isHumanoidAlive() and self.equipped and self.ammo < magazineSize and not self.reloading
 end
 
+-- A gun's kick (2026-12-17, picker "Kick, then mostly recover"): CameraFX.recoil springs the view back and keeps a share
+-- of the gun's recoilMin..recoilMax on the aim, more the longer a burst runs, in the gun's own pattern. A melee swing's
+-- camera is MeleeController's (by combo step).
 function BlasterController:recoil()
-	local recoilMin = self.blaster:GetAttribute(Constants.RECOIL_MIN_ATTRIBUTE)
-	local recoilMax = self.blaster:GetAttribute(Constants.RECOIL_MAX_ATTRIBUTE)
-
-	local xDif = recoilMax.X - recoilMin.X
-	local yDif = recoilMax.Y - recoilMin.Y
-	local x = recoilMin.X + random:NextNumber() * xDif
-	local y = recoilMin.Y + random:NextNumber() * yDif
-
-	local recoil = Vector2.new(math.rad(-x), math.rad(y))
-
-	CameraRecoiler.recoil(recoil)
+	if self.melee then
+		return
+	end
+	CameraFX.recoil(self.blaster, self.isZoomedIn == true)
 end
 
 -- The stance multiplier on this gun's spread (2026-12-02, Blaster.Utility.stanceSpread; ShotResolver rebuilds the same
@@ -143,6 +138,7 @@ function BlasterController:shoot()
 
 	-- One random pick, used for both views, so the first-person viewmodel and the third-person
 	-- character never disagree about which swing/shoot variant is playing.
+	local meleeHeavy = self.melee ~= nil and self.melee.heavyShot == true -- (MeleeController.release sets it for the heavy)
 	local pickedAnimation = self.viewModelController:playShootAnimation()
 	self.characterAnimationController:playShootAnimation(pickedAnimation)
 	self:recoil()
@@ -203,6 +199,19 @@ function BlasterController:shoot()
 
 		if didTag then
 			self.guiController:showHitmarker()
+			-- the hit lands now, with its sound (drawRayResults below): a melee blow hits hard, with a hit-stop on you, the
+			-- viewmodel and what you hit (a miss gets only the swing's nudge); a round on a body is a crisp tick
+			if self.melee then
+				local bodies: { Instance? } = { player.Character, self.viewModelController.model }
+				for _, humanoid in tagged do
+					table.insert(bodies, humanoid.Parent)
+				end
+				local damage = self.blaster:GetAttribute(Constants.DAMAGE_ATTRIBUTE)
+				local weight = math.clamp((if type(damage) == "number" then damage else 40) / 40, 0.7, 1.5)
+				CameraFX.play(if meleeHeavy then "meleeHeavyHit" else "meleeHit", { scale = weight, models = bodies })
+			else
+				CameraFX.play("hitConfirm")
+			end
 		end
 
 		shootRemote:FireServer(now, self.blaster, origin, tagged)

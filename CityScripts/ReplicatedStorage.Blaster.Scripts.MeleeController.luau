@@ -11,6 +11,9 @@ local Workspace = game:GetService("Workspace")
 
 local Constants = require(ReplicatedStorage.Blaster.Constants)
 local MeleeRules = require(ReplicatedStorage.Combat.MeleeRules)
+-- the camera (2026-12-17, the combat camera brief): each combo step nudges the view along its swing (the rhythm), the coil
+-- leans back and narrows the view (anticipation), the heavy lunges; the hit itself is BlasterController's (it lands harder)
+local CameraFX = require(ReplicatedStorage.Combat.CameraFX)
 local disconnectAndClear = require(ReplicatedStorage.Utility.disconnectAndClear)
 
 local remotes = ReplicatedStorage:WaitForChild("Combat"):WaitForChild("Remotes")
@@ -26,6 +29,7 @@ function MeleeController.new(controller)
 		controller = controller, -- the BlasterController
 		step = 0,
 		lastSwing = nil :: number?,
+		heavyShot = false, -- true while BlasterController.shoot fires the heavy (its hit lands harder)
 		held = false,
 		coiling = false,
 		blocking = false,
@@ -85,9 +89,16 @@ function MeleeController:_stop(name: string)
 	end
 end
 
+-- How hard this weapon moves the camera: its damage against a bat's 40 (a knife 0.75, an axe 1.5).
+function MeleeController:_weight(): number
+	local damage = self.controller.blaster:GetAttribute(Constants.DAMAGE_ATTRIBUTE)
+	return math.clamp((if type(damage) == "number" then damage else 40) / 40, 0.7, 1.5)
+end
+
 function MeleeController:_dropCoil(tellServer: boolean)
 	if self.coiling then
 		self.coiling = false
+		CameraFX.hold("meleeCoil")
 		self:_stop("Charge")
 		if tellServer then
 			chargeRemote:FireServer(false)
@@ -111,9 +122,13 @@ function MeleeController:press()
 	self.step = MeleeRules.nextStep(self.step, self.lastSwing, swing, self:_cooldown())
 	self.lastSwing = swing
 	self:_play("Slash" .. self.step)
+	CameraFX.lastSwingAt = os.clock()
+	CameraFX.play(if self.step >= 3 then "swingDown" else "swing",
+		{ side = if self.step == 2 then -1 else 1, scale = self:_weight() })
 	task.delay(self:_cooldown(), function()
 		if self.held and self.lastSwing == swing and controller.equipped and not self.blocking then
 			self.coiling = true
+			CameraFX.hold("meleeCoil", Vector3.new(0.7, -0.3, -0.6) * self:_weight(), -3)
 			self:_play("Charge", true)
 			chargeRemote:FireServer(swing)
 		end
@@ -132,9 +147,13 @@ function MeleeController:release()
 		self:_dropCoil(false)
 		self.step = 0
 		controller.shooting = true
+		self.heavyShot = true
 		controller:shoot()
+		self.heavyShot = false
 		self.lastSwing = controller.lastShotTime
 		self:_play("Heavy")
+		CameraFX.lastSwingAt = os.clock()
+		CameraFX.play("heavySwing", { scale = self:_weight() })
 		task.delay(self:_cooldown(), function()
 			controller.shooting = false
 		end)

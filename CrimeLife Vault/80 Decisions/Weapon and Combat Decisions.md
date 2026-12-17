@@ -120,3 +120,14 @@ Claude's calls:
 - Picked: "Generous" gore; "Real recorded voices" (groans, a scream on a limb lost alive, a choke on a decapitation, moans when down; capped); "Punchy, not gross"; "Sliders on the player card" (Combat, Ambience, Interface, saved).
 - Creator Store sounds (the developer: "You can also use sounds from creator store too if there's better sounds"): only Roblox's licensed libraries (creator ProSoundEffects or Roblox), never user uploads (most rip other games). Each take measured in Studio and levelled to its set.
 - Claude's calls: classic Sound and SoundGroups (the project's audio; no Audio API mix in one feature); distance, rooms and suppressors by bus on each gun's own file (no new gun assets); a blade's gore is a quiet wet layer under the weapon's own Hit ("One clean weapon hit" kept); no armour sound (no armour); moans at most every 5 to 9 s a body; HEAVY_GUN 35, HEAVY_HEAD_CHANCE 0.7, SHOTGUN_HEAD_CHANCE 0.9, SHOTGUN_LIMB_CHANCE 0.8, a burst needs two rounds. [[70 Batches/2026-12-17 Gore Sensitivity Gore Sounds Combat Audio Overhaul|2026-12-17 Gore Sensitivity Gore Sounds Combat Audio Overhaul]]
+
+## Combat camera (2026-12-17, latest)
+- Picked: "Punchy, aim stays easy"; "Kick, then mostly recover"; extras: a CAMERA SHAKE slider, melee hit-stop, FOV punches, damage screen effects.
+- Claude's calls:
+  - **One controller:** one controller, `Combat.CameraFX`, on one bind pair (undo Camera-2, apply Camera+2). The FOV is an offset on top of CameraAuthority's value, never a claim.
+  - **Recoil:** 10 gun classes from existing attributes. The aim keeps 0.2 to 0.32 of the old climb on round 1, +0.025 a round to +0.25. Aimed ×0.75, suppressed ×0.65 with no FOV punch. Each gun has its own noise pattern, and the first rounds go nearly straight up.
+  - **Melee:** weight = damage / 40 (0.7 to 1.5). The hit-stop is 45 ms light and 80 ms heavy, on you, the viewmodel and the bodies hit.
+  - **Caps and reach:** tanh soft caps 4° / 4° / 5°, 0.35 studs, 8° FOV. Blast reach is 110 studs × power, with a rumble to three reaches.
+  - **Hits on you:** the direction comes from DeathCause notes. The existing damage arrow stays the pointer (a second one was removed as a duplicate). A bleed tick only reddens the edges.
+  - **Kept:** the bob, the sway and the sprint FOV.
+  [[70 Batches/2026-12-17 Combat Camera Feedback Overhaul|2026-12-17 Combat Camera Feedback Overhaul]]

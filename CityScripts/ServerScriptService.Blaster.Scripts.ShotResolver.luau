@@ -584,7 +584,7 @@ local function explode(shooter: Player | Model, weapon: Tool, position: Vector3,
 		local offset = root.Position - position
 		local falloff = math.clamp(offset.Magnitude / radius, 0, 1)
 		local dealt = damage * (1 - (1 - edgeDamage) * falloff)
-		DeathCause.note(humanoid, "blast", shooter)
+		DeathCause.note(humanoid, "blast", shooter, position) -- (from the blast's centre: the victim's screen points there)
 		humanoid:TakeDamage(revive().absorb(humanoid, dealt))
 		taggedEvent:Fire(shooter, humanoid, dealt)
 		Injuries.blast(humanoid, position, radius, dealt, shooter) -- (NPCs only: wounds, torn limbs up close)
@@ -618,7 +618,10 @@ function ShotResolver.hurt(attacker: (Player | Model)?, humanoid: Humanoid, amou
 	if humanoid.Health <= 0 then
 		return
 	end
-	DeathCause.note(humanoid, if cause == "Car" then "ram" elseif cause ~= "CarExplosion" then "blast" elseif lethal then "wreck" else "carblast", attacker)
+	-- (from back along the push: where the car or the blast came from)
+	local root = humanoid.RootPart
+	local from = if root and direction.Magnitude > 1e-3 then root.Position - direction.Unit * 5 else nil
+	DeathCause.note(humanoid, if cause == "Car" then "ram" elseif cause ~= "CarExplosion" then "blast" elseif lethal then "wreck" else "carblast", attacker, from)
 	-- a car's hit bruises the side it hit (Enemy.Scripts.Injuries, 2026-12-17 night; NPCs only)
 	if cause == "Car" then
 		Injuries.bump(humanoid, direction, amount, attacker)

@@ -419,7 +419,7 @@ local function step(dt: number)
 	local look = (center * CFrame.Angles(0, math.pi, 0) * CFrame.Angles(-PITCH, 0, 0)).LookVector
 	local goal = CrewStage.frame(center.Position + Vector3.new(0, BOX_CENTER, 0), BOX_HALF, look, rectMin, rectMax,
 		camera.ViewportSize, FOV)
-	-- its own CFrame each frame, never the camera's: a shake added to the camera by UI.CameraShake does not carry over
+	-- its own CFrame each frame, never the camera's: a shake added to the camera by Combat.CameraFX does not carry over
 	camCF = if camCF then (camCF :: CFrame):Lerp(goal, 1 - math.exp(-10 * dt)) else goal
 	camera.CameraType = Enum.CameraType.Scriptable
 	camera.FieldOfView = FOV

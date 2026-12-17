@@ -6,6 +6,10 @@ local Constants = require(ReplicatedStorage.Blaster.Constants)
 -- the impact sounds (2026-12-17 later): a round on the world by its surface, a round into a player, a melee weapon's own
 -- Hit, all through Combat.CombatAudio (pooled, in the mix)
 local CombatAudio = require(ReplicatedStorage:WaitForChild("Combat"):WaitForChild("CombatAudio"))
+-- someone else's round striking within IMPACT_NEAR of you: a small flinch away from it, with its surface sound
+-- (2026-12-17, Combat.CameraFX); your own rounds never do
+local CameraFX = require(ReplicatedStorage:WaitForChild("Combat"):WaitForChild("CameraFX"))
+local IMPACT_NEAR = 8
 
 local environmentImpactTemplate = ReplicatedStorage.Blaster.Objects.EnvironmentImpact
 local characterImpactTemplate = ReplicatedStorage.Blaster.Objects.CharacterImpact
@@ -151,6 +155,10 @@ local function impactEffect(weapon: Tool?, position: Vector3, normal: Vector3, i
 		CombatAudio.playerHit(position, hitPart, weapon)
 	else
 		CombatAudio.surface(position, normal, hitPart, weapon)
+		local own = game:GetService("Players").LocalPlayer.Character
+		if not (weapon and own and weapon:IsDescendantOf(own)) then
+			CameraFX.near("impactNear", position, IMPACT_NEAR)
+		end
 		impact = environmentImpactTemplate:Clone()
 		impact.CFrame = CFrame.lookAlong(position, normal)
 		impact.Parent = Workspace

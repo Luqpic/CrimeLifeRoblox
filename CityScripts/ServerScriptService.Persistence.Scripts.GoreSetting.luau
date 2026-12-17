@@ -2,7 +2,8 @@
 -- player attribute GoreOff at load (GoreClient reads it); the GORE button on your player card sends
 -- Combat.Remotes.SetGore(off: boolean), checked and saved here.
 -- The volume sliders beside it (2026-12-17 later, picker "Sliders on the player card"): Combat.Remotes.SetVolume(attribute,
--- value 0..1) for VolCombat, VolAmbience, VolInterface (Combat.CombatAudio.SLIDERS), saved as volCombat... in the profile.
+-- value 0..1) for VolCombat, VolAmbience, VolInterface (Combat.CombatAudio.SLIDERS), saved as volCombat... in the profile;
+-- since 2026-12-17 also CamShake, the CAMERA SHAKE slider (Combat.CameraFX), saved as camShake.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -13,7 +14,7 @@ local GAP = 0.5 -- s between two changes from one player
 local last: { [Player]: number } = {}
 
 -- attribute -> profile field
-local VOLUMES = { VolCombat = "volCombat", VolAmbience = "volAmbience", VolInterface = "volInterface" }
+local VOLUMES = { VolCombat = "volCombat", VolAmbience = "volAmbience", VolInterface = "volInterface", CamShake = "camShake" }
 local lastVolume: { [Player]: number } = {}
 
 ProfileGateway.registerHydrator(function(player: Player, profile)

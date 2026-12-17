@@ -12,6 +12,9 @@ local CameraAuthority = require(ReplicatedStorage.Modules.CameraAuthority)
 local disconnectAndClear = require(ReplicatedStorage.Utility.disconnectAndClear)
 local WeaponViewmodelMotion = require(script.Parent.WeaponViewmodelMotion)
 local CombatAudio = require(game:GetService("ReplicatedStorage"):WaitForChild("Combat"):WaitForChild("CombatAudio"))
+-- the reload's steps nudge the camera with their sounds (2026-12-17, Combat.CameraFX); the viewmodel is placed at
+-- Camera + 3, after CameraFX's offset (+2), so the gun moves with the kicked or shaken view instead of against it
+local CameraFX = require(game:GetService("ReplicatedStorage"):WaitForChild("Combat"):WaitForChild("CameraFX"))
 local SkinApplier = require(ReplicatedStorage.Cosmetics.SkinApplier)
 local ShoulderCamera = require(script.Parent.ShoulderCamera)
 
@@ -195,6 +198,7 @@ function ViewModelController.new(blaster: Tool)
 			if template then
 				CombatAudio.template(template, nil, CombatAudio.group("Combat"), { priority = 2 })
 			end
+			CameraFX.reloadStep(name, blaster)
 		end
 	end)
 
@@ -449,7 +453,7 @@ function ViewModelController:enable()
 	pcall(RunService.UnbindFromRenderStep, RunService, PUT_AWAY_BIND) -- (drawn again mid put-away)
 	RunService:BindToRenderStep(
 		Constants.VIEW_MODEL_BIND_NAME,
-		Enum.RenderPriority.Camera.Value + 1,
+		Enum.RenderPriority.Camera.Value + 3,
 		function(deltaTime: number)
 			self:update(deltaTime)
 		end
@@ -480,7 +484,7 @@ function ViewModelController:disable()
 	local putting = not self.thirdPerson and not self.glidingIn and player.CameraMode == Enum.CameraMode.LockFirstPerson
 	if putting then
 		self.motion:putAway(PUT_AWAY)
-		RunService:BindToRenderStep(PUT_AWAY_BIND, Enum.RenderPriority.Camera.Value + 1, function(deltaTime: number)
+		RunService:BindToRenderStep(PUT_AWAY_BIND, Enum.RenderPriority.Camera.Value + 3, function(deltaTime: number)
 			self.model:PivotTo(camera.CFrame * Constants.VIEW_MODEL_OFFSET * self.motion:step(deltaTime, 0, false))
 		end)
 	else

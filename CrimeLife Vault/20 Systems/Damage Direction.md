@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, combat, hud]
-updated: 2026-11-14
+updated: 2026-12-17
 sources: ["CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Damage-Direction-Indicator-And-Prompt-Range.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Gui-Template-Conversion-Cash-Sound-Static-Leveling-Bar.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/Notification-Blank-Card-ZIndexBehavior.md", "CrimeLifeRoblox/CrimeLife Vault/90 Reference/Original Prompts/FPSSystem/FPS-Damage-Direction-Indicator-And-Prompt-Range.md"]
 ---
 
@@ -38,3 +38,10 @@ Change the look in the template under `ReplicatedStorage.GuiTemplates`, not in c
 - 2026-09-11: indicator added. [[FPS-Damage-Direction-Indicator-And-Prompt-Range]]
 
 See [[Batch Log]].
+
+## Hit direction for the camera and the screen (2026-12-17, latest)
+[[70 Batches/2026-12-17 Combat Camera Feedback Overhaul|2026-12-17 Combat Camera Feedback Overhaul]].
+- **The note:** `Wanted.DeathCause.note(humanoid, kind, who, from?)` now also sets `HitFrom` (the `from` point or `who`'s root), `HitKind` and `HitAt` (server time) on a player's Humanoid, never an NPC's. Blasts pass their centre; car and blast hurts pass the point back along the push.
+- **The client:** `CameraFXClient` turns the note into a kick away from the hit, red screen edges (that side strongest) and a blur on a big hit.
+- **The arrow:** it is still this system's, the one pointer. A second pointer, the HitArc, was built mid-batch and removed as a duplicate.
+- **Order:** Health replicates before the note, so a drop waits for its note (see [[Camera and Input Traps]]).

@@ -14,6 +14,7 @@
 -- world while alive is a death here ("void").
 --
 -- Requiring this connects nothing: WantedRunner calls start().
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
@@ -104,13 +105,31 @@ local notes: { [Humanoid]: Note } = setmetatable({}, { __mode = "k" }) :: any
 
 DeathCause._deps = { now = os.clock }
 
--- `who`: the Player or enemy Model behind it (nil: nobody, a car that crashed on its own).
-function DeathCause.note(humanoid: Humanoid, kind: string, who: any?)
+local function rootOf(who: Instance?): BasePart?
+	local model = if who and who:IsA("Player") then who.Character elseif who and who:IsA("Model") then who else nil
+	local root = model and (model:FindFirstChild("HumanoidRootPart") or model.PrimaryPart)
+	return if root and root:IsA("BasePart") then root else nil
+end
+
+-- `who`: the Player or enemy Model behind it (nil: nobody, a car that crashed on its own). `from`: where it came from
+-- when that is not `who` (a blast's centre).
+-- A player's Humanoid also gets HitFrom (that point, or `who`'s root), HitKind and HitAt (server time) before the damage
+-- lands, so its client can kick the camera away from the hit, redden that side and point at it (2026-12-17, the combat
+-- camera brief: StarterPlayerScripts.CameraFXClient). Every damage path already notes here, so none is missed.
+function DeathCause.note(humanoid: Humanoid, kind: string, who: any?, from: Vector3?)
+	local source = if typeof(who) == "Instance" then who else nil
 	notes[humanoid] = {
 		kind = kind,
-		who = if typeof(who) == "Instance" then who else nil,
+		who = source,
 		at = DeathCause._deps.now(),
 	}
+	local character = humanoid.Parent
+	if character and Players:GetPlayerFromCharacter(character) then
+		local root = rootOf(source)
+		humanoid:SetAttribute("HitFrom", from or (root and root.Position) or nil)
+		humanoid:SetAttribute("HitKind", kind)
+		humanoid:SetAttribute("HitAt", Workspace:GetServerTimeNow())
+	end
 end
 
 function DeathCause.nameOf(who: Instance?): string?
