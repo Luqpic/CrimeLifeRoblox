@@ -977,6 +977,15 @@ Actions.list = {
 			return true, `Time: {DayCycle.format(target)}.`
 		end,
 	},
+	-- NIGHT (2026-12-18, the neon night; the developer: "Ensure there's a night toggle in admin for testing purposes",
+	-- picker "Jump to midnight only"): straight to midnight for everyone; the cycle runs on from there.
+	night = {
+		role = "owner",
+		run = function(_ctx, _admin)
+			Workspace:SetAttribute("DayOffset", DayCycle.offsetFor(Workspace:GetServerTimeNow(), 0))
+			return true, `Time: {DayCycle.format(0)}.`
+		end,
+	},
 	stats = {
 		role = "helper",
 		read = true,

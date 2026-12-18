@@ -1,7 +1,7 @@
 ---
 type: reference
 tags: [start, developer, rules, statements]
-updated: 2026-12-18
+updated: 2026-12-19
 sources: ["90 Reference/Original Prompts/Tycoon/ (all 12 prompts, 2026-11-14 to 2026-11-30)", "80 Decisions/ (all nine decision notes)", "10 Rules/ (the quotes each rule cites)", "~/.claude/projects/-Users-luqpic-Documents-Roblox/memory/ (CrimeLife-relevant entries)"]
 ---
 
@@ -350,6 +350,11 @@ The full wording of each request is in [[Original Prompts]]; every picker answer
 - "When npc dies in an exploding car, make their limbs all detached using our gore system" (picker "In the car + its blast"); "Hide my crew whenever I am in a dialogue menu" (picker "Every crew + strip"); "We don't need crew drivers, change their traits to something else" (picker "Fit each one"); "for casino's hack, reduce 30 seconds to 15 seconds".
 - "Reserahc how open worlds and GTA like games ted to optimsie theeir games, and how roblox otpimised their heavy open words and apply to thsi game. it gets laggy when you have fights" (pickers: all four measures). [[70 Batches/2026-12-18 Bug Round Lift Crew Roles Optimisation|2026-12-18 Bug Round Lift Crew Roles Optimisation]]
 
+## Neon night, admin night, far z-fighting (2026-12-18, night)
+- "Research how neon vibrant nights look like" (three references); the brief "NIGHTLIFE AMBIENCE REVAMP — NEON CITY ATMOSPHERE": a deep purple / indigo sky, "Do not let the entire map become purple", roads readable, warm windows that vary, landmarks, controlled bloom, "**DO NOT BUILD NEW LIGHTS.**", "Do not break or compromise daytime visuals", no duplicated lighting controllers, no heavy per-frame work, "Do not make unrelated gameplay, UI, map, or mechanical changes" (pickers "Mix: neon landmarks + lit windows", "Purple glow on the living sky", later "Mix everywhere, kept loaded").
+- "Ensure tehre's a night toggle in admin for testing purposes" (picker "Jump to midnight only").
+- "I notice the buildings have some z-fighting" (mid-batch). [[70 Batches/2026-12-18 Neon Night Ambience Revamp|2026-12-18 Neon Night Ambience Revamp]]
+
 ## Player text and content
 - No dash as punctuation in player text (OBT rule, 2026-10-25, carried over). [[Player-Facing Text]]
 - Keep blood non-realistic; ask before anything that could raise the maturity label. [[Content Maturity Rules]] (2026-12-17: stylised purple gore on NPCs chosen, with a Gore setting.)
@@ -358,6 +363,7 @@ The full wording of each request is in [[Original Prompts]]; every picker answer
 - **2026-12-02: crates vanished in every Studio test** (PolicyService restricts paid random items in Studio; the crate gate hid them): test the game as a player sees it after any monetisation or policy change. [[2026-12-02 Crates Thug Facing Guard Baton Finishers]]
 | Date | What went wrong | The developer's words |
 |---|---|---|
+| 2026-12-18 night | The 2026-12-11 z-fight fix stepped faces only 0.06 apart; building slabs and trims still flickered from afar | "I notice the buildings have some z-fighting" |
 | 2026-12-11 | Kerb props, puddles and pigeons were built from parts, and flower pots placed | "The objects you put around the town, ensure to find from creator store, not create it yourself. Also remove the flower pots decoration, I don't like that" |
 | 2026-12-11 | The imported map z-fought in many places | "I notice z-fighting in the map, fix that and ensure it never happens again in the future" |
 | 2026-12-08 night | Civilian faces were the crew's heads, not a variety from the catalog | "When I say 3dfaces, I meant by heads under the marketplace from here. Get a vareity of them from teh head catalogs" |

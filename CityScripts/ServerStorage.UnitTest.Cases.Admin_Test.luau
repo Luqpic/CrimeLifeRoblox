@@ -89,7 +89,7 @@ return function(t)
 		end
 		-- 23 since giveCrew (2026-12-07); 22 since the crate tools (giveRolls, giveKeys, forceNextRoll, resetPity,
 		-- freeRollAll); 17 before
-		expect.equal(ownerOnly, 25) -- (24 since weather, 25 since skipTime, 2026-12-11)
+		expect.equal(ownerOnly, 26) -- (24 since weather, 25 since skipTime, 2026-12-11; 26 since night, 2026-12-18)
 		expect.equal(next(s.calls), nil)
 		expect.equal(#s.d.log, 0)
 	end)
@@ -211,6 +211,17 @@ return function(t)
 		expect.equal(s.calls.adminGive, nil)
 		expect.equal(s.call(s.owner, "giveCrew", { target = PLAYER, key = "Jester" }).ok, true)
 		expect.equal(s.calls.adminGive, 1)
+	end)
+
+	t.test("night puts every clock at midnight (2026-12-18)", function()
+		local DayCycle = require(game:GetService("ReplicatedStorage").World.DayCycle)
+		local s = setup()
+		local before = workspace:GetAttribute("DayOffset")
+		local reply = s.call(s.owner, "night", {})
+		local clock = DayCycle.clockAt(workspace:GetServerTimeNow(), workspace:GetAttribute("DayOffset") or 0)
+		workspace:SetAttribute("DayOffset", before)
+		expect.equal(reply.ok, true)
+		expect.truthy(clock < 0.01 or clock > 23.99)
 	end)
 
 	t.test("text is a string, not empty and not too long", function()

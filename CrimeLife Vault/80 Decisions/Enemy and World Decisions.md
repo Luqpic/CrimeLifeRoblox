@@ -1,7 +1,7 @@
 ---
 type: decision
 tags: [decision, enemies, npc, movement]
-updated: 2026-12-17
+updated: 2026-12-19
 sources: ["[[2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Enemy-Roster-Rework-3-New-Recruits.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Sprint-Landing-Dead-Stop.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-All-Landings-Dead-Stop.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Quest-Givers-Law-Enforcement-Outfits.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Miss-Tracers-And-Spawn-Cap.md"]
 ---
 
@@ -116,3 +116,11 @@ Calls about enemies, NPCs and how the player moves. The code is in [[Enemies and
 - Optimisation (pickers "Shadows off small props", "Lights only near you", "Far NPCs animate less", "Simpler far meshes"). Claude's calls: small means a longest side under 6 studs, or under 0.35 thick and 20 cubic studs; map lights off past 160 studs (175 with hysteresis) by Range 0, never Enabled (the server's alarms keep their state); characters past 90 studs cast no shadow on your screen; animation of far characters left to Roblox's own throttling; decorative CanTouch left on.
 - Death: limp bodies never collide with living characters or players (Claude's call, so a crew member beside you cannot prop your body).
 [[70 Batches/2026-12-18 Bug Round Lift Crew Roles Optimisation|2026-12-18 Bug Round Lift Crew Roles Optimisation]]
+
+## 2026-12-18 night: the neon night, far z-fighting
+- Facades "Mix: neon landmarks + lit windows": a third of the neon buildings stay full neon (landmarks); the rest go matte and dark behind glowing windows and patterns, plain blocks light windows or ledges, 1 in 10 stay dark. Schemes warm amber, golden, cyan, magenta, violet (warm first). Claude's call: roles by a position hash, not by height (the tallest were all by the spawn).
+- Sky "Purple glow on the living sky": the default sky stays; the purple comes from Atmosphere colour and decay, purple clouds and the grade (no painted skybox).
+- Admin "Jump to midnight only": NIGHT jumps to midnight, the cycle keeps running.
+- Far buildings "Mix everywhere, kept loaded": the buildings that change at night are SLIM off and Persistent (139); landmarks keep SLIM.
+- No new lights (the developer's rule): the map's 23 road light planes (shipped switched off) and its 336 lamps are the night's lights.
+- Z-fighting: buildings and the skyline held to 0.2 studs (`ZFight.FAR_GAP` 0.19), the rest of the world to 0.06 (Claude's call: the report was the buildings, seen from afar). [[70 Batches/2026-12-18 Neon Night Ambience Revamp|2026-12-18 Neon Night Ambience Revamp]]

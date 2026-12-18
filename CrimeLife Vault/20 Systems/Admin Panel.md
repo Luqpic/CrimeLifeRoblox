@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, admin, security, ui, city]
-updated: 2026-12-11
+updated: 2026-12-19
 sources: [".superpowers/sdd/2026-11-20-admin-anim-thirdperson/admin-design.md", ".superpowers/sdd/2026-11-20-admin-anim-thirdperson/task-3-4-report.md", ".superpowers/sdd/2026-11-20-admin-anim-thirdperson/task-3-4-review.md", ".superpowers/sdd/2026-11-20-admin-anim-thirdperson/task-3-security-review.md", "CityMerge/after-import.md (Admin blocks, 2026-11-20)", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -106,3 +106,6 @@ So the viewer plays each character's own idle, with its prop where it has one. [
 
 ## SKIP TIME on the SERVER tab (2026-12-11)
 `skipTime` (owner) moves `Workspace.DayOffset` so every client's clock jumps to the next sunrise, noon, sunset or midnight (`ReplicatedStorage.World.DayCycle.nextMark`, at least half an hour ahead), and answers "Time: 12:00 AM.". The button `Pages.SERVER.SkipTime` (360, 94, 120 x 28, cloned from RAIN) sits between the log caption and RAIN. Owner-only actions: 25 (`Admin_Test`). Built into `CityMerge/builds/2026-11-20-admin-panel-gui.luau` too. [[70 Batches/2026-12-11 Creator Store Props Z-Fighting Day Night|2026-12-11 Creator Store Props Z-Fighting Day Night]]
+
+## NIGHT on the SERVER tab (2026-12-18)
+`night` (owner) moves `Workspace.DayOffset` so every client's clock reads midnight (`DayCycle.offsetFor`) and answers "Time: 12:00 AM."; the cycle runs on from there (developer: "Ensure tehre's a night toggle in admin for testing purposes", picker "Jump to midnight only"). The SERVER row is now NIGHT (308, 94), SKIP TIME (411, 94), RAIN (514, 94), each 94 x 28. Owner-only actions: 26 (`Admin_Test`, plus "night puts every clock at midnight"). Built into `CityMerge/builds/2026-11-20-admin-panel-gui.luau` too. [[70 Batches/2026-12-18 Neon Night Ambience Revamp|2026-12-18 Neon Night Ambience Revamp]]

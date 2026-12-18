@@ -12,6 +12,14 @@
 --     come on at dusk and go off at dawn; their heads are Neon only while lit.
 --   * The clock sits in the Roblox top bar row (StarterGui.DayClock, ScreenInsets TopbarSafeInsets): a sun or moon and
 --     the time.
+--   * The neon night (2026-12-18; the developer: "transform nighttime into a visually rich, vibrant, atmospheric neon
+--     city ... DO NOT BUILD NEW LIGHTS"; picks "Mix: neon landmarks + lit windows", "Purple glow on the living sky"):
+--     NIGHT is an indigo-to-violet sky with purple clouds over a lilac moonlit city, a softer, lower bloom threshold so
+--     neon and windows glow; BLUE is a violet-pink twilight. Bloom size and threshold now blend too (the day keeps
+--     Edit's). Buildings tagged NightSwap (CityMerge/builds/2026-12-18-neon-night.luau: windows and patterns that glow,
+--     neon walls that go matte, ledges that light up) take their Night* attributes at dusk, building by building over
+--     an hour (NightOrder), and their Day* ones at dawn. The road light planes come on with the lamps (tag StreetLamp);
+--     lamp heads take their LitColor while lit.
 local CollectionService = game:GetService("CollectionService")
 local Lighting = game:GetService("Lighting")
 local Players = game:GetService("Players")
@@ -33,7 +41,8 @@ Lighting.GeographicLatitude = 0
 type Look = {
 	Brightness: number, Exposure: number, Outdoor: Color3, Ambient: Color3, ShiftTop: Color3, ShiftBottom: Color3,
 	Diffuse: number, Specular: number, Density: number, Haze: number, Glare: number, AtmColor: Color3, Decay: Color3,
-	Tint: Color3, Saturation: number, Contrast: number, Bloom: number, Rays: number, Cover: number, CloudColor: Color3,
+	Tint: Color3, Saturation: number, Contrast: number, Bloom: number, BloomSize: number, BloomThreshold: number, Rays: number,
+	Cover: number, CloudColor: Color3,
 }
 local rgb = Color3.fromRGB
 
@@ -46,14 +55,16 @@ local GOLDEN: Look = {
 	Glare = if atmosphere then atmosphere.Glare else 0.4, AtmColor = if atmosphere then atmosphere.Color else rgb(214, 178, 140),
 	Decay = if atmosphere then atmosphere.Decay else rgb(120, 96, 120), Tint = if grade then grade.TintColor else rgb(255, 242, 226),
 	Saturation = if grade then grade.Saturation else 0.04, Contrast = if grade then grade.Contrast else 0.22,
-	Bloom = if bloom then bloom.Intensity else 0.55, Rays = if sunRays then sunRays.Intensity else 0.14,
+	Bloom = if bloom then bloom.Intensity else 0.55, BloomSize = if bloom then bloom.Size else 30,
+	BloomThreshold = if bloom then bloom.Threshold else 1.15, Rays = if sunRays then sunRays.Intensity else 0.14,
 	Cover = if clouds then clouds.Cover else 0.42, CloudColor = if clouds then clouds.Color else rgb(255, 255, 255),
 }
 local NOON: Look = {
 	Brightness = 3, Exposure = 0, Outdoor = rgb(133, 135, 143), Ambient = rgb(51, 51, 56), ShiftTop = rgb(255, 247, 235),
 	ShiftBottom = rgb(41, 48, 59), Diffuse = 1, Specular = 1, Density = 0.24, Haze = 0.4, Glare = 0.1,
 	AtmColor = rgb(199, 212, 230), Decay = rgb(128, 148, 179), Tint = rgb(255, 252, 247), Saturation = 0.06, Contrast = 0.16,
-	Bloom = 0.45, Rays = 0.06, Cover = 0.45, CloudColor = rgb(255, 255, 255),
+	Bloom = 0.45, BloomSize = GOLDEN.BloomSize, BloomThreshold = GOLDEN.BloomThreshold, Rays = 0.06, Cover = 0.45,
+	CloudColor = rgb(255, 255, 255),
 }
 local function mix(a: Look, b: Look, t: number): Look
 	local out = {}
@@ -64,18 +75,22 @@ local function mix(a: Look, b: Look, t: number): Look
 	return out :: any
 end
 local MORNING = mix(GOLDEN, NOON, 0.5)
+-- (2026-12-18 neon night: the twilight leans violet-pink, the bridge from the golden hour to the purple night)
 local BLUE: Look = {
-	Brightness = 1.5, Exposure = 0.15, Outdoor = rgb(100, 94, 125), Ambient = rgb(52, 49, 70), ShiftTop = rgb(217, 140, 140),
-	ShiftBottom = rgb(31, 36, 64), Diffuse = 0.8, Specular = 0.8, Density = 0.3, Haze = 1.6, Glare = 0.15,
-	AtmColor = rgb(115, 102, 140), Decay = rgb(64, 56, 102), Tint = rgb(242, 235, 255), Saturation = -0.02, Contrast = 0.2,
-	Bloom = 0.65, Rays = 0.05, Cover = 0.45, CloudColor = rgb(179, 153, 179),
+	Brightness = 1.5, Exposure = 0.15, Outdoor = rgb(108, 96, 132), Ambient = rgb(56, 50, 74), ShiftTop = rgb(235, 150, 170),
+	ShiftBottom = rgb(36, 30, 70), Diffuse = 0.7, Specular = 0.9, Density = 0.26, Haze = 2, Glare = 0.15,
+	AtmColor = rgb(196, 110, 160), Decay = rgb(60, 44, 120), Tint = rgb(250, 238, 252), Saturation = 0.06, Contrast = 0.2,
+	Bloom = 0.75, BloomSize = 27, BloomThreshold = 1.05, Rays = 0.05, Cover = 0.5, CloudColor = rgb(200, 140, 190),
 }
--- (night was first 0.8 bright, outdoor 61,66,92: characters and trees went black, 2026-12-11 Play check)
+-- (night was first 0.8 bright, outdoor 61,66,92: characters and trees went black, 2026-12-11 Play check; from 2026-12-18
+-- the neon night: moonlit lilac ambient, an indigo sky turning violet and magenta at the skyline, purple clouds, little
+-- sky fill (Diffuse) so the city is not all purple, full sky reflections, a slightly vivid grade, a tighter and lower
+-- bloom so neon, windows and lamps glow without washing out)
 local NIGHT: Look = {
-	Brightness = 1.4, Exposure = 0.35, Outdoor = rgb(100, 108, 140), Ambient = rgb(58, 60, 80), ShiftTop = rgb(140, 158, 217),
-	ShiftBottom = rgb(20, 26, 46), Diffuse = 0.6, Specular = 0.7, Density = 0.32, Haze = 1.2, Glare = 0,
-	AtmColor = rgb(51, 61, 87), Decay = rgb(26, 31, 56), Tint = rgb(217, 230, 255), Saturation = -0.12, Contrast = 0.18,
-	Bloom = 0.85, Rays = 0, Cover = 0.4, CloudColor = rgb(64, 69, 89),
+	Brightness = 1.25, Exposure = 0.4, Outdoor = rgb(112, 102, 142), Ambient = rgb(70, 62, 92), ShiftTop = rgb(150, 160, 225),
+	ShiftBottom = rgb(34, 26, 62), Diffuse = 0.45, Specular = 1, Density = 0.2, Haze = 2.2, Glare = 0,
+	AtmColor = rgb(150, 72, 168), Decay = rgb(22, 16, 62), Tint = rgb(255, 242, 252), Saturation = 0.12, Contrast = 0.22,
+	Bloom = 0.9, BloomSize = 24, BloomThreshold = 0.95, Rays = 0, Cover = 0.6, CloudColor = rgb(132, 86, 200),
 }
 -- { clock, look }, in order round the day
 local KEYS: { { any } } = {
@@ -142,6 +157,8 @@ local function apply(l: Look, clock: number)
 	end
 	if bloom then
 		bloom.Intensity = l.Bloom
+		bloom.Size = math.round(l.BloomSize)
+		bloom.Threshold = l.BloomThreshold
 	end
 	if sunRays then
 		sunRays.Intensity = l.Rays
@@ -159,6 +176,10 @@ local function setLamp(inst: Instance, on: boolean)
 		inst.Enabled = on
 	elseif inst:IsA("BasePart") then
 		inst.Material = if on then Enum.Material.Neon else Enum.Material.SmoothPlastic
+		local color = inst:GetAttribute(if on then "LitColor" else "DayColor")
+		if typeof(color) == "Color3" then
+			inst.Color = color -- (a warm head while lit, its own colour by day: 2026-12-18)
+		end
 	end
 end
 local function setLamps(on: boolean)
@@ -175,6 +196,77 @@ for _, tag in { "StreetLamp", "StreetLampGlow" } do
 			setLamp(inst, lampsLit) -- (a lamp streaming in takes the hour's state)
 		end
 	end)
+end
+
+-- The neon night on the buildings (tag NightSwap) -------------------------------------------------------------------
+-- Each tagged part or Texture carries its night and day values; NightOrder (0 to 1) puts its building in one of
+-- SWAP_GROUPS groups that light up one after another from SWAP_ON and go dark one after another from SWAP_OFF, so the
+-- city switches on like people coming home. Only a group whose state changes is walked (a few hundred instances, twice a
+-- day); an instance streaming in takes its group's state.
+local SWAP_TAG = "NightSwap"
+local SWAP_GROUPS = 8
+local SWAP_ON, SWAP_ON_SPAN = 18.1, 1.2 -- groups light from 18:06 to 19:18 ...
+local SWAP_OFF, SWAP_OFF_SPAN = 4.9, 0.8 -- ... and go dark from 04:54 to 05:42
+local swapGroups: { { [Instance]: boolean } } = {}
+local swapNight: { [number]: boolean } = {}
+for g = 1, SWAP_GROUPS do
+	swapGroups[g] = {}
+end
+local function groupOf(inst: Instance): number
+	local order = inst:GetAttribute("NightOrder")
+	return math.clamp(math.floor((if typeof(order) == "number" then order else 0) * SWAP_GROUPS), 0, SWAP_GROUPS - 1) + 1
+end
+local function groupWantsNight(g: number, clock: number): boolean
+	local step = (g - 1) / (SWAP_GROUPS - 1)
+	return clock >= SWAP_ON + step * SWAP_ON_SPAN or clock < SWAP_OFF + step * SWAP_OFF_SPAN
+end
+local function setSwap(inst: Instance, night: boolean)
+	local side = if night then "Night" else "Day"
+	local color = inst:GetAttribute(side .. "Color")
+	if inst:IsA("Texture") then
+		local t = inst:GetAttribute(side .. "Transparency")
+		if typeof(color) == "Color3" then
+			inst.Color3 = color
+		end
+		if typeof(t) == "number" then
+			inst.Transparency = t
+		end
+	elseif inst:IsA("BasePart") then
+		local mat = inst:GetAttribute(side .. "Material")
+		if typeof(mat) == "string" then
+			inst.Material = (Enum.Material :: any)[mat]
+		end
+		if typeof(color) == "Color3" then
+			inst.Color = color
+		end
+	end
+end
+local function addSwap(inst: Instance)
+	local g = groupOf(inst)
+	swapGroups[g][inst] = true
+	if swapNight[g] ~= nil then
+		setSwap(inst, swapNight[g] :: boolean)
+	end
+end
+for _, inst in CollectionService:GetTagged(SWAP_TAG) do
+	addSwap(inst)
+end
+CollectionService:GetInstanceAddedSignal(SWAP_TAG):Connect(addSwap)
+CollectionService:GetInstanceRemovedSignal(SWAP_TAG):Connect(function(inst)
+	for _, group in swapGroups do
+		group[inst] = nil
+	end
+end)
+local function updateSwaps(clock: number)
+	for g = 1, SWAP_GROUPS do
+		local night = groupWantsNight(g, clock)
+		if swapNight[g] ~= night then
+			swapNight[g] = night
+			for inst in swapGroups[g] do
+				setSwap(inst, night)
+			end
+		end
+	end
 end
 
 -- The clock in the top bar ------------------------------------------------------------------------------------------
@@ -207,6 +299,7 @@ RunService.RenderStepped:Connect(function(frameDt)
 	if on ~= lampsLit then
 		setLamps(on)
 	end
+	updateSwaps(clock)
 	if timeLabel then
 		local text = DayCycle.format(clock)
 		if text ~= shownText then

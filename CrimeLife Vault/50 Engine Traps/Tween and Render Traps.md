@@ -1,7 +1,7 @@
 ---
 type: trap
 tags: [trap, render, tween, viewport, mesh]
-updated: 2026-12-18
+updated: 2026-12-19
 sources: ["CLAUDE.md (Known traps)", "70 Batches/FPS System/FPS-Skins-Card-Detached-And-Palette-Expansion.md", "70 Batches/FPS System/FPS-Spraypaint-Phase-2.md", "70 Batches/FPS System/FPS-Weaponary-Persistence-Sorting-Sounds-3D-Display.md", "70 Batches/FPS System/FPS-Monetization-Cosmetics-Spec.md", "OBT Vault/50 Engine Traps/Tween and Render Traps.md (generic traps)", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -94,3 +94,11 @@ In a grid of every weapon preview, six guns showed empty tiles and one showed a 
 
 ## A Texture on a MeshPart does not tile by the face's studs (2026-12-18)
 On a Part a Texture's origin is the face's top-left corner seen from outside (U right, V down; the image centre at tile / 2 - offset). On an R15 MeshPart the same Texture lands about half a face off, three Textures on one face drew one, and limb faces drew nothing: the mapping follows the mesh, not the part's box. Do not use Textures to put a mark at a point on a body; use a thin part with a Decal, flush on the face. A Texture or Decal does project onto a dynamic head's curve, but placement is not controllable. [[70 Batches/2026-12-18 Bug Round Lift Crew Roles Optimisation|2026-12-18 Bug Round Lift Crew Roles Optimisation]]
+
+## The neon night (2026-12-18)
+[[70 Batches/2026-12-18 Neon Night Ambience Revamp|2026-12-18 Neon Night Ambience Revamp]]
+- **SLIM draws a far model from a composite baked from the Edit look, even in Studio Play of a local file (PlaceId 0) and even while the model is streamed in.** Past about 330 studs the city's SLIM buildings kept their day neon at night: a building tinted green or hidden by script still drew as before from afar, and setting `LevelOfDetail` on the client at runtime changed nothing. A model whose look changes at runtime needs `LevelOfDetail` Disabled in Edit, with `ModelStreamingMode` Persistent so it stays drawn far off.
+- **A Texture's `Color3` above 1 glows** (with bloom): (2.2 × a window colour) at transparency 0.25 reads as a lit window without a light.
+- **A giant light part needs its nearest point, not its centre, for a distance check.** The road SurfaceLight planes are hundreds of studs long; `WorldLOD` measuring from the centre turned them off while you stood on them.
+- **0.06 studs between coplanar faces still flickers a few hundred studs off** on building slabs, trims and roof caps; hold buildings and skyline to 0.2 ([[No Coplanar Faces]]).
+- **Edit's Lighting is `DayNight`'s GOLDEN keyframe:** a night preview in Edit must put Edit's light back before saving.

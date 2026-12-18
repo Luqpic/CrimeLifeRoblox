@@ -527,6 +527,10 @@ renderRain()
 wire(serverPage.SkipTime, function()
 	act("skipTime")
 end)
+-- NIGHT (2026-12-18, the neon night): straight to midnight for everyone, to check the night.
+wire(serverPage.Night, function()
+	act("night")
+end)
 
 wire(serverPage.Send, function()
 	local reply = call("announce", { text = serverPage.Message.Text })

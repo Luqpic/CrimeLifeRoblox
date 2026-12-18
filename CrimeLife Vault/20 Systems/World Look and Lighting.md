@@ -1,8 +1,8 @@
 ---
 type: system
 tags: [system, lighting, world, cinematic]
-updated: 2026-12-18
-sources: ["[[2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]", "70 Batches/2026-12-02 Police Squad AI Golden Hour Robbery Triggers.md", "70 Batches/2026-12-03 Cinematic Lights Casino Staff Cuff Puzzle.md", "CityMerge/builds/2026-12-03-interior-lights.luau"]
+updated: 2026-12-19
+sources: ["[[70 Batches/2026-12-18 Neon Night Ambience Revamp|2026-12-18 Neon Night Ambience Revamp]]", "CityMerge/builds/2026-12-18-neon-night.luau", "[[2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]", "70 Batches/2026-12-02 Police Squad AI Golden Hour Robbery Triggers.md", "70 Batches/2026-12-03 Cinematic Lights Casino Staff Cuff Puzzle.md", "CityMerge/builds/2026-12-03-interior-lights.luau"]
 ---
 
 # World Look and Lighting
@@ -53,7 +53,7 @@ The city's look: the golden hour, the film grade, the soft far blur and the inte
 From the YorusDevs realism video ([[70 Batches/2026-12-11 Map Atmosphere Realism Lively|2026-12-11 Map Atmosphere Realism Lively]]). Four re-runnable Edit builds in `CityMerge/builds/2026-12-11-atmosphere-*.luau` and one client script.
 - **Materials** (`MaterialService.CrimeLifeAtmosphere`): CC0 AmbientCG scans built by `Art/Materials/build_materials.py` (AO baked into colour, OpenGL normal, roughness), uploaded by `upload_materials.py` (`Art/Materials/ids.json`). CL_Asphalt (roads, colour 140 grey), CL_Pavement (footpaths), CL_Concrete (highways, the ground skirt), CL_Plaster / CL_PlasterP (city walls: a bright neutral map the part colour tints, so colours and pattern Textures stay), CL_AsphaltWet (rain, puddles). The robbery places keep their own materials.
 - **Grime and puddles** (`Map.Atmosphere.Grime`, `.Puddles`): wall-foot dirt (the fake contact shadow), rain streaks, manholes (14 steaming with `SteamHiss`), road patches, oil, 22 kerb puddles. Invisible carrier parts, nothing collides, queries or touches.
-- **Skyline** (`Map.Atmosphere.Skyline`, Persistent): far silhouettes in three rings, a ground skirt round the city and fill strips in the city's empty cells. SLIM on the 194 `Map.City.Buildings` models.
+- **Skyline** (`Map.Atmosphere.Skyline`, Persistent): far silhouettes in three rings, a ground skirt round the city and fill strips in the city's empty cells. SLIM on the 194 `Map.City.Buildings` models (since 2026-12-18 only the 55 that never change at night; the other 139 are SLIM off and Persistent, see the neon night).
 - **Street props** (`Map.Atmosphere.StreetProps`, templates `ServerStorage.AtmosphereProps`): kerb furniture placed by rays and an overlap test. Since 2026-12-11 all Creator Store models, no planters (see below).
 - **Billboards:** `LightInfluence` 0.45 and a `ScreenLight_<Face>` SurfaceLight on each screen.
 - **`StarterPlayerScripts.CityLife`** (client): dust, leaves and litter round the camera; pigeon flocks that scatter; rain drops, splashes, sound and wet roads while `Workspace.Weather == "Rain"` (set by the admin `weather` action). Since 2026-12-11 the rain's light is `DayNight`'s ([[Admin Panel]]).
@@ -90,3 +90,24 @@ The kerb `Hydrant` and `TrashCan` are copies of the map's own `FireHydrant` and 
 ## 2026-12-18: world level of detail (optimisation)
 - **Edit pass** (`tools/optimise/shadow_fidelity_lod.luau`, UNDO flag): small or thin visible parts cast no shadow (attribute `ShadowLOD`; 22,769 parts, casters 46,600 to 23,831); Precise meshes and unions Automatic (`FidelityLOD`, 198). Characters untouched. New props: set CastShadow off on small parts or rerun the pass.
 - **`StarterPlayerScripts.WorldLOD`:** map lights farther than 160 studs from the camera get Range 0 on this screen, back within 160 with a 0.5 s brightness fade (not alarm lights with `DefaultBrightness`); `Enabled` is never written (the server's alarms keep their state). Characters past 90 studs cast no shadow on this screen. Far characters' animation: Roblox's ClientAnimatorThrottling. [[70 Batches/2026-12-18 Bug Round Lift Crew Roles Optimisation|2026-12-18 Bug Round Lift Crew Roles Optimisation]]
+
+## 2026-12-18 night: the neon night
+[[70 Batches/2026-12-18 Neon Night Ambience Revamp|2026-12-18 Neon Night Ambience Revamp]]
+- **No new lights.** The night is the map's own lights and surfaces: `DayNight`'s NIGHT and BLUE keyframes, the `NightSwap` buildings, the 23 road light planes and the 336 lamps.
+- **NIGHT:** brightness 1.25, exposure 0.4, outdoor (112, 102, 142), ambient (70, 62, 92), Atmosphere colour (150, 72, 168) and decay (22, 16, 62) with haze 2.2 (an indigo sky glowing violet and magenta at the skyline), purple clouds (132, 86, 200), Diffuse 0.45 (keeps the purple off the streets), saturation 0.12, bloom 0.9 / 24 / 0.95. BLUE is a violet-pink twilight. Bloom size and threshold blend; NOON copies GOLDEN's, so the day is as before.
+- **`NightSwap`** (built by `CityMerge/builds/2026-12-18-neon-night.luau`, re-runnable, UNDO): each tagged part or Texture carries `NightMaterial` / `DayMaterial`, `NightColor` / `DayColor`, `NightTransparency` / `DayTransparency` and `NightOrder`. `DayNight` puts the buildings in 8 groups that light from 18:06 to 19:18 and go dark from 04:54 to 05:42; only a group whose state changes is walked.
+- **Roles** (hash of the building's position): landmark (a third of the neon buildings, full neon all night, keep SLIM), lit (neon walls SmoothPlastic at half colour; window Textures × 2.2 at transparency ≤ 0.25; pattern Textures × 2.0 at ≤ 0.35), plain (windows glow; no windows: ledges turn Neon in the accent colour), dark (1 in 10, walls dimmed). Schemes: warm amber, golden, cyan, magenta, violet. Last run: 195 buildings (50 / 72 / 56 / 17).
+- **Far buildings:** the 139 buildings that change are `LevelOfDetail` Disabled and `ModelStreamingMode` Persistent (attribute `NightSlimOff`), since SLIM draws from the Edit look ([[Tween and Render Traps]]). Night at camera home: 798 draw calls, 462 k triangles.
+- **Road planes** (`Map.City.Roads.NIghtLights`, 23 SurfaceLights): tag `StreetLamp`, brightness 0.9, range 22, by district (Hood magenta, north blue, downtown cyan, the rest violet); original values kept in `OrigColor` / `OrigBrightness` / `OrigRange`. **Lamps:** warm (255, 186, 116), heads `LitColor` (255, 210, 150).
+- **`WorldLOD`** measures a light from its part's nearest point (the road planes are hundreds of studs long).
+- **Admin NIGHT** jumps to midnight ([[Admin Panel]]).
+- **Far z-fighting:** buildings and skyline 0.2 studs apart ([[No Coplanar Faces]]).
+
+### Extend it
+- A new building gets its night by rerunning `neon-night.luau` (it undoes, then re-tags; roles come from a hash of the bounding-box centre, so a building that moved may get a new role).
+- A new lit thing at night: give it `NightSwap` and the `Night*` / `Day*` attributes (and `NightOrder`), never a second script that writes it.
+- Night knobs: the NIGHT keyframe in `DayNight`; `WINDOW_GAIN`, `ACCENT_GAIN`, `WALL_DIM`, `LANDMARK_SHARE`, `DARK_SHARE` and the road-plane colours in the build.
+
+### Watch out
+- A building that changes at night must not be SLIM ([[Tween and Render Traps]]).
+- Edit keeps the day look (GOLDEN): preview the night in Play (admin NIGHT), not by changing Edit's Lighting.

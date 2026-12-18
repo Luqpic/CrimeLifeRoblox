@@ -19,14 +19,19 @@
 --   (0.25) recedes behind the larger face instead (its far side stays put); an exact duplicate part is moved to the
 --   quarantine folder. Every part it touches keeps its first Size and CFrame in the ZFightSize / ZFightCFrame
 --   attributes (to undo: set them back).
+-- Far (2026-12-18, the developer: "I notice the buildings have some z-fighting"): 0.06 apart still flickers on a
+-- building or a skyline block a few hundred studs off. ZFight.farRoots() (the city's buildings and the skyline) are held
+-- to FAR_GAP: scan(ZFight.farRoots(), n, ZFight.FAR_GAP) and fix(pair, q, ZFight.FAR_GAP) step them 0.2 apart.
 -- Users: ServerStorage.UnitTest.Cases.ZFighting_Test (the guard: any pair fails the city suite),
--- CityMerge/builds/2026-12-11-zfight-fix.luau (the fix) and every build that places parts (run the scan after it).
+-- CityMerge/builds/2026-12-11-zfight-fix.luau and 2026-12-18-zfight-far.luau (the fixes) and every build that places
+-- parts (run the scan after it).
 local ZFight = {}
 
 ZFight.GAP = 0.05
+ZFight.FAR_GAP = 0.19
 ZFight.EXACT = 0.005
 ZFight.BIG_AREA = 16
-ZFight.MAX_GROW = 0.25
+ZFight.MAX_GROW = 0.5 -- 0.25 until 2026-12-18; a part grown 0.06 must find room to stand 0.2 clear
 ZFight.SKIP = {
 	Civilians = true, Enemies = true, Police = true, Traffic = true, PlayerCars = true, PoliceCars = true,
 	CarReview = true, DriveTest = true, Testing = true, FX = true, AnimVM = true, CityLifeFX = true,
@@ -36,6 +41,19 @@ local MIN_OVERLAP = 0.05 -- faces that only touch along an edge do not flicker
 
 type Face = { part: BasePart, n: Vector3, c: Vector3, u: Vector3, v: Vector3, hu: number, hv: number, d: number, area: number }
 export type Pair = { a: BasePart, b: BasePart, normal: Vector3, gap: number }
+
+function ZFight.farRoots(): { Instance }
+	local list = {}
+	local map = workspace:FindFirstChild("Map")
+	for _, path in { { "City", "Buildings" }, { "Atmosphere", "Skyline" } } do
+		local node = map and map:FindFirstChild(path[1])
+		node = node and node:FindFirstChild(path[2])
+		if node then
+			table.insert(list, node)
+		end
+	end
+	return list
+end
 
 function ZFight.roots(): { Instance }
 	local list = {}
@@ -145,7 +163,8 @@ local function normalKey(n: Vector3): number
 	return (math.round(n.X * 500) + 500) * 1002001 + (math.round(n.Y * 500) + 500) * 1001 + (math.round(n.Z * 500) + 500)
 end
 
-function ZFight.scan(roots: { Instance }, yieldEvery: number?): { Pair }
+function ZFight.scan(roots: { Instance }, yieldEvery: number?, gap: number?): { Pair }
+	local GAP = gap or ZFight.GAP
 	local faces: { Face } = {}
 	for _, root in roots do
 		if root:IsA("BasePart") then
@@ -160,7 +179,7 @@ function ZFight.scan(roots: { Instance }, yieldEvery: number?): { Pair }
 	local grid: { [number]: { [number]: { [number]: { Face } } } } = {}
 	for fi, f in faces do
 		local nk = normalKey(f.n)
-		local slab = math.floor(f.d / ZFight.GAP)
+		local slab = math.floor(f.d / GAP)
 		local byNormal = grid[nk]
 		if not byNormal then
 			byNormal = {}
@@ -195,7 +214,7 @@ function ZFight.scan(roots: { Instance }, yieldEvery: number?): { Pair }
 	local seen: { [BasePart]: { [BasePart]: boolean } } = {}
 	local function test(a: Face, b: Face)
 		local gap = math.abs(a.d - b.d)
-		if a.part == b.part or gap >= ZFight.GAP or a.n:Dot(b.n) < 0.9999 then
+		if a.part == b.part or gap >= GAP or a.n:Dot(b.n) < 0.9999 then
 			return
 		end
 		if gap >= ZFight.EXACT and math.min(a.area, b.area) < ZFight.BIG_AREA then
@@ -258,7 +277,8 @@ local function faceInfo(part: BasePart, n: Vector3): (Vector3?, number?, number?
 	return nil
 end
 
-function ZFight.fix(pair: Pair, quarantine: Instance?): string
+function ZFight.fix(pair: Pair, quarantine: Instance?, gap: number?): string
+	local GAP = gap or ZFight.GAP
 	local a, b, n = pair.a, pair.b, pair.normal
 	if a.ClassName == b.ClassName and (a.Size - b.Size).Magnitude < 0.002 and a.CFrame:FuzzyEq(b.CFrame, 0.002) then
 		b:SetAttribute("ZFightDuplicateOf", a:GetFullName())
@@ -287,14 +307,14 @@ function ZFight.fix(pair: Pair, quarantine: Instance?): string
 		return if axis == 1 then Vector3.new(v.X, 0, 0) elseif axis == 2 then Vector3.new(0, v.Y, 0) else Vector3.new(0, 0, v.Z)
 	end
 	local grown = along(minor.Size - minor:GetAttribute("ZFightSize")).Magnitude
-	local grow = n:Dot(cMajor - cMinor) + ZFight.GAP + 0.01
+	local grow = n:Dot(cMajor - cMinor) + GAP + 0.01
 	if grown + grow <= ZFight.MAX_GROW then
 		minor.Size += along(Vector3.new(grow, grow, grow))
 		minor.CFrame += n * (grow / 2)
 		return "grown"
 	end
 	-- recede: its face goes GAP + 0.01 behind the larger face, if the part stays at least 0.02 thick
-	local shrink = n:Dot(cMinor - cMajor) + ZFight.GAP + 0.01
+	local shrink = n:Dot(cMinor - cMajor) + GAP + 0.01
 	local thickness = along(minor.Size).Magnitude
 	if thickness - shrink >= 0.02 then
 		minor.Size -= along(Vector3.new(shrink, shrink, shrink))

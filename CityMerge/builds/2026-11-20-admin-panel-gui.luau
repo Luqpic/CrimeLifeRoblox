@@ -309,9 +309,12 @@ round(statsBox, 10)
 make("UIPadding", { PaddingLeft = UDim.new(0, 12), PaddingRight = UDim.new(0, 12) }, statsBox)
 label(server, "LogCaption", "ACTION LOG (NEWEST FIRST)", 0, 100, 300, 20, 14, BOLD, C.muted)
 -- (2026-12-11, the map atmosphere batch) RAIN: the server-wide rain switch, a toggle like the ME page's
-button(server, "Rain", "RAIN", 488, 94, 120, 28, "weather").TextSize = 15
+-- (2026-12-18, the neon night: three 94 px buttons in the 300 px right of the log caption)
+button(server, "Rain", "RAIN", 514, 94, 94, 28, "weather").TextSize = 15
 -- (2026-12-11, the day and night cycle) SKIP TIME: the next sunrise, noon, sunset or midnight
-button(server, "SkipTime", "SKIP TIME", 360, 94, 120, 28, "skipTime").TextSize = 15
+button(server, "SkipTime", "SKIP TIME", 411, 94, 94, 28, "skipTime").TextSize = 15
+-- (2026-12-18, the neon night) NIGHT: straight to midnight
+button(server, "Night", "NIGHT", 308, 94, 94, 28, "night").TextSize = 15
 local log = scroller(server, "Log", 0, 124, 608, 312, "list")
 log:FindFirstChildOfClass("UIListLayout").Padding = UDim.new(0, 2)
 

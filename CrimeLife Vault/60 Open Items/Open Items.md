@@ -1,7 +1,7 @@
 ---
 type: open
 tags: [open-items, bugs, watch-list]
-updated: 2026-12-18
+updated: 2026-12-19
 sources: [".superpowers/sdd/2026-11-17-known-issues-pass/progress.md", ".superpowers/sdd/2026-11-17-police-and-wanted/progress.md", "CrimeLifeRoblox/CityMerge/police/final-run.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/*.md (Status lines and Notes)", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/*.md (Status lines and Notes)", "CrimeLifeRoblox/docs/superpowers/specs/2026-09-23-persistence-phase-3-design.md", "CrimeLifeRoblox/docs/superpowers/specs/2026-09-23-renown-phase-2-design.md", ".superpowers/sdd/2026-11-18-open-items-pass/open-items-closure.md", ".superpowers/sdd/2026-11-18-open-items-pass/progress.md", ".superpowers/sdd/2026-11-18-open-items-pass/task-1-report.md to task-6-report.md", ".superpowers/sdd/2026-11-20-admin-anim-thirdperson/progress.md", ".superpowers/sdd/2026-11-20-admin-anim-thirdperson/task-1-report.md to task-3-4-report.md", ".superpowers/sdd/2026-11-20-admin-anim-thirdperson/task-1-review.md, task-2-review.md, task-3-4-review.md, task-3-security-review.md", "CityMerge/after-import.md (2026-11-20 blocks)"]
 ---
 
@@ -10,6 +10,12 @@ sources: [".superpowers/sdd/2026-11-17-known-issues-pass/progress.md", ".superpo
 Harvested on 2026-11-14 (city items added the same day; 2026-11-15 items from [[2026-11-15 FPS Systems Into City]] added; 2026-11-16 items from [[2026-11-16 Robbery Systems Into City]]; 2026-11-17 items from [[2026-11-17 Police and Wanted]] and [[2026-11-17 Known Issues Pass]]; 2026-11-18 items from [[2026-11-18 Open Items Pass]]; 2026-11-20 items from [[2026-11-20 Admin Animations Third Person]]) from every change log whose `Status:` or Notes say not verified, needs a person, follow-up or later. Each item names its source; the date is the source's date. When an item closes, remove it here and say so in the batch note. Systems: [[Systems MOC]]. How to re-check: [[Regression Suite]].
 
 ## Needs the developer
+- **After the neon night (2026-12-18 night).** [[70 Batches/2026-12-18 Neon Night Ambience Revamp|2026-12-18 Neon Night Ambience Revamp]]
+  1. **Look at the night** (admin F2, SERVER, NIGHT): the sky, the lit buildings, the landmarks, the road washes. Say if it is too purple or too dark anywhere; the Hood's magenta road wash is the strongest (one number in the build).
+  2. **Far buildings** from the spawn and a rooftop: they should glow at night, and the slab and trim flicker should be gone.
+  3. **On a phone:** the NIGHT / SKIP TIME / RAIN row, and the frame rate at night (139 buildings are now always loaded).
+  4. **Dusk and dawn:** buildings light up one after another from 18:06 and go dark from 04:54.
+- **Open from this batch (Claude):** the plot pads (bright blue Plastic) glare at night (not touched: no unrelated changes); a placeholder billboard reading "[W: 2500px ...] Billboard Style" in the city; 9 partly covered building face pairs from the first z-fight try (outside the module's rule); no far night view checked in Play after the z-fight fix; no two-player night check.
 - **After the bug round, the casino lift and the optimisation (2026-12-18).** [[70 Batches/2026-12-18 Bug Round Lift Crew Roles Optimisation|2026-12-18 Bug Round Lift Crew Roles Optimisation]]
   1. **Ride the casino lift** down and up after a casino robbery opens the vault: the new cabs, the doors now reaching the floor, the vault seam sinking with the slabs.
   2. **Die a few times** (shot, a car, a fall): you should drop flat every time, your scythe included.

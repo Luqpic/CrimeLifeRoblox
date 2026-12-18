@@ -1,7 +1,7 @@
 ---
 type: reference
 tags: [start, in-progress]
-updated: 2026-12-18
+updated: 2026-12-19
 sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs Combat Stealth Gacha]]"]
 ---
 
@@ -9,6 +9,15 @@ sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs 
 
 **Read this first after a context compaction.** It holds the request in progress, every answer the developer gave, what is done and what is next. Update it after each step. When a part is finished, it moves to a batch note in `70 Batches/` and the line here says so.
 
+
+## Request (2026-12-18, night): neon night ambience revamp + admin NIGHT + far z-fighting. DONE, saved (local file)
+Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-18 Neon Night Ambience Revamp|2026-12-18 Neon Night Ambience Revamp]]. Local file `Crimelife city .rbxl` (Studio id 93f1d95e); Claude saves after each verified part; never published. Picks: facades "Mix: neon landmarks + lit windows", sky "Purple glow on the living sky", admin "Jump to midnight only", far buildings "Mix everywhere, kept loaded". Mid-batch: "I notice the buildings have some z-fighting".
+- [x] 1. NIGHT keyframes in `DayNight` (purple living sky by Atmosphere, indigo ambient, night grade, bloom size and threshold blended).
+- [x] 2. Existing lights at night: the 23 road SurfaceLights on (tinted), lamps warm, lamp heads.
+- [x] 3. Facades: Edit build tags window Textures and neon facades (landmark / lit walls, warm / cool / dark per building); `DayNight` switches them at dusk and dawn, staggered. SLIM off + Persistent on the 139 that change.
+- [x] 4. Admin NIGHT button (jump to midnight).
+- [x] 4b. Added mid-batch: far z-fighting, buildings and skyline 0.2 apart through `WorldChecks.ZFight` (`FAR_GAP`), guard test.
+- [x] 5. Verify (Play at night from several places, day unchanged, perf), city 561 / 561, heist 791 / 0, vault, commit, push. Batch: [[70 Batches/2026-12-18 Neon Night Ambience Revamp|2026-12-18 Neon Night Ambience Revamp]]
 
 ## Request (2026-12-18): bug round, casino lift in Sculta, crew roles, optimisation. DONE, saved (local file)
 Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-18 Bug Round Lift Crew Roles Optimisation|2026-12-18 Bug Round Lift Crew Roles Optimisation]]. Local file `Crimelife city .rbxl` (Studio id 93f1d95e); Claude saves after each verified part; never published.
