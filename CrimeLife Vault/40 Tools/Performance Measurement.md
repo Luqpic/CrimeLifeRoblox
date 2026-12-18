@@ -1,7 +1,7 @@
 ---
 type: tool
 tags: [tools, performance, measurement]
-updated: 2026-12-17
+updated: 2026-12-18
 sources: ["70 Batches/Robbery System/Performance-Optimization-And-Unification.md", "OBT Vault/40 Tools/Performance Measurement.md (generic parts)"]
 ---
 
@@ -49,3 +49,8 @@ Related: [[Tools MOC]] · [[Measure Before and After]]
 - **"asset nil:0" in the server profile** is Studio's own plugins (the Assistant's `StudioNetworking`, which carries the MCP calls, and the Explorer); leave it out. About 0.7 to 0.9 s per 20 s.
 - **CameraFX's own share:** read `camera.CFrame` at Camera+1 and Camera+3 (CameraFX applies at +2). Their difference is its offset, and its frame-to-frame change is its jitter. Total camera motion also holds knockback, teleports and crowd shoves.
 - **The render stats** `Stats.FrameRateManager` (RenderAverage, RenderThreadAverage, AverageGPU, AverageQualityLevel, AutoQuality) showed the client render-bound. `Lighting.Technology` cannot be read from the MCP client (RobloxScript capability).
+
+## World level of detail (2026-12-18)
+- Counted in Edit: 1,425 lights (1,400 on, 2 shadowed), 46,600 visible shadow casters, 198 Precise meshes, 114 characters with 2,400 shadow-casting parts. After: 23,831 casters; at a downtown camera 2 map lights on within 175 studs, 158 off; far characters cast none.
+- Unfocused Studio held 22.7 fps and 16.7 ms render before and after: frame time cannot show such a change here. Count what the renderer has to draw instead, and use the client script profiler for the script's own cost (WorldLOD 0.14 s per 15 s).
+- The MCP resets a Scriptable camera to Custom after every execute_luau call: set it and measure inside one call. [[70 Batches/2026-12-18 Bug Round Lift Crew Roles Optimisation|2026-12-18 Bug Round Lift Crew Roles Optimisation]]

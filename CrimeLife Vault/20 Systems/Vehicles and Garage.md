@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, vehicles, garage, ui]
-updated: 2026-12-11
+updated: 2026-12-18
 sources: ["[[2026-12-11 Driving Polish Reset Self-Righting Drive Animations]]", "[[2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]", "70 Batches/2026-12-03 Civilians Round 2 Weapons Cars.md", "70 Batches/2026-12-01 Big Batch Cinematic Crates Cars Puzzles Optimisation.md", "OBT studio-mirror/ReplicatedStorage/Vehicles/Chassis.lua (ported)"]
 ---
 
@@ -120,3 +120,6 @@ The developer heard no engine: it played at 0.22 on a quiet loop. `VehicleFX` no
 `CarExitL` 84970218261650, so `Catalog.hopReady()` is true and `SeatHop` / `VehicleClient` hop the driver in and climb
 them out over the side (walked live: seated at 1.04 s, out 6.1 studs to the side). Clearing any one id returns to the
 old way in and out. [[70 Batches/2026-12-11 Crew Levels Ryder Clips Car Hops Carry Grips Soft Alarm|2026-12-11 Crew Levels Ryder Clips Car Hops Carry Grips Soft Alarm]]
+
+## 2026-12-18: exploding cars
+`CarHealth.explode` lifts NPC riders out of the car model before `breakApart` (which destroys every joint under the car), Debris 6 s, and calls `Injuries.blowApart` on every NPC the blast killed (riders and bystanders). [[70 Batches/2026-12-18 Bug Round Lift Crew Roles Optimisation|2026-12-18 Bug Round Lift Crew Roles Optimisation]]

@@ -1,7 +1,7 @@
 ---
 type: trap
 tags: [trap, render, tween, viewport, mesh]
-updated: 2026-12-11
+updated: 2026-12-18
 sources: ["CLAUDE.md (Known traps)", "70 Batches/FPS System/FPS-Skins-Card-Detached-And-Palette-Expansion.md", "70 Batches/FPS System/FPS-Spraypaint-Phase-2.md", "70 Batches/FPS System/FPS-Weaponary-Persistence-Sorting-Sounds-3D-Display.md", "70 Batches/FPS System/FPS-Monetization-Cosmetics-Spec.md", "OBT Vault/50 Engine Traps/Tween and Render Traps.md (generic traps)", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -91,3 +91,6 @@ In a grid of every weapon preview, six guns showed empty tiles and one showed a 
 - **Stepping every layer of a stack cascades.** Fixing coplanar faces by growing the smaller face 0.06 pass after pass pushed a pile of 0.033-stud sheets apart until one was 1 stud thick, and 19,337 parts grew. Cap the growth (0.25 per part), recede the face past it, and count only pairs a player can see (exact, or big faces under 0.05, not covered by a third part).
 - **A part pair can fight on two faces at once** (a stripe sunk in a floor: top and bottom). A scan that lists each pair of parts once reports only one; list per pair of parts and facing.
 - **A Decal inserted by `insert_asset` reads back `Texture = rbxassetid://<the decal id>`,** which an ImageLabel cannot load (`PreloadAsync` Failure). `rbxthumb://type=Asset&id=<decal id>&w=150&h=150` loads the decal's picture.
+
+## A Texture on a MeshPart does not tile by the face's studs (2026-12-18)
+On a Part a Texture's origin is the face's top-left corner seen from outside (U right, V down; the image centre at tile / 2 - offset). On an R15 MeshPart the same Texture lands about half a face off, three Textures on one face drew one, and limb faces drew nothing: the mapping follows the mesh, not the part's box. Do not use Textures to put a mark at a point on a body; use a thin part with a Decal, flush on the face. A Texture or Decal does project onto a dynamic head's curve, but placement is not controllable. [[70 Batches/2026-12-18 Bug Round Lift Crew Roles Optimisation|2026-12-18 Bug Round Lift Crew Roles Optimisation]]

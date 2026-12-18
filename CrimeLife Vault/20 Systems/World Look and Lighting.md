@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, lighting, world, cinematic]
-updated: 2026-12-11
+updated: 2026-12-18
 sources: ["[[2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]", "70 Batches/2026-12-02 Police Squad AI Golden Hour Robbery Triggers.md", "70 Batches/2026-12-03 Cinematic Lights Casino Staff Cuff Puzzle.md", "CityMerge/builds/2026-12-03-interior-lights.luau"]
 ---
 
@@ -86,3 +86,7 @@ From the YorusDevs realism video ([[70 Batches/2026-12-11 Map Atmosphere Realism
 
 ## Street originals (2026-12-11, later)
 The kerb `Hydrant` and `TrashCan` are copies of the map's own `FireHydrant` and `BinDesign_1` (69 swapped; templates in `ServerStorage.AtmosphereProps`, attribute `Original`; `CityMerge/builds/2026-12-11-street-originals.luau`). A Bank ceiling slab left 0.005 from its neighbour by the z-fight sweep was set back to its original bottom (attribute `Why`); world scan 0 pairs. [[70 Batches/2026-12-11 Ryder Crew Jumps Street Originals Soft Alarm Car Unstick OBT Driving Carry|2026-12-11 Ryder Crew Jumps Street Originals Soft Alarm Car Unstick OBT Driving Carry]]
+
+## 2026-12-18: world level of detail (optimisation)
+- **Edit pass** (`tools/optimise/shadow_fidelity_lod.luau`, UNDO flag): small or thin visible parts cast no shadow (attribute `ShadowLOD`; 22,769 parts, casters 46,600 to 23,831); Precise meshes and unions Automatic (`FidelityLOD`, 198). Characters untouched. New props: set CastShadow off on small parts or rerun the pass.
+- **`StarterPlayerScripts.WorldLOD`:** map lights farther than 160 studs from the camera get Range 0 on this screen, back within 160 with a 0.5 s brightness fade (not alarm lights with `DefaultBrightness`); `Enabled` is never written (the server's alarms keep their state). Characters past 90 studs cast no shadow on this screen. Far characters' animation: Roblox's ClientAnimatorThrottling. [[70 Batches/2026-12-18 Bug Round Lift Crew Roles Optimisation|2026-12-18 Bug Round Lift Crew Roles Optimisation]]

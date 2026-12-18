@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, crew, npc-ai, enemies]
-updated: 2026-12-17
+updated: 2026-12-18
 sources: ["[[2026-12-09 AI Combat Speed Movement Spectacle]]", "[[2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]", "[[2026-12-06 Crew B2 One Follower]]", "[[2026-12-06 Crew B3 Roster and Recruit Crate]]", "[[2026-12-06 Crew B4 Crew Menu]]", "[[2026-12-06 Crew B5 Training and Upgrades]]", "[[2026-12-06 Crew B6 Characters Looks Traits Abilities]]", "[[2026-12-07 Crew Icons]]", "[[2026-12-07 Night Real Names Idles Props Police Crew Polish]]", "[[Crew Roster Plan]]", "[[2026-12-09 Crew Weapon Animations]]", "CrimeLifeRoblox/CityScripts/ServerScriptService.Crew.CrewService.luau", "CrimeLifeRoblox/CityScripts/ServerScriptService.Crew.WeaponAnims.luau"]
 ---
 
@@ -271,3 +271,8 @@ Crew members take wounds, the limp, the aim penalty and the pain faces, but neve
 - **AI fixes from the agent rounds:** a guard aiming at the owner is a threat (`CrewTactics.isThreat` reads its `Foe<UserId>`); a downed threat stays one `DOWNED_GRACE` 15 s; finishers take every downed hostile and posted guards (`FINISH_CHANCE` 1); another floor: `follow` and `rescue` count the height (put beside the owner in about 3 s); a despawned target is let go; robbing and grabbing walks give up after `WALK_STUCK` 4 s.
 - **Bag stakes:** `CrewRobbery` grab step, `DuffelDrop.live` / `TakeSome`, `GRAB_RANGE` 45.
 - Tests: `Crew_Test` 37 (feuds, bodyguard, spread / finish / duel ranks, other-floor rescue, guard foe threats, downed grace), `CrewRobbery_Test` 5 (the limit, never stuck walking), heist `DuffelDrop` 4 (TakeSome).
+
+## 2026-12-18: own side, dialogue, no drivers
+- **Shots pass your own side:** crew models carry the tag `CrewSide` (`CrewService.spawnMember`; Don Corleone's offer while it lasts). `Blaster.Utility.castRays` leaves out the shooter's side (a player's crew; a member's owner and crew), so the tracer, the server's hit and `EnemyAI`'s line of sight agree. A feud's rival crew still blocks and takes shots.
+- **Hidden in a dialogue:** `DialogModule` hides every `CrewSide` model on your screen (LocalTransparencyModifier, plates and effects off, attribute `TalkHidden` read by `CharacterOutlines`) and restores exactly that.
+- **No drivers:** Fredo (`Mumbles`) Bag man, trait `bag` 1.6 (`Config.bagShare` x the trait's bag: 40 %); CJ (`Rocket`) Street soldier (speed 1.15, accuracy 1.3, `ABILITY_OF` Blaze: smoke); Dom (`Nitro`) Bodyguard (hp 1.6, taunt, `ABILITY_OF` TankTina: covers you). Runner is THIEF; Bodyguard TANK and strong; Street soldier FIGHTER; the DRIVER kind is gone, as is the police-car shake-off. [[70 Batches/2026-12-18 Bug Round Lift Crew Roles Optimisation|2026-12-18 Bug Round Lift Crew Roles Optimisation]]

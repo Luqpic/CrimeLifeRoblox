@@ -1,7 +1,7 @@
 ---
 type: reference
 tags: [start, developer, rules, statements]
-updated: 2026-12-17
+updated: 2026-12-18
 sources: ["90 Reference/Original Prompts/Tycoon/ (all 12 prompts, 2026-11-14 to 2026-11-30)", "80 Decisions/ (all nine decision notes)", "10 Rules/ (the quotes each rule cites)", "~/.claude/projects/-Users-luqpic-Documents-Roblox/memory/ (CrimeLife-relevant entries)"]
 ---
 
@@ -343,6 +343,12 @@ The full wording of each request is in [[Original Prompts]]; every picker answer
 - "There were alot of inconsistencies to teh robbery, you still need to continuously imrpove the AI system of the enemeis and the crew, there. Also set a limit to duffelbag size for crew, however you can upgrade their duffelsize by gaempass. Also I need you to add more ideas and sharpen the crew system. Especially what happens when a crew engages with another crew". Picks: "By rarity, x2 pass", "Feud on any hit", all four extras ("Standoff and callouts", "Smarter crew fights", "Bag stakes", "Retreat and rewards"), "Playtest agent, you save". [[Crew]]
 - "Also please do ensure the physics in teh game line up, have an agent study all teh physics in the game, report what's wrong and seems unlogical such as objects floating liike duffelbags, ect. Then fix it."
 - "I am going out now so now questions for this pormpt" (no pickers; carry on to the end). [[70 Batches/2026-12-17 Robbery AI Crew Bag Limit Crew Feuds|2026-12-17 Robbery AI Crew Bag Limit Crew Feuds]]
+
+## Bug round, casino lift, crew roles, optimisation (2026-12-18)
+- "Duffel bag is small"; "Bullet shot decals float on face and body, I want it ON teh surface of the body"; "When I die, teh player just hangs rather than ragdoll to teh ground"; "my bullets would land on my crew which tends to block the fight, make my bullets noclip to the crew".
+- "The elevator on the casino is filled with gaps and holes, i need it in a clean build. Use sculta to model teh elevator using ethe xisiting elevator" (picker "Both cabs, one design").
+- "When npc dies in an exploding car, make their limbs all detached using our gore system" (picker "In the car + its blast"); "Hide my crew whenever I am in a dialogue menu" (picker "Every crew + strip"); "We don't need crew drivers, change their traits to something else" (picker "Fit each one"); "for casino's hack, reduce 30 seconds to 15 seconds".
+- "Reserahc how open worlds and GTA like games ted to optimsie theeir games, and how roblox otpimised their heavy open words and apply to thsi game. it gets laggy when you have fights" (pickers: all four measures). [[70 Batches/2026-12-18 Bug Round Lift Crew Roles Optimisation|2026-12-18 Bug Round Lift Crew Roles Optimisation]]
 
 ## Player text and content
 - No dash as punctuation in player text (OBT rule, 2026-10-25, carried over). [[Player-Facing Text]]

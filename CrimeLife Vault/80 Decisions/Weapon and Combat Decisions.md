@@ -141,3 +141,9 @@ Claude's calls:
   - **Others' gun impacts:** past 250 studs or over 12 alive, the sound only. Your own rounds always show; tracers stay.
   - **OverheadFixedSize:** left as picked.
   [[70 Batches/2026-12-17 Fight Lag Camera Gaps Impact Cap|2026-12-17 Fight Lag Camera Gaps Impact Cap]]
+
+## 2026-12-18: own side, car gore, wounds
+- Your shots pass through your own crew and theirs through you (developer: "make my bullets noclip to the crew"); a rival's still hit.
+- An exploding car takes the head, arms and legs off every NPC it kills, riders and bystanders (picker "In the car + its blast").
+- Wounds and bruises sit flush on the body part they hit, never on hats, hair or backpacks (developer: "I want it ON the surface of the body").
+[[70 Batches/2026-12-18 Bug Round Lift Crew Roles Optimisation|2026-12-18 Bug Round Lift Crew Roles Optimisation]]

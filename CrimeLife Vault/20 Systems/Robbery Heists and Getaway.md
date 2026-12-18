@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, robbery, heist, economy, hud]
-updated: 2026-12-16
+updated: 2026-12-18
 sources: ["70 Batches/2026-11-17 Heist Layers.md", "70 Batches/2026-11-17 Known Issues Pass.md", "70 Batches/2026-11-17 Police and Wanted.md", "CrimeLifeRoblox/CityMerge/police/final-run.md", "70 Batches/2026-11-16 Robbery Systems Into City.md", "CrimeLifeRoblox/CityMerge/after-import.md", "CrimeLifeRoblox/CityMerge/phase3/final-run.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Getaway-Distance-Replaces-Claim-Zone.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Performance-Optimization-And-Unification.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Post-Move-Fixes-And-GUI-Polish.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Timer-Hourglass-And-Duffel-Upgrade-GUI.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Global-Notifications-And-Location-Status-Billboards.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Supplier-Dialogue-On-Shared-Billboard-Engine.md", "CrimeLifeRoblox/CrimeLife Vault/90 Reference/Original Prompts/RobberySystem/Getaway-Distance-Claim-And-GUI.md", "CrimeLifeRoblox/CrimeLife Vault/90 Reference/Original Prompts/RobberySystem/Performance-Optimization-And-Unification.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-2-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-2-review.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-4-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/progress.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-17-heist-layers/final-review.md", ".superpowers/sdd/2026-11-18-open-items-pass/task-5-report.md", ".superpowers/sdd/2026-11-18-open-items-pass/task-6-report.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -253,3 +253,8 @@ camera hugged lens up with its legs angled down). Old and new values in the batc
 - `SuppliesServer.computeDropCFrame` drops a carry at the carrier's spot when a wall is 2 studs ahead.
 - `HeistPolice`: a spawn side whose last steering path check found no way to a robber gets no new officers for `REACH_MEMORY` 20 s (B10, the Bank's inner side behind a gate).
 - `Bank.TeleportOutsideAfterFailedRobbery` anchored and non-collidable. [[70 Batches/2026-12-17 Robbery AI Crew Bag Limit Crew Feuds|2026-12-17 Robbery AI Crew Bag Limit Crew Feuds]]
+
+## 2026-12-18: casino lift cabs, upload 15 s
+- `CasinoShared.Config.UploadSeconds` 15 (was 30).
+- Both lift cabs (`Workspace.Lifts.CasinoTop`, `.CasinoUnder`) have a `Cab` model from one Sculta design (`Art/Props/CasinoLift/cab.sculta`, `build.sh`; Models 88589120445975 and 133585979030227): floor, panelled walls, ceiling with a lit panel, handrail; the top one also a front frame. The top cab fits a niche 2.84 deep (vault slabs to casino wall). The replaced Back / Side / Floor / Ceiling / Handrail parts are in `ServerStorage.CityQuarantine.Duplicates`; the old light slabs stay unseen for their SurfaceLights. The Lift script's `Frame`, `Panel`, `Indicators`, `Doors` are unchanged in role.
+- The underground doors and posts reach the floor (doors' `Shut` CFrames updated). `CasinoMain.CasinoVaultDoor.Seam` sinks with the slabs (`CasinoServer` leaves); its stacked duplicate is quarantined. [[70 Batches/2026-12-18 Bug Round Lift Crew Roles Optimisation|2026-12-18 Bug Round Lift Crew Roles Optimisation]]

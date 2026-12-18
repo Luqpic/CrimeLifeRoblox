@@ -1,0 +1,69 @@
+# Casino lift cab (2026-12-18, CrimeLife; developer: "The elevator on the casino is filled with gaps and holes, i need it
+# in a clean build. Use sculta to model the elevator using the existing elevator"; picker "Both cabs, one design").
+# Modelled on the underground cab (Workspace.Lifts.CasinoUnder): steel walls with sunk panels, a diamond-plate floor
+# (the floor's material is set in Studio), a ceiling with a lit panel in a recess, a handrail on the back and sides, a
+# front frame round the door opening. One closed shell: no gap between floor, walls and ceiling.
+# Units: studs. X across, Y from the door (-Y) to the back (+Y), Z up; the floor's top is Z 0. The parameters W, D, H
+# (inside width, depth, height), OW, OH (the door opening), TF, TB (the front frame's and back wall's thickness) and FT,
+# CT (the floor's and ceiling's) are set by build.sh for each cab, above this file: the top cab's niche is 2.84 deep
+# between the vault slabs and the casino wall, so its front and back are thin.
+t = 0.3            # side walls
+ft = FT
+ct = CT
+rec = 0.07         # panel recess depth
+m = 0.28           # panel margin
+
+# no two faces on one plane: the walls and the frame stand on the floor and stop under the ceiling; the frame and the
+# side walls meet edge to edge
+# the floor: under every wall
+Floor = box(W + 2 * t, D + TF + TB, ft, at=(0, (TB - TF) / 2, -ft / 2)) | bevel(top_rim, min(0.04, ft / 3))
+  | mat("floor", color=(0.62, 0.64, 0.68), metallic=0.8, roughness=0.45)
+
+# a wall slab with `cols` sunk panels on its inside face (two rows: below and above the rail)
+rail = 3.1
+lowerH = rail - 0.7
+upperH = H - rail - 0.8
+
+# back wall: inside face at Y = D/2
+_bp = (W - m * 4) / 3
+Back = box(W + 2 * t, TB, H, at=(0, D / 2 + TB / 2, H / 2))
+  | cut([box(_bp, rec * 2, lowerH, at=(-W / 2 + m + _bp / 2 + i * (_bp + m), D / 2, 0.35 + lowerH / 2)) for i in range(3)])
+  | cut([box(_bp, rec * 2, upperH, at=(-W / 2 + m + _bp / 2 + i * (_bp + m), D / 2, rail + 0.35 + upperH / 2)) for i in range(3)])
+  | mat("steel", color=(0.72, 0.74, 0.78), metallic=0.85, roughness=0.35)
+
+# side walls: inside faces at X = -W/2 and +W/2; one panel column when shallow, two when deep
+cols = 1 + floor(D / 4.2)
+_sp = (D - m * (cols + 1)) / cols
+def side(sx) = box(t, D, H, at=(sx * (W / 2 + t / 2), 0, H / 2))
+  | cut([box(rec * 2, _sp, lowerH, at=(sx * W / 2, -D / 2 + m + _sp / 2 + i * (_sp + m), 0.35 + lowerH / 2)) for i in range(cols)])
+  | cut([box(rec * 2, _sp, upperH, at=(sx * W / 2, -D / 2 + m + _sp / 2 + i * (_sp + m), rail + 0.35 + upperH / 2)) for i in range(cols)])
+  | mat("steel", color=(0.72, 0.74, 0.78), metallic=0.85, roughness=0.35)
+SideL = side(-1)
+SideR = side(1)
+
+# the ceiling over everything, a recess for the light
+lw = W * 0.62
+ld = D * 0.62
+Ceiling = box(W + 2 * t, D + TF + TB, ct, at=(0, (TB - TF) / 2, H + ct / 2))
+  | cut(box(lw, ld, 0.16, at=(0, 0, H)))
+  | mat("ceiling", color=(0.86, 0.87, 0.9), metallic=0.3, roughness=0.6)
+Light = box(lw - 0.12, ld - 0.12, 0.035, at=(0, 0, H + 0.0575))
+  | mat("light", color=(1.0, 0.96, 0.86), emissive=(1.0, 0.95, 0.82))
+
+# the front frame round the opening (OW x OH, centred): jambs and a lintel, flush with the walls' front
+jw = (W + 2 * t - OW) / 2
+Front = [box(jw, TF, H, at=(-(OW / 2 + jw / 2), -D / 2 - TF / 2, H / 2)),
+         box(jw, TF, H, at=(OW / 2 + jw / 2, -D / 2 - TF / 2, H / 2)),
+         box(OW + 0.02, TF, H - OH, at=(0, -D / 2 - TF / 2, OH + (H - OH) / 2))]
+  | mat("trim", color=(0.32, 0.33, 0.36), metallic=0.9, roughness=0.3)
+
+# the handrail: a bar along the back and both sides 0.25 off the walls, each run on two brackets into its wall
+hr = 0.09
+hz = rail
+hy = D / 2 - 0.25
+hx = W / 2 - 0.25
+_bar = tube([(-hx, -D / 2 + 0.6, hz), (-hx, hy, hz), (hx, hy, hz), (hx, -D / 2 + 0.6, hz)], r=hr)
+_bb = [cyl(0.05, 0.3, axis=y, at=(x, D / 2 - 0.13, hz)) for x in [-W / 3, W / 3]]
+_sb = [cyl(0.05, 0.3, axis=x, at=(sx * (W / 2 - 0.13), D / 2 - 1.1, hz)) for sx in [-1, 1]]
+_fb = [cyl(0.05, 0.3, axis=x, at=(sx * (W / 2 - 0.13), -D / 2 + 0.9, hz)) for sx in [-1, 1]]
+Handrail = _bar | add(union(_bb)) | add(union(_sb)) | add(union(_fb)) | mat("rail", color=(0.85, 0.7, 0.35), metallic=1.0, roughness=0.25)

@@ -12,3 +12,6 @@ Drawn by `tools/vfx/gore_textures.py`, uploaded with the Studio MCP `upload_imag
 | GoreSpray.png | rbxassetid://81829594914281 |
 | GoreStump.png | rbxassetid://91382507621086 |
 | GoreBruise.png | rbxassetid://131182268416708 |
+
+
+(2026-12-18: six padded copies were uploaded for Textures painted on the body, 84793789070605, 124946652949334, 130936351614808, 80612296709456, 105018815558126, 80361630592680; unused, the Texture approach was dropped: wounds stay Decals, see Injuries `place`.)

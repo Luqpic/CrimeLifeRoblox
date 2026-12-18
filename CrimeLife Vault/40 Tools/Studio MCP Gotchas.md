@@ -1,7 +1,7 @@
 ---
 type: tool
 tags: [tools, mcp, testing, gotchas]
-updated: 2026-12-17
+updated: 2026-12-18
 sources: ["docs/superpowers/plans/2026-09-23-persistence-phase-3.md (The medium)", "70 Batches/FPS System/FPS-Skins-Card-Detached-And-Palette-Expansion.md", "70 Batches/FPS System/Notification-Card-Fix-And-Weapon-HUD-Move.md", "70 Batches/FPS System/FPS-Hotbar-Icon-Clash-And-Drag-Drop-Feel.md", "70 Batches/FPS System/FPS-Quest-Givers-Law-Enforcement-Outfits.md", "70 Batches/FPS System/FPS-Skins-Card-Sticky-Fix-Responsive-Scale-Budget.md", ".superpowers/sdd/uploaded-asset-ids.md", "OBT Vault/40 Tools/Studio MCP Gotchas.md (generic parts)"]
 ---
 
@@ -148,3 +148,9 @@ Three `ProfileAdoption_Test` cases (a Police kill, and the two `CashService.hydr
 - `screen_capture` worked in Play this batch (the fingerprint panel, the how-to card). [[70 Batches/2026-12-16 Robbery Places Playtest and Polish|2026-12-16 Robbery Places Playtest and Polish]]
 
 - **Captures in Play (2026-12-17):** `screen_capture` ignores its camera arguments in Play (the game's camera wins): pin the client camera with `BindToRenderStep` at Last + 10 (Scriptable) and unbind after. It takes about 10 s, so slow a timed effect down for the photo. It does not show `AlwaysOnTop` BillboardGuis (switch them off for a photo; they draw in game). [[70 Batches/2026-12-17 Realistic Injuries Purple Gore Injury Clips Throwables|2026-12-17 Realistic Injuries Purple Gore Injury Clips Throwables]]
+
+## 2026-12-18
+- **The camera resets after every call:** `execute_luau` sets a Scriptable camera back to Custom when the call ends. Set the camera and measure inside one call.
+- **CollisionFidelity cannot be set from `execute_luau`** (the write fails; a pcall hides it). Imported MeshParts keep Default; `GetPartsInPart` then flags a neighbour 0.015 studs away. Measure extents instead.
+- **Sculta GLBs import 1:1 in studs** through `InsertService:LoadAsset` (a group Model): Sculta X becomes Roblox -X, Sculta Z (up) Roblox Y, Sculta Y Roblox Z (a rotation, not a mirror); each named part is a MeshPart in a `<name>_Node` Model.
+- **Sculta has no install on this Mac:** `npx -y sculta-3d eval --strict --scene --out x.glb --render x.png` works (WASM); a `+` list continuation over lines is an error (only `|` continues), and a stray mesh list is refused. [[70 Batches/2026-12-18 Bug Round Lift Crew Roles Optimisation|2026-12-18 Bug Round Lift Crew Roles Optimisation]]

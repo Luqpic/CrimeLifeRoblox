@@ -1,7 +1,7 @@
 ---
 type: trap
 tags: [trap, physics, character, humanoid, raycast]
-updated: 2026-12-17
+updated: 2026-12-18
 sources: ["[[2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]", "70 Batches/FPS System/FPS-Carried-Weapons-Absorbed-Hits.md", "70 Batches/FPS System/FPS-Clustered-Enemies-Stop-Attacking.md", "70 Batches/FPS System/Enemies-Climbing-Each-Other-And-Nameplate-Gap.md", "70 Batches/FPS System/FPS-Shotgun-Kill-Knockback.md", "70 Batches/FPS System/FPS-RPG-Gamepass-Launcher.md", "70 Batches/FPS System/FPS-Viewmodel-KeyframeSequence-Export.md", "70 Batches/FPS System/FPS-Knife-Bleed-Melee.md", "70 Batches/FPS System/FPS-Baton-Stun-Becomes-A-Stagger.md", "OBT Vault/50 Engine Traps/Physics and Character Traps.md (generic traps)", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-1-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-2-report.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -329,3 +329,15 @@ On an NPC, `CharacterAnimationController`'s generic path loads every child of `T
 - **Symptom:** a bandit hung anchored 1.4 studs above the ground, in Freefall.
 - **Cause:** far sleep anchored a "calm" NPC that was still falling.
 - **Fix:** `FarSleep.sleep` refuses an airborne body (Freefall, FallingDown, Ragdoll, Physics, Jumping, or falling faster than 4 studs/s); its owner asks again after it lands. [[70 Batches/2026-12-17 Robbery AI Crew Bag Limit Crew Feuds|2026-12-17 Robbery AI Crew Bag Limit Crew Feuds]]
+
+## A ragdoll that turns every part collidable props itself up on its accessories (2026-12-18)
+Switching `CanCollide` on for every descendant of a limp character includes the accessories: a scythe or a gun on the back dug into the floor and held a dead body upright (upper torso up-vector 1.00, hips leaning 30 degrees). Collide only the body parts (the character's direct BasePart children) and make accessories non-colliding.
+
+## A standing ragdoll with no push stays standing; a push alone slides it (2026-12-18)
+With knees limited to 5 degrees a limp R15 body balances on its feet: a 7 studs/s shove on the chest died away in 0.13 s, and a rotation about the feet mostly slid the whole body (feet sliding 0.5 to 0.9 studs) when it had to tip sideways over two feet. Lean it past the outer edge of the soles (CFrame steps of a few degrees, `BulkMoveTo`) and let gravity finish. A tip given in the death frame of a player is wiped by the client's last physics update: give it a beat later.
+
+## Limp bodies lean on whoever stands beside them (2026-12-18)
+A crew member a step behind propped the player's corpse at 30 to 48 degrees: the `Ragdoll` group collided with `EnemyCharacter` and `Players`. Set those pairs non-collidable once the groups exist.
+
+## Car drivers have CanQuery off; joints under a car die with it (2026-12-18)
+An NPC driver's parts have `CanQuery` false (shots hit the car), so any rule that reads CanQuery to mean "already cut" refuses them; use a tag. `CarHealth`'s `breakApart` destroys every joint under the car model, a seated NPC's too: lift riders out first. [[70 Batches/2026-12-18 Bug Round Lift Crew Roles Optimisation|2026-12-18 Bug Round Lift Crew Roles Optimisation]]

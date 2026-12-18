@@ -1,7 +1,7 @@
 ---
 type: open
 tags: [open-items, bugs, watch-list]
-updated: 2026-12-17
+updated: 2026-12-18
 sources: [".superpowers/sdd/2026-11-17-known-issues-pass/progress.md", ".superpowers/sdd/2026-11-17-police-and-wanted/progress.md", "CrimeLifeRoblox/CityMerge/police/final-run.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/*.md (Status lines and Notes)", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/*.md (Status lines and Notes)", "CrimeLifeRoblox/docs/superpowers/specs/2026-09-23-persistence-phase-3-design.md", "CrimeLifeRoblox/docs/superpowers/specs/2026-09-23-renown-phase-2-design.md", ".superpowers/sdd/2026-11-18-open-items-pass/open-items-closure.md", ".superpowers/sdd/2026-11-18-open-items-pass/progress.md", ".superpowers/sdd/2026-11-18-open-items-pass/task-1-report.md to task-6-report.md", ".superpowers/sdd/2026-11-20-admin-anim-thirdperson/progress.md", ".superpowers/sdd/2026-11-20-admin-anim-thirdperson/task-1-report.md to task-3-4-report.md", ".superpowers/sdd/2026-11-20-admin-anim-thirdperson/task-1-review.md, task-2-review.md, task-3-4-review.md, task-3-security-review.md", "CityMerge/after-import.md (2026-11-20 blocks)"]
 ---
 
@@ -10,6 +10,13 @@ sources: [".superpowers/sdd/2026-11-17-known-issues-pass/progress.md", ".superpo
 Harvested on 2026-11-14 (city items added the same day; 2026-11-15 items from [[2026-11-15 FPS Systems Into City]] added; 2026-11-16 items from [[2026-11-16 Robbery Systems Into City]]; 2026-11-17 items from [[2026-11-17 Police and Wanted]] and [[2026-11-17 Known Issues Pass]]; 2026-11-18 items from [[2026-11-18 Open Items Pass]]; 2026-11-20 items from [[2026-11-20 Admin Animations Third Person]]) from every change log whose `Status:` or Notes say not verified, needs a person, follow-up or later. Each item names its source; the date is the source's date. When an item closes, remove it here and say so in the batch note. Systems: [[Systems MOC]]. How to re-check: [[Regression Suite]].
 
 ## Needs the developer
+- **After the bug round, the casino lift and the optimisation (2026-12-18).** [[70 Batches/2026-12-18 Bug Round Lift Crew Roles Optimisation|2026-12-18 Bug Round Lift Crew Roles Optimisation]]
+  1. **Ride the casino lift** down and up after a casino robbery opens the vault: the new cabs, the doors now reaching the floor, the vault seam sinking with the slabs.
+  2. **Die a few times** (shot, a car, a fall): you should drop flat every time, your scythe included.
+  3. **A fight:** say if it feels smoother; lights now switch off past 160 studs (they fade in as you come near) and 22,769 small props cast no shadow. Say if anything looks dark or flat (`ShadowLOD` and `tools/optimise/shadow_fidelity_lod.luau` UNDO put any back).
+  4. **The new crew roles:** Fredo carries 40 % of the base bag, CJ throws smoke, Dom covers you; say if the numbers feel right.
+  5. **The duffel** at full size on the back; **wounds** on bodies in a fight; **a dialogue** with your crew near (they vanish while you talk).
+- **Open from this batch (Claude):** a real fight's frame rate before and after was not measurable (Studio held 22.7 fps unfocused); the lift was not ridden in Play; wounds were placed on a rig in Edit, not watched in a gunfight; no two-player run (another player's crew in your dialogue, their shots at your crew); six unused padded wound textures in the group's images.
 - **After the robbery AI, crew bag limit, feuds and physics batch (2026-12-17 night).** [[70 Batches/2026-12-17 Robbery AI Crew Bag Limit Crew Feuds|2026-12-17 Robbery AI Crew Bag Limit Crew Feuds]]
   1. **Paste the CREW DUFFELS X2 pass id** in `ReplicatedStorage.Monetization.Constants.Gamepasses` (key `CrewDuffelX2`; R$299 suggested, set your own price); the STORE tile reads COMING SOON until then.
   2. **A feud with a second player:** hit their crew (not on a plot): both should see CREW FEUD, orange outlines, both crews shout, KOs counted, bounties, WON / LOST after 30 s with no hits. Say if 30 s, $100 / $250 and 15 XP feel right.

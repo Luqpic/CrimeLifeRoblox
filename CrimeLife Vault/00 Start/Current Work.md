@@ -1,7 +1,7 @@
 ---
 type: reference
 tags: [start, in-progress]
-updated: 2026-12-17
+updated: 2026-12-18
 sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs Combat Stealth Gacha]]"]
 ---
 
@@ -9,6 +9,18 @@ sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs 
 
 **Read this first after a context compaction.** It holds the request in progress, every answer the developer gave, what is done and what is next. Update it after each step. When a part is finished, it moves to a batch note in `70 Batches/` and the line here says so.
 
+
+## Request (2026-12-18): bug round, casino lift in Sculta, crew roles, optimisation. DONE, saved (local file)
+Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-18 Bug Round Lift Crew Roles Optimisation|2026-12-18 Bug Round Lift Crew Roles Optimisation]]. Local file `Crimelife city .rbxl` (Studio id 93f1d95e); Claude saves after each verified part; never published.
+- [x] 1. Quick fixes: casino upload 30 to 15 s; duffel full size high on the back; my bullets pass through my crew (castRays, tag CrewSide). Saved.
+- [x] 2. Wounds on the body: never on accessories (Box-collision hair/hats/backpacks), flush on the hit face, inside its edges (Injuries `place`). A Texture approach was tried and dropped (MeshPart tiles do not follow studs). Saved.
+- [x] 3. Death: accessories (a scythe, a back gun) no longer collide when limp (the kickstand), limp bodies pass the living, a lean-over tip; 6 / 6 deaths flat. Saved.
+- [x] 4. Exploding car: `Injuries.blowApart`; cut pieces known by tag (drivers had CanQuery off); riders lifted out of the wreck. Saved.
+- [x] 5. Dialogue hides every crew (CrewSide) on your screen, plates, effects, outlines; the strip with the HUD. Saved.
+- [x] 6. Crew roles done; shake-off code removed. City 557 / 558 (ProfileGateway 5 s timeout flake). Saved.
+- [x] 7. Casino lift: one Sculta design, both cabs fitted to their spaces (top niche 2.84 deep), doors to the floor, the vault seam sinks; old pieces quarantined. Saved.
+- [x] 8. Optimisation: research; 22,769 props shadowless, 198 meshes Automatic, WorldLOD (lights by Range past 160, far characters shadowless); frame time not measurable (22.7 fps cap). Saved.
+- [x] 9. City 558 / 558, heist 791 / 0, vault, commit, push. Batch: [[70 Batches/2026-12-18 Bug Round Lift Crew Roles Optimisation|2026-12-18 Bug Round Lift Crew Roles Optimisation]]
 
 ## Request (2026-12-17, night): robbery AI round, crew bag limit + pass, crew feuds, physics audit. DONE
 Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-17 Robbery AI Crew Bag Limit Crew Feuds|2026-12-17 Robbery AI Crew Bag Limit Crew Feuds]]. Local file `Crimelife city .rbxl` (Studio id 93f1d95e); Claude saves after each verified part; never published.

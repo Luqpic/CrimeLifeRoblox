@@ -1,7 +1,7 @@
 ---
 type: trap
 tags: [trap, streaming, replication, network]
-updated: 2026-12-08
+updated: 2026-12-18
 sources: ["[[2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]", "CLAUDE.md (Known traps)", "70 Batches/FPS System/FPS-Monetization-Cosmetics-Spec.md", "70 Batches/FPS System/Notification-Blank-Card-ZIndexBehavior.md", "70 Batches/FPS System/FPS-RPG-Gamepass-Launcher.md", "70 Batches/FPS System/FPS-Persistence-Phase-3.md", "OBT Vault/50 Engine Traps/Streaming and Replication Traps.md (generic traps)", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -92,3 +92,6 @@ A client only has the streamed-in map, so raycasts for a far turf's floor miss. 
 
 ## A service that republishes from its own state overwrites a test write (2026-12-08)
 `TurfService` rewrites `OwnerId` from its own table each tick, so setting it on the Configuration from the server undoes itself. Test a holder's colours by setting the attribute on the client. [[70 Batches/2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew|2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]
+
+## A client-side property write hides the server's next equal write (2026-12-18)
+If this screen sets a replicated property (a Light's `Enabled` false) and the server later sets the same value, the client sees no change and no event: the client cannot learn the server's state and restores the wrong one (an alarm light came back on). For client-only level of detail, write a property the server never writes (`Range` 0 for map lights). [[70 Batches/2026-12-18 Bug Round Lift Crew Roles Optimisation|2026-12-18 Bug Round Lift Crew Roles Optimisation]]

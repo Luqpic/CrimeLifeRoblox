@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, combat, gore, ragdoll, npc, faces, animation]
-updated: 2026-12-17
+updated: 2026-12-18
 sources: ["CityScripts/ServerScriptService.Enemy.Scripts.Injuries.luau", "CityScripts/ReplicatedStorage.Combat.Gore.luau", "CityScripts/StarterPlayer.StarterPlayerScripts.GoreClient.luau", "CityScripts/ServerScriptService.Persistence.Scripts.GoreSetting.luau", "Blender/_skill/CrimeLife/Civilians/injury_clips.py"]
 ---
 
@@ -57,3 +57,8 @@ Realistic injuries on NPCs (enemies, police, civilians, guards, robbery workers,
 - 2026-12-17: built. [[2026-12-17 Realistic Injuries Purple Gore Injury Clips Throwables]]
 
 See [[Batch Log]].
+
+## 2026-12-18: marks on the body, cars blow NPCs apart
+- **Marks flush on the body (`place`):** wounds and bruises go on the body part only, flush (0.012) on the face the round hit, inside its edges (shrunk on a narrow face); on a non-box mesh (a dynamic head) on the hit point at `HEAD_MARK` 0.75 of the size. `outerHit` went: accessories have Box collision and the marks floated on those boxes.
+- **`Injuries.blowApart(humanoid, centre)`:** a dead NPC loses `BLOW_APART` (neck, shoulders, hips), thrown out at `BLOW_SPEED` 38. `Vehicles.CarHealth.explode` calls it for everyone its blast killed.
+- **A cut piece is known by `SeveredLimb`** (`sever`, `cuttable`), not by CanQuery: car drivers have CanQuery off on every part. [[70 Batches/2026-12-18 Bug Round Lift Crew Roles Optimisation|2026-12-18 Bug Round Lift Crew Roles Optimisation]]

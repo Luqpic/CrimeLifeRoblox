@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, combat, physics, ragdoll]
-updated: 2026-12-17
+updated: 2026-12-18
 sources: ["CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Baton-Stun-Becomes-A-Stagger.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Shotgun-Kill-Knockback.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-RPG-Gamepass-Launcher.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Upgrade-Button-Sounds-Recoil-Respawn-Hotbar-PFP-Landing.md", "CrimeLifeRoblox/CrimeLife Vault/90 Reference/Original Prompts/FPSSystem/FPS-Rifle-Enemy-Balance-Death-Camera-Cleanup.md", "CrimeLifeRoblox/CrimeLife Vault/90 Reference/Original Prompts/FPSSystem/FPS-Death-Screen-Stuck-Crowbar-Desync-Lean-Turning-Errors.md", "CrimeLifeRoblox/FPSSystem/Blaster/ShotResolver.luau"]
 ---
 
@@ -74,3 +74,8 @@ See [[Batch Log]].
 
 ## Recover into the crawl (2026-12-05 late)
 A character with attribute `CrawlNext` (set by `Enemy.Scripts.Downed` while it is still a ragdoll) is recovered into the Combat.Clips `Crawl` loop instead of a get-up clip: facing along the body, the hips `GETUP_HIPS_BEHIND.Crawl` 1.1 behind and `GETUP_HIPS_UP.Crawl` 0.5 up, the root let go after 0.05 s. `RagdollController.clipCache(humanoid)` shares the get-up tracks with `Downed` (one Crawl track per body). [[70 Batches/2026-12-05 Late Stomp Crawl Pose Finisher Sounds Pistol Walk|2026-12-05 Late Stomp Crawl Pose Finisher Sounds Pistol Walk]]
+
+## 2026-12-18: dead bodies fall
+- Only body parts (direct children of the character) are switched to collide when limp; accessories are made non-colliding. A scythe or a back-holstered gun used to dig into the floor and hold the dead body up.
+- The `Ragdoll` group does not collide with `EnemyCharacter` or `Players` (`separateFromLiving`, set once each group exists): a crew member beside you propped your body.
+- **Topple:** a dead body (not one flung or already low) is leant `TOPPLE_STEP` 8 degrees over the outer edge of its soles on the falling side and turned at `TOPPLE_RATE` 2.4 rad/s, `TOPPLE_AFTER` 0.15 s after death and every `TOPPLE_EVERY` 0.12 s (`TOPPLE_TRIES` 8) until the torso leans past `TOPPLE_LEAN` (up-vector 0.85). Direction: away from the Humanoid's `HitFrom`, else backward. Measured 6 / 6 flat in 1.5 s. [[70 Batches/2026-12-18 Bug Round Lift Crew Roles Optimisation|2026-12-18 Bug Round Lift Crew Roles Optimisation]]

@@ -64,3 +64,9 @@ Calls about the **Robbery System** place. The code is in [[Robbery Heists and Ge
 - A crew member's bag is a share of the place's base bag by rarity (Common 25 %, Rare 35 %, Epic 50 %, Legendary 75 %), x2 with CREW DUFFELS X2. It robs while below its cap, and its last take may top it over: every member can rob even at a small store.
 - Bag stakes: a dropped duffel within 45 studs of its owner is picked up by a crew member with room (what fits; the rest stays). A walk or grab that gets nowhere for 4 s is given up for 20 s.
 - Timed heist police skip a spawn side whose last path check found no way to a robber (20 s). [[70 Batches/2026-12-17 Robbery AI Crew Bag Limit Crew Feuds|2026-12-17 Robbery AI Crew Bag Limit Crew Feuds]]
+
+## 2026-12-18: casino lift, upload, duffel
+- The casino computers' upload is 15 s (developer: "for casino's hack, reduce 30 seconds to 15 seconds").
+- The worn duffel is full size, high on the back (picker "Full size, high on back").
+- The casino lift: both cabs one Sculta design, modelled on the underground cab (picker "Both cabs, one design"). Claude's calls: the underground cab keeps its own sliding doors and frame (now down to the floor); the top cab fits its 2.84-stud niche (thin front and back); the vault's seam sinks with the slabs.
+[[70 Batches/2026-12-18 Bug Round Lift Crew Roles Optimisation|2026-12-18 Bug Round Lift Crew Roles Optimisation]]
