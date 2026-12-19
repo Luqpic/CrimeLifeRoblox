@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, police, wanted, npc-ai, heists, hud]
-updated: 2026-12-16
+updated: 2026-12-19
 sources: ["[[2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]", "70 Batches/2026-11-17 Known Issues Pass.md", "70 Batches/2026-11-17 Police and Wanted.md", "70 Batches/2026-11-17 Police Slow Fill.md", "CrimeLifeRoblox/docs/superpowers/specs/2026-11-17-police-and-wanted-design.md", "CrimeLifeRoblox/docs/superpowers/plans/2026-11-17-police-and-wanted.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-17-police-and-wanted/progress.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-17-police-and-wanted/task-1-report.md to task-6-report.md", "CrimeLifeRoblox/CityMerge/police/final-run.md", "CrimeLifeRoblox/CityScripts/ReplicatedStorage.Wanted.Constants.luau", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-1-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-1-review.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-2-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/progress.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -200,3 +200,8 @@ Not built yet: a crew kill raising its owner's heat (planned in [[Crew Roster Pl
 
 ## The crew and the police that hurt you (2026-12-16)
 A player's crew fights any officer or guard that hurt them or a member in the last 10 s, stars or not ([[Crew]]); posted guards that fight the player are fair game before the robbery. An NPC that falls into the Bank's death pit dies (`DeathVolume`). Open: the Bank's inner timed police stood idle 28 to 39 studs from a robber at the vault door ([[Open Items]]). [[70 Batches/2026-12-16 Robbery Places Playtest and Polish|2026-12-16 Robbery Places Playtest and Polish]]
+
+## Police set, tackle, cuff scene (2026-12-19)
+- **Set:** template attributes AnimIdle / AnimWalk / AnimRun (PoliceAlertIdle, PoliceTacWalk, PoliceRun) and AnimIdleCalm / AnimWalkCalm on 51 rigs (Police, Armed Police, Security, GuardTemplate); Holster on Police and Armed Police. `EnemyAI.loadClips` loads the calm set and the weapon category's draw and holster (`CategoryClips`, grab and stow times); `EnemyAI.holsterGun` (quiet at spawn) and `setHolstered`; `GuardPost` holsters guards while nothing is wrong. A holstered officer walks its calm walk up to 1.6 x 14.5 studs/s. Test `PoliceAnims_Test`.
+- **Tackle:** `Arrests.tackleStep`, every think of an officer with its cuffs out (Chase too): TACKLE_CHANCE 0.3 every TACKLE_EVERY 2.5 s on a suspect fleeing faster than TACKLE_FLEE 8 at TACKLE_MIN..TACKLE_RUSH 3.5..22 studs; a sprint (RUSH_SPEED 26, RUSH_SECONDS 3) straight at the lead; the dive within TACKLE_MAX 8 (reach 14, PoliceTackle, the root lerped over TACKLE_FLIGHT); at TACKLE_IMPACT the suspect is staggered TACKLE_DOWN 1.8 s and pushed, then GetUpFront; TACKLE_COOLDOWN 8 per player. Test `Arrests_Test`.
+- **Cuff scene:** every cuffing: the officer SCENE_GAP 2.5 behind facing the same way, held (`moveLockUntil`), CuffGrabCop; the suspect CuffGrabbed for SCENE_SECONDS 3 under `ArrestClient.sceneShot` (a close-up of the face, the officer behind), then the Cuffed loop; the cuffs go on at SCENE_CLICK; the arrest prompt waits ARREST_PROMPT_AFTER 3.4. [[70 Batches/2026-12-19 Bug Round Tackle Cuffs Carry Crew Passive Car Doors|2026-12-19 Bug Round Tackle Cuffs Carry Crew Passive Car Doors]]

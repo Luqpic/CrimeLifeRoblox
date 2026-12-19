@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, weapons, animation, viewmodel]
-updated: 2026-12-17
+updated: 2026-12-19
 sources: ["CrimeLifeRoblox/FPSSystem/ViewmodelAnimations/README.md", "CrimeLifeRoblox/FPSSystem/ViewmodelAnimations/*.luau", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Viewmodel-*.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Melee-Viewmodel-Swing.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Baton-Viewmodel-Real-Mesh-Fix.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-AK47-Display-Fix-11-New-Guns-Integration.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -77,3 +77,6 @@ See [[Batch Log]].
 [[70 Batches/2026-12-17 Combat Camera Feedback Overhaul|2026-12-17 Combat Camera Feedback Overhaul]].
 - The viewmodel and its put-away now bind at Camera+3 (were +1), after `Combat.CameraFX`'s offset at +2, so the gun moves with a kicked or shaken view instead of jittering against it.
 - The motion callback's reload sounds (MagOut, MagIn, Charger) also call `CameraFX.reloadStep`.
+
+## Grips fitted to every gun (2026-12-19)
+`WeaponViewmodelMotion.fitGrips`: guns without their own authored family put the AK47's approved grips on their own box (`AK_BOX_CENTRE`, `AK_BOX_LENGTH`, `AK_GRIPS`; bullpup and top-feed further forward, `FIT_ALONG`); the donor rests had turned 23 rifle-skeleton guns' arms 60 to 100 degrees out (hands 2.6 to 3.9 studs off). APS rifle-handled. Test `ViewmodelGrips_Test` (both hands within 0.6 studs of the gun at rest). [[70 Batches/2026-12-19 Bug Round Tackle Cuffs Carry Crew Passive Car Doors|2026-12-19 Bug Round Tackle Cuffs Carry Crew Passive Car Doors]]

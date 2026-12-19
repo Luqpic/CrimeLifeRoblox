@@ -1,7 +1,7 @@
 ---
 type: decision
 tags: [decision, admin, animation, camera, third-person, workflow]
-updated: 2026-12-17
+updated: 2026-12-19
 sources: [".superpowers/sdd/2026-11-20-admin-anim-thirdperson/progress.md", ".superpowers/sdd/2026-11-20-admin-anim-thirdperson/admin-design.md", ".superpowers/sdd/2026-11-20-admin-anim-thirdperson/task-1-report.md", ".superpowers/sdd/2026-11-20-admin-anim-thirdperson/task-3-4-report.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -58,3 +58,8 @@ Related: [[Weapon and Combat Decisions]], [[Vault and Documentation Decisions]],
 
 ## Camera layering (2026-12-17, latest)
 Render-step order for the gameplay camera: CameraFX undo (Camera-2), ShoulderCamera (Camera-1), the default camera and AimAssist (Camera), CameraFX apply (Camera+2), the viewmodel and its put-away (Camera+3). Scripted shots sit at +10 and up and own the camera; CameraFX's undo guard stands aside for them. Details: [[Camera Authority]]. [[70 Batches/2026-12-17 Combat Camera Feedback Overhaul|2026-12-17 Combat Camera Feedback Overhaul]]
+
+## 2026-12-19
+- **Two-handed holds at the chest:** the R15 arm reaches 1.73 studs and its blocks cut the torso when the hands come in low, so every carry hold sits at the chest (hands 1.35 to 1.45 out, 1.2 to 1.35 forward); a carried item follows both hands through `CarryGrips`, not the Tool's Grip alone.
+- **Reuse before new:** the police and crew draw and holster use the player's `CategoryClips`; the tackle's fall is the ragdoll plus GetUpFront.
+- **Personality by parameters:** the 45 crew calm walks come from one gait generator with 15 styles and per-member changes, each on the treadmill audit. [[70 Batches/2026-12-19 Bug Round Tackle Cuffs Carry Crew Passive Car Doors|2026-12-19 Bug Round Tackle Cuffs Carry Crew Passive Car Doors]]

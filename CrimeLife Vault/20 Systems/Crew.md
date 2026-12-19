@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, crew, npc-ai, enemies]
-updated: 2026-12-18
+updated: 2026-12-19
 sources: ["[[2026-12-09 AI Combat Speed Movement Spectacle]]", "[[2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]", "[[2026-12-06 Crew B2 One Follower]]", "[[2026-12-06 Crew B3 Roster and Recruit Crate]]", "[[2026-12-06 Crew B4 Crew Menu]]", "[[2026-12-06 Crew B5 Training and Upgrades]]", "[[2026-12-06 Crew B6 Characters Looks Traits Abilities]]", "[[2026-12-07 Crew Icons]]", "[[2026-12-07 Night Real Names Idles Props Police Crew Polish]]", "[[Crew Roster Plan]]", "[[2026-12-09 Crew Weapon Animations]]", "CrimeLifeRoblox/CityScripts/ServerScriptService.Crew.CrewService.luau", "CrimeLifeRoblox/CityScripts/ServerScriptService.Crew.WeaponAnims.luau"]
 ---
 
@@ -276,3 +276,8 @@ Crew members take wounds, the limp, the aim penalty and the pain faces, but neve
 - **Shots pass your own side:** crew models carry the tag `CrewSide` (`CrewService.spawnMember`; Don Corleone's offer while it lasts). `Blaster.Utility.castRays` leaves out the shooter's side (a player's crew; a member's owner and crew), so the tracer, the server's hit and `EnemyAI`'s line of sight agree. A feud's rival crew still blocks and takes shots.
 - **Hidden in a dialogue:** `DialogModule` hides every `CrewSide` model on your screen (LocalTransparencyModifier, plates and effects off, attribute `TalkHidden` read by `CharacterOutlines`) and restores exactly that.
 - **No drivers:** Fredo (`Mumbles`) Bag man, trait `bag` 1.6 (`Config.bagShare` x the trait's bag: 40 %); CJ (`Rocket`) Street soldier (speed 1.15, accuracy 1.3, `ABILITY_OF` Blaze: smoke); Dom (`Nitro`) Bodyguard (hp 1.6, taunt, `ABILITY_OF` TankTina: covers you). Runner is THIEF; Bodyguard TANK and strong; Street soldier FIGHTER; the DRIVER kind is gone, as is the police-car shake-off. [[70 Batches/2026-12-18 Bug Round Lift Crew Roles Optimisation|2026-12-18 Bug Round Lift Crew Roles Optimisation]]
+
+## Passive mode, calm walks, car doors (2026-12-19)
+- **Passive** (`CrewService`, picker "Mirror you + any threat"): no fight, target, standoff or threat to the side and the owner holding no weapon (a Tool with the Blaster damage attribute: `CrewService._ownerArmed`): the weapon stays away walking too (`relax` and the tick's own `setHolstered`); robbing, finishing and falling back are never passive.
+- **Calm walks:** `Crew.Config.CALM_WALK` (45, `Blender/_skill/CrimeLife/Civilians/crew_walk_clips.py`: 15 styles, each member's own changes, a fixed spread), set as `AnimWalkCalm` at spawn; EnemyAI walks it while holstered, up to 23.2 studs/s, so it shows at the owner's pace.
+- **Doors:** a member sitting in a front seat swings that door open and pulls it shut (DoorShut); getting out, the door opens and shuts behind. [[70 Batches/2026-12-19 Bug Round Tackle Cuffs Carry Crew Passive Car Doors|2026-12-19 Bug Round Tackle Cuffs Carry Crew Passive Car Doors]]

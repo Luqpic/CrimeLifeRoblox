@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, vehicles, traffic, police, npc-ai, physics]
-updated: 2026-12-11
+updated: 2026-12-19
 sources: ["70 Batches/2026-12-04 Driving Feel Traffic Police Cars Ragdoll Civilians.md", "Studio: ServerScriptService.Traffic.*"]
 ---
 
@@ -67,3 +67,6 @@ NPC cars on the city's roads: traffic with a driver in every car, and police car
 
 ## Drivers hold the wheel (2026-12-11)
 Police and traffic drivers get the same steering IK as players (VehicleService `SteerLeft` / `SteerRight`, on for cars a screen watches) and lean back in DriveIdle (server, Action2 over the sit clip). Every NPC car runs the new chassis too (each corner's spring in 1/240 s steps, self-righting). [[70 Batches/2026-12-11 Driving Polish Reset Self-Righting Drive Animations|2026-12-11 Driving Polish Reset Self-Righting Drive Animations]]
+
+## Doors (2026-12-19)
+An officer getting out of a chase car opens the driver's door and leaves it open (`PoliceCars.getOut`, attribute DoorL). Traffic and police cars share the rigs' front doors ([[Vehicles and Garage]]). [[70 Batches/2026-12-19 Bug Round Tackle Cuffs Carry Crew Passive Car Doors|2026-12-19 Bug Round Tackle Cuffs Carry Crew Passive Car Doors]]

@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, ui, inventory, hotbar]
-updated: 2026-11-14
+updated: 2026-12-19
 sources: ["CLAUDE.md (Instance tree)", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Weapon-Pickups-And-Inventory-Integration.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Inventory-Button-Fix-And-Hotbar-Slot-Count.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Equip-Bug-Diagnosis-And-Inventory-Button.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Hotbar-Icon-Clash-And-Drag-Drop-Feel.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Inventory-Slot-Click-Sound-And-Hover-Outline.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Loadout-Slot-Hover-Outline.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Figma-UI-Bugfix-Pass-4.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/Enemy-Spread-Spawn-Rate-And-Slot-Click-Equip.md"]
 ---
 
@@ -55,3 +55,6 @@ A third-party "Custom Inventory" replaces the Roblox backpack: a 6-slot hotbar p
 - 2026-12-01: every weapon Tool's `TextureId` is the developer's Flow icon (`UI.WeaponIcons` holds the same ids by weapon name). [[2026-12-01 Weapon Icons and Gacha Card Ring]]
 
 See [[Batch Log]].
+
+## A carried supply takes no slot (2026-12-19)
+`InventoryController.SETTINGS` `newTool` skips Tools with `IsSupplyCarryTool`. Equipping a gun or weapon while carrying sets the item down first (`EquipService` -> `CarryState:SetDown`, at `CarryState.dropSpot`: 2 studs ahead, or the carrier's own spot at a wall); an unequip while carrying is still refused. Tests: `CarryStateSpec` SetDown. [[70 Batches/2026-12-19 Bug Round Tackle Cuffs Carry Crew Passive Car Doors|2026-12-19 Bug Round Tackle Cuffs Carry Crew Passive Car Doors]]

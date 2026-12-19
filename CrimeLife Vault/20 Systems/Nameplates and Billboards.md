@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, ui, billboard, nameplate]
-updated: 2026-12-11
+updated: 2026-12-19
 sources: ["70 Batches/2026-11-17 Known Issues Pass.md", "CLAUDE.md (Known traps)", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Enemy-Overhead-GUI-Integration.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Figma-UI-Bugfix-Pass-5.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Player-Nameplates-And-LevelUp-Fix.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Nameplate-Scaling-And-Death-Hud-Hide.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Shop-Polish-And-Denied-Feedback.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Quest-Overflow-And-Dead-Code-Removal.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/Enemies-Climbing-Each-Other-And-Nameplate-Gap.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Criminal-Ranks-Overhead-Health-Icons-Toast-Icons.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Weapon-Stat-Billboard-And-Cash-Upgrade-System.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Billboard-Scale-And-Cash-Drop-System.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Global-Notifications-And-Location-Status-Billboards.md", "CrimeLifeRoblox/CrimeLife Vault/90 Reference/Original Prompts/FPSSystem/FPS-Player-Overhead-GUI-Integration.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -83,3 +83,6 @@ A crew member wears the enemy plate renamed `CrewGUI`, reading "<OWNER>'S CREW".
 ## Crew level chip (2026-12-11 night)
 The crew plate shows "LV n" in the member's rarity colour left of the name (`CrewService.showLevel`; the name moved to
 X 0.6, width 0.76). Read back: chip 47 x 24 px, name 178 px, text fits. [[70 Batches/2026-12-11 Crew Levels Ryder Clips Car Hops Carry Grips Soft Alarm|2026-12-11 Crew Levels Ryder Clips Car Hops Carry Grips Soft Alarm]]
+
+## Outlines past the limit (2026-12-19)
+`CharacterOutlines` sorts bystanders (side "other") last, then by distance, so criminals, police, crew and players keep their outlines when civilians crowd the limit (6 / 6 among 31 near civilians). [[70 Batches/2026-12-19 Bug Round Tackle Cuffs Carry Crew Passive Car Doors|2026-12-19 Bug Round Tackle Cuffs Carry Crew Passive Car Doors]]

@@ -58,7 +58,19 @@
   "police": false,
   "stock": "Stock_Sedan",
   "rimR": 1.551,
-  "fbx": "SC_Sedan"
+  "fbx": "SC_Sedan",
+  "hinges": {
+   "L": [
+    -4.299,
+    2.6619,
+    4.9689
+   ],
+   "R": [
+    4.299,
+    2.6619,
+    4.703
+   ]
+  }
  },
  "Hatchback": {
   "front": [
@@ -119,7 +131,19 @@
   "police": false,
   "stock": "Stock_Hatchback",
   "rimR": 1.58,
-  "fbx": "SC_Hatchback"
+  "fbx": "SC_Hatchback",
+  "hinges": {
+   "L": [
+    -4.0325,
+    1.3653,
+    4.6726
+   ],
+   "R": [
+    4.0488,
+    1.3653,
+    4.6722
+   ]
+  }
  },
  "SUV": {
   "front": [
@@ -180,7 +204,19 @@
   "police": false,
   "stock": "Stock_SUV",
   "rimR": 1.75,
-  "fbx": "SC_SUV"
+  "fbx": "SC_SUV",
+  "hinges": {
+   "L": [
+    -4.07,
+    1.957,
+    5.3193
+   ],
+   "R": [
+    4.1164,
+    1.957,
+    5.3224
+   ]
+  }
  },
  "Pickup": {
   "front": [
@@ -241,7 +277,19 @@
   "police": false,
   "stock": "Stock_Pickup",
   "rimR": 1.899,
-  "fbx": "SC_Pickup"
+  "fbx": "SC_Pickup",
+  "hinges": {
+   "L": [
+    -3.848,
+    3.74,
+    6.011
+   ],
+   "R": [
+    3.971,
+    3.9,
+    6.018
+   ]
+  }
  },
  "Coupe": {
   "front": [
@@ -302,7 +350,19 @@
   "police": false,
   "stock": "Stock_Coupe",
   "rimR": 1.469,
-  "fbx": "SC_Coupe"
+  "fbx": "SC_Coupe",
+  "hinges": {
+   "L": [
+    -3.5918,
+    1.8,
+    3.9722
+   ],
+   "R": [
+    3.5918,
+    1.8,
+    3.9804
+   ]
+  }
  },
  "Muscle": {
   "front": [
@@ -363,7 +423,19 @@
   "police": false,
   "stock": "Stock_Muscle",
   "rimR": 1.454,
-  "fbx": "SC_Muscle"
+  "fbx": "SC_Muscle",
+  "hinges": {
+   "L": [
+    -3.6484,
+    0.95,
+    4.1958
+   ],
+   "R": [
+    3.5346,
+    0.95,
+    4.185
+   ]
+  }
  },
  "Supercar": {
   "front": [
@@ -414,7 +486,19 @@
   "police": false,
   "stock": "Stock_Supercar",
   "rimR": 1.404,
-  "fbx": "SC_Supercar"
+  "fbx": "SC_Supercar",
+  "hinges": {
+   "L": [
+    -3.3035,
+    1.8,
+    3.4587
+   ],
+   "R": [
+    3.3265,
+    1.8,
+    3.4
+   ]
+  }
  },
  "Van": {
   "front": [
@@ -475,7 +559,19 @@
   "police": false,
   "stock": "Stock_Van",
   "rimR": 1.674,
-  "fbx": "SC_Van"
+  "fbx": "SC_Van",
+  "hinges": {
+   "L": [
+    -4.433,
+    3.654,
+    4.6018
+   ],
+   "R": [
+    4.409,
+    3.654,
+    5.35
+   ]
+  }
  },
  "Taxi": {
   "front": [
@@ -536,7 +632,19 @@
   "police": false,
   "stock": "Stock_Taxi",
   "rimR": 1.566,
-  "fbx": "SC_Taxi"
+  "fbx": "SC_Taxi",
+  "hinges": {
+   "L": [
+    -3.986,
+    2.5539,
+    4.6371
+   ],
+   "R": [
+    3.986,
+    2.5539,
+    4.6477
+   ]
+  }
  },
  "BoxTruck": {
   "front": [
@@ -592,7 +700,19 @@
   "police": false,
   "stock": "Stock_BoxTruck",
   "rimR": 1.706,
-  "fbx": "SC_BoxTruck"
+  "fbx": "SC_BoxTruck",
+  "hinges": {
+   "L": [
+    -4.3478,
+    6.014,
+    6.037
+   ],
+   "R": [
+    4.3479,
+    6.014,
+    6.1284
+   ]
+  }
  },
  "PoliceCruiser": {
   "front": [
@@ -653,7 +773,19 @@
   "police": true,
   "stock": "Stock_PoliceCruiser",
   "rimR": 1.705,
-  "fbx": "SC_PoliceCruiser"
+  "fbx": "SC_PoliceCruiser",
+  "hinges": {
+   "L": [
+    -4.153,
+    3.1,
+    4.8663
+   ],
+   "R": [
+    4.1899,
+    3.1,
+    4.96
+   ]
+  }
  },
  "PoliceSUV": {
   "front": [
@@ -714,7 +846,19 @@
   "police": true,
   "stock": "Stock_PoliceSUV",
   "rimR": 1.886,
-  "fbx": "SC_PoliceSUV"
+  "fbx": "SC_PoliceSUV",
+  "hinges": {
+   "L": [
+    -4.256,
+    1.9013,
+    5.3172
+   ],
+   "R": [
+    4.256,
+    1.9013,
+    5.389
+   ]
+  }
  },
  "SWAT": {
   "front": [
@@ -775,7 +919,19 @@
   "police": true,
   "stock": "Stock_SWAT",
   "rimR": 1.684,
-  "fbx": "SC_SWAT"
+  "fbx": "SC_SWAT",
+  "hinges": {
+   "L": [
+    -4.166,
+    2.548,
+    5.4468
+   ],
+   "R": [
+    4.187,
+    2.548,
+    5.4455
+   ]
+  }
  },
  "Ambulance": {
   "front": [
@@ -836,7 +992,19 @@
   "police": false,
   "stock": "Stock_Ambulance",
   "rimR": 1.76,
-  "fbx": "SC_Ambulance"
+  "fbx": "SC_Ambulance",
+  "hinges": {
+   "L": [
+    -4.41,
+    5.3016,
+    5.6607
+   ],
+   "R": [
+    4.448,
+    5.3016,
+    5.64
+   ]
+  }
  },
  "Limo": {
   "front": [
@@ -897,7 +1065,19 @@
   "police": false,
   "stock": "Stock_Limo",
   "rimR": 1.642,
-  "fbx": "SC_Limo"
+  "fbx": "SC_Limo",
+  "hinges": {
+   "L": [
+    -3.8876,
+    6.8,
+    5.264
+   ],
+   "R": [
+    3.8711,
+    6.8,
+    4.5558
+   ]
+  }
  },
  "Offroad": {
   "front": [
@@ -958,7 +1138,19 @@
   "police": false,
   "stock": "Stock_Offroad",
   "rimR": 1.922,
-  "fbx": "SC_Offroad"
+  "fbx": "SC_Offroad",
+  "hinges": {
+   "L": [
+    -3.59,
+    1.639,
+    5.707
+   ],
+   "R": [
+    3.662,
+    1.639,
+    5.607
+   ]
+  }
  },
  "TowTruck": {
   "front": [
@@ -1014,7 +1206,19 @@
   "police": false,
   "stock": "Stock_TowTruck",
   "rimR": 2.095,
-  "fbx": "SC_TowTruck"
+  "fbx": "SC_TowTruck",
+  "hinges": {
+   "L": [
+    -4.517,
+    6.169,
+    5.941
+   ],
+   "R": [
+    4.496,
+    6.169,
+    5.941
+   ]
+  }
  },
  "Armored": {
   "front": [
@@ -1075,7 +1279,19 @@
   "police": false,
   "stock": "Stock_Armored",
   "rimR": 1.879,
-  "fbx": "SC_Armored"
+  "fbx": "SC_Armored",
+  "hinges": {
+   "L": [
+    -3.9206,
+    3.905,
+    4.8
+   ],
+   "R": [
+    3.9206,
+    3.905,
+    4.8
+   ]
+  }
  },
  "PoliceUnmarked": {
   "front": [
@@ -1136,7 +1352,19 @@
   "police": true,
   "stock": "Stock_PoliceUnmarked",
   "rimR": 1.804,
-  "fbx": "SC_PoliceUnmarked"
+  "fbx": "SC_PoliceUnmarked",
+  "hinges": {
+   "L": [
+    -4.004,
+    2.9,
+    4.8025
+   ],
+   "R": [
+    4.136,
+    2.9,
+    4.8025
+   ]
+  }
  },
  "Luxury": {
   "front": [
@@ -1197,6 +1425,18 @@
   "police": false,
   "stock": "Stock_Luxury",
   "rimR": 1.804,
-  "fbx": "SC_Luxury"
+  "fbx": "SC_Luxury",
+  "hinges": {
+   "L": [
+    -4.004,
+    2.9,
+    4.79
+   ],
+   "R": [
+    4.136,
+    2.9,
+    4.797
+   ]
+  }
  }
 }

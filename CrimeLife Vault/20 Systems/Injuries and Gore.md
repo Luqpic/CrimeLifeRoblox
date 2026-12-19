@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, combat, gore, ragdoll, npc, faces, animation]
-updated: 2026-12-18
+updated: 2026-12-19
 sources: ["CityScripts/ServerScriptService.Enemy.Scripts.Injuries.luau", "CityScripts/ReplicatedStorage.Combat.Gore.luau", "CityScripts/StarterPlayer.StarterPlayerScripts.GoreClient.luau", "CityScripts/ServerScriptService.Persistence.Scripts.GoreSetting.luau", "Blender/_skill/CrimeLife/Civilians/injury_clips.py"]
 ---
 
@@ -62,3 +62,6 @@ See [[Batch Log]].
 - **Marks flush on the body (`place`):** wounds and bruises go on the body part only, flush (0.012) on the face the round hit, inside its edges (shrunk on a narrow face); on a non-box mesh (a dynamic head) on the hit point at `HEAD_MARK` 0.75 of the size. `outerHit` went: accessories have Box collision and the marks floated on those boxes.
 - **`Injuries.blowApart(humanoid, centre)`:** a dead NPC loses `BLOW_APART` (neck, shoulders, hips), thrown out at `BLOW_SPEED` 38. `Vehicles.CarHealth.explode` calls it for everyone its blast killed.
 - **A cut piece is known by `SeveredLimb`** (`sever`, `cuttable`), not by CanQuery: car drivers have CanQuery off on every part. [[70 Batches/2026-12-18 Bug Round Lift Crew Roles Optimisation|2026-12-18 Bug Round Lift Crew Roles Optimisation]]
+
+## No gore on corpses (2026-12-19)
+`Injuries.KILL_GRACE` 0.3 s: `npcBody` refuses a body dead longer than that (`DiedAt`, server time, set once by `RagdollController.markCorpse`), so hits, blasts, blowApart, finishers and bumps leave corpses alone (the way in was a car's dead riders blown apart). The killing blow's own cuts still land. Test `Injuries_Test` "a corpse is left alone". [[70 Batches/2026-12-19 Bug Round Tackle Cuffs Carry Crew Passive Car Doors|2026-12-19 Bug Round Tackle Cuffs Carry Crew Passive Car Doors]]

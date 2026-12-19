@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, vehicles, garage, ui]
-updated: 2026-12-18
+updated: 2026-12-19
 sources: ["[[2026-12-11 Driving Polish Reset Self-Righting Drive Animations]]", "[[2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]", "70 Batches/2026-12-03 Civilians Round 2 Weapons Cars.md", "70 Batches/2026-12-01 Big Batch Cinematic Crates Cars Puzzles Optimisation.md", "OBT studio-mirror/ReplicatedStorage/Vehicles/Chassis.lua (ported)"]
 ---
 
@@ -123,3 +123,8 @@ old way in and out. [[70 Batches/2026-12-11 Crew Levels Ryder Clips Car Hops Car
 
 ## 2026-12-18: exploding cars
 `CarHealth.explode` lifts NPC riders out of the car model before `breakApart` (which destroys every joint under the car), Debris 6 s, and calls `Injuries.blowApart` on every NPC the blast killed (riders and bystanders). [[70 Batches/2026-12-18 Bug Round Lift Crew Roles Optimisation|2026-12-18 Bug Round Lift Crew Roles Optimisation]]
+
+## Rims on the car's own tyre; front doors (2026-12-19)
+- **Rims:** `CarLook.setRims` keeps the car's own wheel and puts a pack style on as a welded, massless `<corner>_RimFace` sized to the wheel's pocket (RIM_POCKET 0.62, RIM_FIT 0.97, RIM_DEPTH 0.08, RIM_PROUD 0.05); Stock removes them (the pack wheels were all rim with a hairline tyre). Test `CarRims_Test`.
+- **Front doors:** every rig has `DoorL` / `DoorR` (the body's texture: `CarLook` paints them) on Motor6D `DoorHinge<side>` from the Body at the door's front edge, each with its `DoorGlass<side>`; rig attribute `Doors` "LR". Cut in Blender (`Art/Cars/Sculta/to_fbx.py` `cut_doors`: the front side window's span clipped to the front seat, floor + 0.3 to the window top, the side wall outside |x| 2.4), put on the installed rigs by `Art/Cars/add_doors.luau` (`rig_cars.luau` builds them on a rebuild). The car's attribute `Door<side>` (true open) is what every screen swings (`VehicleClient`, 65 degrees out over 0.35 s, the cars it watches).
+- **In and out with a door** (`SeatHop`): a seat beside a door (`SeatHop.doorFor`) is got into by standing at the door (`DoorBeat` "open", DoorOpen<side>, the door swings at OPEN_PULL 0.4 s), OBT's hop at OPEN 0.8 s, then DoorShut<side> seated (shut at SHUT_AT); out: DoorPush<side> (open at PUSH_AT), the climb out at PUSH 0.5 s, shut DOOR_CLOSE 0.5 s after it lands. Rear seats keep the hop. The wheel hands let go while the driver's door is open. Crew members' doors swing as they sit in and get out (DoorShut on the member); police leave the driver's door open when they get out. Test `CarDoors_Test`. [[70 Batches/2026-12-19 Bug Round Tackle Cuffs Carry Crew Passive Car Doors|2026-12-19 Bug Round Tackle Cuffs Carry Crew Passive Car Doors]]

@@ -1,7 +1,7 @@
 ---
 type: decision
 tags: [decision, vehicles, traffic, police, civilians]
-updated: 2026-12-11
+updated: 2026-12-19
 sources: ["The developer's pickers, 2026-12-04: [[90 Reference/Original Prompts/Tycoon/2026-12-04 Driving Feel Traffic Police Cars Ragdoll Civilians|the prompt]]"]
 ---
 
@@ -68,3 +68,7 @@ Two machines each simulating one of two colliding cars cannot make them push eac
 - Picker "The OBT way": hop in with an arc, dip and bounce, calm sit with both hands on the wheel, climb out over the side; the lean, look-back and boost layers went.
 - The hop and climb stay off until all four clips exist (no half-animated hop in the rest pose).
 - A stopped car stays pass-through while a person is inside it. [[70 Batches/2026-12-11 Ryder Crew Jumps Street Originals Soft Alarm Car Unstick OBT Driving Carry|2026-12-11 Ryder Crew Jumps Street Originals Soft Alarm Car Unstick OBT Driving Carry]]
+
+## 2026-12-19
+- **Front doors cut from the bodies** (picker "Cut real front doors that swing", over the 2026-12-11 design review's "no door seams" for these two panels only): the doors and their windows swing on Motor6Ds, every screen animates them from the car's `Door<side>` attribute; rear seats keep OBT's hop.
+- **Rims as a face:** a rim style sits on the car's own tyre rather than replacing the wheel. [[70 Batches/2026-12-19 Bug Round Tackle Cuffs Carry Crew Passive Car Doors|2026-12-19 Bug Round Tackle Cuffs Carry Crew Passive Car Doors]]

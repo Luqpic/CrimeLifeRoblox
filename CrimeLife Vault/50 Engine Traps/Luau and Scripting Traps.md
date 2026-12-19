@@ -1,7 +1,7 @@
 ---
 type: trap
 tags: [trap, luau, scripting, signals]
-updated: 2026-12-17
+updated: 2026-12-19
 sources: ["[[2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]", ".superpowers/sdd/2026-11-17-police-and-wanted/task-1-report.md", ".superpowers/sdd/2026-11-17-police-and-wanted/task-2-report.md", ".superpowers/sdd/2026-11-17-police-and-wanted/task-4-report.md", "docs/superpowers/plans/2026-09-23-persistence-phase-3.md (The medium)", "70 Batches/FPS System/FPS-Spraypaint-Phase-2.md", "70 Batches/FPS System/FPS-Persistence-Phase-3.md", "70 Batches/FPS System/Notification-Queue-While-Panel-Open.md", "70 Batches/Robbery System/Puzzle-Prompt-Guard-Cash-Logo-And-GUI-Fades.md", "70 Batches/FPS System/FPS-Knife-Bleed-Melee.md", "70 Batches/FPS System/FPS-New-Guns-Missing-MuzzleAttachment-Fix.md", "70 Batches/FPS System/FPS-Enemy-Search-State-Spin-Fix.md", "70 Batches/Robbery System/Performance-Optimization-And-Unification.md", "OBT Vault/50 Engine Traps/Luau and Scripting Traps.md (generic traps)", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -272,3 +272,10 @@ A module's `task.spawn` runs in the calling script's context: when that Script i
 
 ## EnemyAI never re-picks an NPC target mid-fight (2026-12-17 night)
 `EnemyAI:_preferBetterTarget` returns early for a non-police NPC already on a Model target, so a crew member keeps its first NPC target until it drops; a `rank` hook only acts at the moment of picking. Re-targeting a crew member mid-fight is `CrewService.spreadStep`'s job (once a second). [[70 Batches/2026-12-17 Robbery AI Crew Bag Limit Crew Feuds|2026-12-17 Robbery AI Crew Bag Limit Crew Feuds]]
+
+## 2026-12-19
+- **Studio auto-update force-quits every Studio window:** save often; reopen with `open -a /Applications/RobloxStudio.app "<file>"` (the place id changes).
+- **start_stop_play stuck ("Start play hasn't finished yet"):** `StudioTestService:ExecutePlayModeAsync({})` from Edit (task.spawn), `StudioTestService:EndTest("done")` from Server; the first try after an EndTest often fails, retry.
+- **The plugin's require is cached:** after editing a ModuleScript, an Edit execute_luau require (and a unit run from there) can see the old copy; run suites in Play from a Script.
+- **Studio caches an animation's updated version:** `upload_anims.py --update` keeps the id, but the session still plays the old clip; a new id to check it at once.
+- **Blender EXACT booleans** can return nothing or a no-op on a body with self-touching parts: retry with the cutter nudged and `use_self`; never accept a result that lost most of the mesh. [[70 Batches/2026-12-19 Bug Round Tackle Cuffs Carry Crew Passive Car Doors|2026-12-19 Bug Round Tackle Cuffs Carry Crew Passive Car Doors]]

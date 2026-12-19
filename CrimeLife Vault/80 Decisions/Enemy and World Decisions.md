@@ -124,3 +124,7 @@ Calls about enemies, NPCs and how the player moves. The code is in [[Enemies and
 - Far buildings "Mix everywhere, kept loaded": the buildings that change at night are SLIM off and Persistent (139); landmarks keep SLIM.
 - No new lights (the developer's rule): the map's 23 road light planes (shipped switched off) and its 336 lamps are the night's lights.
 - Z-fighting: buildings and the skyline held to 0.2 studs (`ZFight.FAR_GAP` 0.19), the rest of the world to 0.06 (Claude's call: the report was the buildings, seen from afar). [[70 Batches/2026-12-18 Neon Night Ambience Revamp|2026-12-18 Neon Night Ambience Revamp]]
+
+## 2026-12-19
+- **Guns away until needed:** police, armed police and guards walk and stand with the gun holstered and draw on a threat; crew mirror the owner and any threat (picker).
+- **The tackle** only on a suspect running away at 1-2 stars, 30 % a roll every 2.5 s; every arrest gets the 3 s cuff close-up. [[70 Batches/2026-12-19 Bug Round Tackle Cuffs Carry Crew Passive Car Doors|2026-12-19 Bug Round Tackle Cuffs Carry Crew Passive Car Doors]]

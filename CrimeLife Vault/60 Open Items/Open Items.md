@@ -10,6 +10,13 @@ sources: [".superpowers/sdd/2026-11-17-known-issues-pass/progress.md", ".superpo
 Harvested on 2026-11-14 (city items added the same day; 2026-11-15 items from [[2026-11-15 FPS Systems Into City]] added; 2026-11-16 items from [[2026-11-16 Robbery Systems Into City]]; 2026-11-17 items from [[2026-11-17 Police and Wanted]] and [[2026-11-17 Known Issues Pass]]; 2026-11-18 items from [[2026-11-18 Open Items Pass]]; 2026-11-20 items from [[2026-11-20 Admin Animations Third Person]]) from every change log whose `Status:` or Notes say not verified, needs a person, follow-up or later. Each item names its source; the date is the source's date. When an item closes, remove it here and say so in the batch note. Systems: [[Systems MOC]]. How to re-check: [[Regression Suite]].
 
 ## Needs the developer
+- **After the bug round, tackle, cuffs, carry, crew passive and car doors (2026-12-19).** [[70 Batches/2026-12-19 Bug Round Tackle Cuffs Carry Crew Passive Car Doors|2026-12-19 Bug Round Tackle Cuffs Carry Crew Passive Car Doors]]
+  1. **Get in and out of a car** (yours and a friend's seat): stand at the door, it opens, you hop in and pull it shut; F to push it open and climb out. Say if the door swings too far (65 degrees) or the open feels short.
+  2. **Run from the police at 1-2 stars:** about 3 in 10 officers sprint and dive at you; then every arrest shows the 3 s close-up. Say if 30 % or the dive range (8 studs) feel right.
+  3. **Carry each supply** (food box, barrel, ATM, camera, gold bar, jewel): its own pick-up and hold; tell me any that floats or looks off on your avatar. The gold bar's mesh does not load in the local file (asset permission): check it in the published game.
+  4. **Walk with your crew unarmed:** guns away, each member's own calm walk; draw a gun and theirs come out.
+  5. **Police on patrol and guards:** guns away until something happens.
+- **Open from this batch (Claude):** phones not checked (the cuff close-up); a second player watching carries and doors not checked; crew get into a seat by appearing in it (the door swings, they pull it shut); the other 19 cars' doors were checked by `CarDoors_Test`, not walked; reloads in first person not captured.
 - **After the neon night (2026-12-18 night).** [[70 Batches/2026-12-18 Neon Night Ambience Revamp|2026-12-18 Neon Night Ambience Revamp]]
   1. **Look at the night** (admin F2, SERVER, NIGHT): the sky, the lit buildings, the landmarks, the road washes. Say if it is too purple or too dark anywhere; the Hood's magenta road wash is the strongest (one number in the build).
   2. **Far buildings** from the spawn and a rooftop: they should glow at night, and the slab and trim flicker should be gone.

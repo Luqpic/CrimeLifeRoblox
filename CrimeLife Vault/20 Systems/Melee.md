@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, melee, combat]
-updated: 2026-12-17
+updated: 2026-12-19
 sources: ["CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Knife-Bleed-Melee.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Baton-Stun-Becomes-A-Stagger.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Melee-Shop-View-And-Bleed-Effect.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Melee-Hit-And-LevelUp-VFX.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Crowbar-*.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Weaponary-Melee-Display-Fixes-And-Baton.md", "CrimeLifeRoblox/FPSSystem/Blaster/ShotResolver.luau", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-3-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-3-review.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/progress.md"]
 ---
 
@@ -135,3 +135,6 @@ Crowbar Hit 111155812664366 (the axe's old one; the shop's, `EnemyTemplates.Thug
 - **Heavy:** the release lunges ("heavySwing"). `MeleeController.heavyShot` marks the shot so its hit lands as "meleeHeavyHit".
 - **Hit or miss:** a hit gets a kick, an FOV punch, a shake and a hit-stop (45 / 80 ms); a miss gets only the swing.
 - **Guard:** block and parry cues on your guard play "block" / "parry". Your swing bouncing off a guard within 0.7 s plays "swingBlocked". A stagger (`IsRagdolled`) plays "stagger". `CameraFX.lastSwingAt` tells these apart.
+
+## First-person finisher camera (2026-12-19)
+`FinisherClient`'s side shot takes the pair's direction and midpoint at the start (`dir`, `mid`) instead of following them, so a thrown body no longer swings the camera round and the player's body no longer faces it (0.99 -> 0.08). [[70 Batches/2026-12-19 Bug Round Tackle Cuffs Carry Crew Passive Car Doors|2026-12-19 Bug Round Tackle Cuffs Carry Crew Passive Car Doors]]

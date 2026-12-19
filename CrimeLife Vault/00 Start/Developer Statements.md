@@ -355,6 +355,12 @@ The full wording of each request is in [[Original Prompts]]; every picker answer
 - "Ensure tehre's a night toggle in admin for testing purposes" (picker "Jump to midnight only").
 - "I notice the buildings have some z-fighting" (mid-batch). [[70 Batches/2026-12-18 Neon Night Ambience Revamp|2026-12-18 Neon Night Ambience Revamp]]
 
+## Bug round, tackle, cuffs, carry, crew passive, viewmodels, car doors (2026-12-19)
+- "Fix the part wehre when I hold an item, tehre's liek a new slot on my loadout. Also I can't equip guns or weapons when I am holding an item" (picker "Set it down, gun out"); "I don't see tyres when I buy new rims"; "Gore system still apply to corpse"; "they would no clip and drop to bewlo teh world"; "in first person and do a finisher, my player is facing teh camera"; "prioritise highlighst for criminals, police, crew and player" (picker "Civilians first, then the farthest").
+- "police tackling a player down and arrest, they have a chance" (picker "Fleeing at 1-2 stars, 30%"); "a cutscene ... grab ypur hands and put on a handcuffs, with a close up of your face and teh polce hbehind you" (picker "Every arrest, about 3 s").
+- "animation for when a player tries to carry each supplying objects" (picker "Own pick-up + own hold each"); "a police set ... walk without a gun (when in passive mode) and only draw out their guns when they need to (same for security)" (picker "Own full set via the skill").
+- "each crew member for a passive mode where tehy don't use guns" (pickers "Own calm walk for every member", "Mirror you + any threat"); "Fix all teh viewmodel animation for all weapons" (picker "Audit every weapon, you judge"); "open doors and get in and get out from teh vehicles" (picker "Cut real front doors that swing"). [[70 Batches/2026-12-19 Bug Round Tackle Cuffs Carry Crew Passive Car Doors|2026-12-19 Bug Round Tackle Cuffs Carry Crew Passive Car Doors]]
+
 ## Player text and content
 - No dash as punctuation in player text (OBT rule, 2026-10-25, carried over). [[Player-Facing Text]]
 - Keep blood non-realistic; ask before anything that could raise the maturity label. [[Content Maturity Rules]] (2026-12-17: stylised purple gore on NPCs chosen, with a Gore setting.)

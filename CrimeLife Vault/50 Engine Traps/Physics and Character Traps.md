@@ -1,7 +1,7 @@
 ---
 type: trap
 tags: [trap, physics, character, humanoid, raycast]
-updated: 2026-12-18
+updated: 2026-12-19
 sources: ["[[2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]", "70 Batches/FPS System/FPS-Carried-Weapons-Absorbed-Hits.md", "70 Batches/FPS System/FPS-Clustered-Enemies-Stop-Attacking.md", "70 Batches/FPS System/Enemies-Climbing-Each-Other-And-Nameplate-Gap.md", "70 Batches/FPS System/FPS-Shotgun-Kill-Knockback.md", "70 Batches/FPS System/FPS-RPG-Gamepass-Launcher.md", "70 Batches/FPS System/FPS-Viewmodel-KeyframeSequence-Export.md", "70 Batches/FPS System/FPS-Knife-Bleed-Melee.md", "70 Batches/FPS System/FPS-Baton-Stun-Becomes-A-Stagger.md", "OBT Vault/50 Engine Traps/Physics and Character Traps.md (generic traps)", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-1-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-2-report.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -341,3 +341,10 @@ A crew member a step behind propped the player's corpse at 30 to 48 degrees: the
 
 ## Car drivers have CanQuery off; joints under a car die with it (2026-12-18)
 An NPC driver's parts have `CanQuery` false (shots hit the car), so any rule that reads CanQuery to mean "already cut" refuses them; use a tag. `CarHealth`'s `breakApart` destroys every joint under the car model, a seated NPC's too: lift riders out first. [[70 Batches/2026-12-18 Bug Round Lift Crew Roles Optimisation|2026-12-18 Bug Round Lift Crew Roles Optimisation]]
+
+## 2026-12-19
+- **Same-priority tracks blend by weight:** Movement's legs layer (IdleLegs etc.) plays at Action4 under any held Tool, so a full-body Action4 one-shot came out at half depth; give the one-shot a large weight (50).
+- **A Tool's Grip fits one pose:** through a pick-up the hand turns and the item swings through the legs and floor; set the RightGrip's C1 each frame from both hands instead (`CarryGrips`).
+- **A scripted `Humanoid:Move` is overridden** by the ControlModule every frame in a test: hold the key (user_keyboard_input) instead.
+- **The Corpse group must collide with the world:** off with Default, client-owned cut pieces fell through the floor.
+- **`Model:GetBoundingBox()` is the model's own axes:** for a turned model, size.Y is not its height; measure part corners. [[70 Batches/2026-12-19 Bug Round Tackle Cuffs Carry Crew Passive Car Doors|2026-12-19 Bug Round Tackle Cuffs Carry Crew Passive Car Doors]]

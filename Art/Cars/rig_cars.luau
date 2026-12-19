@@ -174,6 +174,41 @@ for blendName, s in spec do
 	glass.Parent = car
 	weld(chassis, glass)
 
+	-- the front doors (2026-12-19, to_fbx.py cut_doors; the same as add_doors.luau did to the installed rigs): Door<side>
+	-- on a Motor6D DoorHinge<side> from the Body at s.hinges[side], its window welded on; VehicleClient swings them
+	local sides = {}
+	for _, side in { "L", "R" } do
+		local d = imp:FindFirstChild("Door" .. side) :: MeshPart?
+		local h = s.hinges and s.hinges[side]
+		if d and h then
+			local door = d:Clone()
+			door.CFrame = T * d.CFrame
+			door.Anchored, door.CanCollide, door.CanTouch, door.CanQuery, door.Massless = false, false, false, true, true
+			door.TextureID = factory
+			door.RenderFidelity = Enum.RenderFidelity.Precise
+			door.Parent = car
+			local at = CFrame.new(conv(h))
+			local motor = Instance.new("Motor6D")
+			motor.Name = "DoorHinge" .. side
+			motor.Part0, motor.Part1 = body, door
+			motor.C0 = body.CFrame:ToObjectSpace(at)
+			motor.C1 = door.CFrame:ToObjectSpace(at)
+			motor.Parent = door
+			local dg = imp:FindFirstChild("DoorGlass" .. side) :: MeshPart?
+			if dg then
+				local g = dg:Clone()
+				g.CFrame = T * dg.CFrame
+				bare(g)
+				g.Material, g.Color, g.Transparency = glass.Material, glass.Color, glass.Transparency
+				g.Reflectance, g.CastShadow, g.RenderFidelity = 0.05, false, Enum.RenderFidelity.Precise
+				g.Parent = door
+				weld(door, g)
+			end
+			table.insert(sides, side)
+		end
+	end
+	car:SetAttribute("Doors", table.concat(sides, ""))
+
 	-- the lamp lenses (2026-12-10, the Sculta cars): one clear part over every lamp. SmoothPlastic, mostly see-through:
 	-- Glass material refracts and reads as white plastic over a lamp
 	local lens = imp:FindFirstChild("Lens") :: MeshPart?
