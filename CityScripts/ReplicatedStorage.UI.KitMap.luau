@@ -212,7 +212,21 @@ return {
 		{ "Hint", "PillGold" },
 	},
 	MinimapGui = {
-		{ "Minimap.Hint", "PillNavy" },
+		-- (UI 2.0, 2026-12-19: 120 x 30; at 84 x 22 the words had no room beside the map icon under the minimap's scale)
+		{ "Minimap.Hint", "PillNavy", { hook = function(o: GuiObject)
+			o.Size = UDim2.fromOffset(120, 30)
+			o.Position = UDim2.new(o.Position.X.Scale, o.Position.X.Offset, 1, -36)
+			-- the minimap runs near 0.6 scale: Fredoka One, and only the lip's lift below, so 14 px fits the face
+			o:SetAttribute("KitBodyText", true)
+			local t = o:FindFirstChild("KitText")
+			if t and t:IsA("TextLabel") then
+				Kit.text(t)
+				local pad = t:FindFirstChildWhichIsA("UIPadding")
+				if pad then
+					pad.PaddingTop, pad.PaddingBottom = UDim.new(0, 0), UDim.new(0, 4)
+				end
+			end
+		end } },
 		-- UI 2.0 (2026-12-19): on the minimap a place is its logo only, in a round navy button (developer, 2026-11-30: "use
 		-- the logos corresponding to teh overheadGUIs"); the words need more room than a 10 px pin has, the full map keeps them
 		{ "Minimap.Art.Pins.TagPin", "RoundNavy", { noText = true, hook = function(o: GuiObject)
@@ -500,7 +514,15 @@ return {
 		{ "Panel.Side.List.*", "Card", stateByRim("SlotSelected", "Card") },
 		-- ROUTE keeps a lime colour either way; the set route is the filled one (clear background = not set)
 		{ "Panel.Side.List.*.Route", "ButtonNavy", stateByTransparency("ButtonLime", "ButtonNavy") },
-		{ "Panel.Side.People.*", "PillNavy" },
+		-- (UI 2.0, 2026-12-19: a chip that leads with an icon keeps its words in Fredoka One: Luckiest Guy ran them under
+		-- the icon at this width, "ILLEGAL SUPPLIER" on a 136 px chip)
+		{ "Panel.Side.People.*", "PillNavy", { hook = function(o: GuiObject)
+			o:SetAttribute("KitBodyText", true)
+			local t = o:FindFirstChild("KitText")
+			if t and t:IsA("TextLabel") then
+				Kit.text(t) -- (its padding stays the controller's: the words start right of the icon)
+			end
+		end } },
 		-- 2026-12-01 (developer: "Why is there open space here, Fill in the space", "Utilise inner frames"): the robbery
 		-- rows and the people pills each sit in an inner frame that fills the column down to the legend
 		{ "Panel.Side.RobberiesWell", "Well", ALWAYS },

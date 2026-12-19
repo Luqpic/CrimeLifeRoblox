@@ -83,6 +83,10 @@ local function settingsButton(): GuiButton?
 		icon:SetAttribute("IconName", "Settings")
 	end
 	b:SetAttribute("HoverLabel", "SETTINGS")
+	local word = b:FindFirstChild("Label")
+	if word and word:IsA("TextLabel") then
+		word.Text = "SETTINGS" -- (the garage copy's hidden word said CAR)
+	end
 	b.Parent = inventory
 	b.Activated:Connect(function()
 		local open = UI:FindFirstChild("OpenSettings")

@@ -361,7 +361,9 @@ local function applyCategoryIcon(tab: TextButton, category: string)
 		icon.BackgroundTransparency = 1
 		icon.AnchorPoint = Vector2.new(0.5, 0.5)
 		icon.Position = UDim2.fromScale(0.5, 0.5)
-		icon.Size = UDim2.fromOffset(50, 30) -- wide: the gun icons are long, a square box drew them thin
+		-- UI 2.0 (2026-12-19): the icon fills its tab (less 5 px a side and 4 above and below): at 50 x 30 px it read 26 x 16
+		-- on a phone, where the window runs near half size
+		icon.Size = UDim2.new(1, -10, 1, -8)
 		icon.ScaleType = Enum.ScaleType.Fit
 		icon.ZIndex = 2
 		icon.Parent = tab

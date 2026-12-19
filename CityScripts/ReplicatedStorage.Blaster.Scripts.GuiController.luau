@@ -359,12 +359,36 @@ function GuiController:updateAmmoText()
 	end
 
 	self.blasterGui.Blaster.Ammo.AmmoLabel.Text = string.format(AMMO_TEXT_FORMAT_STRING, zeroText, ammoText)
+	self:lowAmmo()
 	if pillOwner == self then
 		local pill = self:touchPill()
 		local count = pill and pill:FindFirstChild("Count") :: TextLabel?
 		if count then
 			count.Text = `{if self.reloading then "--" else tostring(self.ammo)}<font size="15" transparency="0.35"> / {self.blaster:GetAttribute(Constants.MAGAZINE_SIZE_ATTRIBUTE)}</font>`
 		end
+	end
+end
+
+-- UI 2.0 (2026-12-19, Claude Design board 03 "Weapon card"): at 20 % of the magazine or less the count pulses cherry
+-- (0.45 s Sine, back and forth) until a reload brings it up; the label's own colour comes back after.
+local LOW_RATIO = 0.2
+local LOW_COLOR = Color3.fromRGB(255, 79, 107)
+function GuiController:lowAmmo()
+	local label = self.blasterGui.Blaster.Ammo.AmmoLabel :: TextLabel
+	local magazine = tonumber(self.blaster:GetAttribute(Constants.MAGAZINE_SIZE_ATTRIBUTE)) or 0
+	local low = not self.reloading and magazine > 0 and self.ammo <= math.floor(magazine * LOW_RATIO)
+	if low == (self.lowPulse ~= nil) then
+		return
+	end
+	if low then
+		self.lowRest = label.TextColor3
+		self.lowPulse = TweenService:Create(label,
+			TweenInfo.new(0.45, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { TextColor3 = LOW_COLOR })
+		self.lowPulse:Play()
+	else
+		self.lowPulse:Cancel()
+		self.lowPulse = nil
+		label.TextColor3 = self.lowRest or label.TextColor3
 	end
 end
 
@@ -482,6 +506,10 @@ function GuiController:destroy()
 	self:disable()
 	if self.slideTween then
 		self.slideTween:Cancel()
+	end
+	if self.lowPulse then
+		self.lowPulse:Cancel() -- (a looping tween is not cleaned up by the label's Destroy on its own)
+		self.lowPulse = nil
 	end
 	disconnectAndClear(self.connections)
 	self.blasterGui:Destroy()

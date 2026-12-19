@@ -163,12 +163,19 @@ local function once(inst: Instance, what: string): boolean
 	return true
 end
 
--- UI 2.0 (2026-12-19): the retired theme accent (lime #CBF23C, the old money colour) becomes the cash yellow #FFD22E
-local OLD_ACCENT = Color3.fromRGB(203, 242, 60)
+-- UI 2.0 (2026-12-19): the retired limes (the theme accent #CBF23C and the old kit lime #B7F03A, set by controllers at
+-- run time) follow the new colour jobs: a number in them is money, so cash yellow #FFD22E; a word takes the new lime
+-- #A4EC3C (confirm, success, open).
+local OLD_LIMES = { Color3.fromRGB(203, 242, 60), Color3.fromRGB(183, 240, 58) }
 local CASH = Color3.fromRGB(255, 210, 46)
-local function retheme(c: Color3): Color3
-	local d = math.abs(c.R - OLD_ACCENT.R) + math.abs(c.G - OLD_ACCENT.G) + math.abs(c.B - OLD_ACCENT.B)
-	return if d < 0.03 then CASH else c
+local LIME = Color3.fromRGB(164, 236, 60)
+local function retheme(c: Color3, text: string?): Color3
+	for _, old in OLD_LIMES do
+		if math.abs(c.R - old.R) + math.abs(c.G - old.G) + math.abs(c.B - old.B) < 0.03 then
+			return if text and string.find(text, "%d") then CASH else LIME
+		end
+	end
+	return c
 end
 Kit.retheme = retheme
 
@@ -557,7 +564,16 @@ function Kit.text(label: TextLabel | TextButton | TextBox)
 	end
 	label.TextYAlignment = Enum.TextYAlignment.Center
 	label.TextStrokeTransparency = 1
-	label.TextColor3 = retheme(label.TextColor3)
+	label.TextColor3 = retheme(label.TextColor3, label.Text)
+	if label.Name ~= "KitText" and once(label, "retheme") then
+		-- a controller that colours the label later (prices, states) still lands on the new jobs
+		label:GetPropertyChangedSignal("TextColor3"):Connect(function()
+			local c = retheme(label.TextColor3, label.Text)
+			if c ~= label.TextColor3 then
+				label.TextColor3 = c
+			end
+		end)
+	end
 	local holder = label.Parent
 	if label.Name ~= "KitText" and holder and onColour(holder:GetAttribute("KitPiece")) and not dark(label.TextColor3) then
 		label.TextColor3 = Color3.new(1, 1, 1)
@@ -664,7 +680,7 @@ local function mirrorText(o: TextLabel | TextButton)
 		label.Text = o.Text
 		label.RichText = o.RichText
 		-- kit buttons carry white text with the dark outline, like the reference sheet (on a coloured piece, all text)
-		label.TextColor3 = if dark(o.TextColor3) or onColour(o:GetAttribute("KitPiece")) then Color3.new(1, 1, 1) else retheme(o.TextColor3)
+		label.TextColor3 = if dark(o.TextColor3) or onColour(o:GetAttribute("KitPiece")) then Color3.new(1, 1, 1) else retheme(o.TextColor3, o.Text)
 		label.TextSize = o.TextSize
 		local fit = label:FindFirstChildWhichIsA("UITextSizeConstraint")
 		local fitting = label:GetAttribute("KitFitOn") == true

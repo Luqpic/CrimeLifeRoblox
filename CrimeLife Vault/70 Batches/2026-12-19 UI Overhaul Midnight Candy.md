@@ -34,6 +34,12 @@ sources: ["The developer's request and three picker rounds, 2026-12-19 afternoon
 - Parked (ServerStorage.UIOverhaulParked, delete on sign-off): `TImeScripts` (disabled, no owner).
 - Edit copies laid out like Play (Edit is the truth); Edit camera on the spawn plots.
 
+## Round 2 (2026-12-20, "continue")
+- Screenshot pass at the new 1083 x 679 window (PC layout): Garage, Crew, City Map, Profile, crate reveal, busted, level-up toast all match the boards.
+- Fixed: 45 labels still in the retired limes (#CBF23C, #B7F03A, set by controllers at run time: garage prices, map ROUTE/OPEN, crate buttons): `Kit.retheme` now maps them live (a number to cash yellow, a word to the new lime #A4EC3C) and follows later colour changes; 0 visible old-lime texts after. The SETTINGS button on your own profile card was invisible (cloned mid entrance fade, it copied transparency 1): made before the fade. City Map people chips ("ILLEGAL SUPPLIER" ran under its icon in Luckiest Guy): Fredoka One (`KitBodyText`). The minimap MAP M hint clipped: 120 x 30, Fredoka. The rail's gear carried the garage copy's hidden word CAR: SETTINGS. Weapon category tab icons fill their tab (were 26 x 16 on a phone).
+- Built from board 01/03: the cash readout counts up or down in 0.6 s with a pop and a yellow (gain) or cherry (spend) flash (`CashHud`, measured 36 steps 1,700 to 800); the weapon card's count pulses cherry at 20 % of the magazine or less (`GuiController:lowAmmo`, seen at 2 / 15). The crate reveal already had rarity-coloured spinning rays (`startRays`), so no second sunburst was added.
+- Verified: busted screen on screen (sky ribbon, key, "Caught red-handed. Fine paid."), level-up popup and toast, clipped-text sweep 0, city 569 / 569, heist 792 / 0. Saved to the local file.
+
 ## Decisions
 - One shared HUD layout module instead of each piece measuring its neighbours (the minimap used to follow the cash display, the card followed the minimap). [[UI and HUD Decisions]]
 - The CrimeLife cut (two diagonal corners) is the button and tag shape; windows keep round corners.
@@ -59,12 +65,11 @@ All kit art drawn fresh as SVG in `tools/guikit/ui2.py` from the four reference 
 Play on the developer's phone emulator (749 x 381): phone HUD row (MENU 9,9; badge 60,9; cash 104,11; XP bar under it; minimap 629,10 round), PC layout through `DebugTouchLayout` false (rail wraps to 3 columns on this short window; plate; minimap top right), How to play card (all texts fit, Luckiest Guy ribbon), STORE, WEAPONS and CRATES windows fitted on screen with ribbons centred (screenshots), SETTINGS (opens from the gear event, 0 clipped, slider writes VolCombat, B closes it and the HUD returns), death screen (red ribbon, skull, title fits, screenshot), loading screen (wordmark, bar, tip; screenshot), clipped-text sweep of every enabled GUI: 0. Tests: city 569 / 569 (temporary Script, 36 s), heist `RunAll` 792 / 0.
 
 ## Not verified
-A real desktop window and a real tablet (read-back and the forced PC layout only); a real gamepad (B and the selection ring through keyboard input, not a pad); the BUSTED variant on screen (same code path as the death screen, colour swap only); the crate reveal burst on a real roll; a 2-player session; the garage, crew, city map and admin windows by screenshot (skinned by the same kit, no clipped text in the sweep).
+A real tablet (read-back only); a real gamepad (B and the selection ring through keyboard input, not a pad); a 2-player session; the admin panel by screenshot (skinned, no clipped text in the sweep). (Round 2 saw a 1083 x 679 desktop-size window, busted, a real crate roll, Garage, Crew, City Map and Profile.)
 
 ## Left open
 - The Flow logo, four mascot poses and the new icons (prompts in the report): set `LOGO_IMAGE` and `MASCOT_IMAGE` in `ReplicatedFirst.LoadingScreen`, the mascot in the tutorial card's slot.
 - Delete `ServerStorage.UIOverhaulParked` after the developer's sign-off.
-- Weapon category tab icons read thin at phone scale (26 x 16 px): larger tab icons when the Flow icons arrive.
 
 ## Links
 [[2026-12-19 Complete UI UX Overhaul]] · [[HUD and UI Shell]] · [[UI and HUD Decisions]] · [[Death Screen]] · [[Notifications]] · [[City Map and Navigation]] · [[Player Card]]
