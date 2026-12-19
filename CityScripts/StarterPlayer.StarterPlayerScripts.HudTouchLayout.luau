@@ -1,20 +1,19 @@
 --[[
-	HudTouchLayout (client): where the menu buttons and the player plate rest. Since the UI 2.0 overhaul (2026-12-19,
-	Claude Design boards 03 and 04) it lays out every device from UI.HudLayout, not only touch:
+	HudTouchLayout (client): where the HUD's buttons and the cash chip rest, from UI.HudLayout.
 
-	  PC and pad   the player plate top left (level badge + XP bar from LevelingHud, the cash chip under them) and the
-	               menu rail down the left edge, centred between the plate and the weapon card, in the colour-job order:
-	               STORE (yellow), WEAPONS, CRATES (grape), GARAGE, CREW, PROFILE, SETTINGS, then ADMIN for admins.
-	               A short window wraps the rail into a second column.
-	  Touch        (UserInputService.PreferredInput Touch: phones and tablets) the buttons fold into one MENU button at
-	               the top left; a tap opens them as a 4 x 2 grid with labels, each popping in a beat after the last;
-	               a tap on MENU, on a button, or a window opening folds it again. Badge, cash and XP sit beside MENU.
-	               2026-12-01: developer, "I don't want to crowd teh screen with too much GUIs on viewport which makes
-	               it hard for mobile and tablet players too".
+	UI 2.1 (2026-12-20, developer: "The layout is too cluttered, I thought about havig to utilise teh space like this", a
+	reference image; picks in 90 Reference/Original Prompts/Tycoon/2026-12-20 Full Redesign Layout and Font Sync):
+	  top centre   three big labelled buttons: STORE (yellow), WEAPONS (sky), CRATES (grape)
+	  left         a two-column grid of labelled tiles under the featured-pass ticket: PROFILE, CREW, GARAGE, MAP,
+	               SETTINGS, then ADMIN for admins
+	  bottom left  the cash stack (LevelingHud places the badge and XP bar; the cash chip is placed here)
+	  Touch        (phones and tablets) the tiles fold into one MENU button top left: a tap opens them as a 4 x 2 grid on a
+	               panel, each popping in a beat after the last; MENU, a tile, or a window opening folds it again. The top
+	               buttons stay. 2026-12-01: developer, "I don't want to crowd teh screen ... mobile and tablet players".
 
-	The buttons keep their own effects: HudButtonEffects' hover and bounce (a grid ignores Position, so the bounce is a
-	size pulse there), IconFx's moves and labels, UI.Panels' HUD slide (MENU, the grid and the cash chip are top-level
-	pieces of Custom Inventory, so they slide with the HUD).
+	The buttons keep their own effects: HudButtonEffects' hover and press (on a UIScale, so the layout owns size and place),
+	IconFx's moves, UI.Panels' HUD slide (MENU, the grid, the top buttons and the cash chip are top-level pieces of Custom
+	Inventory, so they slide with the HUD). The SETTINGS and MAP tiles are made here (copies of the garage tile).
 ]]
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -25,23 +24,29 @@ local Panels = require(UI:WaitForChild("Panels"))
 local Transitions = require(UI:WaitForChild("Transitions"))
 local HudLayout = require(UI:WaitForChild("HudLayout"))
 local Kit = require(UI:WaitForChild("Kit"))
+local Icons = require(UI:WaitForChild("Icons")) :: any
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
 local inventory = playerGui:WaitForChild("Custom Inventory")
 
--- The rail and the grid, top to bottom (2026-12-19, board 03): the STORE first (yellow), crates (grape) high, the
--- settings gear last. The settings button is made here (SettingsController opens the window).
-local ORDER = { "gamepassButton", "weaponaryButton", "cratesButton", "garageButton", "crewButton", "playerCardButton", "settingsButton" }
--- the word under each button in the touch grid (PC shows it as a hover label, IconFx)
-local WORDS = {
-	gamepassButton = "STORE", weaponaryButton = "WEAPONS", cratesButton = "CRATES", garageButton = "GARAGE",
-	crewButton = "CREW", playerCardButton = "PROFILE", settingsButton = "SETTINGS", AdminButton = "ADMIN",
+-- The three top buttons (picker "STORE, WEAPONS, CRATES"): button, piece, word, icon.
+local TOP = {
+	{ "gamepassButton", "TopGold", "STORE", "Store" },
+	{ "weaponaryButton", "TopSky", "WEAPONS", "Weapons" },
+	{ "cratesButton", "TopGrape", "CRATES", "Crates" },
 }
-local CELL, GAP = HudLayout.CELL, 10
-local GRID_GAP_X, GRID_GAP_Y = 52, 34 -- the touch grid: room for each word under its button
+-- The labelled tiles, left to right then down: button, word, icon (ADMIN is appended for admins).
+local TILES = {
+	{ "playerCardButton", "PROFILE", "PlayerCard" },
+	{ "crewButton", "CREW", "Players" },
+	{ "garageButton", "GARAGE", "Garage" },
+	{ "mapButton", "MAP", "Map" },
+	{ "settingsButton", "SETTINGS", "Settings" },
+}
+local GRID_GAP = 10
 
-type Saved = { parent: Instance, size: UDim2, order: number }
+type Saved = { parent: Instance, order: number }
 local saved: { [GuiObject]: Saved } = {}
 local menuButton: GuiButton? = nil
 local tray: Frame? = nil
@@ -50,13 +55,21 @@ local touchMode = false
 local foldsOnTap = setmetatable({}, { __mode = "k" }) :: { [GuiButton]: boolean }
 local POP_IN = TweenInfo.new(0.22, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
 
+-- Custom Inventory draws by Global ZIndex: the open tray (its panel and its tiles) sits TRAY_Z above the cash stack it covers
+local TRAY_Z = 10
+local function lift(root: GuiObject, by: number)
+	root.ZIndex += by
+	for _, d in root:GetDescendants() do
+		if d:IsA("GuiObject") then
+			d.ZIndex += by
+		end
+	end
+end
+
 local function popOf(b: GuiObject): UIScale?
 	local pop = b:FindFirstChild("Pop")
 	if pop and pop:IsA("UIScale") then
 		return pop
-	end
-	if b:FindFirstChildOfClass("UIScale") then
-		return nil
 	end
 	local made = Instance.new("UIScale")
 	made.Name = "Pop"
@@ -64,9 +77,90 @@ local function popOf(b: GuiObject): UIScale?
 	return made
 end
 
--- The SETTINGS button: a copy of the garage button (the kit's square navy look) with the settings icon.
-local function settingsButton(): GuiButton?
-	local existing = inventory:FindFirstChild("settingsButton") or (tray and tray:FindFirstChild("settingsButton"))
+------------------------------------------------------------------------------------------------ the buttons' faces
+-- A word on a button (its own "Word" TextLabel; the kit draws it in Luckiest Guy with the ink outline). A top button
+-- has the word right of its icon; a tile has it in the darker band along its foot.
+local function word(b: GuiObject, text: string, top: boolean)
+	local w = b:FindFirstChild("Word") :: TextLabel?
+	if not w then
+		local n = Instance.new("TextLabel")
+		n.Name = "Word"
+		n.BackgroundTransparency = 1
+		n.TextColor3 = Color3.new(1, 1, 1)
+		n:SetAttribute("KitDisplay", true)
+		n.Parent = b
+		w = n
+	end
+	local label = w :: TextLabel
+	label.Text = text
+	label.ZIndex = b.ZIndex + 2
+	if top then
+		label.AnchorPoint = Vector2.new(0, 0.5)
+		label.Position = UDim2.new(0.3, 0, 0.5, -3)
+		label.Size = UDim2.new(0.66, 0, 0.6, 0)
+		label.TextSize = 32
+	else
+		label.AnchorPoint = Vector2.new(0.5, 1)
+		label.Position = UDim2.new(0.5, 0, 1, -7)
+		label.Size = UDim2.new(1, -6, 0.25, 0)
+		label.TextSize = 18
+	end
+	Kit.text(label)
+	local pad = label:FindFirstChildWhichIsA("UIPadding")
+	if pad then
+		pad.PaddingLeft, pad.PaddingRight, pad.PaddingTop, pad.PaddingBottom = UDim.new(), UDim.new(), UDim.new(), UDim.new()
+	end
+	-- (a tile word shrinks to fit: "SETTINGS" on a phone-sized tile)
+	local fit = label:FindFirstChildWhichIsA("UITextSizeConstraint")
+	if fit then
+		fit.MinTextSize = 8
+	end
+	-- the old hidden word some tiles carried
+	local old = b:FindFirstChild("Label")
+	if old and old:IsA("GuiObject") then
+		old.Visible = false
+	end
+end
+
+local function face(b: GuiObject, piece: string, text: string, iconName: string, top: boolean)
+	b:SetAttribute("KitPiece", piece)
+	if b:IsA("ImageButton") or b:IsA("ImageLabel") then
+		Kit.setImage(b :: any, piece)
+		b:SetAttribute("KitOwnImage", true);
+		(b :: ImageButton).ImageColor3 = Color3.new(1, 1, 1)
+	end
+	b.BackgroundTransparency = 1
+	for _, c in b:GetChildren() do
+		if c:IsA("UIStroke") then
+			c.Enabled = false
+		elseif c:IsA("UICorner") then
+			c.CornerRadius = UDim.new()
+		end
+	end
+	local icon = (b:FindFirstChild("icon") or b:FindFirstChild("Icon")) :: ImageLabel?
+	if icon then
+		icon.Image = Icons[iconName] or icon.Image
+		icon:SetAttribute("IconName", iconName)
+		icon.ScaleType = Enum.ScaleType.Fit
+		icon.Visible = true
+		if top then
+			icon.AnchorPoint = Vector2.new(0, 0.5)
+			icon.Position = UDim2.new(0.05, 0, 0.5, -3)
+			icon.Size = UDim2.fromScale(0.24, 0.76)
+		else
+			icon.AnchorPoint = Vector2.new(0.5, 0)
+			icon.Position = UDim2.new(0.5, 0, 0.07, 0)
+			icon.Size = UDim2.fromScale(0.62, 0.56)
+		end
+		icon.ZIndex = b.ZIndex + 1
+	end
+	word(b, text, top)
+	b:SetAttribute("HoverLabel", nil) -- (the word is on the button now)
+end
+
+-- The SETTINGS and MAP tiles: copies of the garage tile with their own icon and action.
+local function madeTile(name: string, fire: string): GuiButton?
+	local existing = inventory:FindFirstChild(name) or (tray and tray:FindFirstChild(name))
 	if existing and existing:IsA("GuiButton") then
 		return existing
 	end
@@ -75,63 +169,73 @@ local function settingsButton(): GuiButton?
 		return nil
 	end
 	local b = garage:Clone()
-	b.Name = "settingsButton"
-	local icon = b:FindFirstChild("icon")
-	if icon and icon:IsA("ImageLabel") then
-		local Icons = require(UI:WaitForChild("Icons")) :: any
-		icon.Image = Icons.Settings
-		icon:SetAttribute("IconName", "Settings")
-	end
-	b:SetAttribute("HoverLabel", "SETTINGS")
-	local word = b:FindFirstChild("Label")
-	if word and word:IsA("TextLabel") then
-		word.Text = "SETTINGS" -- (the garage copy's hidden word said CAR)
+	b.Name = name
+	for _, c in b:GetChildren() do
+		if c:IsA("UIScale") then
+			c:Destroy() -- (HudButtonEffects and the grid give it its own)
+		end
 	end
 	b.Parent = inventory
 	b.Activated:Connect(function()
-		local open = UI:FindFirstChild("OpenSettings")
-		if open and open:IsA("BindableEvent") then
-			open:Fire()
+		local event = UI:FindFirstChild(fire)
+		if event and event:IsA("BindableEvent") then
+			event:Fire()
 		end
 	end)
 	return b
 end
 
-local function buttons(): { GuiObject }
-	settingsButton()
+local function adminButton(): GuiObject?
+	local adminGui = playerGui:FindFirstChild("AdminHudGui")
+	local admin = (adminGui and adminGui:FindFirstChild("AdminButton")) or (tray and tray:FindFirstChild("AdminButton"))
+	if admin and admin:IsA("GuiObject") and (admin.Visible or admin.Parent == tray) then
+		return admin
+	end
+	return nil
+end
+
+local function tiles(): { GuiObject }
+	madeTile("settingsButton", "OpenSettings")
+	madeTile("mapButton", "OpenCityMap")
 	local list = {}
-	for _, name in ORDER do
-		local b = inventory:FindFirstChild(name) or (tray and tray:FindFirstChild(name))
+	for _, spec in TILES do
+		local b = inventory:FindFirstChild(spec[1]) or (tray and tray:FindFirstChild(spec[1]))
 		if b and b:IsA("GuiObject") then
+			face(b, "TileNavy", spec[2], spec[3], false)
 			table.insert(list, b)
 		end
 	end
-	local adminGui = playerGui:FindFirstChild("AdminHudGui")
-	local admin = (adminGui and adminGui:FindFirstChild("AdminButton")) or (tray and tray:FindFirstChild("AdminButton"))
-	if admin and admin:IsA("GuiObject") and admin.Visible then
+	local admin = adminButton()
+	if admin then
+		face(admin, "TileGold", "ADMIN", "Admin", false)
 		table.insert(list, admin)
 	end
 	return list
 end
 
------------------------------------------------------------------------------------------------- PC: the rail
-local function crewBottom(): number?
-	local strip = playerGui:FindFirstChild("CrewStripGui")
-	local root = strip and strip:FindFirstChild("Strip")
-	if root and root:IsA("GuiObject") and root.Visible and root.AbsoluteSize.Y > 1 then
-		return root.AbsolutePosition.Y + root.AbsoluteSize.Y
+------------------------------------------------------------------------------------------------ PC: the grid and the top
+local function layoutGrid()
+	for i, b in tiles() do
+		local k = HudLayout.scale() / HudLayout.chainScale(b.Parent)
+		b.Size = UDim2.fromOffset(math.round(HudLayout.TILE * k), math.round(HudLayout.TILE * k))
+		HudLayout.place(b, HudLayout.tileSlot(i))
 	end
-	return nil
 end
 
-local function layoutRail()
-	local list = buttons()
-	local under = crewBottom()
-	for i, b in list do
-		local s = HudLayout.railSlot(i, #list, under)
-		-- the ADMIN button lives in its own ScreenGui (AdminHudGui, same scale as the column)
-		b.Size = UDim2.fromOffset(CELL, CELL)
-		HudLayout.place(b, s)
+local function layoutTop()
+	for i, spec in TOP do
+		local b = inventory:FindFirstChild(spec[1])
+		if b and b:IsA("GuiObject") then
+			face(b, spec[2], spec[3], spec[4], true)
+			local k = HudLayout.topScale() / HudLayout.chainScale(inventory)
+			b.Size = UDim2.fromOffset(math.round(HudLayout.TOP.X * k), math.round(HudLayout.TOP.Y * k))
+			HudLayout.place(b, HudLayout.topButton(i))
+			local w = b:FindFirstChild("Word") :: TextLabel?
+			local fit = w and w:FindFirstChildWhichIsA("UITextSizeConstraint")
+			if fit then
+				fit.MaxTextSize = math.max(14, math.round(32 * HudLayout.topScale()))
+			end
+		end
 	end
 end
 
@@ -168,68 +272,53 @@ local function setFolded(fold: boolean)
 	end
 end
 
-local function word(b: GuiObject, shown: boolean)
-	local w = b:FindFirstChild("GridWord") :: TextLabel?
-	if not shown then
-		if w then
-			w.Visible = false
-		end
-		return
-	end
-	if not w then
-		local n = Instance.new("TextLabel")
-		n.Name = "GridWord"
-		n.BackgroundTransparency = 1
-		n.AnchorPoint = Vector2.new(0.5, 0)
-		n.Position = UDim2.new(0.5, 0, 1, 2)
-		-- the word may run into the column gap (GRID_GAP_X); 14 px on screen, the readable floor
-		n.Size = UDim2.new(1, GRID_GAP_X, 0, 26)
-		n.TextSize = math.ceil(14 / HudLayout.chainScale(inventory))
-		n.TextColor3 = Color3.new(1, 1, 1)
-		n.Text = WORDS[b.Name] or ""
-		n:SetAttribute("KitDisplay", true)
-		n.ZIndex = b.ZIndex + 3
-		n.Parent = b
-		Kit.text(n)
-		w = n
-	end
-	(w :: TextLabel).Visible = true
-end
-
 local function makeMenu(): (GuiButton, Frame)
 	local garage = inventory:FindFirstChild("garageButton") or (tray and tray:FindFirstChild("garageButton"))
-	-- MENU wears the column's look (a copy of the garage button) with three bars and the word MENU
 	local m: GuiButton
 	if garage and garage:IsA("GuiButton") then
 		m = garage:Clone()
-		for name in m:GetAttributes() do
-			if name ~= "KitPiece" then
-				m:SetAttribute(name, nil)
-			end
-		end
 		for _, d in m:GetDescendants() do
-			if d:IsA("ImageLabel") and d:GetAttribute("IconName") then
+			if d:IsA("UIScale") then
 				d:Destroy()
-			elseif d:IsA("TextLabel") or d:IsA("TextButton") then
-				(d :: TextLabel).Text = "MENU"
-				d.Visible = true
 			end
-		end
-		if m:IsA("TextButton") then
-			(m :: TextButton).Text = "MENU"
 		end
 	else
-		local b = Instance.new("TextButton")
-		b.Text = "MENU"
-		b.TextSize = 18
-		b.BackgroundColor3 = Color3.fromRGB(46, 58, 110)
-		m = b
+		m = Instance.new("ImageButton")
 	end
 	m.Name = "MenuButton"
-	m.Size = UDim2.fromOffset(CELL, CELL)
+	m.Size = UDim2.fromOffset(HudLayout.CELL, HudLayout.CELL)
 	m.Visible = true
-	m:SetAttribute("HoverLabel", nil)
 	m.Parent = inventory
+	face(m, "TileNavy", "MENU", "Settings", false)
+	local icon = (m:FindFirstChild("icon") or m:FindFirstChild("Icon")) :: GuiObject?
+	if icon then
+		icon.Visible = false
+	end
+	local bars = Instance.new("Frame")
+	bars.Name = "Bars"
+	bars.BackgroundTransparency = 1
+	bars.AnchorPoint = Vector2.new(0.5, 0)
+	bars.Position = UDim2.new(0.5, 0, 0.16, 0)
+	bars.Size = UDim2.fromScale(0.5, 0.4)
+	bars.ZIndex = m.ZIndex + 2
+	bars.Parent = m
+	local list = Instance.new("UIListLayout")
+	list.Padding = UDim.new(0.18, 0)
+	list.HorizontalAlignment = Enum.HorizontalAlignment.Center
+	list.Parent = bars
+	for i = 1, 3 do
+		local bar = Instance.new("Frame")
+		bar.Name = "Bar" .. i
+		bar.BackgroundColor3 = Color3.new(1, 1, 1)
+		bar.Size = UDim2.fromScale(1, 0.21)
+		bar.ZIndex = m.ZIndex + 2
+		bar.Parent = bars
+		Instance.new("UICorner", bar).CornerRadius = UDim.new(1, 0)
+		local stroke = Instance.new("UIStroke")
+		stroke.Color = Kit.OUTLINE
+		stroke.Thickness = 2
+		stroke.Parent = bar
+	end
 	m.Activated:Connect(function()
 		setFolded(not folded)
 	end)
@@ -237,21 +326,24 @@ local function makeMenu(): (GuiButton, Frame)
 	local t = Instance.new("Frame")
 	t.Name = "MenuTray"
 	t.BackgroundTransparency = 1
-	-- four columns, two rows, a word under each button (in the gaps: the grid sizes the buttons square)
-	t.Size = UDim2.fromOffset(CELL * 4 + GRID_GAP_X * 3 + 24, CELL * 2 + GRID_GAP_Y + 26 + 24)
+	t.Size = UDim2.fromOffset(HudLayout.TILE * 4 + GRID_GAP * 3 + 28, HudLayout.TILE * 2 + GRID_GAP + 28)
 	t.Visible = false
 	local grid = Instance.new("UIGridLayout")
-	grid.CellSize = UDim2.fromOffset(CELL, CELL)
-	grid.CellPadding = UDim2.fromOffset(GRID_GAP_X, GRID_GAP_Y)
+	grid.CellSize = UDim2.fromOffset(HudLayout.TILE, HudLayout.TILE)
+	grid.CellPadding = UDim2.fromOffset(GRID_GAP, GRID_GAP)
 	grid.SortOrder = Enum.SortOrder.LayoutOrder
 	grid.FillDirection = Enum.FillDirection.Horizontal
 	grid.Parent = t
 	local pad = Instance.new("UIPadding")
-	pad.PaddingLeft, pad.PaddingTop = UDim.new(0, 12 + GRID_GAP_X / 2 - 8), UDim.new(0, 12)
+	pad.PaddingLeft, pad.PaddingTop = UDim.new(0, 14), UDim.new(0, 14)
 	pad.Parent = t
 	t.Parent = inventory
-	-- the grid sits on a kit panel so the buttons read over a busy street
 	Kit.skin(t, "Panel", { always = true, behind = true })
+	t.ZIndex = TRAY_Z + 1
+	local back = inventory:FindFirstChild("KitBack_MenuTray")
+	if back and back:IsA("GuiObject") then
+		back.ZIndex = TRAY_Z
+	end
 	return m, t
 end
 
@@ -264,7 +356,7 @@ local function placeMenu()
 	local e = HudLayout.edge()
 	HudLayout.place(m, HudLayout.slot(o.X + e, o.Y + e, 0, 0))
 	local k = HudLayout.chainScale(inventory)
-	HudLayout.place(t, HudLayout.slot(o.X + e, o.Y + e + CELL * k + 8, 0, 0))
+	HudLayout.place(t, HudLayout.slot(o.X + e, o.Y + e + HudLayout.CELL * k + 8, 0, 0))
 end
 
 local function enterTouch()
@@ -275,16 +367,15 @@ local function enterTouch()
 	touchMode = true
 	local m, t = makeMenu()
 	menuButton, tray = m, t
-	for i, b in buttons() do
+	for i, b in tiles() do
 		if not saved[b] then
-			saved[b] = { parent = b.Parent :: Instance, size = b.Size, order = b.LayoutOrder }
+			saved[b] = { parent = b.Parent :: Instance, order = b.LayoutOrder }
 		end
 		b.LayoutOrder = i
 		b.Parent = t
-		b.Size = UDim2.fromOffset(CELL, CELL)
-		word(b, true)
+		lift(b, TRAY_Z)
 		if b:IsA("GuiButton") and not foldsOnTap[b] then
-			foldsOnTap[b] = true
+			foldsOnTap[b] = true;
 			(b :: GuiButton).Activated:Connect(function()
 				if touchMode then
 					setFolded(true)
@@ -303,9 +394,9 @@ local function leaveTouch()
 	touchMode = false
 	for b, s in saved do
 		if b.Parent then
+			lift(b, -TRAY_Z)
 			b.Parent = s.parent
-			b.Size, b.LayoutOrder = s.size, s.order
-			word(b, false)
+			b.LayoutOrder = s.order
 		end
 	end
 	table.clear(saved)
@@ -326,8 +417,8 @@ local function placeCash()
 		return
 	end
 	local plate = HudLayout.plate()
-	-- the chip art is 236 x 56 at scale 1 (the HUD's ClusterScale scales it with the column): the coin on the left,
-	-- the amount filling the rest, the CASH caption hidden (the coin says it; board 03)
+	-- the chip art is 236 x 56 at scale 1 (the HUD's ClusterScale scales it with the column): the coin on the left, the
+	-- amount filling the rest, the CASH caption hidden (the coin says it)
 	cash.Size = UDim2.fromOffset(HudLayout.CHIP.X, HudLayout.CHIP.Y)
 	local icon = cash:FindFirstChild("icon") :: GuiObject?
 	if icon then
@@ -353,11 +444,12 @@ local function apply()
 	if Panels.hudAway() then
 		return -- (UI.Panels has the HUD away: laid out again when it comes back)
 	end
+	layoutTop()
 	if HudLayout.isTouch() then
 		enterTouch()
 	else
 		leaveTouch()
-		layoutRail()
+		layoutGrid()
 	end
 	placeCash()
 end
@@ -370,34 +462,34 @@ Panels.onChanged(function(name: string?)
 	task.delay(0.4, apply) -- (after the HUD has come back)
 end)
 HudLayout.changed:Connect(apply)
-inventory:FindFirstChildOfClass("UIScale")
 local cluster = inventory:FindFirstChildOfClass("UIScale")
 if cluster then
 	cluster:GetPropertyChangedSignal("Scale"):Connect(function()
 		task.defer(apply)
 	end)
 end
--- the ADMIN button arrives with AdminHudGui (only for admins); the crew strip changes height as crew join
+-- the ADMIN button arrives with AdminHudGui (only for admins) and shows for role holders
+local function watchAdmin(adminGui: Instance)
+	local b = adminGui:WaitForChild("AdminButton", 5)
+	if b and b:IsA("GuiObject") then
+		b:GetPropertyChangedSignal("Visible"):Connect(function()
+			task.defer(function()
+				leaveTouch()
+				apply()
+			end)
+		end)
+	end
+	task.delay(0.5, function()
+		leaveTouch()
+		apply()
+	end)
+end
 playerGui.ChildAdded:Connect(function(child)
 	if child.Name == "AdminHudGui" then
-		task.delay(0.5, function()
-			leaveTouch()
-			apply()
-		end)
-	elseif child.Name == "CrewStripGui" then
-		local strip = child:WaitForChild("Strip", 5)
-		if strip and strip:IsA("GuiObject") then
-			strip:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
-				task.defer(apply)
-			end)
-		end
+		watchAdmin(child)
 	end
 end)
-local strip = playerGui:FindFirstChild("CrewStripGui")
-local stripRoot = strip and strip:FindFirstChild("Strip")
-if stripRoot and stripRoot:IsA("GuiObject") then
-	stripRoot:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
-		task.defer(apply)
-	end)
+if playerGui:FindFirstChild("AdminHudGui") then
+	task.spawn(watchAdmin, playerGui.AdminHudGui)
 end
 task.delay(1, apply)

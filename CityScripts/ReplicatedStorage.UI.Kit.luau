@@ -34,12 +34,14 @@ Kit.PAD_Y = 4
 -- almost many text small which becomes hard to read. This applies to all small text"): 14 px, the readable floor on a
 -- phone. A label whose box is shorter than that keeps its text centred and drops its top and bottom padding.
 Kit.MIN_TEXT = 14
+Kit.MIN_FIT = 9 -- UI 2.1: a fitted word that runs out of room shrinks to this before it may clip (2026-12-20 sweep)
 Kit.STROKE = 2
 
 -- name = { id, w, h (1x size), slice = 9-slice centre at 4x, nil = fixed picture drawn with Fit }
 Kit.PIECES = {
-	-- UI 2.0 "Midnight Candy" (2026-12-19 overhaul, tools/guikit/ui2.py -> out2, Claude Design canvas "CrimeLife UI Overhaul"):
-	-- midnight navy surfaces, candy colours with one job each, the CrimeLife cut (diagonal top-left and bottom-right corners).
+	-- UI 2.0 "Midnight Candy" (2026-12-19 overhaul) + UI 2.1 (2026-12-20 full redesign: windows with a header band, header
+	-- bars, top buttons, labelled tiles, ticket, medallions, chevrons, square close), tools/guikit/ui2.py -> out2,
+	-- ids in out2/roblox_ids.json.
 	Panel = { id = "rbxassetid://77893441133704", w = 92, h = 94, slice = Rect.new(120, 120, 248, 246) },
 	Card = { id = "rbxassetid://72703701651182", w = 60, h = 58, slice = Rect.new(80, 80, 160, 144) },
 	Well = { id = "rbxassetid://129063959399959", w = 48, h = 48, slice = Rect.new(64, 64, 128, 128) },
@@ -103,6 +105,45 @@ Kit.PIECES = {
 	RibbonLime = { id = "rbxassetid://130179608576704", w = 255, h = 54, slice = Rect.new(248, 96, 772, 102) },
 	Divider = { id = "rbxassetid://124237335762001", w = 209, h = 9, slice = Rect.new(80, 8, 756, 28) },
 	Burst = { id = "rbxassetid://136545217211013", w = 239, h = 239, slice = nil },
+	HeaderGold = { id = "rbxassetid://140331432711620", w = 228, h = 64, slice = Rect.new(120, 104, 792, 136) },
+	HeaderSky = { id = "rbxassetid://75761393171045", w = 228, h = 64, slice = Rect.new(120, 104, 792, 136) },
+	HeaderGrape = { id = "rbxassetid://102971681187451", w = 228, h = 64, slice = Rect.new(120, 104, 792, 136) },
+	HeaderRed = { id = "rbxassetid://134945565115486", w = 228, h = 64, slice = Rect.new(120, 104, 792, 136) },
+	HeaderLime = { id = "rbxassetid://132164983007102", w = 228, h = 64, slice = Rect.new(120, 104, 792, 136) },
+	HeaderNavy = { id = "rbxassetid://92412943712961", w = 228, h = 64, slice = Rect.new(120, 104, 792, 136) },
+	CloseSquare = { id = "rbxassetid://109843146228523", w = 50, h = 54, slice = nil },
+	TopGold = { id = "rbxassetid://125054858043738", w = 218, h = 72, slice = Rect.new(136, 112, 738, 158) },
+	TopSky = { id = "rbxassetid://87081317647718", w = 218, h = 72, slice = Rect.new(136, 112, 738, 158) },
+	TopGrape = { id = "rbxassetid://134630397166393", w = 218, h = 72, slice = Rect.new(136, 112, 738, 158) },
+	TopLime = { id = "rbxassetid://129765257196956", w = 218, h = 72, slice = Rect.new(136, 112, 738, 158) },
+	TopRed = { id = "rbxassetid://71470496101384", w = 218, h = 72, slice = Rect.new(136, 112, 738, 158) },
+	TileNavy = { id = "rbxassetid://140612043278893", w = 84, h = 88, slice = Rect.new(104, 96, 232, 214) },
+	TileGold = { id = "rbxassetid://92165250403892", w = 84, h = 88, slice = Rect.new(104, 96, 232, 214) },
+	TileSky = { id = "rbxassetid://79805785518018", w = 84, h = 88, slice = Rect.new(104, 96, 232, 214) },
+	TileGrape = { id = "rbxassetid://79294287502121", w = 84, h = 88, slice = Rect.new(104, 96, 232, 214) },
+	TileRed = { id = "rbxassetid://123050056719926", w = 84, h = 88, slice = Rect.new(104, 96, 232, 214) },
+	TileLime = { id = "rbxassetid://97852780228241", w = 84, h = 88, slice = Rect.new(104, 96, 232, 214) },
+	TicketGold = { id = "rbxassetid://88029512281967", w = 238, h = 92, slice = nil },
+	TicketGrape = { id = "rbxassetid://121330538281344", w = 238, h = 92, slice = nil },
+	MedalGrape = { id = "rbxassetid://111525134185834", w = 76, h = 79, slice = nil },
+	MedalGold = { id = "rbxassetid://100820382489083", w = 76, h = 79, slice = nil },
+	MedalSky = { id = "rbxassetid://89863327092764", w = 76, h = 79, slice = nil },
+	MedalRed = { id = "rbxassetid://87246785377444", w = 76, h = 79, slice = nil },
+	MedalLime = { id = "rbxassetid://139103878064318", w = 76, h = 79, slice = nil },
+	PlusSquare = { id = "rbxassetid://128849781799665", w = 40, h = 44, slice = nil },
+	ChevronGold = { id = "rbxassetid://90651569933783", w = 200, h = 62, slice = nil },
+	ChevronRed = { id = "rbxassetid://129430856125192", w = 200, h = 62, slice = nil },
+	ChevronSky = { id = "rbxassetid://114117591857825", w = 200, h = 62, slice = nil },
+	ChevronGrape = { id = "rbxassetid://107519673634191", w = 200, h = 62, slice = nil },
+	ChevronLime = { id = "rbxassetid://94860295894036", w = 200, h = 62, slice = nil },
+	ChevronNavy = { id = "rbxassetid://78826883795151", w = 200, h = 62, slice = nil },
+	WindowBody = { id = "rbxassetid://120939905289422", w = 92, h = 94, slice = Rect.new(120, 120, 248, 246) },
+	WindowGold = { id = "rbxassetid://85622979055749", w = 200, h = 205, slice = Rect.new(144, 336, 656, 660) },
+	WindowSky = { id = "rbxassetid://80543529065593", w = 200, h = 205, slice = Rect.new(144, 336, 656, 660) },
+	WindowGrape = { id = "rbxassetid://78236602089462", w = 200, h = 205, slice = Rect.new(144, 336, 656, 660) },
+	WindowRed = { id = "rbxassetid://98160289278758", w = 200, h = 205, slice = Rect.new(144, 336, 656, 660) },
+	WindowLime = { id = "rbxassetid://105365611357032", w = 200, h = 205, slice = Rect.new(144, 336, 656, 660) },
+	WindowNavy = { id = "rbxassetid://92059023612922", w = 200, h = 205, slice = Rect.new(144, 336, 656, 660) },
 	-- Heist gadgets (2026-12-01, Art/GUIKit/Gadgets, tools/guikit/gadgets.py): the puzzles as drawn devices
 	CableWhite = { id = "rbxassetid://119946209625677", w = 120, h = 18, slice = Rect.new(48, 32, 432, 40) },
 	GadgetPlate = { id = "rbxassetid://130816190095391", w = 120, h = 121, slice = Rect.new(120, 120, 360, 348) },
@@ -191,31 +232,41 @@ local function onColour(piece: any): boolean
 		or p:find("Grape") ~= nil or p == "Ribbon" or p == "TabOn"
 end
 
--- Pieces whose words are display text (UI 2.0): pressable and title pieces take Kit.DISPLAY.
-local DISPLAY_PREFIX = { "Button", "Pill", "Tab", "Tag", "Ribbon", "Square", "Round" }
-local function displayPiece(piece: any): boolean
-	if typeof(piece) ~= "string" then
-		return false
+-- One font rule for every text in the game (developer, 2026-12-20: "fonts aren't sync ... Check every single GUI across
+-- teh explorer itself"; picker "Luckiest Guy everywhere but sentences"): every word, name, number, price, label, timer,
+-- button and title in Luckiest Guy; Fredoka One only for a full sentence (descriptions, tips, dialogue, credits), so long
+-- lines stay readable on a phone. A sentence is mixed case with five words or more, or three or more ending in . ! ?,
+-- or three or more past 32 letters (a word = two letters or more, so "T _ _ F T" and "1,840 / 3,000 XP" are labels).
+-- Text in capitals is a label unless it runs past 40 letters. Overrides: KitDisplay (always Luckiest Guy), KitBody (always
+-- Fredoka One). Typing boxes keep Fredoka One.
+local function isSentence(text: string): boolean
+	local plain = string.gsub(text, "<[^>]->", "")
+	if not string.find(plain, "%l") then
+		return #plain > 40
 	end
-	for _, prefix in DISPLAY_PREFIX do
-		if string.sub(piece, 1, #prefix) == prefix then
-			return true
+	local words = 0
+	for token in string.gmatch(plain, "%S+") do
+		if string.find(token, "%a%a") then
+			words += 1
 		end
+	end
+	if words >= 5 then
+		return true
+	end
+	if words >= 3 and (string.find(plain, "[%.%?!]%s*$") or #plain > 32) then
+		return true
 	end
 	return false
 end
--- a label reads as a title or button word: its holder is a display piece, or it is a window title
-local TITLE_NAMES = { KitTitle = true, TitleLabel = true, Title = true }
+Kit.isSentence = isSentence
 local function isDisplay(label: Instance): boolean
-	if label:GetAttribute("KitBody") or (label.Parent and label.Parent:GetAttribute("KitBodyText")) then
+	if label:GetAttribute("KitBody") or label:IsA("TextBox") then
 		return false
 	end
-	if label:GetAttribute("KitDisplay") or TITLE_NAMES[label.Name] then
+	if label:GetAttribute("KitDisplay") then
 		return true
 	end
-	-- a skinned button's own text is hidden and redrawn by its KitText mirror: only the mirror takes the face
-	local holder = label.Parent
-	return holder ~= nil and label.Name == "KitText" and displayPiece(holder:GetAttribute("KitPiece"))
+	return not isSentence((label :: TextLabel).Text)
 end
 
 -- Scales that animate (pops, hovers, tilts, icon moves): not part of an element's resting size.
@@ -274,6 +325,11 @@ local function fitSlice(img: ImageLabel | ImageButton, name: string)
 	local lc = img:FindFirstAncestorWhichIsA("LayerCollector")
 	local hud = if lc and lc:IsA("ScreenGui") then Kit.hudScale() else 1
 	local k = Kit.SLICE_SCALE * hud / scaleAbove(img, true)
+	if string.sub(name, 1, 6) == "Window" or string.sub(name, 1, 6) == "Header" then
+		-- (UI 2.1: a window's header bar is part of the window, Kit.HEADER units tall in its own units, so it scales with
+		-- the window rather than keeping the HUD's on-screen weight)
+		k = Kit.SLICE_SCALE
+	end
 	local size = img.AbsoluteSize
 	if size.X > 0 and size.Y > 0 then
 		local full = scaleAbove(img)
@@ -540,12 +596,36 @@ function Kit.fitText(label: TextLabel | TextButton | TextBox)
 		c.MaxTextSize = math.max(label.TextSize, Kit.MIN_TEXT)
 	end
 	local fit = c :: UITextSizeConstraint
-	fit.MinTextSize = math.min(Kit.MIN_TEXT, fit.MaxTextSize)
+	fit.MinTextSize = math.min(Kit.MIN_FIT, fit.MaxTextSize)
 	label:SetAttribute("KitFitOn", true) -- (the mirror's sync keeps TextScaled on from this, whatever its constraint is named)
 	label.TextScaled = true
 end
 
 -- Fredoka One (or the display face), dark outline, centred both ways, padded. Keeps the label's weight and size.
+-- The face a label should wear under the rule above.
+function Kit.faceFor(label: TextLabel | TextButton | TextBox): Font
+	return if isDisplay(label) then Font.new(Kit.DISPLAY) else Font.new(Kit.FONT)
+end
+
+-- Fonts only (world signs and screens, whose layout and colours are part of the art): the rule's face, kept when a
+-- script or the text changes later.
+function Kit.font(label: TextLabel | TextButton | TextBox)
+	if label:GetAttribute("KitSkip") then
+		return
+	end
+	local function sync()
+		local want = Kit.faceFor(label)
+		if label.FontFace.Family ~= want.Family then
+			label.FontFace = want
+		end
+	end
+	sync()
+	if once(label, "font") then
+		label:GetPropertyChangedSignal("FontFace"):Connect(sync)
+		label:GetPropertyChangedSignal("Text"):Connect(sync)
+	end
+end
+
 function Kit.text(label: TextLabel | TextButton | TextBox)
 	if label:GetAttribute("KitSkip") then
 		return
@@ -557,6 +637,21 @@ function Kit.text(label: TextLabel | TextButton | TextBox)
 	end
 	if display then
 		Kit.fitText(label)
+	end
+	if once(label, "font") then
+		-- the rule holds when a controller sets its own font later or the words change from a name to a sentence
+		local function follow()
+			local isWord = isDisplay(label)
+			local want = if isWord then Font.new(Kit.DISPLAY) else Font.new(Kit.FONT)
+			if label.FontFace.Family ~= want.Family then
+				label.FontFace = want
+			end
+			if isWord and not label:IsA("TextBox") and label:GetAttribute("KitFitOn") ~= true then
+				Kit.fitText(label)
+			end
+		end
+		label:GetPropertyChangedSignal("FontFace"):Connect(follow)
+		label:GetPropertyChangedSignal("Text"):Connect(follow)
 	end
 	-- KitKeepAlign: a caption or value that lines up with its row (heist card: caption left, value right; 2026-12-01)
 	if not label:GetAttribute("KitKeepAlign") then
@@ -938,6 +1033,227 @@ function Kit.set(o: GuiObject, name: string)
 	o:SetAttribute("KitPiece", name)
 end
 
+-- UI 2.1 window header (2026-12-20, developer: "complete redesign from all of it", with a reference whose windows carry
+-- a full-width coloured header bar: the window's icon, its title on the left, a square red close on the right). One
+-- header bar (Header<Colour>, gold-rimmed, colour by job) per window:
+--   mode "above" (default): the bar sits on the window's top edge, overlapping it by 12 units; nothing inside moves.
+--   mode "inset": the bar takes the window's own top row (a title bar of that height), whose chips stay on it.
+-- The old ribbon and title are hidden (a TextLabel title is mirrored, so a controller that renames the window still
+-- works); the close button keeps its place in the tree (controllers hold it by path), only its spot and art change.
+Kit.HEADER = 64
+Kit.HEADER_OVERLAP = 12
+export type WindowOpts = {
+	mode: string?,
+	overlap: number?,
+	height: number?,
+	width: number?,
+	top: number?,
+	close: GuiButton?,
+	hide: { Instance }?,
+	raise: { GuiObject }?,
+}
+local function placeOnHeader(o: GuiObject, frame: GuiObject, header: GuiObject, xFromRight: number)
+	-- the header's right end, in o's parent's units (uniform scales cancel out)
+	local parent = o.Parent
+	if not (parent and parent:IsA("GuiBase2d")) or header.AbsoluteSize.X <= 0 then
+		return false
+	end
+	local k = scaleAbove(frame, false)
+	local ha, pa = header.AbsolutePosition, (parent :: GuiBase2d).AbsolutePosition
+	local hs = header.AbsoluteSize
+	o.AnchorPoint = Vector2.new(1, 0.5)
+	o.Position = UDim2.fromOffset(math.round((ha.X + hs.X - pa.X) / k - xFromRight), math.round((ha.Y + hs.Y / 2 - pa.Y) / k - 3))
+	return true
+end
+function Kit.window(frame: GuiObject, colour: string, title: string | TextLabel, iconName: string?, opts: WindowOpts?)
+	local options = opts or {}
+	local mode = options.mode or "above"
+	local height = options.height or Kit.HEADER
+	local global = isGlobal(frame)
+	local header = frame:FindFirstChild("KitHeader") :: ImageLabel?
+	if not header then
+		local n = Instance.new("ImageLabel")
+		n.Name = "KitHeader"
+		n.BackgroundTransparency = 1
+		n.Active = false
+		n.Parent = frame
+		header = n
+	end
+	local bar = header :: ImageLabel
+	if mode == "inset" then
+		bar.AnchorPoint = Vector2.zero
+		bar.Position = UDim2.new()
+	else
+		bar.AnchorPoint = Vector2.new(0, 1)
+		bar.Position = UDim2.fromOffset(0, options.overlap or Kit.HEADER_OVERLAP)
+	end
+	bar.Size = UDim2.new(1, 0, 0, height)
+	if options.width then
+		bar.AnchorPoint = Vector2.new(0.5, 0)
+		bar.Position = UDim2.new(0.5, 0, 0, options.top or 14)
+		bar.Size = UDim2.fromOffset(options.width, height)
+	end
+	bar.ZIndex = if global then frame.ZIndex + 20 else 40
+	frame:SetAttribute("KitHeaderMode", mode)
+	frame:SetAttribute("KitHeaderHeight", height)
+	if mode == "above" and not options.width and frame.AnchorPoint.Y == 0.5 and frame:GetAttribute("KitHeaderShift") == nil then
+		-- the bar rises (height - overlap) above the window: centre bar and window together (once: the attribute rides
+		-- into Play with the Edit copy). UIScaleController fits the window with the bar's rise included.
+		local rise = height - Kit.HEADER_OVERLAP
+		frame.Position += UDim2.fromOffset(0, math.round(rise / 2))
+		frame:SetAttribute("KitHeaderShift", math.round(rise / 2))
+	end
+	Kit.setImage(bar, "Header" .. colour)
+	local z = if global then bar.ZIndex + 1 else 1
+	-- icon and title live on the bar
+	local icon = bar:FindFirstChild("Icon") :: ImageLabel?
+	if iconName then
+		if not icon then
+			local n = Instance.new("ImageLabel")
+			n.Name = "Icon"
+			n.BackgroundTransparency = 1
+			n.ScaleType = Enum.ScaleType.Fit
+			n.Active = false
+			n.Parent = bar
+			icon = n
+		end
+		local i = icon :: ImageLabel
+		local Icons = require(script.Parent:WaitForChild("Icons")) :: any
+		i.Image = Icons[iconName] or ""
+		i:SetAttribute("IconName", iconName)
+		i.AnchorPoint = Vector2.new(0, 0.5)
+		i.Position = UDim2.new(0, 14, 0.5, -3)
+		i.Size = UDim2.fromOffset(math.round(height * 0.72), math.round(height * 0.72))
+		i.ZIndex = z
+	elseif icon then
+		icon:Destroy()
+	end
+	local t = bar:FindFirstChild("Title") :: TextLabel?
+	if not t then
+		local n = Instance.new("TextLabel")
+		n.Name = "Title"
+		n.BackgroundTransparency = 1
+		n.TextColor3 = Color3.new(1, 1, 1)
+		n:SetAttribute("KitDisplay", true)
+		n:SetAttribute("KitKeepAlign", true)
+		n.TextXAlignment = Enum.TextXAlignment.Left
+		n.Parent = bar
+		t = n
+	end
+	local label = t :: TextLabel
+	local x0 = if iconName then math.round(height * 0.72) + 24 else 22
+	label.AnchorPoint = Vector2.new(0, 0.5)
+	label.Position = UDim2.new(0, x0, 0.5, -3)
+	label.Size = UDim2.new(1, -x0 - 76, 0, math.round(height * 0.66))
+	label.TextSize = math.round(height * 0.48)
+	label.ZIndex = z
+	if typeof(title) == "string" then
+		label.Text = title
+	else
+		local source = title :: TextLabel
+		label.Text = string.upper(source.Text)
+		source.Visible = false
+		if once(source, "headerTitle") then
+			source:GetPropertyChangedSignal("Text"):Connect(function()
+				label.Text = string.upper(source.Text)
+			end)
+		end
+	end
+	Kit.text(label)
+	local pad = label:FindFirstChildWhichIsA("UIPadding")
+	if pad then
+		pad.PaddingLeft, pad.PaddingRight, pad.PaddingTop, pad.PaddingBottom = UDim.new(), UDim.new(), UDim.new(), UDim.new()
+	end
+	for _, h in options.hide or {} do
+		if h:IsA("GuiObject") then
+			h.Visible = false
+		end
+	end
+	-- a subtree that carries chips or the close: above the bar (Sibling: the branch's own ZIndex; Global: every
+	-- element in it moves up by the same step, so their order among themselves holds)
+	for _, r in options.raise or {} do
+		if global then
+			local delta = bar.ZIndex + 1 - r.ZIndex
+			if delta > 0 then
+				r.ZIndex += delta
+				for _, d in r:GetDescendants() do
+					if d:IsA("GuiObject") then
+						d.ZIndex += delta
+					end
+				end
+			end
+		else
+			r.ZIndex = bar.ZIndex + 1
+		end
+		if mode == "inset" then
+			r.BackgroundTransparency = 1
+		end
+	end
+	-- the old ribbon: hidden; its title (a controller may set it, the crates do) is mirrored onto the bar
+	local banner = frame:FindFirstChild("BannerPlate")
+	if banner and banner:IsA("GuiObject") then
+		banner.Visible = false
+		local function follow(kt: Instance)
+			if kt.Name == "KitTitle" and kt:IsA("TextLabel") then
+				label.Text = string.upper(kt.Text)
+				if once(kt, "headerFollow") then
+					kt:GetPropertyChangedSignal("Text"):Connect(function()
+						label.Text = string.upper(kt.Text)
+					end)
+				end
+			end
+		end
+		local kt = banner:FindFirstChild("KitTitle")
+		if kt then
+			follow(kt)
+		end
+		if once(banner, "headerBanner") then
+			banner.ChildAdded:Connect(follow)
+		end
+	end
+	local close = options.close
+	if close then
+		close.Size = UDim2.fromOffset(math.round(height * 0.74), math.round(height * 0.74))
+		if close:IsA("ImageButton") then
+			Kit.setImage(close :: ImageButton, "CloseSquare")
+			close:SetAttribute("KitOwnImage", true)
+			close:SetAttribute("KitPiece", "CloseSquare")
+			close.BackgroundTransparency = 1
+			for _, c in close:GetChildren() do
+				-- (the old skin's pieces; KitHide would keep the new image invisible)
+				if c.Name == "KitSkin" or c.Name == "KitText" or c.Name == "KitHide" then
+					c:Destroy()
+				end
+			end
+		else
+			Kit.skin(close, "CloseSquare", { always = true, noText = true })
+		end
+		if global then
+			close.ZIndex = math.max(close.ZIndex, bar.ZIndex + 2)
+		else
+			-- the close's branch under the frame rises over the bar
+			local n: Instance? = close
+			while n and n.Parent ~= frame do
+				n = n.Parent
+			end
+			if n and n ~= close and n:IsA("GuiObject") then
+				n.ZIndex = math.max(n.ZIndex, bar.ZIndex + 1)
+			elseif n == close then
+				close.ZIndex = bar.ZIndex + 1
+			end
+		end
+		local function place()
+			placeOnHeader(close :: GuiButton, frame, bar, 12)
+		end
+		place()
+		if once(close, "headerPlace") then
+			bar:GetPropertyChangedSignal("AbsoluteSize"):Connect(place)
+			bar:GetPropertyChangedSignal("AbsolutePosition"):Connect(place)
+		end
+	end
+	return bar
+end
+
 -- rules: { { "path.with.*", "Piece", opts? } }. "*" matches one name. Text everywhere is styled.
 export type Rule = { any }
 
@@ -1016,6 +1332,8 @@ function Kit.applyOne(o: Instance, root: Instance, rules: { Rule }?)
 	end
 	if isText(o) and not drawn then
 		Kit.text(o :: any)
+	elseif isText(o) then
+		Kit.font(o :: any) -- (its words are drawn by the KitText mirror; its own face still follows the rule)
 	end
 end
 

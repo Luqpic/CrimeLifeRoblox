@@ -53,7 +53,8 @@ end
 -- UI 2.0 (2026-12-19): every window carries a title ribbon centred on its top edge (31 px above it at scale 1), so the
 -- height to fit is the panel plus that overhang, and the room is the safe area (CoreUISafeInsets), not the whole
 -- viewport (on a notched phone the Store's top sat 17 px above the screen).
-local RIBBON_OVERHANG = 34
+local RIBBON_OVERHANG = 34 -- (UI 2.0 ribbons; kept for reference)
+local HEADER_RISE = 52 -- UI 2.1: Kit.HEADER 64 less its 12 overlap
 -- the room a panel has: its own ScreenGui's box (a CoreUISafeInsets gui reports the safe area; others the viewport)
 local function roomOf(screenGui: ScreenGui?): Vector2
 	if screenGui and screenGui.AbsoluteSize.X > 1 then
@@ -68,7 +69,8 @@ local function computeScale(width: number, height: number, screenGui: ScreenGui?
 	end
 	local fitX = (viewport.X * MARGIN) / width
 	-- the window body fits the safe height; its ribbon may rise into the top bar row's empty middle (RIBBON_OVERHANG)
-	local fitY = if height > 0 then (viewport.Y * 0.96) / height else math.huge
+	-- (UI 2.1: most windows carry a header bar rising HEADER_RISE units above them; the pair is centred together)
+	local fitY = if height > 0 then (viewport.Y * 0.96) / (height + HEADER_RISE) else math.huge
 	return math.clamp(math.min(fitX, fitY, MAX_SCALE), MIN_SCALE, MAX_SCALE)
 end
 

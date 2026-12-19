@@ -1,7 +1,7 @@
 ---
 type: reference
 tags: [start, in-progress]
-updated: 2026-12-19
+updated: 2026-12-20
 sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs Combat Stealth Gacha]]"]
 ---
 
@@ -9,6 +9,14 @@ sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs 
 
 **Read this first after a context compaction.** It holds the request in progress, every answer the developer gave, what is done and what is next. Update it after each step. When a part is finished, it moves to a batch note in `70 Batches/` and the line here says so.
 
+
+## Request (2026-12-20): full redesign, layout per reference, fonts synced everywhere. DONE, saved (local file)
+Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-20 Full Redesign Layout and Font Sync|2026-12-20 Full Redesign Layout and Font Sync]]. Local file `Crimelife city .rbxl` (Studio id 8918f2f9); Claude saves after each verified part; never published. Picks: style from the four sheets (Downloads/Crimelife UI References), the new image for positions only; top centre STORE, WEAPONS, CRATES; top right minimap + crate button; top-left promo card for buyable passes (RPG); bottom-left cash stack with the weapon card sliding in above it; bottom right owned boosts + toasts; Luckiest Guy on every word and number, Fredoka One only for sentences; every GUI including world signs; build straight through.
+- [x] 1. Fonts: one rule in UI.Kit (Kit.font), live-following, applied to every LayerCollector in the explorer (PlayerGui, world billboards and SurfaceGuis, templates, Edit copies); UITheme fonts; scan = 0 off-rule texts.
+- [x] 2. Art: header bars per colour job, window body, square close, studded pattern tile, big top buttons, labelled tiles.
+- [x] 3. HUD layout per the image (HudLayout slots), phones and tablets.
+- [x] 4. Every window redesigned (header-bar windows, new compositions), billboards, clock, toasts, popups.
+- [x] 5. Explorer-wide checklist, screenshots, clipped sweep, tests (city 569 / 569, heist 792 / 0), vault, commit, push. Canvas board not updated (open item). Batch: [[70 Batches/2026-12-20 UI 2.1 Full Redesign Reference Layout|2026-12-20 UI 2.1 Full Redesign Reference Layout]]
 
 ## Request (2026-12-19, afternoon): complete UI/UX overhaul. DONE, saved (local file)
 Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-19 Complete UI UX Overhaul|2026-12-19 Complete UI UX Overhaul]]. Local file `Crimelife city .rbxl` (Studio id 8918f2f9); Claude saves after each verified part; never published. Picks: midnight navy + candy (yellow cash/main, lime confirm, cherry danger/police, sky info/nav, grape premium/rare), Luckiest Guy titles + Fredoka One numbers/body, icons and mascot/logo as Google Flow prompts (placeholders until sent), wordmark CRIMELIFE + raccoon bandit mascot, build straight through, old UI parked in ServerStorage until sign-off, emulator on a phone, Mac unlocked (caffeinate).

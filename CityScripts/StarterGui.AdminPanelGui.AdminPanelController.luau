@@ -967,15 +967,13 @@ Panels.onChanged(showHudButton)
 -- where the column still fits under the safe top, else beside CRATES (x 115) so it is never cut on a phone.
 -- 2026-12-01: GARAGE took -547, so ADMIN sat above it (-635). 2026-12-01 later: the cash shop and gamepasses became
 -- one STORE button, the column closed up by one slot (GARAGE -459, CRATES -371), so ADMIN sits at -547, else beside CRATES.
-local ADMIN_SLOT = 547
-local ADMIN_ABOVE, ADMIN_BESIDE = UDim2.new(0, 27, 1, -ADMIN_SLOT), UDim2.new(0, 115, 1, -371)
 local function syncScale()
 	local column = playerGui:FindFirstChild("Custom Inventory")
 	local scale = column and column:FindFirstChildOfClass("UIScale")
 	local s = if scale then scale.Scale else 1
 	hud.ClusterScale.Scale = s
-	local height = hud.AbsoluteSize.Y
-	adminButton.Position = if height <= 0 or (ADMIN_SLOT + 76) * s <= height - 4 then ADMIN_ABOVE else ADMIN_BESIDE
+	-- UI 2.1 (2026-12-20): HudTouchLayout places ADMIN as the last labelled tile (the PC grid or the touch MENU tray),
+	-- so this keeps only the scale
 end
 Workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(function()
 	task.defer(syncScale)

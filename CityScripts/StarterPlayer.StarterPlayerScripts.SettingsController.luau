@@ -61,39 +61,12 @@ panel.Visible = false
 panel.Parent = gui
 Kit.skin(panel, "Panel", { always = true })
 
-local ribbon = Instance.new("ImageLabel")
-ribbon.Name = "Ribbon"
-ribbon.BackgroundTransparency = 1
-ribbon.AnchorPoint = Vector2.new(0.5, 0.5)
-ribbon.Position = UDim2.new(0.5, 0, 0, 0)
-ribbon.Size = UDim2.fromOffset(280, 62)
-ribbon.ZIndex = 5
-ribbon.Parent = panel
-Kit.setImage(ribbon, "Ribbon")
-local title = Instance.new("TextLabel")
-title.Name = "Title"
-title.BackgroundTransparency = 1
-title.Size = UDim2.fromScale(1, 1)
-title.Text = "SETTINGS"
-title.TextSize = 28
-title.TextColor3 = Color3.new(1, 1, 1)
-title.ZIndex = 6
-title.Parent = ribbon
-Kit.text(title)
-do
-	local p = title:FindFirstChildWhichIsA("UIPadding") :: UIPadding
-	p.PaddingLeft, p.PaddingRight, p.PaddingBottom = UDim.new(0, 48), UDim.new(0, 48), UDim.new(0, 10)
-end
-
+-- UI 2.1 (2026-12-20): the shared window header (UI.Kit.window): a navy bar with the gear, SETTINGS, the square close
 local close = Instance.new("ImageButton")
 close.Name = "Close"
 close.BackgroundTransparency = 1
-close.AnchorPoint = Vector2.new(0.5, 0.5)
-close.Position = UDim2.new(1, -6, 0, 6)
-close.Size = UDim2.fromOffset(48, 51)
-close.ZIndex = 6
 close.Parent = panel
-Kit.setImage(close, "Close")
+Kit.window(panel, "Navy", "SETTINGS", "Settings", { close = close })
 
 local list = Instance.new("Frame")
 list.Name = "Rows"

@@ -102,6 +102,13 @@ Every sliced kit piece draws its outline at the HUD buttons' weight on screen: `
 ## Panels, swaps, close X (2026-12-01 night)
 `UI.Panels.hudPieces` walks every HUD ScreenGui (duplicates too) and the return brings back everything in `pieces`. `Transitions.swap` cancels a page's drift before putting it at rest. Kit Close art has room around the X. `UI.DragSpin` is the shared drag to rotate. [[2026-12-01 Drag Previews NPC Chat Thread Puzzle Fixes Red Errors]]
 
+## UI 2.1 reference layout (2026-12-20)
+- **Fonts:** `Kit.faceFor` / `Kit.font`: Luckiest Guy unless the text is a sentence (`Kit.isSentence`) or the label carries `KitBody`; TextBoxes Fredoka One. Follows Text / FontFace changes. World signs via `KitSkinner.watchSign`.
+- **HUD zones (`UI.HudLayout`):** `topButton(i)` STORE / WEAPONS / CRATES; `tileSlot(i)` the 2-column labelled grid under `ticket()`; `minimap()` + `crateMedal()` top right; `plate()` bottom left (badge, bar, cash); `weaponCard()` above it; `perk(i)` and `toasts()` bottom right; touch: MENU tray (`HudTouchLayout`, raised by TRAY_Z over the cash), plate under MENU, toasts under the crate medallion.
+- **Owners:** `HudTouchLayout` (top buttons, tiles, MENU, cash chip; makes settingsButton and mapButton), `HudFeatured` (ticket, crate medallion, perks; gui HudFeaturedGui), LevelingHud, CityMapController, GuiController, WantedHud, HeistClient (card from `heistCard()`), NotificationController, CrewStrip, StaminaHud. AdminPanelController keeps only the scale.
+- **Windows:** `Kit.window(frame, colour, title, icon, { mode = "above" | "inset", height, close, hide, raise, width, top })`, from KitMap `win()`. One header bar per window, the square close on it. A window centred on its anchor moves down by half the bar's rise once (`KitHeaderShift`); UIScaleController fits with `HEADER_RISE` 52.
+- **Hover:** `HudButtonEffects` scales a UIScale "HoverPop"; never tween a HUD button's Size or Position.
+
 ## UI 2.0 "Midnight Candy" (2026-12-19)
 [[70 Batches/2026-12-19 UI Overhaul Midnight Candy|2026-12-19 UI Overhaul Midnight Candy]]; Claude Design canvas "CrimeLife UI Overhaul" (boards 01 to 06).
 - **Art:** `tools/guikit/ui2.py` -> `tools/guikit/out2/` (63 pieces, ids in `roblox_ids.json`), same names as before plus Chip, Burst and Sky/Grape/Red/Lime/Gold variants; `UI.Kit.PIECES` points at them. Colour jobs in `UI.KitMap`.
@@ -113,6 +120,7 @@ Every sliced kit piece draws its outline at the HUD buttons' weight on screen: `
 - **Loading:** `ReplicatedFirst.LoadingScreen` (wordmark, bar, tips; `LOGO_IMAGE`, `MASCOT_IMAGE` for the Flow art; `HoldInStudio` attribute to inspect it).
 
 ## History
+- 2026-12-20: UI 2.1 full redesign (font rule, reference HUD layout, header-bar windows). [[70 Batches/2026-12-20 UI 2.1 Full Redesign Reference Layout|2026-12-20 UI 2.1 Full Redesign Reference Layout]]
 - 2026-12-19: UI 2.0 overhaul (art, type, HudLayout, settings window, gamepad, loading screen, window fit). [[70 Batches/2026-12-19 UI Overhaul Midnight Candy|2026-12-19 UI Overhaul Midnight Candy]]
 - 2026-12-02 (night): crate hover, pill text lift, camera shake module. [[2026-12-02 Police Squad AI Golden Hour Robbery Triggers]]
 - 2026-12-01 (night): panels, swaps, close x. [[2026-12-01 Drag Previews NPC Chat Thread Puzzle Fixes Red Errors]]

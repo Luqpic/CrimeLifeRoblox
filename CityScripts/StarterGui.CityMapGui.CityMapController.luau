@@ -496,6 +496,18 @@ UserInputService.InputBegan:Connect(function(input, processed)
 		toggle()
 	end
 end)
+-- UI 2.1 (2026-12-20): the HUD's MAP tile opens it (HudTouchLayout fires UI.OpenCityMap)
+do
+	local uiFolder = ReplicatedStorage:WaitForChild("UI")
+	local event = uiFolder:FindFirstChild("OpenCityMap") :: BindableEvent?
+	if not event then
+		local e = Instance.new("BindableEvent")
+		e.Name = "OpenCityMap"
+		e.Parent = uiFolder
+		event = e
+	end
+	(event :: BindableEvent).Event:Connect(toggle)
+end
 
 -- The minimap: hidden while any full panel is open. Mouse and gamepad: bottom left, just above the cash display and at
 -- the HUD's own scale (Custom Inventory's ClusterScale, at least 0.75 so pins stay readable); the bottom right is the
@@ -534,7 +546,7 @@ local function placeMinimap()
 	if touch then
 		miniScale.Scale = MINI_TOUCH_SCALE
 	else
-		miniScale.Scale = math.clamp(HudLayout.scale(), 0.5, 1) -- (UI 2.0: with the HUD, down to 110 px on small windows)
+		miniScale.Scale = HudLayout.minimapSide() / 220 -- (UI 2.1: with the HUD at 0.85 of it, down to 110 px on small windows)
 	end
 	HudLayout.place(mini, HudLayout.minimap())
 	-- 2026-12-01 (developer: "the map also doesn't have the outline"): the kit's dark rim at the HUD buttons' weight

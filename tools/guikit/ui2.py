@@ -362,6 +362,175 @@ def burst(x, y):
 comp("Burst", 252, 252, burst, None, "reward sunburst (white, tinted)")
 
 
+# ---------------------------------------------------------------------------------------------------- UI 2.1 (2026-12-20)
+# The developer's full redesign: windows with a header bar (icon, title, square close), big labelled top buttons, labelled
+# icon tiles, a ticket promo card, round medallions, a + square, chevron banners. Style from the four sheets.
+def header(c):
+    top, mid, bot, lipc = c
+    def body(x, y):
+        w, h = 228, 60  # (UI 2.1 fix: 240 wide so the 4x png stays under Roblox's 1024 px, or its slice shifts)
+        s = f'<path d="{rrect(x, y + 4, w, h, 14)}" fill="#000" fill-opacity="0.3"/>'
+        s += f'<path d="{rrect(x, y, w, h, 14)}" fill="{INK}"/>'
+        rimc = "#fff1a6" if c is YELLOW else "#ffd22e"
+        s += f'<path d="{rrect(x + 4.5, y + 4.5, w - 9, h - 9, 10)}" fill="{rimc}"/>'
+        s += f'<path d="{rrect(x + 8, y + 8, w - 16, h - 16, 7)}" fill="{lipc}"/>'
+        s += f'<path d="{rrect(x + 8, y + 8, w - 16, h - 21, 7)}" fill="{grad([(0, top, 1), (0.5, mid, 1), (1, bot, 1)])}"/>'
+        s += f'<path d="{rrect(x + 10, y + 10, w - 20, (h - 21) * 0.45, 5)}" fill="#fff" fill-opacity="0.28"/>'
+        return s
+    return body
+
+
+for nm, col in (("HeaderGold", YELLOW), ("HeaderSky", SKY), ("HeaderGrape", GRAPE), ("HeaderRed", CHERRY), ("HeaderLime", LIME),
+                ("HeaderNavy", NAVYB)):
+    comp(nm, 240, 72, header(col), (30, 26, 30, 30), "window header bar (gold rim)")
+
+
+def close_square(x, y):
+    s = chunky(rr, x, y, 50, 50, CHERRY, 11, lip=5, glint=False)
+    cx, cy, d = x + 25, y + 22, 8
+    xs = f"M{cx-d},{cy-d} L{cx+d},{cy+d} M{cx+d},{cy-d} L{cx-d},{cy+d}"
+    return s + (f'<path d="{xs}" stroke="{INK}" stroke-width="10" stroke-linecap="round"/>'
+                f'<path d="{xs}" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/>')
+
+
+comp("CloseSquare", 62, 62, close_square, None, "square close (header bar)")
+
+
+def trap(x, y, w, h, k):
+    """Sheet 1's chunky top-bar button: the top edge a little wider than the bottom."""
+    s = h * 0.09
+    return rpoly([(x, y), (x + w, y), (x + w - s, y + h), (x + s, y + h)], min(k, 9))
+
+
+for nm, col in (("TopGold", YELLOW), ("TopSky", SKY), ("TopGrape", GRAPE), ("TopLime", LIME), ("TopRed", CHERRY)):
+    comp(nm, 232, 80, (lambda c: lambda x, y: chunky(trap, x, y, 220, 68, c, 10, lip=8, gloss=0.32))(col), (34, 28, 34, 32),
+         "big top-bar button")
+
+
+def tile(c):
+    top, mid, bot, lipc = c
+    def body(x, y):
+        w, h = 84, 84
+        s = chunky(rr, x, y, w, h, c, 16, lip=6, gloss=0.22)
+        # the word band: a darker strip across the bottom inside the rim
+        s += f'<path d="M{x + 5},{y + h - 30} H{x + w - 5} V{y + h - 17} A12,12 0 0 1 {x + w - 17},{y + h - 6} H{x + 17} A12,12 0 0 1 {x + 5},{y + h - 17} Z" fill="#000" fill-opacity="0.28"/>'
+        return s
+    return body
+
+
+for nm, col in (("TileNavy", NAVYB), ("TileGold", YELLOW), ("TileSky", SKY), ("TileGrape", GRAPE), ("TileRed", CHERRY),
+                ("TileLime", LIME)):
+    comp(nm, 96, 96, tile(col), (26, 24, 26, 34), "labelled icon tile")
+
+
+def ticket(c):
+    top, mid, bot, lipc = c
+    def body(x, y):
+        w, h, n = 238, 88, 12  # (UI 2.1 fix: under 1024 px at 4x)
+        d = (f"M{x + 12},{y} H{x + w - 12} A12,12 0 0 1 {x + w},{y + 12} V{y + h / 2 - n} A{n},{n} 0 0 0 {x + w},{y + h / 2 + n} "
+             f"V{y + h - 12} A12,12 0 0 1 {x + w - 12},{y + h} H{x + 12} A12,12 0 0 1 {x},{y + h - 12} V{y + h / 2 + n} "
+             f"A{n},{n} 0 0 0 {x},{y + h / 2 - n} V{y + 12} A12,12 0 0 1 {x + 12},{y} Z")
+        s = f'<path d="{d}" fill="#000" fill-opacity="0.3" transform="translate(0 4)"/>'
+        s += f'<path d="{d}" fill="{INK}"/>'
+        s += f'<path d="{d}" fill="{grad([(0, top, 1), (0.55, mid, 1), (1, bot, 1)])}" transform="translate({x + w / 2} {y + h / 2}) scale(0.955 0.9) translate({-x - w / 2} {-y - h / 2})"/>'
+        s += f'<path d="M{x + 78},{y + 14} V{y + h - 14}" stroke="{INK}" stroke-opacity="0.35" stroke-width="3" stroke-dasharray="7 6"/>'
+        s += f'<path d="{rrect(x + 14, y + 10, w - 28, 20, 9)}" fill="#fff" fill-opacity="0.25"/>'
+        return s
+    return body
+
+
+comp("TicketGold", 250, 100, ticket(YELLOW), None, "promo ticket (featured pass)")
+comp("TicketGrape", 250, 100, ticket(GRAPE), None, "promo ticket, premium")
+
+
+def medallion(c):
+    top, mid, bot, lipc = c
+    def body(x, y):
+        cx, cy = x + 38, y + 38
+        s = f'<path d="{circle(cx, cy + 3, 38)}" fill="#000" fill-opacity="0.3"/>'
+        s += f'<path d="{circle(cx, cy, 38)}" fill="{INK}"/>'
+        s += f'<path d="{circle(cx, cy, 33.5)}" fill="{grad([(0, "#3a54a8", 1), (1, "#16245a", 1)])}"/>'
+        s += f'<path d="{circle(cx, cy, 26)}" fill="{INK}"/>'
+        s += f'<path d="{circle(cx, cy, 23)}" fill="{grad([(0, top, 1), (0.5, mid, 1), (1, bot, 1)])}"/>'
+        s += f'<path d="{circle(cx - 5, cy - 9, 11)}" fill="#fff" fill-opacity="0.3"/>'
+        return s
+    return body
+
+
+for nm, col in (("MedalGrape", GRAPE), ("MedalGold", YELLOW), ("MedalSky", SKY), ("MedalRed", CHERRY), ("MedalLime", LIME)):
+    comp(nm, 88, 88, medallion(col), None, "round medallion (crate button, boosts)")
+
+
+def plus_square(x, y):
+    s = chunky(rr, x, y, 40, 40, LIME, 9, lip=4, glint=False)
+    cx, cy, d = x + 20, y + 18, 8
+    pl = f"M{cx-d},{cy} H{cx+d} M{cx},{cy-d} V{cy+d}"
+    return s + (f'<path d="{pl}" stroke="{INK}" stroke-width="9" stroke-linecap="round"/>'
+                f'<path d="{pl}" stroke="#fff" stroke-width="4" stroke-linecap="round"/>')
+
+
+comp("PlusSquare", 52, 52, plus_square, None, "lime + (buy more)")
+
+
+def chevron(c):
+    top, mid, bot, lipc = c
+    def body(x, y):
+        w, h, v = 200, 58, 12
+        d = f"M{x + 8},{y} H{x + w - 8} Q{x + w},{y} {x + w},{y + 8} V{y + h - v} L{x + w / 2},{y + h} L{x},{y + h - v} V{y + 8} Q{x},{y} {x + 8},{y} Z"
+        s = f'<path d="{d}" fill="#000" fill-opacity="0.3" transform="translate(0 4)"/>'
+        s += f'<path d="{d}" fill="{INK}"/>'
+        inner = f"M{x + 10},{y + 5} H{x + w - 10} Q{x + w - 5},{y + 5} {x + w - 5},{y + 10} V{y + h - v - 3} L{x + w / 2},{y + h - 6} L{x + 5},{y + h - v - 3} V{y + 10} Q{x + 5},{y + 5} {x + 10},{y + 5} Z"
+        s += f'<path d="{inner}" fill="{grad([(0, top, 1), (0.55, mid, 1), (1, bot, 1)])}"/>'
+        s += f'<path d="{rrect(x + 9, y + 7, w - 18, 14, 6)}" fill="#fff" fill-opacity="0.25"/>'
+        return s
+    return body
+
+
+for nm, col in (("ChevronGold", YELLOW), ("ChevronRed", CHERRY), ("ChevronSky", SKY), ("ChevronGrape", GRAPE), ("ChevronLime", LIME),
+                ("ChevronNavy", NAVYB)):
+    comp(nm, 212, 70, chevron(col), None, "chevron banner (overhead titles, section heads)")
+
+
+def body_panel(x, y):
+    # a window body under a header bar: square-ish top, deep navy, a faint inner frame
+    s = chunky(rr, x, y, 92, 90, ("#1f2f6e", "#1a2862", "#142052", "#0a1440"), 16, lip=6, gloss=0.0, glint=False)
+    s += f'<path d="{rrect(x + 10, y + 10, 72, 64, 9)}" fill="none" stroke="#5f7fe0" stroke-opacity="0.22" stroke-width="1.2"/>'
+    return s
+
+
+comp("WindowBody", 104, 104, body_panel, (30, 30, 30, 32), "window body (under a header bar)")
+
+
+def window(c):
+    """A whole window in one 9-slice: a coloured header band (64 px with its outline, the title and close sit on it) over
+    a midnight navy body. The header lives in the top slice row, so it stretches sideways only and keeps its height."""
+    top, mid, bot, lipc = c
+    def body(x, y):
+        w, h, hh, r = 200, 200, 64, 20
+        s = f'<path d="{rrect(x, y + 5, w, h, r)}" fill="#000" fill-opacity="0.32"/>'
+        s += f'<path d="{rrect(x, y, w, h, r)}" fill="{INK}"/>'
+        # body
+        s += f'<path d="{rrect(x + 5, y + 5, w - 10, h - 10, r - 4)}" fill="#0e1a4a"/>'
+        s += f'<path d="M{x + 5},{y + hh} H{x + w - 5} V{y + h - 5 - (r - 4)} A{r - 4},{r - 4} 0 0 1 {x + w - 5 - (r - 4)},{y + h - 5} H{x + 5 + (r - 4)} A{r - 4},{r - 4} 0 0 1 {x + 5},{y + h - 5 - (r - 4)} Z" fill="{grad([(0, "#22357a", 1), (1, "#16245c", 1)])}"/>'
+        # header band: coloured, a darker lip at its foot, gloss on its top half
+        band = f"M{x + 5},{y + hh - 4} V{y + 5 + (r - 4)} A{r - 4},{r - 4} 0 0 1 {x + 5 + (r - 4)},{y + 5} H{x + w - 5 - (r - 4)} A{r - 4},{r - 4} 0 0 1 {x + w - 5},{y + 5 + (r - 4)} V{y + hh - 4} Z"
+        s += f'<path d="{band}" fill="{lipc}"/>'
+        band2 = f"M{x + 5},{y + hh - 11} V{y + 5 + (r - 4)} A{r - 4},{r - 4} 0 0 1 {x + 5 + (r - 4)},{y + 5} H{x + w - 5 - (r - 4)} A{r - 4},{r - 4} 0 0 1 {x + w - 5},{y + 5 + (r - 4)} V{y + hh - 11} Z"
+        s += f'<path d="{band2}" fill="{grad([(0, top, 1), (0.55, mid, 1), (1, bot, 1)])}"/>'
+        s += f'<path d="{rrect(x + 9, y + 9, w - 18, 20, 10)}" fill="#fff" fill-opacity="0.25"/>'
+        s += f'<path d="M{x + 5},{y + hh - 2} H{x + w - 5}" stroke="{INK}" stroke-width="5"/>'
+        # a faint inner frame on the body
+        s += f'<path d="{rrect(x + 12, y + hh + 8, w - 24, h - hh - 20, 10)}" fill="none" stroke="#5f7fe0" stroke-opacity="0.2" stroke-width="1.2"/>'
+        return s
+    return body
+
+
+for nm, col in (("WindowGold", YELLOW), ("WindowSky", SKY), ("WindowGrape", GRAPE), ("WindowRed", CHERRY), ("WindowLime", LIME),
+                ("WindowNavy", NAVYB)):
+    # slice margins (1x, from the cell's corner incl. PAD 6): the header band and the rounded corners stay whole
+    comp(nm, 212, 212, window(col), (36, 84, 36, 40), "window: header band + body (fixed slice scale)")
+
+
 def build():
     cells, x, y, rowh, W = [], 0, 0, 0, 1200
     for c in comps:

@@ -125,6 +125,17 @@ local GETAWAY_BAR_WIDTH = 276 -- the combined card's inner width (2026-12-01)
 local CARD_TOP, CARD_WIDTH, CARD_PAD, ROW_GAP = 50, 300, 12, 14
 local TIMER_ROW_H, DUFFEL_ROW_H, GETAWAY_ROW_H = 40, 58, 54
 local CARD_MAX_H = CARD_PAD * 2 + TIMER_ROW_H + DUFFEL_ROW_H + GETAWAY_ROW_H + ROW_GAP * 2
+-- UI 2.1 (2026-12-20): the card sits under the top buttons and the stars (UI.HudLayout.heistCard, laid out below);
+-- CARD_TOP is its top in this gui's units, read once the gui has its size, and the toast stays under the card at its tallest.
+do
+	local HudLayout = require(ReplicatedStorage:WaitForChild("UI"):WaitForChild("HudLayout"))
+	local probe = 0
+	while gui.AbsoluteSize.Y <= 1 and probe < 60 do
+		probe += 1
+		task.wait()
+	end
+	CARD_TOP = math.round(HudLayout.heistCard().y - gui.AbsolutePosition.Y)
+end
 local TOAST_POSITION = UDim2.new(0.5, 0, 0, CARD_TOP + CARD_MAX_H + HUD_GUTTER) -- below the card at its tallest
 local TOAST_SIZE = UDim2.new(0, 420, 0, 48)
 local TOAST_ANCHOR = Vector2.new(0.5, 0) -- matches label()'s own AnchorPoint
@@ -133,6 +144,12 @@ local heistCard = Instance.new("ImageLabel")
 heistCard.Name = "HeistCard"
 heistCard.AnchorPoint = Vector2.new(0.5, 0)
 heistCard.Position = UDim2.new(0.5, 0, 0, CARD_TOP)
+do
+	local HudLayout = require(ReplicatedStorage:WaitForChild("UI"):WaitForChild("HudLayout"))
+	HudLayout.changed:Connect(function()
+		HudLayout.place(heistCard, HudLayout.heistCard())
+	end)
+end
 heistCard.Size = UDim2.fromOffset(CARD_WIDTH, 0)
 heistCard.AutomaticSize = Enum.AutomaticSize.Y
 heistCard.BackgroundTransparency = 1

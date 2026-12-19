@@ -1,6 +1,6 @@
 {
  "width": 1200,
- "height": 970,
+ "height": 1830,
  "scale": 4,
  "pad": 6,
  "slices": [
@@ -805,6 +805,477 @@
    "h": 264,
    "slice": null,
    "note": "reward sunburst (white, tinted)"
+  },
+  {
+   "name": "HeaderGold",
+   "x": 264,
+   "y": 706,
+   "w": 252,
+   "h": 84,
+   "slice": [
+    30,
+    26,
+    30,
+    30
+   ],
+   "note": "window header bar (gold rim)"
+  },
+  {
+   "name": "HeaderSky",
+   "x": 516,
+   "y": 706,
+   "w": 252,
+   "h": 84,
+   "slice": [
+    30,
+    26,
+    30,
+    30
+   ],
+   "note": "window header bar (gold rim)"
+  },
+  {
+   "name": "HeaderGrape",
+   "x": 768,
+   "y": 706,
+   "w": 252,
+   "h": 84,
+   "slice": [
+    30,
+    26,
+    30,
+    30
+   ],
+   "note": "window header bar (gold rim)"
+  },
+  {
+   "name": "HeaderRed",
+   "x": 0,
+   "y": 970,
+   "w": 252,
+   "h": 84,
+   "slice": [
+    30,
+    26,
+    30,
+    30
+   ],
+   "note": "window header bar (gold rim)"
+  },
+  {
+   "name": "HeaderLime",
+   "x": 252,
+   "y": 970,
+   "w": 252,
+   "h": 84,
+   "slice": [
+    30,
+    26,
+    30,
+    30
+   ],
+   "note": "window header bar (gold rim)"
+  },
+  {
+   "name": "HeaderNavy",
+   "x": 504,
+   "y": 970,
+   "w": 252,
+   "h": 84,
+   "slice": [
+    30,
+    26,
+    30,
+    30
+   ],
+   "note": "window header bar (gold rim)"
+  },
+  {
+   "name": "CloseSquare",
+   "x": 756,
+   "y": 970,
+   "w": 74,
+   "h": 74,
+   "slice": null,
+   "note": "square close (header bar)"
+  },
+  {
+   "name": "TopGold",
+   "x": 830,
+   "y": 970,
+   "w": 244,
+   "h": 92,
+   "slice": [
+    34,
+    28,
+    34,
+    32
+   ],
+   "note": "big top-bar button"
+  },
+  {
+   "name": "TopSky",
+   "x": 0,
+   "y": 1062,
+   "w": 244,
+   "h": 92,
+   "slice": [
+    34,
+    28,
+    34,
+    32
+   ],
+   "note": "big top-bar button"
+  },
+  {
+   "name": "TopGrape",
+   "x": 244,
+   "y": 1062,
+   "w": 244,
+   "h": 92,
+   "slice": [
+    34,
+    28,
+    34,
+    32
+   ],
+   "note": "big top-bar button"
+  },
+  {
+   "name": "TopLime",
+   "x": 488,
+   "y": 1062,
+   "w": 244,
+   "h": 92,
+   "slice": [
+    34,
+    28,
+    34,
+    32
+   ],
+   "note": "big top-bar button"
+  },
+  {
+   "name": "TopRed",
+   "x": 732,
+   "y": 1062,
+   "w": 244,
+   "h": 92,
+   "slice": [
+    34,
+    28,
+    34,
+    32
+   ],
+   "note": "big top-bar button"
+  },
+  {
+   "name": "TileNavy",
+   "x": 976,
+   "y": 1062,
+   "w": 108,
+   "h": 108,
+   "slice": [
+    26,
+    24,
+    26,
+    34
+   ],
+   "note": "labelled icon tile"
+  },
+  {
+   "name": "TileGold",
+   "x": 1084,
+   "y": 1062,
+   "w": 108,
+   "h": 108,
+   "slice": [
+    26,
+    24,
+    26,
+    34
+   ],
+   "note": "labelled icon tile"
+  },
+  {
+   "name": "TileSky",
+   "x": 0,
+   "y": 1170,
+   "w": 108,
+   "h": 108,
+   "slice": [
+    26,
+    24,
+    26,
+    34
+   ],
+   "note": "labelled icon tile"
+  },
+  {
+   "name": "TileGrape",
+   "x": 108,
+   "y": 1170,
+   "w": 108,
+   "h": 108,
+   "slice": [
+    26,
+    24,
+    26,
+    34
+   ],
+   "note": "labelled icon tile"
+  },
+  {
+   "name": "TileRed",
+   "x": 216,
+   "y": 1170,
+   "w": 108,
+   "h": 108,
+   "slice": [
+    26,
+    24,
+    26,
+    34
+   ],
+   "note": "labelled icon tile"
+  },
+  {
+   "name": "TileLime",
+   "x": 324,
+   "y": 1170,
+   "w": 108,
+   "h": 108,
+   "slice": [
+    26,
+    24,
+    26,
+    34
+   ],
+   "note": "labelled icon tile"
+  },
+  {
+   "name": "TicketGold",
+   "x": 432,
+   "y": 1170,
+   "w": 262,
+   "h": 112,
+   "slice": null,
+   "note": "promo ticket (featured pass)"
+  },
+  {
+   "name": "TicketGrape",
+   "x": 694,
+   "y": 1170,
+   "w": 262,
+   "h": 112,
+   "slice": null,
+   "note": "promo ticket, premium"
+  },
+  {
+   "name": "MedalGrape",
+   "x": 956,
+   "y": 1170,
+   "w": 100,
+   "h": 100,
+   "slice": null,
+   "note": "round medallion (crate button, boosts)"
+  },
+  {
+   "name": "MedalGold",
+   "x": 1056,
+   "y": 1170,
+   "w": 100,
+   "h": 100,
+   "slice": null,
+   "note": "round medallion (crate button, boosts)"
+  },
+  {
+   "name": "MedalSky",
+   "x": 0,
+   "y": 1282,
+   "w": 100,
+   "h": 100,
+   "slice": null,
+   "note": "round medallion (crate button, boosts)"
+  },
+  {
+   "name": "MedalRed",
+   "x": 100,
+   "y": 1282,
+   "w": 100,
+   "h": 100,
+   "slice": null,
+   "note": "round medallion (crate button, boosts)"
+  },
+  {
+   "name": "MedalLime",
+   "x": 200,
+   "y": 1282,
+   "w": 100,
+   "h": 100,
+   "slice": null,
+   "note": "round medallion (crate button, boosts)"
+  },
+  {
+   "name": "PlusSquare",
+   "x": 300,
+   "y": 1282,
+   "w": 64,
+   "h": 64,
+   "slice": null,
+   "note": "lime + (buy more)"
+  },
+  {
+   "name": "ChevronGold",
+   "x": 364,
+   "y": 1282,
+   "w": 224,
+   "h": 82,
+   "slice": null,
+   "note": "chevron banner (overhead titles, section heads)"
+  },
+  {
+   "name": "ChevronRed",
+   "x": 588,
+   "y": 1282,
+   "w": 224,
+   "h": 82,
+   "slice": null,
+   "note": "chevron banner (overhead titles, section heads)"
+  },
+  {
+   "name": "ChevronSky",
+   "x": 812,
+   "y": 1282,
+   "w": 224,
+   "h": 82,
+   "slice": null,
+   "note": "chevron banner (overhead titles, section heads)"
+  },
+  {
+   "name": "ChevronGrape",
+   "x": 0,
+   "y": 1382,
+   "w": 224,
+   "h": 82,
+   "slice": null,
+   "note": "chevron banner (overhead titles, section heads)"
+  },
+  {
+   "name": "ChevronLime",
+   "x": 224,
+   "y": 1382,
+   "w": 224,
+   "h": 82,
+   "slice": null,
+   "note": "chevron banner (overhead titles, section heads)"
+  },
+  {
+   "name": "ChevronNavy",
+   "x": 448,
+   "y": 1382,
+   "w": 224,
+   "h": 82,
+   "slice": null,
+   "note": "chevron banner (overhead titles, section heads)"
+  },
+  {
+   "name": "WindowBody",
+   "x": 672,
+   "y": 1382,
+   "w": 116,
+   "h": 116,
+   "slice": [
+    30,
+    30,
+    30,
+    32
+   ],
+   "note": "window body (under a header bar)"
+  },
+  {
+   "name": "WindowGold",
+   "x": 788,
+   "y": 1382,
+   "w": 224,
+   "h": 224,
+   "slice": [
+    36,
+    84,
+    36,
+    40
+   ],
+   "note": "window: header band + body (fixed slice scale)"
+  },
+  {
+   "name": "WindowSky",
+   "x": 0,
+   "y": 1606,
+   "w": 224,
+   "h": 224,
+   "slice": [
+    36,
+    84,
+    36,
+    40
+   ],
+   "note": "window: header band + body (fixed slice scale)"
+  },
+  {
+   "name": "WindowGrape",
+   "x": 224,
+   "y": 1606,
+   "w": 224,
+   "h": 224,
+   "slice": [
+    36,
+    84,
+    36,
+    40
+   ],
+   "note": "window: header band + body (fixed slice scale)"
+  },
+  {
+   "name": "WindowRed",
+   "x": 448,
+   "y": 1606,
+   "w": 224,
+   "h": 224,
+   "slice": [
+    36,
+    84,
+    36,
+    40
+   ],
+   "note": "window: header band + body (fixed slice scale)"
+  },
+  {
+   "name": "WindowLime",
+   "x": 672,
+   "y": 1606,
+   "w": 224,
+   "h": 224,
+   "slice": [
+    36,
+    84,
+    36,
+    40
+   ],
+   "note": "window: header band + body (fixed slice scale)"
+  },
+  {
+   "name": "WindowNavy",
+   "x": 896,
+   "y": 1606,
+   "w": 224,
+   "h": 224,
+   "slice": [
+    36,
+    84,
+    36,
+    40
+   ],
+   "note": "window: header band + body (fixed slice scale)"
   }
  ]
 }

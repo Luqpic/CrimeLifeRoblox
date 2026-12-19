@@ -90,14 +90,40 @@ local function watchBoard(board: Instance)
 	end)
 end
 
+-- Signs and screens (UI 2.0, 2026-12-20, developer: "Check every single GUI across teh explorer itself"; picker "Every GUI,
+-- signs included"): a world SurfaceGui keeps its art, layout and colours; its words take the one font rule (Kit.font).
+local watchedSigns: { [Instance]: boolean } = setmetatable({}, { __mode = "k" }) :: any
+local function isText(d: Instance): boolean
+	return d:IsA("TextLabel") or d:IsA("TextButton") or d:IsA("TextBox")
+end
+local function watchSign(sign: Instance)
+	if watchedSigns[sign] then
+		return
+	end
+	watchedSigns[sign] = true
+	for _, d in sign:GetDescendants() do
+		if isText(d) then
+			Kit.font(d :: any)
+		end
+	end
+	sign.DescendantAdded:Connect(function(d)
+		if isText(d) then
+			task.defer(Kit.font, d :: any)
+		end
+	end)
+end
 for _, d in workspace:GetDescendants() do
 	if d:IsA("BillboardGui") then
 		task.spawn(watchBoard, d)
+	elseif d:IsA("SurfaceGui") then
+		task.spawn(watchSign, d)
 	end
 end
 workspace.DescendantAdded:Connect(function(d)
 	if d:IsA("BillboardGui") then
 		-- deferred so the board's own children are in when it is skinned
 		task.defer(watchBoard, d)
+	elseif d:IsA("SurfaceGui") then
+		task.defer(watchSign, d)
 	end
 end)

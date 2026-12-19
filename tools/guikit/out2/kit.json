@@ -658,5 +658,383 @@
   "w4": 956,
   "h4": 956,
   "note": "reward sunburst (white, tinted)"
+ },
+ "HeaderGold": {
+  "file": "HeaderGold.png",
+  "w4": 912,
+  "h4": 256,
+  "note": "window header bar (gold rim)",
+  "slice": [
+   120,
+   104,
+   792,
+   136
+  ]
+ },
+ "HeaderSky": {
+  "file": "HeaderSky.png",
+  "w4": 912,
+  "h4": 256,
+  "note": "window header bar (gold rim)",
+  "slice": [
+   120,
+   104,
+   792,
+   136
+  ]
+ },
+ "HeaderGrape": {
+  "file": "HeaderGrape.png",
+  "w4": 912,
+  "h4": 256,
+  "note": "window header bar (gold rim)",
+  "slice": [
+   120,
+   104,
+   792,
+   136
+  ]
+ },
+ "HeaderRed": {
+  "file": "HeaderRed.png",
+  "w4": 912,
+  "h4": 256,
+  "note": "window header bar (gold rim)",
+  "slice": [
+   120,
+   104,
+   792,
+   136
+  ]
+ },
+ "HeaderLime": {
+  "file": "HeaderLime.png",
+  "w4": 912,
+  "h4": 256,
+  "note": "window header bar (gold rim)",
+  "slice": [
+   120,
+   104,
+   792,
+   136
+  ]
+ },
+ "HeaderNavy": {
+  "file": "HeaderNavy.png",
+  "w4": 912,
+  "h4": 256,
+  "note": "window header bar (gold rim)",
+  "slice": [
+   120,
+   104,
+   792,
+   136
+  ]
+ },
+ "CloseSquare": {
+  "file": "CloseSquare.png",
+  "w4": 200,
+  "h4": 214,
+  "note": "square close (header bar)"
+ },
+ "TopGold": {
+  "file": "TopGold.png",
+  "w4": 874,
+  "h4": 286,
+  "note": "big top-bar button",
+  "slice": [
+   136,
+   112,
+   738,
+   158
+  ]
+ },
+ "TopSky": {
+  "file": "TopSky.png",
+  "w4": 874,
+  "h4": 286,
+  "note": "big top-bar button",
+  "slice": [
+   136,
+   112,
+   738,
+   158
+  ]
+ },
+ "TopGrape": {
+  "file": "TopGrape.png",
+  "w4": 874,
+  "h4": 286,
+  "note": "big top-bar button",
+  "slice": [
+   136,
+   112,
+   738,
+   158
+  ]
+ },
+ "TopLime": {
+  "file": "TopLime.png",
+  "w4": 874,
+  "h4": 286,
+  "note": "big top-bar button",
+  "slice": [
+   136,
+   112,
+   738,
+   158
+  ]
+ },
+ "TopRed": {
+  "file": "TopRed.png",
+  "w4": 874,
+  "h4": 286,
+  "note": "big top-bar button",
+  "slice": [
+   136,
+   112,
+   738,
+   158
+  ]
+ },
+ "TileNavy": {
+  "file": "TileNavy.png",
+  "w4": 336,
+  "h4": 350,
+  "note": "labelled icon tile",
+  "slice": [
+   104,
+   96,
+   232,
+   214
+  ]
+ },
+ "TileGold": {
+  "file": "TileGold.png",
+  "w4": 336,
+  "h4": 350,
+  "note": "labelled icon tile",
+  "slice": [
+   104,
+   96,
+   232,
+   214
+  ]
+ },
+ "TileSky": {
+  "file": "TileSky.png",
+  "w4": 336,
+  "h4": 350,
+  "note": "labelled icon tile",
+  "slice": [
+   104,
+   96,
+   232,
+   214
+  ]
+ },
+ "TileGrape": {
+  "file": "TileGrape.png",
+  "w4": 336,
+  "h4": 350,
+  "note": "labelled icon tile",
+  "slice": [
+   104,
+   96,
+   232,
+   214
+  ]
+ },
+ "TileRed": {
+  "file": "TileRed.png",
+  "w4": 336,
+  "h4": 350,
+  "note": "labelled icon tile",
+  "slice": [
+   104,
+   96,
+   232,
+   214
+  ]
+ },
+ "TileLime": {
+  "file": "TileLime.png",
+  "w4": 336,
+  "h4": 350,
+  "note": "labelled icon tile",
+  "slice": [
+   104,
+   96,
+   232,
+   214
+  ]
+ },
+ "TicketGold": {
+  "file": "TicketGold.png",
+  "w4": 952,
+  "h4": 368,
+  "note": "promo ticket (featured pass)"
+ },
+ "TicketGrape": {
+  "file": "TicketGrape.png",
+  "w4": 952,
+  "h4": 368,
+  "note": "promo ticket, premium"
+ },
+ "MedalGrape": {
+  "file": "MedalGrape.png",
+  "w4": 304,
+  "h4": 316,
+  "note": "round medallion (crate button, boosts)"
+ },
+ "MedalGold": {
+  "file": "MedalGold.png",
+  "w4": 304,
+  "h4": 316,
+  "note": "round medallion (crate button, boosts)"
+ },
+ "MedalSky": {
+  "file": "MedalSky.png",
+  "w4": 304,
+  "h4": 316,
+  "note": "round medallion (crate button, boosts)"
+ },
+ "MedalRed": {
+  "file": "MedalRed.png",
+  "w4": 304,
+  "h4": 316,
+  "note": "round medallion (crate button, boosts)"
+ },
+ "MedalLime": {
+  "file": "MedalLime.png",
+  "w4": 304,
+  "h4": 316,
+  "note": "round medallion (crate button, boosts)"
+ },
+ "PlusSquare": {
+  "file": "PlusSquare.png",
+  "w4": 160,
+  "h4": 174,
+  "note": "lime + (buy more)"
+ },
+ "ChevronGold": {
+  "file": "ChevronGold.png",
+  "w4": 800,
+  "h4": 248,
+  "note": "chevron banner (overhead titles, section heads)"
+ },
+ "ChevronRed": {
+  "file": "ChevronRed.png",
+  "w4": 800,
+  "h4": 248,
+  "note": "chevron banner (overhead titles, section heads)"
+ },
+ "ChevronSky": {
+  "file": "ChevronSky.png",
+  "w4": 800,
+  "h4": 248,
+  "note": "chevron banner (overhead titles, section heads)"
+ },
+ "ChevronGrape": {
+  "file": "ChevronGrape.png",
+  "w4": 800,
+  "h4": 248,
+  "note": "chevron banner (overhead titles, section heads)"
+ },
+ "ChevronLime": {
+  "file": "ChevronLime.png",
+  "w4": 800,
+  "h4": 248,
+  "note": "chevron banner (overhead titles, section heads)"
+ },
+ "ChevronNavy": {
+  "file": "ChevronNavy.png",
+  "w4": 800,
+  "h4": 248,
+  "note": "chevron banner (overhead titles, section heads)"
+ },
+ "WindowBody": {
+  "file": "WindowBody.png",
+  "w4": 368,
+  "h4": 374,
+  "note": "window body (under a header bar)",
+  "slice": [
+   120,
+   120,
+   248,
+   246
+  ]
+ },
+ "WindowGold": {
+  "file": "WindowGold.png",
+  "w4": 800,
+  "h4": 820,
+  "note": "window: header band + body (fixed slice scale)",
+  "slice": [
+   144,
+   336,
+   656,
+   660
+  ]
+ },
+ "WindowSky": {
+  "file": "WindowSky.png",
+  "w4": 800,
+  "h4": 820,
+  "note": "window: header band + body (fixed slice scale)",
+  "slice": [
+   144,
+   336,
+   656,
+   660
+  ]
+ },
+ "WindowGrape": {
+  "file": "WindowGrape.png",
+  "w4": 800,
+  "h4": 820,
+  "note": "window: header band + body (fixed slice scale)",
+  "slice": [
+   144,
+   336,
+   656,
+   660
+  ]
+ },
+ "WindowRed": {
+  "file": "WindowRed.png",
+  "w4": 800,
+  "h4": 820,
+  "note": "window: header band + body (fixed slice scale)",
+  "slice": [
+   144,
+   336,
+   656,
+   660
+  ]
+ },
+ "WindowLime": {
+  "file": "WindowLime.png",
+  "w4": 800,
+  "h4": 820,
+  "note": "window: header band + body (fixed slice scale)",
+  "slice": [
+   144,
+   336,
+   656,
+   660
+  ]
+ },
+ "WindowNavy": {
+  "file": "WindowNavy.png",
+  "w4": 800,
+  "h4": 820,
+  "note": "window: header band + body (fixed slice scale)",
+  "slice": [
+   144,
+   336,
+   656,
+   660
+  ]
  }
 }

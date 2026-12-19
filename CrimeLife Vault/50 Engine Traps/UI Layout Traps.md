@@ -268,3 +268,11 @@ With `TextWrapped`, a word wider than the box is split across lines: the admin C
 - **Studio's HttpService refuses `127.0.0.1` but accepts `localhost`** (2026-12-19, this window): push mirrors with `http://localhost:8774/...`.
 - **A display font runs wider.** Swapping Fredoka One for Luckiest Guy clipped 7 tiny map pins and several crate buttons; display labels now carry `Kit.fitText` (TextScaled under a 14 px floor) and small pin words stay in Fredoka (`KitBodyText`).
 - **An `execute_luau` require is its own module copy.** Overriding `HudLayout.isTouch` from it changed nothing in the live scripts; use the player attribute `DebugTouchLayout` to switch layouts in Play.
+
+## UI 2.1 finds (2026-12-20)
+- **Images over 1,024 px are downscaled on upload, so a 9-slice drawn at 4x for a 300-unit piece (1,200 px) shifts.** SliceCenter is in the original pixels; after Roblox shrinks the texture the centre rect lands short and the bar draws narrow with a dark gap. Keep every piece's 4x render at or under 1,024 px (header art redrawn 240 x 72, tickets 250 x 100).
+- **A stale `KitHide` UIGradient hides a button that later gets its own image.** Re-skinning a close as an own-image piece must remove the old skin's KitSkin, KitText and KitHide.
+- **`Instance.Name` beats a child called Name.** `frame.Info.Name` is the string "Info"; use `FindFirstChild("Name")`.
+- **Tweening a HUD button's Size or Position fights the layout,** which re-places it on every resize: hover and press on a UIScale instead.
+- **Custom Inventory uses Global ZIndex:** a tray opened over the cash chip ties with it at z 1; raise the tray and its tiles together.
+

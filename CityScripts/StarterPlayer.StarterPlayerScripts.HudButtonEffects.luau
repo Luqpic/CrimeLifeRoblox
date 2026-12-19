@@ -30,78 +30,45 @@ local BUTTONS = {
 	"cashShopButton",
 	"gamepassButton",
 	"settingsButton", -- UI 2.0 (2026-12-19): the gear (HudTouchLayout makes it)
+	"mapButton", -- UI 2.1 (2026-12-20): the MAP tile (HudTouchLayout makes it)
 }
 
-local HOVER_SCALE = 1.1
-local BOUNCE_UP = -0.02
-local BOUNCE_DOWN = 0.02
+local HOVER_SCALE = 1.08
 local TWEEN_INFO = TweenInfo.new(0.15, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut)
+local PRESS_INFO = TweenInfo.new(0.07, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+local RELEASE_INFO = TweenInfo.new(0.18, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
 
--- The HUD's slide out while a panel is up is UI.Panels' since 2026-12-01 (the whole HUD in one motion); a bounce still
--- running when the HUD leaves stops, so the slide owns the position.
-
+-- UI 2.1 (2026-12-20): hover and the click bounce run on the button's own "HoverPop" UIScale, never its Size or Position:
+-- UI.HudLayout lays the buttons out (and re-lays them on every resize and device change), so a tween on Size or
+-- Position would fight the layout and snap a button back to where it sat at bind time.
 local function bind(button: GuiButton)
-	-- Captured once, at bind time, so a click landing mid-hover-tween cannot bake the enlarged size
-	-- in as the new resting size -- which is how this kind of effect usually ends up creeping.
-	local baseSize = button.Size
-	local basePosition = button.Position
-	local isClicking = false
-
-	local function sizeTween(scale: number): Tween
-		return TweenService:Create(button, TWEEN_INFO, {
-			Size = UDim2.new(
-				baseSize.X.Scale * scale,
-				baseSize.X.Offset * scale,
-				baseSize.Y.Scale * scale,
-				baseSize.Y.Offset * scale
-			),
-		})
+	local pop = button:FindFirstChild("HoverPop") :: UIScale?
+	if not pop then
+		local s = Instance.new("UIScale")
+		s.Name = "HoverPop"
+		s.Parent = button
+		pop = s
 	end
-
-	local function positionTween(offset: number): Tween
-		return TweenService:Create(button, TWEEN_INFO, {
-			Position = UDim2.new(
-				basePosition.X.Scale,
-				basePosition.X.Offset,
-				basePosition.Y.Scale + offset,
-				basePosition.Y.Offset
-			),
-		})
-	end
-
+	local scale = pop :: UIScale
+	local hovering = false
 	button.MouseEnter:Connect(function()
-		if not isClicking then
-			sizeTween(HOVER_SCALE):Play()
-		end
+		hovering = true
+		TweenService:Create(scale, TWEEN_INFO, { Scale = HOVER_SCALE }):Play()
 	end)
-
 	button.MouseLeave:Connect(function()
-		if not isClicking then
-			sizeTween(1):Play()
-		end
+		hovering = false
+		TweenService:Create(scale, TWEEN_INFO, { Scale = 1 }):Play()
 	end)
-
-	button.MouseButton1Click:Connect(function()
-		if not isClicking then
-			-- UI 2.0 (2026-12-19): HudTouchLayout lays the rail out from UI.HudLayout after this binds, so the bounce
-			-- returns to where the button rests now, not where it was at bind time
-			basePosition = button.Position
-		end
-		isClicking = true
-		local steps = { sizeTween(1), positionTween(BOUNCE_UP), positionTween(BOUNCE_DOWN), positionTween(0) }
-		steps[1]:Play()
-		for i = 1, #steps - 1 do
-			steps[i].Completed:Connect(function()
-				if Panels.hudAway() then
-					isClicking = false -- the HUD is sliding out: the slide owns the position now
-					return
-				end
-				steps[i + 1]:Play()
-			end)
-		end
-		steps[#steps].Completed:Connect(function()
-			isClicking = false
+	button.Activated:Connect(function()
+		local press = TweenService:Create(scale, PRESS_INFO, { Scale = 0.9 })
+		press.Completed:Once(function()
+			if Panels.hudAway() then
+				scale.Scale = 1
+				return
+			end
+			TweenService:Create(scale, RELEASE_INFO, { Scale = if hovering then HOVER_SCALE else 1 }):Play()
 		end)
+		press:Play()
 	end)
 
 	-- Hover + click audio, the same pair every other button in the game uses.
@@ -109,9 +76,11 @@ local function bind(button: GuiButton)
 end
 
 for _, name in BUTTONS do
-	local button = inventoryGui:WaitForChild(name, 10)
-	if button and button:IsA("GuiButton") then
-		bind(button)
-	end
+	task.spawn(function()
+		local button = inventoryGui:WaitForChild(name, 10)
+		if button and button:IsA("GuiButton") then
+			bind(button)
+		end
+	end)
 end
 
