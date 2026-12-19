@@ -4,10 +4,12 @@
 -- both ways, padded), listed element or not. KitSkinner applies this in Play; the same pass is run in
 -- Edit so Edit shows the look.
 --
--- Pieces: Panel, Card, Well, HudCard, Tooltip, Button{Gold,Lime,Red,Navy,Grey,White},
--- Pill{Gold,Lime,Red,Navy,White}, Square{Navy,Gold}, Slot, SlotSelected, SlotWhite, Round{Red,Lime,Navy},
--- Close, Tab{On,Off}, BarTrack, Fill{Gold,Lime,Red,Cyan,White}, ShieldBadge, Tag, Plate,
--- Ring{Open,Active,Sealed}, Star{On,Off}, Toggle{On,Off}, Knob, Ribbon, Divider.
+-- Pieces (UI 2.0, 2026-12-19): Panel, Card, Well, HudCard, Chip, Tooltip, Button{Gold,Lime,Red,Navy,Grey,Sky,Grape,White},
+-- Pill{Gold,Lime,Red,Navy,Sky,Grape,White}, Square{Navy,Gold,Sky,Grape,Red,Lime}, Slot, SlotSelected, SlotWhite,
+-- Round{Red,Lime,Navy,Sky,Gold}, Close, Tab{On,Off}, BarTrack, Fill{Gold,Lime,Red,Cyan,Grape,White}, ShieldBadge, Tag,
+-- Plate, Ring{Open,Active,Sealed}, Star{On,Off}, Toggle{On,Off}, Knob, Ribbon{,Grape,Red,Sky,Lime}, Divider, Burst.
+-- Colour jobs: yellow = cash and the main action, lime = confirm, red = danger and police, sky = info and navigation,
+-- grape = premium (Robux) and rare.
 
 local RunService = game:GetService("RunService")
 local Kit = require(script.Parent.Kit)
@@ -96,11 +98,20 @@ local function ribbonTitle(text: string)
 				n.Parent = o
 				t = n
 			end
+			-- UI 2.0 (2026-12-19, boards 05 and 06): the ribbon sits centred on its window's top edge
+			local holder = o.Parent
+			if holder and holder:IsA("GuiObject") and not o:GetAttribute("KitRibbonKeep") then
+				o.AnchorPoint = Vector2.new(0.5, 0.5)
+				o.Position = UDim2.new(0.5, 0, 0, 0)
+				o.Size = UDim2.fromOffset(math.max(o.Size.X.Offset, 280), 62)
+				o.ZIndex = math.max(o.ZIndex, 5)
+			end
 			local label = t :: TextLabel
 			label.Text = text
 			label.TextColor3 = Color3.new(1, 1, 1)
 			label.TextSize = 28
 			label.ZIndex = o.ZIndex + 2
+			label:SetAttribute("KitDisplay", true)
 			Kit.text(label)
 			-- clear of the ribbon's folded ends
 			local pad = label:FindFirstChildWhichIsA("UIPadding") :: UIPadding
@@ -143,12 +154,12 @@ return {
 		{ "weaponaryButton", "SquareNavy" },
 		{ "questsButton", "SquareNavy" },
 		{ "cashShopButton", "SquareNavy" },
-		{ "gamepassButton", "SquareNavy" },
-		{ "cratesButton", "SquareNavy" },
+		{ "gamepassButton", "SquareGold" }, -- UI 2.0: the STORE, yellow (cash and the main action)
+		{ "cratesButton", "SquareGrape" }, -- UI 2.0: crates, grape (rare and premium)
 		{ "garageButton", "SquareNavy" }, -- 2026-12-01: the garage (cars)
 		{ "crewButton", "SquareNavy" }, -- crew B4 (2026-12-06): the crew menu
 		{ "questsButton.Badge", "RoundRed" },
-		{ "cashDisplay", "Plate" },
+		{ "cashDisplay", "Chip" }, -- UI 2.0: resource chip
 		{ "Inventory", "Panel" },
 		{ "Inventory.SearchBox", "Well" },
 	},
@@ -218,7 +229,7 @@ return {
 	-- Panels: Panel body, round Close, Plate for money, Card rows, Well insets, gold/lime buttons.
 	WeaponaryShopGui = {
 		{ "WeaponaryShop", "Panel" },
-		{ "WeaponaryShop.BannerPlate", "Ribbon", ribbonTitle("WEAPONARY") },
+		{ "WeaponaryShop.BannerPlate", "Ribbon", ribbonTitle("WEAPONS") },
 		{ "WeaponaryShop.ShopArea.WeaponGrid.*", "Card", STATE },
 		{ "WeaponaryShop.ShopArea.WeaponGrid.*.Icon", "Well", BEHIND },
 		{ "WeaponaryShop.ShopArea.DetailPanel.ActionButton.Price", "Tag" },
@@ -269,7 +280,7 @@ return {
 	CrateGui = {
 		{ "Panel", "Panel" },
 		-- 2026-12-02 (developer: "The header is missing its golden banner like every other frame")
-		{ "Panel.BannerPlate", "Ribbon", ribbonTitle("WEAPON CRATES") },
+		{ "Panel.BannerPlate", "RibbonGrape", ribbonTitle("WEAPON CRATES") },
 		{ "Panel.Select.Cash", "Plate" },
 		{ "Panel.Select.Keys", "Plate" },
 		{ "Panel.Select.Close", "Close" },
@@ -339,12 +350,12 @@ return {
 		{ "CashShop.TitleBar.Balance", "Plate" },
 		{ "CashShop.TitleBar.CloseButton", "Close" },
 		{ "CashShop.*.*.Plate", "Well" },
-		{ "CashShop.*.*.BuyButton", "ButtonLime" },
+		{ "CashShop.*.*.BuyButton", "ButtonGrape" },
 		{ "CashShop.*.*.BestValue", "PillGold" },
 		{ "CashShop.Grid.*", "Card", stateByRim("SlotSelected", "Card") },
 		{ "CashShop.TierTemplate", "Card" },
 		{ "CashShop.TierTemplate.Plate", "Well" },
-		{ "CashShop.TierTemplate.BuyButton", "ButtonLime" },
+		{ "CashShop.TierTemplate.BuyButton", "ButtonGrape" },
 		{ "CashShop.TierTemplate.BestValue", "PillGold" },
 	},
 	-- 2026-12-01: the STORE (UI.StoreBuild): the cash shop's frame with the cash tiers and the passes as two pages under
@@ -358,31 +369,31 @@ return {
 		{ "Store.Tabs.*", "TabOff", with(stateByTransparency("TabOn", "TabOff"), ALWAYS) },
 		{ "Store.CashPage.*", "Card", stateByRim("SlotSelected", "Card") },
 		{ "Store.CashPage.*.Plate", "Well" },
-		{ "Store.CashPage.*.BuyButton", "ButtonLime" },
+		{ "Store.CashPage.*.BuyButton", "ButtonGrape" }, -- UI 2.0: Robux buttons are grape
 		{ "Store.CashPage.*.BestValue", "PillGold" },
 		{ "Store.TierTemplate", "Card" },
 		{ "Store.TierTemplate.Plate", "Well" },
-		{ "Store.TierTemplate.BuyButton", "ButtonLime" },
+		{ "Store.TierTemplate.BuyButton", "ButtonGrape" },
 		{ "Store.TierTemplate.BestValue", "PillGold" },
 		{ "Store.PassPage.*", "Card", stateByRim("SlotSelected", "Card") },
-		{ "Store.PassPage.*.BuyButton", "ButtonLime" }, -- (2026-12-02: "sync their looks" with the cash cards)
+		{ "Store.PassPage.*.BuyButton", "ButtonGrape" }, -- (2026-12-02: "sync their looks" with the cash cards)
 		{ "Store.PassPage.*.Plate", "Well" },
 		{ "Store.PassTemplate.Plate", "Well" },
 		{ "Store.PassTemplate", "Card" },
-		{ "Store.PassTemplate.BuyButton", "ButtonLime" },
+		{ "Store.PassTemplate.BuyButton", "ButtonGrape" },
 	},
 	GamepassShopGui = {
 		{ "GamepassShop", "Panel" },
 		{ "GamepassShop.BannerPlate", "Ribbon", ribbonTitle("GAMEPASSES") },
 		{ "GamepassShop.TitleBar.CloseButton", "Close" },
 		{ "GamepassShop.Grid.*", "Card", stateByRim("SlotSelected", "Card") },
-		{ "GamepassShop.Grid.*.BuyButton", "ButtonGold" },
+		{ "GamepassShop.Grid.*.BuyButton", "ButtonGrape" },
 		{ "GamepassShop.PassTemplate", "Card" },
-		{ "GamepassShop.PassTemplate.BuyButton", "ButtonGold" },
+		{ "GamepassShop.PassTemplate.BuyButton", "ButtonGrape" },
 	},
 	QuestLogGui = {
 		{ "QuestLog", "Panel" },
-		{ "QuestLog.BannerPlate", "Ribbon", ribbonTitle("QUESTS") },
+		{ "QuestLog.BannerPlate", "RibbonSky", ribbonTitle("QUESTS") },
 		{ "QuestLog.TitleBar.CloseButton", "Close" },
 		{ "QuestLog.QuestList", "Well" }, -- 2026-12-01: the list's inner frame (KitBackOutset)
 		{ "QuestLog.QuestList.*", "Card", stateByRim("SlotSelected", "Card") },
@@ -394,7 +405,7 @@ return {
 	-- the avatar sits in a well with the level shield, the rank in a pill, the cash in a well (first match wins).
 	PlayerCardGui = {
 		{ "PlayerCard", "Panel" },
-		{ "PlayerCard.BannerPlate", "Ribbon", ribbonTitle("PROFILE") },
+		{ "PlayerCard.BannerPlate", "RibbonSky", ribbonTitle("PROFILE") },
 		{ "PlayerCard.CloseButton", "Close", ALWAYS },
 		-- (2026-12-01: the avatar sits in its own gold hexagon frame, PlayerCard.AvatarFrame, not a Well)
 		{ "PlayerCard.LevelBadge", "ShieldBadge" },

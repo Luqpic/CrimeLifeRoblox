@@ -29,6 +29,7 @@ local BUTTONS = {
 	"playerCardButton",
 	"cashShopButton",
 	"gamepassButton",
+	"settingsButton", -- UI 2.0 (2026-12-19): the gear (HudTouchLayout makes it)
 }
 
 local HOVER_SCALE = 1.1
@@ -81,6 +82,11 @@ local function bind(button: GuiButton)
 	end)
 
 	button.MouseButton1Click:Connect(function()
+		if not isClicking then
+			-- UI 2.0 (2026-12-19): HudTouchLayout lays the rail out from UI.HudLayout after this binds, so the bounce
+			-- returns to where the button rests now, not where it was at bind time
+			basePosition = button.Position
+		end
 		isClicking = true
 		local steps = { sizeTween(1), positionTween(BOUNCE_UP), positionTween(BOUNCE_DOWN), positionTween(0) }
 		steps[1]:Play()

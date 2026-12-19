@@ -290,8 +290,89 @@ function Panels.modal(name: string, on: boolean)
 	syncCursor()
 end
 
-function Panels.opened(name: string, close: () -> ())
+-- Gamepad (UI 2.0 overhaul, 2026-12-19, board 04 "Console"): a window opens with its first button selected inside a
+-- yellow selection ring, and B closes it (its own close path, like the X). The window is found by its ScreenGui
+-- (WINDOW_GUIS); a window can also pass its root to Panels.opened. Mouse and touch see no change.
+local GuiService = game:GetService("GuiService")
+local ContextActionService = game:GetService("ContextActionService")
+local UserInputService = game:GetService("UserInputService")
+local WINDOW_GUIS = {
+	Store = "StoreGui", WeaponaryShop = "WeaponaryShopGui", Crates = "CrateGui", Garage = "GarageGui",
+	PlayerCard = "PlayerCardGui", CityMap = "CityMapGui", Crew = "CrewGui", Settings = "SettingsGui",
+	AdminPanel = "AdminPanelGui", Admin = "AdminPanelGui", DuffelUpgrade = "DuffelUpgradeGui", Lockpick = "LockpickGui",
+	HackCode = "HackCodeGui", WordScramble = "WordScrambleGui", SafeCode = "HeistModals", CasinoJackpot = "CasinoJackpot",
+	Dialogue = "NpcChatGui",
+}
+local roots: { [string]: Instance } = {}
+local ring: Frame? = nil
+local function selectionRing(): Frame
+	if ring then
+		return ring
+	end
+	local f = Instance.new("Frame")
+	f.Name = "PadSelection"
+	f.BackgroundTransparency = 1
+	f.Size = UDim2.new(1, 12, 1, 12)
+	f.Position = UDim2.fromOffset(-6, -6)
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0, 14)
+	corner.Parent = f
+	local stroke = Instance.new("UIStroke")
+	stroke.Color = Color3.fromRGB(255, 210, 46) -- UI 2.0 yellow: the main action
+	stroke.Thickness = 4
+	stroke.Parent = f
+	ring = f
+	return f
+end
+local function padSelect(name: string)
+	if UserInputService.PreferredInput ~= Enum.PreferredInput.Gamepad then
+		return
+	end
+	local playerGui = player:FindFirstChildOfClass("PlayerGui")
+	if playerGui then
+		playerGui.SelectionImageObject = selectionRing()
+	end
+	-- after the window's pop-in (0.22 s): its buttons are visible and placed
+	task.delay(0.3, function()
+		if openName ~= name then
+			return
+		end
+		local root = roots[name] or (playerGui and WINDOW_GUIS[name] and playerGui:FindFirstChild(WINDOW_GUIS[name]))
+		local current = GuiService.SelectedObject
+		if root and not (current and current:IsDescendantOf(root)) then
+			pcall(GuiService.Select, GuiService, root)
+		end
+	end)
+end
+local function bindBack(on: boolean)
+	if on then
+		ContextActionService:BindActionAtPriority("PanelsBack", function(_, state)
+			if state ~= Enum.UserInputState.Begin or openName == nil then
+				return Enum.ContextActionResult.Pass
+			end
+			Panels.closeCurrent()
+			return Enum.ContextActionResult.Sink
+		end, false, Enum.ContextActionPriority.High.Value, Enum.KeyCode.ButtonB)
+	else
+		ContextActionService:UnbindAction("PanelsBack")
+		local selected = GuiService.SelectedObject
+		if selected and not selected:FindFirstAncestorOfClass("ScreenGui") then
+			GuiService.SelectedObject = nil
+		elseif selected then
+			-- a selection left inside a closed window would steer the pad into nothing
+			local gui = selected:FindFirstAncestorOfClass("ScreenGui")
+			if gui and HUD[gui.Name] == nil then
+				GuiService.SelectedObject = nil
+			end
+		end
+	end
+end
+
+function Panels.opened(name: string, close: () -> (), root: Instance?)
 	closers[name] = close
+	if root then
+		roots[name] = root
+	end
 
 	local previous = openName
 	if previous and previous ~= name then
@@ -314,6 +395,8 @@ function Panels.opened(name: string, close: () -> ())
 	setHudHidden(true)
 	holdPlayer(MENUS[name] == true)
 	syncCursor()
+	bindBack(true)
+	padSelect(name)
 	notify()
 end
 
@@ -328,6 +411,7 @@ function Panels.closed(name: string)
 	setHudHidden(false)
 	holdPlayer(false)
 	syncCursor()
+	bindBack(false)
 	notify()
 end
 

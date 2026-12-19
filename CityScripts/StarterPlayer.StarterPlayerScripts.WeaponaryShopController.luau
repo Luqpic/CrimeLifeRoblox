@@ -428,7 +428,7 @@ end
 --
 -- BUY is the primary action: Accent fill, and refreshDetailStats pairs it with Deep text. UPGRADE
 -- stays distinct from BUY (it spends rather than acquires) and EQUIP/DEQUIP read as secondary.
-local BUY_COLOR = Color3.fromRGB(203, 242, 60) -- Theme Accent #CBF23C
+local BUY_COLOR = Color3.fromRGB(255, 210, 46) -- UI 2.0: a cash buy is yellow (was the lime #CBF23C)
 local UPGRADE_COLOR = Color3.fromRGB(159, 192, 36) -- Theme AccentDim #9FC024
 local EQUIP_COLOR = Color3.fromRGB(18, 20, 26) -- Theme Inset #12141A, with the accent stroke
 local DEQUIP_COLOR = Color3.fromRGB(42, 47, 60) -- Theme Line #2A2F3C

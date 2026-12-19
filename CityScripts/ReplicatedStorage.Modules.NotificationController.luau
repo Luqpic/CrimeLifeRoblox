@@ -85,6 +85,15 @@ container.Position = UDim2.new(1, -RIGHT_MARGIN, 1, -BOTTOM_MARGIN)
 container.Size = UDim2.fromOffset(CARD_WIDTH, CARD_HEIGHT + DEPTH_Y_STEP * (MAX_VISIBLE - 1))
 container.Parent = gui
 
+-- UI 2.0 (2026-12-19, boards 03 and 04): bottom right on PC; on touch top right under the minimap, since the thumbs own
+-- the bottom right (UI.HudLayout).
+local HudLayout = require(ReplicatedStorage:WaitForChild("UI"):WaitForChild("HudLayout"))
+local function placeContainer()
+	HudLayout.place(container, HudLayout.toasts())
+end
+HudLayout.changed:Connect(placeContainer)
+task.defer(placeContainer)
+
 local ARRIVE_INFO = TweenInfo.new(ARRIVAL_TIME, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
 local RESEAT_INFO = TweenInfo.new(RESEAT_TIME, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 local EXPIRE_INFO = TweenInfo.new(EXPIRE_TIME, Enum.EasingStyle.Back, Enum.EasingDirection.In)

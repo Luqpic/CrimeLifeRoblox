@@ -5,7 +5,6 @@
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TextChatService = game:GetService("TextChatService")
-local UserInputService = game:GetService("UserInputService")
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
@@ -50,206 +49,7 @@ local function closeCard()
 	end
 end
 
--- The volume sliders (2026-12-17 later, picker "Sliders on the player card"): COMBAT, AMBIENCE, INTERFACE, 0..100 on
--- the mix's groups (Combat.CombatAudio.SLIDERS). Tap or drag a track (mouse or touch): the sound follows at once (the
--- attribute set here), the server keeps it on release (Combat.Remotes.SetVolume, saved with the profile).
--- Since 2026-12-17 (the combat camera brief, picker "Shake slider") CAMERA SHAKE too: 0..100 on every kick, shake and
--- punch of Combat.CameraFX (attribute CamShake); the panel is SETTINGS now.
-local SLIDERS = { { "VolCombat", "COMBAT" }, { "VolAmbience", "AMBIENCE" }, { "VolInterface", "INTERFACE" },
-	{ "CamShake", "CAMERA SHAKE" } }
-local function slider(parent: Instance, attribute: string, label: string, order: number)
-	local row = Instance.new("Frame")
-	row.Name = attribute
-	row.BackgroundTransparency = 1
-	row.Size = UDim2.new(1, -8, 0, 34)
-	row.LayoutOrder = order
-	row.ZIndex = 51
-	row.Parent = parent
-	local name = Instance.new("TextLabel")
-	name.BackgroundTransparency = 1
-	name.Size = UDim2.new(0.3, 0, 1, 0)
-	name.TextXAlignment = Enum.TextXAlignment.Left
-	name.Font = Enum.Font.GothamBold
-	name.TextSize = 13
-	name.TextColor3 = Color3.new(1, 1, 1)
-	name.Text = label
-	name.ZIndex = 52
-	name.Parent = row
-	local value = name:Clone()
-	-- (the kit pads a label 8 px a side: a long name like "CAMERA SHAKE" shrinks to fit its column; the rest stay at 13)
-	name.TextWrapped = true
-	name.TextScaled = true
-	local cap = Instance.new("UITextSizeConstraint")
-	cap.MaxTextSize = 13
-	cap.Parent = name
-	value.Size = UDim2.new(0.14, 0, 1, 0)
-	value.Position = UDim2.fromScale(0.86, 0)
-	value.TextXAlignment = Enum.TextXAlignment.Right
-	value.TextColor3 = Color3.fromRGB(255, 200, 60)
-	value.Parent = row
-	-- the track (the fill and knob show the level; Grab over it takes the input)
-	local track = Instance.new("Frame")
-	track.Name = "Track"
-	track.BackgroundColor3 = Color3.fromRGB(48, 54, 86)
-	track.Size = UDim2.new(0.52, 0, 0, 10)
-	track.Position = UDim2.new(0.31, 0, 0.5, 0)
-	track.AnchorPoint = Vector2.new(0, 0.5)
-	track.ZIndex = 52
-	track.Parent = row
-	Instance.new("UICorner", track).CornerRadius = UDim.new(1, 0)
-	local fill = Instance.new("Frame")
-	fill.Name = "Fill"
-	fill.BackgroundColor3 = Color3.fromRGB(255, 200, 60)
-	fill.BorderSizePixel = 0
-	fill.ZIndex = 53
-	fill.Parent = track
-	Instance.new("UICorner", fill).CornerRadius = UDim.new(1, 0)
-	local knob = Instance.new("Frame")
-	knob.Name = "Knob"
-	knob.Size = UDim2.fromOffset(20, 20)
-	knob.AnchorPoint = Vector2.new(0.5, 0.5)
-	knob.BackgroundColor3 = Color3.new(1, 1, 1)
-	knob.ZIndex = 54
-	knob.Parent = track
-	Instance.new("UICorner", knob).CornerRadius = UDim.new(1, 0)
-	-- a taller invisible strip over the track: a thumb need not land on 10 px
-	local grab = Instance.new("TextButton")
-	grab.Name = "Grab"
-	grab.Text = ""
-	grab.BackgroundTransparency = 1
-	grab.Size = UDim2.new(1, 24, 0, 34)
-	grab.Position = UDim2.new(0, -12, 0.5, 0)
-	grab.AnchorPoint = Vector2.new(0, 0.5)
-	grab.ZIndex = 55
-	grab.Parent = track
-	local function show()
-		local v = player:GetAttribute(attribute)
-		local f = if type(v) == "number" then math.clamp(v, 0, 1) else 1
-		fill.Size = UDim2.fromScale(f, 1)
-		knob.Position = UDim2.fromScale(f, 0.5)
-		value.Text = tostring(math.floor(f * 100 + 0.5))
-	end
-	show()
-	local watch = player:GetAttributeChangedSignal(attribute):Connect(show)
-	local dragging: InputObject? = nil
-	local function set(x: number)
-		local f = math.clamp((x - track.AbsolutePosition.X) / math.max(track.AbsoluteSize.X, 1), 0, 1)
-		player:SetAttribute(attribute, math.floor(f * 100 + 0.5) / 100)
-	end
-	-- (a held slider stops the list scrolling under a thumb)
-	local list = parent:IsA("ScrollingFrame") and parent or nil
-	local function release()
-		if dragging then
-			dragging = nil
-			if list then
-				list.ScrollingEnabled = true
-			end
-			local remote = ReplicatedStorage.Combat.Remotes:FindFirstChild("SetVolume") :: RemoteEvent?
-			if remote then
-				remote:FireServer(attribute, player:GetAttribute(attribute))
-			end
-		end
-	end
-	grab.InputBegan:Connect(function(input)
-		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-			dragging = input
-			if list then
-				list.ScrollingEnabled = false
-			end
-			set(input.Position.X)
-		end
-	end)
-	local moved = UserInputService.InputChanged:Connect(function(input)
-		if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input == dragging) then
-			set(input.Position.X)
-		end
-	end)
-	local ended = UserInputService.InputEnded:Connect(function(input)
-		if dragging and (input == dragging or input.UserInputType == Enum.UserInputType.MouseButton1) then
-			release()
-		end
-	end)
-	row.Destroying:Once(function()
-		release()
-		watch:Disconnect()
-		moved:Disconnect()
-		ended:Disconnect()
-	end)
-end
-
--- The sound panel (2026-12-10 the credits; since 2026-12-17 later the volume sliders above them): a scrolling list over
--- the card, each CC BY sound's title, creator and licence.
-local function showSound(card: Instance)
-	local old = card:FindFirstChild("Credits")
-	if old then
-		old:Destroy()
-		return
-	end
-	local list = require(ReplicatedStorage.UI:WaitForChild("SoundCredits")) :: any
-	local panel = Instance.new("Frame")
-	panel.Name = "Credits"
-	panel.Size = UDim2.fromScale(0.92, 0.86)
-	panel.Position = UDim2.fromScale(0.5, 0.53)
-	panel.AnchorPoint = Vector2.new(0.5, 0.5)
-	panel.BackgroundColor3 = Color3.fromRGB(22, 26, 48)
-	panel.ZIndex = 50
-	panel.Parent = card
-	local corner = Instance.new("UICorner")
-	corner.CornerRadius = UDim.new(0, 12)
-	corner.Parent = panel
-	local title = Instance.new("TextButton")
-	title.Name = "Title"
-	title.BackgroundTransparency = 1
-	title.Size = UDim2.new(1, 0, 0, 34)
-	title.Text = "SETTINGS  (tap to close)"
-	title.TextSize = 16
-	title.Font = Enum.Font.GothamBlack
-	title.TextColor3 = Color3.fromRGB(255, 200, 60)
-	title.ZIndex = 51
-	title.Parent = panel
-	title.Activated:Connect(function()
-		panel:Destroy()
-	end)
-	local scroll = Instance.new("ScrollingFrame")
-	scroll.Name = "List"
-	scroll.BackgroundTransparency = 1
-	scroll.Position = UDim2.fromOffset(10, 38)
-	scroll.Size = UDim2.new(1, -20, 1, -46)
-	scroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
-	scroll.CanvasSize = UDim2.new()
-	scroll.ScrollBarThickness = 6
-	scroll.ZIndex = 51
-	scroll.Parent = panel
-	local layout = Instance.new("UIListLayout")
-	layout.Padding = UDim.new(0, 4)
-	layout.SortOrder = Enum.SortOrder.LayoutOrder -- (a new UIListLayout sorts by Name: the sliders sank to the bottom)
-	layout.HorizontalAlignment = Enum.HorizontalAlignment.Center
-	layout.Parent = scroll
-	-- (no links: Roblox does not allow off-platform links in an experience; each source's page is in Art/Audio/OV/credits.json)
-	for i, s in SLIDERS do
-		slider(scroll, s[1], s[2], i - 10)
-	end
-	local lines = { "SOUND CREDITS. Sound effects found through Openverse, mostly from Freesound, trimmed and levelled for the game. These are under Creative Commons Attribution:" }
-	for _, c in list do
-		table.insert(lines, `"{c.title}" by {c.creator}, {c.license}`)
-	end
-	table.insert(lines, "Combat sounds: Roblox's licensed Pro Sound Effects library. Every other sound: CC0 or public domain, and our own.")
-	for i, text in lines do
-		local l = Instance.new("TextLabel")
-		l.BackgroundTransparency = 1
-		l.Size = UDim2.new(1, -8, 0, 0)
-		l.AutomaticSize = Enum.AutomaticSize.Y
-		l.TextWrapped = true
-		l.TextXAlignment = Enum.TextXAlignment.Left
-		l.Text = text
-		l.TextSize = 13
-		l.Font = if i == 1 then Enum.Font.GothamBold else Enum.Font.Gotham
-		l.TextColor3 = Color3.new(1, 1, 1)
-		l.ZIndex = 52
-		l.LayoutOrder = i
-		l.Parent = scroll
-	end
-end
+-- (UI 2.0, 2026-12-19: the volume sliders and the sound credits moved to the SETTINGS window, SettingsController.)
 
 local function openCard(target: Player)
 	-- Exclusive: closes whichever other panel is up, and hides the HUD behind this one.
@@ -310,39 +110,17 @@ local function openCard(target: Player)
 		if mirrored and mirrored:IsA("TextLabel") then
 			mirrored.Text = "SETTINGS"
 		end
-		-- GORE on/off beside it (2026-12-17, picker "Setting, on by default"; saved: Persistence.Scripts.GoreSetting):
-		-- the row splits in two, 10 px apart
-		local row, size = challenge.Position, challenge.Size
-		credits.Size = UDim2.new(0.5, (size.X.Offset - 10) / 2, size.Y.Scale, size.Y.Offset)
-		local goreButton = credits:Clone()
-		goreButton.Name = "GoreButton"
-		goreButton.Position = UDim2.new(0.5, row.X.Offset + size.X.Offset / 2 + 5, row.Y.Scale, row.Y.Offset)
-		local function goreText()
-			local text = if player:GetAttribute("GoreOff") == true then "GORE: OFF" else "GORE: ON"
-			if goreButton:IsA("TextButton") then
-				goreButton.Text = text
-			end
-			local kit = goreButton:FindFirstChild("KitText", true)
-			if kit and kit:IsA("TextLabel") then
-				kit.Text = text
-			end
-		end
-		goreText()
-		local watch = player:GetAttributeChangedSignal("GoreOff"):Connect(goreText)
-		goreButton.Destroying:Once(function()
-			watch:Disconnect()
-		end)
+		-- UI 2.0 (2026-12-19, board 05): the gore switch and the sliders live in the SETTINGS window behind the rail's gear
+		-- (SettingsController); this button opens it, full width where CHALLENGE CREW sits on others' cards.
 		credits.Parent = challenge.Parent
-		goreButton.Parent = challenge.Parent
 		Effects.bind(credits)
-		Effects.bind(goreButton)
 		credits.Activated:Connect(function()
-			showSound(card)
-		end)
-		goreButton.Activated:Connect(function()
-			local remote = ReplicatedStorage.Combat.Remotes:FindFirstChild("SetGore") :: RemoteEvent?
-			if remote then
-				remote:FireServer(player:GetAttribute("GoreOff") ~= true)
+			closeCard()
+			local openSettings = ReplicatedStorage:WaitForChild("UI"):FindFirstChild("OpenSettings")
+			if openSettings and openSettings:IsA("BindableEvent") then
+				task.delay(0.2, function()
+					openSettings:Fire()
+				end)
 			end
 		end)
 	end

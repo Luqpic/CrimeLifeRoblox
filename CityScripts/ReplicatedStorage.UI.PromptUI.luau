@@ -34,11 +34,11 @@ local BOX = 70 -- room for the kit halo (GLOW_SPREAD) inside the clipping group
 -- free and there is still nothing stacked on the silhouette.
 local CORNER = UDim.new(0.5, 0)
 
-local ACCENT = Color3.fromRGB(203, 242, 60)
-local BACKDROP = Color3.fromRGB(18, 20, 26)
-local BORDER = Color3.fromRGB(42, 47, 60)
+local ACCENT = Color3.fromRGB(255, 210, 46) -- UI 2.0: the yellow hold ring (board 03)
+local BACKDROP = Color3.fromRGB(34, 53, 122) -- UI 2.0 (2026-12-19, board 03): midnight navy plate
+local BORDER = Color3.fromRGB(10, 16, 48) -- UI 2.0 ink rim
 -- Exactly what 45% accent over the backdrop used to composite to, so the filled look is unchanged.
-local LIQUID = Color3.fromRGB(101, 120, 41)
+local LIQUID = Color3.fromRGB(255, 178, 30) -- UI 2.0: the hold fills yellow (the main action)
 
 local SHOW_TWEEN = TweenInfo.new(0.16, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
 local HIDE_TWEEN = TweenInfo.new(0.10, Enum.EasingStyle.Quad, Enum.EasingDirection.In)

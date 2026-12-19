@@ -77,6 +77,67 @@ local RIBBON_AT = ribbon.Position
 
 textContainer.Visible = false
 
+-- UI 2.0 (2026-12-19, Claude Design board 06 "Taken down / Busted"): the slanted ribbon wears the kit's red ribbon (sky
+-- for BUSTED), the hand-drawn cross badge becomes the skull icon (the key for a bust), and the words take the kit faces
+-- (Luckiest Guy title, Fredoka line). The sequence, timings and slides are unchanged.
+local Kit = require(ReplicatedStorage:WaitForChild("UI"):WaitForChild("Kit"))
+local Icons = require(ReplicatedStorage:WaitForChild("UI"):WaitForChild("Icons")) :: any
+ribbon.BackgroundTransparency = 1
+for _, c in ribbon:GetChildren() do
+	if c:IsA("UIGradient") or c.Name == "TopLine" or c.Name == "BottomLine" then
+		c:Destroy()
+	end
+end
+ribbon.Rotation = -4
+ribbon.Size = UDim2.new(0.82, 0, 0.2, 0)
+ribbon.AnchorPoint = Vector2.new(0.5, 0.5)
+ribbon.Position = UDim2.fromScale(0.5, 0.42)
+RIBBON_AT = ribbon.Position
+local ribbonArt = Instance.new("ImageLabel")
+ribbonArt.Name = "Art"
+ribbonArt.BackgroundTransparency = 1
+ribbonArt.Size = UDim2.fromScale(1, 1)
+ribbonArt.ZIndex = 0
+ribbonArt.Parent = ribbon
+Kit.setImage(ribbonArt, "RibbonRed")
+local sizeCap = Instance.new("UISizeConstraint")
+sizeCap.MinSize = Vector2.new(320, 84)
+sizeCap.MaxSize = Vector2.new(860, 150)
+sizeCap.Parent = ribbon
+local content = ribbonContent :: Frame
+content.AnchorPoint = Vector2.new(0.5, 0.5)
+content.Position = UDim2.fromScale(0.5, 0.46)
+content.Size = UDim2.fromScale(0.78, 0.86)
+for _, c in badge:GetChildren() do
+	if c:IsA("GuiObject") or c:IsA("UIStroke") then
+		c:Destroy()
+	end
+end
+badge.BackgroundTransparency = 1
+local badgeIcon = Instance.new("ImageLabel")
+badgeIcon.Name = "Icon"
+badgeIcon.BackgroundTransparency = 1
+badgeIcon.Size = UDim2.fromScale(1, 1)
+badgeIcon.ScaleType = Enum.ScaleType.Fit
+badgeIcon.Image = Icons.Skull
+badgeIcon.Parent = badge
+titleLabel:SetAttribute("KitDisplay", true)
+titleLabel.TextColor3 = Color3.new(1, 1, 1)
+for _, l in { titleLabel, countdownLabel, phraseLabel } do
+	local stroke = l:FindFirstChildOfClass("UIStroke")
+	if stroke then
+		stroke:Destroy()
+	end
+	Kit.text(l)
+end
+countdownLabel.TextColor3 = Color3.new(1, 1, 1)
+phraseLabel.TextColor3 = Color3.fromRGB(185, 199, 242)
+local function dressFor(title: string?)
+	local busted = title == "BUSTED!"
+	Kit.setImage(ribbonArt, if busted then "RibbonSky" else "RibbonRed")
+	badgeIcon.Image = if busted then (Icons.Key or Icons.Skull) else Icons.Skull
+end
+
 -- the dark grey world under the ribbon
 local grade = Instance.new("ColorCorrectionEffect")
 grade.Name = "DeathGrade"
@@ -306,6 +367,7 @@ local function runDeathSequence(respawnCountAtDeath: number, character: Model, d
 	end
 	local title, line = run.textOf()
 	titleLabel.Text = title or "KNOCKED OUT"
+	dressFor(title)
 	-- the stinger (2026-12-09 evening, the sound pass: the house Busted or Wasted)
 	pcall(function()
 		require(game:GetService("ReplicatedStorage").UI.Sounds).play(if title == "BUSTED!" then "Busted" else "Wasted")

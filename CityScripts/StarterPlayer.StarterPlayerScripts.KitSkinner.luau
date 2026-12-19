@@ -28,6 +28,8 @@ local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
 local EXCLUDE = {
 	Freecam = true,
 	BubbleChat = true,
+	LoadingScreen = true, -- (UI 2.0: ReplicatedFirst draws it before the kit exists, in its own finished look)
+	HudLayoutRef = true, -- (UI.HudLayout's empty safe-area probe)
 }
 
 local watched: { [Instance]: boolean } = setmetatable({}, { __mode = "k" }) :: any

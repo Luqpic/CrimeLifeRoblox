@@ -16,6 +16,7 @@ local HttpService = game:GetService("HttpService")
 local Workspace = game:GetService("Workspace")
 
 local Kit = require(ReplicatedStorage:WaitForChild("UI"):WaitForChild("Kit"))
+local HudLayout = require(ReplicatedStorage:WaitForChild("UI"):WaitForChild("HudLayout"))
 local CrewConfig = require(ReplicatedStorage:WaitForChild("Crew"):WaitForChild("Config"))
 local Sounds = require(ReplicatedStorage.UI:WaitForChild("Sounds"))
 -- away with the rest of the HUD while any menu is open (UI.Panels' HUD list: CrewStripGui), the crate roll included, so
@@ -206,13 +207,14 @@ gui.Parent = me:WaitForChild("PlayerGui")
 
 ------------------------------------------------------------------------------------------------ layout
 local function layout()
-	local touch = UserInputService.PreferredInput == Enum.PreferredInput.Touch or me:GetAttribute("DebugTouchLayout") == true
+	local touch = HudLayout.isTouch()
 	local s = Kit.hudScale() * 1.25
 	scale.Scale = math.clamp(s, 0.7, 1.15)
 	-- a touch screen: under MENU and the cash readout, buttons kept at a 44 px touch target (never moved while the HUD
 	-- is away: UI.Panels slides it back to where it was)
 	if not Panels.hudAway() then
-		root.Position = if touch then UDim2.fromOffset(16, 120) else UDim2.fromOffset(16, 10)
+		-- UI 2.0 (2026-12-19, board 03): under the player plate (UI.HudLayout)
+		HudLayout.place(root, HudLayout.crew())
 	end
 	local h = if touch then math.max(40, 44 / scale.Scale) else 40
 	for _, b in { attackButton, regroupButton, holdButton } do

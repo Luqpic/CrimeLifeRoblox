@@ -120,7 +120,9 @@ local GETAWAY_BAR_WIDTH = 276 -- the combined card's inner width (2026-12-01)
 -- card pops in while any row shows (setRow below). Card top 92: clear of the city stamina bar (y 78..88).
 -- ROW_GAP 14 (2026-12-01, developer: "Add like a divider for the content inside, I don't like how there's open space and
 -- it looks disorganised"): room for the kit divider between two shown rows.
-local CARD_TOP, CARD_WIDTH, CARD_PAD, ROW_GAP = 92, 300, 12, 14
+-- UI 2.0 (2026-12-19, board 03): the card sits under the wanted stars at the top centre (the stamina bar moved over
+-- the hotbar), so CARD_TOP 92 -> 50 in this gui's space (it ignores the top bar inset: 50 is just under the star row).
+local CARD_TOP, CARD_WIDTH, CARD_PAD, ROW_GAP = 50, 300, 12, 14
 local TIMER_ROW_H, DUFFEL_ROW_H, GETAWAY_ROW_H = 40, 58, 54
 local CARD_MAX_H = CARD_PAD * 2 + TIMER_ROW_H + DUFFEL_ROW_H + GETAWAY_ROW_H + ROW_GAP * 2
 local TOAST_POSITION = UDim2.new(0.5, 0, 0, CARD_TOP + CARD_MAX_H + HUD_GUTTER) -- below the card at its tallest

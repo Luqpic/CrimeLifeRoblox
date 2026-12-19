@@ -22,8 +22,11 @@ local RunService = game:GetService("RunService")
 
 local Kit = {}
 
-Kit.OUTLINE = Color3.fromRGB(11, 14, 28)
+Kit.OUTLINE = Color3.fromRGB(10, 16, 48) -- UI 2.0 ink #0A1030
 Kit.FONT = "rbxasset://fonts/families/FredokaOne.json"
+-- UI 2.0 (2026-12-19, developer's pick "Luckiest Guy + Fredoka One"): chunky caps on everything you press or read as a
+-- title (buttons, pills, tabs, tags, ribbons, window titles); Fredoka One stays on numbers and body text.
+Kit.DISPLAY = "rbxasset://fonts/families/LuckiestGuy.json"
 Kit.SLICE_SCALE = 0.25 -- slices are drawn at 4x
 Kit.PAD_X = 8
 Kit.PAD_Y = 4
@@ -31,56 +34,75 @@ Kit.PAD_Y = 4
 -- almost many text small which becomes hard to read. This applies to all small text"): 14 px, the readable floor on a
 -- phone. A label whose box is shorter than that keeps its text centred and drops its top and bottom padding.
 Kit.MIN_TEXT = 14
-Kit.STROKE = 1.5
+Kit.STROKE = 2
 
 -- name = { id, w, h (1x size), slice = 9-slice centre at 4x, nil = fixed picture drawn with Fit }
 Kit.PIECES = {
-	BarTrack = { id = "rbxassetid://131308948038685", w = 192, h = 24, slice = Rect.new(56, 44, 712, 48) },
-	ButtonGold = { id = "rbxassetid://90009644894663", w = 160, h = 55, slice = Rect.new(120, 100, 520, 108) },
-	ButtonGrey = { id = "rbxassetid://99276416773535", w = 160, h = 55, slice = Rect.new(120, 100, 520, 108) },
-	ButtonLime = { id = "rbxassetid://77263620704655", w = 160, h = 55, slice = Rect.new(120, 100, 520, 108) },
-	ButtonNavy = { id = "rbxassetid://87053008637609", w = 160, h = 55, slice = Rect.new(120, 100, 520, 108) },
-	ButtonRed = { id = "rbxassetid://90927822624443", w = 160, h = 55, slice = Rect.new(120, 100, 520, 108) },
-	Card = { id = "rbxassetid://82508124818918", w = 60, h = 58, slice = Rect.new(80, 80, 160, 144) },
-	Close = { id = "rbxassetid://136856886761213", w = 48, h = 51, slice = nil },
-	Divider = { id = "rbxassetid://121497084764551", w = 209, h = 9, slice = Rect.new(80, 8, 756, 28) },
-	FillCyan = { id = "rbxassetid://117347618563771", w = 188, h = 20, slice = Rect.new(48, 36, 704, 40) },
-	FillGold = { id = "rbxassetid://75341695836757", w = 188, h = 20, slice = Rect.new(48, 36, 704, 40) },
-	FillLime = { id = "rbxassetid://130983281466288", w = 188, h = 20, slice = Rect.new(48, 36, 704, 40) },
-	FillRed = { id = "rbxassetid://80210321182961", w = 188, h = 20, slice = Rect.new(48, 36, 704, 40) },
-	FillWhite = { id = "rbxassetid://81574171419932", w = 188, h = 20, slice = Rect.new(48, 36, 704, 40) },
-	HudCard = { id = "rbxassetid://90034281647282", w = 92, h = 76, slice = Rect.new(96, 96, 272, 208) },
-	Knob = { id = "rbxassetid://103897161459010", w = 36, h = 39, slice = nil },
-	Panel = { id = "rbxassetid://91588736664961", w = 92, h = 93, slice = Rect.new(112, 112, 256, 252) },
-	PillGold = { id = "rbxassetid://107053066520973", w = 120, h = 47, slice = Rect.new(104, 80, 376, 92) },
-	PillLime = { id = "rbxassetid://93688660588064", w = 120, h = 47, slice = Rect.new(104, 80, 376, 92) },
-	PillNavy = { id = "rbxassetid://97705113800918", w = 120, h = 47, slice = Rect.new(104, 80, 376, 92) },
-	PillRed = { id = "rbxassetid://75481883353600", w = 120, h = 47, slice = Rect.new(104, 80, 376, 92) },
-	Plate = { id = "rbxassetid://130282139994124", w = 120, h = 36, slice = Rect.new(88, 68, 392, 72) },
-	Ribbon = { id = "rbxassetid://74886455731270", w = 255, h = 51, slice = Rect.new(240, 96, 780, 100) },
-	RingActive = { id = "rbxassetid://123643859545657", w = 52, h = 55, slice = nil },
-	RingOpen = { id = "rbxassetid://130500814410236", w = 52, h = 55, slice = nil },
-	RingSealed = { id = "rbxassetid://109029507771909", w = 52, h = 55, slice = nil },
-	RoundLime = { id = "rbxassetid://75907894558377", w = 48, h = 51, slice = nil },
-	RoundNavy = { id = "rbxassetid://73324528895035", w = 48, h = 51, slice = nil },
-	RoundRed = { id = "rbxassetid://70905104094831", w = 48, h = 51, slice = nil },
-	ShieldBadge = { id = "rbxassetid://120346064059521", w = 52, h = 63, slice = nil },
-	Slot = { id = "rbxassetid://77054422340723", w = 64, h = 65, slice = Rect.new(80, 80, 176, 172) },
-	SlotSelected = { id = "rbxassetid://86251579395929", w = 64, h = 65, slice = Rect.new(80, 80, 176, 172) },
-	SquareGold = { id = "rbxassetid://73231063812237", w = 76, h = 77, slice = Rect.new(104, 104, 200, 196) },
-	SquareNavy = { id = "rbxassetid://123728454742111", w = 76, h = 77, slice = Rect.new(104, 104, 200, 196) },
-	StarOff = { id = "rbxassetid://130019680743996", w = 37, h = 35, slice = nil },
-	StarOn = { id = "rbxassetid://130290007073349", w = 37, h = 35, slice = nil },
-	TabOff = { id = "rbxassetid://75560831121211", w = 128, h = 46, slice = Rect.new(88, 80, 424, 160) },
-	TabOn = { id = "rbxassetid://80735795126356", w = 128, h = 46, slice = Rect.new(88, 80, 424, 160) },
-	Tag = { id = "rbxassetid://115979314907398", w = 120, h = 28, slice = Rect.new(64, 48, 416, 56) },
-	ToggleOff = { id = "rbxassetid://86143322231229", w = 88, h = 43, slice = nil },
-	ToggleOn = { id = "rbxassetid://89518763735971", w = 88, h = 43, slice = nil },
-	Tooltip = { id = "rbxassetid://87539711329544", w = 96, h = 72, slice = Rect.new(80, 80, 304, 208) },
-	ButtonWhite = { id = "rbxassetid://131196013752874", w = 160, h = 55, slice = Rect.new(120, 100, 520, 108) },
-	PillWhite = { id = "rbxassetid://94314122883680", w = 120, h = 47, slice = Rect.new(104, 80, 376, 92) },
-	SlotWhite = { id = "rbxassetid://137853150822189", w = 64, h = 65, slice = Rect.new(80, 80, 176, 172) },
-	Well = { id = "rbxassetid://133033748762647", w = 48, h = 48, slice = Rect.new(64, 64, 128, 128) },
+	-- UI 2.0 "Midnight Candy" (2026-12-19 overhaul, tools/guikit/ui2.py -> out2, Claude Design canvas "CrimeLife UI Overhaul"):
+	-- midnight navy surfaces, candy colours with one job each, the CrimeLife cut (diagonal top-left and bottom-right corners).
+	Panel = { id = "rbxassetid://77893441133704", w = 92, h = 94, slice = Rect.new(120, 120, 248, 246) },
+	Card = { id = "rbxassetid://72703701651182", w = 60, h = 58, slice = Rect.new(80, 80, 160, 144) },
+	Well = { id = "rbxassetid://129063959399959", w = 48, h = 48, slice = Rect.new(64, 64, 128, 128) },
+	HudCard = { id = "rbxassetid://138724873764619", w = 92, h = 79, slice = Rect.new(96, 96, 272, 220) },
+	Chip = { id = "rbxassetid://133614614367238", w = 140, h = 47, slice = Rect.new(120, 80, 440, 100) },
+	ButtonGold = { id = "rbxassetid://109610194353366", w = 160, h = 56, slice = Rect.new(120, 100, 520, 110) },
+	ButtonLime = { id = "rbxassetid://115510838377133", w = 160, h = 56, slice = Rect.new(120, 100, 520, 110) },
+	ButtonRed = { id = "rbxassetid://112057646439149", w = 160, h = 56, slice = Rect.new(120, 100, 520, 110) },
+	ButtonNavy = { id = "rbxassetid://117074709944054", w = 160, h = 56, slice = Rect.new(120, 100, 520, 110) },
+	ButtonGrey = { id = "rbxassetid://93185466632463", w = 160, h = 56, slice = Rect.new(120, 100, 520, 110) },
+	ButtonSky = { id = "rbxassetid://102883940408210", w = 160, h = 56, slice = Rect.new(120, 100, 520, 110) },
+	ButtonGrape = { id = "rbxassetid://136830348821590", w = 160, h = 56, slice = Rect.new(120, 100, 520, 110) },
+	ButtonWhite = { id = "rbxassetid://96757681335792", w = 160, h = 56, slice = Rect.new(120, 100, 520, 110) },
+	PillGold = { id = "rbxassetid://87735829225824", w = 120, h = 48, slice = Rect.new(104, 80, 376, 94) },
+	PillLime = { id = "rbxassetid://93780395663522", w = 120, h = 48, slice = Rect.new(104, 80, 376, 94) },
+	PillRed = { id = "rbxassetid://112996545393836", w = 120, h = 48, slice = Rect.new(104, 80, 376, 94) },
+	PillNavy = { id = "rbxassetid://95467495323314", w = 120, h = 48, slice = Rect.new(104, 80, 376, 94) },
+	PillSky = { id = "rbxassetid://126204171349334", w = 120, h = 48, slice = Rect.new(104, 80, 376, 94) },
+	PillGrape = { id = "rbxassetid://128341359279720", w = 120, h = 48, slice = Rect.new(104, 80, 376, 94) },
+	PillWhite = { id = "rbxassetid://110560769737412", w = 120, h = 48, slice = Rect.new(104, 80, 376, 94) },
+	SquareNavy = { id = "rbxassetid://79161532158359", w = 76, h = 78, slice = Rect.new(104, 104, 200, 198) },
+	SquareGold = { id = "rbxassetid://74126272960348", w = 76, h = 78, slice = Rect.new(104, 104, 200, 198) },
+	SquareSky = { id = "rbxassetid://103612279507505", w = 76, h = 78, slice = Rect.new(104, 104, 200, 198) },
+	SquareGrape = { id = "rbxassetid://103586095928033", w = 76, h = 78, slice = Rect.new(104, 104, 200, 198) },
+	SquareRed = { id = "rbxassetid://91625510103650", w = 76, h = 78, slice = Rect.new(104, 104, 200, 198) },
+	SquareLime = { id = "rbxassetid://137541025779825", w = 76, h = 78, slice = Rect.new(104, 104, 200, 198) },
+	Slot = { id = "rbxassetid://113468953672946", w = 64, h = 66, slice = Rect.new(80, 80, 176, 174) },
+	SlotSelected = { id = "rbxassetid://80561952409007", w = 64, h = 66, slice = Rect.new(80, 80, 176, 174) },
+	SlotWhite = { id = "rbxassetid://103431036970294", w = 64, h = 66, slice = Rect.new(80, 80, 176, 174) },
+	RoundRed = { id = "rbxassetid://85549062713174", w = 48, h = 52, slice = nil },
+	RoundLime = { id = "rbxassetid://122455477631372", w = 48, h = 52, slice = nil },
+	RoundNavy = { id = "rbxassetid://134844244392747", w = 48, h = 52, slice = nil },
+	RoundSky = { id = "rbxassetid://128212738465159", w = 48, h = 52, slice = nil },
+	RoundGold = { id = "rbxassetid://101857880811456", w = 48, h = 52, slice = nil },
+	Close = { id = "rbxassetid://128424827853396", w = 48, h = 52, slice = nil },
+	TabOn = { id = "rbxassetid://110858429156737", w = 128, h = 46, slice = Rect.new(96, 80, 416, 152) },
+	TabOff = { id = "rbxassetid://137112228866945", w = 128, h = 46, slice = Rect.new(96, 80, 416, 152) },
+	BarTrack = { id = "rbxassetid://93535135552157", w = 192, h = 24, slice = Rect.new(56, 44, 712, 48) },
+	FillGold = { id = "rbxassetid://110127337900201", w = 188, h = 20, slice = Rect.new(48, 36, 704, 40) },
+	FillLime = { id = "rbxassetid://99662270134794", w = 188, h = 20, slice = Rect.new(48, 36, 704, 40) },
+	FillRed = { id = "rbxassetid://82960473046436", w = 188, h = 20, slice = Rect.new(48, 36, 704, 40) },
+	FillCyan = { id = "rbxassetid://116293792635063", w = 188, h = 20, slice = Rect.new(48, 36, 704, 40) },
+	FillGrape = { id = "rbxassetid://110823995545058", w = 188, h = 20, slice = Rect.new(48, 36, 704, 40) },
+	FillWhite = { id = "rbxassetid://87891675006558", w = 188, h = 20, slice = Rect.new(48, 36, 704, 40) },
+	ShieldBadge = { id = "rbxassetid://95495866258348", w = 47, h = 60, slice = nil },
+	Tag = { id = "rbxassetid://112870574279033", w = 120, h = 28, slice = Rect.new(72, 48, 408, 56) },
+	Plate = { id = "rbxassetid://120147948237097", w = 120, h = 36, slice = Rect.new(88, 68, 392, 72) },
+	RingOpen = { id = "rbxassetid://102478801905668", w = 52, h = 56, slice = nil },
+	RingActive = { id = "rbxassetid://76510480956351", w = 52, h = 56, slice = nil },
+	RingSealed = { id = "rbxassetid://131044708061959", w = 52, h = 56, slice = nil },
+	StarOn = { id = "rbxassetid://79540129906277", w = 36, h = 34, slice = nil },
+	StarOff = { id = "rbxassetid://129517540116448", w = 36, h = 34, slice = nil },
+	Tooltip = { id = "rbxassetid://98799721972192", w = 96, h = 72, slice = Rect.new(80, 80, 304, 208) },
+	ToggleOn = { id = "rbxassetid://95490055545901", w = 88, h = 44, slice = nil },
+	ToggleOff = { id = "rbxassetid://93117014632386", w = 88, h = 44, slice = nil },
+	Knob = { id = "rbxassetid://91847976151332", w = 36, h = 40, slice = nil },
+	Ribbon = { id = "rbxassetid://99735594174164", w = 255, h = 54, slice = Rect.new(248, 96, 772, 102) },
+	RibbonGrape = { id = "rbxassetid://93295017359870", w = 255, h = 54, slice = Rect.new(248, 96, 773, 102) },
+	RibbonRed = { id = "rbxassetid://98845231278196", w = 255, h = 54, slice = Rect.new(248, 96, 772, 102) },
+	RibbonSky = { id = "rbxassetid://118538897792666", w = 255, h = 54, slice = Rect.new(248, 96, 772, 102) },
+	RibbonLime = { id = "rbxassetid://130179608576704", w = 255, h = 54, slice = Rect.new(248, 96, 772, 102) },
+	Divider = { id = "rbxassetid://124237335762001", w = 209, h = 9, slice = Rect.new(80, 8, 756, 28) },
+	Burst = { id = "rbxassetid://136545217211013", w = 239, h = 239, slice = nil },
 	-- Heist gadgets (2026-12-01, Art/GUIKit/Gadgets, tools/guikit/gadgets.py): the puzzles as drawn devices
 	CableWhite = { id = "rbxassetid://119946209625677", w = 120, h = 18, slice = Rect.new(48, 32, 432, 40) },
 	GadgetPlate = { id = "rbxassetid://130816190095391", w = 120, h = 121, slice = Rect.new(120, 120, 360, 348) },
@@ -141,6 +163,15 @@ local function once(inst: Instance, what: string): boolean
 	return true
 end
 
+-- UI 2.0 (2026-12-19): the retired theme accent (lime #CBF23C, the old money colour) becomes the cash yellow #FFD22E
+local OLD_ACCENT = Color3.fromRGB(203, 242, 60)
+local CASH = Color3.fromRGB(255, 210, 46)
+local function retheme(c: Color3): Color3
+	local d = math.abs(c.R - OLD_ACCENT.R) + math.abs(c.G - OLD_ACCENT.G) + math.abs(c.B - OLD_ACCENT.B)
+	return if d < 0.03 then CASH else c
+end
+Kit.retheme = retheme
+
 local function dark(c: Color3): boolean
 	return 0.299 * c.R + 0.587 * c.G + 0.114 * c.B < 0.35
 end
@@ -149,7 +180,35 @@ end
 -- lime on gold (crate REVEAL ALL and x10, the ADMIN button), 2026-12-01.
 local function onColour(piece: any): boolean
 	local p = tostring(piece or "")
-	return p:find("Gold") ~= nil or p:find("Lime") ~= nil or p:find("Red") ~= nil
+	return p:find("Gold") ~= nil or p:find("Lime") ~= nil or p:find("Red") ~= nil or p:find("Sky") ~= nil
+		or p:find("Grape") ~= nil or p == "Ribbon" or p == "TabOn"
+end
+
+-- Pieces whose words are display text (UI 2.0): pressable and title pieces take Kit.DISPLAY.
+local DISPLAY_PREFIX = { "Button", "Pill", "Tab", "Tag", "Ribbon", "Square", "Round" }
+local function displayPiece(piece: any): boolean
+	if typeof(piece) ~= "string" then
+		return false
+	end
+	for _, prefix in DISPLAY_PREFIX do
+		if string.sub(piece, 1, #prefix) == prefix then
+			return true
+		end
+	end
+	return false
+end
+-- a label reads as a title or button word: its holder is a display piece, or it is a window title
+local TITLE_NAMES = { KitTitle = true, TitleLabel = true, Title = true }
+local function isDisplay(label: Instance): boolean
+	if label:GetAttribute("KitBody") then
+		return false
+	end
+	if label:GetAttribute("KitDisplay") or TITLE_NAMES[label.Name] then
+		return true
+	end
+	-- a skinned button's own text is hidden and redrawn by its KitText mirror: only the mirror takes the face
+	local holder = label.Parent
+	return holder ~= nil and label.Name == "KitText" and displayPiece(holder:GetAttribute("KitPiece"))
 end
 
 -- Scales that animate (pops, hovers, tilts, icon moves): not part of an element's resting size.
@@ -446,14 +505,40 @@ local function pad(label: Instance)
 	p.Parent = label
 end
 
--- Fredoka One, dark outline, centred both ways, padded. Keeps the label's weight and size.
+-- Display words never clip (UI 2.0): Luckiest Guy runs wider than Fredoka One, so a display label scales its text down
+-- to its box, from its own size to the 14 px floor (a UITextSizeConstraint caps TextScaled at the designed size).
+function Kit.fitText(label: TextLabel | TextButton | TextBox)
+	if label:IsA("TextBox") then
+		return
+	end
+	-- one size constraint per label: reuse one the label already carries (mirrorText makes one for TextScaled text)
+	local c = label:FindFirstChildWhichIsA("UITextSizeConstraint")
+	if not c then
+		local n = Instance.new("UITextSizeConstraint")
+		n.Name = "KitFit"
+		n.MaxTextSize = math.max(label.TextSize, Kit.MIN_TEXT)
+		n.Parent = label
+		c = n
+	elseif c.Name == "KitFit" then
+		c.MaxTextSize = math.max(label.TextSize, Kit.MIN_TEXT)
+	end
+	local fit = c :: UITextSizeConstraint
+	fit.MinTextSize = math.min(Kit.MIN_TEXT, fit.MaxTextSize)
+	label.TextScaled = true
+end
+
+-- Fredoka One (or the display face), dark outline, centred both ways, padded. Keeps the label's weight and size.
 function Kit.text(label: TextLabel | TextButton | TextBox)
 	if label:GetAttribute("KitSkip") then
 		return
 	end
-	label.FontFace = Font.new(Kit.FONT, label.FontFace.Weight, label.FontFace.Style)
+	local display = isDisplay(label)
+	label.FontFace = if display then Font.new(Kit.DISPLAY) else Font.new(Kit.FONT, label.FontFace.Weight, label.FontFace.Style)
 	if not label.TextScaled and label.TextSize < Kit.MIN_TEXT then
 		label.TextSize = Kit.MIN_TEXT
+	end
+	if display then
+		Kit.fitText(label)
 	end
 	-- KitKeepAlign: a caption or value that lines up with its row (heist card: caption left, value right; 2026-12-01)
 	if not label:GetAttribute("KitKeepAlign") then
@@ -461,6 +546,7 @@ function Kit.text(label: TextLabel | TextButton | TextBox)
 	end
 	label.TextYAlignment = Enum.TextYAlignment.Center
 	label.TextStrokeTransparency = 1
+	label.TextColor3 = retheme(label.TextColor3)
 	local holder = label.Parent
 	if label.Name ~= "KitText" and holder and onColour(holder:GetAttribute("KitPiece")) and not dark(label.TextColor3) then
 		label.TextColor3 = Color3.new(1, 1, 1)
@@ -484,7 +570,7 @@ end
 -- (measured on the 4x art: outline 20 to 24 rows above the face, lip, outline and shadow 48 to 52 below) times the
 -- piece's SliceScale, which the kit fits per box (corners keep one size). The mirrored text gets twice that as extra
 -- bottom padding, so its middle moves up onto the face; re-done when the piece or its slice scale changes.
-local LIP_SHIFT = { Button = 14, Pill = 14, Tag = 5 }
+local LIP_SHIFT = { Button = 19, Pill = 17, Tag = 6, Tab = 8 } -- UI 2.0 art (2026-12-19): (below - above) / 2 in 4x rows
 local function lipShift(piece: any): number?
 	if typeof(piece) ~= "string" then
 		return nil
@@ -567,9 +653,13 @@ local function mirrorText(o: TextLabel | TextButton)
 		label.Text = o.Text
 		label.RichText = o.RichText
 		-- kit buttons carry white text with the dark outline, like the reference sheet (on a coloured piece, all text)
-		label.TextColor3 = if dark(o.TextColor3) or onColour(o:GetAttribute("KitPiece")) then Color3.new(1, 1, 1) else o.TextColor3
+		label.TextColor3 = if dark(o.TextColor3) or onColour(o:GetAttribute("KitPiece")) then Color3.new(1, 1, 1) else retheme(o.TextColor3)
 		label.TextSize = o.TextSize
-		label.TextScaled = o.TextScaled
+		local fit = label:FindFirstChildWhichIsA("UITextSizeConstraint")
+		label.TextScaled = o.TextScaled or (fit ~= nil and fit.Name == "KitFit")
+		if fit and fit.Name == "KitFit" then
+			fit.MaxTextSize = math.max(o.TextSize, Kit.MIN_TEXT)
+		end
 		label.TextWrapped = o.TextWrapped
 		label.TextTransparency = o.TextTransparency
 		label.Visible = o.Text ~= ""

@@ -19,6 +19,7 @@ local Panels = require(ReplicatedStorage:WaitForChild("UI"):WaitForChild("Panels
 local Effects = require(ReplicatedStorage.UI:WaitForChild("Effects"))
 local Sounds = require(ReplicatedStorage.UI:WaitForChild("Sounds"))
 local Kit = require(ReplicatedStorage.UI:WaitForChild("Kit"))
+local HudLayout = require(ReplicatedStorage:WaitForChild("UI"):WaitForChild("HudLayout"))
 local MenuFovBlur = require(ReplicatedStorage:WaitForChild("Modules"):WaitForChild("MenuFovBlur"))
 local SMALL_SCREEN = require(ReplicatedStorage:WaitForChild("Blaster"):WaitForChild("Constants")).UI_SMALL_SCREEN_THRESHOLD
 
@@ -513,8 +514,7 @@ local function placeMinimap()
 		return -- UI.Panels has it away with the HUD (it follows the cash display, which is sliding too)
 	end
 	-- (Studio only: player attribute DebugTouchLayout shows the touch layout on a mouse, as HudTouchLayout does)
-	local touch = UserInputService.PreferredInput == Enum.PreferredInput.Touch
-		or (game:GetService("RunService"):IsStudio() and player:GetAttribute("DebugTouchLayout") == true)
+	local touch = HudLayout.isTouch()
 	miniRound = touch
 	local corner = mini:FindFirstChildOfClass("UICorner")
 	if corner then
@@ -530,20 +530,13 @@ local function placeMinimap()
 		north.AnchorPoint = if touch then Vector2.new(0.5, 0) else Vector2.new(1, 0)
 		north.Position = if touch then UDim2.new(0.5, 0, 0, 6) else UDim2.new(1, -8, 0, 6)
 	end
+	-- UI 2.0 (2026-12-19, boards 03 and 04): top right on every device, the corner players look for (UI.HudLayout)
 	if touch then
 		miniScale.Scale = MINI_TOUCH_SCALE
-		mini.AnchorPoint = Vector2.new(1, 0)
-		mini.Position = UDim2.new(1, -24, 0, 12)
 	else
-		miniScale.Scale = math.clamp(if clusterScale then clusterScale.Scale else 1, 0.75, 1)
-		mini.AnchorPoint = Vector2.new(0, 1)
-		if cashDisplay then
-			local at = cashDisplay.AbsolutePosition -- same screen space: both ScreenGuis use CoreUISafeInsets
-			mini.Position = UDim2.fromOffset(at.X, at.Y - 10)
-		else
-			mini.Position = UDim2.new(0, 72, 1, -128)
-		end
+		miniScale.Scale = math.clamp(HudLayout.scale(), 0.5, 1) -- (UI 2.0: with the HUD, down to 110 px on small windows)
 	end
+	HudLayout.place(mini, HudLayout.minimap())
 	-- 2026-12-01 (developer: "the map also doesn't have the outline"): the kit's dark rim at the HUD buttons' weight
 	-- on screen, square or round (the old 2 px grey stroke read as no outline)
 	local rim = mini:FindFirstChildOfClass("UIStroke")
@@ -558,6 +551,7 @@ Panels.onChanged(function(name: string?)
 	placeMinimap()
 end)
 UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(placeMinimap)
+HudLayout.changed:Connect(placeMinimap)
 player:GetAttributeChangedSignal("DebugTouchLayout"):Connect(placeMinimap)
 local function bindCamera()
 	local camera = workspace.CurrentCamera

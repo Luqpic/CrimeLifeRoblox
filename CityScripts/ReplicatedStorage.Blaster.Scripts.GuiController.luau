@@ -8,6 +8,7 @@ local InputCategorizer = require(script.Parent.InputCategorizer)
 local disconnectAndClear = require(ReplicatedStorage.Utility.disconnectAndClear)
 local WeaponIcons = require(ReplicatedStorage.UI.WeaponIconsDiagonal) :: { [string]: string }
 local Panels = require(ReplicatedStorage.UI.Panels)
+local HudLayout = require(ReplicatedStorage:WaitForChild("UI"):WaitForChild("HudLayout"))
 local CameraAuthority = require(ReplicatedStorage.Modules.CameraAuthority)
 local Kit = require(ReplicatedStorage.UI.Kit)
 local Transitions = require(ReplicatedStorage.UI.Transitions)
@@ -194,33 +195,25 @@ function GuiController:updateScale()
 	end
 	local minScreenSize = math.min(self.blasterGui.AbsoluteSize.X, self.blasterGui.AbsoluteSize.Y)
 	local isSmallScreen = minScreenSize < Constants.UI_SMALL_SCREEN_THRESHOLD
-	-- as wide as the minimap it sits on (CityMapController scales that from the same cluster scale, at least 0.75)
-	local minimapGui = playerGui:FindFirstChild("MinimapGui")
-	local minimap = minimapGui and minimapGui:FindFirstChild("Minimap") :: GuiObject?
-	local cardWidth = self.blasterGui.Blaster.Size.X.Offset
+	-- UI 2.0 (2026-12-19): the card scales with the HUD (UI.HudLayout), at least 0.75 so the count stays readable
 	self.blasterGui.UIScale.Scale = if isTouch() then (if isSmallScreen then Constants.UI_SMALL_SCREEN_SCALE else 1)
-		elseif minimap and minimap.AbsoluteSize.X > 0 and cardWidth > 0 then minimap.AbsoluteSize.X / cardWidth
-		elseif hudScale then math.clamp(hudScale.Scale, 0.75, 1)
-		else 1
+		else math.max(HudLayout.scale(), 0.75)
 end
 
 -- Where the card rests: its bottom left CARD_GAP above the live minimap's top left while that is on screen at rest,
 -- else the minimap's authored spot. Worked out in this gui's own units (its padding and UIScale): where offset 0 puts
 -- the card's anchor is measured, then the card is moved onto the target.
 function GuiController:cardRest(): UDim2
+	-- UI 2.0 (2026-12-19, board 03): bottom left at the safe edge (the minimap moved to the top right)
 	local card = self.blasterGui.Blaster
-	local minimapGui = playerGui:FindFirstChild("MinimapGui")
-	local minimap = minimapGui and minimapGui:FindFirstChild("Minimap")
-	if Panels.hudAway() or not (minimap and minimap:IsA("GuiObject") and minimap.Visible and (minimapGui :: ScreenGui).Enabled) then
+	if Panels.hudAway() then
 		return CARD_FALLBACK
 	end
-	local k = scaleOf(self.blasterGui)
 	local saved = card.Position
-	card.Position = UDim2.new(0, 0, 1, 0)
-	local anchorAt = card.AbsolutePosition + Vector2.new(0, card.AbsoluteSize.Y)
-	card.Position = saved
-	local target = Vector2.new(minimap.AbsolutePosition.X, minimap.AbsolutePosition.Y - CARD_GAP)
-	return UDim2.new(0, math.round((target.X - anchorAt.X) / k), 1, math.round((target.Y - anchorAt.Y) / k))
+	local anchor = card.AnchorPoint
+	local rest = HudLayout.position(card, HudLayout.weaponCard())
+	card.Position, card.AnchorPoint = saved, anchor
+	return rest
 end
 
 -- Past the left screen edge from `rest`.

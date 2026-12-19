@@ -33,7 +33,7 @@ local guiTemplates = ReplicatedStorage:WaitForChild("GuiTemplates")
 local productRemote = ReplicatedStorage.Monetization.Remotes.PromptProductPurchase
 local passRemote = ReplicatedStorage.Monetization.Remotes.PromptGamepassPurchase
 
-local ACCENT = Color3.fromHex("CBF23C")
+local ACCENT = Color3.fromHex("FFD22E") -- UI 2.0: cash and the main action are yellow (was the lime #CBF23C)
 local INSET = Color3.fromHex("12141A")
 local DEEP = Color3.fromHex("0E1016")
 local DISABLED_COLOR = Color3.fromHex("2A2F3C")

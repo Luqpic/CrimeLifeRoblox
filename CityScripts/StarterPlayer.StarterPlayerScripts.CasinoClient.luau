@@ -215,7 +215,7 @@ local prize = label("Prize", "4,000", 22, panel)
 prize.AnchorPoint = Vector2.new(0, 1)
 prize.Position = UDim2.new(0, 34, 1, -26)
 prize.Size = UDim2.fromOffset(150, 46)
-prize.TextColor3 = Color3.fromRGB(203, 242, 60)
+prize.TextColor3 = Color3.fromRGB(255, 210, 46)
 prize.BackgroundColor3 = Color3.fromRGB(13, 18, 48)
 prize.BackgroundTransparency = 0
 local stopButton = Instance.new("TextButton")
@@ -402,7 +402,7 @@ remotes.JackpotResult.OnClientEvent:Connect(function(result)
 		else
 			setState(i + 1, "active")
 			hint.Text = if i == 1 then "Nice. Two more 7s." else "One more 7!"
-			hint.TextColor3 = Color3.fromRGB(203, 242, 60)
+			hint.TextColor3 = Color3.fromRGB(255, 210, 46)
 		end
 	elseif outcome == "miss" and r then
 		current.stopped[i] = true

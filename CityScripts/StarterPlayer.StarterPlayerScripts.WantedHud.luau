@@ -17,7 +17,6 @@ local TweenService = game:GetService("TweenService")
 local UITheme = require(ReplicatedStorage.SharedSystems.UITheme)
 local Panels = require(ReplicatedStorage.UI.Panels)
 local MAX = require(ReplicatedStorage.Wanted.Constants).MAX_HEAT
-local SMALL_SCREEN = require(ReplicatedStorage.Blaster.Constants).UI_SMALL_SCREEN_THRESHOLD
 
 local player = Players.LocalPlayer
 local C = UITheme.Color
@@ -176,13 +175,12 @@ end
 fills[1]:GetPropertyChangedSignal("TextBounds"):Connect(render)
 
 -- The camera can be nil this early and can be replaced later: follow workspace.CurrentCamera.
+-- UI 2.0 (2026-12-19, boards 03 and 04): top centre under the clock row, the robbery card under it (UI.HudLayout).
+local HudLayout = require(ReplicatedStorage:WaitForChild("UI"):WaitForChild("HudLayout"))
 local function place()
-	local camera = workspace.CurrentCamera
-	local viewport = camera and camera.ViewportSize
-	local left = viewport ~= nil and math.min(viewport.X, viewport.Y) < SMALL_SCREEN
-	plate.AnchorPoint = Vector2.new(if left then 1 else 0, 0)
-	plate.Position = UDim2.new(0.5, if left then -160 else 160, 0, 6)
+	HudLayout.place(plate, HudLayout.stars())
 end
+HudLayout.changed:Connect(place)
 local viewportConn: RBXScriptConnection? = nil
 local function bindCamera()
 	if viewportConn then viewportConn:Disconnect() end

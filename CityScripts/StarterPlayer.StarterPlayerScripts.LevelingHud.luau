@@ -10,6 +10,8 @@ local TweenService = game:GetService("TweenService")
 local LevelingConstants = require(ReplicatedStorage:WaitForChild("Leveling"):WaitForChild("Constants"))
 local Kit = require(ReplicatedStorage:WaitForChild("UI"):WaitForChild("Kit"))
 local MovementConstants = require(ReplicatedStorage.Movement.Constants)
+local HudLayout = require(ReplicatedStorage:WaitForChild("UI"):WaitForChild("HudLayout"))
+local Panels = require(ReplicatedStorage:WaitForChild("UI"):WaitForChild("Panels"))
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
@@ -52,6 +54,25 @@ badge.Position = bar.Position + UDim2.fromOffset(-BAR_SIZE.X / 2, -BAR_SIZE.Y / 
 badge.ZIndex = bar.ZIndex + 2
 badge.Parent = gui
 
+-- UI 2.0 (2026-12-19, Claude Design board 03 "HUD, PC"): the badge and the bar are the player plate, top left, with the
+-- cash chip under the bar (UI.HudLayout owns the slots; HudTouchLayout places the cash chip). They left the hotbar:
+-- the bottom centre is the hotbar's alone. Skipped while UI.Panels has the HUD away (its slide owns them then).
+local function placePlate()
+	if Panels.hudAway() or not gui.Parent then
+		return
+	end
+	local plate = HudLayout.plate()
+	local k = HudLayout.chainScale(gui)
+	bar.Size = UDim2.fromOffset(math.round(plate.barSize.X / k), math.round(plate.barSize.Y / k))
+	HudLayout.place(bar, plate.bar)
+	badge.Size = UDim2.fromOffset(math.round(plate.badgeSize.X / k), math.round(plate.badgeSize.Y / k))
+	HudLayout.place(badge, plate.badge)
+end
+HudLayout.changed:Connect(placePlate)
+Panels.onChanged(function()
+	task.delay(0.4, placePlate)
+end)
+
 local badgeLabel = Instance.new("TextLabel")
 badgeLabel.Name = "Level"
 badgeLabel.BackgroundTransparency = 1
@@ -62,7 +83,12 @@ badgeLabel.ZIndex = badge.ZIndex + 1
 badgeLabel.Parent = badge
 Kit.text(badgeLabel)
 -- the shield's point: the number sits in the round upper part
-;(badgeLabel:FindFirstChildWhichIsA("UIPadding") :: UIPadding).PaddingBottom = UDim.new(0, 10)
+;(badgeLabel:FindFirstChildWhichIsA("UIPadding") :: UIPadding).PaddingBottom = UDim.new(0, 4) -- (UI 2.0: a hexagon, the number sits in its middle)
+badgeLabel.TextScaled = true
+local badgeCap = Instance.new("UITextSizeConstraint")
+badgeCap.MaxTextSize = 30
+badgeCap.MinTextSize = 14
+badgeCap.Parent = badgeLabel
 
 -- ============================================
 -- LEVEL-UP POPUP (still transient)
@@ -137,6 +163,7 @@ end
 levelUpSound.SoundId = LevelingConstants.LEVEL_UP_SOUND_ID
 
 gui.Parent = playerGui
+task.defer(placePlate)
 
 -- ============================================
 -- STATE
