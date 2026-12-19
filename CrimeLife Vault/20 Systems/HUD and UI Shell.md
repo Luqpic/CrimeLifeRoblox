@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, ui, hud]
-updated: 2026-12-16
+updated: 2026-12-19
 sources: ["70 Batches/2026-11-17 Known Issues Pass.md", "70 Batches/2026-11-17 Police and Wanted.md", ".superpowers/sdd/2026-11-17-police-and-wanted/task-4-report.md", "CLAUDE.md (Instance tree, Systems, Known traps)", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Figma-1to1-Image-Export-And-Font-Fix.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Figma-UI-Bugfix-Pass.md … Pass-5.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Quest-Overflow-And-Dead-Code-Removal.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Shop-Polish-And-Denied-Feedback.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/Close-Button-Unified-With-Robbery.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Banner-Title-Centring-And-UI-Fades.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-UltimateUIPack-Effects-Integration.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Shared-UI-Effects-FOV-Blur-And-Sounds.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/Notification-Card-Fix-And-Weapon-HUD-Move.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/Notification-Blank-Card-ZIndexBehavior.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-4-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-4-review.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/progress.md", ".superpowers/sdd/2026-11-18-open-items-pass/task-6-report.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -102,7 +102,18 @@ Every sliced kit piece draws its outline at the HUD buttons' weight on screen: `
 ## Panels, swaps, close X (2026-12-01 night)
 `UI.Panels.hudPieces` walks every HUD ScreenGui (duplicates too) and the return brings back everything in `pieces`. `Transitions.swap` cancels a page's drift before putting it at rest. Kit Close art has room around the X. `UI.DragSpin` is the shared drag to rotate. [[2026-12-01 Drag Previews NPC Chat Thread Puzzle Fixes Red Errors]]
 
+## UI 2.0 "Midnight Candy" (2026-12-19)
+[[70 Batches/2026-12-19 UI Overhaul Midnight Candy|2026-12-19 UI Overhaul Midnight Candy]]; Claude Design canvas "CrimeLife UI Overhaul" (boards 01 to 06).
+- **Art:** `tools/guikit/ui2.py` -> `tools/guikit/out2/` (63 pieces, ids in `roblox_ids.json`), same names as before plus Chip, Burst and Sky/Grape/Red/Lime/Gold variants; `UI.Kit.PIECES` points at them. Colour jobs in `UI.KitMap`.
+- **Type:** `Kit.DISPLAY` (Luckiest Guy) on every pressable or title piece and on labels with `KitDisplay`; Fredoka One elsewhere, and on a piece with `KitBodyText`. `Kit.fitText` shrinks display words to their box (floor 14). `Kit.retheme` maps the retired lime accent to cash yellow.
+- **Layout:** `ReplicatedStorage.UI.HudLayout` owns the HUD slots from the safe area (`HudLayoutRef` probe): plate top left (badge, XP bar, cash chip), crew strip under it, rail centred between plate and weapon card (columns on short windows), stars top centre with the robbery card under them, minimap top right everywhere, stamina over the hotbar, weapon card bottom left, toasts bottom right (touch: under the minimap). Owners call `HudLayout.place` on `HudLayout.changed`. Studio switch: player attribute `DebugTouchLayout` (true touch, false PC).
+- **Rail and MENU:** `HudTouchLayout` (all devices): STORE, WEAPONS, CRATES, GARAGE, CREW, PROFILE, SETTINGS (made here), ADMIN; touch folds them into MENU with a labelled 4 x 2 grid.
+- **Windows:** ribbons centred on the top edge; `UIScaleController` fits each window to its gui's safe area and adopts an Edit-baked `ResponsiveScale`. `SettingsController` (gear) owns gore, volumes, camera shake and the credits.
+- **Gamepad:** `UI.Panels.opened(name, close, root?)` selects the window's first button in a yellow ring and binds B to close; mouse and touch unchanged.
+- **Loading:** `ReplicatedFirst.LoadingScreen` (wordmark, bar, tips; `LOGO_IMAGE`, `MASCOT_IMAGE` for the Flow art; `HoldInStudio` attribute to inspect it).
+
 ## History
+- 2026-12-19: UI 2.0 overhaul (art, type, HudLayout, settings window, gamepad, loading screen, window fit). [[70 Batches/2026-12-19 UI Overhaul Midnight Candy|2026-12-19 UI Overhaul Midnight Candy]]
 - 2026-12-02 (night): crate hover, pill text lift, camera shake module. [[2026-12-02 Police Squad AI Golden Hour Robbery Triggers]]
 - 2026-12-01 (night): panels, swaps, close x. [[2026-12-01 Drag Previews NPC Chat Thread Puzzle Fixes Red Errors]]
 - 2026-12-01 (evening): outline weight and edit = play sizes. [[2026-12-01 Outline Weight Hex Stats Avatar Frame Car Prompts]]

@@ -213,6 +213,25 @@ return {
 	},
 	MinimapGui = {
 		{ "Minimap.Hint", "PillNavy" },
+		-- UI 2.0 (2026-12-19): on the minimap a place is its logo only, in a round navy button (developer, 2026-11-30: "use
+		-- the logos corresponding to teh overheadGUIs"); the words need more room than a 10 px pin has, the full map keeps them
+		{ "Minimap.Art.Pins.TagPin", "RoundNavy", { noText = true, hook = function(o: GuiObject)
+			local words = o:FindFirstChild("KitText")
+			if words and words:IsA("GuiObject") then
+				words.Visible = false
+			end
+			local pad = o:FindFirstChildWhichIsA("UIPadding")
+			if pad then
+				pad.PaddingLeft, pad.PaddingRight = UDim.new(), UDim.new()
+			end
+			o.Size = UDim2.fromOffset(30, 30)
+			local icon = o:FindFirstChild("Icon")
+			if icon and icon:IsA("GuiObject") then
+				icon.AnchorPoint = Vector2.new(0.5, 0.5)
+				icon.Position = UDim2.new(0.5, 0, 0.5, -1)
+				icon.Size = UDim2.fromOffset(20, 20)
+			end
+		end } },
 	},
 	BlasterTouchGui = {
 		{ "Buttons.*", "RoundNavy" },
@@ -464,7 +483,20 @@ return {
 		{ "Panel", "Panel" },
 		{ "Panel.MapFrame", "Well" },
 		{ "Panel.Side.Close", "Close" },
-		{ "Templates.TagPin", "Tag" },
+		-- (UI 2.0, 2026-12-19: the map's small pin words stay in Fredoka One: Luckiest Guy runs too wide for a 10 px pin)
+		{ "Templates.TagPin", "Tag", { hook = function(o: GuiObject)
+			o:SetAttribute("KitBodyText", true)
+			local t = o:FindFirstChild("KitText")
+			if t and t:IsA("TextLabel") then
+				Kit.text(t)
+				-- the pin is 20 px tall: no top padding, the lip's lift only (Kit.liftText keeps bottom = top + lift)
+				local pad = t:FindFirstChildWhichIsA("UIPadding")
+				if pad then
+					pad.PaddingTop = UDim.new(0, 0)
+					pad.PaddingBottom = UDim.new(0, 2)
+				end
+			end
+		end } },
 		{ "Panel.Side.List.*", "Card", stateByRim("SlotSelected", "Card") },
 		-- ROUTE keeps a lime colour either way; the set route is the filled one (clear background = not set)
 		{ "Panel.Side.List.*.Route", "ButtonNavy", stateByTransparency("ButtonLime", "ButtonNavy") },

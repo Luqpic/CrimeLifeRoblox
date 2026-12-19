@@ -200,7 +200,7 @@ end
 -- a label reads as a title or button word: its holder is a display piece, or it is a window title
 local TITLE_NAMES = { KitTitle = true, TitleLabel = true, Title = true }
 local function isDisplay(label: Instance): boolean
-	if label:GetAttribute("KitBody") then
+	if label:GetAttribute("KitBody") or (label.Parent and label.Parent:GetAttribute("KitBodyText")) then
 		return false
 	end
 	if label:GetAttribute("KitDisplay") or TITLE_NAMES[label.Name] then
@@ -490,13 +490,23 @@ local function styleStroke(label: TextLabel | TextButton | TextBox)
 end
 
 local function pad(label: Instance)
-	if label:FindFirstChildWhichIsA("UIPadding") then
+	local had = label:FindFirstChildWhichIsA("UIPadding")
+	if had then
+		-- (a kit pad carried by a template that was re-sized since: a box too short for its text and padding drops the
+		-- vertical padding, so a 18 px slot number is never squeezed into 10)
+		if had.Name == "KitPad" and label:IsA("GuiObject") and (label :: GuiObject).Size.Y.Scale == 0
+			and (label :: GuiObject).Size.Y.Offset < Kit.MIN_TEXT + Kit.PAD_Y * 2 then
+			had.PaddingTop, had.PaddingBottom = UDim.new(), UDim.new()
+		end
 		return
 	end
 	local p = Instance.new("UIPadding")
 	p.Name = "KitPad"
-	p.PaddingLeft = UDim.new(0, Kit.PAD_X)
-	p.PaddingRight = UDim.new(0, Kit.PAD_X)
+	-- (UI 2.0, 2026-12-19: a label narrower than 30 px, a slot number or a map letter, gets no side padding: 8 px a side
+	-- left the hotbar's 20 px number box 4 px of room)
+	local narrow = label:IsA("GuiObject") and (label :: GuiObject).Size.X.Scale == 0 and (label :: GuiObject).Size.X.Offset < 30
+	p.PaddingLeft = UDim.new(0, if narrow then 0 else Kit.PAD_X)
+	p.PaddingRight = UDim.new(0, if narrow then 0 else Kit.PAD_X)
 	-- a box too short for the text and its padding keeps the text centred instead of squeezing it
 	local tall = not label:IsA("GuiObject") or (label :: GuiObject).Size.Y.Scale > 0
 		or (label :: GuiObject).Size.Y.Offset >= Kit.MIN_TEXT + Kit.PAD_Y * 2
@@ -524,6 +534,7 @@ function Kit.fitText(label: TextLabel | TextButton | TextBox)
 	end
 	local fit = c :: UITextSizeConstraint
 	fit.MinTextSize = math.min(Kit.MIN_TEXT, fit.MaxTextSize)
+	label:SetAttribute("KitFitOn", true) -- (the mirror's sync keeps TextScaled on from this, whatever its constraint is named)
 	label.TextScaled = true
 end
 
@@ -656,8 +667,9 @@ local function mirrorText(o: TextLabel | TextButton)
 		label.TextColor3 = if dark(o.TextColor3) or onColour(o:GetAttribute("KitPiece")) then Color3.new(1, 1, 1) else retheme(o.TextColor3)
 		label.TextSize = o.TextSize
 		local fit = label:FindFirstChildWhichIsA("UITextSizeConstraint")
-		label.TextScaled = o.TextScaled or (fit ~= nil and fit.Name == "KitFit")
-		if fit and fit.Name == "KitFit" then
+		local fitting = label:GetAttribute("KitFitOn") == true
+		label.TextScaled = o.TextScaled or fitting
+		if fit and fitting and not o.TextScaled then
 			fit.MaxTextSize = math.max(o.TextSize, Kit.MIN_TEXT)
 		end
 		label.TextWrapped = o.TextWrapped

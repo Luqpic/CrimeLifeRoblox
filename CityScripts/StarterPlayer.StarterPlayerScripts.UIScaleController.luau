@@ -88,7 +88,11 @@ local function manage(screenGui: ScreenGui)
 	-- BlasterTouchGui both do, driven by Blaster.Constants.UI_SMALL_SCREEN_THRESHOLD. Taking those
 	-- over would mean two systems writing one property, which is exactly the conflict
 	-- CameraAuthority exists to prevent elsewhere in this game.
-	if screenGui:FindFirstChildOfClass("UIScale") then
+	-- (A ResponsiveScale already there is this script's own, carried in by an Edit copy of the GUI at the developer's
+	-- viewport: adopt it, or the panel keeps an Edit-time scale on every screen. Found 2026-12-19: CrateGui at 0.923
+	-- ran 1033 px wide on a 749 px phone.)
+	local existing = screenGui:FindFirstChildOfClass("UIScale")
+	if existing and existing.Name ~= "ResponsiveScale" then
 		return
 	end
 
@@ -97,7 +101,7 @@ local function manage(screenGui: ScreenGui)
 		return
 	end
 
-	local scale = Instance.new("UIScale")
+	local scale = existing or Instance.new("UIScale")
 	scale.Name = "ResponsiveScale"
 	scale.Scale = computeScale(width, height, screenGui)
 	scale.Parent = screenGui

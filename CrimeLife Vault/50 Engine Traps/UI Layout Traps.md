@@ -1,7 +1,7 @@
 ---
 type: trap
 tags: [trap, ui, layout, gui]
-updated: 2026-12-17
+updated: 2026-12-19
 sources: ["CLAUDE.md (Known traps)", "70 Batches/FPS System/*.md and 70 Batches/Robbery System/*.md (cited per trap)", "OBT Vault/50 Engine Traps/UI Layout Traps.md (generic traps)"]
 ---
 
@@ -261,3 +261,10 @@ With `TextWrapped`, a word wider than the box is split across lines: the admin C
 - **Symptom:** the slider label "CAMERA SHAKE" ran over its track, then clipped to "CAMERA" once wrapped.
 - **Cause:** the Kit styling adds `KitPad` (8 px left and right, 4 px top and bottom), so an 85 px column holds 69 px of text and two 13 px lines need more than the 26 px left.
 - **Fix:** a long label gets `TextScaled` with a `UITextSizeConstraint` (MaxTextSize 13), so short labels stay at 13. Check with `TextFits`. [[70 Batches/2026-12-17 Combat Camera Feedback Overhaul|2026-12-17 Combat Camera Feedback Overhaul]]
+
+## UI 2.0 overhaul finds (2026-12-19)
+- **An Edit copy can carry a runtime UIScale into Play.** `UIScaleController` skipped any ScreenGui that already had a UIScale; CrateGui's Edit copy carried its `ResponsiveScale` at the developer's 0.923, so on a 749 px phone the crate window ran 1033 px wide. The controller now adopts a `ResponsiveScale` it finds. [[70 Batches/2026-12-19 UI Overhaul Midnight Candy|2026-12-19 UI Overhaul Midnight Candy]]
+- **A ScreenGui's AbsoluteSize is its own safe area.** A `CoreUISafeInsets` gui reports 749 x 323 on the phone emulator where the viewport is 749 x 381; fit windows to the gui's box, not the camera viewport, or the top sits under the top bar.
+- **Studio's HttpService refuses `127.0.0.1` but accepts `localhost`** (2026-12-19, this window): push mirrors with `http://localhost:8774/...`.
+- **A display font runs wider.** Swapping Fredoka One for Luckiest Guy clipped 7 tiny map pins and several crate buttons; display labels now carry `Kit.fitText` (TextScaled under a 14 px floor) and small pin words stay in Fredoka (`KitBodyText`).
+- **An `execute_luau` require is its own module copy.** Overriding `HudLayout.isTouch` from it changed nothing in the live scripts; use the player attribute `DebugTouchLayout` to switch layouts in Play.
