@@ -148,7 +148,15 @@ function GuiController.new(blaster: Tool)
 	end
 	local killConfirmed = remotes:FindFirstChild("KillConfirmed")
 	if killConfirmed then
-		table.insert(self.connections, killConfirmed.OnClientEvent:Connect(function()
+		table.insert(self.connections, killConfirmed.OnClientEvent:Connect(function(...)
+			-- (2026-12-21, Combat.AnimeFX v2) the brush-ink X where the body dropped (LevelingService sends name, xp, at)
+			local at = select(3, ...)
+			if typeof(at) == "Vector3" then
+				local AnimeFX = require(ReplicatedStorage:WaitForChild("Combat"):WaitForChild("AnimeFX"))
+				local cam = workspace.CurrentCamera
+				AnimeFX.burst("KillPop", CFrame.lookAt(at + Vector3.new(0, 2, 0),
+					if cam then cam.CFrame.Position else at + Vector3.zAxis), nil, 3.5)
+			end
 			if self.enabled then
 				self:showHitmarker("kill")
 				CameraFX.play("kill")

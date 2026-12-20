@@ -31,6 +31,7 @@ local CREDIT_FOR = 15 -- s the last attacker is credited with the explosion's ki
 -- the trees, lamps and props round it, hurts other cars and throws loose parts.
 local BLAST_RADIUS, BLAST_DAMAGE, BLAST_PUSH = 22, 85, 95
 local BLAST_CARS = 45 -- other cars: health at the centre (falls off to the rim)
+local RIDER_CORPSE = 6 -- s an NPC rider's body (lifted out of the wreck) stays
 local WRECK_GROUP = "CarWreck"
 
 if not workspace:IsCollisionGroupRegistered(WRECK_GROUP) then
@@ -77,14 +78,34 @@ function CarHealth.setup(car: Model)
 	local at = Instance.new("Attachment")
 	at.Name = "DamageFx"
 	at.Position = Vector3.new(0, size.Y * 0.25, -size.Z * 0.3) -- the hood
-	emitter("Smoke", "rbxasset://textures/particles/smoke_main.dds",
+	-- (2026-12-21, Combat.AnimeFX v2: the Unreal cel smoke and the looping toon fire; Roblox's own textures as fallback)
+	local sheets = require(ReplicatedStorage.Combat.AnimeFX).SHEETS
+	local smoke = emitter("Smoke", sheets.USmoke or "rbxasset://textures/particles/smoke_main.dds",
 		ColorSequence.new(Color3.fromRGB(70, 70, 76), Color3.fromRGB(30, 30, 34)),
 		NumberSequence.new({ NumberSequenceKeypoint.new(0, 1.5), NumberSequenceKeypoint.new(1, 6) }),
-		14, NumberRange.new(1.4, 2.4), NumberRange.new(3, 6), 0).Parent = at
-	emitter("Fire", "rbxasset://textures/particles/fire_main.dds",
+		14, NumberRange.new(1.4, 2.4), NumberRange.new(3, 6), 0)
+	local fire = emitter("Fire", sheets.UFire or "rbxasset://textures/particles/fire_main.dds",
 		ColorSequence.new(Color3.fromRGB(255, 190, 60), Color3.fromRGB(230, 60, 20)),
 		NumberSequence.new({ NumberSequenceKeypoint.new(0, 2), NumberSequenceKeypoint.new(1, 0.4) }),
-		40, NumberRange.new(0.35, 0.7), NumberRange.new(3, 6), 1).Parent = at
+		40, NumberRange.new(0.35, 0.7), NumberRange.new(3, 6), 1)
+	if sheets.USmoke then
+		smoke.FlipbookLayout = Enum.ParticleFlipbookLayout.Grid4x4
+		smoke.FlipbookMode = Enum.ParticleFlipbookMode.OneShot
+		smoke.LightInfluence = 0.6
+		smoke.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.8, 0),
+			NumberSequenceKeypoint.new(1, 1) })
+		smoke.Rotation = NumberRange.new(0, 360)
+	end
+	if sheets.UFire then
+		fire.FlipbookLayout = Enum.ParticleFlipbookLayout.Grid4x4
+		fire.FlipbookMode = Enum.ParticleFlipbookMode.Loop
+		fire.Color = ColorSequence.new(Color3.new(1, 1, 1)) -- (the loop carries its own colours)
+		fire.Transparency = NumberSequence.new(0)
+		fire.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 2.2), NumberSequenceKeypoint.new(1, 1.4) })
+		fire.Rate, fire.Lifetime, fire.LightEmission, fire.LightInfluence = 10, NumberRange.new(0.5, 0.7), 0.3, 0
+	end
+	smoke.Parent = at
+	fire.Parent = at
 	at.Parent = chassis
 end
 
@@ -248,6 +269,13 @@ function CarHealth.explode(car: Model)
 			if occupant then
 				riders[occupant] = true
 				occupant.Sit = false
+				-- an NPC driver or officer sits inside the car's model: out of it first (2026-12-18), or breakApart below
+				-- takes its joints with the car's and it goes with the wreck; its body goes RIDER_CORPSE s later
+				local body = occupant.Parent
+				if body and body:IsDescendantOf(car) and not Players:GetPlayerFromCharacter(body) then
+					body.Parent = workspace
+					Debris:AddItem(body, RIDER_CORPSE)
+				end
 			end
 			(seat :: any).Disabled = true
 		end
@@ -275,6 +303,16 @@ function CarHealth.explode(car: Model)
 				local falloff = math.clamp(away.Magnitude / BLAST_RADIUS, 0, 1)
 				local dir = if away.Magnitude > 0.1 then away.Unit else Vector3.xAxis
 				ShotResolver.hurt(if blamed and blamed.Parent then blamed else nil, humanoid, BLAST_DAMAGE * (1 - 0.6 * falloff), dir, BLAST_PUSH * (1 - 0.5 * falloff), "CarExplosion")
+			end
+		end
+	end
+	-- (2026-12-18, developer: "When npc dies in an exploding car, make their limbs all detached using our gore system";
+	-- picker "In the car + its blast") every NPC the blast killed comes apart: arms, legs and head (Injuries.blowApart)
+	local Injuries = require(ServerScriptService.Enemy.Scripts.Injuries) :: any
+	for _, set in { riders, near } do
+		for humanoid in set do
+			if humanoid.Parent and humanoid.Health <= 0 then
+				Injuries.blowApart(humanoid, centre)
 			end
 		end
 	end

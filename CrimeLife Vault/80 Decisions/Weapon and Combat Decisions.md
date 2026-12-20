@@ -154,3 +154,9 @@ Claude's calls:
 - "Max chaos, phones scaled": big anime effects, impact frames and short hit-stops on heavy hits; phones get fewer particles and smaller sheets.
 - "Store base, ours on top": Creator Store packs give smoke, dust, sparks and debris; our flipbook is the hero layer; every Store copy stripped of scripts.
 [[70 Batches/2026-12-21 Anime VFX Study and Plan|2026-12-21 Anime VFX Study and Plan]] · [[Anime VFX Plan]]
+
+## 2026-12-21: anime VFX built in Unreal
+- Unreal was installed by the developer ("Done, I installed Unreal"); picks: all 110 to the end, OBT Studio left open, Claude saves after each section, Unreal windows allowed; "If Unreal has a problem, just solve it for me and run it".
+- Claude's call under that: Unreal renders Python-driven 3D particles with the anime materials instead of authored Niagara systems (Python cannot author Niagara, and a headless commandlet does not tick it). Same look, frame-exact.
+- The 110 rows run on 39 Unreal effects (tinted sheets reused per ability). Creator Store layers not used.
+[[70 Batches/2026-12-21 Anime VFX Built Unreal|2026-12-21 Anime VFX Built Unreal]]

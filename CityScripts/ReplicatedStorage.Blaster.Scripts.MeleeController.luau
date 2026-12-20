@@ -14,12 +14,21 @@ local MeleeRules = require(ReplicatedStorage.Combat.MeleeRules)
 -- the camera (2026-12-17, the combat camera brief): each combo step nudges the view along its swing (the rhythm), the coil
 -- leans back and narrows the view (anticipation), the heavy lunges; the hit itself is BlasterController's (it lands harder)
 local CameraFX = require(ReplicatedStorage.Combat.CameraFX)
+-- the anime swing (2026-12-21, Combat.AnimeFX v2): a crescent slash across each combo step (turned by the step), the
+-- coil pulling energy in, the heavy's double arc with wind lines; played on the character's right hand so it rides
+-- the swing. Your heavy marks the weapon (_HeavyHit) for the moment its hit lands (impactEffect plays HeavyHit).
+local AnimeFX = require(ReplicatedStorage.Combat.AnimeFX)
+local SWING_TURN = { [1] = -25, [2] = 155, [3] = -100 } -- degrees in the view: right-to-left, back, downward
 local disconnectAndClear = require(ReplicatedStorage.Utility.disconnectAndClear)
 
 local remotes = ReplicatedStorage:WaitForChild("Combat"):WaitForChild("Remotes")
 local chargeRemote = remotes:WaitForChild("MeleeCharge")
 local blockRemote = remotes:WaitForChild("Block")
 local player = Players.LocalPlayer
+local function hand(): Instance?
+	local character = player.Character
+	return character and (character:FindFirstChild("RightGripAttachment", true) or character:FindFirstChild("RightHand"))
+end
 
 local MeleeController = {}
 MeleeController.__index = MeleeController
@@ -125,12 +134,20 @@ function MeleeController:press()
 	CameraFX.lastSwingAt = os.clock()
 	CameraFX.play(if self.step >= 3 then "swingDown" else "swing",
 		{ side = if self.step == 2 then -1 else 1, scale = self:_weight() })
+	local h = hand()
+	if h then
+		AnimeFX.attach("SwingArc", h, nil, 4 + self.step, { rot = SWING_TURN[self.step] or 0 })
+	end
 	task.delay(self:_cooldown(), function()
 		if self.held and self.lastSwing == swing and controller.equipped and not self.blocking then
 			self.coiling = true
 			CameraFX.hold("meleeCoil", Vector3.new(0.7, -0.3, -0.6) * self:_weight(), -3)
 			self:_play("Charge", true)
 			chargeRemote:FireServer(swing)
+			local hh = hand()
+			if hh then
+				AnimeFX.attach("Coil", hh, nil, 3)
+			end
 		end
 	end)
 end
@@ -148,8 +165,16 @@ function MeleeController:release()
 		self.step = 0
 		controller.shooting = true
 		self.heavyShot = true
+		controller.blaster:SetAttribute("_HeavyHit", true)
 		controller:shoot()
 		self.heavyShot = false
+		task.delay(0.6, function()
+			controller.blaster:SetAttribute("_HeavyHit", nil)
+		end)
+		local h = hand()
+		if h then
+			AnimeFX.attach("HeavyArc", h, nil, 6, { rot = -60 })
+		end
 		self.lastSwing = controller.lastShotTime
 		self:_play("Heavy")
 		CameraFX.lastSwingAt = os.clock()

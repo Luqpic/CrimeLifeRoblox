@@ -1,5 +1,7 @@
--- Anime VFX (2026-12-08, Combat.AnimeFX): every recipe names an uploaded sheet; a marker carries its recipe and lives
--- as long as its longest particle; an emitter plays the 4x4 sheet once over a particle's life.
+-- Anime VFX (2026-12-08, Combat.AnimeFX; v2 2026-12-21 with the Unreal sheets): every recipe layer names an uploaded
+-- sheet (or a sequence of them); a marker carries its recipe and lives as long as its longest particle; an emitter plays
+-- the 4x4 sheet once over a particle's life at half its drawn width (Roblox's Size rule); ink twins, flat rings and
+-- `unless` fallbacks behave.
 return function(t)
 	local ReplicatedStorage = game:GetService("ReplicatedStorage")
 	local AnimeFX = require(ReplicatedStorage.Combat.AnimeFX)
@@ -14,9 +16,30 @@ return function(t)
 			for name, recipe in AnimeFX.RECIPES do
 				expect.truthy(#recipe > 0)
 				for _, layer in recipe do
-					expect.truthy(AnimeFX.SHEETS[layer.sheet] ~= nil)
-					expect.truthy(layer.count >= 1 and layer.life > 0 and layer.size > 0)
+					local list = if typeof(layer.sheet) == "table" then layer.sheet else { layer.sheet }
+					for _, s in list do
+						expect.truthy(AnimeFX.SHEETS[s] ~= nil)
+					end
+					expect.truthy(layer.count >= 0 and layer.life > 0 and layer.size > 0)
+					if layer.decal then
+						expect.truthy(AnimeFX.SHEETS[layer.decal] ~= nil)
+					end
 				end
+			end
+		end)
+
+		t.test("every interaction in the plan has its recipe", function()
+			for _, name in { "MuzzlePistol", "MuzzleRifle", "MuzzleShotgun", "MuzzleSilenced", "Shell", "HitSurface", "HitMetal",
+				"HitWood", "HitGlass", "HitBody", "HitHead", "KillPop", "RocketLaunch", "Explosion", "Molotov", "SmokeScreen",
+				"CrashHit", "SwingArc", "HeavyArc", "Coil", "SlashHit", "BluntHit", "HeavyHit", "Block", "Parry", "Stun",
+				"Sever", "GroundSlam", "Launch", "ShockCone", "Release", "Busted", "Vanish", "DashStrike", "ChemBlast",
+				"DeadEye", "Offer", "CardBomb", "BloomRing", "HealPulse", "Revive", "CameraJam", "Taunt", "Decoy", "Recruit",
+				"KO", "Confetti", "CashPop", "VaultOpen", "AlarmPulse", "Solved", "Jackpot", "Glint", "TurfBurst", "PaintMist",
+				"Splinters", "LandDust", "LandHard", "SprintKick", "Skid", "Spawn", "DeathBurst", "StarGain", "Escaped",
+				"LevelUp", "Purchase", "Forge", "StarPop", "Equip", "RevealCommon", "RevealRare", "RevealEpic",
+				"RevealLegendary", "Blast", "Hit", "Flash", "Smoke", "Slash", "Sparkles", "Heal", "Slam", "Bloom", "Bank",
+				"Card" } do
+				expect.truthy(AnimeFX.RECIPES[name] ~= nil)
 			end
 		end)
 
@@ -27,20 +50,46 @@ return function(t)
 			expect.equal(marker:GetAttribute("FX"), "Blast")
 			expect.equal(marker:GetAttribute("FXSize"), 10)
 			expect.truthy(marker.Anchored and not marker.CanCollide and not marker.CanQuery and marker.Transparency == 1)
-			expect.truthy(math.abs(AnimeFX.duration("Blast") - 1.3 * 1.1) < 1e-6)
-			expect.truthy(math.abs(AnimeFX.duration("Smoke", 8) - (1.6 * 1.1 + 8)) < 1e-6)
+			-- the longest Blast layer is the explosion's smoke (delay 0.35 + 2.2 s); decals do not keep a marker alive
+			expect.truthy(math.abs(AnimeFX.duration("Blast") - (0.35 + 2.2 * 1.1)) < 1e-6)
+			expect.truthy(math.abs(AnimeFX.duration("Smoke", 8) - (2 * 1.1 + 8)) < 1e-6)
 		end)
 
-		t.test("an emitter plays its sheet once over a particle's life, tinted, sized", function()
-			local e = AnimeFX.emitter(AnimeFX.RECIPES.Hit[1], Color3.new(0, 0, 1), 5) :: ParticleEmitter
+		t.test("an emitter plays its sheet once over a particle's life, tinted, at half its drawn width", function()
+			local layer = AnimeFX.RECIPES.Hit[1]
+			local e = AnimeFX.emitter(layer, Color3.new(0, 0, 1), 5) :: ParticleEmitter
 			expect.truthy(e ~= nil)
-			expect.equal(e.Texture, AnimeFX.SHEETS.Impact)
+			expect.equal(e.Texture, AnimeFX.SHEETS.UPow)
 			expect.equal(e.FlipbookLayout, Enum.ParticleFlipbookLayout.Grid4x4)
 			expect.equal(e.FlipbookMode, Enum.ParticleFlipbookMode.OneShot)
 			expect.equal(e.Color.Keypoints[1].Value, Color3.new(0, 0, 1))
-			expect.equal(e.Size.Keypoints[1].Value, 5)
+			expect.near(e.Size.Keypoints[1].Value, layer.size * 5 * 0.5, 1e-4)
 			expect.falsy(e.Enabled)
 			e:Destroy()
+		end)
+
+		t.test("flat layers lie across their direction and streaks follow it", function()
+			local ring = AnimeFX.emitter({ sheet = "URing", count = 1, size = 1, life = 0.3, flat = true }, nil, 4) :: ParticleEmitter
+			expect.equal(ring.Orientation, Enum.ParticleOrientation.VelocityPerpendicular)
+			expect.truthy(ring.Speed.Max > 0) -- (a flat sprite needs a direction to show)
+			local streak = AnimeFX.emitter({ sheet = "UStreak", still = true, count = 1, size = 1, life = 0.3, streak = true },
+				nil, 4) :: ParticleEmitter
+			expect.equal(streak.Orientation, Enum.ParticleOrientation.VelocityParallel)
+			expect.equal(streak.Rotation.Min, -90)
+			expect.equal(streak.FlipbookLayout, Enum.ParticleFlipbookLayout.None)
+			ring:Destroy()
+			streak:Destroy()
+		end)
+
+		t.test("the 2026-12-08 layers stand down once the Unreal sheets are in", function()
+			for _, layer in AnimeFX.RECIPES.Blast do
+				if layer.unless then
+					expect.truthy(AnimeFX.SHEETS[layer.unless] ~= nil) -- so these layers are skipped
+				end
+			end
+			local seq = AnimeFX.RECIPES.Explosion[1]
+			expect.equal(typeof(seq.sheet), "table")
+			expect.equal(#(seq.sheet :: { string }), 3)
 		end)
 	end)
 	for _, m in made do

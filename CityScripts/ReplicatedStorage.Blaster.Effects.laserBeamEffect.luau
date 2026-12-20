@@ -5,6 +5,27 @@ local Workspace = game:GetService("Workspace")
 local Constants = require(ReplicatedStorage.Blaster.Constants)
 
 local laserBeamTemplate = ReplicatedStorage.Blaster.Objects.LaserBeam
+-- the anime tracer (2026-12-21, Combat.AnimeFX v2): the beams draw the Unreal streak (a hot white core with a warm
+-- edge) instead of the old soft line; a clone of the template carries it, so this runs once on this client
+do
+	local AnimeFX = require(ReplicatedStorage:WaitForChild("Combat"):WaitForChild("AnimeFX"))
+	local streak = AnimeFX.SHEETS.UTracer
+	if streak and streak ~= "" then
+		for _, beam in laserBeamTemplate:GetChildren() do
+			if beam:IsA("Beam") then
+				beam.Texture = streak
+				beam.TextureMode = Enum.TextureMode.Stretch
+				beam.TextureLength = 1
+				beam.LightInfluence = 0
+				beam.LightEmission = if beam.Name == "CoreBeam" then 0.6 else 1
+				beam.Brightness = if beam.Name == "CoreBeam" then 3 else 1.5
+				beam.Color = if beam.Name == "CoreBeam"
+					then ColorSequence.new(Color3.fromRGB(255, 250, 235))
+					else ColorSequence.new(Color3.fromRGB(255, 190, 90))
+			end
+		end
+	end
+end
 
 -- A tracer (2026-12-02, combat brief: "Replace thick, lingering yellow beam tracers with fast, narrow ballistic streaks"):
 -- a TRACER_LENGTH stud streak (the LaserBeam template's beams, now 0.1 and 0.3 studs wide) that flies from the muzzle

@@ -155,10 +155,19 @@ local function render()
 	local stars = math.ceil(heat - 1e-3)
 	if stars ~= lastStars then
 		local Sounds = require(game:GetService("ReplicatedStorage").UI.Sounds)
+		-- (2026-12-21, Combat.AnimeFX v2) a star gained flashes red and blue over you; escaping clears with blue sparkles
+		local AnimeFX = require(game:GetService("ReplicatedStorage"):WaitForChild("Combat"):WaitForChild("AnimeFX"))
+		local head = player.Character and player.Character:FindFirstChild("Head")
 		if stars > lastStars then
 			Sounds.play("WantedUp")
+			if head and head:IsA("BasePart") then
+				AnimeFX.burst("StarGain", CFrame.new(head.Position + Vector3.new(0, 2.5, 0)), nil, 3)
+			end
 		elseif stars == 0 then
 			Sounds.play("WantedClear")
+			if head and head:IsA("BasePart") then
+				AnimeFX.burst("Escaped", CFrame.new(head.Position + Vector3.new(0, 1, 0)), nil, 4)
+			end
 		end
 		lastStars = stars
 	end

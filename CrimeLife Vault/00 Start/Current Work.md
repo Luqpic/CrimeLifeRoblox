@@ -10,6 +10,18 @@ sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs 
 **Read this first after a context compaction.** It holds the request in progress, every answer the developer gave, what is done and what is next. Update it after each step. When a part is finished, it moves to a batch note in `70 Batches/` and the line here says so.
 
 
+## Request (2026-12-21): anime VFX build, Unreal installed (UE 5.9). DONE, saved (local file)
+Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-21 Anime VFX Build Unreal Installed|2026-12-21 Anime VFX Build Unreal Installed]]. Local file `Crimelife city .rbxl` (Studio 8918f2f9); Claude saves after each verified section; never published. OBT Studio left open (developer). Plan: [[Anime VFX Plan]]; pipeline: [[Unreal Niagara VFX Pipeline]]. Unreal: `/Users/Shared/Epic Games/UE_5.9`.
+- [x] 0. Pipeline: UE project `CrimeLifeRoblox/tools/vfx/niagara/`, anime material, bake tool (black + white films, cut-out, 4 x 4 sheets), proof effect (HitSurface) end to end in game.
+- [x] 1. Guns G1 to G15.
+- [x] 2. Melee M1 to M11.
+- [x] 3. Finishers and takedowns F1 to F16.
+- [x] 4. Throwables, cars, world T, V, W1 to W2.
+- [x] 5. Crew C1 to C25.
+- [x] 6. Robbery and world R1 to R13.
+- [x] 7. Moves, police, rewards P, W3 to W6, L.
+- [x] 8. Tests (569 / 572, 3 known), vault, commit, push, report. Fight frame rate and phone NOT measured (open). 21 rows without a hook (open). Batch: [[70 Batches/2026-12-21 Anime VFX Built Unreal|2026-12-21 Anime VFX Built Unreal]]
+
 ## Request (2026-12-21, night): anime VFX study (video), per-interaction VFX plan, Unreal Niagara route. DONE (study + plan; build waits for Unreal), nothing changed in the place
 Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-21 Anime VFX Study Unreal Niagara|2026-12-21 Anime VFX Study Unreal Niagara]]. Local file `Crimelife city .rbxl` (Studio id 8918f2f9). Picks: wait for Unreal (tonight study + list only), all four scopes, max chaos phones scaled, Store base + ours on top.
 - [x] 1. Study the video (transcript + frames): the Niagara-to-flipbook pipeline and the anime look rules.

@@ -250,6 +250,12 @@ end
 -- bookkeeping needed (the emitter instance itself is permanent, never
 -- cloned/destroyed).
 function RobbableObject:_playCashBurst(objectPart: BasePart)
+	-- (2026-12-21, Combat.AnimeFX v2) the anime cash pop every client sees: a gold flash, the coin thrown up, a "$" glyph.
+	-- (A server Emit does not reach the clients, so the old emitter alone was never seen from the server.)
+	if game:GetService("RunService"):IsServer() then
+		require(game:GetService("ReplicatedStorage"):WaitForChild("Combat"):WaitForChild("AnimeFX")).at(
+			objectPart.Position + Vector3.new(0, 1.5, 0), "CashPop", nil, 4)
+	end
 	local emitter = objectPart:FindFirstChildOfClass("ParticleEmitter")
 	if not emitter then return end
 	emitter:Emit(BURST_PARTICLE_COUNT)

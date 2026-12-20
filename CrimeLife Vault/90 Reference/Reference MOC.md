@@ -19,12 +19,12 @@ Places, pipelines, an index of every CrimeLife document outside the vault, and t
 - [[Original Prompts]]: every original prompt, one line each. What was asked for, against `70 Batches`, what happened.
 
 ## Pipelines in use
+- [[Unreal Niagara VFX Pipeline]]: the anime effects, baked in Unreal 5.9 (`tools/vfx/niagara`), filmed on black and white, packed into 4 x 4 sheets for `Combat.AnimeFX` (in use since 2026-12-21).
 - [[Animation Pipeline]]: procedural viewmodel motion and its KeyframeSequence export (in use); the Blender rig-and-clip route (ready, not yet used).
 - [[Figma and UI Art Pipeline]]: Figma slices at 4x, white icons, baked titles, the `Theme` / `UITheme` registries, the font substitutions.
 - [[Icon Pipeline]]: weapon, tab and HUD icons from Figma or supplied PNGs, uploaded and wired to one owner each.
 
 ## Pipelines ready but not yet used in CrimeLife
-- [[Unreal Niagara VFX Pipeline]]: anime effects built in Niagara, filmed on black and white, packed into 4 x 4 sheets for `Combat.AnimeFX` (waiting for Unreal, 2026-12-21).
 - [[Anime VFX Plan]]: every interaction's anime effect, today's effect beside it, budget and build order (2026-12-21).
 - [[Blender Pipeline]]: headless Blender for clips, rigs and camera tracks.
 - [[Asset Kit Pipeline]]: props and map dressing as plain Roblox Parts.

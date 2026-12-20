@@ -233,6 +233,9 @@ function Safe:TrySubmitCode(player, guess: string): (boolean, string?)
 end
 
 function Safe:_playCashBurst(objectPart: BasePart)
+	-- (2026-12-21, Combat.AnimeFX v2) a vault or safe opening: a gold column of light, dust, sparkles (seen by all)
+	require(game:GetService("ReplicatedStorage"):WaitForChild("Combat"):WaitForChild("AnimeFX")).at(
+		objectPart.Position + Vector3.new(0, 1, 0), "VaultOpen", nil, 5)
 	local emitter = objectPart:FindFirstChildOfClass("ParticleEmitter")
 	if not emitter then return end
 	emitter:Emit(BURST_PARTICLE_COUNT)

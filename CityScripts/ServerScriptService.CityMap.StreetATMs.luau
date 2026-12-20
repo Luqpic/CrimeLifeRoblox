@@ -80,6 +80,9 @@ local function wire(atm: Model)
 		if burst and burst:IsA("ParticleEmitter") then
 			burst:Emit(20)
 		end
+		-- (2026-12-21, Combat.AnimeFX v2) the anime cash pop every client sees
+		require(game:GetService("ReplicatedStorage"):WaitForChild("Combat"):WaitForChild("AnimeFX")).at(
+			(if host:IsA("BasePart") then host.Position else atm:GetPivot().Position) + Vector3.new(0, 2, 0), "CashPop", nil, 4)
 		task.delay(ATM.COOLDOWN, function()
 			prompt.Enabled = true
 		end)

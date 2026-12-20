@@ -1,0 +1,12 @@
+{
+	"FileVersion": 3,
+	"EngineAssociation": "5.9",
+	"Category": "",
+	"Description": "CrimeLife anime VFX bake (2026-12-21): effects built in Unreal, filmed on black and white, packed into 4x4 Roblox flipbooks.",
+	"Plugins": [
+		{ "Name": "PythonScriptPlugin", "Enabled": true },
+		{ "Name": "EditorScriptingUtilities", "Enabled": true },
+		{ "Name": "Niagara", "Enabled": true },
+		{ "Name": "CascadeToNiagaraConverter", "Enabled": true }
+	]
+}

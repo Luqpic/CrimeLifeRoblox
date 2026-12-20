@@ -8,6 +8,9 @@ local castRays = require(script.Parent.Parent.Utility.castRays)
 local CombatAudio = require(ReplicatedStorage:WaitForChild("Combat"):WaitForChild("CombatAudio"))
 -- a round passing close flinches the camera at the whiz's point (2026-12-17, Combat.CameraFX)
 local CameraFX = require(ReplicatedStorage:WaitForChild("Combat"):WaitForChild("CameraFX"))
+-- the anime muzzle flash (2026-12-21, Combat.AnimeFX v2), with the old FlashEmitter while its sheet is not uploaded
+local AnimeFX = require(ReplicatedStorage:WaitForChild("Combat"):WaitForChild("AnimeFX"))
+local Muzzle = require(script.Parent.Parent.Utility.muzzleFx)
 
 local remotes = ReplicatedStorage.Blaster.Remotes
 local replicateShotRemote = remotes.ReplicateShot
@@ -28,9 +31,11 @@ local function onReplicateShotEvent(blaster: Tool, position: Vector3, rayResults
 
 			-- Play VFX. A melee weapon's MuzzleAttachment is deliberately empty, so this has to be
 			-- optional -- otherwise every observer's client errors when someone else swings it.
-			local flashEmitter = muzzle:FindFirstChild("FlashEmitter")
-			if flashEmitter then
-				flashEmitter:Emit(1)
+			if Muzzle.play(blaster, muzzle) == 0 then
+				local flashEmitter = muzzle:FindFirstChild("FlashEmitter")
+				if flashEmitter then
+					flashEmitter:Emit(1)
+				end
 			end
 		else
 			position = blaster:GetPivot().Position

@@ -11,6 +11,34 @@ local CombatAudio = require(ReplicatedStorage:WaitForChild("Combat"):WaitForChil
 -- (2026-12-17, Combat.CameraFX); your own rounds never do
 local CameraFX = require(ReplicatedStorage:WaitForChild("Combat"):WaitForChild("CameraFX"))
 local IMPACT_NEAR = 8
+-- the anime hits (2026-12-21, Combat.AnimeFX v2: the Unreal sheets): a bullet into the world by its surface, a body,
+-- a melee weapon's blade or blunt hit. Each falls back to the 2026-12-02 rigs below while its sheet is not uploaded.
+local AnimeFX = require(ReplicatedStorage:WaitForChild("Combat"):WaitForChild("AnimeFX"))
+local METAL = {
+	[Enum.Material.Metal] = true, [Enum.Material.DiamondPlate] = true, [Enum.Material.CorrodedMetal] = true,
+	[Enum.Material.Foil] = true,
+}
+local WOOD = { [Enum.Material.Wood] = true, [Enum.Material.WoodPlanks] = true }
+local GLASS = { [Enum.Material.Glass] = true, [Enum.Material.Ice] = true }
+local BLUNT = { Baton = true, ["Baseball Bat"] = true, Crowbar = true }
+local function surfaceRecipe(hitPart: Instance?): string
+	if hitPart and hitPart:IsA("BasePart") then
+		local m = hitPart.Material
+		if METAL[m] or (hitPart:FindFirstAncestorOfClass("Model") and hitPart:FindFirstAncestorOfClass("Model"):HasTag("PlayerCar")) then
+			return "HitMetal"
+		elseif WOOD[m] then
+			return "HitWood"
+		elseif GLASS[m] or hitPart.Transparency > 0.3 then
+			return "HitGlass"
+		end
+	end
+	return "HitSurface"
+end
+-- the impact's size in studs: a round 2.2, a shotgun pellet smaller (it lands in a cluster)
+local function hitSize(weapon: Tool?): number
+	local rays = weapon and tonumber(weapon:GetAttribute("raysPerShot")) or 1
+	return if rays > 1 then 1.5 else 2.2
+end
 
 local environmentImpactTemplate = ReplicatedStorage.Blaster.Objects.EnvironmentImpact
 local characterImpactTemplate = ReplicatedStorage.Blaster.Objects.CharacterImpact
@@ -117,11 +145,16 @@ local function impactEffect(weapon: Tool?, position: Vector3, normal: Vector3, i
 		local impact = meleeImpactTemplate:Clone()
 		impact.CFrame = CFrame.lookAlong(position, normal)
 		impact.Parent = Workspace
+		local heavy = weapon:GetAttribute("_HeavyHit") == true
+		local animeName = if heavy then "HeavyHit" elseif BLUNT[weapon.Name] then "BluntHit" else "SlashHit"
+		local anime = if activeMeleeImpacts < MELEE_MAX_CONCURRENT
+			then AnimeFX.burst(animeName, CFrame.lookAlong(position, normal), nil, if heavy then 5 else 4)
+			else 0
 
 		-- Over the cap the part is still built and still carries the hit sound; only the particles
 		-- are dropped. A crowded fight degrades by losing visuals, never by losing hit feedback.
 		local lifetime = IMPACT_LIFETIME
-		if activeMeleeImpacts < MELEE_MAX_CONCURRENT then
+		if activeMeleeImpacts < MELEE_MAX_CONCURRENT and anime == 0 then
 			activeMeleeImpacts += 1
 			for _, descendant in impact:GetDescendants() do
 				if descendant:IsA("ParticleEmitter") then
@@ -167,6 +200,21 @@ local function impactEffect(weapon: Tool?, position: Vector3, normal: Vector3, i
 		return
 	end
 	activeGunImpacts += 1
+
+	-- the anime hit (falls through to the old rig when its sheet is not uploaded)
+	local cf = CFrame.lookAlong(position, normal)
+	local played = if isCharacter
+		then AnimeFX.burst("HitBody", cf, nil, hitSize(weapon))
+		else AnimeFX.burst(surfaceRecipe(hitPart), cf, nil, hitSize(weapon))
+	if played > 0 then
+		if not isCharacter and not (weapon and weapon:GetAttribute(Constants.MELEE_HIT_EFFECT_ATTRIBUTE)) then
+			bulletHole(position, normal, hitPart)
+		end
+		task.delay(IMPACT_LIFETIME, function()
+			activeGunImpacts -= 1
+		end)
+		return
+	end
 
 	local impact
 	if isCharacter then

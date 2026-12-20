@@ -82,6 +82,14 @@ function PuzzlePrompt:_onTriggered(player: Player)
 		end
 		self.solved = true
 		self.prompt.Enabled = false
+		-- (2026-12-21, Combat.AnimeFX v2) the anime "solved" burst on the terminal, seen by the crew
+		pcall(function()
+			local part = self.prompt.Parent
+			if part and part:IsA("BasePart") then
+				require(game:GetService("ReplicatedStorage"):WaitForChild("Combat"):WaitForChild("AnimeFX")).at(
+					part.Position + Vector3.new(0, 1.5, 0), "Solved", nil, 4)
+			end
+		end)
 		self.deps.onSolved(solver)
 	end, function()
 		return not self.solved and self.bank:GetState() == "Active"

@@ -365,6 +365,9 @@ The full wording of each request is in [[Original Prompts]]; every picker answer
 - "I want you to study this video, https://www.youtube.com/watch?v=DKJsMwCeQRM /watch-youtube Study on how to create VFX for our game"; "study and analyse our game in a deep manner. Take note for each particles, and vfx needed in our game, get 3d vfx from creator store and combine with our handmade vfx that we create. I was thinking more of like anime VFX for our game so every interaction feels chaotic and immersive. Create each individually vfx for each interaction. and then import to our game."
 - Pickers: "Wait for Unreal"; all four areas; "Max chaos, phones scaled"; "Store base, ours on top". [[70 Batches/2026-12-21 Anime VFX Study and Plan|2026-12-21 Anime VFX Study and Plan]] [[90 Reference/Original Prompts/Tycoon/2026-12-21 Anime VFX Study Unreal Niagara|prompt]]
 
+## Anime VFX build (2026-12-21)
+- "Done, I installed Unreal"; "If Unreal has a problem, jsut solve it for me and run it as I want to sleep". Pickers: "All 110, to the end"; "Leave it open" (the OBT Studio); "Yes, save after each section"; "Yes, run it" (Unreal windows). [[70 Batches/2026-12-21 Anime VFX Built Unreal|2026-12-21 Anime VFX Built Unreal]] [[90 Reference/Original Prompts/Tycoon/2026-12-21 Anime VFX Build Unreal Installed|prompt]]
+
 ## Player text and content
 - No dash as punctuation in player text (OBT rule, 2026-10-25, carried over). [[Player-Facing Text]]
 - Keep blood non-realistic; ask before anything that could raise the maturity label. [[Content Maturity Rules]] (2026-12-17: stylised purple gore on NPCs chosen, with a Gore setting.)

@@ -1,0 +1,8 @@
+.venv/
+out/
+Intermediate/
+Saved/
+DerivedDataCache/
+Binaries/
+Content/Bake/
+__pycache__/

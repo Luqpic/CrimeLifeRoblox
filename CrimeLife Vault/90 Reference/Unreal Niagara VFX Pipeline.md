@@ -7,7 +7,7 @@ sources: ["YouTube DKJsMwCeQRM (transcript + 1080p frames, 2026-12-21): the Niag
 
 # Unreal Niagara VFX Pipeline
 
-How CrimeLife's anime effects get made, the video's way: built in Unreal's Niagara, filmed frame by frame, packed into 4 x 4 flipbook sheets, played by `Combat.AnimeFX`. Status 2026-12-21: **planned, waiting for Unreal to be installed** (developer pick "Wait for Unreal"). What gets made: [[Anime VFX Plan]].
+How CrimeLife's anime effects get made, the video's way: built in Unreal's Niagara, filmed frame by frame, packed into 4 x 4 flipbook sheets, played by `Combat.AnimeFX`. Status 2026-12-21: **in use** (Unreal 5.9 installed by the developer; the first 39 effects baked and shipped: [[70 Batches/2026-12-21 Anime VFX Built Unreal|2026-12-21 Anime VFX Built Unreal]]). The section **As built** below wins over the plan above it where they differ. What gets made: [[Anime VFX Plan]].
 
 ## Why Unreal (the video's case)
 
@@ -48,3 +48,18 @@ Claude then makes the project `CrimeLifeRoblox/tools/vfx/niagara/` (project, bak
 `CrimeLifeRoblox/tools/vfx/build_vfx.py` (2026-12-08) renders cel flipbooks headless in Blender: the 7 sheets now in `AnimeFX.SHEETS` (all load as of 2026-12-21). If Unreal can't run on the Mac, the same steps 3, 6, 7 and 10 work in Blender (the developer chose to wait for Unreal instead).
 
 Related: [[Anime VFX Plan]], [[Blender Pipeline]], [[Reference MOC]].
+
+## As built (2026-12-21)
+
+- **Run:** `cd CrimeLifeRoblox/tools/vfx/niagara`, then `"/Users/Shared/Epic Games/UE_5.9/Engine/Binaries/Mac/UnrealEditor-Cmd" "$PWD/CrimeLifeVFX.uproject" -run=pythonscript -script="$PWD/ue_bake.py <Effect> ..." -AllowCommandletRendering -unattended -nosplash -nopause`, then `.venv/bin/python pack.py <Effect> ...`. Headless, no window. All 39 effects in about 90 s.
+- **Not Niagara systems:** Unreal's renderer films Python-simulated 3D mesh particles (spheres, cones, shaped cards) carrying the anime materials (`ue_materials.py`); each particle's tones, erosion, seed and shape ride Custom Primitive Data. Seeded, so a re-bake matches.
+- **A new effect:** add `effects/<Name>.py` with `FRAMES`, `WIDTH`, `SEED`, `draw(f, t, rng)` built from `fxlib` (`blob`, `cone`, `shape`, `glow`, `puff_cloud`, `fire_tones`), bake, pack, read `sheets/review/<Name>.png`, upload `sheets/<Name>.png` through Studio `upload_image` (serve the repo at `http://localhost:8774`), add the id to `sheets/roblox_ids.json` and `AnimeFX.SHEETS` as `U<Name>`, then a recipe in `AnimeFX.RECIPES`.
+- **First-run costs:** the Metal toolchain (`xcodebuild -downloadComponent MetalToolchain`, 839 MB) and about 70 min of engine shader compiles with two Studios open; later runs start in under a minute.
+
+### Traps met on the way
+- **Missing Metal toolchain:** the first launch stops with "cannot execute tool 'metal' due to missing Metal Toolchain". Install it with the command above.
+- **Black captures:** a freshly loaded static mesh is still compiling asynchronously and has no render proxy, so the capture is empty. Run the console commands `Editor.AsyncStaticMeshCompilationFinishAll` and `Editor.AsyncTextureCompilationFinishAll` before capturing (`Stage.flush`).
+- **`show_only_actors` "cannot be edited on templates"** through `set_editor_property`: assign the attribute directly (`cap.show_only_actors = [...]`).
+- **Two Custom nodes with the same preamble** redefine the helpers ("redefinition of clv_h31"): guard the preamble with `#ifndef`.
+- **A card's U runs up the frame** (the Plane pitched to face the camera): swap UV in the shape material so x is across.
+- **`RecompileMaterial` blocks** until shaders and texture-streaming debug shaders finish: slow the first time only.

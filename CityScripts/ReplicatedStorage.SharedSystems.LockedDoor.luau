@@ -480,6 +480,13 @@ function LockedDoor:_open()
 		if not sok then warn("[LockedDoor] LockpickDoorOpenSound failed: " .. tostring(serr)) end
 	end
 	self._activeTween = tweenModel(self.model, self.openCFrame, OPEN_TWEEN_DURATION)
+	-- (2026-12-21, Combat.AnimeFX v2) a forced door throws dust and splinters (server: every client sees it)
+	if game:GetService("RunService"):IsServer() then
+		pcall(function()
+			require(game:GetService("ReplicatedStorage"):WaitForChild("Combat"):WaitForChild("AnimeFX")).at(
+				self.part.Position, "Splinters", nil, 5)
+		end)
+	end
 end
 
 -- Heist layers 2026-11-17: open at once (e.g. a key), same tween/sound/prompt-off as a solve,

@@ -21,6 +21,7 @@ local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
 
 local Combat = ReplicatedStorage:WaitForChild("Combat")
+local AnimeFXv2 = require(Combat:WaitForChild("AnimeFX")) -- (2026-12-21: dust on landings, stars on a stagger, guard flashes)
 local CameraFX = require(Combat:WaitForChild("CameraFX"))
 local CombatAudio = require(Combat:WaitForChild("CombatAudio"))
 local player = Players.LocalPlayer
@@ -205,6 +206,12 @@ local function bind(character: Model)
 	if not (humanoid and root) or character.Parent == nil then
 		return
 	end
+	-- (2026-12-21, Combat.AnimeFX v2) the respawn: a white column and a ring at your feet
+	task.delay(0.4, function()
+		if root.Parent then
+			AnimeFXv2.burst("Spawn", CFrame.new(root.Position - Vector3.new(0, 1.5, 0)), nil, 5)
+		end
+	end)
 	local last = humanoid.Health
 	setLow(last / math.max(humanoid.MaxHealth, 1), last > 0)
 	-- The server notes a hit (HitAt...) just before the damage, but the health replicates first (measured: the same frame,
@@ -253,6 +260,7 @@ local function bind(character: Model)
 	table.insert(bodyConnections, character:GetAttributeChangedSignal("IsRagdolled"):Connect(function()
 		if character:GetAttribute("IsRagdolled") == true and humanoid.Health > 0 then
 			CameraFX.play("stagger")
+			AnimeFXv2.burst("Stun", CFrame.new(root.Position + Vector3.new(0, 2.6, 0)), nil, 3)
 		end
 	end))
 	-- jumps, landings, long falls
@@ -285,6 +293,10 @@ local function bind(character: Model)
 			CameraFX.play("jump")
 		elseif state == Enum.HumanoidStateType.Landed and speed > 40 then
 			CameraFX.play(if speed > 95 then "landHard" else "land", { scale = math.clamp((speed - 40) / 55, 0.15, 1.2) })
+			-- (2026-12-21, Combat.AnimeFX v2) dust at the feet; a hard landing cracks the ground
+			local feet = root.Position - Vector3.new(0, 2.8, 0)
+			AnimeFXv2.burst(if speed > 95 then "LandHard" else "LandDust", CFrame.lookAt(feet, feet + Vector3.yAxis), nil,
+				if speed > 95 then 7 else 4)
 		end
 	end))
 	table.insert(bodyConnections, {
@@ -312,6 +324,8 @@ cue.OnClientEvent:Connect(function(name: unknown, at: unknown, _extra: unknown, 
 			return
 		end
 		local d = (root.Position - (at - Vector3.new(0, 1.5, 0))).Magnitude
+		-- (2026-12-21) everyone near sees the guard take it: a hex shield for a block, a gold starburst for a parry
+		AnimeFXv2.burst(if name == "parry" then "Parry" else "Block", CFrame.new(at), nil, if name == "parry" then 4 else 3.5)
 		if d < 4.5 then
 			CameraFX.play(name :: string, { models = { character } }) -- your guard took it
 		elseif d < 10 and os.clock() - CameraFX.lastSwingAt < 0.7 then

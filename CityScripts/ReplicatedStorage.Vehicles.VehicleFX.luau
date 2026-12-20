@@ -49,6 +49,15 @@ end
 local function dustEmitter(): ParticleEmitter
 	local e = Instance.new("ParticleEmitter")
 	e.Texture = "rbxasset://textures/particles/smoke_main.dds"
+	-- (2026-12-21, Combat.AnimeFX v2) the anime cel smoke, played once per puff
+	local cel = require(game:GetService("ReplicatedStorage"):WaitForChild("Combat"):WaitForChild("AnimeFX")).SHEETS.USmoke
+	if cel then
+		e.Texture = cel
+		e.FlipbookLayout = Enum.ParticleFlipbookLayout.Grid4x4
+		e.FlipbookMode = Enum.ParticleFlipbookMode.OneShot
+		e.Rotation = NumberRange.new(0, 360)
+		e.LightInfluence = 0.6
+	end
 	e.Color = ColorSequence.new(Color3.fromRGB(205, 200, 195))
 	e.Lifetime, e.Speed, e.SpreadAngle = NumberRange.new(0.6, 1.1), NumberRange.new(2, 5), Vector2.new(35, 35)
 	e.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1.2), NumberSequenceKeypoint.new(1, 3.4) })

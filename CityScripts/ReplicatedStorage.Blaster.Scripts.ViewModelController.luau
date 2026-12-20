@@ -17,6 +17,7 @@ local CombatAudio = require(game:GetService("ReplicatedStorage"):WaitForChild("C
 local CameraFX = require(game:GetService("ReplicatedStorage"):WaitForChild("Combat"):WaitForChild("CameraFX"))
 local SkinApplier = require(ReplicatedStorage.Cosmetics.SkinApplier)
 local ShoulderCamera = require(script.Parent.ShoulderCamera)
+local MuzzleFx = require(script.Parent.Parent.Utility.muzzleFx) -- (the anime muzzle flash, 2026-12-21)
 
 local camera = Workspace.CurrentCamera
 local player = Players.LocalPlayer
@@ -377,12 +378,14 @@ function ViewModelController:playShootAnimation(): string?
 	-- A melee weapon has no muzzle flash, so its MuzzleAttachment is deliberately empty. Indexing
 	-- the emitters directly would throw here, and an error raised inside shoot()'s call chain leaves
 	-- BlasterController's self.shooting flag set, permanently soft-locking the weapon.
+	-- the anime muzzle flash (2026-12-21, Combat.AnimeFX v2); the old FlashEmitter while its sheet is not uploaded
+	local played = MuzzleFx.play(self.blaster, self.muzzle)
 	local flashEmitter = self.muzzle:FindFirstChild("FlashEmitter")
-	if flashEmitter then
+	if flashEmitter and played == 0 then
 		flashEmitter:Emit(1)
 	end
 
-	if isFirstPerson then
+	if isFirstPerson and played == 0 then
 		local circleEmitter = self.muzzle:FindFirstChild("CircleEmitter")
 		if circleEmitter then
 			circleEmitter:Emit(1)

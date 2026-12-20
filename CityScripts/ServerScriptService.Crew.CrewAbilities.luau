@@ -7,7 +7,7 @@
 --   Blaze      in a fight, a smoke grenade at its target (CrewThrow): hostiles in the cloud stunned while it lasts
 --   Viper      a dash strike (CrewDash) at a target in range: a big hit
 --   Tank Tina  while you're wanted with police near: steps between you, a riot shield up (CrewBrace), draws their fire
---   Rocket     riding in your car while police cars chase you: one gives up (Traffic.PoliceCars reads ShakeOff)
+--   (Rocket's police-car shake-off went 2026-12-18: no crew drivers; CJ throws Blaze's smoke, Config.ABILITY_OF)
 --   Ghost      hurt below half: see-through and left alone a while (CrewHidden, EnemyAI:_hostileTo)
 --   (Titan: Trevor's rampage, below)
 --   Glitch     while you rob, the nearest casino or NewsStation camera goes blind (its BlindUntil)
@@ -55,7 +55,6 @@ CrewAbilities.TUNING = {
 	SMOKE_RANGE = 40, SMOKE_EVERY = 30, SMOKE_RADIUS = 14, SMOKE_SECONDS = 8, SMOKE_AT = 0.4,
 	DASH_MIN = 8, DASH_MAX = 25, DASH_EVERY = 15, DASH_MULT = 2.5,
 	COVER_RANGE = 50, COVER_EVERY = 30, COVER_SECONDS = 6,
-	SHAKE_STARS = 2, SHAKE_EVERY = 25, SHAKE_RANGE = 250,
 	GHOST_BELOW = 0.5, GHOST_EVERY = 30, GHOST_SECONDS = 5,
 	SLAM_RANGE = 10, SLAM_EVERY = 20, SLAM_DAMAGE = 25, SLAM_STUN = 1.2, SLAM_PUSH = 6, SLAM_AT = 0.43,
 	BLIND_RANGE = 70, BLIND_EVERY = 60, BLIND_SECONDS = 30,
@@ -341,6 +340,9 @@ end
 -- Ghost: see-through and out of every fight (CrewHidden) for `seconds`; the plate hides too.
 local function vanish(EnemyAI: any, ai: any, seconds: number)
 	local character = ai.character
+	if ai.rootPart then -- (2026-12-21, Combat.AnimeFX v2: the body dissolves into squares)
+		AnimeFX.at(ai.rootPart.Position, "Vanish", Color3.fromRGB(235, 240, 255), 6)
+	end
 	fade(character, 0.85, seconds)
 	character:SetAttribute("CrewHidden", true)
 	for e in EnemyAI._activeEnemies do
@@ -371,6 +373,8 @@ local function offer(EnemyAI: any, owner: Player, e: any)
 	e:_stopFiring()
 	body:SetAttribute("Faction", "Crew")
 	body:SetAttribute("CrewOwner", owner.UserId)
+	local wasTagged = game:GetService("CollectionService"):HasTag(body, "CrewSide")
+	game:GetService("CollectionService"):AddTag(body, "CrewSide") -- (the owner's shots pass through it while it fights for them)
 	letGo()
 	outline(body, GOLD, 0.8, T.OFFER_SECONDS)
 	sound(e.rootPart, SOUND.ding)
@@ -378,6 +382,9 @@ local function offer(EnemyAI: any, owner: Player, e: any)
 		if body.Parent and not e.destroyed then
 			body:SetAttribute("Faction", faction)
 			body:SetAttribute("CrewOwner", crewOwner)
+			if not wasTagged then
+				game:GetService("CollectionService"):RemoveTag(body, "CrewSide")
+			end
 			letGo()
 		end
 	end)
@@ -523,6 +530,7 @@ function CrewAbilities.step(owner: Player, crew: { any }, now: number, ctx: any)
 					cd[key] = now + T.DECOY_EVERY
 					play(member, ai, "CrewWhistle")
 					local spot = root.Position - root.CFrame.RightVector * T.DECOY_OFF -- where he points (his left)
+					AnimeFX.at(spot + Vector3.new(0, 2, 0), "Decoy", Color3.fromRGB(255, 220, 120), 6) -- (2026-12-21: the noise)
 					for _, e in chasing do
 						e:_stopFiring()
 						e.target = nil
@@ -588,24 +596,6 @@ function CrewAbilities.step(owner: Player, crew: { any }, now: number, ctx: any)
 						end
 					end)
 					ctx.news(owner, `{member.name} covers you!`)
-				end
-			end
-		elseif key == "Rocket" then
-			if member.shakeAt and owner:GetAttribute("ShakeOffDone") == member.shakeAt then -- a car chasing you took it
-				member.shakeAt = nil
-				ctx.news(owner, `{member.name} shook off a police car!`)
-			end
-			if ready and member.seat and stars >= T.SHAKE_STARS and ownerRoot then
-				local folder = Workspace:FindFirstChild("PoliceCars")
-				for _, car in if folder then folder:GetChildren() else {} do
-					if car:IsA("Model") and string.sub(tostring(car:GetAttribute("Mode")), 1, 5) == "chase"
-						and (car:GetPivot().Position - ownerRoot.Position).Magnitude <= T.SHAKE_RANGE
-					then
-						cd[key] = now + T.SHAKE_EVERY
-						member.shakeAt = Workspace:GetServerTimeNow()
-						owner:SetAttribute("ShakeOff", member.shakeAt)
-						break
-					end
 				end
 			end
 		elseif key == "Ghost" then
@@ -921,6 +911,7 @@ function CrewAbilities.step(owner: Player, crew: { any }, now: number, ctx: any)
 				if cam then
 					cd[key] = now + T.BLIND_EVERY
 					cam:SetAttribute("BlindUntil", Workspace:GetServerTimeNow() + T.BLIND_SECONDS)
+					AnimeFX.at(cam:GetPivot().Position, "CameraJam", nil, 4) -- (2026-12-21: static and a red X on the camera)
 					ctx.news(owner, `{member.name} blinded a camera for {T.BLIND_SECONDS} s.`)
 				end
 			end

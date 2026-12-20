@@ -7,7 +7,7 @@ sources: ["The developer's request: [[90 Reference/Original Prompts/Tycoon/2026-
 
 # Anime VFX Plan
 
-Every interaction in CrimeLife that should throw an effect, what it has today, and the anime effect it gets. The build waits for Unreal ([[Unreal Niagara VFX Pipeline]]); this note is the work list. Picks: all four areas, **max chaos with phones scaled**, **Creator Store base layers with our handmade anime flipbook as the hero layer**. Batch: [[70 Batches/2026-12-21 Anime VFX Study and Plan|2026-12-21 Anime VFX Study and Plan]].
+Every interaction in CrimeLife that should throw an effect, what it has today, and the anime effect it gets. **Built 2026-12-21** ([[70 Batches/2026-12-21 Anime VFX Built Unreal|2026-12-21 Anime VFX Built Unreal]]): every row has a recipe in `Combat.AnimeFX.RECIPES`; the rows still without a hook are listed in that batch note. Pipeline: [[Unreal Niagara VFX Pipeline]]. Picks: all four areas, **max chaos with phones scaled**, **Creator Store base layers with our handmade anime flipbook as the hero layer**. Batch: [[70 Batches/2026-12-21 Anime VFX Study and Plan|2026-12-21 Anime VFX Study and Plan]].
 
 ## The look (from the video, applied to CrimeLife)
 

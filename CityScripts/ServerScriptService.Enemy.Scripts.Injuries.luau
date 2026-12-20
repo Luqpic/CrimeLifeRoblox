@@ -23,6 +23,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 local Workspace = game:GetService("Workspace")
 
 local Gore = require(ReplicatedStorage.Combat.Gore)
+local AnimeFX = require(ReplicatedStorage.Combat.AnimeFX) -- (2026-12-21: the anime sever)
 local Clips = require(ReplicatedStorage.Combat.Clips)
 local RagdollController = require(ReplicatedStorage.Modules.RagdollController) :: any
 local Downed = require(script.Parent:WaitForChild("Downed")) :: any
@@ -77,6 +78,11 @@ Injuries.RUN_SECONDS = 9
 Injuries.SHOCK_SECONDS = 1 -- the arm-loss clip's length
 Injuries.LIMP_CLIP_SPEED = 3.6 -- studs/s the limp's planted foot travels at rate 1
 Injuries.LIMP_TICK = 0.15
+-- A corpse is left alone (2026-12-19, developer: "Gore system still apply to corpse (can still shoot, hurt or decapitate
+-- them)"): a body dead longer than KILL_GRACE (RagdollController stamps DiedAt with the Corpse tag) takes no wound, bruise
+-- or cut. The killing blow itself, a shotgun's other pellets in the same instant and a car's blast on the riders it
+-- killed all land inside it. Seen live: a rider shot dead in a seat was blown apart when the car went up later.
+Injuries.KILL_GRACE = 0.3
 
 local remotes = ReplicatedStorage.Combat.Remotes
 local goreRemote = remotes:FindFirstChild("Gore") :: UnreliableRemoteEvent
@@ -230,23 +236,9 @@ local function surfaceHit(model: Model, from: Vector3, point: Vector3, part: Ins
 	return fallback, fallback.Position + out * math.min(fallback.Size.X, fallback.Size.Z) * 0.5, out
 end
 
--- The visible surface the round met first on its way to the skin (a coat, a vest, a hat: layered clothes and
--- accessories cover the body parts), so the wound shows. Nil when it met the skin itself, a held tool or nothing near.
-local function outerHit(model: Model, from: Vector3, skin: Vector3): RaycastResult?
-	local dir = skin - from
-	if dir.Magnitude < 0.05 then
-		return nil
-	end
-	local params = RaycastParams.new()
-	params.FilterType = Enum.RaycastFilterType.Include
-	params.FilterDescendantsInstances = { model }
-	local r = Workspace:Raycast(from, dir.Unit * (dir.Magnitude + 0.2), params)
-	if r and r.Instance:IsA("BasePart") and r.Instance.Transparency < 1 and not Gore.LIMB[r.Instance.Name]
-		and not r.Instance:FindFirstAncestorOfClass("Tool") and (r.Position - skin).Magnitude < 1.5 then
-		return r
-	end
-	return nil
-end
+-- (outerHit, the wound on the first visible surface a round met, went 2026-12-18: hats, hair, beards and backpacks are
+-- MeshParts with Box collision (a ponytail's box 1.5 x 3.1 x 2.3 studs), so the wound sat on an invisible box in the air;
+-- developer: "Bullet shot decals float on face and body, I want it ON the surface of the body". Wounds go on the body.)
 
 local function goreTag(instance: Instance)
 	CollectionService:AddTag(instance, Gore.TAG)
@@ -290,15 +282,74 @@ local function dripper(host: BasePart, rate: number, seconds: number, speed: num
 	return e
 end
 
+-- Wounds and bruises lie ON the body (2026-12-18, developer: "Bullet shot decals float on face and body, I want it ON
+-- the surface of the body"). Measured: hats, hair, beards and backpacks are MeshParts with Box collision (a ponytail's box
+-- 1.5 x 3.1 x 2.3 studs), and the wound went on the first thing the round met, so it hung on an invisible box in the air;
+-- a flat mark near an edge also stuck out past the body. Now a mark goes on the body part only, flush on the face it
+-- hit and kept inside that face's edges (smaller on a face too narrow for it); on the round head (a mesh, not a box)
+-- it is smaller and sits on the hit point. (A Texture painted on the part was tried first: on a MeshPart its tiles do
+-- not follow the face's studs, three wounds on a torso drew one, half a stud off.)
+local FACES = {
+	Vector3.new(0, 0, -1), Vector3.new(0, 0, 1), Vector3.new(1, 0, 0), Vector3.new(-1, 0, 0), Vector3.new(0, 1, 0),
+	Vector3.new(0, -1, 0),
+}
+Injuries.HEAD_MARK = 0.75 -- a mark on the head: this share of its size
+local function boxLike(part: BasePart): boolean
+	return not part:IsA("MeshPart") or (part :: MeshPart).CollisionFidelity == Enum.CollisionFidelity.Box
+end
+
+-- Where a mark `size` studs across sits on `part` for a hit at `at` with `normal`: its CFrame (facing out, top up) and
+-- its size.
+local function place(part: BasePart, at: Vector3, normal: Vector3, size: number): (CFrame, number)
+	if not boxLike(part) then
+		local s = size * Injuries.HEAD_MARK
+		return CFrame.lookAt(at + normal * 0.015, at + normal * 2, Vector3.yAxis), s
+	end
+	local nLocal = part.CFrame:VectorToObjectSpace(normal)
+	local face, best = FACES[1], -math.huge
+	for _, f in FACES do
+		local d = f:Dot(nLocal)
+		if d > best then
+			face, best = f, d
+		end
+	end
+	local half = part.Size / 2
+	local p = part.CFrame:PointToObjectSpace(at)
+	-- the face's own extent on its two in-plane axes; the mark shrinks to fit a narrow face (a hand, a foot's top)
+	local room = math.huge
+	for _, axis in { Vector3.xAxis, Vector3.yAxis, Vector3.zAxis } do
+		if math.abs(axis:Dot(face)) < 0.5 then
+			room = math.min(room, math.abs(axis:Dot(half)))
+		end
+	end
+	local s = math.min(size, room * 2 * 0.95)
+	local r = s / 2
+	local function clampOn(v: number, h: number): number
+		return math.clamp(v, -(h - r), h - r)
+	end
+	local onFace = Vector3.new(
+		if math.abs(face.X) > 0.5 then face.X * half.X else clampOn(p.X, half.X),
+		if math.abs(face.Y) > 0.5 then face.Y * half.Y else clampOn(p.Y, half.Y),
+		if math.abs(face.Z) > 0.5 then face.Z * half.Z else clampOn(p.Z, half.Z))
+	local world = part.CFrame:PointToWorldSpace(onFace)
+	local out = part.CFrame:VectorToWorldSpace(face)
+	local up = if math.abs(out.Y) > 0.9 then part.CFrame.LookVector else Vector3.yAxis
+	return CFrame.lookAt(world + out * 0.012, world + out * 2, up), s
+end
+Injuries._place = place
+
 local WOUND_SIZE = { shot = Vector3.new(0.55, 0.55, 0.05), slash = Vector3.new(1.15, 0.45, 0.05),
 	bruise = Vector3.new(0.85, 0.85, 0.05), blast = Vector3.new(0.95, 0.95, 0.05) }
 
 local function addWound(s: State, part: BasePart, at: Vector3, normal: Vector3, kind: string): BasePart
-	local p = cosmeticPart("Wound", WOUND_SIZE[kind] or WOUND_SIZE.shot)
+	local size = WOUND_SIZE[kind] or WOUND_SIZE.shot
+	local cf, across = place(part, at, normal, math.max(size.X, size.Y))
+	local k = across / math.max(size.X, size.Y)
+	local p = cosmeticPart("Wound", Vector3.new(size.X * k, size.Y * k, 0.05))
 	p.Transparency = 1
-	-- the decal's top toward the sky, so its drips run down; a blade's slash lies at a slant
+	-- the decal's top toward the sky, so its drips run down; a blade's slash lies at a slant (a slant shrinks it to fit)
 	local roll = if kind == "slash" then math.rad(math.random(-50, 50)) else math.rad(math.random(-15, 15))
-	p.CFrame = CFrame.lookAt(at + normal * 0.02, at + normal * 2, Vector3.yAxis) * CFrame.Angles(0, 0, roll)
+	p.CFrame = cf * CFrame.Angles(0, 0, roll)
 	local decal = Instance.new("Decal")
 	decal.Texture = if kind == "slash" then Gore.TEXTURE.Slash elseif kind == "bruise" then Gore.TEXTURE.Splat else Gore.TEXTURE.Wound
 	decal.Color3 = if kind == "bruise" then Gore.BRUISE else Gore.COLOR
@@ -375,7 +426,7 @@ end
 local function cuttable(model: Model, jointName: string): boolean
 	local child = model:FindFirstChild(CHILD[jointName] or "")
 	local parent = model:FindFirstChild(PARENT[jointName] or "")
-	return child ~= nil and parent ~= nil and parent:IsA("BasePart") and parent.CanQuery
+	return child ~= nil and parent ~= nil and parent:IsA("BasePart") and not CollectionService:HasTag(parent, Gore.SEVERED_TAG)
 		and (child:FindFirstChild(jointName) ~= nil or child:FindFirstChild(jointName .. "BallSocket") ~= nil)
 end
 
@@ -421,7 +472,9 @@ end
 function Injuries.sever(model: Model, jointName: string, push: Vector3?, speed: number?): boolean
 	local child = model:FindFirstChild(CHILD[jointName] or "")
 	local parent = model:FindFirstChild(PARENT[jointName] or "")
-	if not (child and parent and child:IsA("BasePart") and parent:IsA("BasePart")) or not parent.CanQuery then
+	-- (a cut piece is known by its SeveredLimb tag: CanQuery was the test until 2026-12-18, but a car's NPC driver has
+	-- CanQuery off on every part, so nothing on it could be cut)
+	if not (child and parent and child:IsA("BasePart") and parent:IsA("BasePart")) or CollectionService:HasTag(parent, Gore.SEVERED_TAG) then
 		return false
 	end
 	local anim = child:FindFirstChild(jointName)
@@ -431,6 +484,8 @@ function Injuries.sever(model: Model, jointName: string, push: Vector3?, speed: 
 	end
 	local attachment = parent:FindFirstChild(jointName .. "RigAttachment") :: Attachment?
 	local at = if attachment then attachment.WorldPosition else child.Position
+	-- (2026-12-21, Combat.AnimeFX v2) the anime sever every client sees: a purple arc spray, a white cut flash, droplets
+	AnimeFX.at(at, "Sever", nil, if jointName == "Neck" then 5 else 4)
 	-- every piece below the cut remembers where it sat on `parent` (GoreClient puts it back there with Gore off)
 	for _, name in CHAIN[jointName] do
 		local piece = model:FindFirstChild(name)
@@ -492,10 +547,10 @@ end
 -- MAX_BRUISES a body, the oldest goes; healed away with the rest.
 local function bruise(s: State, part: BasePart, at: Vector3, normal: Vector3, strength: number)
 	strength = math.clamp(strength, 0.2, 1)
-	local size = 0.55 + 0.75 * strength
-	local p = cosmeticPart("Bruise", Vector3.new(size, size * (0.8 + math.random() * 0.3), 0.05))
+	local cf, size = place(part, at, normal, 0.55 + 0.75 * strength)
+	local p = cosmeticPart("Bruise", Vector3.new(size, size * (0.8 + math.random() * 0.2), 0.05))
 	p.Transparency = 1
-	p.CFrame = CFrame.lookAt(at + normal * 0.015, at + normal * 2, Vector3.yAxis) * CFrame.Angles(0, 0, math.random() * math.pi * 2)
+	p.CFrame = cf * CFrame.Angles(0, 0, math.random() * math.pi * 2)
 	local decal = Instance.new("Decal")
 	decal.Texture = Gore.TEXTURE.Bruise
 	decal.Transparency = 0.45 - 0.35 * strength
@@ -830,6 +885,10 @@ end
 local function npcBody(humanoid: Humanoid): Model?
 	local model = humanoid.Parent
 	if model and model:IsA("Model") and not Players:GetPlayerFromCharacter(model) and model:FindFirstChild("UpperTorso") then
+		local diedAt = model:GetAttribute("DiedAt")
+		if humanoid.Health <= 0 and typeof(diedAt) == "number" and workspace:GetServerTimeNow() - diedAt > Injuries.KILL_GRACE then
+			return nil -- a corpse (KILL_GRACE)
+		end
 		return model
 	end
 	return nil
@@ -869,9 +928,7 @@ function Injuries.hit(humanoid: Humanoid, from: Vector3, point: Vector3, part: I
 			-- a blunt blow or a punch: a bruise on the skin, no blood (2026-12-17 night)
 			bruise(s, bodyPart, at, normal, damage / 40)
 		else
-			local outer = outerHit(model, from, at)
-			local wound = if outer then addWound(s, outer.Instance :: BasePart, outer.Position, outer.Normal, kind)
-				else addWound(s, bodyPart, at, normal, kind)
+			local wound = addWound(s, bodyPart, at, normal, kind) -- (on the body, never a hat's box: see place)
 			dripper(wound, 3, 6)
 			-- (+ the sound's kind and the body, 2026-12-17 later: Combat.CombatAudio.gore; a blade by its power: the knife
 			-- stabs, the machete slashes, the axe chops)
@@ -1026,6 +1083,29 @@ function Injuries.blast(humanoid: Humanoid, center: Vector3, radius: number, dam
 		return
 	end
 	applyHurt(model, humanoid, s, limb, false, center)
+end
+
+-- A car blowing up (2026-12-18, developer: "When npc dies in an exploding car, make their limbs all detached using our
+-- gore system"; picker "In the car + its blast"): an NPC it killed loses both arms, both legs and the head, each piece
+-- thrown out from the blast (Vehicles.CarHealth.explode, riders and bystanders). NPCs only, as every cut; a player with
+-- Gore off sees the pieces held on the body (GoreClient). Returns how many came off.
+Injuries.BLOW_APART = { "Neck", "LeftShoulder", "RightShoulder", "LeftHip", "RightHip" }
+Injuries.BLOW_SPEED = 38 -- studs/s (a blade's cut: THROW_SPEED 20)
+function Injuries.blowApart(humanoid: Humanoid, centre: Vector3): number
+	local model = npcBody(humanoid)
+	if not model or humanoid.Health > 0 then
+		return 0
+	end
+	local cut = 0
+	for _, jointName in Injuries.BLOW_APART do
+		local child = model:FindFirstChild(CHILD[jointName] or "")
+		local away = if child and child:IsA("BasePart") then child.Position - centre else Vector3.yAxis
+		away = (if away.Magnitude > 0.1 then away.Unit else Vector3.yAxis) + Vector3.new(0, 0.6, 0)
+		if Injuries.sever(model, jointName, away.Unit, Injuries.BLOW_SPEED * (0.8 + math.random() * 0.4)) then
+			cut += 1
+		end
+	end
+	return cut
 end
 
 -- A finisher's killing blow (Enemy.Scripts.Finishers, just before its kill): blood and a wound where it lands; a

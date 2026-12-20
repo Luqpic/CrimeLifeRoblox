@@ -214,6 +214,23 @@ local function impact(model: Model, heavy: boolean, soundId: string, finisher: P
 	at.Name = "FinishHit"
 	at.Position = if onBack then Vector3.zero else Vector3.new(0, 0.45, 0)
 	at.Parent = head
+	-- the anime blow (2026-12-21, Combat.AnimeFX v2): a stomp slams the ground, a heavy blow is the big pow with a ring and
+	-- a crack, a light one the pow; the 2026-12-02 bursts below play only while those sheets are not uploaded
+	local AnimeFX = require(ReplicatedStorage:WaitForChild("Combat"):WaitForChild("AnimeFX"))
+	local animeName = if onBack then "GroundSlam" elseif heavy then "HeavyHit" else "BluntHit"
+	local cam = workspace.CurrentCamera
+	local face = if cam then CFrame.lookAt(at.WorldPosition, cam.CFrame.Position) else CFrame.new(at.WorldPosition)
+	if AnimeFX.burst(animeName, face, nil, if heavy then 6 else 4.5) > 0 then
+		Debris:AddItem(at, 2)
+		local light = Instance.new("PointLight")
+		light.Color = Color3.fromRGB(255, 225, 180)
+		light.Brightness = 5 * k
+		light.Range = 12 * k
+		light.Parent = at
+		TweenService:Create(light, TweenInfo.new(0.35), { Brightness = 0 }):Play()
+		sound(soundId, head, if heavy then 1.2 else 1, if heavy then 0.95 else 1) -- (the same hit as the fallback's)
+		return
+	end
 	burst(at, { -- the flash
 		Texture = PARTICLES .. "explosion01_core_main.dds",
 		Color = ColorSequence.new(Color3.fromRGB(255, 244, 220)),
@@ -350,7 +367,8 @@ end
 
 ------------------------------------------------------------------------------------------------ camera
 local CAMERA_STEP = "FinisherCamera"
-local shot: { model: Model, started: number, length: number, side: number, reach: number, stomp: boolean? }? = nil
+local shot: { model: Model, started: number, length: number, side: number, reach: number, stomp: boolean?, dir: Vector3?,
+	mid: Vector3? }? = nil
 
 -- Nothing in the way of the camera, people included (a thug beside you filled half the shot): a 1.2 stud sphere swept
 -- from the pair to the eye.
@@ -396,13 +414,16 @@ local function stompGoal(s: { model: Model, started: number, length: number, sid
 	return CFrame.lookAt(eye, head.Position:Lerp(root.Position + Vector3.new(0, 1, 0), 0.4))
 end
 
--- Side on to the pair, a little behind the player, pushing in over the move.
+-- Side on to the pair, a little behind the player, pushing in over the move. The line between the two and its middle are
+-- the pair's marks when the move began (s.dir, s.mid; 2026-12-19, developer: "When I am in first person and do a
+-- finisher, my player is facing teh camera"): the killing blow throws the body away and the middle ran after it, so
+-- the camera swung round in front of the player (measured: facing it 0.29 to 0.99 from 2.6 to 4.5 s).
 local function goal(): CFrame?
 	local s = shot
 	local character = player.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
 	local enemyRoot = s and s.model.PrimaryPart
-	if not (s and root and enemyRoot) then
+	if not (s and root and (enemyRoot or s.dir)) then
 		return nil
 	end
 	if s.stomp then
@@ -411,14 +432,16 @@ local function goal(): CFrame?
 			return g
 		end
 	end
-	local flat = enemyRoot.Position - root.Position
-	flat = Vector3.new(flat.X, 0, flat.Z)
-	if flat.Magnitude < 0.1 then
-		return nil
+	local dir, mid = s.dir, s.mid
+	if not (dir and mid) then
+		local flat = (enemyRoot :: BasePart).Position - root.Position
+		flat = Vector3.new(flat.X, 0, flat.Z)
+		if flat.Magnitude < 0.1 then
+			return nil
+		end
+		dir, mid = flat.Unit, (root.Position + (enemyRoot :: BasePart).Position) / 2
 	end
-	local dir = flat.Unit
 	local right = dir:Cross(Vector3.yAxis) * s.side
-	local mid = (root.Position + enemyRoot.Position) / 2
 	local t = math.clamp((os.clock() - s.started) / s.length, 0, 1)
 	local eye = mid + (right * (9.5 - 2 * t) - dir * 1.4) * s.reach + Vector3.new(0, 2.3 - 0.5 * t, 0)
 	return CFrame.lookAt(eye, mid + Vector3.new(0, 1.2, 0))
@@ -470,8 +493,12 @@ local function begin(model: Model, seconds: number, stomp: boolean?)
 	end
 	-- the player's weapon side if the view is clear there, else the other side, else closer in
 	local mid = (root.Position + enemyRoot.Position) / 2 + Vector3.new(0, 1.2, 0)
-	local s = { model = model, started = os.clock(), length = seconds, side = 1, reach = 1 }
+	local s: any = { model = model, started = os.clock(), length = seconds, side = 1, reach = 1 }
 	shot = s
+	local flat = (enemyRoot.Position - root.Position) * Vector3.new(1, 0, 1)
+	if flat.Magnitude >= 0.1 then
+		s.dir, s.mid = flat.Unit, (root.Position + enemyRoot.Position) / 2 -- (the marks: see goal)
+	end
 	for _, try in { { 1, 1 }, { -1, 1 }, { 1, 0.7 }, { -1, 0.7 }, { 1, 0.5 } } do
 		s.side, s.reach = try[1], try[2]
 		local g = goal()

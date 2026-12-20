@@ -1,20 +1,35 @@
 --!strict
 -- Anime VFX (2026-12-08; developer: "For special character's particles, I don't like the roblox particles. Connect to
 -- Blender, find references ... of explosion, particles, anime VFX ... use and adjust to your judgement in blender then
--- export it to roblox"). Seven 4x4 flipbook sheets, cel-shaded in Blender (CrimeLifeRoblox/tools/vfx/build_vfx.py:
--- 16 frames of 256 px). Explosion keeps its own colours; the other six are white and tinted per use.
--- A server Emit doesn't reach clients (Blaster.Scripts.ShotResolver), so the server drops a marker: an invisible anchored
--- part tagged AnimeFX naming a recipe (FX), its colour (FXColor), size in studs (FXSize) and, for a lasting cloud, how
--- long (FXSeconds). Each client plays the recipe on it (AnimeFX.start, StarterPlayerScripts.AnimeFXRunner). An aura is a
--- plain emitter the server makes (AnimeFX.aura): a steady Rate does replicate.
+-- export it to roblox"). v2 (2026-12-21; developer: "I was thinking more of like anime VFX for our game so every
+-- interaction feels chaotic and immersive. Create each individually vfx for each interaction"): the sheets are built in
+-- Unreal 5.9 and filmed on black and on white (CrimeLifeRoblox/tools/vfx/niagara, the video DKJsMwCeQRM's pipeline):
+-- three flat tones lit from one side, full light on the first frame then a cut, holes that eat in, an ink layer.
+-- Plan: vault 90 Reference/Anime VFX Plan.
+--
+-- Two ways an effect reaches the screen:
+--   Server: AnimeFX.at(position, recipe, colour?, size?, seconds?) drops a tagged marker; every client plays it
+--           (StarterPlayerScripts.AnimeFXRunner). An aura (AnimeFX.aura) is an emitter the server makes.
+--   Client: AnimeFX.burst(recipe, cframe, colour?, size?, opts?) plays it on this screen only (your muzzle, a hit you
+--           see, a landing); AnimeFX.attach(recipe, parent, ...) plays on a part or attachment that moves (a muzzle).
+-- A recipe is a list of layers. A layer is one ParticleEmitter (or a ring, a streak, a decal, a light), sized in
+-- multiples of the effect's size (studs). Sheets named in AnimeFX.SHEETS; a sheet list ({"A","B","C"}) plays in a row.
+-- Phones (the 2026-12-17 tier, PreferredInput Touch): counts x PHONE_COUNT, layers marked `rich` dropped.
 local CollectionService = game:GetService("CollectionService")
 local Debris = game:GetService("Debris")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
 local AnimeFX = {}
 
 AnimeFX.TAG = "AnimeFX"
--- the uploaded sheets (2026-12-09, Studio upload_image; "" would play nothing: why Kiryu showed no VFX until then)
+AnimeFX.PHONE_COUNT = 0.5
+AnimeFX.MAX_ALIVE = 40 -- client bursts alive at once; past it a burst plays only its first two layers
+AnimeFX.FAR = 300 -- studs: a client burst farther from the camera than this is skipped
+
+-- the uploaded sheets. The 2026-12-08 Blender set stays (fallback and the coin); the Unreal set was added 2026-12-21.
 AnimeFX.SHEETS = {
 	Explosion = "rbxassetid://115996111330046",
 	Puff = "rbxassetid://124196932500389",
@@ -25,108 +40,592 @@ AnimeFX.SHEETS = {
 	Ring = "rbxassetid://88058171984902",
 	-- a still image, not a sheet: the game's own coin, the one every robbed object bursts (CashBurstEmitter; layer still)
 	Coin = "rbxassetid://134682502484497",
+	-- the Unreal set (2026-12-21; tools/vfx/niagara, ids in sheets/roblox_ids.json): U<effect>, stills U<name>
+	UAura = "rbxassetid://94149950560723",
+	UBurst = "rbxassetid://82702249802663",
+	UCoil = "rbxassetid://88950441729712",
+	UColumn = "rbxassetid://140400050594359",
+	UCross = "rbxassetid://137413291156714",
+	UDust = "rbxassetid://99750197319003",
+	UExplosion_1 = "rbxassetid://73141172945459",
+	UExplosion_2 = "rbxassetid://122081044194432",
+	UExplosion_3 = "rbxassetid://131753805454658",
+	UFire = "rbxassetid://95066698154836",
+	UGas = "rbxassetid://118586622214589",
+	UHex = "rbxassetid://119053656143460",
+	UHitBlood = "rbxassetid://99853013722312",
+	UHitHead = "rbxassetid://94043838325606",
+	UHitStar = "rbxassetid://95903737687995",
+	ULightning = "rbxassetid://81778500317555",
+	UMuzzle = "rbxassetid://70632515682431",
+	UMuzzleRifle = "rbxassetid://100532421548744",
+	UMuzzleShotgun = "rbxassetid://134734530164274",
+	UPetals = "rbxassetid://133136017118339",
+	UPow = "rbxassetid://115307836299399",
+	URing = "rbxassetid://113761892443888",
+	USlash = "rbxassetid://77099087677491",
+	USmoke = "rbxassetid://124876481083251",
+	USparkle = "rbxassetid://129247858926789",
+	UCard = "rbxassetid://135092727482286",
+	UCrack = "rbxassetid://129838073723076",
+	UDebris = "rbxassetid://104276488019398",
+	UGlyph = "rbxassetid://139367717044215",
+	UInkX = "rbxassetid://71831868189753",
+	UScorch = "rbxassetid://104056742311178",
+	UShard = "rbxassetid://72506640332037",
+	UShell = "rbxassetid://101559547115729",
+	USpeck = "rbxassetid://105402158011133",
+	USquare = "rbxassetid://133717485824639",
+	UStreak = "rbxassetid://104498079425939",
+	UTracer = "rbxassetid://127426748990536",
+	UWind = "rbxassetid://81130780461567",
 } :: { [string]: string }
 
 export type Layer = {
-	sheet: string, -- an AnimeFX.SHEETS name
+	sheet: string | { string }, -- an AnimeFX.SHEETS name, or several played in a row (the 48-frame explosion)
 	count: number, -- particles at once (a lasting cloud keeps about this many alive)
-	size: number, -- times the marker's FXSize
+	size: number, -- times the effect's size
 	life: number, -- s: the 16 frames play once over it
-	speed: number?, -- studs/s out from the marker
-	spread: number?, -- degrees round straight up
+	speed: number?, -- studs/s out (times the effect's size / 6 when `scaled`)
+	spread: number?, -- degrees round the emit direction
 	rise: number?, -- studs/s² upward pull
 	light: number?, -- LightEmission
-	colour: Color3?, -- its own colour (else the marker's, else white)
+	colour: Color3?, -- its own colour (else the effect's, else white)
 	z: number?, -- ZOffset (drawn in front)
-	-- (2026-12-16, the bank-in burst, roblox-vfx's beats: a flash, then the body, then the sparkle)
 	still: boolean?, -- one image, not a 4x4 flipbook (fades out over its last fifth)
-	delay: number?, -- s after the marker
+	delay: number?, -- s after the start
 	grow: number?, -- its size at the end of its life, times the start
 	drag: number?, -- Drag: the half-life of its speed, s
 	spin: number?, -- RotSpeed between -spin and spin, degrees/s
+	-- (v2, 2026-12-21)
+	bright: number?, -- Brightness (default 1; hot cores 2 to 6 against the place's Bloom Threshold 1.15)
+	ink: boolean?, -- add a black twin of this layer just behind it (the video's Ink layer)
+	flat: boolean?, -- lies flat across the emit direction (VelocityPerpendicular): rings, ground waves
+	streak: boolean?, -- stretched along its motion (VelocityParallel, Rotation -90): sparks, tongues
+	rot: number?, -- fixed Rotation (degrees); default random
+	dir: Enum.NormalId?, -- emit direction (default Top); a burst's CFrame turns it
+	box: number?, -- emit from a disc this many times the size wide (spawn spread)
+	rich: boolean?, -- dropped on phones
+	lock: boolean?, -- LockedToPart (follows a moving parent: a muzzle, an aura)
+	fade: boolean?, -- fade out over the last fifth even when a flipbook (smoke that should not cut)
+	lightPart: { range: number, brightness: number, colour: Color3? }?, -- a PointLight flash, faded over `life`
+	decal: string?, -- a ground decal (an AnimeFX.SHEETS still) laid under the effect for `life` s
+	unless: string?, -- play only while this sheet is NOT uploaded (the 2026-12-08 fallback under a v2 layer)
 }
 
 local WHITE = Color3.new(1, 1, 1)
+local INK = Color3.fromRGB(10, 9, 14)
 
-AnimeFX.RECIPES = {
-	-- a grenade (Tony's volley), the RPG, a car going up: a white flash, the fireball, smaller ones thrown out, smoke
-	Blast = {
-		{ sheet = "Impact", count = 1, size = 1.4, life = 0.3, light = 1, colour = Color3.fromRGB(255, 236, 190), z = 2 },
-		-- ponytail: the Explosion sheet (115996111330046) does not load yet (held by moderation since its 2026-12-09
-		-- upload; re-uploading it returns the same id), so the fireball is the Flame sheet tinted fire orange. Put
-		-- "Explosion" with colour WHITE back here once it loads (AssetService:CreateEditableImageAsync succeeds on it).
-		{ sheet = "Flame", count = 1, size = 1, life = 0.9, colour = Color3.fromRGB(255, 150, 60), z = 1 },
-		{ sheet = "Flame", count = 3, size = 0.5, life = 0.8, speed = 10, spread = 100, colour = Color3.fromRGB(255, 120, 40) },
-		{ sheet = "Puff", count = 5, size = 0.45, life = 1.3, speed = 12, spread = 180, colour = Color3.fromRGB(85, 80, 78) },
-	},
-	-- a blow landing (a shove, an uppercut, a Dead Eye shot)
-	Hit = { { sheet = "Impact", count = 1, size = 1, life = 0.3, light = 1, z = 2 } },
-	-- a flask or canister bursting, a power coming on
-	Flash = {
-		{ sheet = "Impact", count = 1, size = 1, life = 0.35, light = 1, z = 2 },
-		{ sheet = "Puff", count = 4, size = 0.5, life = 1.2, speed = 6, spread = 180 },
-	},
-	-- smoke or gas (lasting with FXSeconds)
-	Smoke = { { sheet = "Puff", count = 6, size = 1, life = 1.6, speed = 4, spread = 180, rise = 1 } },
-	-- a dash strike
-	Slash = { { sheet = "Slash", count = 1, size = 1, life = 0.3, light = 1, z = 2 } },
-	-- a vanish, an offer, a heal on one
-	Sparkles = {
-		{ sheet = "Ring", count = 1, size = 1, life = 0.45, light = 1 },
-		{ sheet = "Sparkle", count = 6, size = 0.35, life = 0.7, speed = 6, spread = 180, light = 1, z = 1 },
-	},
-	-- a healer's pulse on a hurt crew member
-	Heal = {
-		{ sheet = "Ring", count = 1, size = 1, life = 0.6, light = 1 },
-		{ sheet = "Sparkle", count = 4, size = 0.3, life = 0.9, speed = 3, spread = 50, rise = 2, light = 1, z = 1 },
-	},
-	-- Trevor's ground slam
-	Slam = {
-		{ sheet = "Ring", count = 1, size = 1, life = 0.45, light = 1 },
-		{ sheet = "Impact", count = 1, size = 0.7, life = 0.3, light = 1, z = 2 },
-		{ sheet = "Puff", count = 6, size = 0.35, life = 1, speed = 12, spread = 80, colour = Color3.fromRGB(150, 130, 105) },
-	},
-	-- Poison Ivy's bloom
-	Bloom = {
-		{ sheet = "Ring", count = 1, size = 1, life = 0.7, light = 1 },
-		{ sheet = "Sparkle", count = 10, size = 0.12, life = 0.9, speed = 9, spread = 180, light = 1, z = 1 },
-		{ sheet = "Puff", count = 4, size = 0.25, life = 1.1, speed = 5, spread = 180 },
-	},
-	-- a bag or a heavy carry banked at the getaway (2026-12-16, the robbery's payoff; roblox-vfx: a gold flash, a
-	-- shockwave, the game's coin thrown up and raining down, a gold sparkle last). Heist.Services.Net drops it at the robber
-	Bank = {
-		{ sheet = "Impact", count = 1, size = 1.3, life = 0.3, light = 1, colour = Color3.fromRGB(255, 238, 170), z = 3 },
-		{ sheet = "Ring", count = 1, size = 1.4, life = 0.55, light = 1, colour = Color3.fromRGB(255, 200, 60), z = 2, delay = 0.04 },
-		{ sheet = "Coin", still = true, count = 18, size = 0.15, life = 1.25, speed = 30, spread = 38, rise = -45, drag = 0.8,
-			spin = 360, z = 1, delay = 0.06 },
-		{ sheet = "Sparkle", count = 12, size = 0.3, life = 0.9, speed = 9, spread = 180, rise = 2, light = 1,
-			colour = Color3.fromRGB(255, 226, 120), z = 2, delay = 0.15 },
-	},
-	-- Lupin's calling card: a smoke bomb with a glint
-	Card = {
-		{ sheet = "Puff", count = 6, size = 0.6, life = 1.4, speed = 5, spread = 180 },
-		{ sheet = "Sparkle", count = 5, size = 0.25, life = 0.7, speed = 6, spread = 180, light = 1, z = 1 },
-	},
-} :: { [string]: { Layer } }
+local function C(r: number, g: number, b: number): Color3
+	return Color3.fromRGB(r, g, b)
+end
+
+-- The recipes. Sizes are multiples of the effect's size (studs); a 1.0 layer at size 6 draws 6 studs wide.
+AnimeFX.RECIPES = {} :: { [string]: { Layer } }
+local R = AnimeFX.RECIPES
+
+---------------------------------------------------------------------------------------------- 2026-12-08 recipes, kept (sizes doubled 2026-12-21 so they draw as before under v2's half-width Size rule)
+-- a grenade, the RPG, a car going up (v2: the Unreal 48-frame explosion when it is uploaded, else these)
+R.Blast = {
+	{ sheet = "Impact", count = 1, size = 2.8, life = 0.3, light = 1, colour = C(255, 236, 190), z = 2, unless = "UExplosion_1" },
+	{ sheet = "Explosion", count = 1, size = 2, life = 0.9, colour = WHITE, z = 1, unless = "UExplosion_1" },
+	{ sheet = "Flame", count = 3, size = 1, life = 0.8, speed = 10, spread = 100, colour = C(255, 120, 40), unless = "UExplosion_1" },
+	{ sheet = "Puff", count = 5, size = 0.9, life = 1.3, speed = 12, spread = 180, colour = C(85, 80, 78), unless = "UExplosion_1" },
+}
+-- (v2: each 2026-12-08 recipe now leads with the Unreal layers; its old layers play only while those are not uploaded,
+-- so every caller -- crew abilities, signatures, throwables -- gets the anime look without a change at the call)
+R.Hit = { -- a shove, an uppercut, a Dead Eye shot, Kiryu's throw
+	{ sheet = "UPow", count = 1, size = 1.4, life = 0.26, bright = 1.6, z = 2 },
+	{ sheet = "UStreak", still = true, count = 6, size = 0.2, life = 0.2, speed = 30, spread = 180, streak = true,
+		bright = 3, z = 2.1, rich = true },
+	{ sheet = "Impact", count = 1, size = 2, life = 0.3, light = 1, z = 2, unless = "UPow" },
+}
+R.Flash = { -- a flask or canister bursting, a power coming on
+	{ sheet = "UBurst", count = 1, size = 1.6, life = 0.5, bright = 1.6, z = 2 },
+	{ sheet = "UGas", count = 3, size = 1, life = 1.2, speed = 5, spread = 180, fade = true, delay = 0.15 },
+	{ sheet = "Impact", count = 1, size = 2, life = 0.35, light = 1, z = 2, unless = "UBurst" },
+	{ sheet = "Puff", count = 4, size = 1, life = 1.2, speed = 6, spread = 180, unless = "UBurst" },
+}
+R.Smoke = { -- smoke or gas (lasting with FXSeconds): CJ, Michael, Joker's laughing gas
+	{ sheet = "UGas", count = 6, size = 1.8, life = 2, speed = 4, spread = 180, rise = 0.6, fade = true },
+	{ sheet = "Puff", count = 6, size = 2, life = 1.6, speed = 4, spread = 180, rise = 1, unless = "UGas" },
+}
+R.Slash = { -- a dash strike (Tommy, Majima, Viper)
+	{ sheet = "UWind", still = true, count = 2, size = 1.6, life = 0.25, z = 1.8 },
+	{ sheet = "USlash", count = 1, size = 1.8, life = 0.22, bright = 2, z = 2, delay = 0.04 },
+	{ sheet = "UPow", count = 1, size = 1.1, life = 0.22, bright = 1.5, z = 2.1, delay = 0.07 },
+	{ sheet = "Slash", count = 1, size = 2, life = 0.3, light = 1, z = 2, unless = "USlash" },
+}
+R.Sparkles = { -- a vanish, an offer, a recruit, a heal on one
+	{ sheet = "URing", count = 1, size = 1.8, life = 0.45, light = 1, bright = 1.6 },
+	{ sheet = "USparkle", count = 3, size = 0.8, life = 0.7, light = 1, speed = 6, spread = 180, z = 1 },
+	{ sheet = "USquare", still = true, count = 12, size = 0.06, life = 0.7, speed = 7, spread = 180, rise = 3, light = 0.6,
+		z = 1.1, rich = true },
+	{ sheet = "Ring", count = 1, size = 2, life = 0.45, light = 1, unless = "URing" },
+	{ sheet = "Sparkle", count = 6, size = 0.7, life = 0.7, speed = 6, spread = 180, light = 1, z = 1, unless = "URing" },
+}
+R.Heal = { -- a healer's pulse on a hurt crew member
+	{ sheet = "UCross", count = 1, size = 1.2, life = 0.8, light = 0.6, bright = 1.5, z = 1 },
+	{ sheet = "URing", count = 1, size = 1.8, life = 0.6, flat = true, light = 0.8, bright = 1.4 },
+	{ sheet = "USparkle", count = 3, size = 0.5, life = 0.9, light = 1, speed = 3, spread = 50, rise = 2, z = 1.1 },
+	{ sheet = "Ring", count = 1, size = 2, life = 0.6, light = 1, unless = "UCross" },
+	{ sheet = "Sparkle", count = 4, size = 0.6, life = 0.9, speed = 3, spread = 50, rise = 2, light = 1, z = 1, unless = "UCross" },
+}
+R.Slam = { -- Trevor's ground slam
+	{ sheet = "UPow", count = 1, size = 1.2, life = 0.28, bright = 1.8, z = 2 },
+	{ sheet = "URing", count = 1, size = 1.8, life = 0.4, flat = true, bright = 1.6, z = 0.5 },
+	{ sheet = "UDust", count = 1, size = 1.6, life = 0.7, colour = C(205, 185, 150), z = 0.6 },
+	{ sheet = "UDebris", still = true, count = 7, size = 0.08, life = 0.8, speed = 30, spread = 45, rise = -60, spin = 500,
+		colour = C(120, 110, 100) },
+	{ sheet = "UCrack", still = true, count = 0, size = 0.9, life = 3, decal = "UCrack" },
+	{ sheet = "Ring", count = 1, size = 2, life = 0.45, light = 1, unless = "UPow" },
+	{ sheet = "Impact", count = 1, size = 1.4, life = 0.3, light = 1, z = 2, unless = "UPow" },
+	{ sheet = "Puff", count = 6, size = 0.7, life = 1, speed = 12, spread = 80, colour = C(150, 130, 105), unless = "UPow" },
+}
+R.Bloom = { -- Poison Ivy's bloom
+	{ sheet = "UPetals", count = 1, size = 1.2, life = 0.9, bright = 1.4, flat = true, z = 0.5 },
+	{ sheet = "UPetals", count = 1, size = 0.8, life = 0.8, bright = 1.4, z = 1, delay = 0.1 },
+	{ sheet = "UCross", count = 2, size = 0.3, life = 0.9, light = 0.6, speed = 6, spread = 70, z = 1.1 },
+	{ sheet = "Ring", count = 1, size = 2, life = 0.7, light = 1, unless = "UPetals" },
+	{ sheet = "Sparkle", count = 10, size = 0.24, life = 0.9, speed = 9, spread = 180, light = 1, z = 1, unless = "UPetals" },
+	{ sheet = "Puff", count = 4, size = 0.5, life = 1.1, speed = 5, spread = 180, unless = "UPetals" },
+}
+R.Bank = {
+	{ sheet = "UBurst", count = 1, size = 2.4, life = 0.35, bright = 1.8, colour = C(255, 215, 90), z = 3.2 },
+	{ sheet = "UColumn", count = 1, size = 2.4, life = 0.9, light = 0.5, bright = 1.8, colour = C(255, 215, 90), z = 0.5 },
+	{ sheet = "Impact", count = 1, size = 2.6, life = 0.3, light = 1, colour = C(255, 238, 170), z = 3, unless = "UBurst" },
+	{ sheet = "Ring", count = 1, size = 2.8, life = 0.55, light = 1, colour = C(255, 200, 60), z = 2, delay = 0.04 },
+	{ sheet = "Coin", still = true, count = 18, size = 0.3, life = 1.25, speed = 30, spread = 38, rise = -45, drag = 0.8,
+		spin = 360, z = 1, delay = 0.06 },
+	{ sheet = "Sparkle", count = 12, size = 0.6, life = 0.9, speed = 9, spread = 180, rise = 2, light = 1,
+		colour = C(255, 226, 120), z = 2, delay = 0.15 },
+}
+R.Card = { -- Lupin's calling card: a smoke bomb, spinning cards, a glint
+	{ sheet = "UGas", count = 5, size = 1, life = 1.4, speed = 5, spread = 180, fade = true },
+	{ sheet = "UCard", still = true, count = 8, size = 0.12, life = 0.9, speed = 18, spread = 180, spin = 720, drag = 0.4, z = 1 },
+	{ sheet = "USparkle", count = 2, size = 0.6, life = 0.5, light = 1, z = 1.2 },
+	{ sheet = "Puff", count = 6, size = 1.2, life = 1.4, speed = 5, spread = 180, unless = "UGas" },
+	{ sheet = "Sparkle", count = 5, size = 0.5, life = 0.7, speed = 6, spread = 180, light = 1, z = 1, unless = "UGas" },
+}
+
+---------------------------------------------------------------------------------------------- v2 recipes (Unreal sheets)
+-- Names follow the plan's rows. Layers whose sheet is not uploaded are skipped, so a recipe never errors.
+local FIRE = C(255, 150, 60)
+local PURPLE = C(190, 80, 230)
+local GOLDC = C(255, 205, 70)
+local DUST = C(205, 185, 150)
+
+-- G1-G3: muzzle flashes (client, on the muzzle; facing the camera, a random turn so shots never repeat)
+local function muzzle(sheet: string, scale: number): { Layer }
+	return {
+		{ sheet = sheet, count = 1, size = 1.1 * scale, life = 0.09, bright = 2.2, z = 1, lock = true },
+		{ sheet = "UStreak", still = true, count = 3, size = 0.18 * scale, life = 0.12, speed = 40, spread = 30, drag = 0.05,
+			streak = true, bright = 3, colour = C(255, 210, 120), dir = Enum.NormalId.Front, z = 1.5, rich = true },
+		{ sheet = "USmoke", count = 1, size = 0.7 * scale, life = 0.55, speed = 3, spread = 20, rise = 2,
+			dir = Enum.NormalId.Front, colour = C(160, 155, 150), fade = true, delay = 0.03 },
+	}
+end
+R.MuzzlePistol = muzzle("UMuzzle", 1)
+R.MuzzleRifle = muzzle("UMuzzleRifle", 1.15)
+R.MuzzleShotgun = muzzle("UMuzzleShotgun", 1.35)
+-- G4: silenced: no flame, a pale ring of gas and a wisp
+R.MuzzleSilenced = {
+	{ sheet = "URing", count = 1, size = 0.5, life = 0.18, flat = true, dir = Enum.NormalId.Front, colour = C(220, 225, 235),
+		lock = true },
+	{ sheet = "USmoke", count = 1, size = 0.45, life = 0.45, speed = 2, dir = Enum.NormalId.Front, colour = C(190, 190, 195),
+		fade = true },
+}
+-- G6: a brass shell thrown right and down
+R.Shell = {
+	{ sheet = "UShell", still = true, count = 1, size = 0.12, life = 0.45, speed = 9, spread = 15, rise = -40, spin = 900,
+		dir = Enum.NormalId.Right },
+}
+-- G7: a bullet into the world: the anime impact star with its ink, sparks, a puff of dust, chips of the surface
+R.HitSurface = {
+	{ sheet = "UHitStar", count = 1, size = 1, life = 0.24, bright = 2, z = 1.2 },
+	{ sheet = "UStreak", still = true, count = 6, size = 0.16, life = 0.18, speed = 28, spread = 55, drag = 0.08,
+		streak = true, bright = 4, colour = C(255, 220, 150), z = 1.4 },
+	{ sheet = "USmoke", count = 2, size = 0.6, life = 0.6, speed = 4, spread = 40, rise = 2, colour = DUST, fade = true,
+		delay = 0.03 },
+	{ sheet = "UDebris", still = true, count = 3, size = 0.12, life = 0.5, speed = 14, spread = 50, rise = -40, spin = 500,
+		rich = true },
+}
+-- G8: metal (cars, rails, signs): white-blue star, more sparks with gravity, no dust
+R.HitMetal = {
+	{ sheet = "UHitStar", count = 1, size = 1, life = 0.22, bright = 2.5, colour = C(215, 235, 255), z = 1.2 },
+	{ sheet = "UStreak", still = true, count = 10, size = 0.16, life = 0.3, speed = 34, spread = 70, rise = -30,
+		drag = 0.2, streak = true, bright = 5, colour = C(255, 230, 170), z = 1.4 },
+}
+-- G9: wood (splinters) and glass (shards with a glint)
+R.HitWood = {
+	{ sheet = "UHitStar", count = 1, size = 0.9, life = 0.22, bright = 1.5, colour = C(255, 235, 200), z = 1.2 },
+	{ sheet = "UShard", still = true, count = 5, size = 0.12, life = 0.5, speed = 15, spread = 50, rise = -40, spin = 600,
+		colour = C(150, 105, 60) },
+	{ sheet = "USmoke", count = 1, size = 0.5, life = 0.5, speed = 3, colour = C(170, 140, 110), fade = true },
+}
+R.HitGlass = {
+	{ sheet = "USparkle", count = 1, size = 0.8, life = 0.3, light = 1, bright = 2, colour = C(220, 240, 255), z = 1.2 },
+	{ sheet = "UShard", still = true, count = 8, size = 0.1, life = 0.6, speed = 16, spread = 70, rise = -45, spin = 700,
+		colour = C(200, 230, 255), light = 0.5 },
+}
+-- G10: a body hit (purple, the Gore rule); G11 a headshot, bigger with a ring
+R.HitBody = {
+	{ sheet = "UHitBlood", count = 1, size = 1, life = 0.26, z = 1.2 },
+	{ sheet = "USpeck", still = true, count = 4, size = 0.07, life = 0.4, speed = 12, spread = 60, rise = -35,
+		colour = PURPLE, rich = true },
+}
+R.HitHead = {
+	{ sheet = "UHitHead", count = 1, size = 1.3, life = 0.32, z = 1.3 },
+	{ sheet = "URing", count = 1, size = 1.2, life = 0.25, light = 1, bright = 2, colour = C(255, 220, 255), z = 1.4 },
+	{ sheet = "USpeck", still = true, count = 7, size = 0.08, life = 0.5, speed = 16, spread = 80, rise = -35,
+		colour = PURPLE },
+}
+-- G12: the kill mark, a brush-ink X over the body
+R.KillPop = {
+	{ sheet = "UInkX", still = true, count = 1, size = 1, life = 0.45, z = 3, rot = 0, grow = 1.15 },
+	{ sheet = "UStreak", still = true, count = 3, size = 0.2, life = 0.2, speed = 25, spread = 180, streak = true, bright = 3,
+		colour = C(255, 90, 90), z = 3.2 },
+}
+-- G14: RPG launch: a back-blast of flame and smoke behind the shooter
+R.RocketLaunch = {
+	{ sheet = "UMuzzleShotgun", count = 1, size = 1.6, life = 0.14, bright = 2, z = 1 },
+	{ sheet = "USmoke", count = 4, size = 1.2, life = 1, speed = 10, spread = 35, drag = 0.25, rise = 2, colour = C(200, 195, 190),
+		dir = Enum.NormalId.Back, fade = true },
+	{ sheet = "UDust", count = 1, size = 2, life = 0.6, flat = true, colour = DUST, rich = true },
+}
+-- G15 / T2 / V3 / W1: the 8-layer anime explosion (48 frames over three sheets), a shock ring, debris, embers, a scorch
+R.Explosion = {
+	{ sheet = { "UExplosion_1", "UExplosion_2", "UExplosion_3" }, count = 1, size = 1.6, life = 1.6, bright = 1.6, z = 1 },
+	{ sheet = "URing", count = 1, size = 2.2, life = 0.4, flat = true, bright = 2, colour = C(255, 220, 160), z = 0.5 },
+	{ sheet = "UDebris", still = true, count = 8, size = 0.08, life = 1.2, speed = 50, spread = 70, rise = -60, drag = 0.6,
+		spin = 400, colour = C(90, 80, 75), delay = 0.03 },
+	{ sheet = "USpeck", still = true, count = 14, size = 0.035, life = 1.1, speed = 45, spread = 90, rise = -25, drag = 0.4,
+		light = 1, bright = 4, colour = C(255, 170, 70), delay = 0.04, rich = true },
+	{ sheet = "USmoke", count = 5, size = 1, life = 2.2, speed = 10, spread = 70, rise = 4, drag = 0.6, colour = C(110, 100, 95),
+		fade = true, delay = 0.35, rich = true },
+	{ sheet = "UScorch", still = true, count = 0, size = 1.1, life = 6, decal = "UScorch" },
+	{ sheet = "UHitStar", count = 0, size = 1, life = 0.6, lightPart = { range = 40, brightness = 8, colour = C(255, 170, 90) } },
+}
+for _, layer in R.Explosion do -- (grenades, the RPG, cars, Tony's volley: every AnimeFX.at "Blast" gets the v2 explosion)
+	table.insert(R.Blast, layer)
+end
+-- T3: a molotov: a splash of fire tongues; the burn is AnimeFX.aura with the UFire loop
+R.Molotov = {
+	{ sheet = "UBurst", count = 1, size = 1.2, life = 0.5, bright = 1.5, colour = FIRE, z = 1 },
+	{ sheet = "UFire", count = 5, size = 0.5, life = 0.7, speed = 8, spread = 80, z = 0.6 },
+	{ sheet = "UStreak", still = true, count = 8, size = 0.1, life = 0.4, speed = 30, spread = 80, rise = -30, streak = true,
+		bright = 4, colour = C(255, 200, 120) },
+}
+-- T4: a smoke screen (lasting with seconds)
+R.SmokeScreen = { { sheet = "UGas", count = 7, size = 1, life = 2.2, speed = 3, spread = 180, rise = 0.5, fade = true } }
+-- V1: tyre smoke puff; V2 engine smoke (dark) and fire (loop) are emitters CarHealth / VehicleFX keep
+R.TyreSmoke = { { sheet = "USmoke", count = 1, size = 1, life = 1.1, speed = 2, spread = 40, rise = 1, fade = true } }
+-- V4: a car crash: metal sparks, glass specks, a dust ring
+R.CrashHit = {
+	{ sheet = "UHitStar", count = 1, size = 1.2, life = 0.25, bright = 2.5, colour = C(230, 240, 255), z = 1 },
+	{ sheet = "UStreak", still = true, count = 14, size = 0.14, life = 0.35, speed = 40, spread = 80, rise = -30,
+		drag = 0.2, streak = true, bright = 5, colour = C(255, 225, 160), z = 1.2 },
+	{ sheet = "UShard", still = true, count = 6, size = 0.07, life = 0.7, speed = 20, spread = 70, rise = -45, spin = 700,
+		colour = C(200, 230, 255), rich = true },
+	{ sheet = "UDust", count = 1, size = 1.6, life = 0.7, flat = true, colour = DUST },
+}
+-- W2: glass shatter
+R.GlassShatter = R.HitGlass
+
+-- M1-M3: swings (client, on the swinger); the arc is the weapon's colour if it has one
+R.SwingArc = { { sheet = "USlash", count = 1, size = 1, life = 0.18, bright = 1.6, light = 0.3, z = 1, lock = true } }
+R.HeavyArc = {
+	{ sheet = "USlash", count = 1, size = 1.5, life = 0.24, bright = 2, light = 0.3, z = 1, lock = true },
+	{ sheet = "UWind", still = true, count = 2, size = 1.2, life = 0.22, z = 0.8, grow = 1.3, lock = true },
+}
+R.Coil = { { sheet = "UCoil", count = 1, size = 1, life = 0.8, light = 0.6, bright = 1.5, z = 1, lock = true } }
+-- M4 blade hit, M5 blunt hit, M6 heavy hit
+R.SlashHit = {
+	{ sheet = "USlash", count = 2, size = 1.1, life = 0.2, bright = 1.8, z = 1.3 },
+	{ sheet = "UHitBlood", count = 1, size = 0.9, life = 0.26, z = 1.2, delay = 0.02 },
+	{ sheet = "USpeck", still = true, count = 5, size = 0.07, life = 0.45, speed = 14, spread = 70, rise = -35, colour = PURPLE },
+}
+R.BluntHit = {
+	{ sheet = "UPow", count = 1, size = 1.1, life = 0.24, bright = 1.6, z = 1.3 },
+	{ sheet = "USmoke", count = 2, size = 0.5, life = 0.5, speed = 6, spread = 90, colour = DUST, fade = true, rich = true },
+}
+R.HeavyHit = {
+	{ sheet = "UPow", count = 1, size = 1.7, life = 0.3, bright = 2, z = 1.3 },
+	{ sheet = "URing", count = 1, size = 2.4, life = 0.35, flat = true, bright = 1.5, z = 0.8 },
+	{ sheet = "UDust", count = 1, size = 2, life = 0.6, flat = true, colour = DUST },
+	{ sheet = "UStreak", still = true, count = 8, size = 0.18, life = 0.22, speed = 35, spread = 180, streak = true,
+		bright = 3, z = 1.4, rich = true },
+	{ sheet = "UCrack", still = true, count = 0, size = 0.9, life = 3, decal = "UCrack" },
+}
+-- M7 block, M8 parry
+R.Block = {
+	{ sheet = "UHex", count = 1, size = 1, life = 0.26, light = 0.8, bright = 2, colour = C(170, 210, 255), z = 1.5 },
+	{ sheet = "UStreak", still = true, count = 6, size = 0.12, life = 0.2, speed = 25, spread = 60, streak = true, bright = 4,
+		colour = C(220, 235, 255), z = 1.6 },
+}
+R.Parry = {
+	{ sheet = "UBurst", count = 1, size = 1.4, life = 0.3, bright = 2, colour = GOLDC, z = 1.5 },
+	{ sheet = "URing", count = 1, size = 2, life = 0.25, light = 1, bright = 2, colour = C(255, 235, 160), z = 1.6 },
+	{ sheet = "USparkle", count = 1, size = 1, life = 0.4, light = 1, colour = C(255, 240, 190), z = 1.7 },
+}
+-- M9 stun stars, M11 sever
+R.Stun = {
+	{ sheet = "ULightning", count = 1, size = 1, life = 0.5, light = 1, bright = 2, colour = C(255, 240, 120), z = 1, lock = true },
+	{ sheet = "USparkle", count = 2, size = 0.6, life = 0.7, light = 1, colour = C(255, 240, 150), speed = 2, spread = 180,
+		z = 1.1 },
+}
+R.Sever = {
+	{ sheet = "UHitBlood", count = 2, size = 1.2, life = 0.3, z = 1.2 },
+	{ sheet = "USlash", count = 1, size = 1, life = 0.15, bright = 2.5, z = 1.4 },
+	{ sheet = "USpeck", still = true, count = 10, size = 0.08, life = 0.6, speed = 18, spread = 80, rise = -40, colour = PURPLE },
+}
+
+-- F: finishers (played at each move's blow)
+R.GroundSlam = {
+	{ sheet = "UPow", count = 1, size = 1.4, life = 0.28, bright = 1.8, z = 1 },
+	{ sheet = "UDust", count = 1, size = 2.6, life = 0.7, flat = true, colour = DUST, z = 0.5 },
+	{ sheet = "UDebris", still = true, count = 7, size = 0.09, life = 0.8, speed = 30, spread = 45, rise = -60, spin = 500,
+		colour = C(120, 110, 100) },
+	{ sheet = "UCrack", still = true, count = 0, size = 1.1, life = 3, decal = "UCrack" },
+}
+R.Launch = {
+	{ sheet = "UWind", still = true, count = 3, size = 1, life = 0.35, speed = 10, rise = 30, z = 1 },
+	{ sheet = "UDust", count = 1, size = 2, life = 0.6, flat = true, colour = DUST },
+}
+R.ShockCone = {
+	{ sheet = "UBurst", count = 1, size = 1.2, life = 0.3, bright = 1.6, z = 1 },
+	{ sheet = "UWind", still = true, count = 3, size = 1, life = 0.3, speed = 18, spread = 15, dir = Enum.NormalId.Front, z = 1.1 },
+}
+R.Release = { -- the one inch punch: a tiny charge, then a ring ten times bigger
+	{ sheet = "UCoil", count = 1, size = 0.4, life = 0.25, light = 1, bright = 2, z = 1 },
+	{ sheet = "URing", count = 1, size = 3, life = 0.35, light = 1, bright = 2.5, z = 1.2, delay = 0.22 },
+	{ sheet = "UPow", count = 1, size = 1.4, life = 0.25, bright = 2, z = 1.3, delay = 0.22 },
+}
+R.Busted = {
+	{ sheet = "UGlyph", still = true, count = 1, size = 1, life = 0.6, z = 3, rot = 0, grow = 1.1, colour = C(120, 170, 255) },
+	{ sheet = "USparkle", count = 2, size = 0.8, life = 0.5, light = 1, colour = C(255, 80, 90), z = 3.1 },
+	{ sheet = "USparkle", count = 2, size = 0.8, life = 0.5, light = 1, colour = C(80, 140, 255), z = 3.1, delay = 0.15 },
+}
+
+-- C: crew abilities (tinted per character by FXColor)
+R.Vanish = {
+	{ sheet = "USquare", still = true, count = 22, size = 0.05, life = 0.8, speed = 6, spread = 180, rise = 3, light = 0.6,
+		box = 0.6, z = 1 },
+	{ sheet = "USmoke", count = 2, size = 0.8, life = 0.8, speed = 2, fade = true },
+}
+R.DashStrike = {
+	{ sheet = "UWind", still = true, count = 2, size = 1.2, life = 0.25, z = 1 },
+	{ sheet = "USlash", count = 1, size = 1.2, life = 0.2, bright = 2, z = 1.2, delay = 0.05 },
+	{ sheet = "UPow", count = 1, size = 0.9, life = 0.22, bright = 1.5, z = 1.3, delay = 0.08 },
+}
+R.ChemBlast = {
+	{ sheet = "UBurst", count = 1, size = 1.4, life = 0.55, bright = 1.6, z = 1 },
+	{ sheet = "UShard", still = true, count = 12, size = 0.08, life = 0.8, speed = 25, spread = 90, rise = -30, spin = 600,
+		light = 0.6, z = 1.2 },
+	{ sheet = "UGas", count = 3, size = 0.8, life = 1.4, speed = 4, spread = 180, fade = true, delay = 0.2, rich = true },
+}
+R.DeadEye = {
+	{ sheet = "URing", count = 1, size = 1, life = 0.5, light = 1, bright = 2, z = 2, lock = true },
+	{ sheet = "UGlyph", still = true, count = 1, size = 0.5, life = 0.5, z = 2.1, rot = 45 },
+}
+R.Offer = {
+	{ sheet = "UPetals", count = 1, size = 1.2, life = 0.8, bright = 1.4, z = 1 },
+	{ sheet = "USparkle", count = 3, size = 0.6, life = 0.7, light = 1, speed = 3, spread = 180, z = 1.1 },
+}
+R.CardBomb = {
+	{ sheet = "UGas", count = 5, size = 0.9, life = 1.4, speed = 5, spread = 180, fade = true },
+	{ sheet = "UCard", still = true, count = 8, size = 0.12, life = 0.9, speed = 18, spread = 180, spin = 720, drag = 0.4, z = 1 },
+	{ sheet = "USparkle", count = 2, size = 0.6, life = 0.5, light = 1, z = 1.2 },
+}
+R.BloomRing = {
+	{ sheet = "UPetals", count = 1, size = 1, life = 0.9, bright = 1.4, flat = true, z = 0.5 },
+	{ sheet = "UCross", count = 2, size = 0.4, life = 0.9, light = 0.6, speed = 4, spread = 60, z = 1 },
+}
+R.HealPulse = {
+	{ sheet = "UCross", count = 1, size = 0.8, life = 0.8, light = 0.6, bright = 1.4, z = 1 },
+	{ sheet = "USparkle", count = 2, size = 0.5, life = 0.8, light = 1, speed = 3, spread = 60, rise = 2, z = 1.1 },
+}
+R.Revive = {
+	{ sheet = "UColumn", count = 1, size = 1.4, life = 0.9, light = 0.5, bright = 1.6, z = 1 },
+	{ sheet = "UCross", count = 1, size = 0.7, life = 0.9, light = 0.6, z = 1.1, delay = 0.15 },
+}
+R.CameraJam = {
+	{ sheet = "ULightning", count = 1, size = 0.8, life = 0.5, light = 1, bright = 2, colour = C(255, 80, 80), z = 1 },
+	{ sheet = "USquare", still = true, count = 14, size = 0.04, life = 0.6, speed = 5, spread = 180, light = 0.8,
+		colour = C(255, 90, 90), z = 1.1 },
+}
+R.Taunt = { { sheet = "URing", count = 2, size = 1.6, life = 0.6, flat = true, light = 0.6, bright = 1.5, z = 0.5 } }
+R.Decoy = {
+	{ sheet = "URing", count = 3, size = 1.4, life = 0.7, light = 0.8, bright = 1.4, z = 1 },
+}
+R.Recruit = {
+	{ sheet = "UColumn", count = 1, size = 1.8, life = 1, light = 0.5, bright = 1.8, z = 1 },
+	{ sheet = "USparkle", count = 4, size = 0.6, life = 0.8, light = 1, speed = 5, spread = 180, rise = 3, z = 1.2 },
+}
+R.KO = {
+	{ sheet = "UBurst", count = 1, size = 1, life = 0.4, bright = 1.6, z = 1 },
+	{ sheet = "UInkX", still = true, count = 1, size = 0.8, life = 0.45, z = 1.2, rot = 0 },
+}
+R.Confetti = {
+	{ sheet = "USquare", still = true, count = 30, size = 0.06, life = 1.6, speed = 30, spread = 35, rise = -25, drag = 0.6,
+		spin = 600, light = 0.3, box = 0.4 },
+	{ sheet = "UColumn", count = 1, size = 1.6, life = 0.9, light = 0.5, bright = 1.6, colour = GOLDC },
+}
+
+-- R: robbery and world
+R.CashPop = {
+	{ sheet = "USparkle", count = 1, size = 1, life = 0.3, light = 1, bright = 2, colour = C(255, 238, 170), z = 1.5 },
+	{ sheet = "Coin", still = true, count = 8, size = 0.15, life = 0.9, speed = 18, spread = 40, rise = -40, drag = 0.8,
+		spin = 360, z = 1 },
+	{ sheet = "UGlyph", still = true, count = 1, size = 0.6, life = 0.5, rot = 0, colour = C(120, 255, 140), z = 2, grow = 1.2,
+		rise = 6, speed = 1 },
+}
+R.VaultOpen = {
+	{ sheet = "UColumn", count = 1, size = 1.6, life = 0.9, light = 0.6, bright = 2, colour = GOLDC, z = 1 },
+	{ sheet = "UDust", count = 1, size = 2.4, life = 0.8, flat = true, colour = DUST },
+	{ sheet = "USparkle", count = 3, size = 0.8, life = 0.7, light = 1, speed = 6, spread = 180, colour = C(255, 230, 150) },
+}
+R.AlarmPulse = { { sheet = "URing", count = 1, size = 2.2, life = 0.6, flat = true, light = 1, bright = 2, colour = C(255, 50, 60) } }
+R.Solved = {
+	{ sheet = "URing", count = 1, size = 1.2, life = 0.45, light = 1, bright = 2, colour = C(120, 255, 150), z = 1 },
+	{ sheet = "USparkle", count = 2, size = 0.7, life = 0.5, light = 1, colour = C(160, 255, 180), z = 1.1 },
+}
+R.Jackpot = {
+	{ sheet = "UColumn", count = 1, size = 1.8, life = 1, light = 0.5, bright = 2, colour = GOLDC },
+	{ sheet = "Coin", still = true, count = 24, size = 0.15, life = 1.3, speed = 34, spread = 30, rise = -45, drag = 0.8,
+		spin = 360 },
+	{ sheet = "USparkle", count = 5, size = 0.6, life = 0.9, light = 1, speed = 8, spread = 180, colour = C(255, 230, 140) },
+}
+R.Glint = { { sheet = "USparkle", count = 2, size = 0.8, life = 0.5, light = 1, bright = 2, colour = C(255, 245, 210), z = 2 } }
+R.TurfBurst = {
+	{ sheet = "UColumn", count = 1, size = 1.6, life = 1, light = 0.5, bright = 1.8, z = 1 },
+	{ sheet = "URing", count = 1, size = 2.4, life = 0.6, flat = true, light = 0.6, bright = 1.8, z = 0.5 },
+	{ sheet = "UGlyph", still = true, count = 1, size = 0.8, life = 0.6, rot = 0, z = 2, grow = 1.15 },
+}
+R.PaintMist = { { sheet = "USmoke", count = 2, size = 0.6, life = 0.6, speed = 3, spread = 30, dir = Enum.NormalId.Front, fade = true } }
+R.Splinters = {
+	{ sheet = "USmoke", count = 2, size = 0.8, life = 0.6, speed = 4, spread = 90, colour = DUST, fade = true },
+	{ sheet = "UShard", still = true, count = 6, size = 0.1, life = 0.6, speed = 18, spread = 70, rise = -40, spin = 600,
+		colour = C(150, 105, 60) },
+}
+
+-- P / W / L: moves, police, rewards
+R.LandDust = {
+	{ sheet = "UDust", count = 1, size = 1.6, life = 0.55, flat = false, colour = DUST, z = 0.5 },
+}
+R.LandHard = {
+	{ sheet = "UDust", count = 1, size = 2.4, life = 0.7, colour = DUST, z = 0.5 },
+	{ sheet = "URing", count = 1, size = 2.2, life = 0.35, flat = true, bright = 1.2, colour = C(240, 230, 210) },
+	{ sheet = "UCrack", still = true, count = 0, size = 0.8, life = 2.5, decal = "UCrack" },
+}
+R.SprintKick = { { sheet = "USmoke", count = 1, size = 0.5, life = 0.45, speed = 3, spread = 30, dir = Enum.NormalId.Back,
+	colour = DUST, fade = true } }
+R.Skid = { { sheet = "UDust", count = 1, size = 1.2, life = 0.5, colour = DUST } }
+R.Spawn = {
+	{ sheet = "UColumn", count = 1, size = 1.4, life = 0.8, light = 0.6, bright = 1.6, colour = C(230, 240, 255) },
+	{ sheet = "URing", count = 1, size = 2, life = 0.5, flat = true, light = 0.6, bright = 1.4 },
+}
+R.DeathBurst = {
+	{ sheet = "UBurst", count = 1, size = 1.2, life = 0.45, bright = 1.2, colour = C(150, 140, 170), z = 1 },
+	{ sheet = "UDust", count = 1, size = 1.8, life = 0.7, colour = DUST },
+}
+R.StarGain = {
+	{ sheet = "UBurst", count = 1, size = 1, life = 0.35, bright = 1.8, colour = C(255, 70, 80), z = 2 },
+	{ sheet = "UBurst", count = 1, size = 1, life = 0.35, bright = 1.8, colour = C(70, 130, 255), z = 2, delay = 0.12 },
+}
+R.Escaped = { { sheet = "USparkle", count = 3, size = 0.8, life = 0.6, light = 1, speed = 4, spread = 180, colour = C(140, 190, 255) } }
+R.LevelUp = {
+	{ sheet = "UColumn", count = 1, size = 1.8, life = 1.1, light = 0.5, bright = 2, colour = GOLDC, z = 1 },
+	{ sheet = "URing", count = 1, size = 2.6, life = 0.55, flat = true, light = 0.6, bright = 2, colour = C(255, 225, 120) },
+	{ sheet = "USparkle", count = 5, size = 0.5, life = 1, light = 1, speed = 6, spread = 180, rise = 4,
+		colour = C(255, 240, 170), z = 1.2, delay = 0.1 },
+	{ sheet = "UColumn", count = 0, size = 1, life = 0.8, lightPart = { range = 18, brightness = 4, colour = C(255, 210, 120) } },
+}
+R.Purchase = {
+	{ sheet = "USparkle", count = 3, size = 0.7, life = 0.7, light = 1, speed = 5, spread = 180, colour = C(255, 235, 150), z = 1 },
+	{ sheet = "URing", count = 1, size = 1.4, life = 0.4, light = 1, bright = 1.5, colour = GOLDC },
+}
+R.Forge = {
+	{ sheet = "UStreak", still = true, count = 12, size = 0.12, life = 0.35, speed = 25, spread = 70, rise = -30, streak = true,
+		bright = 4, colour = C(255, 190, 90) },
+	{ sheet = "UHitStar", count = 1, size = 0.8, life = 0.2, bright = 2, colour = C(255, 220, 150) },
+}
+R.StarPop = { { sheet = "USparkle", count = 1, size = 0.9, life = 0.45, light = 1, bright = 2, colour = GOLDC, z = 2 } }
+R.Equip = { { sheet = "USparkle", count = 1, size = 0.35, life = 0.25, light = 1, bright = 2, z = 2, lock = true } }
+-- L3: crate reveals by rarity
+R.RevealCommon = { { sheet = "USmoke", count = 3, size = 0.8, life = 0.7, speed = 4, spread = 180, colour = C(200, 200, 205), fade = true } }
+R.RevealRare = {
+	{ sheet = "URing", count = 1, size = 2, life = 0.5, light = 1, bright = 2, colour = C(90, 160, 255) },
+	{ sheet = "USparkle", count = 3, size = 0.6, life = 0.6, light = 1, speed = 5, spread = 180, colour = C(150, 200, 255) },
+}
+R.RevealEpic = {
+	{ sheet = "ULightning", count = 2, size = 1.3, life = 0.6, light = 1, bright = 2.5, colour = C(200, 110, 255) },
+	{ sheet = "UBurst", count = 1, size = 1.3, life = 0.5, bright = 1.6, colour = C(170, 80, 240) },
+}
+R.RevealLegendary = {
+	{ sheet = "UColumn", count = 1, size = 2.2, life = 1.2, light = 0.5, bright = 2.2, colour = GOLDC },
+	{ sheet = "USquare", still = true, count = 30, size = 0.06, life = 1.6, speed = 30, spread = 50, rise = -25, drag = 0.6,
+		spin = 600, light = 0.3, colour = C(255, 215, 90) },
+	{ sheet = "UBurst", count = 1, size = 1.6, life = 0.5, bright = 2, colour = C(255, 200, 80) },
+}
+
+---------------------------------------------------------------------------------------------- helpers
+local PHONE = false
+if RunService:IsClient() then -- (the server never plays effects; PreferredInput is a client property)
+	PHONE = UserInputService.PreferredInput == Enum.PreferredInput.Touch
+	UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(function()
+		PHONE = UserInputService.PreferredInput == Enum.PreferredInput.Touch
+	end)
+end
+
+function AnimeFX.phone(): boolean
+	return PHONE
+end
+
+-- A layer's sheets as a list (a string is one sheet)
+local function sheets(layer: Layer): { string }
+	local s = layer.sheet
+	if typeof(s) == "table" then
+		return s :: { string }
+	end
+	return { s :: string }
+end
+
+-- Is every sheet of the layer uploaded?
+local function ready(layer: Layer): boolean
+	for _, name in sheets(layer) do
+		local id = AnimeFX.SHEETS[name]
+		if not id or id == "" then
+			return false
+		end
+	end
+	return true
+end
 
 -- How long a recipe's marker must live: its longest particle, plus a lasting cloud's `seconds`.
 function AnimeFX.duration(recipe: string, seconds: number?): number
 	local longest = 0
 	for _, layer in AnimeFX.RECIPES[recipe] or {} do
+		if layer.decal then
+			continue
+		end
 		longest = math.max(longest, (layer.delay or 0) + layer.life * 1.1)
 	end
 	return longest + (seconds or 0)
 end
 
--- One layer's emitter (nil while its sheet isn't uploaded), not parented, not emitting.
-function AnimeFX.emitter(layer: Layer, colour: Color3?, size: number): ParticleEmitter?
-	local texture = AnimeFX.SHEETS[layer.sheet]
+-- One layer's emitter for one of its sheets (nil while the sheet isn't uploaded), not parented, not emitting.
+-- `life` overrides the layer's life (a sheet of a sequence plays a third of it).
+function AnimeFX.emitter(layer: Layer, colour: Color3?, size: number, sheetName: string?, life: number?): ParticleEmitter?
+	local name = sheetName or sheets(layer)[1]
+	local texture = AnimeFX.SHEETS[name]
 	if not texture or texture == "" then
 		return nil
 	end
 	local e = Instance.new("ParticleEmitter")
-	e.Name = "AnimeFX" .. layer.sheet
+	e.Name = "AnimeFX" .. name
 	e.Texture = texture
+	local lifeS = life or layer.life
 	if layer.still then
 		e.FlipbookLayout = Enum.ParticleFlipbookLayout.None
 		e.Transparency = NumberSequence.new({
@@ -135,29 +634,207 @@ function AnimeFX.emitter(layer: Layer, colour: Color3?, size: number): ParticleE
 	else
 		e.FlipbookLayout = Enum.ParticleFlipbookLayout.Grid4x4
 		e.FlipbookMode = Enum.ParticleFlipbookMode.OneShot
-		e.Transparency = NumberSequence.new(0)
+		e.Transparency = if layer.fade
+			then NumberSequence.new({
+				NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.8, 0), NumberSequenceKeypoint.new(1, 1),
+			})
+			else NumberSequence.new(0)
 	end
 	e.Color = ColorSequence.new(layer.colour or colour or WHITE)
-	local from = layer.size * size
+	-- (Size is half the drawn width in Roblox; a 1.0 layer at size 6 draws 6 studs wide)
+	local from = layer.size * size * 0.5
 	e.Size = if layer.grow then NumberSequence.new(from, from * layer.grow) else NumberSequence.new(from)
 	e.Drag = layer.drag or 0
 	if layer.spin then
 		e.RotSpeed = NumberRange.new(-layer.spin, layer.spin)
 	end
-	e.Lifetime = NumberRange.new(layer.life * 0.9, layer.life * 1.1)
-	e.Speed = NumberRange.new((layer.speed or 0) * 0.6, layer.speed or 0)
+	e.Lifetime = NumberRange.new(lifeS * 0.9, lifeS * 1.1)
+	local sp = layer.speed or 0
+	e.Speed = NumberRange.new(sp * 0.6, sp)
+	if sp == 0 and (layer.flat or layer.streak) then
+		e.Speed = NumberRange.new(0.001) -- (a flat or streaked sprite needs a direction to show)
+	end
 	e.SpreadAngle = Vector2.new(layer.spread or 0, layer.spread or 0)
-	e.EmissionDirection = Enum.NormalId.Top
+	e.EmissionDirection = layer.dir or Enum.NormalId.Top
 	e.Acceleration = Vector3.new(0, layer.rise or 0, 0)
-	e.Rotation = NumberRange.new(0, 360)
+	if layer.rot then
+		e.Rotation = NumberRange.new(layer.rot)
+	elseif layer.streak then
+		e.Rotation = NumberRange.new(-90)
+	else
+		e.Rotation = NumberRange.new(0, 360)
+	end
+	if layer.flat then
+		e.Orientation = Enum.ParticleOrientation.VelocityPerpendicular
+	elseif layer.streak then
+		e.Orientation = Enum.ParticleOrientation.VelocityParallel
+	end
 	e.LightEmission = layer.light or 0
+	e.Brightness = layer.bright or 1
 	e.LightInfluence = 0 -- flat colours, the same by day and night
 	e.ZOffset = layer.z or 0
+	e.LockedToPart = layer.lock == true
+	if layer.box then
+		e.Shape = Enum.ParticleEmitterShape.Disc
+		e.ShapeStyle = Enum.ParticleEmitterShapeStyle.Volume
+	end
 	e.Rate = 0
 	e.Enabled = false
 	return e
 end
 
+-- The black twin of an emitter (the Ink layer): same sheet, size, life and motion, black, just behind.
+local function inkTwin(e: ParticleEmitter): ParticleEmitter
+	local k = e:Clone()
+	k.Name = e.Name .. "Ink"
+	k.Color = ColorSequence.new(INK)
+	k.LightEmission = 0
+	k.Brightness = 1
+	k.ZOffset = e.ZOffset - 0.05
+	local ks = {}
+	for _, p in e.Size.Keypoints do
+		table.insert(ks, NumberSequenceKeypoint.new(p.Time, p.Value * 1.08, p.Envelope))
+	end
+	k.Size = NumberSequence.new(ks)
+	return k
+end
+
+-- A ground decal (a still sheet) laid flat under `at` for `seconds`, faded over its last 40 %.
+local function groundDecal(sheetName: string, at: Vector3, width: number, seconds: number, colour: Color3?)
+	local texture = AnimeFX.SHEETS[sheetName]
+	if not texture or texture == "" then
+		return
+	end
+	local hit = Workspace:Raycast(at + Vector3.new(0, 3, 0), Vector3.new(0, -12, 0))
+	if not hit then
+		return
+	end
+	local p = Instance.new("Part")
+	p.Name = "AnimeFXDecal"
+	p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow = true, false, false, false, false
+	p.Transparency = 1
+	p.Size = Vector3.new(width, 0.05, width)
+	p.CFrame = CFrame.lookAlong(hit.Position + hit.Normal * 0.03, hit.Normal:Cross(Vector3.xAxis).Magnitude > 0.1
+		and hit.Normal:Cross(Vector3.xAxis) or Vector3.zAxis, hit.Normal) * CFrame.Angles(0, math.random() * math.pi * 2, 0)
+	local d = Instance.new("Decal")
+	d.Face = Enum.NormalId.Top
+	d.Texture = texture
+	if colour then
+		d.Color3 = colour
+	end
+	d.Parent = p
+	p.Parent = Workspace
+	task.delay(seconds * 0.6, function()
+		if p.Parent then
+			TweenService:Create(d, TweenInfo.new(seconds * 0.4), { Transparency = 1 }):Play()
+		end
+	end)
+	Debris:AddItem(p, seconds + 0.2)
+end
+
+-- A light flash: on, then faded to nothing over `life` while its range grows (roblox-vfx camera-world).
+local function lightFlash(parent: Instance, spec: { range: number, brightness: number, colour: Color3? }, size: number,
+	life: number)
+	local l = Instance.new("PointLight")
+	l.Range = spec.range * 0.6 * math.clamp(size / 10, 0.5, 2)
+	l.Brightness = spec.brightness
+	l.Color = spec.colour or WHITE
+	l.Shadows = false
+	l.Parent = parent
+	TweenService:Create(l, TweenInfo.new(life, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+		{ Brightness = 0, Range = spec.range * math.clamp(size / 10, 0.5, 2) }):Play()
+	Debris:AddItem(l, life + 0.1)
+end
+
+-- Plays every layer of `recipe` on `holder` (a part or an attachment). Returns how many layers played.
+-- opts.seconds: keep emitting that long (a cloud); opts.age: already this old (a marker streamed in late).
+local function playOn(holder: Instance, recipe: { Layer }, colour: Color3?, size: number, opts: { [string]: any }?): number
+	local o = opts or {}
+	local seconds = o.seconds or 0
+	local age = o.age or 0
+	local crowded = o.crowded == true
+	local played = 0
+	for i, layer in recipe do
+		if crowded and i > 2 then
+			break
+		end
+		if PHONE and layer.rich then
+			continue
+		end
+		if layer.unless and (AnimeFX.SHEETS[layer.unless] or "") ~= "" then
+			continue
+		end
+		local base = holder :: any
+		local at: Vector3? = if holder:IsA("Attachment") then (holder :: Attachment).WorldPosition
+			elseif holder:IsA("BasePart") then (holder :: BasePart).Position
+			else nil
+		if layer.decal then
+			if at then
+				groundDecal(layer.decal, at, layer.size * size, layer.life, layer.colour)
+			end
+			continue
+		end
+		if layer.lightPart then
+			lightFlash(holder, layer.lightPart, size, layer.life)
+			continue
+		end
+		if not ready(layer) then
+			continue
+		end
+		local count = layer.count
+		if PHONE then
+			count = math.max(1, math.floor(count * AnimeFX.PHONE_COUNT + 0.5))
+		end
+		local list = sheets(layer)
+		local each = layer.life / #list
+		if o.rot and not layer.streak then
+			layer = table.clone(layer)
+			layer.rot = o.rot
+		end
+		for k, sheetName in list do
+			local e = AnimeFX.emitter(layer, colour, size, sheetName, each)
+			if not e then
+				continue
+			end
+			local twin = if layer.ink then inkTwin(e) else nil
+			e.Parent = base
+			if twin then
+				twin.Parent = base
+			end
+			local wait = (layer.delay or 0) + each * (k - 1)
+			local function fire()
+				if e.Parent then
+					e:Emit(count)
+				end
+				if twin and twin.Parent then
+					twin:Emit(count)
+				end
+			end
+			if wait > 0 then
+				task.delay(wait, fire)
+			else
+				fire()
+			end
+			if seconds > 0 and #list == 1 then
+				e.Rate = count / layer.life
+				e.Enabled = true
+				task.delay(math.max(0, seconds - age), function()
+					e.Enabled = false
+				end)
+			end
+			if holder:IsA("Attachment") or o.keepHolder then
+				Debris:AddItem(e, wait + each * 1.15 + seconds + 0.1)
+				if twin then
+					Debris:AddItem(twin, wait + each * 1.15 + seconds + 0.1)
+				end
+			end
+		end
+		played += 1
+	end
+	return played
+end
+
+---------------------------------------------------------------------------------------------- server
 -- Server: a marker for `recipe` at `position`; the clients play it. Returns the marker (a sound can ride it).
 function AnimeFX.at(position: Vector3, recipe: string, colour: Color3?, size: number?, seconds: number?): BasePart
 	local part = Instance.new("Part")
@@ -175,12 +852,24 @@ function AnimeFX.at(position: Vector3, recipe: string, colour: Color3?, size: nu
 	return part
 end
 
--- Server: rising flames on `parent` (a torso) in `colour` for `seconds` (Trevor's rage, Kiryu's Heat).
-function AnimeFX.aura(parent: Instance, colour: Color3, seconds: number, size: number?): ParticleEmitter?
-	local e = AnimeFX.emitter({ sheet = "Flame", count = 0, size = 1, life = 0.6, speed = 2, rise = 6, light = 1 }, colour,
-		size or 4)
+-- Server: a looping anime flame on `parent` (a torso, a molotov's mark) in `colour` for `seconds` (Trevor's rage,
+-- Kiryu's Heat, a molotov's burn). The Unreal aura loop when uploaded, else the 2026-12-08 Flame sheet.
+function AnimeFX.aura(parent: Instance, colour: Color3, seconds: number, size: number?, sheet: string?): ParticleEmitter?
+	local name = sheet or "UAura"
+	local loop = AnimeFX.SHEETS[name]
+	if name == "UFire" and loop and loop ~= "" then
+		colour = WHITE -- (the fire loop carries its own colours)
+	end
+	local layer: Layer = if loop and loop ~= ""
+		then { sheet = name, count = 0, size = 1, life = 0.55, speed = 1, rise = 4, light = 0.4, bright = 1.6 }
+		else { sheet = "Flame", count = 0, size = 1, life = 0.6, speed = 2, rise = 6, light = 1 }
+	local e = AnimeFX.emitter(layer, colour, (size or 4) * (if loop and loop ~= "" then 2 else 1))
 	if not e then
 		return nil
+	end
+	if loop and loop ~= "" then
+		e.FlipbookMode = Enum.ParticleFlipbookMode.Loop
+		e.LockedToPart = true
 	end
 	e.Rate = 12
 	e.Enabled = true
@@ -190,6 +879,52 @@ function AnimeFX.aura(parent: Instance, colour: Color3, seconds: number, size: n
 	end)
 	Debris:AddItem(e, seconds + 1)
 	return e
+end
+
+---------------------------------------------------------------------------------------------- client
+local alive = 0
+
+-- Client: play `recipe` at `cframe` on this screen only. opts: seconds (a cloud), crowded (only the first two layers).
+-- Skipped past FAR studs from the camera; past MAX_ALIVE bursts only the first two layers play.
+function AnimeFX.burst(recipe: string, cframe: CFrame, colour: Color3?, size: number?, opts: { [string]: any }?): number
+	local list = AnimeFX.RECIPES[recipe]
+	if not list or not RunService:IsClient() then
+		return 0
+	end
+	local camera = Workspace.CurrentCamera
+	if camera and (camera.CFrame.Position - cframe.Position).Magnitude > AnimeFX.FAR then
+		return 0
+	end
+	local o = table.clone(opts or {})
+	o.crowded = o.crowded or alive >= AnimeFX.MAX_ALIVE
+	local part = Instance.new("Part")
+	part.Name = "AnimeFXBurst"
+	part.Anchored, part.CanCollide, part.CanQuery, part.CanTouch, part.CastShadow = true, false, false, false, false
+	part.Transparency, part.Size, part.CFrame = 1, Vector3.one, cframe
+	local played = playOn(part, list, colour, size or 6, o)
+	if played == 0 then
+		part:Destroy()
+		return 0
+	end
+	part.Parent = Workspace
+	alive += 1
+	local lifeS = AnimeFX.duration(recipe, o.seconds) + 0.3
+	task.delay(lifeS, function()
+		alive -= 1
+		part:Destroy()
+	end)
+	return played
+end
+
+-- Client: play `recipe` on a part or attachment that moves (a muzzle, a hand, a weapon). The emitters clean up.
+function AnimeFX.attach(recipe: string, holder: Instance, colour: Color3?, size: number?, opts: { [string]: any }?): number
+	local list = AnimeFX.RECIPES[recipe]
+	if not list or not holder.Parent then
+		return 0
+	end
+	local o = table.clone(opts or {})
+	o.keepHolder = true
+	return playOn(holder, list, colour, size or 6, o)
 end
 
 -- Client: play a marker's recipe on it (a burst older than 0.75 s, streamed in late, is skipped).
@@ -207,34 +942,13 @@ function AnimeFX.play(part: Instance): number
 	if age > seconds + 0.75 then
 		return 0
 	end
+	local camera = Workspace.CurrentCamera
+	if camera and (camera.CFrame.Position - (part :: BasePart).Position).Magnitude > AnimeFX.FAR * 1.5 then
+		return 0
+	end
 	local colour = part:GetAttribute("FXColor")
 	local size = tonumber(part:GetAttribute("FXSize")) or 6
-	local played = 0
-	for _, layer in recipe do
-		local e = AnimeFX.emitter(layer, if typeof(colour) == "Color3" then colour else nil, size)
-		if not e then
-			continue
-		end
-		e.Parent = part
-		if layer.delay and layer.delay > 0 then
-			task.delay(layer.delay, function()
-				if e.Parent then
-					e:Emit(layer.count)
-				end
-			end)
-		else
-			e:Emit(layer.count)
-		end
-		played += 1
-		if seconds > 0 then
-			e.Rate = layer.count / layer.life
-			e.Enabled = true
-			task.delay(math.max(0, seconds - age), function()
-				e.Enabled = false
-			end)
-		end
-	end
-	return played
+	return playOn(part, recipe, if typeof(colour) == "Color3" then colour else nil, size, { seconds = seconds, age = age })
 end
 
 -- Client: play every marker as it arrives.

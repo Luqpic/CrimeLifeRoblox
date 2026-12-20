@@ -585,6 +585,8 @@ CarFx.OnClientEvent:Connect(function(kind: string, position: Vector3, amount: nu
 	end
 	if kind == "crash" then
 		sound(SOUNDS.crash, position, 0.5 + 0.7 * a)
+		-- (2026-12-21, Combat.AnimeFX v2) the anime crash: a metal star, sparks, glass specks, a dust ring
+		require(ReplicatedStorage:WaitForChild("Combat"):WaitForChild("AnimeFX")).burst("CrashHit", CFrame.new(position), nil, 4 + 6 * a)
 		chips(position, Color3.fromRGB(70, 70, 76), Enum.Material.Metal, math.floor(4 + 8 * a), 0.5, 10)
 		if mine then
 			shake(0.5 + 0.8 * a)

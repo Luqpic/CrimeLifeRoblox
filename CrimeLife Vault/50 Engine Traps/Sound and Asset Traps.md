@@ -78,6 +78,10 @@ Audio, images, decals and animation assets. Pipelines: [[Icon Pipeline]], [[Figm
 - **Found in:** 138274836177012, 97601146093349, 91873959755976, 74077094469662 (all "godofhammersz" packs) and 97916561734524 / 107418154852772 / 76275973977127 ("VFX Textures!" packs). [[70 Batches/2026-12-21 Anime VFX Study and Plan|2026-12-21 Anime VFX Study and Plan]]
 - **Rule:** vet a Store model in memory first (`game:GetObjects("rbxassetid://id")` in Edit, never parented, destroyed after; `InsertService:LoadAsset` answers "no permission" for others' assets). Flag any script with `require(` of a value or number, `ClearOutput`, a print loop or a long number literal. Copy only emitters, beams, trails and meshes into the place, destroy every `LuaSourceContainer`, and check the copy script-free.
 
+### A freshly uploaded image logs "No asset content representation found" (2026-12-21)
+- **Symptom:** in a Play right after `upload_image`, the output fills with "ContentId: rbxassetid://... failed due to: No asset content representation found while do_not_fallback_to_baseline is set to true" for the new sheets.
+- **What it is:** a preload probe for a format the new asset does not have yet. The images load (`CreateEditableImageAsync` 38 / 38; `ContentProvider:GetAssetFetchStatus` Success 38 / 38) and the particles show. Not an error to chase. [[70 Batches/2026-12-21 Anime VFX Built Unreal|2026-12-21 Anime VFX Built Unreal]]
+
 ### A slice can have an alpha channel that is 255 everywhere
 - **Symptom:** white boxes behind every badge and ribbon panel; a lockpick success arc rendered as a solid green rectangle.
 - **Cause:** Figma's export baked the export page's background into each image as opaque. The PNGs had an alpha channel, but it was 255 everywhere, so a tint filled the whole rectangle. A `hasAlpha` check does not catch it.

@@ -45,6 +45,7 @@ local CrewRobbery = require(script.Parent.CrewRobbery)
 local CrewTactics = require(script.Parent.CrewTactics) -- (the crew AI pass, 2026-12-10)
 local PlayerRevive = require(script.Parent.PlayerRevive)
 local Rivals = require(ReplicatedStorage.Crew.Rivals)
+local SeatHop = require(ServerScriptService.Vehicles.SeatHop) -- (the front doors, 2026-12-19)
 
 local CrewService = {}
 CrewService.TEMPLATE = "Offender"
@@ -90,6 +91,7 @@ export type Member = {
 	moving: boolean?,
 	backAt: number?,
 	relaxed: boolean?, -- its weapon is away and its own idle shows (`relax`)
+	passive: boolean?, -- its owner has no weapon out and nothing threatens: weapon away, its calm walk (2026-12-19)
 	prop: Model?, -- what it holds while relaxed, and that clip (Crew.Config.holdProp)
 	propTrack: AnimationTrack?,
 	calmSince: number?, -- when it last became calm and still (os.clock)
@@ -211,6 +213,26 @@ local function sitIn(member: Member, ai: any, seat: Seat)
 	member.seat = seat
 	ai.moveLockUntil = os.clock() + CrewService.TICK * 2
 	local animator = ai.humanoid:FindFirstChildOfClass("Animator")
+	-- (2026-12-19) a front seat: its door swung open as it gets in, then pulled shut from the seat (DoorShut<side>)
+	local doorCar, doorSide = SeatHop.doorFor(seat)
+	if doorCar and doorSide then
+		SeatHop.swingDoor(doorCar, doorSide, true)
+		SeatHop.swingDoor(doorCar, doorSide, false, 0.25 + SeatHop.SHUT_AT)
+		local id = animator and Catalog.SEAT_CLIPS["DoorShut" .. doorSide]
+		if animator and id then
+			task.delay(0.25, function()
+				if member.seat ~= seat or ai.destroyed then
+					return
+				end
+				local anim = Instance.new("Animation")
+				anim.AnimationId = id
+				local shut = animator:LoadAnimation(anim)
+				shut.Priority = Enum.AnimationPriority.Action4
+				shut.Looped = false
+				shut:Play(0.1)
+			end)
+		end
+	end
 	if animator then
 		local anim = Instance.new("Animation")
 		anim.AnimationId = SIT_ID
@@ -266,6 +288,12 @@ local function getOut(member: Member, ai: any?)
 		return
 	end
 	member.seat = nil
+	-- (2026-12-19) a front seat's door swings open as it gets out and shuts behind it
+	local doorCar, doorSide = SeatHop.doorFor(seat)
+	if doorCar and doorSide then
+		SeatHop.swingDoor(doorCar, doorSide, true)
+		SeatHop.swingDoor(doorCar, doorSide, false, 0.9)
+	end
 	if ai and not ai.destroyed then
 		for _, weld in seat:GetChildren() do
 			if weld:IsA("Weld") and weld.Name == "SeatWeld" and weld.Part1 and weld.Part1:IsDescendantOf(ai.character) then
@@ -353,7 +381,8 @@ local function relax(member: Member, ai: any, on: boolean)
 		return
 	end
 	member.relaxed = on
-	ai:setHolstered(on or CrewConfig.trait(member.key).noFight == true) -- (can't fight: the gun stays away, 2026-12-10)
+	-- (can't fight: the gun stays away, 2026-12-10; passive: away while walking too, 2026-12-19)
+	ai:setHolstered(on or member.passive == true or CrewConfig.trait(member.key).noFight == true)
 	if on then
 		member.prop, member.propTrack = CrewConfig.holdProp(ai.character, member.key)
 	else
@@ -366,6 +395,18 @@ local function relax(member: Member, ai: any, on: boolean)
 		member.prop, member.propTrack = nil, nil
 	end
 end
+
+-- Passive (2026-12-19, developer: "Add aniamtion for each crew member for a passive mode where tehy don't use guns
+-- (simulates realism when you walk to a robbery place without having to rob while having them not pull out their
+-- weapons)"; picker "Mirror you + any threat"): its weapon stays away while its owner has none out and nothing
+-- threatens (no fight, no standoff, no threat to the side); walking, it walks its own calm walk (Crew.Config.CALM_WALK,
+-- EnemyAI's AnimWalkCalm). The owner drawing, or any threat, and it draws.
+local function ownerArmed(owner: Player): boolean
+	local character = owner.Character
+	local tool = character and character:FindFirstChildOfClass("Tool")
+	return tool ~= nil and tool:GetAttribute(DAMAGE_ATTRIBUTE) ~= nil
+end
+CrewService._ownerArmed = ownerArmed
 
 local function keepPost(member: Member, ai: any, post: Vector3, now: number)
 	local root = ai.rootPart :: BasePart
@@ -993,6 +1034,7 @@ local function spawnMember(member: Member, at: Vector3?)
 	WeaponAnims.apply(member.key, weapon)
 	character:SetAttribute("Faction", "Crew")
 	character:SetAttribute("CrewOwner", owner.UserId)
+	game:GetService("CollectionService"):AddTag(character, "CrewSide") -- (its side's shots pass through it: Blaster castRays)
 	character:SetAttribute("EnemyTemplate", "Crew") -- (no gang kill counts: quests, weapon XP)
 	character:SetAttribute("CrewSlot", member.index) -- (the HUD strip, 2026-12-10: StarterPlayerScripts.CrewStrip)
 	character:SetAttribute("CrewName", member.name)
@@ -1002,6 +1044,7 @@ local function spawnMember(member: Member, at: Vector3?)
 	character:SetAttribute("AnimIdle", idle)
 	character:SetAttribute("AnimWalk", walk)
 	character:SetAttribute("AnimRun", run)
+	character:SetAttribute("AnimWalkCalm", CrewConfig.CALM_WALK[member.key]) -- (its weapon away: passive, 2026-12-19)
 	character:SetAttribute("AnimJump", CrewConfig.JUMP.jump) -- (2026-12-11, everyone's: EnemyAI's jump clips)
 	character:SetAttribute("AnimFall", CrewConfig.JUMP.fall)
 	member.baseHealth = config.maxHealth
@@ -1464,6 +1507,10 @@ local function reviveStep(member: Member, ai: any, ownerRoot: BasePart, now: num
 		member.channelAt, member.reviving = nil, nil
 		PlayerRevive.revive(member.owner, member.name)
 		burst(ai, Color3.fromRGB(110, 235, 130))
+		local ownerRoot = member.owner.Character and member.owner.Character:FindFirstChild("HumanoidRootPart")
+		if ownerRoot then -- (2026-12-21, Combat.AnimeFX v2: the anime revive column on the one picked up)
+			AnimeFX.at(ownerRoot.Position, "Revive", Color3.fromRGB(110, 235, 130), 7)
+		end
 	end
 	return true
 end
@@ -1558,6 +1605,7 @@ local function tick(member: Member, EnemyAI: any)
 			and fallBackStep(member, ai, ownerRoot, now, EnemyAI)
 		then
 			member.calmSince = nil
+			member.passive = false
 			ai.character:SetAttribute("CrewState", "Falling back")
 			return
 		end
@@ -1589,12 +1637,14 @@ local function tick(member: Member, EnemyAI: any)
 	-- robbing with its owner (2026-12-09 evening, Crew.CrewRobbery)
 	if CrewRobbery.step(member, ai, os.clock()) then
 		member.calmSince = nil
+		member.passive = false
 		relax(member, ai, false)
 		ai.character:SetAttribute("CrewState", "Robbing")
 		return
 	end
 	if finishStep(member, ai, EnemyAI) then
 		member.calmSince = nil
+		member.passive = false
 		ai.character:SetAttribute("CrewState", "Fighting")
 		return
 	end
@@ -1608,7 +1658,13 @@ local function tick(member: Member, EnemyAI: any)
 	local calm = ai.state == EnemyAI.State.Patrol and ai.target == nil and ai.currentLocomotionSet == "idle"
 		and not member.moving and not member.standoff -- (squaring off: its gun stays out)
 	member.calmSince = if calm then member.calmSince or os.clock() else nil
+	member.passive = ownerRoot ~= nil and not fighting and ai.target == nil and ai.state == EnemyAI.State.Patrol
+		and not member.standoff and not ownerArmed(member.owner)
+		and CrewTactics.threats(member.owner, ownerRoot.Position)[1] == nil
 	relax(member, ai, calm and os.clock() - member.calmSince >= CrewService.RELAX_AFTER)
+	if not member.relaxed then -- (relax holds it while standing: the prop idle)
+		ai:setHolstered(member.passive or CrewConfig.trait(member.key).noFight == true)
+	end
 	-- what it is doing, for the HUD strip (2026-12-10, picker "Crew status strip": StarterPlayerScripts.CrewStrip)
 	ai.character:SetAttribute("CrewState", if fighting then "Fighting"
 		elseif member.standoff then "Squaring off"

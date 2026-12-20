@@ -650,6 +650,10 @@ function CrateStage.play(results: { any }, crateName: string, cancelled: () -> b
 		sparks.Color = ColorSequence.new(color)
 		fxPart.Position = c.Position
 		sparks:Emit(if big then 16 + rank * 14 else 6 + rank * 4)
+		-- (2026-12-21, Combat.AnimeFX v2) the anime reveal by rarity: a puff, a blue ring, purple lightning, a gold column
+		local reveal = ({ "RevealCommon", "RevealRare", "RevealEpic", "RevealLegendary" })[math.clamp(rank, 1, 4)]
+		require(ReplicatedStorage:WaitForChild("Combat"):WaitForChild("AnimeFX")).burst(reveal,
+			CFrame.lookAt(c.Position, workspace.CurrentCamera.CFrame.Position), nil, if big then 6 else 4)
 		flash.Color = color
 		flash.Brightness = if big then 6 + rank * 3 else 3 + rank
 		TweenService:Create(flash, TweenInfo.new(0.7), { Brightness = 1 }):Play()

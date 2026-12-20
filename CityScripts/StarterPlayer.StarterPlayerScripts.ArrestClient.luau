@@ -392,6 +392,56 @@ local function cuffedView(on: boolean)
 	end)
 end
 
+-- The cuffing scene (2026-12-19, developer: "a cutscene where when a police gets too close to you, they will grab ypur
+-- hands and put on a handcuffs, with a close up of your face and teh polce hbehind you, then tarsnition to teh arrested
+-- mode"; picker "Every arrest, about 3 s"): for Constants.CUFF_SCENE_SECONDS from CuffedAt the body plays CuffGrabbed
+-- (the officer, Wanted.Arrests, plays CuffGrabCop behind) and the camera holds a close shot of the face from the front
+-- right, looking back past the head at the officer, pushing in; then the Cuffed loop (CuffGrabbed ends on its first
+-- frame) and the cuffed view. The shot is Scriptable, so the body shows in first person too (CameraAuthority).
+local RunService = game:GetService("RunService")
+local SCENE_STEP = "CuffScene"
+local sceneToken = 0
+local function sceneShot(seconds: number)
+	sceneToken += 1
+	local token = sceneToken
+	local camera = Workspace.CurrentCamera
+	local t0 = os.clock()
+	camera.CameraType = Enum.CameraType.Scriptable
+	RunService:BindToRenderStep(SCENE_STEP, Enum.RenderPriority.Camera.Value + 1, function()
+		local character = player.Character
+		local head = character and character:FindFirstChild("Head") :: BasePart?
+		local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+		if not (head and root) then
+			return
+		end
+		local t = math.clamp((os.clock() - t0) / seconds, 0, 1)
+		local ease = t * t * (3 - 2 * t)
+		local look, right = root.CFrame.LookVector, root.CFrame.RightVector
+		local face = head.Position + Vector3.new(0, 0.1, 0)
+		local eye = face + look * (3.1 - 0.8 * ease) + right * (1.3 - 0.35 * ease) + Vector3.new(0, 0.3, 0)
+		camera.CFrame = CFrame.lookAt(eye, face - look * 0.9) -- (between the face and the officer behind it)
+	end)
+	task.delay(seconds, function()
+		if token ~= sceneToken then
+			return
+		end
+		RunService:UnbindFromRenderStep(SCENE_STEP)
+		camera.CameraType = Enum.CameraType.Custom
+		local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+		if humanoid then
+			camera.CameraSubject = humanoid
+		end
+	end)
+end
+local function endScene()
+	sceneToken += 1
+	pcall(RunService.UnbindFromRenderStep, RunService, SCENE_STEP)
+	local camera = Workspace.CurrentCamera
+	if camera.CameraType == Enum.CameraType.Scriptable then
+		camera.CameraType = Enum.CameraType.Custom
+	end
+end
+
 local function setCuffed(on: boolean)
 	local character = player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
@@ -402,20 +452,41 @@ local function setCuffed(on: boolean)
 			control:Disable()
 		end
 		local animator = humanoid and humanoid:FindFirstChildOfClass("Animator")
-		if animator and Constants.CUFFED_ANIMATION ~= "rbxassetid://0" and not cuffedTrack then
+		local cuffedAt = player:GetAttribute("CuffedAt")
+		local left = if typeof(cuffedAt) == "number"
+			then Constants.CUFF_SCENE_SECONDS - (Workspace:GetServerTimeNow() - cuffedAt) else 0
+		local function loop()
+			if animator and Constants.CUFFED_ANIMATION ~= "rbxassetid://0" and not cuffedTrack and player:GetAttribute("Cuffed") then
+				local animation = Instance.new("Animation")
+				animation.AnimationId = Constants.CUFFED_ANIMATION
+				local track = animator:LoadAnimation(animation)
+				track.Priority = Enum.AnimationPriority.Action3
+				track.Looped = true
+				track:Play(0.25)
+				cuffedTrack = track
+			end
+		end
+		if animator and left > 0.4 then
 			local animation = Instance.new("Animation")
-			animation.AnimationId = Constants.CUFFED_ANIMATION
-			local track = animator:LoadAnimation(animation)
-			track.Priority = Enum.AnimationPriority.Action3
-			track.Looped = true
-			track:Play(0.2)
-			cuffedTrack = track
+			animation.AnimationId = Constants.CUFF_SCENE_SUSPECT
+			local scene = animator:LoadAnimation(animation)
+			scene.Priority = Enum.AnimationPriority.Action4
+			scene.Looped = false
+			scene:Play(0.1)
+			sceneShot(left)
+			task.delay(left, function()
+				loop()
+				scene:Stop(0.25)
+			end)
+		else
+			loop()
 		end
 		local at = player:GetAttribute("CuffedAt")
 		task.spawn(showPrompt, if typeof(at) == "number" then at else Workspace:GetServerTimeNow())
 	else
 		hidePrompt()
 		closePuzzle()
+		endScene()
 		if cuffedTrack then
 			cuffedTrack:Stop(0.2)
 			cuffedTrack = nil
@@ -443,4 +514,10 @@ end
 player:GetAttributeChangedSignal("BustedAt"):Connect(function()
 	hidePrompt()
 	closePuzzle()
+	-- (2026-12-21, Combat.AnimeFX v2) the BUSTED pop: an ink burst with red and blue police glints over you
+	local head = player.Character and player.Character:FindFirstChild("Head")
+	if head and head:IsA("BasePart") and player:GetAttribute("BustedAt") then
+		require(game:GetService("ReplicatedStorage"):WaitForChild("Combat"):WaitForChild("AnimeFX")).burst("Busted",
+			CFrame.new(head.Position + Vector3.new(0, 2, 0)), nil, 4)
+	end
 end)
