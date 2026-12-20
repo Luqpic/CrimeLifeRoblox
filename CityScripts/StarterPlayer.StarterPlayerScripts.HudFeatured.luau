@@ -4,8 +4,8 @@
 --   Ticket      top left: a featured gamepass that can really be bought (a real pass id, not owned, sold in the shop),
 --               rotating every 8 s when there are several; hidden when none (picker "Featured pass, buyable ones only").
 --               A tap prompts the purchase (Monetization.Remotes.PromptGamepassPurchase, as the STORE's tiles do).
---   Crates      top right under the minimap: a grape medallion; its tag reads FREE x<n>, KEYS <n> or CRATES; a tap opens
---               the crates (Gacha.OpenCrates) (picker "Minimap + crate button").
+--   (Crates     the grape medallion under the minimap went in UI 2.2, 2026-12-20, developer: "Remove the crate button on
+--               the right side, there's already a crate button at teh top"; the cash chip took its place.)
 --   Perks       bottom right (PC and pad): a medallion for each perk you own (2X CASH, 2X XP, FAST RELOAD, INFINITE
 --               SPRINT, EXTRA SLOT, CREW DUFFELS X2, VIP); toasts stack above them (picker "Owned boosts + toasts").
 --               Phones leave that corner to the thumbs.
@@ -13,7 +13,6 @@
 
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local TweenService = game:GetService("TweenService")
 
 local UI = ReplicatedStorage:WaitForChild("UI")
 local Kit = require(UI:WaitForChild("Kit"))
@@ -169,53 +168,6 @@ task.spawn(function()
 	end
 end)
 
------------------------------------------------------------------------------------------------- the crate medallion
-local crate = Instance.new("ImageButton")
-crate.Name = "Crates"
-crate.BackgroundTransparency = 1
-crate.AutoButtonColor = false
-crate.Size = UDim2.fromOffset(HudLayout.CRATE_MEDAL, HudLayout.CRATE_MEDAL)
-crate.Parent = gui
-Kit.setImage(crate, "MedalGrape")
-local crateIcon = image(crate, "Icon", Icons.Crates or "")
-crateIcon.AnchorPoint = Vector2.new(0.5, 0.5)
-crateIcon.Position = UDim2.fromScale(0.5, 0.46)
-crateIcon.Size = UDim2.fromScale(0.62, 0.62)
-crateIcon:SetAttribute("IconName", "Crates")
-local crateTag = Instance.new("TextLabel")
-crateTag.Name = "Tag"
-crateTag.BackgroundTransparency = 1
-crateTag.AnchorPoint = Vector2.new(0.5, 0.5)
-crateTag.Position = UDim2.new(0.5, 0, 1, 2)
-crateTag.Size = UDim2.fromOffset(104, 30)
-crateTag.TextSize = 16
-crateTag.TextColor3 = Color3.new(1, 1, 1)
-crateTag.ZIndex = 4
-crateTag.Parent = crate
-Kit.skin(crateTag, "PillGrape", { always = true })
-local function crateText()
-	local free = tonumber(player:GetAttribute("GachaFreeRolls")) or 0
-	local keys = tonumber(player:GetAttribute("GachaKeys")) or 0
-	crateTag.Text = if free > 0 then `FREE x{free}` elseif keys > 0 then `KEYS {keys}` else "CRATES"
-end
-crateText()
-player:GetAttributeChangedSignal("GachaFreeRolls"):Connect(crateText)
-player:GetAttributeChangedSignal("GachaKeys"):Connect(crateText)
-crate.Activated:Connect(function()
-	local open = ReplicatedStorage:FindFirstChild("Gacha") and ReplicatedStorage.Gacha:FindFirstChild("OpenCrates")
-	if open and open:IsA("BindableEvent") then
-		open:Fire("Weapons")
-	end
-end)
-Effects.bind(crate, { style = "bounce" })
--- a slow idle bob, so the featured crate reads as alive (paused while the HUD is away)
-do
-	local bob = Instance.new("UIScale")
-	bob.Name = "Bob"
-	bob.Parent = crateIcon
-	TweenService:Create(bob, TweenInfo.new(1.1, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true), { Scale = 1.08 }):Play()
-end
-
 ------------------------------------------------------------------------------------------------ the perks
 local perkFrame = Instance.new("Frame")
 perkFrame.Name = "Perks"
@@ -263,8 +215,6 @@ local function layout()
 	end
 	scale.Scale = HudLayout.scale()
 	layoutTicket()
-	crate.Size = UDim2.fromOffset(HudLayout.CRATE_MEDAL, HudLayout.CRATE_MEDAL)
-	HudLayout.place(crate, HudLayout.crateMedal())
 	layoutPerks()
 end
 for _, pass in Constants.Gamepasses do

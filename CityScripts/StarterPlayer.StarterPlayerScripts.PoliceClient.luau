@@ -2,7 +2,7 @@
 -- The police as this player sees and hears them (2026-12-02; pickers: shouted lines, backup brings real officers, more
 -- SFX, aimed-at police warn then turn hostile). Server side: ServerScriptService.Wanted.PoliceBrain.
 --   callouts   PoliceRemotes.Callout(model, text, key): a kit bubble over the officer's head for CALLOUT_TIME, one per
---              officer (a new line replaces it), one size at any distance; radio lines carry a squelch
+--              officer (a new line replaces it), glued to the head (smaller from afar, UI 2.2); radio lines carry a squelch
 --   radio      an officer's Radio attribute (the earpiece clip): a squelch where it stands
 --   backup     an officer standing up with attribute Backup: a short siren there
 --   aiming     with a gun out, the crosshair on police or a guard within AIM_RANGE reports it (AimedAt, 4 a second);
@@ -57,10 +57,15 @@ local function bubble(model: Model, text: string, key: string)
 	gui.Adornee = head
 	-- Same anchor as the officer's nameplate (EnemyGUI: Head, 2.1 studs up, 170 x 40 px). The gui is 140 px tall
 	-- and centred there, the line sits in its top 44 px: always 16 px above the nameplate, at any distance.
-	gui.Size = UDim2.fromOffset(240, 140)
-	gui.StudsOffsetWorldSpace = Vector3.new(0, 2.1, 0) -- (world space: straight above the head from any camera angle; a StudsOffset leans with the camera, 2026-12-10)
+	-- UI 2.2 (2026-12-20, developer: "conversation between npc gui is too big from afar and their fonts are inconsistent
+	-- and they are too above teh npc"): glued to the head like the nameplates (OverheadFixedSize: shrinks with distance,
+	-- stops past 60 studs), one face for every line (KitDisplay: Luckiest Guy, chats included), 1.4 studs up, so the line
+	-- sits just over the nameplate.
+	gui.Size = UDim2.fromOffset(240, 96)
+	gui.StudsOffsetWorldSpace = Vector3.new(0, 1.4, 0) -- (world space: straight above the head from any camera angle; a StudsOffset leans with the camera, 2026-12-10)
+	gui:SetAttribute("OverheadGlued", true)
 	gui.AlwaysOnTop = true
-	gui.MaxDistance = 140
+	gui.MaxDistance = 60
 	gui.LightInfluence = 0
 	gui.ResetOnSpawn = false
 	local holder = Instance.new("Frame")
@@ -71,8 +76,8 @@ local function bubble(model: Model, text: string, key: string)
 	holder.Size = UDim2.new(1, 0, 0, 44)
 	holder.Parent = gui
 	local pop = Instance.new("UIScale")
+	pop.Name = "Pop" -- (on the line, not the holder: the holder carries the distance Glue, and two scales on one fight)
 	pop.Scale = 0.6
-	pop.Parent = holder
 	local label = Instance.new("TextLabel")
 	label.Name = "Line"
 	label.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -86,9 +91,11 @@ local function bubble(model: Model, text: string, key: string)
 		elseif side == "crew" then Color3.fromRGB(34, 105, 52)
 		else Color3.fromRGB(26, 32, 70)
 	label.Text = text
+	label:SetAttribute("KitDisplay", true)
 	label.TextSize = 17
 	label.TextColor3 = if key == "warn" or key == "spot" then Color3.fromRGB(255, 220, 90) else Color3.new(1, 1, 1)
 	label.Parent = holder
+	pop.Parent = label
 	local pad = Instance.new("UIPadding")
 	pad.Name = "KitPad"
 	pad.PaddingLeft, pad.PaddingRight = UDim.new(0, 14), UDim.new(0, 14)

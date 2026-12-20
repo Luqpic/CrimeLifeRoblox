@@ -2,7 +2,8 @@
 -- The CrimeLife loading screen (UI 2.0 overhaul, 2026-12-19, Claude Design board 06 "Loading screen"). Before it, players
 -- saw Roblox's default loader. Midnight-navy night sky, the city skyline, the CRIMELIFE wordmark in Luckiest Guy (the Flow
 -- logo replaces it when it arrives: set LOGO_IMAGE), the mascot's spot (MASCOT_IMAGE, the waving raccoon), a yellow
--- progress bar and a rotating tip. It holds until the game has loaded and the HUD is in, then lifts in 0.4 s.
+-- progress bar and a rotating tip. It holds until the game has loaded, every asset in reach is fetched (UI 2.2) and the
+-- HUD is in, then lifts in 0.4 s.
 -- ReplicatedFirst runs before anything else replicates: nothing here may require game modules or kit art that has not
 -- arrived, so the look is built from plain instances and the kit's uploaded ids are preloaded with it.
 
@@ -218,14 +219,22 @@ tipCap.Parent = tipLabel
 gui.Parent = playerGui
 ReplicatedFirst:RemoveDefaultLoadingScreen()
 
--- progress: the game's own loading first, then the HUD arriving (the level badge is the last HUD piece built)
-local shown = 0.04
+-- UI 2.2 (2026-12-20, developer: "For the loading scree, that shoudl act as a buffer time to load all teh assets in eth game
+-- so tehre wouldn't be any asset where I aver to click to load first"; picker "Wait for all, SKIP after 15 s"): once the
+-- game has loaded, every asset this client can reach is fetched before the screen lifts: each image, sound, animation,
+-- mesh and texture under ReplicatedStorage, the GUIs, Lighting, the backpack and the streamed world round the spawn,
+-- plus every kit piece, icon, house sound and clip id the scripts set later. The bar counts them for real. After
+-- SKIP_AFTER s a SKIP button shows; skipping lifts the screen and the rest keeps loading behind.
+local SKIP_AFTER = 15
+local GIVE_UP = 120 -- a stuck fetch never holds the screen past this
+
+local shown = 0.02
 local function setProgress(target: number)
 	if target <= shown then
 		return
 	end
 	shown = target
-	TweenService:Create(fill, TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
+	TweenService:Create(fill, TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
 		{ Size = UDim2.new(target, -8 * target, 1, -8) }):Play()
 end
 
@@ -233,29 +242,222 @@ task.spawn(function()
 	pcall(ContentProvider.PreloadAsync, ContentProvider, { track, fill, tipCard })
 end)
 
+-- SKIP, under the tip card after SKIP_AFTER s
+local skipped = false
+local skip = Instance.new("TextButton")
+skip.Name = "Skip"
+skip.AutoButtonColor = true
+skip.BackgroundColor3 = YELLOW
+skip.Size = UDim2.fromOffset(150, 46)
+skip.FontFace = FONT_DISPLAY
+skip.Text = "SKIP"
+skip.TextSize = 26
+skip.TextColor3 = Color3.new(1, 1, 1)
+skip.LayoutOrder = 6
+skip.Visible = false
+skip.Parent = column
+do
+	Instance.new("UICorner", skip).CornerRadius = UDim.new(0, 12)
+	local rim = Instance.new("UIStroke")
+	rim.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	rim.Color = INK
+	rim.Thickness = 4
+	rim.Parent = skip
+	local ink = Instance.new("UIStroke")
+	ink.Color = INK
+	ink.Thickness = 3
+	ink.Parent = skip
+	local lower = Instance.new("UIPadding") -- (Luckiest Guy draws high: its capitals sit centred with this)
+	lower.PaddingTop = UDim.new(0, 4)
+	lower.PaddingBottom = UDim.new(0, -4)
+	lower.Parent = skip
+end
+skip.Activated:Connect(function()
+	skipped = true
+end)
+
 local started = os.clock()
 local tipAt = os.clock()
-while not game:IsLoaded() and os.clock() - started < 40 do
-	setProgress(math.min(0.6, 0.04 + (os.clock() - started) / 20))
+local function tick()
 	if os.clock() - tipAt > 4 then
 		tipAt = os.clock()
 		tipLabel.Text = TIPS[math.random(#TIPS)]
 	end
-	task.wait(0.1)
-end
-setProgress(0.7)
-status.Text = "Getting your crew ready"
-local hudAt = os.clock()
-while os.clock() - hudAt < 15 do
-	local leveling = playerGui:FindFirstChild("LevelingGui")
-	if leveling and leveling:FindFirstChild("LevelBadge") and player.Character then
-		break
+	if not skip.Visible and os.clock() - started >= SKIP_AFTER then
+		skip.Visible = true
 	end
-	setProgress(math.min(0.95, 0.7 + (os.clock() - hudAt) / 20))
+end
+
+-- 1. the game itself (the first tenth of the bar)
+while not game:IsLoaded() and os.clock() - started < 40 and not skipped do
+	setProgress(math.min(0.1, 0.02 + (os.clock() - started) / 40))
+	tick()
 	task.wait(0.1)
 end
+
+-- 2. every asset in reach
+local CONTENT = {
+	Decal = { "Texture" }, Texture = { "Texture" }, ImageLabel = { "Image" }, ImageButton = { "Image" },
+	Sound = { "SoundId" }, Animation = { "AnimationId" }, MeshPart = { "MeshId", "TextureID" },
+	SpecialMesh = { "MeshId", "TextureId" }, ParticleEmitter = { "Texture" }, Beam = { "Texture" }, Trail = { "Texture" },
+	Shirt = { "ShirtTemplate" }, Pants = { "PantsTemplate" }, ShirtGraphic = { "Graphic" },
+	Sky = { "SkyboxBk", "SkyboxDn", "SkyboxFt", "SkyboxLf", "SkyboxRt", "SkyboxUp", "SunTextureId", "MoonTextureId" },
+}
+-- a bare id string preloads as an image ("Asset type does not match" for the rest), so ids the scripts hold go in as
+-- the instance that uses them: a Sound (SoundIds), an Animation (Clips), an image otherwise (the kit, the icons)
+local wanted: { [string]: boolean } = {}
+local list: { any } = {}
+local holders = Instance.new("Folder") -- (never parented: PreloadAsync reads the ids off the instances)
+local function want(id: any, as: string?)
+	if type(id) == "string" and not wanted[id] and (string.sub(id, 1, 13) == "rbxassetid://" or string.sub(id, 1, 4) == "http") then
+		wanted[id] = true
+		if as == "Sound" then
+			local sound = Instance.new("Sound")
+			sound.SoundId = id
+			sound.Parent = holders
+			table.insert(list, sound)
+		elseif as == "Animation" then
+			local anim = Instance.new("Animation")
+			anim.AnimationId = id
+			anim.Parent = holders
+			table.insert(list, anim)
+		else
+			table.insert(list, id)
+		end
+	end
+end
+local function wantTable(t: any, depth: number, as: string?)
+	if type(t) ~= "table" or depth > 3 then
+		return
+	end
+	for _, v in t do
+		if type(v) == "table" then
+			wantTable(v, depth + 1, as)
+		else
+			want(v, as)
+		end
+	end
+end
+local function gather(root: Instance)
+	local all = root:GetDescendants()
+	for i, d in all do
+		local props = CONTENT[d.ClassName]
+		if props then
+			for _, prop in props do
+				local ok, v = pcall(function()
+					return (d :: any)[prop]
+				end)
+				if ok then
+					-- (an instance's id goes in as the instance itself, so its type is right)
+					if type(v) == "string" and not wanted[v] and string.sub(v, 1, 13) == "rbxassetid://" then
+						wanted[v] = true
+						table.insert(list, d)
+					end
+				end
+			end
+		end
+		if i % 4000 == 0 then
+			tick()
+			task.wait()
+		end
+	end
+end
+
+if not skipped then
+	status.Text = "Finding the city's assets"
+	-- the world round the spawn streams in with the character
+	local waitAt = os.clock()
+	while not player.Character and os.clock() - waitAt < 10 and not skipped do
+		tick()
+		task.wait(0.1)
+	end
+	local ReplicatedStorage = game:GetService("ReplicatedStorage")
+	for _, root in { ReplicatedStorage, playerGui, game:GetService("Lighting"), game:GetService("SoundService"),
+		player:FindFirstChildOfClass("Backpack") or player, workspace } do
+		gather(root :: Instance)
+		setProgress(math.min(0.15, shown + 0.008))
+	end
+	-- ids the scripts set later (kit pieces, icons, house sounds, character clips)
+	local UI = ReplicatedStorage:FindFirstChild("UI")
+	local Combat = ReplicatedStorage:FindFirstChild("Combat")
+	for _, pair in {
+		{ UI and UI:FindFirstChild("Kit"), nil }, { UI and UI:FindFirstChild("Icons"), nil },
+		{ UI and UI:FindFirstChild("SoundIds"), "Sound" }, { Combat and Combat:FindFirstChild("Clips"), "Animation" },
+	} do
+		local m = pair[1]
+		if m and m:IsA("ModuleScript") then
+			local ok, mod = pcall(require, m)
+			if ok then
+				wantTable(if pair[2] == "Animation" and type(mod) == "table" then mod.ids else mod, 0, pair[2])
+			end
+		end
+	end
+end
+
+local total = #list
+local done = 0
+local finished: { [string]: boolean } = {}
+local function counted(contentId: string)
+	-- (fires once per id an instance holds, a mesh and its texture both: only the wanted ids count, once each)
+	if wanted[contentId] and not finished[contentId] then
+		finished[contentId] = true
+		done += 1
+	end
+end
+local function countText(): string
+	local function commas(n: number): string
+		return (string.gsub(string.reverse((string.gsub(string.reverse(tostring(n)), "(%d%d%d)", "%1,"))), "^,", ""))
+	end
+	return `Loading assets {commas(done)} / {commas(total)}`
+end
+-- four fetches at once over chunks of the list; the bar runs 0.15 to 0.95 with them
+local CHUNK = 150
+local chunks = math.ceil(total / CHUNK)
+local nextChunk = 1
+local running = 0
+local function worker()
+	running += 1
+	while nextChunk <= chunks do
+		local c = nextChunk
+		nextChunk += 1
+		local part = table.move(list, (c - 1) * CHUNK + 1, math.min(c * CHUNK, total), 1, {})
+		pcall(ContentProvider.PreloadAsync, ContentProvider, part, counted)
+	end
+	running -= 1
+end
+if total > 0 then
+	for _ = 1, 4 do
+		task.spawn(worker)
+	end
+end
+while running > 0 and not skipped and os.clock() - started < GIVE_UP do
+	status.Text = countText()
+	setProgress(0.15 + 0.8 * math.clamp(done / math.max(total, 1), 0, 1))
+	tick()
+	task.wait(0.1)
+end
+
+-- 3. the HUD in (the level bar is the last HUD piece built)
+if not skipped then
+	status.Text = "Getting your crew ready"
+	local hudAt = os.clock()
+	while os.clock() - hudAt < 15 and not skipped do
+		local leveling = playerGui:FindFirstChild("LevelingGui")
+		if leveling and leveling:FindFirstChild("LevelingBar") and player.Character then
+			break
+		end
+		tick()
+		task.wait(0.1)
+	end
+end
+script:SetAttribute("Assets", total)
+script:SetAttribute("AssetsLoaded", done)
 setProgress(1)
-status.Text = "Welcome to the city"
+status.Text = if skipped then "Loading the rest as you play" else "Welcome to the city"
+skip.Visible = false
+task.delay(30, function()
+	holders:Destroy()
+end)
 task.wait(0.45)
 -- Studio only: the script's attribute HoldInStudio keeps it up for a look (Studio loads too fast to see it)
 if game:GetService("RunService"):IsStudio() then

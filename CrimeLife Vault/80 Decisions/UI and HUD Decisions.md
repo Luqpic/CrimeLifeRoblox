@@ -67,3 +67,10 @@ Calls about panels, the HUD, toasts and the camera. The code is in [[HUD and UI 
 
 ## Sound credits (2026-12-10)
 [[70 Batches/2026-12-10 Openverse Sound Revamp|2026-12-10 Openverse Sound Revamp]]. The CC BY sounds are credited on your own player card (SOUND CREDITS), title, creator and licence, "trimmed and levelled", without links: Roblox does not allow off-platform links in an experience. The links stay in `Art/Audio/OV/credits.json`.
+
+## UI 2.2 placements and Edit sync (2026-12-20)
+[[70 Batches/2026-12-20 UI 2.2 Polish Top Bar Level Bar Edit Sync|2026-12-20 UI 2.2 Polish Top Bar Level Bar Edit Sync]]
+- **From the picks:** the heist card is a slim strip under the bars; the crew strip goes bottom left on PC and top left on phones; the top buttons show icon and word and shrink to fit; the loading screen waits for every asset, with SKIP after 15 s.
+- **My defaults:** the level bar is as wide as the three buttons; the weapon card sits above the crew strip; the cash sits under the minimap everywhere; on phones the toasts sit under the cash.
+- **Edit is the truth for looks:** a real StarterGui GUI gets Play's layout copied onto it (its scripts stay). A script-built GUI is an `EditPreview` copy, and the Edit-only `TopbarEditInset` is swept at server start.
+

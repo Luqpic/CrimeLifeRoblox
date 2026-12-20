@@ -10,6 +10,15 @@ sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs 
 **Read this first after a context compaction.** It holds the request in progress, every answer the developer gave, what is done and what is next. Update it after each step. When a part is finished, it moves to a batch note in `70 Batches/` and the line here says so.
 
 
+## Request (2026-12-20, later): UI 2.2 polish (top bar, level bar, heist strip, crew strip, busted, loading, NPC chat, turf, dequip, carry clip, car-hit sounds). DONE, saved (local file)
+Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-20 UI 2.2 Polish Top Bar Level Bar Heist Card|2026-12-20 UI 2.2 Polish]]. Local file `Crimelife city .rbxl` (Studio id 8918f2f9); Claude saves after each verified part; never published.
+- [x] 1. HUD: no hover pills on tiles; STORE / WEAPONS / CRATES and the clock in the Roblox top-bar row (GuiService.TopbarInset); crate medallion gone; long level bar under the buttons, stars and heist strip under it; cash under the minimap; crew strip bottom left (PC) / under MENU (phones), reworked; weapon card above the crew strip.
+- [x] 2. Labels vertically centred (Luckiest Guy ink offset measured); overflowing buttons (drop supplies) and a sweep.
+- [x] 3. Heist card as a slim strip; busted screen shows; NPC chat bubble (distance size, one font, lower); turf overhead in the kit look.
+- [x] 4. Loading screen preloads every asset (progress, SKIP after 15 s).
+- [x] 5. Faster holster; crouch-and-reach hold clip (skill); car-hit thud + pain voice (3D).
+- [x] 6. Play designs baked into Edit; tests (city 569 / 569, heist 792 / 0); vault; commit; push. The Reach clip waits for Blender (kneel fallback). Batch: [[70 Batches/2026-12-20 UI 2.2 Polish Top Bar Level Bar Edit Sync|2026-12-20 UI 2.2 Polish Top Bar Level Bar Edit Sync]]
+
 ## Request (2026-12-20): full redesign, layout per reference, fonts synced everywhere. DONE, saved (local file)
 Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-20 Full Redesign Layout and Font Sync|2026-12-20 Full Redesign Layout and Font Sync]]. Local file `Crimelife city .rbxl` (Studio id 8918f2f9); Claude saves after each verified part; never published. Picks: style from the four sheets (Downloads/Crimelife UI References), the new image for positions only; top centre STORE, WEAPONS, CRATES; top right minimap + crate button; top-left promo card for buyable passes (RPG); bottom-left cash stack with the weapon card sliding in above it; bottom right owned boosts + toasts; Luckiest Guy on every word and number, Fredoka One only for sentences; every GUI including world signs; build straight through.
 - [x] 1. Fonts: one rule in UI.Kit (Kit.font), live-following, applied to every LayerCollector in the explorer (PlayerGui, world billboards and SurfaceGuis, templates, Edit copies); UITheme fonts; scan = 0 off-rule texts.

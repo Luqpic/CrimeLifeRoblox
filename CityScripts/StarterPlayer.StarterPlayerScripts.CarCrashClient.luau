@@ -556,6 +556,21 @@ RunService.Heartbeat:Connect(function(dt)
 end)
 
 ------------------------------------------------------------------------------------------------ crashes and rams
+-- The character whose root is nearest a ram's point (the server sends the hit one's root position), within 4 studs.
+local function hitAt(position: Vector3): Model?
+	local best, bestD = nil, 4
+	for _, part in workspace:GetPartBoundsInRadius(position, 4) do
+		if part.Name == "HumanoidRootPart" then
+			local d = (part.Position - position).Magnitude
+			local model = part.Parent
+			if d < bestD and model and model:IsA("Model") and model:FindFirstChildOfClass("Humanoid") then
+				best, bestD = model, d
+			end
+		end
+	end
+	return best
+end
+
 CarFx.OnClientEvent:Connect(function(kind: string, position: Vector3, amount: number, car: Instance?)
 	if typeof(position) ~= "Vector3" then
 		return
@@ -577,7 +592,17 @@ CarFx.OnClientEvent:Connect(function(kind: string, position: Vector3, amount: nu
 			CameraFX.near("crashNear", position, 50, { scale = 0.5 + a }) -- a car slamming into something near you
 		end
 	elseif kind == "ram" then
-		sound(SOUNDS.body, position, 0.5 + 0.4 * a)
+		-- a thud and a pain voice where they were hit, louder and heavier the faster the car (a = its share of top speed),
+		-- for whoever is hit: you, another player, an NPC
+		-- (UI 2.2, 2026-12-20, developer: "add sounds whne you get hit by a car and other people"; picker "Thud + pain
+		-- voice, 3D"): the voice is the fights' (Combat.CombatAudio: a woman's or a man's, one per body at a time), from
+		-- whoever is nearest the hit
+		sound(SOUNDS.body, position, 0.6 + 0.6 * a, 1.05 - 0.15 * a)
+		local victim = hitAt(position)
+		if victim then
+			local CombatAudio = require(game:GetService("ReplicatedStorage"):WaitForChild("Combat"):WaitForChild("CombatAudio")) :: any
+			CombatAudio.voice(victim, if victim:GetAttribute("Voice") == "f" then "HurtF" else "GruntM", true)
+		end
 		if mine then
 			shake(0.3 + 0.3 * a)
 		end

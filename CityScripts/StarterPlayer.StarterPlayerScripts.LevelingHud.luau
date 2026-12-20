@@ -35,60 +35,26 @@ bar.Parent = gui
 local fill = bar:WaitForChild("Fill")
 local levelLabel = bar:WaitForChild("LevelLabel")
 
--- GUI revamp (2026-11-30, Claude Design board "HUD"): the bar is the kit's (UI.Kit skins it through
--- KitMap), thick enough to read its own XP, and the level sits in a kit shield badge on the bar's left
--- end (it replaced the XP icon that lived there). The bar is a CanvasGroup, which clips, so the badge
--- is a sibling centred on the bar's left edge, not a child.
-local BAR_SIZE = Vector2.new(300, 22)
-local BADGE_SIZE = Vector2.new(40, 48)
-bar.Size = UDim2.fromOffset(BAR_SIZE.X, BAR_SIZE.Y)
-
-local badge = Instance.new("ImageLabel")
-badge.Name = "LevelBadge"
-badge.BackgroundTransparency = 1
-Kit.setImage(badge, "ShieldBadge")
-badge.AnchorPoint = Vector2.new(0.5, 0.5)
-badge.Size = UDim2.fromOffset(BADGE_SIZE.X, BADGE_SIZE.Y)
--- bar anchor is (0.5, 1): its left edge is -width/2, its middle -height/2 from its Position
-badge.Position = bar.Position + UDim2.fromOffset(-BAR_SIZE.X / 2, -BAR_SIZE.Y / 2)
-badge.ZIndex = bar.ZIndex + 2
-badge.Parent = gui
-
--- UI 2.0 (2026-12-19, Claude Design board 03 "HUD, PC"): the badge and the bar are the player plate, top left, with the
--- cash chip under the bar (UI.HudLayout owns the slots; HudTouchLayout places the cash chip). They left the hotbar:
--- the bottom centre is the hotbar's alone. Skipped while UI.Panels has the HUD away (its slide owns them then).
-local function placePlate()
+-- UI 2.2 (2026-12-20, developer: "Move the level GUI in teh top right below the 3 buttons and rework that gui, it should be
+-- a long barand the numbers inside of it is readable"): one long bar under the three top buttons (UI.HudLayout.levelBar),
+-- as long as the three together, with "LV 12" in gold and the XP in white inside it (the shield badge beside the bar is
+-- gone). Skipped while UI.Panels has the HUD away (its slide owns it then).
+local function placeBar()
 	if Panels.hudAway() or not gui.Parent then
 		return
 	end
-	local plate = HudLayout.plate()
+	local s, size = HudLayout.levelBar()
 	local k = HudLayout.chainScale(gui)
-	bar.Size = UDim2.fromOffset(math.round(plate.barSize.X / k), math.round(plate.barSize.Y / k))
-	HudLayout.place(bar, plate.bar)
-	badge.Size = UDim2.fromOffset(math.round(plate.badgeSize.X / k), math.round(plate.badgeSize.Y / k))
-	HudLayout.place(badge, plate.badge)
+	bar.Size = UDim2.fromOffset(math.round(size.X / k), math.round(size.Y / k))
+	HudLayout.place(bar, s)
 end
-HudLayout.changed:Connect(placePlate)
+HudLayout.changed:Connect(placeBar)
 Panels.onChanged(function()
-	task.delay(0.4, placePlate)
+	task.delay(0.4, placeBar)
 end)
-
-local badgeLabel = Instance.new("TextLabel")
-badgeLabel.Name = "Level"
-badgeLabel.BackgroundTransparency = 1
-badgeLabel.Size = UDim2.fromScale(1, 1)
-badgeLabel.TextColor3 = Color3.new(1, 1, 1)
-badgeLabel.TextSize = 18
-badgeLabel.ZIndex = badge.ZIndex + 1
-badgeLabel.Parent = badge
-Kit.text(badgeLabel)
--- the shield's point: the number sits in the round upper part
-;(badgeLabel:FindFirstChildWhichIsA("UIPadding") :: UIPadding).PaddingBottom = UDim.new(0, 4) -- (UI 2.0: a hexagon, the number sits in its middle)
-badgeLabel.TextScaled = true
-local badgeCap = Instance.new("UITextSizeConstraint")
-badgeCap.MaxTextSize = 30
-badgeCap.MinTextSize = 14
-badgeCap.Parent = badgeLabel
+levelLabel.RichText = true
+levelLabel.TextSize = 22
+levelLabel:SetAttribute("KitDisplay", true)
 
 -- ============================================
 -- LEVEL-UP POPUP (still transient)
@@ -163,7 +129,7 @@ end
 levelUpSound.SoundId = LevelingConstants.LEVEL_UP_SOUND_ID
 
 gui.Parent = playerGui
-task.defer(placePlate)
+task.defer(placeBar)
 
 -- ============================================
 -- STATE
@@ -340,8 +306,8 @@ local function refreshBarValues()
 	local nextLevelXp = (player:GetAttribute("NextLevelXP") :: number?) or 0
 	local level = (player:GetAttribute("Level") :: number?) or 1
 
-	badgeLabel.Text = tostring(level)
-	levelLabel.Text = if nextLevelXp > 0 then `{xp} / {nextLevelXp} XP` else "MAX"
+	local xpText = if nextLevelXp > 0 then `{xp} / {nextLevelXp} XP` else "MAX"
+	levelLabel.Text = `<font color="#FFD22E">LV {level}</font>    {xpText}`
 	-- NextLevelXP is 0 only at the cap, where a full bar is the right "maxed" read.
 	local fraction = if nextLevelXp > 0 then math.clamp(xp / nextLevelXp, 0, 1) else 1
 

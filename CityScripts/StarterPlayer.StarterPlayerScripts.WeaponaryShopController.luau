@@ -1235,8 +1235,8 @@ end)
 -- ============================================
 -- TRIGGER: button + keybind
 -- ============================================
-local inventoryGui = playerGui:WaitForChild("Custom Inventory")
-local weaponaryButton = inventoryGui:WaitForChild("weaponaryButton") :: ImageButton
+-- (UI 2.2: found in the inventory or TopBarGui, HudLayout.button: it moves to the top bar row)
+local weaponaryButton = require(ReplicatedStorage.UI:WaitForChild("HudLayout")).button("weaponaryButton") :: ImageButton
 weaponaryButton.MouseButton1Click:Connect(function()
 	if isOpen then
 		closeShop()

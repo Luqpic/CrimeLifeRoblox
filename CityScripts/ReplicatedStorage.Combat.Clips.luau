@@ -27,6 +27,21 @@ Clips.ids = {
 	-- (2026-12-11, Civilians/ryder_clips.py, uploaded as Player_CrimeCarry) the supply crate hugged at the chest between the
 	-- forearms, a slow two-beat bob (loop, arms only)
 	CrimeCarry = "rbxassetid://112042466464220",
+	-- Each carried supply its own (2026-12-19, Civilians/carry_clips.py, uploaded as Player_Carry* / Player_PickUp*; picker
+	-- "Own pick-up + own hold each"): the hold loops over the walk (arms and torso; the camera's the right arm only), the
+	-- pick-up plays once as the Tool arrives and ends on the hold's pose. The Tool's attribute CarryClip names the pair.
+	CarryBox = "rbxassetid://129816790142062", -- hugged at the chest, a light springy bob
+	CarryBarrel = "rbxassetid://96460472389793", -- hugged upright, leaned back, the weight rocked
+	CarryATM = "rbxassetid://132007898217272", -- hugged upright, straining, a heavy waddle
+	CarryGoldBar = "rbxassetid://113888906025307", -- across both palms, looked down at, a slow bob
+	CarryJewel = "rbxassetid://132168076821134", -- held close, hunched over it, glances over both shoulders
+	CarryCamera = "rbxassetid://119736903082722", -- the tripod camera on the right shoulder
+	PickUpBox = "rbxassetid://97388202437453", -- a squat, gripped by its sides, stood up with (1 s)
+	PickUpBarrel = "rbxassetid://131874204855469", -- a deep squat round it, a strained lift (1.3 s)
+	PickUpATM = "rbxassetid://100188873963720", -- yanked back off the wall, a stagger, steadied (1.5 s)
+	PickUpCamera = "rbxassetid://126179589677738", -- lifted high, swung onto the shoulder (1.2 s)
+	PickUpGoldBar = "rbxassetid://95325870430620", -- bent over the pile, a heave up (1.2 s)
+	PickUpJewel = "rbxassetid://124188216935892", -- a careful reach and lift, drawn in, a look round (1.2 s)
 	-- The finishers, round 3 (Blender, the animate-roblox-characters skill, uploaded 2026-12-02 night as Player_Crime*R3;
 	-- real joint limits, no clipping between the two): the wounded enemy's loop and three paired moves (the player's swing,
 	-- the enemy's fall; markers Impact / Impact1 / Impact2 and Kill, frames in Enemy.Scripts.Finishers.MOVES).
@@ -110,7 +125,19 @@ Clips.uses = {
 	Type = { "CrimeType", "DeviceBrowse" }, -- the computer hack, the safe keypad
 	Hack = { "DeviceBrowse" }, -- a phone in both hands: the camera hack, reading the hacked code (2026-12-08, with HeldProps' Phone)
 	PickUp = { "CrimePickUp", "RepairKneel" }, -- picking something up
+	-- a carry prompt held (UI 2.2, 2026-12-20, picker "Crouch and reach"): down to the thing and both hands on it, then
+	-- gripping and straining while the prompt fills; the kneel until CrimeReachDown / CrimeReachLoop are uploaded
+	ReachDown = { "CrimeReachDown", "RepairKneel" },
+	ReachLoop = { "CrimeReachLoop", "RepairLoop" },
 	Carry = { "CrimeCarry" }, -- (2026-12-11) a supply held in both arms in front while carried (InteractionAnimations)
+	-- (2026-12-19) a carry Tool's own pair, by its attribute CarryClip (InteractionAnimations.watchCarry; Carry above
+	-- for a Tool without one)
+	CarryBox = { "CarryBox" }, PickUpBox = { "PickUpBox" },
+	CarryBarrel = { "CarryBarrel" }, PickUpBarrel = { "PickUpBarrel" },
+	CarryATM = { "CarryATM" }, PickUpATM = { "PickUpATM" },
+	CarryGoldBar = { "CarryGoldBar" }, PickUpGoldBar = { "PickUpGoldBar" },
+	CarryJewel = { "CarryJewel" }, PickUpJewel = { "PickUpJewel" },
+	CarryCamera = { "CarryCamera" }, PickUpCamera = { "PickUpCamera" },
 	KneelDown = { "RepairKneel" }, -- safes, C4, lockpicks, deposit boxes: down first
 	KneelLoop = { "RepairLoop" }, -- then this while it lasts
 	Choker = { "CrimeChoke" }, -- the takedown, the player's side

@@ -904,8 +904,8 @@ require(ReplicatedStorage.UI:WaitForChild("Transitions")).bindFrame(panel, { pop
 -- access immediately"; picker "HUD column, box icon"): one tap opens this screen. Its hover and bounce come from
 -- HudButtonEffects like the other column buttons.
 task.spawn(function()
-	local inventory = player:WaitForChild("PlayerGui"):WaitForChild("Custom Inventory", 30)
-	local button = inventory and inventory:WaitForChild("cratesButton", 30) :: GuiButton?
+	-- (UI 2.2: found in the inventory or TopBarGui, HudLayout.button: it moves to the top bar row)
+	local button = require(ReplicatedStorage.UI:WaitForChild("HudLayout")).button("cratesButton", 30)
 	if not button then
 		return
 	end

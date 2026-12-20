@@ -79,7 +79,9 @@ end
 -- and add cinematic bars"; shared with the finisher camera 2026-12-02): every ScreenGui still showing but the bars, the
 -- notifications and the holder's own `keep`, Roblox's chat, player list, emotes and health, and the phone's thumbstick
 -- and jump. Exactly those come back when the last holder lets go.
-local KEEP = { CinematicBars = true, NotificationGui = true }
+-- DeathScreenGui (2026-12-20, developer: "Busted have no GUI"): a bust comes while the cuffed view holds every other GUI
+-- off, so the BUSTED banner played inside a switched-off ScreenGui; the death screen is never one of the "others".
+local KEEP = { CinematicBars = true, NotificationGui = true, DeathScreenGui = true }
 local CORE_TYPES = { Enum.CoreGuiType.Chat, Enum.CoreGuiType.PlayerList, Enum.CoreGuiType.EmotesMenu, Enum.CoreGuiType.Health }
 local hiders: { [string]: boolean } = {}
 local hidden: { guis: { ScreenGui }, core: { [Enum.CoreGuiType]: boolean }, touch: boolean } = { guis = {}, core = {}, touch = true }

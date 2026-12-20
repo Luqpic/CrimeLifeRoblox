@@ -15,6 +15,9 @@ Audio, images, decals and animation assets. Pipelines: [[Icon Pipeline]], [[Figm
 - **Symptom:** `PATCH /assets/v1/assets/<id>` with a new file answers 400 "Updating Audio is not supported yet".
 - **Fix:** upload the changed file as a new asset and re-point everything (`Art/Audio/upload_audio.py --update` does this and keeps the old id in `ids_replaced.json`; then `gen_luau.py`). [[2026-12-09 Sound Overhaul earshot Voices]]
 
+### PreloadAsync callbacks count content ids, not instances (2026-12-20)
+- A MeshPart gives 2 ids (mesh and texture), so counting callbacks overshot (2,348 of 1,708). Count the wanted ids once each (`finished[contentId]`). Sounds and animations held only as id strings must go in as Sound / Animation instances, or they load as images. [[70 Batches/2026-12-20 UI 2.2 Polish Top Bar Level Bar Edit Sync|2026-12-20 UI 2.2 Polish Top Bar Level Bar Edit Sync]]
+
 ### PreloadAsync on a sound id string fails as an image (2026-12-09)
 - **Symptom:** "ContentId: rbxassetid://... failed due to: Asset type does not match requested type" for sound ids every Play.
 - **Cause:** `ContentProvider:PreloadAsync({ "rbxassetid://..." })` fetches a bare string as an image.

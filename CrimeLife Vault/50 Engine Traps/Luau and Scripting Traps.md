@@ -279,3 +279,11 @@ A module's `task.spawn` runs in the calling script's context: when that Script i
 - **The plugin's require is cached:** after editing a ModuleScript, an Edit execute_luau require (and a unit run from there) can see the old copy; run suites in Play from a Script.
 - **Studio caches an animation's updated version:** `upload_anims.py --update` keeps the id, but the session still plays the old clip; a new id to check it at once.
 - **Blender EXACT booleans** can return nothing or a no-op on a body with self-touching parts: retry with the cutter nudged and `use_self`; never accept a result that lost most of the mesh. [[70 Batches/2026-12-19 Bug Round Tackle Cuffs Carry Crew Passive Car Doors|2026-12-19 Bug Round Tackle Cuffs Carry Crew Passive Car Doors]]
+
+## Studio tooling finds (2026-12-20)
+[[70 Batches/2026-12-20 UI 2.2 Polish Top Bar Level Bar Edit Sync|2026-12-20 UI 2.2 Polish Top Bar Level Bar Edit Sync]]
+- **HttpService refuses `127.0.0.1`** ("private/reserved IP") but allows `http://localhost:<port>` from Edit (HttpEnabled on). A Play client can reach neither.
+- **Moving Play instances to Edit:** serialize them in the client (SerializationService + EncodingService Base64) and `print` the result in 800-character chunks. Read the chunks back from the Studio log (longer lines are cut at about 920 characters), then let Edit fetch the file from localhost and `DeserializeInstancesAsync`.
+- **A requiring test run from `execute_luau`** gets fresh module copies. ProfileAdoption_Test failed 3 there (the hydrators had not bound) and passes as a server Script. Run the city suite as a temp Script.
+- **The repo can lag the place:** clips added in Studio and saved but never pulled are lost when the repo copy is pushed. Before pushing a script, compare it with the saved place using `tools/rbxl_sources.py`.
+

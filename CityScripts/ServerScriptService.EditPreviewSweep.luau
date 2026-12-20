@@ -7,6 +7,17 @@ local Players = game:GetService("Players")
 local ServerStorage = game:GetService("ServerStorage")
 local StarterGui = game:GetService("StarterGui")
 
+-- UI 2.2 (2026-12-20, developer: "Ensure to sync the designs from teh test play into teh edit mode studio"): the Edit
+-- viewport has no Roblox top bar, so a GUI inside the top-bar inset draws 58 px higher in Edit than in Play. Edit's HUD
+-- GUIs carry an Edit-only UIPadding "TopbarEditInset" (58 px top) that lines them up with Play; it goes here, at
+-- server start, before any PlayerGui is filled.
+for _, gui in StarterGui:GetChildren() do
+	local inset = gui:FindFirstChild("TopbarEditInset")
+	if inset and inset:IsA("UIPadding") then
+		inset:Destroy()
+	end
+end
+
 local folder = ServerStorage:FindFirstChild("EditPreviews") or Instance.new("Folder")
 folder.Name = "EditPreviews"
 folder.Parent = ServerStorage

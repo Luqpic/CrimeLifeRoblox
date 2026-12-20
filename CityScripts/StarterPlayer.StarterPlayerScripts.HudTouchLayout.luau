@@ -3,10 +3,10 @@
 
 	UI 2.1 (2026-12-20, developer: "The layout is too cluttered, I thought about havig to utilise teh space like this", a
 	reference image; picks in 90 Reference/Original Prompts/Tycoon/2026-12-20 Full Redesign Layout and Font Sync):
-	  top centre   three big labelled buttons: STORE (yellow), WEAPONS (sky), CRATES (grape)
+	  top bar      (UI 2.2) STORE (yellow), WEAPONS (sky), CRATES (grape) in Roblox's top bar row, after the day clock
 	  left         a two-column grid of labelled tiles under the featured-pass ticket: PROFILE, CREW, GARAGE, MAP,
 	               SETTINGS, then ADMIN for admins
-	  bottom left  the cash stack (LevelingHud places the badge and XP bar; the cash chip is placed here)
+	  top right    (UI 2.2) the cash chip under the minimap
 	  Touch        (phones and tablets) the tiles fold into one MENU button top left: a tap opens them as a 4 x 2 grid on a
 	               panel, each popping in a beat after the last; MENU, a tile, or a window opening folds it again. The top
 	               buttons stay. 2026-12-01: developer, "I don't want to crowd teh screen ... mobile and tablet players".
@@ -95,10 +95,11 @@ local function word(b: GuiObject, text: string, top: boolean)
 	label.Text = text
 	label.ZIndex = b.ZIndex + 2
 	if top then
-		label.AnchorPoint = Vector2.new(0, 0.5)
-		label.Position = UDim2.new(0.3, 0, 0.5, -3)
-		label.Size = UDim2.new(0.66, 0, 0.6, 0)
-		label.TextSize = 32
+		-- (UI 2.2: a 44 px top-bar button; the word fills what the icon leaves, on the face above the lip)
+		label.AnchorPoint = Vector2.new(0, 0)
+		label.Position = UDim2.new(0, 0, 0, 0)
+		label.Size = UDim2.new(1, 0, 1, 0)
+		label.TextSize = 22
 	else
 		label.AnchorPoint = Vector2.new(0.5, 1)
 		label.Position = UDim2.new(0.5, 0, 1, -7)
@@ -108,7 +109,12 @@ local function word(b: GuiObject, text: string, top: boolean)
 	Kit.text(label)
 	local pad = label:FindFirstChildWhichIsA("UIPadding")
 	if pad then
-		pad.PaddingLeft, pad.PaddingRight, pad.PaddingTop, pad.PaddingBottom = UDim.new(), UDim.new(), UDim.new(), UDim.new()
+		-- top: the icon's column on the left, the face above the lip (the art's lower 0.13 is lip and shadow); tile: none
+		pad.PaddingLeft = UDim.new(if top then 0.31 else 0, 0)
+		pad.PaddingRight = UDim.new(if top then 0.06 else 0, 0)
+		pad.PaddingTop = UDim.new(0, if top then 2 else 0)
+		pad.PaddingBottom = UDim.new(0, if top then 8 else 0)
+		Kit.ink(label)
 	end
 	-- (a tile word shrinks to fit: "SETTINGS" on a phone-sized tile)
 	local fit = label:FindFirstChildWhichIsA("UITextSizeConstraint")
@@ -146,7 +152,7 @@ local function face(b: GuiObject, piece: string, text: string, iconName: string,
 		if top then
 			icon.AnchorPoint = Vector2.new(0, 0.5)
 			icon.Position = UDim2.new(0.05, 0, 0.5, -3)
-			icon.Size = UDim2.fromScale(0.24, 0.76)
+			icon.Size = UDim2.fromScale(0.24, 0.86)
 		else
 			icon.AnchorPoint = Vector2.new(0.5, 0)
 			icon.Position = UDim2.new(0.5, 0, 0.07, 0)
@@ -222,19 +228,41 @@ local function layoutGrid()
 	end
 end
 
+-- UI 2.2 (2026-12-20): the three sit in Roblox's top bar row, after the day clock (UI.HudLayout.topButtons); their gui
+-- ignores the top bar inset there, so they are placed in a gui of their own (TopBarGui) that keeps them clear of the
+-- HUD's ClusterScale and slides with the HUD (UI.Panels HUD list).
+local topGui: ScreenGui? = nil
+local function topBar(): ScreenGui
+	if topGui and topGui.Parent then
+		return topGui
+	end
+	local g = playerGui:FindFirstChild("TopBarGui") :: ScreenGui?
+	if not g then
+		local n = Instance.new("ScreenGui")
+		n.Name = "TopBarGui"
+		n.ResetOnSpawn = false
+		n.IgnoreGuiInset = true
+		n.ScreenInsets = Enum.ScreenInsets.None
+		n.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+		n.DisplayOrder = 3
+		n.Parent = playerGui
+		g = n
+	end
+	topGui = g
+	return g :: ScreenGui
+end
+
 local function layoutTop()
+	local size, slots = HudLayout.topButtons()
 	for i, spec in TOP do
-		local b = inventory:FindFirstChild(spec[1])
+		local b = inventory:FindFirstChild(spec[1]) or (topGui and topGui:FindFirstChild(spec[1]))
 		if b and b:IsA("GuiObject") then
-			face(b, spec[2], spec[3], spec[4], true)
-			local k = HudLayout.topScale() / HudLayout.chainScale(inventory)
-			b.Size = UDim2.fromOffset(math.round(HudLayout.TOP.X * k), math.round(HudLayout.TOP.Y * k))
-			HudLayout.place(b, HudLayout.topButton(i))
-			local w = b:FindFirstChild("Word") :: TextLabel?
-			local fit = w and w:FindFirstChildWhichIsA("UITextSizeConstraint")
-			if fit then
-				fit.MaxTextSize = math.max(14, math.round(32 * HudLayout.topScale()))
+			if b.Parent ~= topBar() then
+				b.Parent = topBar()
 			end
+			face(b, spec[2], spec[3], spec[4], true)
+			b.Size = UDim2.fromOffset(size.X, size.Y)
+			HudLayout.place(b, slots[i])
 		end
 	end
 end
@@ -416,9 +444,8 @@ local function placeCash()
 	if not cash then
 		return
 	end
-	local plate = HudLayout.plate()
 	-- the chip art is 236 x 56 at scale 1 (the HUD's ClusterScale scales it with the column): the coin on the left, the
-	-- amount filling the rest, the CASH caption hidden (the coin says it)
+	-- amount filling the rest, the CASH caption hidden (the coin says it). UI 2.2: under the minimap, top right.
 	cash.Size = UDim2.fromOffset(HudLayout.CHIP.X, HudLayout.CHIP.Y)
 	local icon = cash:FindFirstChild("icon") :: GuiObject?
 	if icon then
@@ -437,7 +464,7 @@ local function placeCash()
 	if caption then
 		caption.Visible = false
 	end
-	HudLayout.place(cash, plate.cash)
+	HudLayout.place(cash, HudLayout.cash())
 end
 
 local function apply()
@@ -492,4 +519,14 @@ end)
 if playerGui:FindFirstChild("AdminHudGui") then
 	task.spawn(watchAdmin, playerGui.AdminHudGui)
 end
+-- the day clock arrives and sizes after this script: the buttons follow its right end
+task.spawn(function()
+	local clock = playerGui:WaitForChild("DayClock", 30)
+	local pill = clock and clock:WaitForChild("Pill", 5)
+	if pill and pill:IsA("GuiObject") then
+		pill:GetPropertyChangedSignal("AbsoluteSize"):Connect(HudLayout.refresh)
+		pill:GetPropertyChangedSignal("AbsolutePosition"):Connect(HudLayout.refresh)
+		HudLayout.refresh()
+	end
+end)
 task.delay(1, apply)

@@ -170,7 +170,7 @@ function TurfLook.build(info: Instance, parent: Instance): Look?
 	board.AlwaysOnTop = true
 	board.LightInfluence = 0
 	board.MaxDistance = 2500
-	board.Size = UDim2.fromOffset(130, TurfLook.BADGE + TurfLook.LABEL + 8)
+	board.Size = UDim2.fromOffset(160, TurfLook.BADGE + TurfLook.LABEL + 18)
 	board.Parent = top
 	local badge = Instance.new("Frame")
 	badge.Name = "Badge"
@@ -183,8 +183,14 @@ function TurfLook.build(info: Instance, parent: Instance): Look?
 	round.CornerRadius = UDim.new(1, 0)
 	round.Parent = badge
 	local ring = Instance.new("UIStroke")
-	ring.Thickness = 2
+	ring.Thickness = 3
 	ring.Parent = badge
+	local rim = Instance.new("UIStroke") -- (the kit's dark outline round the colour ring)
+	rim.Name = "Rim"
+	rim.Thickness = 5
+	rim.Color = Color3.fromRGB(14, 16, 34)
+	rim.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	rim.Parent = image
 	local image = Instance.new("ImageLabel")
 	image.Name = "Logo"
 	image.BackgroundTransparency = 1
@@ -195,17 +201,20 @@ function TurfLook.build(info: Instance, parent: Instance): Look?
 	image.Parent = badge
 	local imageRound = round:Clone()
 	imageRound.Parent = image
+	-- UI 2.2 (2026-12-20, developer: "The turf GUI should sync with the otehr billboard GUI designs"): the name on a kit
+	-- plate in Luckiest Guy with the ink outline (UI.Kit through KitMap "Billboard:TurfBoard", as the quest givers' and
+	-- the upload labels'), the ring thick like the kit's rims
 	local label = Instance.new("TextLabel")
 	label.Name = "Label"
 	label.BackgroundTransparency = 1
 	label.AnchorPoint = Vector2.new(0.5, 1)
 	label.Position = UDim2.fromScale(0.5, 1)
-	label.Size = UDim2.new(1, 0, 0, TurfLook.LABEL + 4)
-	label.FontFace = UITheme.Font.UI
+	label.AutomaticSize = Enum.AutomaticSize.X
+	label.Size = UDim2.fromOffset(0, TurfLook.LABEL + 12)
+	label.FontFace = Font.new("rbxasset://fonts/families/LuckiestGuy.json")
 	label.TextSize = TurfLook.LABEL
-	label.TextStrokeTransparency = 0.35
-	label.TextStrokeColor3 = UITheme.Color.deep
-	label.TextTruncate = Enum.TextTruncate.AtEnd
+	label.TextStrokeTransparency = 1
+	label:SetAttribute("KitDisplay", true)
 	label.Parent = board
 
 	model.Parent = parent

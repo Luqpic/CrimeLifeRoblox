@@ -259,7 +259,10 @@ function IconFx.label(button: GuiButton, text: string, side: string?)
 	local tip: TextLabel? = nil
 	local function show()
 		local l = layer()
-		if not l or not button.Visible then
+		-- (UI 2.2, 2026-12-20: a button whose word went onto its face drops its HoverLabel, and its tip goes with it; the
+		-- developer: "Remove the" CREW pill beside the CREW tile)
+		local asked = button:GetAttribute("HoverLabel")
+		if not l or not button.Visible or typeof(asked) ~= "string" or asked == "" then
 			return
 		end
 		if not tip then

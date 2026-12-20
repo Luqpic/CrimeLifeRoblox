@@ -216,8 +216,8 @@ end
 Effects.bindClose(closeButton)
 closeButton.MouseButton1Click:Connect(close)
 
-local inventoryGui = playerGui:WaitForChild("Custom Inventory")
-local storeButton = inventoryGui:WaitForChild("gamepassButton") :: GuiButton
+-- (UI 2.2: found in the inventory or TopBarGui, HudLayout.button: it moves to the top bar row)
+local storeButton = require(UI:WaitForChild("HudLayout")).button("gamepassButton") :: GuiButton
 Sounds.bind(storeButton)
 storeButton.Activated:Connect(open)
 

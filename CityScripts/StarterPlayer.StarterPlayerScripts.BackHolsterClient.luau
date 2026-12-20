@@ -77,6 +77,9 @@ local FADE_IN = { drawHip = 0, holsterHip = 0.15 }
 -- the back draw plays DRAW_SPEED x: the hand at the back GRAB s in, in front DRAW_END s in (the clip's 0.18 / 0.55 s)
 local DRAW_SPEED = 1.6
 local GRAB, DRAW_END, PUT_END = 0.18 / DRAW_SPEED, 0.55 / DRAW_SPEED, 0.25
+-- every put-away plays PUT_SPEED x (UI 2.2, 2026-12-20, developer: "The dequip button is aniamtion is slow"; picker "The
+-- character putting it away"): the clip, the weapon riding the hand to the back and the hip copy's let-go all keep step
+local PUT_SPEED = 1.8
 
 -- OBT's equip sounds (SFX Equip.<kind>, Roblox's Pro Sound Effects library)
 local SOUNDS = {
@@ -152,7 +155,7 @@ end
 local tracks = setmetatable({}, { __mode = "k" }) :: { [Animator]: { [string]: AnimationTrack } }
 local fading = setmetatable({}, { __mode = "k" }) :: { [AnimationTrack]: {} }
 -- fade: stop with this fade that many seconds before the clip's end (a melee draw into the Idle, a put-away into rest)
-local function clip(character: Model, which: string?, id: string?, fade: number?)
+local function clip(character: Model, which: string?, id: string?, fade: number?, speed: number?)
 	if character ~= player.Character then
 		return
 	end
@@ -217,16 +220,21 @@ local function clip(character: Model, which: string?, id: string?, fade: number?
 	if not tr then
 		return
 	end
+	local sp = speed or (if which == "draw" then DRAW_SPEED else 1)
 	pcall(function()
-		if id then -- a row's clip: 1x to its end (a gun's draw lands in the category's Hold)
-			tr:Play(0.05, 1, 1)
+		if id then -- a row's clip: to its end (a gun's draw lands in the category's Hold)
+			tr:Play(0.05, 1, sp)
 		else
-			tr:Play(FADE_IN[which] or 0.08, 1, if which == "draw" then DRAW_SPEED else 1)
+			tr:Play(FADE_IN[which] or 0.08, 1, sp)
 		end
 	end)
 	local stopAt, stopFade = STOP_AT[which], FADE_OUT[which]
+	if stopAt and which ~= "draw" then
+		stopAt /= sp
+	end
 	if id then
-		stopAt, stopFade = if fade and tr.Length > fade then tr.Length - fade else nil, fade
+		local length = tr.Length / sp
+		stopAt, stopFade = if fade and length > fade then length - fade else nil, fade
 	end
 	if stopAt then
 		local token = {}
@@ -326,7 +334,7 @@ local function putAway(c: Model, tool: Tool)
 		return
 	end
 	local row = clipsOf(tool)
-	clip(c, "holster", row and row.HolsterBack, PUT_FADE)
+	clip(c, "holster", row and row.HolsterBack, PUT_FADE, PUT_SPEED)
 	local hand, torso = c:FindFirstChild("RightHand") :: BasePart?, c:FindFirstChild("UpperTorso") :: BasePart?
 	local att = hand and hand:FindFirstChild("RightGripAttachment") :: Attachment?
 	local root = m.PrimaryPart
@@ -337,8 +345,8 @@ local function putAway(c: Model, tool: Tool)
 	end
 	stopSlide(c)
 	-- with a put-away clip the weapon rides the hand and settles onto the back in the last 0.15 s before the let-go
-	local stow = if row and row.BackStow then row.BackStow else PUT_END
-	local from = if row and row.BackStow then math.max(stow - 0.15, 0) else 0
+	local stow = (if row and row.BackStow then row.BackStow else PUT_END) / PUT_SPEED
+	local from = if row and row.BackStow then math.max(stow - 0.15 / PUT_SPEED, 0) else 0
 	local grip, t0 = tool.Grip, os.clock()
 	busy[c] = RunService.PreRender:Connect(function()
 		local k = os.clock() - t0
@@ -512,10 +520,10 @@ local function watch(c: Model)
 			local row = clipsOf(x)
 			local own = row and row.HolsterHip
 			if copy then -- (with its own put-away clip the copy rides the hand down to the holster)
-				pocketIn(c, x, copy, if own then row.HipStow else POCKET_IN)
+				pocketIn(c, x, copy, (if own then row.HipStow else POCKET_IN) / PUT_SPEED)
 			end
 			if c == player.Character then
-				clip(c, "holsterHip", own, if own then PUT_FADE else nil)
+				clip(c, "holsterHip", own, if own then PUT_FADE else nil, PUT_SPEED)
 			end
 		end)
 	end)

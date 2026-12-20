@@ -29,7 +29,11 @@ local command = ReplicatedStorage.Crew:WaitForChild("CrewCommand") :: RemoteEven
 local NEAR = 200
 local SLOTS = 5
 -- the strip's width: 272 since the level chip (2026-12-11) took 36 px before the name (was 240; the name keeps its 120)
-local W = 272
+-- UI 2.2 (2026-12-20, developer: "The crew side GUI looks cluttered, rework it to give its own space"): 280 wide, a card
+-- 58 tall in two clear rows (LV chip + name over the doing word, kind + health bar), the keys as small caps on the
+-- orders' corners.
+local W = 280
+local CARD_H = 58
 local me = Players.LocalPlayer
 
 local gui = Instance.new("ScreenGui")
@@ -69,7 +73,7 @@ local function orderButton(name: string, text: string, key: string, colour: stri
 	b.Name = name
 	buttons += 1
 	b.LayoutOrder = buttons
-	b.Size = UDim2.fromOffset(76, 40)
+	b.Size = UDim2.fromOffset(88, 40)
 	b.Text = text
 	b.TextSize = 15
 	b.Font = Enum.Font.GothamBlack
@@ -79,13 +83,22 @@ local function orderButton(name: string, text: string, key: string, colour: stri
 	b.Parent = header
 	local k = Instance.new("TextLabel")
 	k.Name = "Key"
-	k.BackgroundTransparency = 1
-	k.Size = UDim2.new(1, 0, 0, 12)
-	k.Position = UDim2.new(0, 0, 1, -13)
+	k:SetAttribute("KitSkip", true)
+	k.AnchorPoint = Vector2.new(0.5, 0.5)
+	k.Position = UDim2.fromOffset(4, -3) -- (pokes out above the corner, clear of the word)
+	k.Size = UDim2.fromOffset(18, 18)
+	k.BackgroundColor3 = Color3.fromRGB(24, 28, 52)
 	k.Text = key
-	k.TextSize = 10
-	k.Font = Enum.Font.GothamBold
+	k.TextSize = 13
+	k.FontFace = Font.new(Kit.DISPLAY)
 	k.TextColor3 = Color3.fromRGB(255, 210, 90)
+	k.ZIndex = 5
+	Instance.new("UICorner", k).CornerRadius = UDim.new(0, 5)
+	local ks = Instance.new("UIStroke")
+	ks.Color = Kit.OUTLINE
+	ks.Thickness = 1.5
+	ks.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	ks.Parent = k
 	k.Parent = b
 	pcall(Kit.skin, b, colour, {})
 	pcall(Kit.text, b)
@@ -116,7 +129,7 @@ local cards: { Card } = {}
 for i = 1, SLOTS do
 	local f = Instance.new("Frame")
 	f.Name = "Member" .. i
-	f.Size = UDim2.fromOffset(W, 46)
+	f.Size = UDim2.fromOffset(W, CARD_H)
 	f.BackgroundColor3 = Color3.fromRGB(24, 28, 52)
 	f.BackgroundTransparency = 0.15
 	f.LayoutOrder = 1 + i
@@ -126,8 +139,8 @@ for i = 1, SLOTS do
 	local stripe = Instance.new("Frame")
 	stripe.Name = "Kind"
 	stripe.BorderSizePixel = 0
-	stripe.Size = UDim2.new(0, 5, 1, -12)
-	stripe.Position = UDim2.fromOffset(7, 6)
+	stripe.Size = UDim2.new(0, 5, 1, -16)
+	stripe.Position = UDim2.fromOffset(8, 7)
 	stripe.Parent = f
 	local function label(name: string, x: number, y: number, w: number, size: number, align: Enum.TextXAlignment): TextLabel
 		local l = Instance.new("TextLabel")
@@ -151,37 +164,39 @@ for i = 1, SLOTS do
 	local chip = Instance.new("TextLabel")
 	chip.Name = "Level"
 	chip:SetAttribute("KitSkip", true)
-	chip.Position = UDim2.fromOffset(18, 5)
-	chip.Size = UDim2.fromOffset(32, 15)
+	chip.Position = UDim2.fromOffset(20, 7)
+	chip.Size = UDim2.fromOffset(40, 20)
 	chip.BorderSizePixel = 0
-	chip.FontFace = Font.new(Kit.FONT, Enum.FontWeight.Bold)
-	chip.TextSize = 11
+	chip.FontFace = Font.new(Kit.DISPLAY)
+	chip.TextSize = 14
 	chip.TextColor3 = Color3.fromRGB(26, 22, 34)
 	chip.Parent = f
 	local chipCorner = Instance.new("UICorner")
 	chipCorner.CornerRadius = UDim.new(0, 5)
 	chipCorner.Parent = chip
 	-- (Kit.text pads 8 px a side: the text starts 4 px after the chip and has 114 px, where FOLLOWING begins)
-	local name = label("Name", 46, 5, 130, 14, Enum.TextXAlignment.Left)
-	local kind = label("Class", 18, 21, 90, 10, Enum.TextXAlignment.Left)
-	local state = label("Doing", 142, 5, 108, 12, Enum.TextXAlignment.Right)
+	local name = label("Name", 60, 6, 130, 18, Enum.TextXAlignment.Left)
+	local kind = label("Class", 12, 31, 96, 13, Enum.TextXAlignment.Left)
+	local state = label("Doing", 176, 7, 100, 14, Enum.TextXAlignment.Right)
 	local track = Instance.new("Frame")
 	track.Name = "Health"
 	track.BorderSizePixel = 0
 	track.BackgroundColor3 = Color3.fromRGB(12, 14, 28)
-	track.Position = UDim2.fromOffset(142, 26)
-	track.Size = UDim2.fromOffset(108, 8)
+	track.Position = UDim2.fromOffset(112, 34)
+	track.Size = UDim2.fromOffset(136, 10)
+	Instance.new("UICorner", track).CornerRadius = UDim.new(1, 0)
 	track.Parent = f
 	local fill = Instance.new("Frame")
 	fill.Name = "Fill"
 	fill.BorderSizePixel = 0
 	fill.BackgroundColor3 = Color3.fromRGB(150, 230, 90)
 	fill.Size = UDim2.fromScale(1, 1)
+	Instance.new("UICorner", fill).CornerRadius = UDim.new(1, 0)
 	fill.Parent = track
 	local dot = Instance.new("Frame")
 	dot.Name = "Ability"
-	dot.Size = UDim2.fromOffset(8, 8)
-	dot.Position = UDim2.fromOffset(256, 27)
+	dot.Size = UDim2.fromOffset(12, 12)
+	dot.Position = UDim2.fromOffset(256, 33)
 	dot.BorderSizePixel = 0
 	dot.Parent = f
 	local corner = Instance.new("UICorner")
@@ -191,8 +206,8 @@ for i = 1, SLOTS do
 	xpTrack.Name = "Xp"
 	xpTrack.BorderSizePixel = 0
 	xpTrack.BackgroundColor3 = Color3.fromRGB(52, 58, 96) -- (lighter than the card: an empty line still reads)
-	xpTrack.Position = UDim2.fromOffset(18, 39)
-	xpTrack.Size = UDim2.fromOffset(W - 26, 3)
+	xpTrack.Position = UDim2.fromOffset(20, 49)
+	xpTrack.Size = UDim2.fromOffset(W - 32, 3)
 	xpTrack.Parent = f
 	local xp = Instance.new("Frame")
 	xp.Name = "Fill"
@@ -213,15 +228,25 @@ local function layout()
 	-- a touch screen: under MENU and the cash readout, buttons kept at a 44 px touch target (never moved while the HUD
 	-- is away: UI.Panels slides it back to where it was)
 	if not Panels.hudAway() then
-		-- UI 2.0 (2026-12-19, board 03): under the player plate (UI.HudLayout)
+		-- UI 2.2 (2026-12-20, developer: "move them at teh bottom corner"; picker "Bottom left PC, top left phone"): the
+		-- strip grows up from the bottom left corner on PC (the orders under the cards, by the edge), under MENU on touch
 		HudLayout.place(root, HudLayout.crew())
+		header.LayoutOrder = if touch then 0 else 100
+		status.LayoutOrder = if touch then 1 else 99
 	end
 	local h = if touch then math.max(40, 44 / scale.Scale) else 40
 	for _, b in { attackButton, regroupButton, holdButton } do
-		b.Size = UDim2.fromOffset(76, h)
+		b.Size = UDim2.fromOffset(88, h)
 		local key = b:FindFirstChild("Key") :: TextLabel?
 		if key then
 			key.Visible = not touch
+		end
+		-- the word clear of the key cap at the top left (UI 2.2: the cap sat over the A of ATTACK and the R of REGROUP)
+		local word = b:FindFirstChild("KitText") :: TextLabel? -- (Kit.skin draws the word on this child)
+		local pad = word and word:FindFirstChildWhichIsA("UIPadding")
+		if pad then
+			pad.PaddingLeft = UDim.new(0, if touch then 4 else 16)
+			pad.PaddingRight = UDim.new(0, 4)
 		end
 	end
 	header.Size = UDim2.fromOffset(W, h)
@@ -230,6 +255,7 @@ layout()
 UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(layout)
 me:GetAttributeChangedSignal("DebugTouchLayout"):Connect(layout)
 Workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(layout)
+HudLayout.changed:Connect(layout)
 
 ------------------------------------------------------------------------------------------------ orders
 local saidUntil = 0
@@ -404,6 +430,7 @@ while true do
 		end
 	end
 	header.Visible = any
+	HudLayout.setCrewTop(if any and not HudLayout.isTouch() then root.AbsolutePosition.Y else nil)
 	if os.clock() > saidUntil then
 		status.Visible = false
 	end

@@ -19,7 +19,7 @@ local Panels = require(ReplicatedStorage.UI:WaitForChild("Panels"))
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
-local inventoryGui = playerGui:WaitForChild("Custom Inventory")
+local HudLayout = require(ReplicatedStorage.UI:WaitForChild("HudLayout"))
 
 local BUTTONS = {
 	"crewButton", -- crew B4 (2026-12-06): the crew menu (CrewGui.CrewController opens it)
@@ -77,7 +77,7 @@ end
 
 for _, name in BUTTONS do
 	task.spawn(function()
-		local button = inventoryGui:WaitForChild(name, 10)
+		local button = HudLayout.button(name, 10) -- (UI 2.2: the top three sit in TopBarGui)
 		if button and button:IsA("GuiButton") then
 			bind(button)
 		end

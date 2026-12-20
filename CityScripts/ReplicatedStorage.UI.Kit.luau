@@ -626,6 +626,65 @@ function Kit.font(label: TextLabel | TextButton | TextBox)
 	end
 end
 
+-- Luckiest Guy draws its capitals 0.14 of the text size above the middle of the line (measured 2026-12-20 in Studio at
+-- 100 px: the H's middle 14 px over the box's; Fredoka One sits within 1 px). So every display label looked high on its
+-- button or header (developer, 2026-12-20: "The labels for each button or header, they are not vertically aligned in teh
+-- center"). Kit.ink moves the text down by that much through its UIPadding (top + d, bottom - d: the box keeps its
+-- height, so scaled text keeps its size). The shift is remembered in the attribute KitInk (d, the top and the bottom it
+-- left), so a later write by anyone (a script zeroing the padding) is read as the new base and shifted again.
+Kit.INK = 0.14
+local function inkBase(label: Instance, p: UIPadding): (number, number)
+	local st = label:GetAttribute("KitInk")
+	local top, bottom = p.PaddingTop.Offset, p.PaddingBottom.Offset
+	if typeof(st) == "Vector3" and top == st.Y and bottom == st.Z then
+		return top - st.X, bottom + st.X
+	end
+	return top, bottom
+end
+function Kit.ink(label: TextLabel | TextButton | TextBox)
+	local p = label:FindFirstChildWhichIsA("UIPadding")
+	if not p or label:IsA("TextBox") then
+		return
+	end
+	local top, bottom = inkBase(label, p)
+	local d = 0
+	if label.FontFace.Family == Kit.DISPLAY then
+		local fit = label:FindFirstChildWhichIsA("UITextSizeConstraint")
+		local cap = if label.TextScaled and fit then fit.MaxTextSize else label.TextSize
+		local size = if label.TextBounds.Y > 0 then math.min(label.TextBounds.Y, cap) else cap
+		d = math.round(Kit.INK * size)
+	end
+	if p.PaddingTop.Offset ~= top + d or p.PaddingBottom.Offset ~= bottom - d then
+		p.PaddingTop = UDim.new(p.PaddingTop.Scale, top + d)
+		p.PaddingBottom = UDim.new(p.PaddingBottom.Scale, bottom - d)
+	end
+	label:SetAttribute("KitInk", Vector3.new(d, top + d, bottom - d))
+end
+local function watchInk(label: TextLabel | TextButton | TextBox)
+	if not once(label, "ink") then
+		return
+	end
+	local queued = false
+	local function later()
+		if not queued then
+			queued = true
+			task.defer(function()
+				queued = false
+				if label.Parent then
+					Kit.ink(label)
+				end
+			end)
+		end
+	end
+	label:GetPropertyChangedSignal("TextBounds"):Connect(later)
+	label:GetPropertyChangedSignal("FontFace"):Connect(later)
+	local p = label:FindFirstChildWhichIsA("UIPadding")
+	if p then
+		p:GetPropertyChangedSignal("PaddingTop"):Connect(later)
+		p:GetPropertyChangedSignal("PaddingBottom"):Connect(later)
+	end
+end
+
 function Kit.text(label: TextLabel | TextButton | TextBox)
 	if label:GetAttribute("KitSkip") then
 		return
@@ -679,6 +738,8 @@ function Kit.text(label: TextLabel | TextButton | TextBox)
 		((label:FindFirstChild("KitStroke") or label:FindFirstChildWhichIsA("UIStroke")) :: UIStroke).Thickness = 0
 	end
 	pad(label)
+	Kit.ink(label)
+	watchInk(label)
 	local stroke = label:FindFirstChild("KitStroke") :: UIStroke?
 	if stroke and once(label, "stroke") then
 		label:GetPropertyChangedSignal("TextTransparency"):Connect(function()
@@ -711,9 +772,11 @@ local function liftText(o: GuiObject, label: TextLabel)
 		return -- (an icon tile places its own label: iconTile)
 	end
 	local shift = lipShift(o:GetAttribute("KitPiece"))
-	local top = padding.PaddingTop.Offset
+	local top = inkBase(label, padding)
 	local extra = if shift then math.floor(2 * shift * (skin :: ImageLabel).SliceScale + 0.5) else 0
+	padding.PaddingTop = UDim.new(0, top)
 	padding.PaddingBottom = UDim.new(0, top + extra)
+	Kit.ink(label)
 end
 
 -- Icon tiles (2026-12-08 evening, developer: "It looks very cluttered. I'd prefer we have icons"): an element with a
@@ -753,6 +816,7 @@ local function iconTile(o: GuiObject, label: TextLabel)
 		if padding then
 			padding.PaddingLeft, padding.PaddingRight = UDim.new(0, 1), UDim.new(0, 1)
 			padding.PaddingTop, padding.PaddingBottom = UDim.new(), UDim.new()
+			Kit.ink(label)
 		end
 	end
 end
@@ -1163,6 +1227,7 @@ function Kit.window(frame: GuiObject, colour: string, title: string | TextLabel,
 	local pad = label:FindFirstChildWhichIsA("UIPadding")
 	if pad then
 		pad.PaddingLeft, pad.PaddingRight, pad.PaddingTop, pad.PaddingBottom = UDim.new(), UDim.new(), UDim.new(), UDim.new()
+		Kit.ink(label)
 	end
 	for _, h in options.hide or {} do
 		if h:IsA("GuiObject") then

@@ -1,7 +1,7 @@
 ---
 type: trap
 tags: [trap, ui, layout, gui]
-updated: 2026-12-19
+updated: 2026-12-20
 sources: ["CLAUDE.md (Known traps)", "70 Batches/FPS System/*.md and 70 Batches/Robbery System/*.md (cited per trap)", "OBT Vault/50 Engine Traps/UI Layout Traps.md (generic traps)"]
 ---
 
@@ -268,6 +268,17 @@ With `TextWrapped`, a word wider than the box is split across lines: the admin C
 - **Studio's HttpService refuses `127.0.0.1` but accepts `localhost`** (2026-12-19, this window): push mirrors with `http://localhost:8774/...`.
 - **A display font runs wider.** Swapping Fredoka One for Luckiest Guy clipped 7 tiny map pins and several crate buttons; display labels now carry `Kit.fitText` (TextScaled under a 14 px floor) and small pin words stay in Fredoka (`KitBodyText`).
 - **An `execute_luau` require is its own module copy.** Overriding `HudLayout.isTouch` from it changed nothing in the live scripts; use the player attribute `DebugTouchLayout` to switch layouts in Play.
+
+## UI 2.2 finds (2026-12-20)
+[[70 Batches/2026-12-20 UI 2.2 Polish Top Bar Level Bar Edit Sync|2026-12-20 UI 2.2 Polish Top Bar Level Bar Edit Sync]]
+- **Luckiest Guy sits high in its box:** its ink is about 0.14 x TextSize above centre. `TextYAlignment` and `LineHeight` do not fix it. Shift the label down through its UIPadding, as `Kit.ink` does.
+- **Kit.skin draws the word on a `KitText` child:** padding the button itself moves nothing, so pad `KitText`.
+- **Moving a HUD button to another ScreenGui breaks every `WaitForChild` on its old parent:** the window it opens never wires up. Find it through `HudLayout.button`.
+- **Edit has no top bar:** in Edit, `GuiService:GetGuiInset()` and `TopbarInset` are 0, so a gui inside the inset draws 58 px higher than in Play. An Edit-only UIPadding fixes the preview: 58 / the gui's UIScale, because UIScale scales padding too.
+- **Copying a Play snapshot onto Edit GUIs:**
+  - A snapshot brings run-time children: hotbar slots, the MAP / SETTINGS tiles, robbery pins. Copy properties by path; add children only where the script finds or makes them (Word, IconScale, CountPop, HoverPop).
+  - A `Visible = false` set in Edit on a button that Play moves elsewhere stays hidden in Play.
+- **A capture's TextScaled word keeps its `MaxTextSize` cap in Edit:** the cap already counts in on-screen pixels under the UIScale. Dividing it by the scale doubled the word.
 
 ## UI 2.1 finds (2026-12-20)
 - **Images over 1,024 px are downscaled on upload, so a 9-slice drawn at 4x for a 300-unit piece (1,200 px) shifts.** SliceCenter is in the original pixels; after Roblox shrinks the texture the centre rect lands short and the bar draws narrow with a dark gap. Keep every piece's 4x render at or under 1,024 px (header art redrawn 240 x 72, tickets 250 x 100).

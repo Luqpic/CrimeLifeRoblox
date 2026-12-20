@@ -41,7 +41,8 @@ local HUD: { [string]: { except: { [string]: boolean }? } } = {
 	-- left", and was left sticking out behind the crew menu that button opens)
 	CrewFightGui = {},
 	CrewStripGui = {}, -- (the crew strip, 2026-12-10, developer: "Hide teh Crew HUD when you are in otehr menus")
-	HudFeaturedGui = {}, -- (UI 2.1, 2026-12-20: the featured-pass ticket, the crate medallion, the owned perks)
+	HudFeaturedGui = {}, -- (UI 2.1, 2026-12-20: the featured-pass ticket and the owned perks)
+	TopBarGui = {}, -- (UI 2.2, 2026-12-20: STORE, WEAPONS, CRATES in Roblox's top bar row, HudTouchLayout)
 }
 local HUD_OUT = TweenInfo.new(0.24, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
 local HUD_IN = TweenInfo.new(0.34, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)

@@ -2,10 +2,11 @@
 -- The HUD layout: one owner of where each always-on HUD piece rests (UI 2.0, 2026-12-19; re-laid out for UI 2.1,
 -- 2026-12-20, from the developer's reference image: see "the slots" below). Slots are in AbsolutePosition space inside
 -- the safe area (a hidden CoreUISafeInsets probe, HudLayoutRef); HudLayout.place(obj, slot) turns a slot into obj's
--- Position whatever its ScreenGui's insets and UIScales. HudLayout.changed fires when the device, the viewport or the
+-- Position whatever its ScreenGui's insets and UIScales (a slot above the safe area, in Roblox's top bar, has a negative y). HudLayout.changed fires when the device, the viewport or the
 -- safe area changes; each owner re-places its piece then (owners keep their own slides and pops, and skip while
 -- UI.Panels has the HUD away).
 
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
@@ -129,27 +130,28 @@ function HudLayout.place(obj: GuiObject, s: Slot): UDim2
 end
 
 ------------------------------------------------------------------------------------------------ the slots
--- UI 2.1 (2026-12-20, developer: "The layout is too cluttered, I thought about havig to utilise teh space like this",
--- with a reference image; picks in 90 Reference/Original Prompts/Tycoon/2026-12-20 Full Redesign Layout and Font Sync):
---   top centre    three big labelled buttons STORE, WEAPONS, CRATES; the wanted stars and the robbery card under them
---   top left      the featured-pass ticket, then a two-column grid of labelled tiles (PROFILE, CREW, GARAGE, MAP,
---                 SETTINGS, ADMIN), then the crew strip
---   top right     the minimap, a featured crate medallion under it
---   bottom left   the cash stack (level badge + XP bar, the cash chip with a + under it); the weapon card slides in above
+-- UI 2.2 (2026-12-20, developer: "Move teh three buttons store, weapons and create at tehs ame row as the roblox hud
+-- icons", "Move the level GUI ... below the 3 buttons ... it should be a long bar", "move them at teh bottom corner, move
+-- the money indicator right below the map"; picks in 90 Reference/Original Prompts/Tycoon/2026-12-20 UI 2.2 Polish Top
+-- Bar Level Bar Heist Card):
+--   top bar row   Roblox's icons, the day clock, then STORE, WEAPONS, CRATES (44 px like the icons, centred on the
+--                 screen and pushed clear of the clock; icon + word, the word shrinks to fit)
+--   top centre    the long level bar under the three buttons, the wanted stars under it, the robbery strip under them
+--   top left      the featured-pass ticket, then the two-column tile grid (PROFILE, CREW, GARAGE, MAP, SETTINGS, ADMIN)
+--   top right     the minimap, the cash chip under it
+--   bottom left   the crew strip (growing up from the corner); the weapon card slides in above it
 --   bottom centre the hotbar, stamina over it while used
 --   bottom right  owned-perk medallions, toasts stacking above them
--- Touch: MENU top left folds the tiles; the cash stack sits under MENU; the top buttons stay; no ticket and no perks
--- (the bottom corners belong to the thumbs); toasts under the crate medallion.
-HudLayout.TOP = Vector2.new(240, 76) -- a top button at scale 1
-HudLayout.TOP_GAP = 14
+-- Touch: MENU top left folds the tiles, the crew strip under it; no ticket and no perks (the bottom corners belong to
+-- the thumbs); toasts under the cash chip.
+HudLayout.TOP = Vector2.new(150, 44) -- a top button: Roblox's top bar icons are 44 px
+HudLayout.TOP_GAP = 8
+HudLayout.LEVEL_H = 28 -- the level bar's height at scale 1
 HudLayout.TILE = 96 -- a labelled tile
 HudLayout.TILE_GAP = 10
 HudLayout.TICKET = Vector2.new(280, 108) -- (the ticket art, 238 x 92)
-HudLayout.BADGE = Vector2.new(60, 70)
-HudLayout.BAR = Vector2.new(260, 26)
 HudLayout.CHIP = Vector2.new(236, 56)
 HudLayout.MEDAL = 64 -- a perk medallion
-HudLayout.CRATE_MEDAL = 80
 HudLayout.MINIMAP_PC = 0.85 -- the minimap's scale against the HUD's (a bit smaller than before)
 HudLayout.MINIMAP_TOUCH = 110 -- the round minimap on touch (220 x 0.5)
 
@@ -157,34 +159,97 @@ local function k(): number
 	return HudLayout.scale()
 end
 
--- Top buttons: slot i (1..3), centred on the safe width (on touch 0.9 of the PC size, clear of MENU and the minimap).
-function HudLayout.topScale(): number
-	return k() * (if HudLayout.isTouch() then 0.9 else 1)
-end
-function HudLayout.topButton(i: number): Slot
+-- Roblox's top bar (GuiService.TopbarInset, screen space): its free span and the middle of its icons in AbsolutePosition
+-- space (measured 2026-12-20: 44 px icons whose foot is 2 px above the bar's). No bar (hidden, VR): a row at the safe top.
+local function barRow(): (number, number, number)
+	local inset = GuiService.TopbarInset
 	local o, size = HudLayout.safe()
-	local s = HudLayout.topScale()
-	local w, gap = HudLayout.TOP.X * s, HudLayout.TOP_GAP * s
-	local total = 3 * w + 2 * gap
-	local x = o.X + size.X / 2 - total / 2 + (i - 1) * (w + gap)
-	return slot(math.round(x), o.Y + HudLayout.edge(), 0, 0)
+	if inset.Height < HudLayout.TOP.Y then
+		local e = HudLayout.edge()
+		return o.X + e, o.X + size.X - e, o.Y + e + HudLayout.TOP.Y / 2
+	end
+	local guiTop = (GuiService:GetGuiInset()).Y
+	return inset.Min.X, inset.Max.X, inset.Max.Y - guiTop - 2 - HudLayout.TOP.Y / 2
 end
-function HudLayout.topBottom(): number
-	local o, _ = HudLayout.safe()
-	return o.Y + HudLayout.edge() + HudLayout.TOP.Y * HudLayout.topScale()
+HudLayout.barRow = barRow
+
+-- The day clock's right end in the bar (StarterGui.DayClock, first after Roblox's icons), or nil.
+local function clockRight(): number?
+	local player = Players.LocalPlayer
+	local playerGui = player and player:FindFirstChildOfClass("PlayerGui")
+	local clock = playerGui and playerGui:FindFirstChild("DayClock")
+	local pill = clock and clock:FindFirstChild("Pill")
+	if clock and clock:IsA("LayerCollector") and clock.Enabled and pill and pill:IsA("GuiObject") and pill.Visible then
+		return pill.AbsolutePosition.X + pill.AbsoluteSize.X
+	end
+	return nil
 end
 
--- The wanted stars under the top buttons; the robbery card under them.
-function HudLayout.stars(): Slot
+-- A HUD button by name, wherever it sits: "Custom Inventory" (where it is made) or TopBarGui (UI 2.2: HudTouchLayout
+-- moves STORE, WEAPONS and CRATES there, so a WaitForChild on the inventory alone waits forever once they have moved).
+-- Waits up to `timeout` s (default: for good).
+function HudLayout.button(name: string, timeout: number?): GuiButton?
+	local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
+	local inventory = playerGui:WaitForChild("Custom Inventory", timeout)
+	local started = os.clock()
+	while true do
+		local top = playerGui:FindFirstChild("TopBarGui")
+		local b = (inventory and inventory:FindFirstChild(name)) or (top and top:FindFirstChild(name))
+		if b and b:IsA("GuiButton") then
+			return b
+		end
+		if timeout and os.clock() - started >= timeout then
+			return nil
+		end
+		task.wait(0.1)
+	end
+end
+
+-- The three top buttons: each one's size (screen px) and slots 1..3 (anchored at their middle left).
+function HudLayout.topButtons(): (Vector2, { Slot })
+	local left, right, cy = barRow()
+	local clock = clockRight()
+	if clock then
+		left = math.max(left, clock)
+	end
+	local gap = HudLayout.TOP_GAP
+	left += gap
+	right -= gap
+	local w = math.floor(math.min(HudLayout.TOP.X, (right - left - 2 * gap) / 3))
+	local total = 3 * w + 2 * gap
 	local o, size = HudLayout.safe()
-	return slot(o.X + size.X / 2, HudLayout.topBottom() + 6, 0.5, 0)
+	local x = math.max(left, math.min(o.X + size.X / 2 - total / 2, right - total))
+	local slots = {}
+	for i = 1, 3 do
+		slots[i] = slot(math.round(x + (i - 1) * (w + gap)), math.round(cy), 0, 0.5)
+	end
+	return Vector2.new(w, HudLayout.TOP.Y), slots
+end
+
+-- The level bar: as long as the three buttons together, centred under them at the safe top.
+function HudLayout.levelBar(): (Slot, Vector2)
+	local size, slots = HudLayout.topButtons()
+	local x0, x1 = slots[1].x, slots[3].x + size.X
+	local o, _ = HudLayout.safe()
+	local h = math.max(22, math.round(HudLayout.LEVEL_H * k()))
+	return slot(math.round((x0 + x1) / 2), o.Y + 8, 0.5, 0), Vector2.new(x1 - x0, h)
+end
+local function levelBottom(): (number, number)
+	local s, size = HudLayout.levelBar()
+	return s.x, s.y + size.Y
+end
+
+-- The wanted stars under the level bar; the robbery strip under them.
+function HudLayout.stars(): Slot
+	local x, y = levelBottom()
+	return slot(x, y + 6, 0.5, 0)
 end
 function HudLayout.heistCard(): Slot
-	local o, size = HudLayout.safe()
-	return slot(o.X + size.X / 2, HudLayout.topBottom() + 6 + 42, 0.5, 0)
+	local x, y = levelBottom()
+	return slot(x, y + 6 + 42, 0.5, 0)
 end
 
--- Top right: the minimap, the crate medallion under it.
+-- Top right: the minimap, the cash chip under it.
 function HudLayout.minimap(): Slot
 	local o, size = HudLayout.safe()
 	return slot(o.X + size.X - HudLayout.edge(), o.Y + HudLayout.edge(), 1, 0)
@@ -192,17 +257,12 @@ end
 function HudLayout.minimapSide(): number
 	return if HudLayout.isTouch() then HudLayout.MINIMAP_TOUCH else 220 * math.clamp(k() * HudLayout.MINIMAP_PC, 0.5, 1)
 end
-function HudLayout.crateMedal(): Slot
+function HudLayout.cash(): Slot
 	local o, size = HudLayout.safe()
-	local side = HudLayout.minimapSide()
-	return slot(o.X + size.X - HudLayout.edge() - side / 2, o.Y + HudLayout.edge() + side + 8, 0.5, 0)
-end
-function HudLayout.crateMedalBottom(): number
-	local s = HudLayout.crateMedal()
-	return s.y + HudLayout.CRATE_MEDAL * k() + 22 * k()
+	return slot(o.X + size.X - HudLayout.edge(), o.Y + HudLayout.edge() + HudLayout.minimapSide() + 8, 1, 0)
 end
 
--- Top left (PC): the featured-pass ticket, then the tile grid, then the crew strip.
+-- Top left (PC): the featured-pass ticket, then the tile grid.
 function HudLayout.ticket(): Slot
 	local o, _ = HudLayout.safe()
 	return slot(o.X + HudLayout.edge(), o.Y + HudLayout.edge(), 0, 0)
@@ -229,62 +289,31 @@ function HudLayout.tileSlot(i: number): Slot
 	local column, row = (i - 1) % 2, (i - 1) // 2
 	return slot(o.X + HudLayout.edge() + column * (cell + gap), HudLayout.gridTop() + row * (cell + gap), 0, 0)
 end
-function HudLayout.gridBottom(count: number): number
-	local s = k()
-	local rows = math.ceil(count / 2)
-	return HudLayout.gridTop() + rows * HudLayout.TILE * s + (rows - 1) * HudLayout.TILE_GAP * s
-end
 
--- The cash stack. PC: bottom left, the badge and XP bar over the cash chip. Touch: under MENU.
-export type Plate = { badge: Slot, bar: Slot, cash: Slot, badgeSize: Vector2, barSize: Vector2, top: number, bottom: number }
-function HudLayout.plate(): Plate
+-- The crew strip: PC bottom left, growing up from the corner; touch under MENU.
+function HudLayout.crew(): Slot
 	local o, size = HudLayout.safe()
 	local e = HudLayout.edge()
-	local s = k()
 	if HudLayout.isTouch() then
-		local x, y = o.X + e, o.Y + e + HudLayout.CELL * s + 6
-		local badge = Vector2.new(40, 47)
-		local chipH = HudLayout.CHIP.Y * s
-		return {
-			badge = slot(x, y, 0, 0),
-			cash = slot(x + badge.X + 4, y + 1, 0, 0),
-			bar = slot(x + badge.X + 8, y + chipH + 4, 0, 0),
-			badgeSize = badge,
-			barSize = Vector2.new(HudLayout.CHIP.X * s - 8, 16),
-			top = y,
-			bottom = y + math.max(badge.Y, chipH + 20),
-		}
+		return slot(o.X + e, o.Y + e + HudLayout.CELL * k() + 8, 0, 0)
 	end
-	local chipH = HudLayout.CHIP.Y * s
-	local b = HudLayout.BADGE * s
-	local bar = HudLayout.BAR * s
-	local bottom = o.Y + size.Y - e
-	local cashTop = bottom - chipH
-	local rowMid = cashTop - 6 * s - b.Y / 2
-	return {
-		badge = slot(o.X + e, rowMid - b.Y / 2, 0, 0),
-		bar = slot(o.X + e + b.X * 0.72, rowMid, 0, 0.5),
-		cash = slot(o.X + e, cashTop, 0, 0),
-		badgeSize = b,
-		barSize = bar,
-		top = rowMid - b.Y / 2,
-		bottom = bottom,
-	}
+	return slot(o.X + e, o.Y + size.Y - e, 0, 1)
+end
+-- CrewStrip reports its top while it shows (nil when empty), so the weapon card rests above it.
+local crewTop: number? = nil
+function HudLayout.setCrewTop(y: number?)
+	if crewTop ~= y then
+		crewTop = y
+		HudLayout.refresh()
+	end
 end
 
--- The crew strip: PC under the tile grid; touch under the cash stack.
-function HudLayout.crew(tileCount: number?): Slot
-	local o, _ = HudLayout.safe()
-	if HudLayout.isTouch() then
-		return slot(o.X + HudLayout.edge(), HudLayout.plate().bottom + 8, 0, 0)
-	end
-	return slot(o.X + HudLayout.edge(), HudLayout.gridBottom(tileCount or 6) + 12 * k(), 0, 0)
-end
-
--- Weapon card (PC): slides in just above the cash stack.
+-- Weapon card (PC): slides in above the crew strip (the corner when no crew is out).
 function HudLayout.weaponCard(): Slot
-	local o, _ = HudLayout.safe()
-	return slot(o.X + HudLayout.edge(), HudLayout.plate().top - 10, 0, 1)
+	local o, size = HudLayout.safe()
+	local e = HudLayout.edge()
+	local bottom = if crewTop and not HudLayout.isTouch() then crewTop - 10 else o.Y + size.Y - e
+	return slot(o.X + e, bottom, 0, 1)
 end
 HudLayout.CARD_HEIGHT = 92
 
@@ -310,11 +339,12 @@ function HudLayout.setPerkCount(n: number)
 	end
 end
 
--- Toasts: PC bottom right above the perks; touch under the crate medallion.
+-- Toasts: PC bottom right above the perks; touch under the cash chip.
 function HudLayout.toasts(): Slot
 	local o, size = HudLayout.safe()
 	if HudLayout.isTouch() then
-		return slot(o.X + size.X - HudLayout.edge(), HudLayout.crateMedalBottom() + 6, 1, 0)
+		local cash = HudLayout.cash()
+		return slot(cash.x, cash.y + HudLayout.CHIP.Y * k() + 8, 1, 0)
 	end
 	local lift = if perkCount > 0 then (HudLayout.MEDAL + 18 + 12) * k() else 0
 	return slot(o.X + size.X - HudLayout.edge(), o.Y + size.Y - HudLayout.edge() - lift, 1, 1)
@@ -351,6 +381,7 @@ if RunService:IsRunning() and Players.LocalPlayer then
 	workspace:GetPropertyChangedSignal("CurrentCamera"):Connect(bindCamera)
 	bindCamera()
 	Players.LocalPlayer:GetAttributeChangedSignal("DebugTouchLayout"):Connect(fire)
+	GuiService:GetPropertyChangedSignal("TopbarInset"):Connect(fire)
 	task.defer(function()
 		local g = reference()
 		if g then

@@ -114,7 +114,7 @@ local GETAWAY_POSITION = UDim2.new(0.5, 0, 0, GETAWAY_TOP)
 -- number by definition -- as two literals, a track resize that left the
 -- quantiser behind would silently restore the ~60-tweens-a-second it was added
 -- to prevent, with nothing to notice.
-local GETAWAY_BAR_WIDTH = 276 -- the combined card's inner width (2026-12-01)
+local GETAWAY_BAR_WIDTH = 156 -- the strip's getaway bar (UI 2.2: GETAWAY_ROW_W less its icon)
 -- GUI revamp (2026-12-01, developer picked "One combined card"): the timer, bag and getaway are ROWS of one kit card
 -- at top centre instead of three baked panels. A row shows or hides, the card's list layout closes the gap, and the
 -- card pops in while any row shows (setRow below). Card top 92: clear of the city stamina bar (y 78..88).
@@ -122,9 +122,13 @@ local GETAWAY_BAR_WIDTH = 276 -- the combined card's inner width (2026-12-01)
 -- it looks disorganised"): room for the kit divider between two shown rows.
 -- UI 2.0 (2026-12-19, board 03): the card sits under the wanted stars at the top centre (the stamina bar moved over
 -- the hotbar), so CARD_TOP 92 -> 50 in this gui's space (it ignores the top bar inset: 50 is just under the star row).
-local CARD_TOP, CARD_WIDTH, CARD_PAD, ROW_GAP = 50, 300, 12, 14
-local TIMER_ROW_H, DUFFEL_ROW_H, GETAWAY_ROW_H = 40, 58, 54
-local CARD_MAX_H = CARD_PAD * 2 + TIMER_ROW_H + DUFFEL_ROW_H + GETAWAY_ROW_H + ROW_GAP * 2
+-- UI 2.2 (2026-12-20, developer: "Rework this GUI, it's too big and covers my view"; picker "Slim strip under the bars"):
+-- the rows sit side by side in one thin strip: the clock, the haul bar with its numbers inside and the "+" at its end, the
+-- getaway bar with its studs inside. Icons say what each is (no captions, except the crew's bags in gold).
+local CARD_TOP, CARD_PAD, ROW_GAP = 50, 6, 14
+local ROW_H = 30
+local TIMER_ROW_W, DUFFEL_ROW_W, GETAWAY_ROW_W = 86, 250, 190
+local CARD_MAX_H = CARD_PAD * 2 + ROW_H
 -- UI 2.1 (2026-12-20): the card sits under the top buttons and the stars (UI.HudLayout.heistCard, laid out below);
 -- CARD_TOP is its top in this gui's units, read once the gui has its size, and the toast stays under the card at its tallest.
 do
@@ -150,8 +154,8 @@ do
 		HudLayout.place(heistCard, HudLayout.heistCard())
 	end)
 end
-heistCard.Size = UDim2.fromOffset(CARD_WIDTH, 0)
-heistCard.AutomaticSize = Enum.AutomaticSize.Y
+heistCard.Size = UDim2.fromOffset(0, CARD_MAX_H)
+heistCard.AutomaticSize = Enum.AutomaticSize.X
 heistCard.BackgroundTransparency = 1
 Kit.setImage(heistCard, "HudCard")
 heistCard.Visible = false
@@ -159,81 +163,55 @@ heistCard.Parent = gui
 do
 	local list = Instance.new("UIListLayout")
 	list.SortOrder = Enum.SortOrder.LayoutOrder
+	list.FillDirection = Enum.FillDirection.Horizontal
+	list.VerticalAlignment = Enum.VerticalAlignment.Center
 	list.Padding = UDim.new(0, ROW_GAP)
 	list.Parent = heistCard
 	local pad = Instance.new("UIPadding")
-	for _, side in { "PaddingTop", "PaddingBottom", "PaddingLeft", "PaddingRight" } do
+	for _, side in { "PaddingTop", "PaddingBottom" } do
 		(pad :: any)[side] = UDim.new(0, CARD_PAD)
+	end
+	for _, side in { "PaddingLeft", "PaddingRight" } do
+		(pad :: any)[side] = UDim.new(0, 12)
 	end
 	pad.Parent = heistCard
 end
 
-local function cardRow(name: string, order: number, height: number): Frame
+local function cardRow(name: string, order: number, width: number): Frame
 	local row = Instance.new("Frame")
 	row.Name = name
 	row.LayoutOrder = order
-	row.Size = UDim2.new(1, 0, 0, height)
+	row.Size = UDim2.fromOffset(width, ROW_H)
 	row.BackgroundTransparency = 1
 	row.Visible = false
 	row.Parent = heistCard
-	-- the kit divider in the gap above the row, shown when a row above it shows (setRow)
-	local divider = Instance.new("ImageLabel")
+	-- a thin upright divider in the gap before the row, shown when a row before it shows (setRow)
+	local divider = Instance.new("Frame")
 	divider.Name = "Divider"
-	divider.BackgroundTransparency = 1
-	divider.AnchorPoint = Vector2.new(0, 0.5)
-	divider.Position = UDim2.new(0, 0, 0, -ROW_GAP / 2)
-	divider.Size = UDim2.new(1, 0, 0, 9)
+	divider.BorderSizePixel = 0
+	divider.BackgroundColor3 = Color3.new(1, 1, 1)
+	divider.BackgroundTransparency = 0.7
+	divider.AnchorPoint = Vector2.new(0.5, 0.5)
+	divider.Position = UDim2.new(0, -ROW_GAP / 2, 0.5, 0)
+	divider.Size = UDim2.fromOffset(2, ROW_H - 6)
 	divider.ZIndex = 3 -- (Global: at 1 it drew under the card's own picture)
 	divider.Visible = false
-	Kit.setImage(divider, "Divider")
 	divider.Parent = row
 	return row
 end
 
--- A row's caption, left (after its icon), and its value, right: one line that reads across the card.
-local function rowCaption(row: Frame, text: string, height: number): TextLabel
-	local caption = Instance.new("TextLabel")
-	caption.Name = "Caption"
-	caption.BackgroundTransparency = 1
-	caption.Size = UDim2.new(0.55, 0, 0, height)
-	caption.FontFace = UITheme.Font.Display
-	caption.TextSize = 16
-	caption.TextColor3 = Color3.new(1, 1, 1)
-	caption.TextXAlignment = Enum.TextXAlignment.Left
-	caption:SetAttribute("KitKeepAlign", true)
-	caption.Text = text
-	caption.Parent = row
-	return caption
-end
-local function rowValue(label: TextLabel)
-	label.TextXAlignment = Enum.TextXAlignment.Right
-	label:SetAttribute("KitKeepAlign", true)
-end
-
--- 2026-12-01 (GUI icons): each row leads with its Flow icon (UI.Icons), its text moved right of it. The icon plays its
--- move when the row shows (IconOnShow, IconFxBinder); the timer shakes every second of the last ten and the bag
--- jiggles each tenth it fills (UI.IconFx.react, in the frame loop).
 local IconFx = require(ReplicatedStorage:WaitForChild("UI"):WaitForChild("IconFx"))
-local ROW_ICON, ROW_ICON_GAP = 30, 6
-local function rowIcon(row: Frame, name: string, label: GuiObject, y: number): ImageLabel
-	local icon = IconFx.place(row, name, {
-		AnchorPoint = Vector2.new(0, 0),
-		Position = UDim2.fromOffset(0, y),
-		Size = UDim2.fromOffset(ROW_ICON, ROW_ICON),
-	})
-	icon:SetAttribute("IconOnShow", true)
-	label.Position += UDim2.fromOffset(ROW_ICON + ROW_ICON_GAP, 0)
-	label.Size -= UDim2.fromOffset(ROW_ICON + ROW_ICON_GAP, 0)
-	return icon
-end
+local ROW_ICON, ROW_ICON_GAP = 28, 4
 
--- Kit bar: track and fill are skinned by UI.Kit through KitMap (BarTrack / FillWhite tinted by the fill colour).
-local BAR_H = 18
-local function kitBar(parent: Instance, y: number, rightInset: number): (Frame, Frame)
+-- Kit bar: track and fill are skinned by UI.Kit through KitMap (BarTrack / FillWhite tinted by the fill colour). UI 2.2: a
+-- bar right of its row's icon, as tall as the row allows, its numbers drawn inside it (barText).
+local BAR_H = 24
+local function kitBar(parent: Instance, x: number, rightInset: number): (Frame, Frame)
 	local track = Instance.new("Frame")
 	track.Name = "BarTrack"
-	track.Position = UDim2.fromOffset(0, y)
-	track.Size = UDim2.new(1, -rightInset, 0, BAR_H)
+	track.AnchorPoint = Vector2.new(0, 0.5)
+	track.Position = UDim2.new(0, x, 0.5, 0)
+	track.Size = UDim2.new(1, -(x + rightInset), 0, BAR_H)
 	track.BackgroundColor3 = UITheme.Color.line
 	track.BorderSizePixel = 0
 	track.ClipsDescendants = true
@@ -245,6 +223,20 @@ local function kitBar(parent: Instance, y: number, rightInset: number): (Frame, 
 	fill.BorderSizePixel = 0
 	fill.Parent = track
 	return track, fill
+end
+-- The numbers inside a bar: white with the ink outline over any fill colour.
+local function barText(track: Frame, name: string): TextLabel
+	local t = Instance.new("TextLabel")
+	t.Name = name
+	t.BackgroundTransparency = 1
+	t.Size = UDim2.fromScale(1, 1)
+	t.FontFace = UITheme.Font.Display
+	t.TextSize = 16
+	t.TextColor3 = Color3.new(1, 1, 1)
+	t.ZIndex = 4
+	t.Text = ""
+	t.Parent = track
+	return t
 end
 
 local cardShown = false
@@ -327,7 +319,7 @@ local function duffelWidget(name: string)
 	-- live -- and the FULL state is a whole second slice, not a recolour,
 	-- because its header text is baked gold too.
 	-- 2026-12-01: a row of the combined heist card (bag value over its bar, "+" on the right of the bar).
-	local root = cardRow(name, 2, DUFFEL_ROW_H)
+	local root = cardRow(name, 2, DUFFEL_ROW_W)
 
 	-- Header is baked; kept as an invisible stub so nothing downstream that
 	-- pokes widget.header has to be special-cased.
@@ -338,28 +330,28 @@ local function duffelWidget(name: string)
 	header.Text = ""
 	header.Parent = root
 
-	local _, fill = kitBar(root, DUFFEL_ROW_H - BAR_H - 4, 36)
+	local PLUS_W = 30
+	local track, fill = kitBar(root, ROW_ICON + ROW_ICON_GAP, PLUS_W + 4)
 
-	local amount = Instance.new("TextLabel")
-	amount.Name = "AmountText"
-	amount.Size = UDim2.new(1, 0, 0, 30)
-	amount.BackgroundTransparency = 1
-	amount.FontFace = UITheme.Font.Display
-	amount.TextSize = 22
-	amount.TextColor3 = UITheme.Color.accent
-	amount.Text = ""
-	amount.Parent = root
-	rowValue(amount)
+	-- the haul inside the bar; the crew's bags (caption, gold) take its left part when there are any
+	local amount = barText(track, "AmountText")
 	-- the haul is cash: the cash icon leads the amount (2026-12-01, "Add money logo on every cash GUI indicator")
-	CashIcon.attach(amount)
+	CashIcon.attach(amount, 16)
+	local caption = barText(track, "Caption")
+	caption.RichText = true -- (the crew's bags in gold, 2026-12-09 evening)
+	caption.Size = UDim2.fromScale(0.42, 1)
+	caption.TextXAlignment = Enum.TextXAlignment.Left
+	caption:SetAttribute("KitKeepAlign", true)
+	caption.Text = "HAUL"
+	caption.Visible = false
 
 	-- Kit round lime button (KitMap skins it). The "+" is two white bars with the kit outline, centred on the drawn
 	-- circle (the art's lower 3 of 51 px are its rim shadow): a "+" glyph sat low and off centre in it (2026-12-01).
 	local plus = Instance.new("ImageButton")
 	plus.Name = "UpgradeButton"
 	plus.AnchorPoint = Vector2.new(1, 0.5)
-	plus.Position = UDim2.new(1, 0, 0, DUFFEL_ROW_H - BAR_H / 2 - 4)
-	plus.Size = UDim2.fromOffset(32, 34)
+	plus.Position = UDim2.new(1, 0, 0.5, 0)
+	plus.Size = UDim2.fromOffset(PLUS_W, PLUS_W + 2)
 	plus.BackgroundTransparency = 1
 	plus.Image = ""
 	plus.AutoButtonColor = false
@@ -375,7 +367,7 @@ local function duffelWidget(name: string)
 	-- 2026-12-03 (developer: "change this to + icon"): one outline for the whole cross, not one per bar (the two
 	-- strokes crossed in the middle and read as a lumpy four-lobed shape): an outline-coloured cross 2 px larger under
 	-- the white one.
-	for _, layer in { { Kit.OUTLINE, 18, 7, 3 }, { Color3.new(1, 1, 1), 14, 3.5, 4 } } do
+	for _, layer in { { Kit.OUTLINE, 16, 6, 3 }, { Color3.new(1, 1, 1), 12, 3, 4 } } do
 		for _, vertical in { false, true } do
 			local bar = Instance.new("Frame")
 			bar.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -391,9 +383,12 @@ local function duffelWidget(name: string)
 		end
 	end
 
-	local caption = rowCaption(root, "HAUL", 30)
-	caption.RichText = true -- (the crew's bags in gold, 2026-12-09 evening)
-	local icon = rowIcon(root, "Duffel", caption, 0)
+	local icon = IconFx.place(root, "Duffel", {
+		AnchorPoint = Vector2.new(0, 0.5),
+		Position = UDim2.new(0, 0, 0.5, 0),
+		Size = UDim2.fromOffset(ROW_ICON, ROW_ICON),
+	})
+	icon:SetAttribute("IconOnShow", true)
 
 	return { root = root, header = header, fill = fill, amount = amount, plus = plus, icon = icon, caption = caption }
 end
@@ -432,46 +427,36 @@ local timerWidgets = {}
 local duffelWidgets = {}
 local getawayWidgets = {}
 for _, location in ipairs(LOCATIONS) do
-	local timerRoot = cardRow(location .. "Timer", 1, TIMER_ROW_H)
+	local timerRoot = cardRow(location .. "Timer", 1, TIMER_ROW_W)
 
-	-- "TIME LEFT 0:49", caption small, clock big (rich text); red under a minute.
+	-- the clock right of its icon; red under a minute
 	local timerText = Instance.new("TextLabel")
 	timerText.Name = "Time"
 	timerText.BackgroundTransparency = 1
-	timerText.Size = UDim2.fromScale(1, 1)
+	timerText.Position = UDim2.fromOffset(ROW_ICON + ROW_ICON_GAP, 0)
+	timerText.Size = UDim2.new(1, -(ROW_ICON + ROW_ICON_GAP), 1, 0)
 	timerText.FontFace = UITheme.Font.Display
-	timerText.TextSize = 28
-	timerText.RichText = true
+	timerText.TextSize = 24
 	timerText.TextColor3 = UITheme.Color.accent
 	timerText.Text = ""
 	timerText.Parent = timerRoot
-	rowValue(timerText)
-	local timerCaption = rowCaption(timerRoot, "TIME LEFT", TIMER_ROW_H)
-	local timerIcon = rowIcon(timerRoot, "Timer", timerCaption, (TIMER_ROW_H - ROW_ICON) / 2)
+	local timerIcon = IconFx.place(timerRoot, "Timer", {
+		AnchorPoint = Vector2.new(0, 0.5),
+		Position = UDim2.new(0, 0, 0.5, 0),
+		Size = UDim2.fromOffset(ROW_ICON, ROW_ICON),
+	})
+	timerIcon:SetAttribute("IconOnShow", true)
 
-	-- Getaway widget (spec: Getaway-Distance-Claim-And-GUI, 2026-09-19). Built
-	-- inline with the same imagePanel helper the timer uses, rather than in its
-	-- own duffelWidget-style function, because it has only TWO live children:
-	-- the accent edge, the "STUDS" suffix and the "GET AWAY" caption are all
-	-- baked into the 240x76 slice.
-	local getawayRoot = cardRow(location .. "Getaway", 3, GETAWAY_ROW_H)
-
-	-- "GET AWAY 150 STUDS" over the distance bar (rich text, caption small).
-	local getawayStuds = Instance.new("TextLabel")
-	getawayStuds.Name = "Studs"
-	getawayStuds.BackgroundTransparency = 1
-	getawayStuds.Size = UDim2.new(1, 0, 0, 30)
-	getawayStuds.FontFace = UITheme.Font.Display
-	getawayStuds.TextSize = 22
-	getawayStuds.RichText = true
-	getawayStuds.TextColor3 = UITheme.Color.accent
-	getawayStuds.Text = ""
-	getawayStuds.Parent = getawayRoot
-	rowValue(getawayStuds)
-	rowIcon(getawayRoot, "Getaway", rowCaption(getawayRoot, "GET AWAY", 30), 0)
-
-	-- The track is the clipping parent so setFillRatio drives the fill in Scale, unchanged.
-	local _, getawayFill = kitBar(getawayRoot, GETAWAY_ROW_H - BAR_H - 2, 0)
+	-- Getaway widget (spec: Getaway-Distance-Claim-And-GUI, 2026-09-19): the distance left inside its bar.
+	local getawayRoot = cardRow(location .. "Getaway", 3, GETAWAY_ROW_W)
+	local getawayTrack, getawayFill = kitBar(getawayRoot, ROW_ICON + ROW_ICON_GAP, 0)
+	local getawayStuds = barText(getawayTrack, "Studs")
+	local getawayIcon = IconFx.place(getawayRoot, "Getaway", {
+		AnchorPoint = Vector2.new(0, 0.5),
+		Position = UDim2.new(0, 0, 0.5, 0),
+		Size = UDim2.fromOffset(ROW_ICON, ROW_ICON),
+	})
+	getawayIcon:SetAttribute("IconOnShow", true)
 
 	timerWidgets[location] = { root = timerRoot, time = timerText, icon = timerIcon }
 	duffelWidgets[location] = duffelWidget(location .. "Duffel")
@@ -1098,38 +1083,55 @@ dropButton.Name = "DropSuppliesButton"
 dropButton.AnchorPoint = Vector2.new(0.5, 1)
 -- above the XP bar and hotbar (2026-12-01: at -40 it sat on top of them)
 dropButton.Position = UDim2.new(0.5, 0, 1, -168)
-dropButton.Size = UDim2.fromOffset(300, UITheme.Size.DropSupplies.Y) -- room for the words and the key (2026-12-01)
+dropButton.Size = UDim2.fromOffset(230, 52)
 -- 2026-12-01 (developer: "When I carry an item, the yellow gui is blank"): the words were baked into the old picture,
--- which the kit replaced with its gold button; now they are text, with the key on a keyboard (BACKSPACE, Roblox's own
--- drop key) and the duffel icon. Not clear (BackgroundTransparency 0, hidden by the kit itself): a clear element's kit
--- skin stays hidden, and the gold button never showed.
+-- which the kit replaced with its gold button; now they are text with the duffel icon. Not clear (BackgroundTransparency
+-- 0, hidden by the kit itself): a clear element's kit skin stays hidden, and the gold button never showed.
+-- UI 2.2 (2026-12-20, developer: "Some GUI buttons like teh drop supply is too bug that the labels overflow the button"):
+-- "DROP" on the face between the icon and a small key cap (BACKSPACE on a keyboard, Roblox's own drop key; none on
+-- touch), all inside the face above its lip.
 dropButton.Image = ""
 dropButton.BackgroundTransparency = 0
 dropButton.BackgroundColor3 = Color3.fromRGB(255, 190, 46)
 dropButton.AutoButtonColor = false
 dropButton.Visible = false
 do
+	local FACE_H = 0.8 -- the gold button's face (its lower fifth is lip and shadow)
 	local label = Instance.new("TextLabel")
 	label.Name = "Label"
 	label.BackgroundTransparency = 1
-	label.Size = UDim2.new(1, -56, 1, -6)
-	label.Position = UDim2.fromOffset(46, 0)
-	label.RichText = true
-	label.Text = "DROP SUPPLIES"
-	label.TextSize = 20
+	label.AnchorPoint = Vector2.new(0, 0.5)
+	label.Position = UDim2.new(0, 44, FACE_H / 2, 0)
+	label.Size = UDim2.new(1, -50, FACE_H, 0)
+	label.Text = "DROP"
+	label.TextSize = 22
 	label.TextColor3 = Color3.new(1, 1, 1)
 	label.ZIndex = 3
 	label.Parent = dropButton
+	local key = Instance.new("TextLabel")
+	key.Name = "Key"
+	key.AnchorPoint = Vector2.new(1, 0.5)
+	key.Position = UDim2.new(1, -10, FACE_H / 2, 0)
+	key.Size = UDim2.fromOffset(84, 24)
+	key.BackgroundColor3 = Color3.fromRGB(24, 28, 52)
+	key.BackgroundTransparency = 0.25
+	key.TextColor3 = Color3.new(1, 1, 1)
+	key.TextSize = 13
+	key.Text = "BACKSPACE"
+	key.ZIndex = 4
+	key:SetAttribute("KitDisplay", true)
+	Instance.new("UICorner", key).CornerRadius = UDim.new(0, 6)
+	key.Parent = dropButton
 	local function keyHint()
-		label.Text = if UserInputService.PreferredInput == Enum.PreferredInput.KeyboardAndMouse
-			then 'DROP SUPPLIES  <font size="12" transparency="0.25">BACKSPACE</font>'
-			else "DROP SUPPLIES"
+		local keyboard = UserInputService.PreferredInput == Enum.PreferredInput.KeyboardAndMouse
+		key.Visible = keyboard
+		label.Size = UDim2.new(1, if keyboard then -146 else -50, FACE_H, 0)
 	end
 	keyHint()
 	UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(keyHint)
 	IconFx.place(dropButton, "Duffel", {
 		AnchorPoint = Vector2.new(0, 0.5),
-		Position = UDim2.new(0, 10, 0.5, -3),
+		Position = UDim2.new(0, 10, FACE_H / 2, 0),
 		Size = UDim2.fromOffset(30, 30),
 		ZIndex = 3,
 	})
@@ -1554,15 +1556,19 @@ RunService.RenderStepped:Connect(function()
 		if crewAmount > 0 then
 			local short = if crewAmount >= 1000 then (string.gsub(string.format("%.1fK", crewAmount / 1000), "%.0K", "K"))
 				else tostring(math.floor(crewAmount))
-			-- "+12.5K CREW", or "+12.5K" alone when the two would meet. Measured 2026-12-09 on the 300 px card: the caption
-			-- runs about 7.8 px a character, the amount about 9.5, and "+37.5K CREW" over a "25,000 / 25,000" met its cash icon
-			-- by 18 px; 6 px apart at least when 7.8 x caption + 9.5 x amount <= 200 (the short form always fits: 15 at most).
+			-- "+12.5K CREW", or "+12.5K" alone when the two would crowd the bar (UI 2.2: both inside the 186 px haul bar).
 			local long = "+" .. short .. " CREW"
 			crewText = string.format('<font color="#FFD23C">%s</font>',
-				if 7.8 * #long + 9.5 * #widget.amount.ContentText <= 200 then long else "+" .. short)
+				if #long + #widget.amount.ContentText <= 22 then long else "+" .. short)
 		end
 		if widget.caption.Text ~= crewText then
 			widget.caption.Text = crewText
+			-- (UI 2.2: the bar's numbers take its right part while the crew's bags show on its left)
+			local crew = crewAmount > 0
+			widget.caption.Visible = crew
+			widget.amount.AnchorPoint = Vector2.new(if crew then 1 else 0, 0)
+			widget.amount.Position = UDim2.fromScale(if crew then 1 else 0, 0)
+			widget.amount.Size = UDim2.fromScale(if crew then 0.58 else 1, 1)
 		end
 		local wantDuffel = amount > 0 or duffel.rate > 0 or crewAmount > 0
 		if wantDuffel and not duffelShown[location] then
@@ -1595,7 +1601,6 @@ RunService.RenderStepped:Connect(function()
 			if widget._full ~= full then
 				widget._full = full
 				widget.fill.BackgroundColor3 = full and UITheme.Color.gold or UITheme.Color.accent
-				widget.amount.TextColor3 = full and UITheme.Color.gold or UITheme.Color.accent
 			end
 			if full then
 				widget.amount.Text = string.format("%s / %s", commas(amount), commas(duffel.cap))
@@ -1753,7 +1758,7 @@ RunService.RenderStepped:Connect(function()
 			-- on screen under a full bar for the last stud of the run while no payout
 			-- has happened, and the player reads that as broken. Ceiling holds it at 1
 			-- until the bank actually fires. commas() still does the grouping.
-			widget.studs.Text = `{commas(math.ceil(urgentRemaining))} <font size="15">STUDS</font>`
+			widget.studs.Text = `{commas(math.ceil(urgentRemaining))} STUDS`
 			-- Progress COVERED, not progress left, so the bar fills as they run.
 			-- Guard the divide: escapeDistance is only ever nil here if that
 			-- location's config failed to resolve, which already warned above.
@@ -1778,7 +1783,6 @@ RunService.RenderStepped:Connect(function()
 			local near = escapeDistance ~= nil and urgentRemaining <= escapeDistance * 0.25
 			if widget._near ~= near then
 				widget._near = near
-				widget.studs.TextColor3 = near and UITheme.Color.gold or UITheme.Color.accent
 				widget.fill.BackgroundColor3 = near and UITheme.Color.gold or UITheme.Color.accent
 			end
 		end

@@ -166,6 +166,10 @@ function GuiController:initialize()
 			self:updateScale()
 		end)
 	)
+	-- UI 2.2 (2026-12-20): the card rests above the crew strip, which grows and shrinks with the crew out
+	table.insert(self.connections, HudLayout.changed:Connect(function()
+		self:updateAlignment()
+	end))
 
 	table.insert(
 		self.connections,

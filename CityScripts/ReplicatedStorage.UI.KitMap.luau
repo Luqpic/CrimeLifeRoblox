@@ -737,4 +737,8 @@ return {
 	["Billboard:UploadBillboard"] = {
 		{ "TextLabel", "Plate" },
 	},
+	-- the turf overheads (Crew.TurfLook, UI 2.2, 2026-12-20): the name on the plate the upload labels wear
+	["Billboard:TurfBoard"] = {
+		{ "Label", "Plate", ALWAYS },
+	},
 }

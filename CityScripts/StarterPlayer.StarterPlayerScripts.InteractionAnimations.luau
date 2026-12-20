@@ -18,14 +18,17 @@ local player = Players.LocalPlayer
 -- both hands. Then what the hand holds (ReplicatedStorage.HeldProps, put there by the server so everyone sees it; 2026-12-08,
 -- developer: "Add props to animation such as cash to robbing registers, id cards to atms"): in the first part, in the
 -- loop. Slot machines (Crack Open) are pried and scooped like a register (2026-12-08).
+-- Reach (UI 2.2, 2026-12-20, developer: "ad a new animation for the part where you prompt to carry supplies"; picker
+-- "Crouch and reach"): bent down, both hands gripping the thing while a carry prompt fills; the pick-up plays after.
 local HOLDS = {
 	{ "rob register", "Register", nil, "Cash" }, { "rob atm", "ATM", "IdCard", "Cash" }, { "rip out", "ATM" },
-	{ "rob thing", "Register", nil, "Cash" }, { "crack open", "Register", nil, "Cash" }, { "steal supplies", "Register" },
-	{ "crack safe", "Kneel" }, { "attach c4", "Kneel", "C4", "C4" }, { "pick lock", "Kneel" }, { "deposit", "Kneel" },
+	{ "rob thing", "Register", nil, "Cash" }, { "crack open", "Register", nil, "Cash" }, { "steal supplies", "Reach" },
+	{ "grab gold", "Reach" }, { "crack safe", "Kneel" }, { "attach c4", "Kneel", "C4", "C4" }, { "pick lock", "Kneel" }, { "deposit", "Kneel" },
 	{ "hack camera", "Hack", nil, "Phone" },
 }
--- Once triggered: a one-shot.
-local TRIGGERED = { { "pick up", "PickUp" }, { "steal supplies", "PickUp" } }
+-- Once triggered: a one-shot. (2026-12-19: a carried supply plays its own pick-up as its Tool arrives, watchCarry below;
+-- only the dropped bag keeps the generic one)
+local TRIGGERED = { { "pick up bag", "PickUp" } }
 -- While open (ScreenGui.Enabled): the kind and the prop. The code from the hacked computer is read off a phone.
 local MINIGAMES = { LockpickGui = { "Kneel" }, HackCodeGui = { "Hack", "Phone" }, WordScrambleGui = { "Type" } }
 -- The action lock (developer 2026-11-20: "tween them into the place and fixate their character in that spot"; picker
@@ -170,6 +173,7 @@ local INTRO = {
 	Kneel = { "KneelDown", "KneelLoop" },
 	Register = { "RegisterOpen", "Register" },
 	ATM = { "ATMOpen", "ATM" },
+	Reach = { "ReachDown", "ReachLoop" },
 }
 
 local function start(kind: string, introProp: string?, loopProp: string?)
@@ -302,25 +306,43 @@ player.CharacterAdded:Connect(function()
 end)
 
 -- Carrying supplies (2026-12-11, developer: "Add a carry objects animation (for carrying illegal supplies)"): while the
--- character holds a Tool marked IsSupplyCarryTool (CarryState's food box, barrel, ATM, camera, gold bar, jewel), the
--- Carry clip holds it in both arms in front, at Action (arms and torso: the walk and run keep the legs; the one-shot
--- PickUp plays over it).
+-- character holds a Tool marked IsSupplyCarryTool (CarryState's food box, barrel, ATM, camera, gold bar, jewel), a hold
+-- clip keeps it in front at Action (arms and torso: the walk and run keep the legs). Each supply its own (2026-12-19,
+-- developer: "Create animation for when a player tries to carry each supplying objects"; picker "Own pick-up + own hold
+-- each"): the Tool's attribute CarryClip ("Box", "Barrel", "ATM", "GoldBar", "Jewel", "Camera") picks Carry<that>,
+-- and PickUp<that> plays once over it at Action4 as the Tool arrives, ending on the hold's pose. The Tool's Grip puts
+-- the item between both hands in that hold. A Tool without one keeps the generic Carry.
 local carryTrack: AnimationTrack? = nil
+local pickTrack: AnimationTrack? = nil
 local function watchCarry(character: Model)
 	local function refresh()
 		local tool = character:FindFirstChildOfClass("Tool")
 		local carrying = tool ~= nil and tool:GetAttribute("IsSupplyCarryTool") == true
 		if carrying and not (carryTrack and carryTrack.IsPlaying) then
 			local a = getAnimator()
-			carryTrack = a and Clips.track(a, "Carry", cache)
+			local own = tool and tool:GetAttribute("CarryClip")
+			local hold = if type(own) == "string" and Clips.id("Carry" .. own) then "Carry" .. own else "Carry"
+			carryTrack = a and Clips.track(a, hold, cache)
 			if carryTrack then
 				carryTrack.Priority = Enum.AnimationPriority.Action
 				carryTrack.Looped = true
 				carryTrack:Play(0.25)
 			end
+			pickTrack = if a and type(own) == "string" then Clips.track(a, "PickUp" .. own, cache) else nil
+			if pickTrack then
+				pickTrack.Priority = Enum.AnimationPriority.Action4
+				pickTrack.Looped = false
+				-- (Movement's legs layer, IdleLegs etc., plays at Action4 under any held Tool: equal weights halved the squat,
+				-- the hands 0.5 short of the item. Same-priority tracks blend by weight: 50 to about 1 is the pick-up's.)
+				pickTrack:Play(0.1, 50)
+			end
 		elseif not carrying and carryTrack then
 			carryTrack:Stop(0.25)
 			carryTrack = nil
+			if pickTrack and pickTrack.IsPlaying then
+				pickTrack:Stop(0.2) -- (dropped mid-lift)
+			end
+			pickTrack = nil
 		end
 	end
 	character.ChildAdded:Connect(refresh)

@@ -102,6 +102,23 @@ Every sliced kit piece draws its outline at the HUD buttons' weight on screen: `
 ## Panels, swaps, close X (2026-12-01 night)
 `UI.Panels.hudPieces` walks every HUD ScreenGui (duplicates too) and the return brings back everything in `pieces`. `Transitions.swap` cancels a page's drift before putting it at rest. Kit Close art has room around the X. `UI.DragSpin` is the shared drag to rotate. [[2026-12-01 Drag Previews NPC Chat Thread Puzzle Fixes Red Errors]]
 
+## UI 2.2 top bar row and Edit sync (2026-12-20)
+[[70 Batches/2026-12-20 UI 2.2 Polish Top Bar Level Bar Edit Sync|2026-12-20 UI 2.2 Polish Top Bar Level Bar Edit Sync]]
+- **Top bar row:** the clock is placed by `HudLayout.clockRight` right of the Roblox icons. STORE / WEAPONS / CRATES are placed by `HudLayout.topButtons` (150 x 44, shrink to fit, y -46 in inset space) in ScreenGui `TopBarGui`, which `HudTouchLayout.layoutTop` makes and fills.
+- **Finding a HUD button:** use `HudLayout.button(name, timeout?)`, which looks in Custom Inventory or TopBarGui. Never `WaitForChild` on the inventory for a top button.
+- **Order down from the top:**
+  - the level bar (`HudLayout.levelBar`, as wide as the three buttons);
+  - the stars (`HudLayout.stars`);
+  - the robbery strip (`HudLayout.heistCard`).
+- **Right side:** the cash under the minimap (`placeCash`) on every device; touch toasts under the cash. There is no crate medallion.
+- **Crew strip:** `HudLayout.crew` puts it bottom left on PC and under MENU on touch (`setCrewTop`); the weapon card sits above it.
+- **Centring labels:** `Kit.ink` / `watchInk` shift Luckiest Guy text down by `Kit.INK` (0.14) x its size, through the label's UIPadding. The `KitInk` attribute keeps it idempotent.
+- **Loading screen:** `ReplicatedFirst.LoadingScreen` preloads every content id in the place plus those the scripts hold (as typed instances), shows SKIP after 15 s, and gives up at 120 s. It sets the attributes Assets and AssetsLoaded.
+- **Edit sync:**
+  - Real StarterGui GUIs get Play's layout copied onto them; run-time GUIs are `EditPreview` copies (LevelingGui, StaminaGui, HudTilesPreview).
+  - Edit-only `TopbarEditInset` paddings (58 px / the gui's UIScale) stand in for the top bar Edit lacks. `EditPreviewSweep` removes them at server start.
+  - To re-sync after a layout change, see [[UI Layout Traps]] (UI 2.2 finds).
+
 ## UI 2.1 reference layout (2026-12-20)
 - **Fonts:** `Kit.faceFor` / `Kit.font`: Luckiest Guy unless the text is a sentence (`Kit.isSentence`) or the label carries `KitBody`; TextBoxes Fredoka One. Follows Text / FontFace changes. World signs via `KitSkinner.watchSign`.
 - **HUD zones (`UI.HudLayout`):** `topButton(i)` STORE / WEAPONS / CRATES; `tileSlot(i)` the 2-column labelled grid under `ticket()`; `minimap()` + `crateMedal()` top right; `plate()` bottom left (badge, bar, cash); `weaponCard()` above it; `perk(i)` and `toasts()` bottom right; touch: MENU tray (`HudTouchLayout`, raised by TRAY_Z over the cash), plate under MENU, toasts under the crate medallion.
@@ -120,6 +137,7 @@ Every sliced kit piece draws its outline at the HUD buttons' weight on screen: `
 - **Loading:** `ReplicatedFirst.LoadingScreen` (wordmark, bar, tips; `LOGO_IMAGE`, `MASCOT_IMAGE` for the Flow art; `HoldInStudio` attribute to inspect it).
 
 ## History
+- 2026-12-20: UI 2.2 polish (top bar row, level bar, crew corner, loading preload, Edit sync). [[70 Batches/2026-12-20 UI 2.2 Polish Top Bar Level Bar Edit Sync|2026-12-20 UI 2.2 Polish Top Bar Level Bar Edit Sync]]
 - 2026-12-20: UI 2.1 full redesign (font rule, reference HUD layout, header-bar windows). [[70 Batches/2026-12-20 UI 2.1 Full Redesign Reference Layout|2026-12-20 UI 2.1 Full Redesign Reference Layout]]
 - 2026-12-19: UI 2.0 overhaul (art, type, HudLayout, settings window, gamepad, loading screen, window fit). [[70 Batches/2026-12-19 UI Overhaul Midnight Candy|2026-12-19 UI Overhaul Midnight Candy]]
 - 2026-12-02 (night): crate hover, pill text lift, camera shake module. [[2026-12-02 Police Squad AI Golden Hour Robbery Triggers]]
