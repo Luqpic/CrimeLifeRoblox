@@ -10,6 +10,14 @@ sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs 
 **Read this first after a context compaction.** It holds the request in progress, every answer the developer gave, what is done and what is next. Update it after each step. When a part is finished, it moves to a batch note in `70 Batches/` and the line here says so.
 
 
+## Request (2026-12-21, night): anime VFX study (video), per-interaction VFX plan, Unreal Niagara route. DONE (study + plan; build waits for Unreal), nothing changed in the place
+Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-21 Anime VFX Study Unreal Niagara|2026-12-21 Anime VFX Study Unreal Niagara]]. Local file `Crimelife city .rbxl` (Studio id 8918f2f9). Picks: wait for Unreal (tonight study + list only), all four scopes, max chaos phones scaled, Store base + ours on top.
+- [x] 1. Study the video (transcript + frames): the Niagara-to-flipbook pipeline and the anime look rules.
+- [x] 2. Deep study of the game (live Studio read): every existing emitter, VFX module and every interaction that fires (or should fire) an effect.
+- [x] 3. The VFX plan: one entry per interaction (layers, hero flipbook, Store base, timing, phone budget), Creator Store candidates checked.
+- [x] 4. The Unreal pipeline note (what to install, the bake tool, how it feeds `Combat.AnimeFX`).
+- [x] 5. Vault (batch note, Batch Log, Open Items, decisions, statements), commit, push, report. Batch: [[70 Batches/2026-12-21 Anime VFX Study and Plan|2026-12-21 Anime VFX Study and Plan]]
+
 ## Request (2026-12-20, later): UI 2.2 polish (top bar, level bar, heist strip, crew strip, busted, loading, NPC chat, turf, dequip, carry clip, car-hit sounds). DONE, saved (local file)
 Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-20 UI 2.2 Polish Top Bar Level Bar Heist Card|2026-12-20 UI 2.2 Polish]]. Local file `Crimelife city .rbxl` (Studio id 8918f2f9); Claude saves after each verified part; never published.
 - [x] 1. HUD: no hover pills on tiles; STORE / WEAPONS / CRATES and the clock in the Roblox top-bar row (GuiService.TopbarInset); crate medallion gone; long level bar under the buttons, stars and heist strip under it; cash under the minimap; crew strip bottom left (PC) / under MENU (phones), reworked; weapon card above the crew strip.

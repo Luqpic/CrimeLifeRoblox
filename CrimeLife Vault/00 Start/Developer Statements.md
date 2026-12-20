@@ -361,6 +361,10 @@ The full wording of each request is in [[Original Prompts]]; every picker answer
 - "animation for when a player tries to carry each supplying objects" (picker "Own pick-up + own hold each"); "a police set ... walk without a gun (when in passive mode) and only draw out their guns when they need to (same for security)" (picker "Own full set via the skill").
 - "each crew member for a passive mode where tehy don't use guns" (pickers "Own calm walk for every member", "Mirror you + any threat"); "Fix all teh viewmodel animation for all weapons" (picker "Audit every weapon, you judge"); "open doors and get in and get out from teh vehicles" (picker "Cut real front doors that swing"). [[70 Batches/2026-12-19 Bug Round Tackle Cuffs Carry Crew Passive Car Doors|2026-12-19 Bug Round Tackle Cuffs Carry Crew Passive Car Doors]]
 
+## Anime VFX for every interaction (2026-12-21)
+- "I want you to study this video, https://www.youtube.com/watch?v=DKJsMwCeQRM /watch-youtube Study on how to create VFX for our game"; "study and analyse our game in a deep manner. Take note for each particles, and vfx needed in our game, get 3d vfx from creator store and combine with our handmade vfx that we create. I was thinking more of like anime VFX for our game so every interaction feels chaotic and immersive. Create each individually vfx for each interaction. and then import to our game."
+- Pickers: "Wait for Unreal"; all four areas; "Max chaos, phones scaled"; "Store base, ours on top". [[70 Batches/2026-12-21 Anime VFX Study and Plan|2026-12-21 Anime VFX Study and Plan]] [[90 Reference/Original Prompts/Tycoon/2026-12-21 Anime VFX Study Unreal Niagara|prompt]]
+
 ## Player text and content
 - No dash as punctuation in player text (OBT rule, 2026-10-25, carried over). [[Player-Facing Text]]
 - Keep blood non-realistic; ask before anything that could raise the maturity label. [[Content Maturity Rules]] (2026-12-17: stylised purple gore on NPCs chosen, with a Gore setting.)

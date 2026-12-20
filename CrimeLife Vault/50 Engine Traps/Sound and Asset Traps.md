@@ -1,7 +1,7 @@
 ---
 type: trap
 tags: [trap, sound, assets, animation, images]
-updated: 2026-12-17
+updated: 2026-12-21
 sources: ["[[2026-12-09 Sound Overhaul earshot Voices]]", "[[2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]", "CLAUDE.md (Known traps)", "70 Batches/FPS System/FPS-Fall-Animation-Dead-Asset.md", "70 Batches/FPS System/FPS-Figma-1to1-Image-Export-And-Font-Fix.md", "70 Batches/FPS System/FPS-Skins-Card-Preview-Hover-Feedback-Vip-On-Hold.md", "70 Batches/FPS System/FPS-Viewmodel-KeyframeSequence-Export.md", "70 Batches/Robbery System/Slice-Transparency-And-Anchor-Fixes.md", "70 Batches/FPS System/FPS-Weapon-Icon-Decals.md", "CrimeLifeRoblox/FPSSystem/ViewmodelAnimations/README.md", "OBT Vault/50 Engine Traps/Sound and Asset Traps.md (generic traps)", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-3-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/progress.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -71,6 +71,12 @@ Audio, images, decals and animation assets. Pipelines: [[Icon Pipeline]], [[Figm
 - `KeyframeSequenceProvider:RegisterKeyframeSequence` ids die when the sequence is garbage-collected, and a fresh track reports `Length` 0 for a moment. Keep a reference; wait for `Length > 0`.
 
 ## Images
+
+### Free Store VFX packs hide a loader disguised as qPerfectionWeld (2026-12-21)
+- **Symptom:** a free "VFX Pack" model carries a 13,558-character script named `qPerfectionWeld` (described inside as a "TextureConfigurationLoader ... Advanced Texture Management System"). Nothing looks wrong in the Explorer.
+- **What it does:** it writes a hidden `NumberPose` holding asset id 18734688458 under itself, then `require(script:WaitForChild("Pose").Value)`: it loads and runs someone else's module by id. It then prints 500 empty lines and calls `LogService:ClearOutput()` to wipe the Output so nobody sees what ran. A textures pack does the same through a `PoseLink` script parented under an `AudioPitchShifter`.
+- **Found in:** 138274836177012, 97601146093349, 91873959755976, 74077094469662 (all "godofhammersz" packs) and 97916561734524 / 107418154852772 / 76275973977127 ("VFX Textures!" packs). [[70 Batches/2026-12-21 Anime VFX Study and Plan|2026-12-21 Anime VFX Study and Plan]]
+- **Rule:** vet a Store model in memory first (`game:GetObjects("rbxassetid://id")` in Edit, never parented, destroyed after; `InsertService:LoadAsset` answers "no permission" for others' assets). Flag any script with `require(` of a value or number, `ClearOutput`, a print loop or a long number literal. Copy only emitters, beams, trails and meshes into the place, destroy every `LuaSourceContainer`, and check the copy script-free.
 
 ### A slice can have an alpha channel that is 255 everywhere
 - **Symptom:** white boxes behind every badge and ribbon panel; a lockpick success arc rendered as a solid green rectangle.

@@ -1,7 +1,7 @@
 ---
 type: moc
 tags: [moc, reference]
-updated: 2026-12-17
+updated: 2026-12-21
 sources: ["CLAUDE.md", "CrimeLifeRoblox/ (listing 2026-11-14)", "Documents/Roblox top level (listing 2026-11-14)", "Roblox-Claude-Workflow.md"]
 ---
 
@@ -24,6 +24,8 @@ Places, pipelines, an index of every CrimeLife document outside the vault, and t
 - [[Icon Pipeline]]: weapon, tab and HUD icons from Figma or supplied PNGs, uploaded and wired to one owner each.
 
 ## Pipelines ready but not yet used in CrimeLife
+- [[Unreal Niagara VFX Pipeline]]: anime effects built in Niagara, filmed on black and white, packed into 4 x 4 sheets for `Combat.AnimeFX` (waiting for Unreal, 2026-12-21).
+- [[Anime VFX Plan]]: every interaction's anime effect, today's effect beside it, budget and build order (2026-12-21).
 - [[Blender Pipeline]]: headless Blender for clips, rigs and camera tracks.
 - [[Asset Kit Pipeline]]: props and map dressing as plain Roblox Parts.
 - [[GFX and Thumbnails]]: thumbnails, icons and badge art from Studio reference shots.

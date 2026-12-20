@@ -1,7 +1,7 @@
 ---
 type: decision
 tags: [decision, weapons, combat, melee]
-updated: 2026-12-17
+updated: 2026-12-21
 sources: ["CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Remove-Sniper.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Loadout-Melee-Shotgun-Sniper.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Loadout-Expansion-10-New-Guns.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Shotgun-Kill-Knockback.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Knife-Bleed-Melee.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Eight-New-Pistols-And-Shotguns.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Kill-Toast-Title-Buy-To-Equip-Knife-Backstab.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-RPG-Gamepass-Launcher.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Viewmodel-KeyframeSequence-Export.md", "CLAUDE.md (How to work in this project, rule 7)"]
 ---
 
@@ -147,3 +147,10 @@ Claude's calls:
 - An exploding car takes the head, arms and legs off every NPC it kills, riders and bystanders (picker "In the car + its blast").
 - Wounds and bruises sit flush on the body part they hit, never on hats, hair or backpacks (developer: "I want it ON the surface of the body").
 [[70 Batches/2026-12-18 Bug Round Lift Crew Roles Optimisation|2026-12-18 Bug Round Lift Crew Roles Optimisation]]
+
+## 2026-12-21: anime VFX, the Unreal route
+- Every interaction gets its own anime effect: combat, crew abilities, robbery and world, moves / police / rewards (picker: all four).
+- Built in Unreal Niagara and baked to flipbooks, the video's way (picker "Wait for Unreal": nothing is built until Unreal is installed).
+- "Max chaos, phones scaled": big anime effects, impact frames and short hit-stops on heavy hits; phones get fewer particles and smaller sheets.
+- "Store base, ours on top": Creator Store packs give smoke, dust, sparks and debris; our flipbook is the hero layer; every Store copy stripped of scripts.
+[[70 Batches/2026-12-21 Anime VFX Study and Plan|2026-12-21 Anime VFX Study and Plan]] · [[Anime VFX Plan]]
