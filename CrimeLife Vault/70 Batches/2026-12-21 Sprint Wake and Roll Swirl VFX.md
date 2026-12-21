@@ -19,6 +19,10 @@ sources: ["[[90 Reference/Original Prompts/Tycoon/2026-12-21 Sprint and Roll VFX
 - **NPC rolls** (`EnemyMoves`) drop the same `Roll` marker, so enemies' rolls match players'.
 - The swirl and wake fade in and out like every particle (last batch's rule).
 
+## Follow-up the same day: the puffs back
+- Developer: "No, add that puff back." The sprint-start dust kick (`SprintKick`) and the roll's dust skid (`Skid`) are back in `CameraFXClient` exactly as before, alongside the new wake and swirl (no word on removing those). Checked in Play: a sprint start and a roll each play their puff again (2 bursts), the `SprintFX` rig still on the root. [[90 Reference/Original Prompts/Tycoon/2026-12-21 Sprint and Roll Puff Back|prompt]]
+- Lesson: "replace the trail" did not mean those puffs. Next time ask what "the trail" is when nothing in the game is called that.
+
 ## Decisions
 
 - The wake runs as a continuous emitter (`Rate` 9 a second) on each player, enabled only while sprinting, instead of one-shot bursts: it reads as a stream behind the runner and costs nothing while off.

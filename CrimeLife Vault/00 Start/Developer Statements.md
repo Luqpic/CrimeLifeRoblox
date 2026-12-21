@@ -373,6 +373,8 @@ The full wording of each request is in [[Original Prompts]]; every picker answer
 
 ## Sprint and roll VFX (2026-12-21)
 - "Give a sprinting VFX, replace the trail. Same as rolling as well. No questions for this prompt, go". [[70 Batches/2026-12-21 Sprint Wake and Roll Swirl VFX|2026-12-21 Sprint Wake and Roll Swirl VFX]] [[90 Reference/Original Prompts/Tycoon/2026-12-21 Sprint and Roll VFX Replace Trail|prompt]]
+- "No, add that puff back." (the sprint and roll dust puffs; the new wake and swirl stay) [[70 Batches/2026-12-21 Sprint Wake and Roll Swirl VFX|2026-12-21 Sprint Wake and Roll Swirl VFX]] [[90 Reference/Original Prompts/Tycoon/2026-12-21 Sprint and Roll Puff Back|prompt]]
+
 
 ## Player text and content
 - No dash as punctuation in player text (OBT rule, 2026-10-25, carried over). [[Player-Facing Text]]
@@ -382,6 +384,7 @@ The full wording of each request is in [[Original Prompts]]; every picker answer
 - **2026-12-02: crates vanished in every Studio test** (PolicyService restricts paid random items in Studio; the crate gate hid them): test the game as a player sees it after any monetisation or policy change. [[2026-12-02 Crates Thug Facing Guard Baton Finishers]]
 | Date | What went wrong | The developer's words |
 |---|---|---|
+| 2026-12-21 | Removed the sprint and roll dust puffs when asked to "replace the trail" (no trail exists on the player) | "No, add that puff back." |
 | 2026-12-18 night | The 2026-12-11 z-fight fix stepped faces only 0.06 apart; building slabs and trims still flickered from afar | "I notice the buildings have some z-fighting" |
 | 2026-12-11 | Kerb props, puddles and pigeons were built from parts, and flower pots placed | "The objects you put around the town, ensure to find from creator store, not create it yourself. Also remove the flower pots decoration, I don't like that" |
 | 2026-12-11 | The imported map z-fought in many places | "I notice z-fighting in the map, fix that and ensure it never happens again in the future" |

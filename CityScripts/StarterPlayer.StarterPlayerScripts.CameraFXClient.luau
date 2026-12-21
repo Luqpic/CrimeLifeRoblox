@@ -206,8 +206,18 @@ local function bind(character: Model)
 	if not (humanoid and root) or character.Parent == nil then
 		return
 	end
-	-- (the sprint and roll effects are Combat.AnimeFX's own since 2026-12-21: a wake while sprinting, a swirl on a roll, on
-	-- every player; the dust puffs that were here are gone)
+	-- (2026-12-21 later) a dust kick when you start sprinting, a skid of dust when you roll (removed for an hour and put
+	-- back the same day, developer: "No, add that puff back"); the sprint wake and roll swirl are Combat.AnimeFX's own
+	table.insert(bodyConnections, character:GetAttributeChangedSignal("IsSprinting"):Connect(function()
+		if character:GetAttribute("IsSprinting") == true and humanoid.FloorMaterial ~= Enum.Material.Air then
+			local feet = root.Position - Vector3.new(0, 2.8, 0)
+			AnimeFXv2.burst("SprintKick", CFrame.lookAt(feet, feet - root.CFrame.LookVector), nil, 3)
+		end
+	end))
+	table.insert(bodyConnections, root:GetAttributeChangedSignal("RollingUntil"):Connect(function()
+		local feet = root.Position - Vector3.new(0, 2.8, 0)
+		AnimeFXv2.burst("Skid", CFrame.new(feet), nil, 3)
+	end))
 	-- (2026-12-21, Combat.AnimeFX v2) the respawn: a white column and a ring at your feet
 	task.delay(0.4, function()
 		if root.Parent then

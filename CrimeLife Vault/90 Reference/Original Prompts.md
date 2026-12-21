@@ -187,5 +187,6 @@ The working ledger of the getaway change: briefs, reports, fix rounds, pre-chang
 | `Tycoon/2026-12-21 Anime VFX Build Unreal Installed.md` | 1 | Unreal installed: build the anime VFX plan; picks all 110, OBT left open, save per section, Unreal windows allowed; "just solve it" | [[70 Batches/2026-12-21 Anime VFX Built Unreal|2026-12-21 Anime VFX Built Unreal]] |
 | `Tycoon/2026-12-21 Anime VFX Hooks Store Mix Crates Gore Bigger Fire Robbery.md` | 1 | The rest of the hooks, Store packs mixed in, crate unboxing, gore, much bigger fire and explosions, robbery; later: every particle fades in and out | [[70 Batches/2026-12-21 Anime VFX Store Mix Bigger Fire Gore Crates Robbery Fades|2026-12-21 Anime VFX Store Mix Bigger Fire Gore Crates Robbery Fades]] |
 | `Tycoon/2026-12-21 Sprint and Roll VFX Replace Trail.md` | 1 | A sprinting VFX replacing the trail, the same for rolling; no questions | [[70 Batches/2026-12-21 Sprint Wake and Roll Swirl VFX|2026-12-21 Sprint Wake and Roll Swirl VFX]] |
+| `Tycoon/2026-12-21 Sprint and Roll Puff Back.md` | 1 | Put the sprint and roll dust puffs back | [[70 Batches/2026-12-21 Sprint Wake and Roll Swirl VFX|2026-12-21 Sprint Wake and Roll Swirl VFX]] |
 
 Related: [[Docs Index]], [[Batch Log]], [[Reference MOC]].
