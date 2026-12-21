@@ -1,7 +1,7 @@
 ---
 type: tool
 tags: [tool, skills, workflow]
-updated: 2026-12-16
+updated: 2026-12-21
 sources: ["Documents/Roblox/.claude/skills/roblox-*/SKILL.md (symlinked at CrimeLifeRoblox/.claude/skills)", "~/.claude/skills/roblox-blender-modelling", "Documents/Roblox/.claude/skills/animate-roblox-characters/SKILL.md", "CrimeLifeRoblox/FPSSystem/**/*.luau (grep counts, 2026-11-14)", "OBT Vault/40 Tools/Roblox Skills.md (shape)"]
 ---
 
@@ -31,6 +31,7 @@ Since 2026-12-04 the developer named one more: **rea-games** (`Documents/Roblox/
 | Quests, dialogue, quest givers, kill tagging ([[Quests and Dialogue]]) | `roblox-game-systems`, `roblox-ui` |
 | Weapon shop, upgrades, `BuyRequest` / `UpgradeRequest` ([[Weapon Shop and Upgrades]]) | `roblox-game-systems`, `roblox-security` |
 | Cosmetics, skins, palettes, Spraypaint ([[Cosmetics and Skins]], [[Spraypaint]]) | `roblox-game-systems`, `roblox-ui` |
+| Ad / game-page thumbnails, Sponsored Ads creatives, Flow prompts with reference shots (made 2026-12-21 at the developer's request) | `roblox-ad-thumbnails` (project skill: pickers, Studio photo stage, MrBeast playbook, Flow prompts, folders) |
 | Gamepasses, RPG pass, Vip, Robux products ([[Gamepasses]]) | `roblox-monetization` (+ `roblox-security` for receipts) |
 | Cash, leaderstats, CashBurst ([[Economy and Cash]]) | `roblox-game-systems`, `roblox-security` |
 | Leveling, Renown, level-up VFX ([[Leveling and Renown]]) | `roblox-game-systems` |
@@ -82,6 +83,7 @@ Installed in `~/.claude/skills/` (read first; their scripts run only local ffmpe
 
 | Skill | In CrimeLife, mostly for |
 |---|---|
+| `roblox-ad-thumbnails` (project, 2026-12-21) | Ad and game-page thumbnails: the reference shots (Edit photo stage), MrBeast-style Google Flow prompts, a folder per thumbnail + `All Prompts.txt` + a contact sheet |
 | `animate-roblox-characters` (project) | One hand-keyed character clip through the Blender MCP, when the developer picks Route C ([[Animation Skill and Blender MCP]]) |
 | `roblox-analytics-liveops` | Badges, events, funnels (none recorded yet) |
 | `roblox-architecture` | Where a new script or module belongs; replication |
