@@ -227,3 +227,7 @@ Each step: capture at 4 to 6 moments close and from the player's camera (roblox-
 - **Crates** (picker "Charge, burst, beam"): `CrateCharge` while it shakes, `CrateBurst` and `CrateBeam` in the best roll's colour when the lid blows, `GoldRain` and a screen flash on a Legendary, then the per-card rarity reveals.
 - **Fades** (developer, mid-round: "ensure all VFX and particles fade in and out. Keep it optimised"): `AnimeFX.soften` fades every particle in over 8 % of its life and out after 75 %; once per emitter. This replaces the look rule 4 above ("full light on frame one, then a cut").
 - **Robbery:** `RobberyStart` (the alarm), `LaserZap`, `VaultDoor`, `LootGrab` (deposit box, supply, gold bar, jewel), `RipOut` (ATM), `DropLoot`, `Jackpot`, `BagBanked`, plus the earlier `CashPop`, `VaultOpen`, `Solved`, `Splinters`.
+
+## 2026-12-21 (late): 3D layers and HD
+- `Combat.MeshFX` styles: `Grenade`, `RPG`, `Car`, `Pump`, `C4`, `Geyser`, `RollWind`, `Shock`; a recipe layer `{ mesh = "Style", size, life }`. Recipes `BlastRPG`, `BlastCar`, `BlastC4`, `CrouchSkid` new.
+- HD sheets: `pack.py --hd <effect>` (512 px 2x2), mapped in `AnimeFX.HD`; ids go in `AnimeFX.HD_SHEETS` (empty until uploaded). [[70 Batches/2026-12-21 Straight Lines Skid Roll Fix 3D Water Explosions HD|2026-12-21 Straight Lines Skid Roll Fix 3D Water Explosions HD]]

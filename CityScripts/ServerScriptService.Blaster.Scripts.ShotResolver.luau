@@ -524,6 +524,7 @@ local function explode(shooter: Player | Model, weapon: Tool, position: Vector3,
 		local blast = blastTemplate:Clone()
 		blast.Position = position
 		blast:SetAttribute("FXAt", Workspace:GetServerTimeNow())
+		blast:SetAttribute("FX", "BlastRPG") -- (2026-12-21 late, picker "Own look per source": a tall dark smoke stack)
 		blast.Parent = Workspace
 		Debris:AddItem(blast, Constants.RPG_BLAST_LIFETIME)
 	end

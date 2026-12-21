@@ -102,3 +102,10 @@ On a Part a Texture's origin is the face's top-left corner seen from outside (U 
 - **A giant light part needs its nearest point, not its centre, for a distance check.** The road SurfaceLight planes are hundreds of studs long; `WorldLOD` measuring from the centre turned them off while you stood on them.
 - **0.06 studs between coplanar faces still flickers a few hundred studs off** on building slabs, trims and roof caps; hold buildings and skyline to 0.2 ([[No Coplanar Faces]]).
 - **Edit's Lighting is `DayNight`'s GOLDEN keyframe:** a night preview in Edit must put Edit's light back before saving.
+
+## Textures, meshes and loops for VFX (2026-12-21, late)
+- **A texture is shown at 1024 px at most.** A 4096 upload came back 1024 x 1024 (`CreateEditableImageAsync`). A 4x4 flipbook's frame is 256 px however big the particle is drawn: a 60-stud blast from it looks blurry. Sharper: 512 px frames in `Grid2x2` sheets played in a row, or more, smaller particles.
+- **A MeshPart from an EditableMesh vanishes when the EditableMesh is destroyed** if it was made straight from `Content.fromObject(em)`. Go through `AssetService:CreateDataModelContentAsync(Content.fromObject(em))` first, then `CreateMeshPartAsync(content)`: that part survives `em:Destroy()` and clones.
+- **EditableMesh vertex colours tint (times the part's `Color`), but their alpha is ignored:** a face's alpha 0 still draws solid. Fade a mesh by its part's `Transparency` and taper the geometry to nothing at the ends.
+- **A looping flipbook runs at `FlipbookFramerate`, default 1 a second:** a fire particle living 0.55 s showed one frame. Set the framerate to frames ÷ life (30 at most) and `FlipbookStartRandom`.
+- **A Trail draws the path of its attachments:** on a limb or a swaying torso it zigzags; on the `HumanoidRootPart` (which does not bob or lean) it is the body's real path, straight when running straight. [[70 Batches/2026-12-21 Straight Lines Skid Roll Fix 3D Water Explosions HD|2026-12-21 Straight Lines Skid Roll Fix 3D Water Explosions HD]]

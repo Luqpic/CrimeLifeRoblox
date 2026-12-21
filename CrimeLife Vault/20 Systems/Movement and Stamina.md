@@ -80,3 +80,6 @@ See [[Batch Log]].
 
 ## Aim walk (2026-12-02)
 While the local character attribute `AimSlow` is on (BlasterController's zoom), Animate2 caps the walk target at `WALK_SPEED_BASELINE` x `AIM_WALK_SHARE` 0.65 (20 to 13) and drops the sprint; the usual ramp eases into it. [[2026-12-02 Puzzle Death Slot Reels Glued Overheads Combat Feel]]
+
+## Sprint lines, skid and roll effects (2026-12-21, late)
+- `Combat.AnimeFX.watchMover` (every player near the camera): 7 white Trails (phones 4) on the `HumanoidRootPart` while `IsSprinting` on the ground at 18 studs/s or more; a crouch (`IsCrouching` own, `Stealth` others) within 0.6 s of that holds them 0.5 s and plays `CrouchSkid`. A new `RollingUntil` stamp (server `os.clock()`, never compared on the client) plays `R.Roll`, hand and foot ribbons for 0.75 s and the 3D `RollWind`. [[70 Batches/2026-12-21 Straight Lines Skid Roll Fix 3D Water Explosions HD|2026-12-21 Straight Lines Skid Roll Fix 3D Water Explosions HD]]

@@ -255,7 +255,7 @@ function C4Charge:_detonate()
 	-- (2026-12-21, Combat.AnimeFX v2) the anime blast every client sees, on top of the template's own effect
 	pcall(function()
 		require(game:GetService("ReplicatedStorage"):WaitForChild("Combat"):WaitForChild("AnimeFX")).at(
-			self.part.Position, "Explosion", nil, 9)
+			self.part.Position, "BlastC4", nil, 9) -- (2026-12-21 late, picker "Own look per source": the blue anime blast)
 	end)
 	local effect = self._clones.explosionEffect
 	if effect then

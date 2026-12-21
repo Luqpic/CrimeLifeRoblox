@@ -10,6 +10,14 @@ sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs 
 **Read this first after a context compaction.** It holds the request in progress, every answer the developer gave, what is done and what is next. Update it after each step. When a part is finished, it moves to a batch note in `70 Batches/` and the line here says so.
 
 
+## Request (2026-12-21, late): straight sprint lines, crouch lines, roll like the clip, anime water, 3D VFX, HD, explosion variety. DONE, saved (local file); uploads pending
+Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-21 Straight Sprint Lines Crouch Roll Reference Water Splash 3D VFX HD Explosions|prompt]]. Local file (Studio a8a7e337); Claude saves after each verified part; never published.
+- [x] 1. Straight white sprint lines (Trails on the root), crouch-out-of-sprint skid.
+- [x] 2. Roll: clock bug fixed, hand and foot ribbons, 3D wind crescents.
+- [x] 3. `Combat.MeshFX` runtime 3D VFX; explosion look per source; 3D toon water geyser.
+- [x] 4. HD: Lanczos repack, 512 px 2x2 sheets packed, `AnimeFX.HD` swap; fire loops animate. **Not uploaded (401): ids empty.**
+- [x] 5. Tests 574 / 577 (3 known), Play checks, vault, commit, push. Batch: [[70 Batches/2026-12-21 Straight Lines Skid Roll Fix 3D Water Explosions HD|2026-12-21 Straight Lines Skid Roll Fix 3D Water Explosions HD]]
+
 ## Request (2026-12-21, evening): torso wind lines, roll, crawl, ground marks, hydrant, petrol, fire sound, crate suck, finishers. DONE, saved (local file)
 Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-21 Torso Wind Roll Crawl Ground Marks Hydrant Petrol Fire Sound Crate Suck Finishers|prompt]]. Local file (Studio a8a7e337 after Studio restarted itself; was b5b56602); Claude saves after each verified part; never published.
 - [x] 1. Sprint white lines from the whole torso, dust at the legs smaller; roll VFX stronger (torso wind + swirl).

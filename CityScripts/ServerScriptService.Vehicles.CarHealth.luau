@@ -103,6 +103,7 @@ function CarHealth.setup(car: Model)
 		fire.Transparency = NumberSequence.new(0)
 		fire.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 4.6), NumberSequenceKeypoint.new(1, 3.2) }) -- (2x, 2026-12-21)
 		fire.Rate, fire.Lifetime, fire.LightEmission, fire.LightInfluence = 10, NumberRange.new(0.5, 0.7), 0.3, 0
+		fire.FlipbookFramerate, fire.FlipbookStartRandom = NumberRange.new(26), true -- (the loop once per flame; it was 1 a second)
 	end
 	smoke.Parent = at
 	fire.Parent = at
@@ -230,6 +231,7 @@ local function boom(centre: Vector3)
 		b.Position = centre
 		b:SetAttribute("FXAt", workspace:GetServerTimeNow())
 		b:SetAttribute("FXSize", 22) -- a car: bigger than a rocket's
+		b:SetAttribute("FX", "BlastCar") -- (2026-12-21 late, picker "Own look per source": puffs rolling along the ground)
 		b.Parent = workspace
 		Debris:AddItem(b, 3)
 	end

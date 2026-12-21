@@ -77,15 +77,8 @@ function WorldHazards.hydrant(obj: Instance)
 	local base = baseOf(obj)
 	local mark = AnimeFX.at(base, "Geyser", nil, 6, WorldHazards.GEYSER_SECONDS)
 	AnimeFX.loop(mark, "Water", 0.8, WorldHazards.GEYSER_SECONDS)
-	-- the water column itself: the Unreal geyser loop (its foot at the ground: the sheet's root is the frame's bottom)
-	local column = Instance.new("Part")
-	column.Name = "GeyserColumn"
-	column.Anchored, column.CanCollide, column.CanQuery, column.CanTouch, column.CastShadow = true, false, false, false, false
-	column.Transparency, column.Size = 1, Vector3.one
-	column.Position = base + Vector3.new(0, 11, 0)
-	column.Parent = Workspace
-	AnimeFX.aura(column, Color3.new(1, 1, 1), WorldHazards.GEYSER_SECONDS, 5.5, "UGeyser")
-	game:GetService("Debris"):AddItem(column, WorldHazards.GEYSER_SECONDS + 2)
+	-- the water column itself is the marker's 3D toon water (2026-12-21 late, Combat.MeshFX "Geyser"; it was one stretched
+	-- Unreal sprite, the developer: "I was expecting water vfx to be more like this")
 	-- anyone in the column is thrown up (players on their own client, NPCs here), once a second each
 	local RagdollController = require(ReplicatedStorage.Modules.RagdollController) :: any
 	local thrown: { [Model]: number } = {}
@@ -115,7 +108,7 @@ function WorldHazards.pump(model: Model, by: Instance?)
 	busy[model] = now + WorldHazards.PUMP_REARM
 	local at = model:GetBoundingBox().Position
 	-- the look: the 2.5x anime explosion, fuel fire, a fuel fire left burning with its roar
-	AnimeFX.at(at, "Blast", nil, WorldHazards.PUMP_RADIUS * 1.2)
+	AnimeFX.at(at, "Explosion", nil, WorldHazards.PUMP_RADIUS * 1.2) -- (not "Blast": PumpBlow carries its own 3D fireball)
 	AnimeFX.at(at, "PumpBlow", nil, 8)
 	local mark = AnimeFX.at(at - Vector3.new(0, 2, 0), "Smoke", Color3.fromRGB(60, 55, 52), 4, WorldHazards.BURN_SECONDS)
 	AnimeFX.aura(mark, Color3.fromRGB(255, 140, 40), WorldHazards.BURN_SECONDS, 12, "UFireTall")

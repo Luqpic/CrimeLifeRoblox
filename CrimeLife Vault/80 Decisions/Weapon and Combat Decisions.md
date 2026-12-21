@@ -170,3 +170,9 @@ Claude's calls:
 - Picks: petrol pump "Hurts + pump wrecked 60 s" (45 damage at the centre, 14 studs, burns 14 s, rearms at 60 s); hydrant "Geyser 8 s, launches people" (70 studs/s up, once a second each; 60 s between bursts); finishers "Each move its own effect" (by stamp name in `AnimeFX.FINISHER`, kill blow adds `FinisherKill` + impact frame).
 - A shot hydrant or pump is found from the shot's own rays (`Vehicles.WorldHazards`), no new collision. Fire and water loops are Creator Store audio in `Main.Ambience`.
 [[70 Batches/2026-12-21 Torso Wind Roll Crawl Hydrant Petrol Fire Sound Crate Finisher VFX|2026-12-21 Torso Wind Roll Crawl Hydrant Petrol Fire Sound Crate Finisher VFX]]
+
+## 2026-12-21 (late): straight lines, 3D VFX, explosion looks, HD
+- Picks: crouch "Crouch out of a sprint"; explosions "Own look per source" (grenade cartoon puffs, RPG dark smoke stack, car ground puffs, pump biggest fireball, C4 blue); lines "White wind lines"; HD "Big ones HD + 3D, small crisp".
+- 3D VFX are runtime `EditableMesh` (`Combat.MeshFX`), not uploaded meshes: this local place has no `asset:write`. The roblox-vfx rule "never 3D puffs" is overridden by the developer's explicit request; the puffs are cel-toned with an ink line and layered with the sheet explosion.
+- Sprint lines are Trails on the root, not particles; a crouch within 0.6 s of running fast is a skid. Big layers (12 studs and up) play 512 px 2x2 sheets once all their ids exist.
+[[70 Batches/2026-12-21 Straight Lines Skid Roll Fix 3D Water Explosions HD|2026-12-21 Straight Lines Skid Roll Fix 3D Water Explosions HD]]

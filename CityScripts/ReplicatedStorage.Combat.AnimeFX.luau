@@ -16,6 +16,7 @@
 -- multiples of the effect's size (studs). Sheets named in AnimeFX.SHEETS; a sheet list ({"A","B","C"}) plays in a row.
 -- Phones (the 2026-12-17 tier, PreferredInput Touch): counts x PHONE_COUNT, layers marked `rich` dropped.
 local CollectionService = game:GetService("CollectionService")
+local MeshFX = require(script.Parent:WaitForChild("MeshFX"))
 local Debris = game:GetService("Debris")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
@@ -89,6 +90,35 @@ AnimeFX.SHEETS = {
 	UWind = "rbxassetid://81130780461567",
 } :: { [string]: string }
 
+-- (2026-12-21 late; developer: "VFX are not HD which I susoect taht you enlarge it ... fix this for all vfx ... especially
+-- the large VFX"; picker "Big ones HD + 3D, small crisp") Roblox shows a texture at 1024 px at most (measured: a 4096
+-- upload comes back 1024), so a 4x4 sheet's frame is 256 px however big it is drawn. A layer drawn HD_MIN studs or wider
+-- plays these 512 px 2x2 sheets instead (every other frame, twice the sheets; a loop: 4 frames, one sheet), once every
+-- one it needs is uploaded; until then it plays its 4x4 sheet. tools/vfx/niagara: pack.py --hd <effect>.
+AnimeFX.HD_MIN = 12
+AnimeFX.HD_SHEETS = {
+	UExplosionHD_1 = "", UExplosionHD_2 = "", UExplosionHD_3 = "", UExplosionHD_4 = "", UExplosionHD_5 = "", UExplosionHD_6 = "",
+	USmokeColumnHD_1 = "", USmokeColumnHD_2 = "", UBurstHD_1 = "", UBurstHD_2 = "", UColumnHD_1 = "", UColumnHD_2 = "",
+	URingHD_1 = "", URingHD_2 = "", UPowHD_1 = "", UPowHD_2 = "", USmokeHD_1 = "", USmokeHD_2 = "",
+	UFireTallHD = "", UAuraHD = "", UFireHD = "", UGasHD = "", UFocusLinesHD = "",
+} :: { [string]: string }
+AnimeFX.HD = {
+	UExplosion_1 = { "UExplosionHD_1", "UExplosionHD_2" },
+	UExplosion_2 = { "UExplosionHD_3", "UExplosionHD_4" },
+	UExplosion_3 = { "UExplosionHD_5", "UExplosionHD_6" },
+	USmokeColumn = { "USmokeColumnHD_1", "USmokeColumnHD_2" },
+	UBurst = { "UBurstHD_1", "UBurstHD_2" },
+	UColumn = { "UColumnHD_1", "UColumnHD_2" },
+	URing = { "URingHD_1", "URingHD_2" },
+	UPow = { "UPowHD_1", "UPowHD_2" },
+	USmoke = { "USmokeHD_1", "USmokeHD_2" },
+	UFireTall = { "UFireTallHD" },
+	UAura = { "UAuraHD" },
+	UFire = { "UFireHD" },
+	UGas = { "UGasHD" },
+	UFocusLines = { "UFocusLinesHD" },
+} :: { [string]: { string } }
+
 export type Layer = {
 	sheet: string | { string }, -- an AnimeFX.SHEETS name, or several played in a row (the 48-frame explosion)
 	count: number, -- particles at once (a lasting cloud keeps about this many alive)
@@ -124,6 +154,9 @@ export type Layer = {
 	-- Its emitters are cloned as they were authored, scaled by `size` (1 = as authored) and drawn under ours (z)
 	store: string?,
 	lift: number?, -- drawn this many times the effect's size above the point (a big blast sits on the ground, not in it)
+	-- (2026-12-21 late) a 3D look from Combat.MeshFX (a MeshFX.STYLES name) at `size` x the effect's size; `life` is for
+	-- the marker's lifetime only (the style times itself)
+	mesh: string?,
 }
 
 local WHITE = Color3.new(1, 1, 1)
@@ -418,6 +451,29 @@ R.Explosion = { -- (2.5x on 2026-12-21 later, picker "About 2.5x"; a smoke colum
 for _, layer in R.Explosion do -- (grenades, the RPG, cars, Tony's volley: every AnimeFX.at "Blast" gets the v2 explosion)
 	table.insert(R.Blast, layer)
 end
+-- (2026-12-21 late; developer: "I am also expecting more variety of 3d explosion FX", three references; picker "Own look
+-- per source") each source keeps the sheet explosion and adds its own 3D look (Combat.MeshFX): a grenade or a crew blast
+-- the cartoon puff cluster, the RPG a tall dark smoke stack, a car puffs rolling out along the ground, a petrol pump the
+-- biggest fireball (PumpBlow), a heist C4 the blue anime blast
+table.insert(R.Blast, { mesh = "Grenade", count = 1, size = 2.2, life = 1.6 })
+R.BlastRPG = table.clone(R.Explosion)
+table.insert(R.BlastRPG, { mesh = "RPG", count = 1, size = 2, life = 2.3 })
+R.BlastCar = table.clone(R.Explosion)
+table.insert(R.BlastCar, { mesh = "Car", count = 1, size = 1.6, life = 1.8 })
+local BLUE = C(120, 190, 255)
+R.BlastC4 = {
+	{ mesh = "C4", count = 1, size = 3, life = 1.8 },
+	{ sheet = "USmokeColumn", count = 1, size = 4.2, life = 2.6, delay = 0.25, z = 0.3, fade = true, lift = 1.7,
+		colour = C(120, 130, 170) },
+	{ sheet = "URing", count = 1, size = 5, life = 0.45, flat = true, bright = 2, colour = BLUE, z = 0.5 },
+	{ sheet = "UBurst", count = 1, size = 3, life = 0.4, bright = 2.2, colour = C(150, 210, 255), z = 1.2, lift = 0.5 },
+	{ sheet = "UDebris", still = true, count = 12, size = 0.08, life = 1.4, speed = 80, spread = 70, rise = -60, drag = 0.6,
+		spin = 400, colour = C(80, 80, 90), delay = 0.03 },
+	{ sheet = "USpeck", still = true, count = 20, size = 0.04, life = 1.3, speed = 70, spread = 90, rise = -25, drag = 0.4,
+		light = 1, bright = 4, colour = BLUE, delay = 0.04, rich = true },
+	{ sheet = "UScorch", still = true, count = 0, size = 2.4, life = 8, decal = "UScorch" },
+	{ sheet = "UHitStar", count = 0, size = 1, life = 0.8, lightPart = { range = 80, brightness = 10, colour = BLUE } },
+}
 -- T3: a molotov: a splash of fire tongues; the burn is AnimeFX.aura with the UFire loop
 R.Molotov = { -- (2x on 2026-12-21 later; the burn itself is AnimeFX.aura with the tall fire loop)
 	{ sheet = "UBurst", count = 1, size = 2.4, life = 0.55, bright = 1.5, colour = FIRE, z = 1, lift = 0.7 },
@@ -720,6 +776,9 @@ R.Roll = { -- (2026-12-21 evening, "Add VFX for rolling as well": bigger, with w
 	{ sheet = "UDust", count = 1, size = 0.9, life = 0.5, colour = C(205, 185, 150), z = 0.5 },
 	{ sheet = "UStreak", still = true, count = 7, size = 0.22, life = 0.32, speed = 18, spread = 25, dir = Enum.NormalId.Back,
 		streak = true, bright = 2, rich = true },
+	-- (2026-12-21 late; developer: "I don'T see any swirl roll, I want it liek this" (a clip): big faint 3D wind crescents
+	-- turning round the body, a ring across it and one on the ground; the hand and foot ribbons are watchMover's)
+	{ mesh = "RollWind", count = 1, size = 1, life = 0.6 },
 }
 R.CrawlDown = { -- (2026-12-21 evening, "Add VFX during the transition to crawl") the body hits the floor: a pow, a dust wave,
 	-- a flat ring, grit, dazed stars
@@ -741,10 +800,14 @@ R.Geyser = { -- (2026-12-21 evening; picker "Geyser 8 s, launches people") a hyd
 		colour = C(150, 210, 255), rich = true },
 	{ sheet = "USmoke", count = 5, size = 0.9, life = 0.7, speed = 5, spread = 80, colour = C(235, 248, 255), z = 0.6 },
 	{ sheet = "URing", count = 2, size = 1.4, life = 0.5, flat = true, light = 0.6, bright = 1.4, colour = C(180, 230, 255) },
+	-- (2026-12-21 late; developer: "I was expecting water vfx to be more like this" (a Blender toon-water splash): the 3D
+	-- column, crowns, bell and running rings, Combat.MeshFX "Geyser", for the marker's FXSeconds)
+	{ mesh = "Geyser", count = 1, size = 1, life = 0.5 },
 }
 R.PumpBlow = { -- a petrol pump going up: the explosion plus a fuel fireball tongue and burning fuel splashed round
 	{ sheet = "UFireTall", count = 3, size = 1.4, life = 0.9, speed = 14, spread = 60, z = 0.8, lift = 0.4 },
 	{ store = "ExplosionBase", count = 2, size = 0.5, life = 3, z = -0.6, rich = true, lift = 0.5 },
+	{ mesh = "Pump", count = 1, size = 4, life = 2.4 }, -- (2026-12-21 late: the biggest fireball)
 }
 R.Firework = { -- the crate's festive bursts (tinted per burst)
 	{ sheet = "UBurst", count = 1, size = 1.2, life = 0.45, bright = 2.2, light = 0.4, z = 1 },
@@ -765,6 +828,7 @@ R.FinisherKill = { -- the killing blow of every finisher: the biggest pow, a rin
 	{ sheet = "URing", count = 2, size = 3, life = 0.45, light = 1, bright = 2.4, z = 1.8 },
 	{ store = "GuardBreak", count = 0.8, size = 1, life = 0.6, z = 1.2, rich = true },
 	{ store = "CrushLines", count = 0.6, size = 0.9, life = 0.5, z = 1.1, rich = true },
+	{ mesh = "Shock", count = 1, size = 1.6, life = 0.4 }, -- (2026-12-21 late: 3D spike lines and shock rings)
 }
 R.SlapPink = {
 	{ sheet = "UPow", count = 1, size = 1.1, life = 0.26, bright = 1.8, colour = C(255, 150, 200), z = 1.3 },
@@ -822,6 +886,13 @@ AnimeFX.FINISHER = {
 R.SprintKick = { { sheet = "USmoke", count = 1, size = 0.5, life = 0.45, speed = 3, spread = 30, dir = Enum.NormalId.Back,
 	colour = DUST, fade = true } }
 R.Skid = { { sheet = "UDust", count = 1, size = 1.2, life = 0.5, colour = DUST } }
+R.CrouchSkid = { -- (2026-12-21 late; picker "Crouch out of a sprint") dust and white streaks thrown back the way you came
+	{ sheet = "UDust", count = 1, size = 1.5, life = 0.5, colour = DUST, z = 0.5 },
+	{ sheet = "USmoke", count = 3, size = 0.6, life = 0.5, speed = 9, spread = 25, dir = Enum.NormalId.Front, colour = DUST,
+		fade = true },
+	{ sheet = "UStreak", still = true, count = 7, size = 0.3, life = 0.3, speed = 26, spread = 10, dir = Enum.NormalId.Front,
+		streak = true, bright = 2, z = 1 },
+}
 R.Spawn = {
 	{ sheet = "UColumn", count = 1, size = 1.4, life = 0.8, light = 0.6, bright = 1.6, colour = C(230, 240, 255) },
 	{ sheet = "URing", count = 1, size = 2, life = 0.5, flat = true, light = 0.6, bright = 1.4 },
@@ -869,6 +940,7 @@ R.CrateBurst = {
 		spin = 600, light = 0.3, box = 0.4, z = 1.5 },
 	{ sheet = "USparkle", count = 5, size = 0.9, life = 0.9, light = 1, speed = 10, spread = 180, rise = 3, z = 2.1 },
 	{ sheet = "UBurst", count = 0, size = 1, life = 0.8, lightPart = { range = 30, brightness = 8 } },
+	{ mesh = "Shock", count = 1, size = 2.2, life = 0.4 }, -- (2026-12-21 late: 3D spike lines and shock rings)
 }
 R.CrateBeam = {
 	{ sheet = "UColumn", count = 1, size = 3.4, life = 1.4, light = 0.5, bright = 2.4, z = 1 },
@@ -931,6 +1003,28 @@ local function ready(layer: Layer): boolean
 	return true
 end
 
+-- A layer drawn `drawn` studs wide: its 512 px sheets when it is big and they are all uploaded, else `list`
+local function hdSheets(list: { string }, drawn: number): { string }
+	if drawn < AnimeFX.HD_MIN then
+		return list
+	end
+	local out = {}
+	for _, name in list do
+		local hd = AnimeFX.HD[name]
+		if not hd then
+			return list
+		end
+		for _, h in hd do
+			if (AnimeFX.HD_SHEETS[h] or "") == "" then
+				return list
+			end
+			table.insert(out, h)
+		end
+	end
+	return out
+end
+AnimeFX.hdSheets = hdSheets
+
 -- How long a recipe's marker must live: its longest particle, plus a lasting cloud's `seconds`.
 function AnimeFX.duration(recipe: string, seconds: number?): number
 	local longest = 0
@@ -947,7 +1041,8 @@ end
 -- `life` overrides the layer's life (a sheet of a sequence plays a third of it).
 function AnimeFX.emitter(layer: Layer, colour: Color3?, size: number, sheetName: string?, life: number?): ParticleEmitter?
 	local name = sheetName or sheets(layer)[1]
-	local texture = AnimeFX.SHEETS[name]
+	local hd = AnimeFX.HD_SHEETS[name] ~= nil
+	local texture = if hd then AnimeFX.HD_SHEETS[name] else AnimeFX.SHEETS[name]
 	if not texture or texture == "" then
 		return nil
 	end
@@ -961,7 +1056,7 @@ function AnimeFX.emitter(layer: Layer, colour: Color3?, size: number, sheetName:
 			NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.8, 0), NumberSequenceKeypoint.new(1, 1),
 		})
 	else
-		e.FlipbookLayout = Enum.ParticleFlipbookLayout.Grid4x4
+		e.FlipbookLayout = if hd then Enum.ParticleFlipbookLayout.Grid2x2 else Enum.ParticleFlipbookLayout.Grid4x4
 		e.FlipbookMode = Enum.ParticleFlipbookMode.OneShot
 		e.Transparency = if layer.fade
 			then NumberSequence.new({
@@ -1183,6 +1278,18 @@ local function playOn(holder: Instance, recipe: { Layer }, colour: Color3?, size
 			lightFlash(holder, layer.lightPart, size, layer.life)
 			continue
 		end
+		if layer.mesh then -- (2026-12-21 late) a 3D look, Combat.MeshFX
+			if at then
+				local follow = if o.keepHolder and holder:IsA("BasePart") then holder :: BasePart else nil
+				local cf = if holder:IsA("BasePart") then (holder :: BasePart).CFrame else CFrame.new(at)
+				local style, S, left = layer.mesh :: string, layer.size * size, math.max(0, seconds - age)
+				local tint = layer.colour or colour
+				-- (spawned: a shape's first build yields, and the other layers must not wait for it)
+				task.delay(layer.delay or 0, MeshFX.play, style, cf, S, tint, left, follow)
+				played += 1
+			end
+			continue
+		end
 		local where: Instance = holder
 		if layer.lift and at then
 			local lifted = Instance.new("Attachment")
@@ -1210,6 +1317,10 @@ local function playOn(holder: Instance, recipe: { Layer }, colour: Color3?, size
 			count = math.max(1, math.floor(count * AnimeFX.PHONE_COUNT + 0.5))
 		end
 		local list = sheets(layer)
+		local hdList = hdSheets(list, layer.size * size)
+		if seconds == 0 or #hdList == #list then -- (a lasting cloud keeps one sheet)
+			list = hdList
+		end
 		local each = layer.life / #list
 		if o.rot and not layer.streak then
 			layer = table.clone(layer)
@@ -1292,13 +1403,20 @@ function AnimeFX.aura(parent: Instance, colour: Color3, seconds: number, size: n
 		then { sheet = name, count = 0, size = 1, life = 0.55, speed = 1, rise = 4, light = if water then 0 else 0.4,
 			bright = if water then 1 else 1.6 }
 		else { sheet = "Flame", count = 0, size = 1, life = 0.6, speed = 2, rise = 6, light = 1 }
-	local e = AnimeFX.emitter(layer, colour, (size or 4) * (if loop and loop ~= "" then 2 else 1))
+	local drawn = (size or 4) * (if loop and loop ~= "" then 2 else 1)
+	local hd = if loop and loop ~= "" then hdSheets({ name }, drawn) else { layer.sheet :: string }
+	local e = AnimeFX.emitter(layer, colour, drawn, if #hd == 1 then hd[1] else nil)
 	if not e then
 		return nil
 	end
 	if loop and loop ~= "" then
 		e.FlipbookMode = Enum.ParticleFlipbookMode.Loop
 		e.LockedToPart = true
+		-- (2026-12-21 late) a loop runs at FlipbookFramerate, which was left at 1 a second: each flame showed one frame
+		-- for its whole 0.55 s. Now every particle plays its loop through once from a random frame (30 a second at most)
+		e.FlipbookFramerate = NumberRange.new(math.min(30, (if e.FlipbookLayout == Enum.ParticleFlipbookLayout.Grid2x2 then 4 else 16)
+			/ layer.life))
+		e.FlipbookStartRandom = true
 	end
 	e.Rate = 12
 	e.Enabled = true
@@ -1409,51 +1527,169 @@ function AnimeFX.play(part: Instance): number
 	return playOn(part, recipe, if typeof(colour) == "Color3" then colour else nil, size, { seconds = seconds, age = age })
 end
 
--- Client: the sprint wake and the roll swirl on every player near the camera (one 10 Hz check, two emitters per player,
--- on only while that player sprints on the ground). The server's IsSprinting and RollingUntil on the root drive it.
+-- Client: the sprint lines, the skid out of a sprint and the roll on every player near the camera (one 10 Hz check).
+-- (2026-12-21 late; developer: "When i sprint, the lines need to be stright and not side ways unless the player is moving
+-- side ways", "I don't see the vfx lines when the player swiftly crouches", "I don'T see any swirl roll"; pickers "White
+-- wind lines", "Crouch out of a sprint") The lines are Trails from spots over the body on the HumanoidRootPart, which does
+-- not bob or lean, so each line is the path the body actually took: straight running straight, sideways only when moving
+-- sideways (the old torso wake was particles thrown from a swaying torso). The dust stays at the heels. The server's
+-- IsSprinting and RollingUntil on the root drive them; a crouch is the root's IsCrouching (your own client) or the
+-- character's Stealth (everyone's, from the server).
 AnimeFX.SPRINT_RANGE = 160 -- studs from the camera
 AnimeFX.SPRINT_MIN_SPEED = 18 -- studs/s across the ground
-AnimeFX.SPRINT_RATE = 9 -- wakes a second (phones: 5)
-local movers: { [Model]: { root: BasePart, humanoid: Humanoid, wake: ParticleEmitter, dust: ParticleEmitter } } = {}
+AnimeFX.SPRINT_LINES = 7 -- wind lines (phones: 4)
+AnimeFX.LINE_LIFE = 0.26 -- s a line's point lives: about 8 studs of line at a sprint
+AnimeFX.SKID_GRACE = 0.6 -- s: a crouch this soon after running fast is a skid out of the sprint
+AnimeFX.SKID_TIME = 0.5 -- s the lines stay on through the skid
+AnimeFX.ROLL_TIME = 0.75 -- s the hand and foot ribbons draw (RollAuthority: 0.62 s, a sprint roll 0.74 s)
+-- where the lines leave the body (root space, studs: x across, y up, z back), the first SPRINT_LINES of them
+local LINE_SPOTS = {
+	Vector3.new(-1.15, 1.1, 0.35), Vector3.new(1.15, 0.8, 0.35), Vector3.new(-0.55, -0.5, 0.5), Vector3.new(0.7, -1.2, 0.45),
+	Vector3.new(0.1, 1.9, 0.3), Vector3.new(-1.3, -1.7, 0.3), Vector3.new(1.35, 0.05, 0.4),
+}
+local LIMBS = { -- R15, then R6 (offset down the limb to the hand or foot)
+	{ "LeftHand", 0 }, { "RightHand", 0 }, { "LeftFoot", 0 }, { "RightFoot", 0 },
+	{ "Left Arm", -0.9 }, { "Right Arm", -0.9 }, { "Left Leg", -0.9 }, { "Right Leg", -0.9 },
+}
+type Mover = {
+	root: BasePart,
+	humanoid: Humanoid,
+	lines: { Trail },
+	dust: ParticleEmitter,
+	limbs: { Trail }?,
+	fastAt: number,
+	skidUntil: number,
+	on: boolean,
+}
+local movers: { [Model]: Mover } = {}
+
+-- A white wind line: a Trail between two attachments `width` apart (its thickness), bright at its head, gone at its tail
+local function windLine(parent: BasePart, at: Vector3, across: Vector3, width: number, life: number, opacity: number): Trail
+	local a0, a1 = Instance.new("Attachment"), Instance.new("Attachment")
+	a0.Name, a1.Name = "WindLine0", "WindLine1"
+	a0.Position, a1.Position = at - across * width / 2, at + across * width / 2
+	a0.Parent, a1.Parent = parent, parent
+	local t = Instance.new("Trail")
+	t.Name = "WindLine"
+	t.Attachment0, t.Attachment1 = a0, a1
+	t.FaceCamera = true
+	t.Lifetime = life
+	t.MinLength = 0.05
+	t.Color = ColorSequence.new(WHITE)
+	local clear = 1 - opacity
+	t.Transparency = NumberSequence.new({ -- (a soft head, then full, then gone: it fades in and out like every effect)
+		NumberSequenceKeypoint.new(0, math.min(1, clear + 0.35)), NumberSequenceKeypoint.new(0.12, clear),
+		NumberSequenceKeypoint.new(0.55, clear + (1 - clear) * 0.4), NumberSequenceKeypoint.new(1, 1),
+	})
+	t.WidthScale = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(1, 0.15) })
+	t.LightEmission = 0.6
+	t.Brightness = 2
+	t.LightInfluence = 0
+	local tex = AnimeFX.SHEETS.UWindTrail
+	if tex and tex ~= "" then -- (the drawn line: a hot core with a soft wisp, two breaks)
+		t.Texture = tex
+		t.TextureMode = Enum.TextureMode.Stretch
+		t.WidthScale = NumberSequence.new(1)
+	end
+	t.Enabled = false
+	t.Parent = parent
+	return t
+end
+local function lineWidth(): number
+	return if (AnimeFX.SHEETS.UWindTrail or "") ~= "" then 0.45 else 0.14
+end
+
+local function setLines(m: Mover, on: boolean)
+	if m.on ~= on then
+		m.on = on
+		for _, t in m.lines do
+			t.Enabled = on
+		end
+	end
+end
+
+-- The roll's hand and foot ribbons (built on the first roll seen)
+local function limbTrails(character: Model): { Trail }
+	local out = {}
+	for _, l in LIMBS do
+		local part = character:FindFirstChild(l[1])
+		if part and part:IsA("BasePart") then
+			table.insert(out, windLine(part, Vector3.new(0, l[2], 0), Vector3.yAxis, 0.32, 0.32, 0.85))
+		end
+	end
+	return out
+end
+
 local function watchMover(character: Model)
 	local root = character:WaitForChild("HumanoidRootPart", 10) :: BasePart?
 	local humanoid = character:WaitForChild("Humanoid", 10) :: Humanoid?
 	if not (root and humanoid) or movers[character] then
 		return
 	end
-	-- (2026-12-21 evening; developer: "For the white lines trail during the sprint, attach it from his whole torso, not his
-	-- legs, leave the dust from his legs and make the dust small") the wake emits over the torso's whole box (an emitter
-	-- parented to a part emits from its volume), thrown back; the dust stays at the heels, smaller
-	local torso = character:WaitForChild("UpperTorso", 5) or character:FindFirstChild("Torso")
 	local heels = Instance.new("Attachment")
 	heels.Name = "SprintFX"
 	heels.Position = Vector3.new(0, -2.3, 0.9)
-	local wake = AnimeFX.emitter({ sheet = "USprintWake", count = 0, size = 1, life = 0.38, speed = 6, dir = Enum.NormalId.Back,
-		streak = true, light = 0.4, bright = 1.4, z = 0.5 }, nil, 3.2)
 	local dust = AnimeFX.emitter({ sheet = "USmoke", count = 0, size = 1, life = 0.4, speed = 2.5, spread = 35, rise = 1.5,
 		dir = Enum.NormalId.Back, colour = C(205, 185, 150), z = 0.3 }, nil, 1)
-	if not (wake and dust and torso and torso:IsA("BasePart")) then
+	if not dust then
 		heels:Destroy()
 		return
 	end
-	wake.Name = "SprintWake"
-	wake.Shape = Enum.ParticleEmitterShape.Box
-	wake.ShapeStyle = Enum.ParticleEmitterShapeStyle.Volume
-	wake.Rate = if PHONE then AnimeFX.SPRINT_RATE * 0.55 else AnimeFX.SPRINT_RATE
 	dust.Rate = if PHONE then 1.5 else 3
-	wake.Parent = torso
 	dust.Parent = heels
 	heels.Parent = root
-	movers[character] = { root = root, humanoid = humanoid, wake = wake, dust = dust }
-	root:GetAttributeChangedSignal("RollingUntil"):Connect(function()
-		local until_ = tonumber(root:GetAttribute("RollingUntil"))
-		if until_ and until_ > Workspace:GetServerTimeNow() then
-			local camera = Workspace.CurrentCamera
-			if camera and (camera.CFrame.Position - root.Position).Magnitude <= AnimeFX.SPRINT_RANGE then
-				AnimeFX.attach("Roll", root, nil, 6)
-				wake:Emit(if PHONE then 4 else 8) -- (the torso's white lines on the roll too)
-			end
+	local lines = {}
+	for i = 1, if PHONE then 4 else AnimeFX.SPRINT_LINES do
+		local life = AnimeFX.LINE_LIFE * (0.8 + 0.4 * ((i * 37) % 10) / 10) -- (staggered lengths)
+		table.insert(lines, windLine(root, LINE_SPOTS[i], Vector3.yAxis, lineWidth(), life, if i <= 2 then 0.85 else 0.65))
+	end
+	local m: Mover = { root = root, humanoid = humanoid, lines = lines, dust = dust, fastAt = 0, skidUntil = 0, on = false }
+	movers[character] = m
+	local function near(): boolean
+		local camera = Workspace.CurrentCamera
+		return camera ~= nil and (camera.CFrame.Position - root.Position).Magnitude <= AnimeFX.SPRINT_RANGE
+	end
+	-- crouching out of a sprint: the lines hold on through the skid, dust and white streaks thrown back the way you came
+	local function crouched()
+		local now = os.clock()
+		if now - m.fastAt > AnimeFX.SKID_GRACE or now < m.skidUntil + 0.5 or not near() then
+			return
 		end
+		m.fastAt = 0 -- (your own crouch is seen twice: IsCrouching here, then Stealth from the server)
+		m.skidUntil = now + AnimeFX.SKID_TIME
+		setLines(m, true)
+		local v = root.AssemblyLinearVelocity * Vector3.new(1, 0, 1)
+		local back = if v.Magnitude > 2 then -v.Unit else -root.CFrame.LookVector
+		local feet = root.Position - Vector3.new(0, 2.6, 0)
+		AnimeFX.burst("CrouchSkid", CFrame.lookAt(feet, feet + back), nil, 3)
+	end
+	root:GetAttributeChangedSignal("IsCrouching"):Connect(function()
+		if root:GetAttribute("IsCrouching") == true then
+			crouched()
+		end
+	end)
+	character:GetAttributeChangedSignal("Stealth"):Connect(function()
+		if character:GetAttribute("Stealth") ~= nil then
+			crouched()
+		end
+	end)
+	-- a roll: every new stamp is a new roll (RollAuthority stamps the server's own os.clock, which no client can compare
+	-- with; until 2026-12-21 late this checked it against GetServerTimeNow, so the roll never played)
+	root:GetAttributeChangedSignal("RollingUntil"):Connect(function()
+		if typeof(root:GetAttribute("RollingUntil")) ~= "number" or not near() then
+			return
+		end
+		AnimeFX.attach("Roll", root, nil, 6)
+		local limbs = m.limbs or limbTrails(character)
+		m.limbs = limbs
+		for _, t in limbs do
+			t.Enabled = true
+		end
+		task.delay(AnimeFX.ROLL_TIME, function()
+			for _, t in limbs do
+				t.Enabled = false
+			end
+		end)
 	end)
 	character.AncestryChanged:Connect(function()
 		if not character:IsDescendantOf(Workspace) then
@@ -1464,14 +1700,19 @@ end
 local function stepMovers()
 	local camera = Workspace.CurrentCamera
 	local eye = camera and camera.CFrame.Position
-	for character, m in movers do
+	local now = os.clock()
+	for _, m in movers do
 		local v = m.root.AssemblyLinearVelocity
-		local on = m.root:GetAttribute("IsSprinting") == true and m.humanoid.FloorMaterial ~= Enum.Material.Air
+		local fast = m.root:GetAttribute("IsSprinting") == true and m.humanoid.FloorMaterial ~= Enum.Material.Air
 			and m.humanoid.Health > 0 and Vector3.new(v.X, 0, v.Z).Magnitude >= AnimeFX.SPRINT_MIN_SPEED
-			and eye ~= nil and (eye - m.root.Position).Magnitude <= AnimeFX.SPRINT_RANGE
-		if m.wake.Enabled ~= on then
-			m.wake.Enabled = on
-			m.dust.Enabled = on
+		if fast then
+			m.fastAt = now
+		end
+		local near = eye ~= nil and (eye - m.root.Position).Magnitude <= AnimeFX.SPRINT_RANGE
+		local running = fast and near
+		setLines(m, running or now < m.skidUntil)
+		if m.dust.Enabled ~= running then
+			m.dust.Enabled = running
 		end
 	end
 end
@@ -1596,6 +1837,7 @@ end
 
 -- Client: play every marker as it arrives.
 function AnimeFX.start()
+	task.spawn(MeshFX.warm) -- (the 3D shapes, built once in the background)
 	CollectionService:GetInstanceAddedSignal(AnimeFX.TAG):Connect(function(part)
 		AnimeFX.play(part)
 	end)
@@ -1610,7 +1852,7 @@ function AnimeFX.start()
 			AnimeFX.softenEmitter(d)
 		end
 	end
-	-- the sprint wake and roll swirl on every player
+	-- the sprint lines, the skid and the roll on every player
 	local Players = game:GetService("Players")
 	local function onPlayer(plr: Player)
 		plr.CharacterAdded:Connect(function(c)

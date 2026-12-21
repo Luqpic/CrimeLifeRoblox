@@ -131,6 +131,39 @@ return function(t)
 			expect.equal(#(seq.sheet :: { string }), 3)
 		end)
 
+		-- (2026-12-21 late) the 3D layers name real Combat.MeshFX styles, every explosion source has its own look, the
+		-- crouch skid exists, and a big layer plays its 512 px sheets only once all of them are uploaded
+		t.test("3D layers, explosion sources and HD sheets", function()
+			local MeshFX = require(ReplicatedStorage.Combat.MeshFX)
+			local meshes = 0
+			for _, recipe in AnimeFX.RECIPES do
+				for _, layer in recipe do
+					if layer.mesh then
+						meshes += 1
+						expect.truthy(MeshFX.STYLES[layer.mesh] ~= nil)
+					end
+				end
+			end
+			expect.truthy(meshes >= 8)
+			for _, name in { "BlastRPG", "BlastCar", "BlastC4", "CrouchSkid" } do
+				expect.truthy(AnimeFX.RECIPES[name] ~= nil)
+			end
+			for _, list in AnimeFX.HD do
+				for _, h in list do
+					expect.truthy(AnimeFX.HD_SHEETS[h] ~= nil)
+				end
+			end
+			local small = AnimeFX.hdSheets({ "UExplosion_1" }, AnimeFX.HD_MIN - 1)
+			expect.equal(small[1], "UExplosion_1")
+			local big = AnimeFX.hdSheets({ "UExplosion_1" }, AnimeFX.HD_MIN + 1)
+			if (AnimeFX.HD_SHEETS.UExplosionHD_1 or "") == "" then
+				expect.equal(big[1], "UExplosion_1") -- (not uploaded yet: the 4x4 sheet)
+			else
+				expect.equal(#big, 2)
+			end
+			expect.equal(MeshFX.play("Grenade", CFrame.new(), 10), 0) -- (the server never draws)
+		end)
+
 		-- (2026-12-21 evening) every finisher has its own blow, the loops have ids, a negative spin is a valid range
 		t.test("each finisher move names playable blow recipes", function()
 			local FinisherMoves = require(ReplicatedStorage.Combat.FinisherMoves)

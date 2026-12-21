@@ -291,3 +291,7 @@ A module's `task.spawn` runs in the calling script's context: when that Script i
 ### NumberRange.new(min, max) with min > max errors the whole call
 - **Symptom:** a particle layer with a negative `spin` (a counter-spinning swirl) built `NumberRange.new(-spin, spin)` = (260, -260): "NumberRange: invalid range", and the whole burst failed.
 - **Fix:** build ranges from `math.abs` (`AnimeFX.emitter` now does). [[70 Batches/2026-12-21 Torso Wind Roll Crawl Hydrant Petrol Fire Sound Crate Finisher VFX|2026-12-21 Torso Wind Roll Crawl Hydrant Petrol Fire Sound Crate Finisher VFX]]
+
+### A server os.clock() stamp read against GetServerTimeNow on a client never matches
+- **Symptom:** `RollAuthority` stamps `RollingUntil = os.clock() + time` (the server's own clock, which `NpcFire` and `Stealth` read on the server). The client's roll effect checked `until > Workspace:GetServerTimeNow()`: a different clock, so no player roll ever played its effect, and nothing errored.
+- **Fix:** a client treats any new stamp as the event (`GetAttributeChangedSignal`) and times itself. A stamp meant for clients uses `GetServerTimeNow()`. [[70 Batches/2026-12-21 Straight Lines Skid Roll Fix 3D Water Explosions HD|2026-12-21 Straight Lines Skid Roll Fix 3D Water Explosions HD]]
