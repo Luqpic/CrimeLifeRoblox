@@ -1169,6 +1169,12 @@ closeButton.MouseButton1Click:Connect(closeShop)
 player.AttributeChanged:Connect(function(attributeName: string)
 	if attributeName:match("^WeaponUpgrade_") then
 		upgradeSound:Play()
+		pcall(function() -- (2026-12-21 later) forge sparks off your hands
+			local hand = player.Character and (player.Character:FindFirstChild("RightHand") or player.Character:FindFirstChild("Right Arm"))
+			if hand then
+				require(game:GetService("ReplicatedStorage"):WaitForChild("Combat"):WaitForChild("AnimeFX")).burst("Forge", CFrame.new(hand.Position), nil, 4)
+			end
+		end)
 		-- Gated on the attribute being THIS weapon's, and the amount read fresh from the level the
 		-- server just wrote, so the burst can never show a figure that differs from what was charged.
 		if currentDetailWeapon and attributeName == UpgradeConfig.attributeFor(currentDetailWeapon) then

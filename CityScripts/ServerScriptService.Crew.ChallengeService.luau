@@ -105,6 +105,12 @@ local function finish(fight: Fight, winner: Player?, why: string)
 		end
 	end
 	if winner.Parent then
+		pcall(function() -- (2026-12-21 later) the win: gold confetti over the winner
+			local root = winner.Character and winner.Character:FindFirstChild("HumanoidRootPart")
+			if root then
+				require(game:GetService("ReplicatedStorage"):WaitForChild("Combat"):WaitForChild("AnimeFX")).at(root.Position, "Confetti", nil, 6)
+			end
+		end)
 		grantXp(winner, Config.CHALLENGE_XP)
 		RosterService.news(winner, `Your crew beat {loser.DisplayName}'s{why}! +${taken} and {Config.CHALLENGE_XP} XP.`)
 	end

@@ -180,6 +180,14 @@ goreRemote.OnClientEvent:Connect(function(kind: unknown, at: unknown, normal: un
 		if type(extra) == "string" then extra else nil)
 	local s = if type(style) == "string" then style else "shot"
 	local below = surface(at, Vector3.new(0, -9, 0))
+	-- (2026-12-21 later; developer: "give a VFX for ... gore system too") the anime spurt along the hit, with the purple
+	-- sprays below as its droplets; a blast flings the body's purple wide
+	local AnimeFX = require(ReplicatedStorage:WaitForChild("Combat"):WaitForChild("AnimeFX"))
+	local spurt = if typeof(dir) == "Vector3" and dir.Magnitude > 0.1 then dir.Unit else normal
+	if kind == "hit" and s ~= "bruise" and s ~= "blunt" then
+		AnimeFX.burst(if s == "blast" then "GoreBlast" else "GoreSpray", CFrame.lookAt(at, at + spurt) * CFrame.Angles(-math.pi / 2, 0, 0),
+			nil, if s == "slash" then 3.2 elseif s == "blast" then 4 else 2.6)
+	end
 	if kind == "hit" then
 		burst(at, normal, s, 1)
 		if s == "shot" and not phone() then

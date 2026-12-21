@@ -16,6 +16,9 @@ return function(t)
 			for name, recipe in AnimeFX.RECIPES do
 				expect.truthy(#recipe > 0)
 				for _, layer in recipe do
+					if layer.store then
+						continue -- (a Creator Store group: checked in its own case)
+					end
 					local list = if typeof(layer.sheet) == "table" then layer.sheet else { layer.sheet }
 					for _, s in list do
 						expect.truthy(AnimeFX.SHEETS[s] ~= nil)
@@ -38,9 +41,45 @@ return function(t)
 				"Splinters", "LandDust", "LandHard", "SprintKick", "Skid", "Spawn", "DeathBurst", "StarGain", "Escaped",
 				"LevelUp", "Purchase", "Forge", "StarPop", "Equip", "RevealCommon", "RevealRare", "RevealEpic",
 				"RevealLegendary", "Blast", "Hit", "Flash", "Smoke", "Slash", "Sparkles", "Heal", "Slam", "Bloom", "Bank",
-				"Card" } do
+				"Card", "GoreSpray", "Decap", "GoreBlast", "HitNoGore", "HitHeadNoGore", "SlashNoGore", "CrateCharge",
+				"CrateBurst", "CrateBeam", "GoldRain", "RobberyStart", "LaserZap", "VaultDoor", "LootGrab", "RipOut", "DropLoot",
+				"BagBanked", "DragonRise" } do
 				expect.truthy(AnimeFX.RECIPES[name] ~= nil)
 			end
+		end)
+
+		t.test("the Creator Store layers are script-free emitter copies, and every store layer names a group", function()
+			local store = ReplicatedStorage:FindFirstChild("VFX") and ReplicatedStorage.VFX:FindFirstChild("Store")
+			expect.truthy(store ~= nil)
+			local emitters = 0
+			for _, d in (store :: Instance):GetDescendants() do
+				expect.falsy(d:IsA("LuaSourceContainer"))
+				expect.truthy(d:IsA("Folder") or d:IsA("ParticleEmitter"))
+				if d:IsA("ParticleEmitter") then
+					emitters += 1
+					expect.falsy(d.Enabled)
+				end
+			end
+			expect.truthy(emitters >= 50)
+			for _, recipe in AnimeFX.RECIPES do
+				for _, layer in recipe do
+					if layer.store then
+						expect.truthy((store :: Instance):FindFirstChild(layer.store) ~= nil)
+					end
+				end
+			end
+		end)
+
+		t.test("every gory recipe has a Gore-off stand-in or none", function()
+			for gory, swap in AnimeFX.NO_GORE do
+				expect.truthy(AnimeFX.RECIPES[gory] ~= nil)
+				expect.truthy(swap == "" or AnimeFX.RECIPES[swap] ~= nil)
+			end
+		end)
+
+		t.test("the 2.5x explosion: about 40 studs wide at a grenade's marker size", function()
+			local first = AnimeFX.RECIPES.Explosion[1]
+			expect.truthy(first.size * 13.2 >= 40) -- (Throwables.GRENADE_RADIUS 11 x 1.2 = the marker's FXSize)
 		end)
 
 		t.test("a marker carries its recipe and outlives its longest particle", function()
@@ -50,8 +89,8 @@ return function(t)
 			expect.equal(marker:GetAttribute("FX"), "Blast")
 			expect.equal(marker:GetAttribute("FXSize"), 10)
 			expect.truthy(marker.Anchored and not marker.CanCollide and not marker.CanQuery and marker.Transparency == 1)
-			-- the longest Blast layer is the explosion's smoke (delay 0.35 + 2.2 s); decals do not keep a marker alive
-			expect.truthy(math.abs(AnimeFX.duration("Blast") - (0.35 + 2.2 * 1.1)) < 1e-6)
+			-- the longest Blast layer is the explosion's Store base (3 s), then its smoke column (0.3 + 2.8 s)
+			expect.truthy(AnimeFX.duration("Blast") >= 3 * 1.1)
 			expect.truthy(math.abs(AnimeFX.duration("Smoke", 8) - (2 * 1.1 + 8)) < 1e-6)
 		end)
 

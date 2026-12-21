@@ -94,6 +94,15 @@ function DepositBoxes:_onSolved(i: number, player)
 	if self.bank:GetState() ~= "Active" then return end
 	local kind = self.contents[i]
 	self.contents[i] = "empty" -- paid once
+	pcall(function() -- (2026-12-21 later) the box's loot glints out
+		local door = self.doors[i]
+		local part = door and (door.part or (door.model and door.model:GetPivot()))
+		local at = if typeof(part) == "Instance" and part:IsA("BasePart") then part.Position
+			elseif typeof(part) == "CFrame" then part.Position else nil
+		if at and kind ~= "empty" then
+			require(game:GetService("ReplicatedStorage"):WaitForChild("Combat"):WaitForChild("AnimeFX")).at(at, "LootGrab", nil, 4)
+		end
+	end)
 	if kind == "cash" then
 		if self.bank:AddBonus(player, self.config.DepositBoxCash) then
 			self.net:Toast(player, "+" .. withCommas(self.config.DepositBoxCash))

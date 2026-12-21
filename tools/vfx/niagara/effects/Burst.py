@@ -15,4 +15,4 @@ def tones(age):
 
 
 def draw(f, t, rng):
-    return Explosion.draw(f, t, rng, T=15.0, tones=tones, smoke=SMOKE3, ink=(GREYS[4], GREYS[4], GREYS[4]))
+    return Explosion._draw(f, t, rng, T=15.0, tones=tones, smoke=SMOKE3, ink=(GREYS[4], GREYS[4], GREYS[4]))

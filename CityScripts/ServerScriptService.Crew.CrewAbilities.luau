@@ -377,6 +377,9 @@ local function offer(EnemyAI: any, owner: Player, e: any)
 	game:GetService("CollectionService"):AddTag(body, "CrewSide") -- (the owner's shots pass through it while it fights for them)
 	letGo()
 	outline(body, GOLD, 0.8, T.OFFER_SECONDS)
+	if e.rootPart then -- (2026-12-21 later) the offer: gold petals round the new recruit
+		AnimeFX.at(e.rootPart.Position, "Offer", GOLD, 6)
+	end
 	sound(e.rootPart, SOUND.ding)
 	task.delay(T.OFFER_SECONDS, function()
 		if body.Parent and not e.destroyed then
@@ -584,6 +587,7 @@ function CrewAbilities.step(owner: Player, crew: { any }, now: number, ctx: any)
 					local character = ai.character
 					local taunt = character:GetAttribute("Taunt")
 					character:SetAttribute("Taunt", CrewConfig.TAUNT_RANGE)
+					AnimeFX.at(root.Position - Vector3.new(0, 2, 0), "Taunt", RAGE_RED, 6) -- (2026-12-21 later)
 					task.delay(T.COVER_SECONDS, function()
 						if track then
 							track:Stop(0.3)
@@ -790,6 +794,9 @@ function CrewAbilities.step(owner: Player, crew: { any }, now: number, ctx: any)
 					sound(root, SOUND.heart, 1)
 					for _, e in marks do
 						outline(e.character, RAGE_RED, 0.7, T.DEADEYE_AIM + #marks * T.DEADEYE_GAP + 0.3)
+						if e.rootPart then -- (2026-12-21 later) the Dead Eye mark over each target
+							AnimeFX.at(e.rootPart.Position + Vector3.new(0, 1.5, 0), "DeadEye", RAGE_RED, 4)
+						end
 					end
 					ai:_stopMoving()
 					ai.moveLockUntil = os.clock() + T.DEADEYE_AIM + #marks * T.DEADEYE_GAP
@@ -828,6 +835,7 @@ function CrewAbilities.step(owner: Player, crew: { any }, now: number, ctx: any)
 					end
 				end)
 				flash(root.Position, DRAGON_BLUE, 12)
+				AnimeFX.at(root.Position, "DragonRise", DRAGON_BLUE, 6) -- (2026-12-21 later: the dragon flare)
 				sound(root, SOUND.whoosh, 0.7)
 				-- half of every hit while it lasts given back (HealthChanged fires again for the refund: equal, so passed)
 				local humanoid = ai.humanoid

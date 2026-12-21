@@ -463,6 +463,12 @@ function CrateStage.play(results: { any }, crateName: string, cancelled: () -> b
 	-- 1. the crate shakes, harder and harder, the ticks speeding up
 	local body = crate and crate:FindFirstChild("Body") :: BasePart?
 	local lid = crate and crate:FindFirstChild("Lid") :: BasePart?
+	-- (2026-12-21 later; picker "Charge, burst, beam") energy gathers into the crate in the best roll's colour while it shakes
+	local AnimeFX = require(ReplicatedStorage:WaitForChild("Combat"):WaitForChild("AnimeFX"))
+	local crateAt = at(Vector3.new(0, 3, 0))
+	if body then
+		AnimeFX.burst("CrateCharge", CFrame.new(body.Position), bestColor, 6)
+	end
 	if body and lid then
 		local bodyRest, lidRest = body.CFrame, lid.CFrame
 		local t, tick = 0, 0
@@ -498,6 +504,13 @@ function CrateStage.play(results: { any }, crateName: string, cancelled: () -> b
 		end)
 	end
 	sound("ExplosionSound", 0.35, 1.4)
+	-- the burst open and the beam, in the best roll's colour; a Legendary rains gold
+	AnimeFX.burst("CrateBurst", CFrame.lookAt(crateAt, workspace.CurrentCamera.CFrame.Position), bestColor, 6)
+	AnimeFX.burst("CrateBeam", CFrame.new(crateAt - Vector3.new(0, 2, 0)), bestColor, 8)
+	if bestRank >= 4 then
+		AnimeFX.burst("GoldRain", CFrame.new(crateAt + Vector3.new(0, 14, 0)), nil, 10)
+		UiParticles.flash(screenPoint(crateAt), "GlowSoft", GOLD, 200, 1400, 0.5)
+	end
 	flash.Color = GOLD
 	flash.Brightness = 12
 	TweenService:Create(flash, TweenInfo.new(0.9, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Brightness = 1.5 }):Play()

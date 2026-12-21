@@ -4,7 +4,7 @@
 -- Heist.Services.LocationServer (like NewsStation): an armed player inside the casino starts the alarm (4 stars, up
 -- to 5); everyone inside joins. Upstairs: registers and ATMs as at every store, slot machines (8 Crack Open, 3 golden
 -- Rig Jackpot), chip stacks on the obby routes, sweeping security cameras, ten security guards. The vault door at
--- the far end of the slot floor opens from its button once all three computers are hacked (a word hack, then a 30 s
+-- the far end of the slot floor opens from its button once all three computers are hacked (a word hack, then a 15 s
 -- upload held within 12 studs); behind it the lift goes down to the underground: a catwalk obby over a pit (lasers,
 -- collapsing tiles, a moving platform, four more guards, police from the door's opening) to the vault with the gold
 -- piles and the Jewel (a 15,000 heavy carry). A fall into the pit kills; the bag drops at the last ground stood on.
@@ -281,8 +281,13 @@ end)
 -- The door: three lamps, the button, the leaves, the lift.
 local lamps = { door.Lamp1, door.Lamp2, door.Lamp3 }
 local RED, GREEN = Color3.fromRGB(255, 40, 60), Color3.fromRGB(60, 255, 120)
-local leaves = { door.LeafA, door.LeafB }
-local leafHome = { leaves[1].CFrame, leaves[2].CFrame }
+-- (+ the seam strip between the slabs, 2026-12-18: it stayed standing in the middle of the open doorway; there were two
+-- stacked copies, one now in ServerStorage.CityQuarantine.Duplicates)
+local leaves = { door.LeafA, door.LeafB, door:FindFirstChild("Seam") }
+local leafHome = {}
+for i, leaf in ipairs(leaves) do
+	leafHome[i] = leaf.CFrame
+end
 local buttonPrompt = casino.OpenBTN:FindFirstChildWhichIsA("ProximityPrompt", true)
 assert(buttonPrompt, "[CasinoServer] the vault door button has no ProximityPrompt")
 buttonPrompt.ActionText = "Open Vault Door"

@@ -331,6 +331,9 @@ RunService.Heartbeat:Connect(function()
 
 			dust.Attachment.Dust:Emit(1)
 			game.Debris:AddItem(dust, 0.8)
+			pcall(function() -- (2026-12-21 later) the anime dust streak of the slide
+				require(game:GetService("ReplicatedStorage"):WaitForChild("Combat"):WaitForChild("AnimeFX")).burst("Skid", CFrame.new(RootPart.Position - Vector3.new(0, 2.5, 0)), nil, 3)
+			end)
 
 			task.wait(config.DustSpawnRate)
 			dustDebounce = true

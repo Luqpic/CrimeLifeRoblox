@@ -508,6 +508,12 @@ function BlasterController:equip()
 		return
 	end
 	self.equipped = true
+	pcall(function() -- (2026-12-21 later) a glint runs along the weapon as it comes out
+		local handle = self.blaster:FindFirstChild("Handle") or self.blaster:FindFirstChildWhichIsA("BasePart", true)
+		if handle then
+			require(ReplicatedStorage:WaitForChild("Combat"):WaitForChild("AnimeFX")).attach("Equip", handle, nil, 4)
+		end
+	end)
 
 	-- Resync ammo and reloading values
 	self.ammo = self.blaster:GetAttribute(Constants.AMMO_ATTRIBUTE)

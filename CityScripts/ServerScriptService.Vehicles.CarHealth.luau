@@ -84,7 +84,7 @@ function CarHealth.setup(car: Model)
 		ColorSequence.new(Color3.fromRGB(70, 70, 76), Color3.fromRGB(30, 30, 34)),
 		NumberSequence.new({ NumberSequenceKeypoint.new(0, 1.5), NumberSequenceKeypoint.new(1, 6) }),
 		14, NumberRange.new(1.4, 2.4), NumberRange.new(3, 6), 0)
-	local fire = emitter("Fire", sheets.UFire or "rbxasset://textures/particles/fire_main.dds",
+	local fire = emitter("Fire", sheets.UFireTall or sheets.UFire or "rbxasset://textures/particles/fire_main.dds",
 		ColorSequence.new(Color3.fromRGB(255, 190, 60), Color3.fromRGB(230, 60, 20)),
 		NumberSequence.new({ NumberSequenceKeypoint.new(0, 2), NumberSequenceKeypoint.new(1, 0.4) }),
 		40, NumberRange.new(0.35, 0.7), NumberRange.new(3, 6), 1)
@@ -101,7 +101,7 @@ function CarHealth.setup(car: Model)
 		fire.FlipbookMode = Enum.ParticleFlipbookMode.Loop
 		fire.Color = ColorSequence.new(Color3.new(1, 1, 1)) -- (the loop carries its own colours)
 		fire.Transparency = NumberSequence.new(0)
-		fire.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 2.2), NumberSequenceKeypoint.new(1, 1.4) })
+		fire.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 4.6), NumberSequenceKeypoint.new(1, 3.2) }) -- (2x, 2026-12-21)
 		fire.Rate, fire.Lifetime, fire.LightEmission, fire.LightInfluence = 10, NumberRange.new(0.5, 0.7), 0.3, 0
 	end
 	smoke.Parent = at

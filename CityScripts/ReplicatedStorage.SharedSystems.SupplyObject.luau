@@ -433,6 +433,11 @@ function SupplyObject:_take(player): (boolean, boolean)
 		if not sok then warn("[SupplyObject] SupplyPickupSound failed: " .. tostring(serr)) end
 	end
 
+	if game:GetService("RunService"):IsServer() then
+		pcall(function() -- (2026-12-21 later) a supply or a piece of loot lifted: a glint and a ring
+			require(game:GetService("ReplicatedStorage"):WaitForChild("Combat"):WaitForChild("AnimeFX")).at(self.part.Position, "LootGrab", nil, 3)
+		end)
+	end
 	local ok, result = pcall(self.onPickup, player, self)
 	if not ok then warn("[SupplyObject] onPickup failed: " .. tostring(result)) end
 	return true, ok and result ~= false

@@ -10,6 +10,16 @@ sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs 
 **Read this first after a context compaction.** It holds the request in progress, every answer the developer gave, what is done and what is next. Update it after each step. When a part is finished, it moves to a batch note in `70 Batches/` and the line here says so.
 
 
+## Request (2026-12-21, later): anime VFX hooks, Store mix, crate unboxing, gore, bigger fire and explosions, robbery. DONE, saved (local file)
+Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-21 Anime VFX Hooks Store Mix Crates Gore Bigger Fire Robbery|2026-12-21 Anime VFX Hooks Store Mix Crates Gore Bigger Fire Robbery]]. Local file `Crimelife city .rbxl` (Studio 8918f2f9); Claude saves after each verified section; never published.
+- [x] 1. Store packs: search, vet in memory, harvest script-free emitter layers into `ReplicatedStorage.VFX.Store`; `AnimeFX` layer field `store`.
+- [x] 2. Fire and explosions 2.5x (+ smoke column, Store layers), molotov and car fire bigger.
+- [x] 3. Crate unboxing: charge, burst, beam; rarity flips; Legendary flash and gold rain.
+- [x] 4. Gore: anime blood sprays, decapitation, severs, bleed (Gore off respected).
+- [x] 5. Robbery: every robbery moment.
+- [x] 6. The 21 remaining hooks.
+- [x] 7. Tests (571 / 575, 4 known), Play checks, every particle fades (mid-batch ask), vault, commit, push, report. Batch: [[70 Batches/2026-12-21 Anime VFX Store Mix Bigger Fire Gore Crates Robbery Fades|2026-12-21 Anime VFX Store Mix Bigger Fire Gore Crates Robbery Fades]]
+
 ## Request (2026-12-21): anime VFX build, Unreal installed (UE 5.9). DONE, saved (local file)
 Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-21 Anime VFX Build Unreal Installed|2026-12-21 Anime VFX Build Unreal Installed]]. Local file `Crimelife city .rbxl` (Studio 8918f2f9); Claude saves after each verified section; never published. OBT Studio left open (developer). Plan: [[Anime VFX Plan]]; pipeline: [[Unreal Niagara VFX Pipeline]]. Unreal: `/Users/Shared/Epic Games/UE_5.9`.
 - [x] 0. Pipeline: UE project `CrimeLifeRoblox/tools/vfx/niagara/`, anime material, bake tool (black + white films, cut-out, 4 x 4 sheets), proof effect (HitSurface) end to end in game.

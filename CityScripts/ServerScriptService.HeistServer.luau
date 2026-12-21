@@ -255,6 +255,10 @@ local function applyLaserDamage(player, source)
 	local character = player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	if humanoid and humanoid.Health > 0 then
+		local root = character and character:FindFirstChild("HumanoidRootPart")
+		if root then -- (2026-12-21 later) the laser's zap
+			require(game:GetService("ReplicatedStorage"):WaitForChild("Combat"):WaitForChild("AnimeFX")).at(root.Position, "LaserZap", nil, 4)
+		end
 		require(ServerScriptService.Wanted.DeathCause).note(humanoid, "laser") -- described deaths (2026-12-03)
 		humanoid:TakeDamage(humanoid.MaxHealth * Config.LaserDamageFraction)
 	end

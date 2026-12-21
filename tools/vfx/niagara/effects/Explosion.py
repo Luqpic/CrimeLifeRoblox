@@ -5,11 +5,12 @@ import math
 from fxlib import FIRE, INK, SMOKE3, blob, cone, glow, shape, life, ease_out, fire_tones, polar, mix
 
 FRAMES = 48
-WIDTH = 200.0
+WIDTH = 250.0  # (200 until 2026-12-21 later: the rising smoke ran out of the top of the cell)
+DROP = 40.0  # the whole blast drawn this much lower in the frame, for the smoke's headroom
 SEED = 11
 
 
-def draw(f, t, rng, T=47.0, tones=None, smoke=None, ink=None):
+def _draw(f, t, rng, T=47.0, tones=None, smoke=None, ink=None):
     tones = tones or fire_tones
     out = []
     # Flash: frames 0-2, bigger than everything after it
@@ -84,4 +85,12 @@ def draw(f, t, rng, T=47.0, tones=None, smoke=None, ink=None):
     if a is not None:
         out.append(shape("ring", (0, 6, -60), 196, tones(0.05),
                          (0.3 + 0.66 * ease_out(a, 2), 0.05 * (1 - a) + 0.008, 0.7, 0), erode=a * 0.7, seed=4.0, noise=0.03))
+    return out
+
+
+def draw(f, t, rng):
+    out = _draw(f, t, rng)
+    for it in out:
+        y, z, d = it.get("pos", (0, 0, 0))
+        it["pos"] = (y, z - DROP, d)
     return out

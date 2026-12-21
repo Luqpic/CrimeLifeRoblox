@@ -35,7 +35,7 @@ CameraFX.MAX_POS = 0.35 -- studs
 CameraFX.MAX_FOV = 8 -- degrees
 CameraFX.CLIMB_RATE = 25 -- 1/s: how fast a shot's climb reaches the aim (63 % in 40 ms)
 CameraFX.MAX_SHAKES = 12
-CameraFX.BLAST_REACH = 110 -- studs for a power-1 blast; the rumble carries to 3 x
+CameraFX.BLAST_REACH = 170 -- studs for a power-1 blast; the rumble carries to 3 x (110 until the 2.5x blasts, 2026-12-21)
 CameraFX.slider = 1 -- the player's CAMERA SHAKE (CamShake attribute)
 CameraFX.lastSwingAt = -1 -- os.clock of your last melee swing (a block cue near you then is your swing bouncing off)
 

@@ -1231,7 +1231,8 @@ local function handsOn(car: Model, on: boolean)
 		return
 	end
 	local character = humanoid.Parent
-	local free = on and character ~= nil and character:FindFirstChildOfClass("Tool") == nil
+	-- (2026-12-19) and off while the driver's door is open: the arm reaches out for it (VehicleClient front doors)
+	local free = on and character ~= nil and character:FindFirstChildOfClass("Tool") == nil and not car:GetAttribute("DoorL")
 	for _, n in { "SteerLeft", "SteerRight" } do
 		local ik = humanoid:FindFirstChild(n) :: IKControl?
 		if ik and ik.Enabled ~= free then
@@ -1469,7 +1470,8 @@ end
 local function preloadHop(character: Model)
 	local humanoid = character:WaitForChild("Humanoid", 10) :: Humanoid?
 	if humanoid and humanoid:WaitForChild("Animator", 10) then
-		for _, name in { "CarHop", "CarSeat", "CarExitR", "CarExitL" } do
+		for _, name in { "CarHop", "CarSeat", "CarExitR", "CarExitL", "DoorOpenL", "DoorOpenR", "DoorShutL", "DoorShutR",
+			"DoorPushL", "DoorPushR" } do
 			hopClip(humanoid, name)
 		end
 	end
@@ -1507,6 +1509,12 @@ local function hopCarry(character: Model, seat: BasePart, t: number)
 		return
 	end
 	local hop, sit = hopClip(humanoid, "CarHop"), hopClip(humanoid, "CarSeat")
+	for _, n in { "DoorOpenL", "DoorOpenR" } do -- (a door just opened: its clip gives way to the hop, 2026-12-19)
+		local open = hopClip(humanoid, n)
+		if open and open.IsPlaying then
+			open:Stop(0.08)
+		end
+	end
 	if hop then
 		hop:Play(0.08)
 		holdEnd(hop)
@@ -1604,6 +1612,87 @@ task.spawn(function()
 	end)
 end)
 
+------------------------------------------------------------------------------------------------- front doors
+-- (2026-12-19, developer: "Add aniamtion to open doors and get in and get out from teh vehicles"; picker "Cut real
+-- front doors that swing") The cars' DoorL / DoorR hang on Motor6D DoorHinge<side> (Art/Cars/add_doors.luau): every
+-- screen swings the doors of the cars it watches toward the car's attribute Door<side> (true open), DOOR_OPEN degrees
+-- outward over DOOR_SWING s. SeatHop's DoorBeat to the rider: "open" (stood at the door facing it, DoorOpen<side>, then
+-- SeatHop's hop), "shut" and "push" (seated: DoorShut / DoorPush<side> over the seat, the wheel hands let go).
+local DOOR_OPEN, DOOR_SWING = 65, 0.35
+local doorAngle: { [Motor6D]: number } = setmetatable({}, { __mode = "k" }) :: any
+RunService.PreRender:Connect(function(dt)
+	for car in watched do
+		for _, side in { "L", "R" } do
+			local door = car:FindFirstChild("Door" .. side)
+			local motor = door and door:FindFirstChild("DoorHinge" .. side)
+			if motor and motor:IsA("Motor6D") then
+				local goal = if car:GetAttribute("Door" .. side) then 1 else 0
+				local a = doorAngle[motor] or 0
+				if a ~= goal then
+					a = if goal > a then math.min(goal, a + dt / DOOR_SWING) else math.max(goal, a - dt / DOOR_SWING)
+					doorAngle[motor] = a
+					local s = if side == "L" then -1 else 1
+					motor.Transform = CFrame.Angles(0, math.rad(s * DOOR_OPEN * ease(a)), 0)
+					if side == "L" and (a == 0 or a == 1) then
+						handsOn(car, true) -- (the wheel hands back, or off, as the driver's door settles)
+					end
+				end
+			end
+		end
+	end
+end)
+
+task.spawn(function()
+	local doorBeat = Vehicles:WaitForChild("Remotes"):WaitForChild("DoorBeat") :: RemoteEvent
+	doorBeat.OnClientEvent:Connect(function(kind, car, side, rel)
+		local character = player.Character
+		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+		local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+		if not (character and humanoid and root and typeof(car) == "Instance" and (side == "L" or side == "R")) then
+			return
+		end
+		local name = (if kind == "open" then "DoorOpen" elseif kind == "shut" then "DoorShut" else "DoorPush") .. side
+		local clip = hopClip(humanoid, name)
+		if clip then
+			clip.Priority = Enum.AnimationPriority.Action4 -- (over the seated clips; the hop's own are Action2)
+		end
+		if kind == "open" then
+			if clip then
+				clip:Play(0.1) -- (with the step to the door, so it ends as SeatHop's hop starts; ends on the rest pose)
+			end
+			local chassis = car:FindFirstChild("Chassis")
+			if typeof(rel) == "CFrame" and chassis and chassis:IsA("BasePart") then
+				-- stood at the door, on the ground there (the climb out's landing rule)
+				local spot = chassis.CFrame * rel
+				local params = RaycastParams.new()
+				params.FilterType = Enum.RaycastFilterType.Exclude
+				params.FilterDescendantsInstances = { character, carsFolder }
+				params.RespectCanCollide = true
+				local hit = workspace:Raycast(spot.Position + Vector3.new(0, 4, 0), Vector3.new(0, -12, 0), params)
+				local look = (spot.LookVector * Vector3.new(1, 0, 1)).Unit
+				local at = if hit then hit.Position + Vector3.new(0, humanoid.HipHeight + root.Size.Y / 2, 0)
+					else Vector3.new(spot.X, root.Position.Y, spot.Z)
+				local from = root.CFrame
+				local goal = CFrame.lookAt(at, at + look)
+				local t0 = os.clock()
+				while os.clock() - t0 < 0.15 and character.Parent do
+					carry(root, from:Lerp(goal, ease((os.clock() - t0) / 0.15)))
+					RunService.Heartbeat:Wait()
+				end
+				carry(root, goal)
+			end
+		elseif clip then
+			for _, n in { "SteerLeft", "SteerRight" } do -- (the arm reaches for the door: off the wheel meanwhile)
+				local ik = humanoid:FindFirstChild(n) :: IKControl?
+				if ik then
+					ik.Enabled = false
+				end
+			end
+			clip:Play(0.1)
+		end
+	end)
+end)
+
 -- Seated clips (2026-12-11, developer: "add animations for driving and such"; Vehicles.Catalog.SEAT_CLIPS, waist and
 -- neck layers over the seated pose, your own character's, so they show on every screen). Driving: DriveIdle, calm, both
 -- hands on the wheel (handsOn), and DriveCrash once when the car loses CRASH_DROP studs/s within CRASH_IN s (CarCrash's
@@ -1646,6 +1735,7 @@ local function playSeatClips(humanoid: Humanoid, driver: boolean)
 	end
 	seatTracks = tracks
 end
+local speedLinesAt: number? = nil
 -- each frame while you drive: the crash
 poseDriver = function(_dt: number, d: any)
 	local tracks = seatTracks
@@ -1656,6 +1746,14 @@ poseDriver = function(_dt: number, d: any)
 	-- the crash: a hard drop in speed within CRASH_IN s
 	local now = os.clock()
 	local speed = math.abs(sim.speed or 0)
+	if speed > 90 and now - (speedLinesAt or 0) > 0.35 then -- (2026-12-21 later) wind lines past the car at speed
+		speedLinesAt = now
+		local cam = workspace.CurrentCamera
+		if cam then
+			require(game:GetService("ReplicatedStorage"):WaitForChild("Combat"):WaitForChild("AnimeFX")).burst("Launch", cam.CFrame * CFrame.new(math.random(-6, 6), math.random(-2, 3), -14) * CFrame.Angles(math.rad(90), 0, 0),
+				nil, 3)
+		end
+	end
 	table.insert(speedLog, { t = now, v = speed })
 	while #speedLog > 1 and now - speedLog[1].t > CRASH_IN do
 		table.remove(speedLog, 1)

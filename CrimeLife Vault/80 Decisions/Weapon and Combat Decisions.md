@@ -160,3 +160,8 @@ Claude's calls:
 - Claude's call under that: Unreal renders Python-driven 3D particles with the anime materials instead of authored Niagara systems (Python cannot author Niagara, and a headless commandlet does not tick it). Same look, frame-exact.
 - The 110 rows run on 39 Unreal effects (tinted sheets reused per ability). Creator Store layers not used.
 [[70 Batches/2026-12-21 Anime VFX Built Unreal|2026-12-21 Anime VFX Built Unreal]]
+
+## 2026-12-21 (later): Store mix, bigger blasts, fades
+- Picks: blasts "About 2.5x"; "Store layers under ours"; crates "Charge, burst, beam"; Claude saves each section.
+- Developer (mid-batch): "ensure all VFX and particles fade in and out. Keep it optimised": every particle fades in over 8 % of its life and out after 75 %, done once per emitter. This replaces the video's "full light, then cut" rule.
+[[70 Batches/2026-12-21 Anime VFX Store Mix Bigger Fire Gore Crates Robbery Fades|2026-12-21 Anime VFX Store Mix Bigger Fire Gore Crates Robbery Fades]]

@@ -90,6 +90,9 @@ local function openSteps()
 		{ offset = 4.2, run = function(self)
 			self.sounds.Open:Play()
 			self._activeTween = tweenModel(self.doorModel, self.openCFrame, 4)
+			pcall(function() -- (2026-12-21 later) gold light floods out of the vault, dust off the hinge
+				require(game:GetService("ReplicatedStorage"):WaitForChild("Combat"):WaitForChild("AnimeFX")).at(self.doorModel:GetPivot().Position, "VaultDoor", nil, 8)
+			end)
 		end },
 		{ offset = 8.2, run = function(self)
 			self.isOpen = true

@@ -485,7 +485,7 @@ function Injuries.sever(model: Model, jointName: string, push: Vector3?, speed: 
 	local attachment = parent:FindFirstChild(jointName .. "RigAttachment") :: Attachment?
 	local at = if attachment then attachment.WorldPosition else child.Position
 	-- (2026-12-21, Combat.AnimeFX v2) the anime sever every client sees: a purple arc spray, a white cut flash, droplets
-	AnimeFX.at(at, "Sever", nil, if jointName == "Neck" then 5 else 4)
+	AnimeFX.at(at, if jointName == "Neck" then "Decap" else "Sever", nil, if jointName == "Neck" then 5 else 4)
 	-- every piece below the cut remembers where it sat on `parent` (GoreClient puts it back there with Gore off)
 	for _, name in CHAIN[jointName] do
 		local piece = model:FindFirstChild(name)

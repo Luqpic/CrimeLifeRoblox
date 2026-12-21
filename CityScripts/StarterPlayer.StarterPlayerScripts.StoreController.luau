@@ -225,3 +225,25 @@ buildCash()
 buildPasses()
 showTab("cash", false)
 bindBalance()
+
+-- (2026-12-21 later) a bought pass or product: a gold sparkle and ring on you
+local function purchaseSparkle(bought: any)
+	if bought ~= true then
+		return
+	end
+	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+	if root then
+		require(game:GetService("ReplicatedStorage"):WaitForChild("Combat"):WaitForChild("AnimeFX")).burst("Purchase", CFrame.new(root.Position), nil, 6)
+	end
+end
+local MarketplaceService = game:GetService("MarketplaceService")
+MarketplaceService.PromptGamePassPurchaseFinished:Connect(function(who, _passId, bought)
+	if who == player then
+		purchaseSparkle(bought)
+	end
+end)
+MarketplaceService.PromptProductPurchaseFinished:Connect(function(userId, _productId, bought)
+	if userId == player.UserId then
+		purchaseSparkle(bought)
+	end
+end)

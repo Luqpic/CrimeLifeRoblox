@@ -191,6 +191,9 @@ function CasinoJackpot:Stop(player): string?
 	self.robbed = true
 	self:_open(false)
 	self.remotes.Result:FireClient(player, { reel = 3, outcome = "win", amount = self.config.JackpotAmount })
+	pcall(function() -- (2026-12-21 later) the jackpot: a gold column, a coin fountain
+		require(game:GetService("ReplicatedStorage"):WaitForChild("Combat"):WaitForChild("AnimeFX")).at(self.part.Position + Vector3.new(0, 2, 0), "Jackpot", nil, 6)
+	end)
 	local wok, werr = pcall(self.onWin, player, self)
 	if not wok then warn("[CasinoJackpot] onWin failed: " .. tostring(werr)) end
 	return "win"

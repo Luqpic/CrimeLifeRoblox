@@ -218,3 +218,12 @@ Every ability keeps its server rule; only the look changes. Each Legendary gets 
 5. Crew abilities (C), one Legendary at a time.
 6. Robbery and world (R), moves, police, rewards (P, W, L).
 Each step: capture at 4 to 6 moments close and from the player's camera (roblox-vfx `vfx-craft` §6), phone check, tests, save.
+
+## Round 3 (2026-12-21, later): Store layers, bigger fire, gore, crates, robbery
+
+- **Creator Store layers under ours** (picker): `ReplicatedStorage.VFX.Store`, 90 script-free emitter copies in 14 groups, harvested in memory from three vetted packs: `71206469044927` "Resources explosion" (ExplosionBase), `13295712552` "Anime VFX Pack" (HeavyPunch, Punch, SlashBase, GuardBreak, ParryBase, ParryBurst, BlockBase, Shockwave, HealRing, FireJet, CrushLines, Lightning), `12529893220` "SUPREME HAKI PUNCH" (HakiImpact). A recipe layer `store = "<Group>"` clones the group under the Unreal layer (sizes x `size/6`, `rich`: off on phones). 54 of 56 textures fetch in Play; the 2 that fail were removed. Rejected again: the `CoreTextureSystem` / `PoseLink` loader packs (81825714545401, 104982552691165, 129837626900475, 120030780551589, 119023626224662, 123067658950569).
+- **Explosions 2.5x** (picker): `R.Explosion` size 1.6 to 4 (a grenade's marker 13.2 studs: about 53 wide), a smoke column (`USmokeColumn`), Store fire and rings, an 8 s scorch, a 90-stud light; `CameraFX.BLAST_REACH` 110 to 170; molotov splash 2x and its burn the tall fire loop (`UFireTall`) at 2x; car fire 2x.
+- **Gore:** `UGoreSpray` (a directional spurt) on every shot / slash hit from `GoreClient`, `UGoreBurst` for a blast kill, `Decap` for a head off, `Sever` for a limb; Gore off swaps each gory recipe for a clean one (`AnimeFX.NO_GORE`).
+- **Crates** (picker "Charge, burst, beam"): `CrateCharge` while it shakes, `CrateBurst` and `CrateBeam` in the best roll's colour when the lid blows, `GoldRain` and a screen flash on a Legendary, then the per-card rarity reveals.
+- **Fades** (developer, mid-round: "ensure all VFX and particles fade in and out. Keep it optimised"): `AnimeFX.soften` fades every particle in over 8 % of its life and out after 75 %; once per emitter. This replaces the look rule 4 above ("full light on frame one, then a cut").
+- **Robbery:** `RobberyStart` (the alarm), `LaserZap`, `VaultDoor`, `LootGrab` (deposit box, supply, gold bar, jewel), `RipOut` (ATM), `DropLoot`, `Jackpot`, `BagBanked`, plus the earlier `CashPop`, `VaultOpen`, `Solved`, `Splinters`.

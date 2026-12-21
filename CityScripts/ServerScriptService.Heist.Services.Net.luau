@@ -195,6 +195,7 @@ function Net:NotifyRobberySuccess(player)
 	if root and root:IsA("BasePart") then
 		local AnimeFX = require(ReplicatedStorage:WaitForChild("Combat"):WaitForChild("AnimeFX")) :: any
 		AnimeFX.at(root.Position, "Bank", nil, 7)
+		AnimeFX.at(root.Position - Vector3.new(0, 2, 0), "BagBanked", nil, 7) -- (2026-12-21 later: the column and confetti)
 	end
 end
 
@@ -362,6 +363,14 @@ end
 -- Fired only from the TryStart success branch, so a refused/debounced attempt
 -- never notifies anyone.
 function Net:NotifyRobberyTriggered(location: string, playerName: string)
+	-- (2026-12-21 later; developer: "VFx for robbery too") the alarm sweeps out from the robber who set it off
+	pcall(function()
+		local who = game:GetService("Players"):FindFirstChild(playerName)
+		local root = who and who.Character and who.Character:FindFirstChild("HumanoidRootPart")
+		if root then
+			require(game:GetService("ReplicatedStorage"):WaitForChild("Combat"):WaitForChild("AnimeFX")).at(root.Position - Vector3.new(0, 2, 0), "RobberyStart", nil, 6)
+		end
+	end)
 	self.remotes.RobberyTriggered:FireAllClients({ location = location, playerName = playerName })
 end
 

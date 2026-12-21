@@ -83,6 +83,9 @@ function ATMRipOut:_build(model: Model)
 		hasDuffel = deps.hasDuffel,
 		onPickup = function(player, ripObject)
 			self.ripped = true
+			pcall(function() -- (2026-12-21 later) the ATM torn off the wall: metal sparks and dust
+				require(game:GetService("ReplicatedStorage"):WaitForChild("Combat"):WaitForChild("AnimeFX")).at(model:GetPivot().Position, "RipOut", nil, 5)
+			end)
 			self.rob:Close()
 			return deps.onPickup(player, ripObject)
 		end,

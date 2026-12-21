@@ -126,6 +126,9 @@ local function take(turf: Turf, player: Player)
 	publish(turf)
 	grantXp(player, Config.TURF_TAKE_XP)
 	RosterService.news(player, `Your crew took the {turf.name} turf! It pays ${Config.TURF_CASH} a minute.`)
+	pcall(function() -- (2026-12-21 later) the claim: a green column and ring at the turf's centre
+		require(game:GetService("ReplicatedStorage"):WaitForChild("Combat"):WaitForChild("AnimeFX")).at(turf.region.Position, "TurfBurst", Color3.fromRGB(90, 230, 110), 10)
+	end)
 	if before and before ~= player and before.Parent then
 		RosterService.news(before, `{player.DisplayName}'s crew took your {turf.name} turf.`)
 	end
