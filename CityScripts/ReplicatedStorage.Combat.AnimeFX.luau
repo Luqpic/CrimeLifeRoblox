@@ -55,6 +55,8 @@ AnimeFX.SHEETS = {
 	UGoreBurst = "rbxassetid://130872613513906",
 	UGoreSpray = "rbxassetid://75615874585909",
 	USmokeColumn = "rbxassetid://123468388217132",
+	USprintWake = "rbxassetid://80199750886067",
+	URollSwirl = "rbxassetid://119318175747859",
 	UGas = "rbxassetid://118586622214589",
 	UHex = "rbxassetid://119053656143460",
 	UHitBlood = "rbxassetid://99853013722312",
@@ -665,6 +667,14 @@ R.LandHard = {
 	{ sheet = "URing", count = 1, size = 2.2, life = 0.35, flat = true, bright = 1.2, colour = C(240, 230, 210) },
 	{ sheet = "UCrack", still = true, count = 0, size = 0.8, life = 2.5, decal = "UCrack" },
 }
+-- Sprint and roll (developer, 2026-12-21: "Give a sprinting VFX, replace the trail. Same as rolling as well"): the wake is
+-- a running emitter AnimeFX.start keeps on each sprinting player (SPRINT_*); a roll plays R.Roll on the body.
+R.Roll = {
+	{ sheet = "URollSwirl", count = 1, size = 1, life = 0.6, light = 0.4, bright = 1.4, spin = 160, z = 1, lock = true },
+	{ sheet = "UDust", count = 1, size = 1.3, life = 0.55, colour = C(205, 185, 150), z = 0.5 },
+	{ sheet = "UStreak", still = true, count = 5, size = 0.2, life = 0.3, speed = 14, spread = 25, dir = Enum.NormalId.Back,
+		streak = true, bright = 2, rich = true },
+}
 R.SprintKick = { { sheet = "USmoke", count = 1, size = 0.5, life = 0.45, speed = 3, spread = 30, dir = Enum.NormalId.Back,
 	colour = DUST, fade = true } }
 R.Skid = { { sheet = "UDust", count = 1, size = 1.2, life = 0.5, colour = DUST } }
@@ -1227,6 +1237,64 @@ function AnimeFX.play(part: Instance): number
 	return playOn(part, recipe, if typeof(colour) == "Color3" then colour else nil, size, { seconds = seconds, age = age })
 end
 
+-- Client: the sprint wake and the roll swirl on every player near the camera (one 10 Hz check, two emitters per player,
+-- on only while that player sprints on the ground). The server's IsSprinting and RollingUntil on the root drive it.
+AnimeFX.SPRINT_RANGE = 160 -- studs from the camera
+AnimeFX.SPRINT_MIN_SPEED = 18 -- studs/s across the ground
+AnimeFX.SPRINT_RATE = 9 -- wakes a second (phones: 5)
+local movers: { [Model]: { root: BasePart, humanoid: Humanoid, wake: ParticleEmitter, dust: ParticleEmitter } } = {}
+local function watchMover(character: Model)
+	local root = character:WaitForChild("HumanoidRootPart", 10) :: BasePart?
+	local humanoid = character:WaitForChild("Humanoid", 10) :: Humanoid?
+	if not (root and humanoid) or movers[character] then
+		return
+	end
+	local heels = Instance.new("Attachment")
+	heels.Name = "SprintFX"
+	heels.Position = Vector3.new(0, -2.3, 0.9)
+	local wake = AnimeFX.emitter({ sheet = "USprintWake", count = 0, size = 1, life = 0.42, speed = 5, dir = Enum.NormalId.Back,
+		streak = true, light = 0.4, bright = 1.4, z = 0.5 }, nil, 4.2)
+	local dust = AnimeFX.emitter({ sheet = "USmoke", count = 0, size = 1, life = 0.5, speed = 3, spread = 35, rise = 2,
+		dir = Enum.NormalId.Back, colour = C(205, 185, 150), z = 0.3 }, nil, 2)
+	if not (wake and dust) then
+		heels:Destroy()
+		return
+	end
+	wake.Rate = if PHONE then AnimeFX.SPRINT_RATE * 0.55 else AnimeFX.SPRINT_RATE
+	dust.Rate = if PHONE then 2 else 4
+	wake.Parent, dust.Parent = heels, heels
+	heels.Parent = root
+	movers[character] = { root = root, humanoid = humanoid, wake = wake, dust = dust }
+	root:GetAttributeChangedSignal("RollingUntil"):Connect(function()
+		local until_ = tonumber(root:GetAttribute("RollingUntil"))
+		if until_ and until_ > Workspace:GetServerTimeNow() then
+			local camera = Workspace.CurrentCamera
+			if camera and (camera.CFrame.Position - root.Position).Magnitude <= AnimeFX.SPRINT_RANGE then
+				AnimeFX.attach("Roll", root, nil, 6)
+			end
+		end
+	end)
+	character.AncestryChanged:Connect(function()
+		if not character:IsDescendantOf(Workspace) then
+			movers[character] = nil
+		end
+	end)
+end
+local function stepMovers()
+	local camera = Workspace.CurrentCamera
+	local eye = camera and camera.CFrame.Position
+	for character, m in movers do
+		local v = m.root.AssemblyLinearVelocity
+		local on = m.root:GetAttribute("IsSprinting") == true and m.humanoid.FloorMaterial ~= Enum.Material.Air
+			and m.humanoid.Health > 0 and Vector3.new(v.X, 0, v.Z).Magnitude >= AnimeFX.SPRINT_MIN_SPEED
+			and eye ~= nil and (eye - m.root.Position).Magnitude <= AnimeFX.SPRINT_RANGE
+		if m.wake.Enabled ~= on then
+			m.wake.Enabled = on
+			m.dust.Enabled = on
+		end
+	end
+end
+
 -- Client: play every marker as it arrives.
 function AnimeFX.start()
 	CollectionService:GetInstanceAddedSignal(AnimeFX.TAG):Connect(function(part)
@@ -1243,6 +1311,28 @@ function AnimeFX.start()
 			AnimeFX.softenEmitter(d)
 		end
 	end
+	-- the sprint wake and roll swirl on every player
+	local Players = game:GetService("Players")
+	local function onPlayer(plr: Player)
+		plr.CharacterAdded:Connect(function(c)
+			task.spawn(watchMover, c)
+		end)
+		if plr.Character then
+			task.spawn(watchMover, plr.Character)
+		end
+	end
+	for _, plr in Players:GetPlayers() do
+		onPlayer(plr)
+	end
+	Players.PlayerAdded:Connect(onPlayer)
+	local acc = 0
+	RunService.Heartbeat:Connect(function(dt)
+		acc += dt
+		if acc >= 0.1 then
+			acc = 0
+			stepMovers()
+		end
+	end)
 end
 
 return AnimeFX

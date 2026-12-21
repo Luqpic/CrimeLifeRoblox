@@ -371,6 +371,9 @@ The full wording of each request is in [[Original Prompts]]; every picker answer
 ## Anime VFX round 3 (2026-12-21, later)
 - "continue the hook, also I want a combination with the creator store packs. Also give a VFX for unboxing crates and gore system too. Also I need fire and explosion vfx much bigger. Also VFx for robbery too"; mid-batch: "Also, ensure all VFX and particles fade in and out. Keep it optimised." Pickers: "About 2.5x"; "Store layers under ours"; "Charge, burst, beam"; "Yes, save each section". [[70 Batches/2026-12-21 Anime VFX Store Mix Bigger Fire Gore Crates Robbery Fades|2026-12-21 Anime VFX Store Mix Bigger Fire Gore Crates Robbery Fades]] [[90 Reference/Original Prompts/Tycoon/2026-12-21 Anime VFX Hooks Store Mix Crates Gore Bigger Fire Robbery|prompt]]
 
+## Sprint and roll VFX (2026-12-21)
+- "Give a sprinting VFX, replace the trail. Same as rolling as well. No questions for this prompt, go". [[70 Batches/2026-12-21 Sprint Wake and Roll Swirl VFX|2026-12-21 Sprint Wake and Roll Swirl VFX]] [[90 Reference/Original Prompts/Tycoon/2026-12-21 Sprint and Roll VFX Replace Trail|prompt]]
+
 ## Player text and content
 - No dash as punctuation in player text (OBT rule, 2026-10-25, carried over). [[Player-Facing Text]]
 - Keep blood non-realistic; ask before anything that could raise the maturity label. [[Content Maturity Rules]] (2026-12-17: stylised purple gore on NPCs chosen, with a Gore setting.)

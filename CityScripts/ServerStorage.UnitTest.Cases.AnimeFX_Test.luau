@@ -43,7 +43,7 @@ return function(t)
 				"RevealLegendary", "Blast", "Hit", "Flash", "Smoke", "Slash", "Sparkles", "Heal", "Slam", "Bloom", "Bank",
 				"Card", "GoreSpray", "Decap", "GoreBlast", "HitNoGore", "HitHeadNoGore", "SlashNoGore", "CrateCharge",
 				"CrateBurst", "CrateBeam", "GoldRain", "RobberyStart", "LaserZap", "VaultDoor", "LootGrab", "RipOut", "DropLoot",
-				"BagBanked", "DragonRise" } do
+				"BagBanked", "DragonRise", "Roll" } do
 				expect.truthy(AnimeFX.RECIPES[name] ~= nil)
 			end
 		end)

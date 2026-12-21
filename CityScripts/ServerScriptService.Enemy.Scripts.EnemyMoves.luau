@@ -256,6 +256,9 @@ function EnemyMoves.rollTo(ai: any, target: Vector3): boolean
 	end
 	ai.moveLockUntil = now + EnemyMoves.ROLL_SECONDS
 	root:SetAttribute("RollingUntil", now + EnemyMoves.ROLL_SECONDS)
+	pcall(function() -- (2026-12-21) the roll's wind swirl and dust, as players' rolls
+		require(ReplicatedStorage:WaitForChild("Combat"):WaitForChild("AnimeFX")).at(root.Position, "Roll", nil, 6)
+	end)
 	ai:_clearPath()
 	local humanoid: Humanoid = ai.humanoid
 	humanoid.WalkSpeed = EnemyMoves.ROLL_SPEED
