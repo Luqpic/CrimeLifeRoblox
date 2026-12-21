@@ -134,6 +134,34 @@ function CarryState:Consume(player): (boolean, any?)
 	return true, state.supplyObject
 end
 
+-- Where a carry is put down (moved here from SuppliesServer 2026-12-19 so EquipService shares it): two studs ahead of
+-- the carrier, unless a wall is there (2026-12-17 night physics audit: facing a wall, the load was put inside it and
+-- the physics pushed it out at speed), then at the carrier's own spot. It is unanchored and falls from there.
+local dropParams = RaycastParams.new()
+dropParams.FilterType = Enum.RaycastFilterType.Exclude
+dropParams.RespectCanCollide = true
+function CarryState.dropSpot(character): CFrame?
+	local root = character:FindFirstChild("HumanoidRootPart")
+	if not root then return character:GetPivot() end
+	local ahead = root.CFrame * CFrame.new(0, 0, -2)
+	dropParams.FilterDescendantsInstances = { character }
+	if workspace:Raycast(root.Position, ahead.Position - root.Position + root.CFrame.LookVector * 1.5, dropParams) then
+		return root.CFrame
+	end
+	return ahead
+end
+
+-- 2026-12-19 (developer: "I can't equip guns or weapons when I am holding an item"; picker "Set it down, gun out"):
+-- puts the carry down in front of the carrier with its pick-up prompt, as the DROP button does. False when not
+-- carrying or there is no character.
+function CarryState:SetDown(player): boolean
+	local character = self._carrying[player] and type(player) ~= "string" and player.Character
+	local cframe = character and CarryState.dropSpot(character)
+	if not cframe then return false end
+	self:Drop(player, cframe)
+	return true
+end
+
 -- PlayerRemoving cleanup, same shape as every other per-player table in
 -- this system -- does NOT try to preserve/restore carried state across a
 -- reconnect (matches DuffelBag's own "not persisted" precedent).

@@ -5,6 +5,9 @@
 -- cashiers, managers) a faint grey. Roblox draws at most 31 Highlights at once, so the nearest LIMIT characters within
 -- RANGE get one from a pool (7 left for hit flashes, ability marks and robbery prompts); Occluded, so nobody shows
 -- through walls. Your own character only in third person. The crate and crew stages' display rigs are left alone.
+-- Since 2026-12-19 (developer: "Sicne highlights have a limit, prioritise highlighst for criminals, police, crew and
+-- player"; picker "Civilians first, then the farthest"): players, crews, police and gangs take the pool first, nearest
+-- first; civilians and other bystanders (side "other") only get the slots left over.
 -- Also hides the engine's name and health label on every NPC (developer, same day: "The manager at slowfoods had a
 -- humanoid viewer, hide teh label"); players keep PlayerNameplates.
 local Players = game:GetService("Players")
@@ -95,8 +98,8 @@ end)
 -- were written even when they had not changed)
 local holder: { [Model]: Highlight } = {}
 local free: { Highlight } = table.clone(pool)
-local wanted: { [Model]: boolean } = {}
-local near: { { model: Model, d: number } } = {}
+local wanted: { [Model]: string } = {}
+local near: { { model: Model, d: number, side: string } } = {}
 while true do
 	local camera = workspace.CurrentCamera
 	local at = camera and camera.CFrame.Position
@@ -108,7 +111,7 @@ while true do
 				continue
 			end
 			local root = model:FindFirstChild("HumanoidRootPart") :: BasePart?
-			if not root or humanoid.Health <= 0 then
+			if not root or humanoid.Health <= 0 or model:GetAttribute("TalkHidden") then -- (a crew out of a talk's shot, DialogModule)
 				continue
 			end
 			if model == me.Character then
@@ -119,16 +122,20 @@ while true do
 			end
 			local d = (root.Position - at).Magnitude
 			if d <= RANGE then
-				table.insert(near, { model = model, d = d })
+				table.insert(near, { model = model, d = d, side = sideOf(model) })
 			end
 		end
 		table.sort(near, function(a, b)
+			local aOther, bOther = a.side == "other", b.side == "other"
+			if aOther ~= bOther then
+				return bOther -- (bystanders last)
+			end
 			return a.d < b.d
 		end)
 	end
 	table.clear(wanted)
 	for i = 1, math.min(LIMIT, #near) do
-		wanted[near[i].model] = true
+		wanted[near[i].model] = near[i].side
 	end
 	for model, h in holder do
 		if not wanted[model] then
@@ -138,7 +145,7 @@ while true do
 			table.insert(free, h)
 		end
 	end
-	for model in wanted do
+	for model, side in wanted do
 		local h = holder[model]
 		if not h then
 			h = table.remove(free)
@@ -148,7 +155,7 @@ while true do
 			holder[model] = h
 			h.Adornee = model
 		end
-		local look = LOOK[sideOf(model)]
+		local look = LOOK[side]
 		if h.OutlineColor ~= look[1] then
 			h.OutlineColor = look[1]
 		end

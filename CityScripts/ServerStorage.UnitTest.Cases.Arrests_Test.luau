@@ -9,6 +9,18 @@ return function(t)
 	local DeathCause = require(ServerScriptService.Wanted.DeathCause)
 	local expect = t.expect
 
+	-- The tackle (2026-12-19, picker: "Fleeing at 1-2 stars, 30%"): a 30 % roll, a sprint faster than a running player
+	-- (20), a dive that lands within its reach, and only a player is ever tackled.
+	t.test("the tackle rolls 30 %, outruns a runner and only takes players", function()
+		expect.equal(Arrests.TACKLE_CHANCE, 0.3)
+		expect.truthy(Arrests.RUSH_SPEED > 20)
+		expect.truthy(Arrests.TACKLE_MIN < Arrests.TACKLE_MAX and Arrests.TACKLE_MAX < Arrests.TACKLE_REACH)
+		expect.truthy(Arrests.TACKLE_FLIGHT[1] < Arrests.TACKLE_IMPACT and Arrests.TACKLE_IMPACT < Arrests.TACKLE_FLIGHT[2])
+		local ai = { target = workspace, rushUntil = os.clock() + 5 }
+		expect.equal(Arrests.tackleStep(ai, os.clock()), false)
+		expect.equal(ai.rushUntil, nil)
+	end)
+
 	t.test("the fine is 5 % of cash per star, whole, capped", function()
 		expect.equal(Arrests.fine(1000, 1), 50)
 		expect.equal(Arrests.fine(1000, 2), 100)

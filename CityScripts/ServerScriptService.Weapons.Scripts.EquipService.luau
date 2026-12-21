@@ -32,11 +32,17 @@ equipRequest.OnServerEvent:Connect(function(player: Player, tool: any, equip: an
 		return
 	end
 
-	-- A carry (supplies, the ripped-out ATM) holds the hands: neither swap to a weapon nor put the
-	-- carry away. Measured in Play: equipping a weapon here won over CarryState's Unequipped
-	-- re-equip, and the weapon fired. Death drops the carry through SuppliesServer.
+	-- A carry (supplies, the ripped-out ATM) holds the hands. Since 2026-12-19 (developer: "I can't equip guns or
+	-- weapons when I am holding an item"; picker "Set it down, gun out") picking a weapon puts the carry down with
+	-- its pick-up prompt (CarryState:SetDown, as the DROP button) and the weapon comes out. An unequip still never
+	-- puts the carry away. Death drops the carry through SuppliesServer.
 	if carryState:IsCarrying(player) then
-		return
+		local backpack = player:FindFirstChildOfClass("Backpack")
+		if not equip or humanoid.Health <= 0 or not validateInstance(tool, "Tool") or not backpack
+			or tool.Parent ~= backpack or tool:GetAttribute("IsSupplyCarryTool") then
+			return
+		end
+		carryState:SetDown(player)
 	end
 
 	-- Unequipping is always allowed, deliberately including while dead: the inventory's own

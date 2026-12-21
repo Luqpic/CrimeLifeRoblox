@@ -570,6 +570,21 @@ local function spawnCar(player: Player, state: State, at: unknown, yaw: unknown)
 	return true, "Your car is here."
 end
 
+-- A stolen car (2026-12-21 night, ServerScriptService.Vehicles.Carjack, picker "Traffic + police, +1 star"): its thief's
+-- to drive as their own (attribute Thief; Vehicles.Catalog.driverOf: their client drives it, VehicleClient), others may
+-- ride; streamed to them, parked when left still (watchSeat). Carjack removes it once left empty a while.
+require(script.Parent:WaitForChild("Carjack")).start(function(thief: Player, car: Model)
+	car:SetAttribute("Thief", thief.UserId)
+	CollectionService:RemoveTag(car, "NpcCar")
+	CollectionService:AddTag(car, "PlayerCar")
+	car.ModelStreamingMode = Enum.ModelStreamingMode.PersistentPerPlayer
+	car.Parent = carsFolder
+	car:AddPersistentPlayer(thief)
+	carParts(car, "Car")
+	watchSeat(thief, car)
+	seatPrompts(thief, car, if car:GetAttribute("Police") then "Police car" else "Stolen car")
+end)
+
 local function mods(state: State, key: string): CarMods
 	local m = state.mods[key]
 	if not m then

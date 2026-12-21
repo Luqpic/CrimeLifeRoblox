@@ -85,7 +85,7 @@ for blendName, s in SPEC do
 		oldGlass:Destroy()
 	end
 	local sides = {}
-	for _, side in { "L", "R" } do
+	for _, side in { "L", "R", "RearL", "RearR" } do -- (the rear doors: 2026-12-21 night, picker "Cut rear doors too")
 		local d = imp:FindFirstChild("Door" .. side) :: MeshPart?
 		local h = s.hinges[side]
 		if not (d and h) then
@@ -119,7 +119,7 @@ for blendName, s in SPEC do
 		end
 		table.insert(sides, side)
 	end
-	car:SetAttribute("Doors", table.concat(sides, ""))
+	car:SetAttribute("Doors", table.concat(sides, ",")) -- ("L,R" or "L,R,RearL,RearR")
 	table.insert(report, string.format("%s -> %s doors %s", blendName, car.Name, table.concat(sides, "")))
 end
 for _, m in workspace:GetChildren() do
@@ -127,5 +127,5 @@ for _, m in workspace:GetChildren() do
 		m:Destroy()
 	end
 end
-game:GetService("ChangeHistoryService"):SetWaypoint("CrimeLife: car front doors")
+game:GetService("ChangeHistoryService"):SetWaypoint("CrimeLife: car doors")
 return table.concat(report, "\n")

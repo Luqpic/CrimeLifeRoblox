@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, movement, stamina, camera, fps]
-updated: 2026-12-02
+updated: 2026-12-22
 sources: ["70 Batches/2026-11-17 Known Issues Pass.md", "CLAUDE.md (Instance tree)", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Sprint-Landing-Dead-Stop.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-All-Landings-Dead-Stop.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Landing-Camera-Jolt.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Landing-Jolt-Root-Cause.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Fall-Animation-Dead-Asset.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Figma-UI-Bugfix-Pass.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-2-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-2-review.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/progress.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -83,3 +83,7 @@ While the local character attribute `AimSlow` is on (BlasterController's zoom), 
 
 ## Sprint lines, skid and roll effects (2026-12-21, late)
 - `Combat.AnimeFX.watchMover` (every player near the camera): 7 white Trails (phones 4) on the `HumanoidRootPart` while `IsSprinting` on the ground at 18 studs/s or more; a crouch (`IsCrouching` own, `Stealth` others) within 0.6 s of that holds them 0.5 s and plays `CrouchSkid`. A new `RollingUntil` stamp (server `os.clock()`, never compared on the client) plays `R.Roll`, hand and foot ribbons for 0.75 s and the 3D `RollWind`. [[70 Batches/2026-12-21 Straight Lines Skid Roll Fix 3D Water Explosions HD|2026-12-21 Straight Lines Skid Roll Fix 3D Water Explosions HD]]
+
+## Lines out of the back, the roll in three HD effects (2026-12-22)
+- **Sprint lines** (`AnimeFX` `LINE_SPOTS`): every line starts inside the back of the R15 torso (shoulders to hips, shallower up high where the run leans the back forward), so no gap opens behind a leaning runner.
+- **Roll** (`AnimeFX.rollFX`): (1) five-strand ribbons from both hands and feet (`UStrandTrail`), (2) two wind arcs swept round the body (`UWindSweep`, `AnimeFX.SWEEP`), (3) a ring burst at the feet (`R.RollRing`) with `AnimeFX.RISERS` 10 rising streaks (phones 6); all Trails with 1024 px textures (`tools/vfx/niagara/roll_trails.py`). The dust puff stays. [[70 Batches/2026-12-22 Carjack Realistic Car Entry Rear Doors Roll HD Deep Thuds NPC Car Damage|2026-12-22 Carjack Realistic Car Entry Rear Doors Roll HD Deep Thuds NPC Car Damage]]

@@ -85,6 +85,7 @@ end
 -- Camera kick for whoever rides the car, and since 2026-12-17 for whoever stands near a crash or a knocked-down tree:
 -- Combat.CameraFX (was UI.CameraShake).
 local CameraFX = require(ReplicatedStorage:WaitForChild("Combat"):WaitForChild("CameraFX"))
+local Catalog = require(ReplicatedStorage:WaitForChild("Vehicles"):WaitForChild("Catalog"))
 local function shake(amount: number)
 	CameraFX.shake(amount)
 end
@@ -488,7 +489,7 @@ RunService.Heartbeat:Connect(function(dt)
 	local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
 	local seat = humanoid and humanoid.SeatPart
 	local car = seat and seat.Name == "DriveSeat" and seat.Parent
-	if not (car and car:IsA("Model") and car:GetAttribute("Owner") == player.UserId and not car:GetAttribute("Wrecked")) then
+	if not (car and car:IsA("Model") and Catalog.driverOf(car) == player.UserId and not car:GetAttribute("Wrecked")) then
 		bindBumps(nil)
 		return
 	end

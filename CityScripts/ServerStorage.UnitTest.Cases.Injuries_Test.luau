@@ -136,7 +136,7 @@ return function(t)
 		local model, humanoid = body("Criminal")
 		shoot(humanoid, "UpperTorso", 10, weapons:FindFirstChild("AK47"))
 		expect.equal(count(model, Gore.TAG) >= 1, true)
-		-- (on the outermost surface the round met: the Thug's hoodie here, welded to the torso)
+		-- (on the body part since 2026-12-18, never a hat's or a hoodie's box)
 		local wound = model:FindFirstChild("Wound", true) :: BasePart
 		expect.truthy(wound)
 		local torso = model:FindFirstChild("UpperTorso") :: BasePart
@@ -156,6 +156,87 @@ return function(t)
 		expect.equal(wounds, 3)
 		model:Destroy()
 		model2:Destroy()
+	end)
+
+	t.test("wounds lie ON the body (2026-12-18): flush on the hit face of the body part, inside its edges, none on a hat", function()
+		local model, humanoid = body("Criminal")
+		local torso = model:FindFirstChild("UpperTorso") :: BasePart
+		local head = model:FindFirstChild("Head") :: BasePart
+		-- a hat (a big Box-collision handle round the head, as the civilians' hair and backpacks are)
+		local hat = Instance.new("Accessory")
+		local handle = Instance.new("Part")
+		handle.Name = "Handle"
+		handle.Size = Vector3.new(2.5, 2.5, 2.5)
+		handle.CFrame = head.CFrame
+		local weld = Instance.new("WeldConstraint")
+		weld.Part0, weld.Part1 = handle, head
+		weld.Parent = handle
+		handle.Parent = hat
+		hat.Parent = model
+		local function marks(part: Instance): { BasePart }
+			local list = {}
+			for _, d in part:GetDescendants() do
+				if d:IsA("BasePart") and d.Name == "Wound" then
+					table.insert(list, d)
+				end
+			end
+			return list
+		end
+		-- a shot near the torso's top corner: the mark is pulled inside the face, flush on it
+		hitAt(humanoid, "UpperTorso", Vector3.new(torso.Size.X / 2 - 0.02, torso.Size.Y / 2 - 0.02, -torso.Size.Z / 2), 10, weapons:FindFirstChild("AK47"))
+		local list = marks(torso)
+		expect.equal(#list, 1)
+		local w = list[1]
+		local here = torso.CFrame:PointToObjectSpace(w.Position)
+		expect.near(here.Z, -torso.Size.Z / 2 - 0.012, 0.01) -- flush on the front
+		expect.truthy(math.abs(here.X) + w.Size.X / 2 <= torso.Size.X / 2 + 0.01)
+		expect.truthy(math.abs(here.Y) + w.Size.Y / 2 <= torso.Size.Y / 2 + 0.01)
+		expect.truthy(w.CFrame.LookVector:Dot(torso.CFrame.LookVector) > 0.99) -- facing out of that face
+		-- a shot to the hatted head: on the head, nothing on the hat
+		task.wait(0.2)
+		shoot(humanoid, "Head", 5, weapons:FindFirstChild("AK47"))
+		expect.equal(#marks(head), 1)
+		expect.equal(#marks(hat), 0)
+		Injuries.heal(model)
+		expect.equal(#marks(torso) + #marks(head), 0)
+		model:Destroy()
+	end)
+
+	t.test("an exploding car (2026-12-18): a body it killed loses both arms, both legs and the head; a living one keeps them", function()
+		local model, humanoid = body("Police")
+		local centre = (model:FindFirstChild("LowerTorso") :: BasePart).Position + Vector3.new(3, -1, 0)
+		expect.equal(Injuries.blowApart(humanoid, centre), 0) -- alive: nothing
+		humanoid.Health = 0
+		task.wait()
+		expect.equal(Injuries.blowApart(humanoid, centre), 5)
+		for _, lost in { "LostHead", "LostLeftArm", "LostRightArm", "LostLeftLeg", "LostRightLeg" } do
+			expect.equal(model:GetAttribute(lost), true)
+		end
+		-- each piece thrown away from the blast
+		local head = model:FindFirstChild("Head") :: BasePart
+		expect.truthy(head.AssemblyLinearVelocity.Magnitude > 20)
+		expect.equal(Injuries.blowApart(humanoid, centre), 0) -- nothing left to cut
+		model:Destroy()
+	end)
+
+	t.test("a corpse is left alone (2026-12-19): past KILL_GRACE no wound, bruise or cut; the killing blow still counts", function()
+		local model, humanoid = body("Criminal")
+		humanoid.Health = 0
+		-- dead a second ago (RagdollController stamps DiedAt with the Corpse tag)
+		model:SetAttribute("DiedAt", workspace:GetServerTimeNow() - 1)
+		local centre = (model:FindFirstChild("LowerTorso") :: BasePart).Position + Vector3.new(3, -1, 0)
+		shoot(humanoid, "UpperTorso", 30, weapons:FindFirstChild("AK47"))
+		hitAt(humanoid, "UpperTorso", Vector3.new(0, 0.8, 0), 60, weapons:FindFirstChild("Machete") or weapons:FindFirstChild("Knife"))
+		Injuries.blast(humanoid, centre, 12, 80, nil)
+		Injuries.bump(humanoid, Vector3.xAxis, 40, nil)
+		Injuries.finish(humanoid, weapons:FindFirstChild("Machete"), nil, "Finish")
+		expect.equal(Injuries.blowApart(humanoid, centre), 0)
+		expect.equal(count(model, "Gore") + count(model, "Bruise") + count(model, Gore.SEVERED_TAG), 0)
+		expect.equal(model:GetAttribute("LimbLost"), nil)
+		-- inside the grace (the killing blow, a car's blast on the riders it killed): it still comes apart
+		model:SetAttribute("DiedAt", workspace:GetServerTimeNow())
+		expect.equal(Injuries.blowApart(humanoid, centre), 5)
+		model:Destroy()
 	end)
 
 	t.test("a hurt leg limps: every walk speed written comes out slower", function()

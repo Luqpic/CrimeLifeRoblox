@@ -76,23 +76,19 @@ end
 
 -- The idle / walk / run clips of a guard that can walk, in the shape EnemyAI:_updateLocomotionAnimation reads (it picks
 -- the clip from how far the root travelled between updates, as for every enemy). Nil for an anchored guard.
-local function locomotionOf(guard: Model, humanoid: Humanoid?, walkSpeed: number)
+-- Since 2026-12-19 the template's own clips (EnemyAI.loadClips: its police set, the calm idle and walk, the draw and
+-- holster), and the gun away while the guard is passive (developer: "only draw out their guns when they need to (same
+-- for security)"; Update: EnemyAI.holsterGun on this table).
+local function locomotionOf(guard: Model, humanoid: Humanoid?, walkSpeed: number, weapon: Tool?)
 	local root = guard.PrimaryPart
 	if not humanoid or not root or root.Anchored then
 		return nil
 	end
 	local animator = humanoid:FindFirstChildOfClass("Animator") or Instance.new("Animator", humanoid)
-	local tracks = {}
-	for _, setName in { "idle", "walk", "run" } do
-		local animation = locomotionAnimations.get(setName)
-		if animation then
-			local track = (animator :: Animator):LoadAnimation(animation)
-			track.Priority = AnimationPriorities.Locomotion
-			track.Looped = true
-			tracks[setName] = track
-		end
-	end
-	return { locomotionTracks = tracks, rootPart = root, config = { walkSpeed = walkSpeed }, currentLocomotionSet = nil }
+	local tracks, calm, draw = EnemyAI.loadClips(guard, animator :: Animator)
+	return { locomotionTracks = tracks, calmTracks = calm, drawTracks = draw, rootPart = root,
+		config = { walkSpeed = walkSpeed }, currentLocomotionSet = nil, currentLocomotionTrack = nil,
+		weapon = weapon, animationController = animationOf[guard] }
 end
 
 -- Pure decisions, unit-testable. Movement quality can only be judged in Play.
@@ -431,7 +427,7 @@ function GuardPost:OnSessionStart()
 	-- Its clips follow its feet, and it walks a beat round the post until it is needed.
 	self._walkGoal, self._walkDone, self._waypoints, self._patrolNextAt = nil, nil, nil, -math.huge
 	self._walkSpeed = if self._humanoid then self._humanoid.WalkSpeed else 16
-	local locoOk, loco = pcall(locomotionOf, guard, self._humanoid, self._walkSpeed)
+	local locoOk, loco = pcall(locomotionOf, guard, self._humanoid, self._walkSpeed, weapon)
 	self._loco = if locoOk then loco else nil
 	if self._humanoid then
 		self._diedConn = self._humanoid.Died:Connect(function()
@@ -874,7 +870,11 @@ function GuardPost:Update()
 
 	-- Outside a robbery a guard is passive unless a player hurt it (heist police and Bank guards, 2026-11-20); passive,
 	-- it walks its beat.
-	if not active and not self:_anyProvoked() and not self:_anyWantedNear() then
+	local passive = not active and not self:_anyProvoked() and not self:_anyWantedNear()
+	if self._loco and not self._melee then
+		EnemyAI.holsterGun(self._loco, passive) -- (a baton stays in hand)
+	end
+	if passive then
 		self:_track(nil)
 		-- Far sleep (2026-12-17 night, picker "Fewer NPCs far away"; Enemy.Scripts.FarSleep): a passive guard with no
 		-- player near stands anchored, off its beat, until one comes (or it is hurt)

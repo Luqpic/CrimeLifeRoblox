@@ -15,6 +15,13 @@ CHAMFER = 0.08  # studs: the one soft chamfer on every car's body
 DOORS = True  # 2026-12-19: the front doors cut out to swing (developer: "Add aniamtion to open doors and get in and get out
 #               from teh vehicles"; picker "Cut real front doors that swing")
 DOOR_IN = 2.4  # studs from the centre line: the cut takes the side wall outside this (the seats end at about 2.35)
+# 2026-12-21 night: the rear doors too, on every body with room for one (developer: "make crew members have the animation
+# to enter the vehicle and exit"; picker "Cut rear doors too": every seat its own door), DoorRearL / DoorRearR beside the
+# back seats (P2 left, P3 right): from the B pillar (PILLAR behind the front door) or REAR_REACH ahead of the seat, back to
+# the rear wheel arch (ARCH_GAP in front of it) or 1.4 behind the seat; none shorter than REAR_MIN (the coupes, the
+# Hatchback, the Offroad, the Ambulance: a 2-door side or a box at the back)
+REAR_DOORS = True
+PILLAR, REAR_REACH, ARCH_GAP, REAR_MIN = 0.2, 2.2, 0.35, 1.5
 
 
 def _shells(o):
@@ -40,7 +47,7 @@ def _shells(o):
     return out
 
 
-def door_boxes(body_o, glass_o, seats):
+def door_boxes(body_o, glass_o, seats, wheels=None, R=0.0):
     """Each front door's box (side, (x0, x1), (y0, y1), (z0, z1)) and its window shell: the door is the front side
     window's span along the car (clipped to the front seat: from 1.35 behind it to 2.3 ahead, and 0.45 short of the
     windscreen's foot), from just above the cabin floor (the seat marker 0.55 down: the sill stays) to the window's
@@ -65,6 +72,29 @@ def door_boxes(body_o, glass_o, seats):
             y0 = max(y0, win[1].y - 0.05)
             y1 = min(y1, win[2].y + 0.5)
         z1 = (win[2].z + 0.02) if win else sz + 3.6
+        z0 = sz - 0.55
+        x0, x1 = (-50.0, -DOOR_IN) if sign < 0 else (DOOR_IN, 50.0)
+        out.append((side, (x0, x1), (y0, y1), (z0, z1), win))
+    if not (REAR_DOORS and wheels):
+        return out
+    roof = max(v.co.z for v in body_o.data.vertices)
+    for side, sign, seat, wheel in (("RearL", -1, seats.get("P2"), wheels.get("RL")), ("RearR", 1, seats.get("P3"), wheels.get("RR"))):
+        front = next((b for b in out if b[0] == side[-1]), None)
+        if not (seat and wheel and front) or abs(seat[0]) < 1.0:  # (a middle seat has no side of its own)
+            continue
+        sy, sz = seat[1], seat[2]
+        y1 = min(front[2][0] - PILLAR, sy + REAR_REACH)
+        y0 = max(sy - 1.4, wheel[1] + R + ARCH_GAP)
+        outside = (lambda s: s[2].x < -(DOOR_IN - 0.1)) if sign < 0 else (lambda s: s[1].x > DOOR_IN - 0.1)
+        side_glass = [s for s in shells if outside(s) and s[1].y < y1 and s[2].y > y0]
+        win = max(side_glass, key=lambda s: min(s[2].y, y1) - max(s[1].y, y0)) if side_glass else None
+        if win:
+            y0 = max(y0, win[1].y - 0.05)
+            y1 = min(y1, win[2].y + 0.5)
+        if y1 - y0 < REAR_MIN:
+            print(f"no {side} door: {y1 - y0:.2f} studs between the pillar and the arch")
+            continue
+        z1 = (win[2].z + 0.02) if win else min(sz + 3.0, roof - 0.5)
         z0 = sz - 0.55
         x0, x1 = (-50.0, -DOOR_IN) if sign < 0 else (DOOR_IN, 50.0)
         out.append((side, (x0, x1), (y0, y1), (z0, z1), win))
@@ -93,7 +123,7 @@ def _boolean(o, op, cutter, tolerant=False, self_=False):
         bpy.ops.object.modifier_apply(modifier=m.name)
 
 
-def cut_doors(key, body_o, glass_o, seats, col):
+def cut_doors(key, body_o, glass_o, seats, col, wheels=None, R=0.0):
     """The front doors out of the body (and their windows out of the glass): DoorL / DoorR, DoorGlassL / DoorGlassR,
     and each hinge (the door's front edge at its belt, outside; Blender studs) for cars.json. Both doors come from the
     uncut body (the Offroad's right door came out empty from a body already cut on the left), an empty result is
@@ -102,7 +132,7 @@ def cut_doors(key, body_o, glass_o, seats, col):
     mats = body_o.data.materials
     trim = next((i for i, m in enumerate(mats) if m and m.name.split(".")[0] in ("Trim", "Dark", "Black", "Tyre")), 0)
     mat = mats[trim] if len(mats) else None
-    boxes = door_boxes(body_o, glass_o, seats)
+    boxes = door_boxes(body_o, glass_o, seats, wheels, R)
     pristine, pristine_glass = body_o.data.copy(), glass_o.data.copy()
     def inside(o, x0, x1, y0, y1, z0, z1):
         m = 0.05
@@ -155,7 +185,7 @@ def cut_doors(key, body_o, glass_o, seats, col):
             bpy.data.objects.remove(door, do_unlink=True)
             continue
         front = max(v.y for v in vs)
-        outer = (min if side == "L" else max)(v.x for v in vs)
+        outer = (min if side[-1] == "L" else max)(v.x for v in vs)
         belt = sorted(v.z for v in vs)[len(vs) // 2]
         hinges[side] = [round(outer, 4), round(front, 4), round(belt, 4)]
         made.append(door)
@@ -317,7 +347,7 @@ def convert(key, belt, police=False, glb=None):
         bmesh.ops.triangulate(bm, faces=bm.faces[:], quad_method="BEAUTY", ngon_method="BEAUTY")
         bm.to_mesh(o.data); bm.free()
     # the front doors (2026-12-19): cut after the chamfer, so a door's edges are the cut's own clean ones
-    doors, hinges = cut_doors(key, body_o, glass_o, entry["seats"], col) if DOORS else ([], {})
+    doors, hinges = cut_doors(key, body_o, glass_o, entry["seats"], col, entry["wheels"], entry["R"]) if DOORS else ([], {})
     if hinges:
         entry["hinges"] = hinges
         data = json.load(open(side))

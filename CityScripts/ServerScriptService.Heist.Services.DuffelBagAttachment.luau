@@ -33,8 +33,12 @@ local UPPER_TORSO = "UpperTorso"
 -- the 0.98-deep UpperTorso (its front face 0.01 past the chest) and hung 1.3 studs off the back. Now it is worn at
 -- WORN_SCALE (1.5 x 1.6 x 1.7) resting on the back: its strap into the back, its body against it (checked from the side
 -- on a coated avatar; at 1.25 it hung a strap's width off the back).
-local ATTACH_OFFSET = CFrame.new(0, -0.2, 0.95) * CFrame.Angles(0, math.rad(180), 0)
-DuffelBagAttachment.WORN_SCALE = 0.75
+-- 2026-12-18 (developer: "Duffel bag is small"; picker "Full size, high on the back"): back to full size. The 2.0 x 2.1 x 2.3
+-- box above is the Handle part's, not the mesh: rendered on a rig from the side, the full-size mesh at (0, -0.2, 0.95) only
+-- touched the back, so the 0.75 shrink was not needed. Raised 0.3 to sit across the shoulder blades, 1.0 back (resting on
+-- the back, no gap from the side, nothing through the chest).
+local ATTACH_OFFSET = CFrame.new(0, 0.1, 1.0) * CFrame.Angles(0, math.rad(180), 0)
+DuffelBagAttachment.WORN_SCALE = 1
 local WORN_SCALE = DuffelBagAttachment.WORN_SCALE
 
 -- Pop-in/pop-out scale animation (spec addendum, 2026-09-17). Model:ScaleTo()

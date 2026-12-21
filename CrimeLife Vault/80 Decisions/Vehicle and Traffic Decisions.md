@@ -1,7 +1,7 @@
 ---
 type: decision
 tags: [decision, vehicles, traffic, police, civilians]
-updated: 2026-12-19
+updated: 2026-12-22
 sources: ["The developer's pickers, 2026-12-04: [[90 Reference/Original Prompts/Tycoon/2026-12-04 Driving Feel Traffic Police Cars Ragdoll Civilians|the prompt]]"]
 ---
 
@@ -72,3 +72,9 @@ Two machines each simulating one of two colliding cars cannot make them push eac
 ## 2026-12-19
 - **Front doors cut from the bodies** (picker "Cut real front doors that swing", over the 2026-12-11 design review's "no door seams" for these two panels only): the doors and their windows swing on Motor6Ds, every screen animates them from the car's `Door<side>` attribute; rear seats keep OBT's hop.
 - **Rims as a face:** a rim style sits on the car's own tyre rather than replacing the wheel. [[70 Batches/2026-12-19 Bug Round Tackle Cuffs Carry Crew Passive Car Doors|2026-12-19 Bug Round Tackle Cuffs Carry Crew Passive Car Doors]]
+
+## 2026-12-22
+- **Realistic entry replaces OBT's hop at every door** (developer: "not like OBT, I want a more realistic approach"): one set of clips (`CarEnter`, `CarLeave`, `DoorClose`) for the player, the crew and the carjack; the root follows the clip's own path (`Vehicles.CarEntry`). Van backs with no door keep the hop.
+- **Rear doors only where the body has room** (picker "Cut rear doors too"): 10 bodies; a two-door body's back seat is got into through the front door on its side (`SeatHop.wayIn`, `CABIN_REACH` 2.6 studs).
+- **Carjack rules** (picker "Traffic + police, +1 star"): a car under 6 studs/s, from its driver's door; +1 star; a civilian driver flees, an officer fights; the stolen car becomes the thief's to drive and is abandoned only after 60 s with its thief 150+ studs away (or dead, or gone from the game).
+- **NPC fire hurts every car but its own** (developer: "Grenades or shots from criminals ... should"): a crew member spares its boss's car, stolen ones too. [[70 Batches/2026-12-22 Carjack Realistic Car Entry Rear Doors Roll HD Deep Thuds NPC Car Damage|2026-12-22 Carjack Realistic Car Entry Rear Doors Roll HD Deep Thuds NPC Car Damage]]

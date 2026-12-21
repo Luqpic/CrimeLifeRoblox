@@ -25,7 +25,9 @@ Config.CHARACTERS = {
 	{ key = "Penny", name = "Harry", rarity = "Common", role = "Register thief", plus = "Robs registers fast", minus = "Can't fight" },
 	{ key = "LookoutLou", name = "Skinny Pete", rarity = "Common", role = "Lookout", plus = "Warns when police are near", minus = "Low damage" },
 	{ key = "Sparky", name = "Ryder", rarity = "Common", role = "Shooter", plus = "Good accuracy", minus = "Slow to reload" },
-	{ key = "Mumbles", name = "Fredo", rarity = "Common", role = "Driver", plus = "Drives getaway cars", minus = "Weak on foot" },
+	-- (2026-12-18, developer: "We don't need crew drivers, change their traits to something else"; picker "Fit each one":
+	-- Fredo the Bag man, CJ the Street soldier, Dom the Bodyguard; Badger's Runner a THIEF. Their keys stay.)
+	{ key = "Mumbles", name = "Fredo", rarity = "Common", role = "Bag man", plus = "Carries a bigger bag", minus = "Weak on foot" },
 	{ key = "Dozer", name = "Marv", rarity = "Common", role = "Tank", plus = "Very high HP", minus = "Very slow, can't rob", ability = "Draws police fire" },
 	{ key = "Glitch", name = "Jesse Pinkman", rarity = "Rare", role = "Hacker", plus = "Hacks faster", minus = "Low HP, no melee", ability = "Blinds one camera" },
 	{ key = "Knuckles", name = "Arthur Shelby", rarity = "Rare", role = "Brawler", plus = "Strong melee combo", minus = "Can't use guns", ability = "Stuns on the third hit" },
@@ -39,7 +41,7 @@ Config.CHARACTERS = {
 	{ key = "Viper", name = "Tommy Vercetti", rarity = "Epic", role = "Assassin", plus = "Bonus damage from behind", minus = "Low HP", ability = "Dash strike" },
 	{ key = "Professor", name = "The Professor", rarity = "Epic", role = "Mastermind", plus = "Shortens robbery puzzles", minus = "Can't fight", ability = "Shows the vault code" },
 	{ key = "TankTina", name = "Tony Soprano", rarity = "Epic", role = "Enforcer", plus = "Takes the hits for you", minus = "Slow, melee only", ability = "Covers you" },
-	{ key = "Rocket", name = "CJ", rarity = "Epic", role = "Getaway ace", plus = "Cars go faster", minus = "Weak on foot", ability = "Shakes off a pursuer" },
+	{ key = "Rocket", name = "CJ", rarity = "Epic", role = "Street soldier", plus = "Fast and accurate", minus = "Average health", ability = "Smoke grenade" },
 	{ key = "Ghost", name = "Gus Fring", rarity = "Epic", role = "Infiltrator", plus = "Opens the Bank vault faster", minus = "Fragile", ability = "Turns invisible briefly" },
 	{ key = "TheBoss", name = "Arthur Morgan", rarity = "Legendary", role = "Outlaw", plus = "Buffs the crew's damage", minus = "Expensive to upgrade", ability = "Dead Eye: 4 marked shots that never miss" },
 	{ key = "Goldie", name = "Agent 47", rarity = "Legendary", role = "Silent assassin", plus = "Deadly accurate", minus = "Fragile", ability = "Ghost: unseen by police and cameras" },
@@ -54,7 +56,7 @@ Config.CHARACTERS = {
 	{ key = "Mayhem", name = "Harley Quinn", rarity = "Epic", role = "Brawler", plus = "Fast melee combo", minus = "Can't use guns", ability = "Stuns on the third hit" },
 	{ key = "RazorTom", name = "Thomas Shelby", rarity = "Epic", role = "Bookmaker", plus = "More cash from robberies", minus = "Low damage", ability = "Doubles one ATM" },
 	{ key = "RedMask", name = "Danny Ocean", rarity = "Epic", role = "Heist planner", plus = "Quiet, unseen crouched", minus = "Low HP", ability = "Hidden from cameras" },
-	{ key = "Nitro", name = "Dom Toretto", rarity = "Epic", role = "Getaway driver", plus = "Tough", minus = "Slow on foot", ability = "Shakes off a pursuer" },
+	{ key = "Nitro", name = "Dom Toretto", rarity = "Epic", role = "Bodyguard", plus = "Tough, draws police fire", minus = "Slow on foot", ability = "Covers you" },
 	{ key = "Jackdaw", name = "Jack Sparrow", rarity = "Epic", role = "Pirate captain", plus = "Fast", minus = "Low damage", ability = "Turns invisible briefly" },
 	-- ten more (2026-12-08, developer: "Add 10 more characters, we can have healers too"; pickers: Claude picks them with
 	-- real names, 2 Common 3 Rare 3 Epic 2 Legendary, three healers (Config.HEALERS), the two Legendaries a signature with VFX)
@@ -455,15 +457,16 @@ Config.LOOKS = {
 -- Traits: each strength and trade-off that is a number, as multipliers (1 when absent) on top of level and stars;
 -- noFight: never starts or answers a fight ("Can't fight"); taunt: police in TAUNT_RANGE shoot it before its owner.
 -- rate: swings a second, on a melee weapon (2026-12-09, Kiryu: "since he is a melee, make him faster").
+-- bag: its bag's share times this (Fredo the Bag man, 2026-12-18).
 export type Trait = { hp: number?, damage: number?, speed: number?, accuracy: number?, rate: number?, noFight: boolean?,
-	taunt: boolean?, noRob: boolean?, robSpeed: number? }
+	taunt: boolean?, noRob: boolean?, robSpeed: number?, bag: number? }
 Config.TRAITS = {
 	Brick = { hp = 1.5, speed = 0.85 },
 	Twitch = { hp = 0.7, speed = 1.3 },
 	Penny = { noFight = true, robSpeed = 2 }, -- (robs twice as fast, 2026-12-09 evening: Crew.CrewRobbery)
 	LookoutLou = { damage = 0.7 },
 	Sparky = { accuracy = 1.4, damage = 0.85 }, -- (slow to reload: less damage over a fight)
-	Mumbles = { hp = 0.8, damage = 0.8 },
+	Mumbles = { hp = 0.8, damage = 0.8, bag = 1.6 }, -- Fredo, the Bag man (40 % of the base bag; a Common's is 25 %)
 	Dozer = { hp = 2, speed = 0.75, taunt = true, noRob = true },
 	Glitch = { hp = 0.75 },
 	Knuckles = { damage = 1.2 },
@@ -476,7 +479,7 @@ Config.TRAITS = {
 	Viper = { hp = 0.7, damage = 1.25 }, -- (bonus from behind: more damage overall)
 	Professor = { noFight = true },
 	TankTina = { hp = 1.8, speed = 0.8 }, -- (the riot shield: more health until it has a model)
-	Rocket = { hp = 0.8, damage = 0.8 },
+	Rocket = { speed = 1.15, accuracy = 1.3 }, -- CJ, the Street soldier (was a driver's hp 0.8, damage 0.8)
 	Ghost = { hp = 0.65 },
 	TheBoss = { hp = 1.2 },
 	Goldie = { hp = 0.75, damage = 1.3, accuracy = 1.4 }, -- Agent 47 (2026-12-07 night)
@@ -489,7 +492,7 @@ Config.TRAITS = {
 	Mayhem = { hp = 0.9, damage = 1.15, speed = 1.15 },
 	RazorTom = { damage = 0.8 },
 	RedMask = { hp = 0.8 },
-	Nitro = { hp = 1.4, speed = 0.9 },
+	Nitro = { hp = 1.6, speed = 0.9, taunt = true }, -- Dom, the Bodyguard: police near you shoot him first
 	Jackdaw = { damage = 0.8, speed = 1.15 },
 	Stitches = { damage = 0.75 },
 	Grove = { hp = 1.3, speed = 0.9 },
@@ -530,7 +533,8 @@ end
 
 function Config.bagShare(key: string): number
 	local character = Config.byKey[key]
-	return Config.BAG_SHARE[character and character.rarity or "Common"] or Config.BAG_SHARE.Common
+	local share = Config.BAG_SHARE[character and character.rarity or "Common"] or Config.BAG_SHARE.Common
+	return share * (Config.trait(key).bag or 1)
 end
 
 -- Abilities that need no new clip (developer picker 2026-12-06 night: "No new clips tonight"). The rest wait for clips
@@ -594,7 +598,9 @@ Config.ABILITY_LIVE = {
 -- ability check goes through Config.ability, so a key not listed is its own ability. The Legendaries are their own
 -- since 2026-12-07 night, and Thomas Shelby runs his own money (Agent 47 took Goldie's slot).
 Config.ABILITY_OF = {
-	Mayhem = "Knuckles", RedMask = "Whisper", Nitro = "Rocket", Jackdaw = "Ghost",
+	Mayhem = "Knuckles", RedMask = "Whisper", Jackdaw = "Ghost",
+	-- (2026-12-18, the drivers gone: CJ throws Michael's smoke, Dom covers you as Tony Soprano does; the car shake-off went)
+	Rocket = "Blaze", Nitro = "TankTina",
 	-- the ten more (2026-12-08): Mike Ehrmantraut runs Gus's cameras, Catwoman the stealth, Majima the dash, Hans Gruber
 	-- the vault code; Polly Gray's revive is a healer's (Config.HEALERS)
 	Cleaner = "Glitch", Prowler = "Whisper", MadDog = "Viper", Tower = "Professor",
@@ -675,6 +681,25 @@ Config.MOTION = {
 -- weapon holds stay on top). "" would leave the pose it was in.
 Config.JUMP = { jump = "91554855671102", fall = "72913075022443" }
 
+-- Each member's calm walk (2026-12-19, developer: "Add aniamtion for each crew member for a passive mode where tehy
+-- don't use guns"; pickers "Own calm walk for every member", "Mirror you + any threat"): its weapon away, in its
+-- own manner (Blender/_skill/CrimeLife/Civilians/crew_walk_clips.py: a personality style each, the feet at EnemyAI's
+-- 14.5 studs/s walk). EnemyAI's AnimWalkCalm, walked while CrewService holds the member passive.
+Config.CALM_WALK = {
+	TheBoss = "75272407594114", Goldie = "94426729249497", Titan = "88967664579007", Jester = "75152754862343",
+	Chemist = "102455145379207", TheDon = "110054963957034", BabaYaga = "103246624801198", BigTony = "109142023806886",
+	Blaze = "139398259553449", Viper = "110594937121497", Professor = "75944687818565", TankTina = "116735184393006",
+	Rocket = "71117210955383", Ghost = "140685316643553", Mayhem = "91861762571554", RazorTom = "90024729188935",
+	RedMask = "95013257556030", Nitro = "80490242470702", Jackdaw = "99410241065624", Glitch = "77752190064774",
+	Knuckles = "123566562741127", Echo = "107869593877159", Patch = "82253574697227", Slick = "126985788158875",
+	Vinnie = "72903235576614", Whisper = "99060121636267", Ace = "99939521535529", Rookie = "121828896859013",
+	Brick = "110815336687968", Twitch = "131019723896995", Penny = "87367081199414", LookoutLou = "98988353891783",
+	Sparky = "87382283553127", Mumbles = "95427820840483", Dozer = "133917924046029", Dragon = "93869299489767",
+	Phantom = "118087108249991", Thorn = "110942755405610", MadDog = "78706249431895", Tower = "118971285806202",
+	Tarot = "110281584511740", Cleaner = "102578437292591", Prowler = "122459542675061", Stitches = "139508810492777",
+	Grove = "131231200996077",
+} :: { [string]: string }
+
 -- "rbxassetid://<id>" of member `key`'s idle, or nil (then the shared idle plays).
 function Config.idleAnimation(key: string): string?
 	local motion = Config.MOTION[key]
@@ -746,21 +771,22 @@ end
 -- Crew.CrewTactics leans on: HACKER and THIEF help with heist puzzles, TANK and the strong FIGHTERs carry your load.
 Config.CLASSES = {
 	FIGHTER = { "Bruiser", "Shooter", "Brawler", "Heavy shooter", "Marksman", "Demolition", "Assassin", "Enforcer", "Outlaw",
-		"Silent assassin", "Agent of chaos", "Hitman", "Heavy gunner", "Mad dog", "Dragon of Dojima", "Cleaner", "All-rounder" },
-	TANK = { "Tank", "Juggernaut" },
+		"Silent assassin", "Agent of chaos", "Hitman", "Heavy gunner", "Mad dog", "Dragon of Dojima", "Cleaner", "All-rounder",
+		"Street soldier" },
+	TANK = { "Tank", "Juggernaut", "Bodyguard" },
 	HEALER = { "Medic", "Healer" },
 	HACKER = { "Hacker", "Mastermind", "Chemist" },
 	THIEF = { "Register thief", "Safecracker", "Stealth", "Infiltrator", "Cat burglar", "Gentleman thief", "Heist planner",
-		"Heist leader" },
-	DRIVER = { "Runner", "Driver", "Getaway ace", "Getaway driver" },
+		"Heist leader", "Runner", "Bag man" },
 	SUPPORT = { "Lookout", "Distraction", "Fixer", "Family boss", "Bookmaker", "Pirate captain", "Street boss" },
 }
 Config.CLASS_COLORS = {
 	FIGHTER = Color3.fromRGB(235, 90, 70), TANK = Color3.fromRGB(150, 160, 175), HEALER = Color3.fromRGB(120, 230, 120),
-	HACKER = Color3.fromRGB(80, 200, 255), THIEF = Color3.fromRGB(255, 190, 46), DRIVER = Color3.fromRGB(255, 140, 60),
+	HACKER = Color3.fromRGB(80, 200, 255), THIEF = Color3.fromRGB(255, 190, 46),
 	SUPPORT = Color3.fromRGB(190, 140, 255),
 }
-Config.STRONG = { Tank = true, Juggernaut = true, Bruiser = true, ["Heavy shooter"] = true, ["Heavy gunner"] = true, Enforcer = true }
+Config.STRONG = { Tank = true, Juggernaut = true, Bruiser = true, ["Heavy shooter"] = true, ["Heavy gunner"] = true, Enforcer = true,
+	Bodyguard = true }
 local classOfRole: { [string]: string } = {}
 for class, roles in Config.CLASSES do
 	for _, role in roles do

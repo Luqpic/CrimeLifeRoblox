@@ -2796,6 +2796,7 @@ function CivilianService.driverModel(): Model?
 	local look = CivilianService._pickLook(templates, civs) or templates[math.random(#templates)]
 	look.usedAt = os.clock()
 	local model = look.model:Clone()
+	model:SetAttribute("Look", table.find(templates, look)) -- (out of the car, spawnAt keeps the same person)
 	local humanoid = model:FindFirstChildOfClass("Humanoid")
 	if humanoid then
 		humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
@@ -2894,8 +2895,10 @@ local function enlist(model: Model, humanoid: Humanoid, root: BasePart, look: an
 	return civ
 end
 
-function CivilianService.spawnAt(point: Vector3, seedLoc: string?): any?
-	local look = if folder then CivilianService._pickLook(templates, civs) else nil
+-- `lookOf`: a driverModel to keep the look of (a driver out of their car: TrafficService's bail, Carjack).
+function CivilianService.spawnAt(point: Vector3, seedLoc: string?, lookOf: Instance?): any?
+	local kept = lookOf and templates[lookOf:GetAttribute("Look") :: any]
+	local look = if folder then kept or CivilianService._pickLook(templates, civs) else nil
 	if not look then
 		return nil
 	end

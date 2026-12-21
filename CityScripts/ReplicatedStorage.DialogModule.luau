@@ -466,8 +466,66 @@ end
 -- emotes, and the phone's thumbstick and jump go too, and exactly those come back. Taken after the weapon is put
 -- away, so a weapon's crosshair and ammo card are already off and never come back without it.
 local KEEP_SHOWN = { NpcChatGui = true } -- (with the bars and the notifications, which CinematicBars always keeps)
+
+-- Every crew steps out of the shot too (2026-12-18, developer: "Hide my crew whenever I am in a dialogue menu"; picker
+-- "Every crew + strip"): on your screen only, each crew model (tag CrewSide: yours and other players') fades out, its
+-- parts, faces and paint (LocalTransparencyModifier), its plate and effects off, its outline skipped (attribute
+-- TalkHidden, CharacterOutlines); exactly those come back. One that arrives mid-talk hides too. The crew strip is a
+-- ScreenGui, so hideOthers below already takes it.
+local CREW_TAG = "CrewSide"
+local crewHidden: { [Instance]: string } = {}
+local crewAdded: RBXScriptConnection? = nil
+local function hideCrew(model: Instance)
+	if not model:IsA("Model") then
+		return
+	end
+	model:SetAttribute("TalkHidden", true)
+	crewHidden[model] = "Model"
+	for _, d in model:GetDescendants() do
+		if d:IsA("BasePart") or d:IsA("Decal") then
+			crewHidden[d] = "Local"
+			d.LocalTransparencyModifier = 1
+		elseif (d:IsA("BillboardGui") or d:IsA("SurfaceGui") or d:IsA("Highlight") or d:IsA("ParticleEmitter")
+			or d:IsA("Beam") or d:IsA("Trail") or d:IsA("Light")) and (d :: any).Enabled then
+			crewHidden[d] = "Enabled";
+			(d :: any).Enabled = false
+		end
+	end
+end
+local function hideCrews(on: boolean)
+	local CollectionService = game:GetService("CollectionService")
+	if on then
+		for _, model in CollectionService:GetTagged(CREW_TAG) do
+			hideCrew(model)
+		end
+		if not crewAdded then
+			crewAdded = CollectionService:GetInstanceAddedSignal(CREW_TAG):Connect(function(model)
+				task.defer(hideCrew, model) -- (its parts are in by the next step)
+			end)
+		end
+		return
+	end
+	if crewAdded then
+		crewAdded:Disconnect()
+		crewAdded = nil
+	end
+	for d, how in crewHidden do
+		if d.Parent then
+			if how == "Model" then
+				d:SetAttribute("TalkHidden", nil)
+			elseif how == "Local" then
+				(d :: any).LocalTransparencyModifier = 0
+			else
+				(d :: any).Enabled = true
+			end
+		end
+	end
+	table.clear(crewHidden)
+end
+
 local function hideOthers(on: boolean)
 	CinematicBars.hideOthers("NpcTalk", on, KEEP_SHOWN)
+	hideCrews(on)
 end
 
 local function beginTalk(self)

@@ -1,7 +1,7 @@
 ---
 type: reference
 tags: [start, in-progress]
-updated: 2026-12-21
+updated: 2026-12-22
 sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs Combat Stealth Gacha]]"]
 ---
 
@@ -9,6 +9,16 @@ sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs 
 
 **Read this first after a context compaction.** It holds the request in progress, every answer the developer gave, what is done and what is next. Update it after each step. When a part is finished, it moves to a batch note in `70 Batches/` and the line here says so.
 
+
+## Request (2026-12-21, night): roll in three HD effects, torso lines, carjacking, realistic car entry (player + crew), NPC damage on cars, deeper sounds. DONE, saved (local file)
+Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-21 Roll Three HD Effects Torso Lines Carjack Realistic Car Entry Crew NPC Car Damage Deep Sounds|prompt]]. Local file (Studio 4e076048); Claude saves after each verified part; never published. Blender open (MCP 9876).
+- [x] 1. NPC shots, grenades and molotovs hurt every car (`CarHealth.mayHurt`, `Throwables`).
+- [x] 2. Sprint lines out of the torso's back.
+- [x] 3. Roll: three HD effects (multi-strand limb ribbons, wind arc, ring burst with rising streaks).
+- [x] 4. Deep punch: sub thud under every shot and body hit, the player's hurt.
+- [x] 5. Rear doors cut on every body with room; rigs.
+- [x] 6. Realistic in and out clips (front and rear, both sides), shared by crew; carjack (pull out, victim falls, runs or fights, +1 star).
+- [x] 7. Tests (580 / 583, 3 known), Play checks (PC; phone and a live police carjack not done: Open Items), vault, commit, push. Batch: [[70 Batches/2026-12-22 Carjack Realistic Car Entry Rear Doors Roll HD Deep Thuds NPC Car Damage|2026-12-22 Carjack Realistic Car Entry Rear Doors Roll HD Deep Thuds NPC Car Damage]]
 
 ## Request (2026-12-21, late): straight sprint lines, crouch lines, roll like the clip, anime water, 3D VFX, HD, explosion variety. DONE, saved (local file); uploads done (follow-up)
 Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-21 Straight Sprint Lines Crouch Roll Reference Water Splash 3D VFX HD Explosions|prompt]]. Local file (Studio a8a7e337, then 4e076048); Claude saves after each verified part; never published.

@@ -23,6 +23,7 @@ local RunService = game:GetService("RunService")
 local ServerScriptService = game:GetService("ServerScriptService")
 
 local Vehicles = ReplicatedStorage:WaitForChild("Vehicles")
+local Catalog = require(Vehicles:WaitForChild("Catalog"))
 local CarHealth = require(script.Parent:WaitForChild("CarHealth"))
 local ShotResolver = require(ServerScriptService.Blaster.Scripts.ShotResolver) :: any
 local canDamageHumanoid = require(ReplicatedStorage.Blaster.Utility.canDamageHumanoid)
@@ -63,12 +64,12 @@ local function flat(v: Vector3): Vector3
 	return Vector3.new(v.X, 0, v.Z)
 end
 
--- The car this player is driving (their own, not wrecked), or nil.
+-- The car this player is driving (their own or one they stole, not wrecked), or nil.
 local function drivenBy(player: Player): Model?
 	local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
 	local seat = humanoid and humanoid.SeatPart
 	local car = seat and seat.Name == "DriveSeat" and seat.Parent
-	if car and car:IsA("Model") and CollectionService:HasTag(car, "PlayerCar") and car:GetAttribute("Owner") == player.UserId
+	if car and car:IsA("Model") and CollectionService:HasTag(car, "PlayerCar") and Catalog.driverOf(car) == player.UserId
 		and not car:GetAttribute("Wrecked") then
 		return car
 	end

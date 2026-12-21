@@ -177,7 +177,7 @@ for blendName, s in spec do
 	-- the front doors (2026-12-19, to_fbx.py cut_doors; the same as add_doors.luau did to the installed rigs): Door<side>
 	-- on a Motor6D DoorHinge<side> from the Body at s.hinges[side], its window welded on; VehicleClient swings them
 	local sides = {}
-	for _, side in { "L", "R" } do
+	for _, side in { "L", "R", "RearL", "RearR" } do -- (the rear doors: 2026-12-21 night, picker "Cut rear doors too")
 		local d = imp:FindFirstChild("Door" .. side) :: MeshPart?
 		local h = s.hinges and s.hinges[side]
 		if d and h then
@@ -207,7 +207,7 @@ for blendName, s in spec do
 			table.insert(sides, side)
 		end
 	end
-	car:SetAttribute("Doors", table.concat(sides, ""))
+	car:SetAttribute("Doors", table.concat(sides, ",")) -- ("L,R" or "L,R,RearL,RearR")
 
 	-- the lamp lenses (2026-12-10, the Sculta cars): one clear part over every lamp. SmoothPlastic, mostly see-through:
 	-- Glass material refracts and reads as white plastic over a lamp

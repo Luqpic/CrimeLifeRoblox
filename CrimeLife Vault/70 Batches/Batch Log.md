@@ -1,7 +1,7 @@
 ---
 type: moc
 tags: [batch, moc]
-updated: 2026-12-21
+updated: 2026-12-22
 sources: ["git log of Luqpic/CrimeLifeRoblox"]
 ---
 
@@ -13,6 +13,7 @@ Before 2026-11-14 every change was a change log (`FPSSystem/*.md`, `RobberySyste
 
 | Date | Place | Batch | What |
 |---|---|---|---|
+| 2026-12-22 | City (local file, **saved by Claude**) | [[70 Batches/2026-12-22 Carjack Realistic Car Entry Rear Doors Roll HD Deep Thuds NPC Car Damage|2026-12-22 Carjack Realistic Car Entry Rear Doors Roll HD Deep Thuds NPC Car Damage]] | Carjacking (Steal prompt on traffic and police cars: the driver dragged out on their back, flees or fights, +1 star); realistic in and out clips shared by player, crew and carjack (8 clips); rear doors on 10 bodies, two-door back seats through the front door; crew take turns at a door and prefer a front seat; NPC shots, grenades and molotovs hurt cars; sprint lines out of the torso's back; roll in three HD trail effects; a sub-bass thud under every shot and hit; tests 580 / 583 (3 known) |
 | 2026-12-21 | City (local file, **saved by Claude**) | [[70 Batches/2026-12-21 Straight Lines Skid Roll Fix 3D Water Explosions HD|2026-12-21 Straight Lines Skid Roll Fix 3D Water Explosions HD]] | Straight sprint lines (Trails on the root), crouch-out-of-sprint skid, the roll effect fixed (a clock mismatch: it never played) with hand and foot ribbons and 3D wind; new `Combat.MeshFX` runtime 3D VFX: an explosion look per source (grenade, RPG, car, pump, C4), toon 3D water for the hydrant; HD 512 px sheets packed (uploads 401, not live yet); fire loops animate **Follow-up:** the 24 textures uploaded (HD sheets play, textured wind lines), sheet rows hand over without pulsing, upright sheets stay upright. |
 | 2026-12-21 | City (local file, **saved by Claude**) | [[70 Batches/2026-12-21 Torso Wind Roll Crawl Hydrant Petrol Fire Sound Crate Finisher VFX|2026-12-21 Torso Wind Roll Crawl Hydrant Petrol Fire Sound Crate Finisher VFX]] | Sprint lines from the whole torso, small heel dust; bigger roll; crawl-down burst; scorch marks on the ground; hydrant geyser (8 s, throws people) and petrol pump blast (hurts, burns, 60 s); fire and water loop sounds; crate suction, focus lines, rarity fireworks; each finisher's own blows, start lines, kill burst + impact frame; 2 Unreal sheets; tests 573 / 576 |
 | 2026-12-21 | City (local file, **saved by Claude**) | [[70 Batches/2026-12-21 Sprint Wake and Roll Swirl VFX|2026-12-21 Sprint Wake and Roll Swirl VFX]] (follow-up) | The sprint-start and roll dust puffs put back (developer: "No, add that puff back"), the wake and swirl kept |

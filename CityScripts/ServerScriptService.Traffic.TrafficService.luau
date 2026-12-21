@@ -366,7 +366,7 @@ local function bail(c: Car, from: Vector3)
 		return
 	end
 	local door = (chassis.CFrame * CFrame.new(chassis.Size.X / 2 + 2.5, 0, -1)).Position
-	local ok, civ = pcall(CivilianService.spawnAt, door)
+	local ok, civ = pcall(CivilianService.spawnAt, door, nil, person) -- (the same person: their look)
 	if ok and civ then
 		person:Destroy()
 		c.person = nil
@@ -612,6 +612,16 @@ RunService.Heartbeat:Connect(function(dt)
 	local roots = playerRoots()
 	for i = #cars, 1, -1 do
 		local c = cars[i]
+		if c.car:GetAttribute("Stolen") then
+			-- (2026-12-21 night) stolen (ServerScriptService.Vehicles.Carjack): no longer traffic, the thief's; its driver
+			-- is Carjack's to pull out
+			table.remove(cars, i)
+			c.driver:destroy()
+			if c.sim then
+				c.sim:destroy()
+			end
+			continue
+		end
 		if not c.car.Parent or c.car:GetAttribute("Wrecked") then
 			if not c.car.Parent then
 				table.remove(cars, i)

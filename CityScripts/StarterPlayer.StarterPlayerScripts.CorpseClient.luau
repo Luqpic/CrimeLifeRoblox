@@ -1,9 +1,10 @@
 --!strict
 -- Bodies on the ground do not trip you (2026-12-03, developer: "During combat, I would suddenly jump high (or fling idk)
 -- when I run top of their dead corpse"). RagdollController tags every dead body Corpse; on this screen its parts go into
--- the Corpse collision group, which does not collide with Default (players). The server moves the bodies and keeps them
--- in Ragdoll, so they lie on the floor as before: only what this client moves (your character, the car you drive) passes
--- through them. Shots still hit them (queries ignore collision groups unless asked). A client-side CanCollide = false
+-- the Corpse collision group, which does not collide with Players (characters) and, since 2026-12-19, does collide with
+-- Default (the floor): a piece this screen happened to simulate fell through the world. The server moves the bodies and
+-- keeps them in Ragdoll, so they lie on the floor as before: only your character (and the car you drive) pass through
+-- them. Shots still hit them (queries ignore collision groups unless asked). A client-side CanCollide = false
 -- did not hold: the Humanoid writes its torso's CanCollide back every step, without a changed signal (measured
 -- 2026-12-03: arms off, UpperTorso and LowerTorso on again).
 local CollectionService = game:GetService("CollectionService")

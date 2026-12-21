@@ -115,6 +115,26 @@ return function()
 		character:Destroy()
 	end)
 
+	-- 2026-12-19 (developer: "I can't equip guns or weapons when I am holding an item"; picker "Set it down, gun out"):
+	-- EquipService puts the carry down this way when a weapon is picked.
+	suite:test("SetDown drops the carry two studs ahead of the carrier (dropSpot) and clears it; false when not carrying", function(expect)
+		local carryState = CarryState.new()
+		local player, character = tempPlayerWithCharacter()
+		local root = character.PrimaryPart
+		root.Anchored = true
+		root.CFrame = CFrame.new(0, 5000, 0)
+		local dropCalls = {}
+		local supplyObject = { DropAt = function(_self, cframe) table.insert(dropCalls, cframe) end }
+		expect.falsy(carryState:SetDown(player), "nothing to set down yet")
+		carryState:PickUp(player, tempToolTemplate(), supplyObject)
+		expect.truthy(carryState:SetDown(player), "set down")
+		expect.falsy(carryState:IsCarrying(player), "no longer carrying")
+		expect.equal(#dropCalls, 1, "DropAt called once")
+		expect.truthy((dropCalls[1].Position - (root.CFrame * CFrame.new(0, 0, -2)).Position).Magnitude < 0.01, "two studs ahead")
+		expect.equal(character:FindFirstChildOfClass("Tool"), nil, "the carry tool is gone")
+		character:Destroy()
+	end)
+
 	suite:test("Drop is a no-op for a player who wasn't carrying", function(expect)
 		local carryState = CarryState.new()
 		local player = tempPlayerWithCharacter()

@@ -427,6 +427,24 @@ return function(t)
 			expect.equal(CrewConfig.ability("RazorTom"), "RazorTom")
 		end)
 
+		t.test("no crew drivers (2026-12-18): Fredo a Bag man, CJ a Street soldier with smoke, Dom a Bodyguard; no DRIVER kind", function()
+			for _, def in CrewConfig.CHARACTERS do
+				local text = string.lower(def.role .. " " .. def.plus .. " " .. (def.ability or ""))
+				expect.falsy(string.find(text, "driv", 1, true) or string.find(text, "getaway", 1, true) or string.find(text, "pursuer", 1, true)
+					or string.find(text, "%f[%a]cars?%f[%A]"))
+				expect.truthy(CrewConfig.CLASS_COLORS[CrewConfig.classOf(def.key)] ~= nil)
+			end
+			expect.equal(CrewConfig.CLASSES.DRIVER, nil)
+			expect.equal(CrewConfig.classOf("Mumbles"), "THIEF")
+			expect.equal(CrewConfig.classOf("Twitch"), "THIEF")
+			expect.equal(CrewConfig.classOf("Rocket"), "FIGHTER")
+			expect.equal(CrewConfig.classOf("Nitro"), "TANK")
+			expect.near(CrewConfig.bagShare("Mumbles"), 0.4, 0.001)
+			expect.near(CrewConfig.bagShare("Rookie"), 0.25, 0.001)
+			expect.equal(CrewConfig.ability("Rocket"), "Blaze")
+			expect.equal(CrewConfig.ability("Nitro"), "TankTina")
+		end)
+
 		t.test("moves (2026-12-08): every character has its own idle, walk and run, asset ids; no stray keys", function()
 			for _, def in CrewConfig.CHARACTERS do
 				local id = CrewConfig.idleAnimation(def.key)

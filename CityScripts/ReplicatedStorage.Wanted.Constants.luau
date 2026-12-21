@@ -113,7 +113,8 @@ return {
 	-- Arrests (2026-12-03, Wanted.Arrests and ArrestClient): the E prompt shows ARREST_PROMPT_AFTER s after the cuffs go
 	-- on and waits ARREST_PROMPT_SECONDS; the cuffs puzzle runs ARREST_PUZZLE_SECONDS on the client. Route C clips
 	-- (Blender, group 4998611): the officer putting the cuffs on, and the cuffed suspect (looped, ArrestClient).
-	ARREST_PROMPT_AFTER = 2,
+	-- (2 until 2026-12-19: now after the cuffing scene, CUFF_SCENE_SECONDS, and a beat)
+	ARREST_PROMPT_AFTER = 3.4,
 	ARREST_PROMPT_SECONDS = 10,
 	ARREST_PUZZLE_SECONDS = 9,
 	-- the cuffs puzzle's pins rest this long under READY before its clock starts (2026-12-03 round 3)
@@ -123,4 +124,15 @@ return {
 	BUSTED_HOLD = 5,
 	CUFFING_ANIMATION = "rbxassetid://111557688699725", -- Player_CopCuff: a lean in, both hands at the wrists, a click
 	CUFFED_ANIMATION = "rbxassetid://85175879336618", -- Player_Cuffed: hands behind the back, head down, glancing round
+	-- The cuffing scene and the tackle (2026-12-19, developer: "a cutscene where when a police gets too close to you, they
+	-- will grab ypur hands and put on a handcuffs, with a close up of your face and teh polce hbehind you, then tarsnition
+	-- to teh arrested mode"; "police tackling a player down and arrest"; Blender/_skill/CrimeLife/Civilians/
+	-- arrest_scene_clips.py). The officer stands CUFF_SCENE_GAP studs behind the suspect, both facing the same way, for
+	-- CUFF_SCENE_SECONDS: the officer plays CuffGrabCop (in place of the old CopCuff), the suspect CuffGrabbed (ends on
+	-- Cuffed's first frame) under ArrestClient's close-up, then the Cuffed loop.
+	CUFF_SCENE_SECONDS = 3,
+	CUFF_SCENE_GAP = 2.5,
+	CUFF_SCENE_COP = "rbxassetid://130039269547106", -- Player_CuffGrabCop
+	CUFF_SCENE_SUSPECT = "rbxassetid://97566144860732", -- Player_CuffGrabbed
+	TACKLE_ANIMATION = "rbxassetid://122440873165030", -- Player_PoliceTackle: gather, dive, hands and knees, up
 }

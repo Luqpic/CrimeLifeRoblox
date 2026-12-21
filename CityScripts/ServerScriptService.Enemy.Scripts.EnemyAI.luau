@@ -272,18 +272,9 @@ function EnemyAI:_setupAnimations()
 	-- A template's own clips (2026-12-08, police sets; extended by attribute): AnimIdle, AnimWalk and AnimRun (an id) play
 	-- in place of the player's, AnimHit (ids, comma separated) on a flinch (_flinch), and Holster puts the gun away on
 	-- patrol (setHolstered). No death clip: see _enterDead. The crew's own idles come as AnimIdle too.
-	self.locomotionTracks = {}
-	for _, setName in { "idle", "walk", "run" } do
-		local own = self.character:GetAttribute("Anim" .. string.upper(string.sub(setName, 1, 1)) .. string.sub(setName, 2))
-		local animation = if type(own) == "string" and own ~= "" then animationFor(own) else locomotionAnimations.get(setName)
-		if animation then
-			local track = animator:LoadAnimation(animation)
-			track.Priority = AnimationPriorities.Locomotion
-			track.Looped = true
-			self.locomotionTracks[setName] = track
-		end
-	end
+	self.locomotionTracks, self.calmTracks, self.drawTracks = EnemyAI.loadClips(self.character, animator, self.weapon)
 	self.currentLocomotionSet = nil :: string?
+	self.currentLocomotionTrack = nil :: AnimationTrack?
 
 	-- Jumps (2026-12-11, developer: "I didn't see Ryder's running and jumping animation"; picker "Jump + fall for all
 	-- crew"): AnimJump (the take-off, a one-shot) and AnimFall (in the air, a loop), ids by attribute like the others
@@ -312,36 +303,141 @@ function EnemyAI:_setupAnimations()
 		end
 	end
 	self.holsters = self.character:GetAttribute("Holster") == true
+	if self.holsters then
+		-- (2026-12-19) on patrol from the start: the gun is away before anyone sees it, no put-away played (a far officer
+		-- sleeps until a player comes near: it used to wake with the gun out and only then put it away)
+		EnemyAI.holsterGun(self, true, true)
+	end
+end
+
+-- The clips a character names by attribute (2026-12-08 police sets; 2026-12-19 calm and draw, developer: "create
+-- animation for a police set, also include an animation for them where they walk without a gun (when in passive mode)
+-- and only draw out their guns when they need to (same for security)"). Shared by EnemyAI and GuardPost.
+--   locomotion  AnimIdle / AnimWalk / AnimRun (else the player's clips): the gun out
+--   calm        AnimIdleCalm / AnimWalkCalm: the idle and walk while the gun is away (setHolstered; a run keeps AnimRun)
+--   draw        AnimDraw / AnimHolster: once, over the weapon's Hold, as the gun comes out or goes away; without them
+--               the player's own draw and put-away for the weapon's Category (Blaster.CategoryClips: a pistol from the
+--               hip, a long gun from the back), with their grab and let-go moments (draw.grab, draw.stow, s)
+local CategoryClips = require(ReplicatedStorage.Blaster.CategoryClips)
+function EnemyAI.loadClips(character: Model, animator: Animator, weapon: Instance?)
+	local locomotion, calm, draw = {}, {}, {}
+	-- (an NPC's copy of a gun carries no Category: the shop's copy in ServerStorage.Weapons says it)
+	local shop = weapon and game:GetService("ServerStorage"):FindFirstChild("Weapons")
+	local shopCopy = shop and weapon and shop:FindFirstChild(weapon.Name)
+	local category = weapon and (weapon:GetAttribute("Category") or (shopCopy and shopCopy:GetAttribute("Category")))
+	local row = category and CategoryClips[category]
+	if row then
+		local hip = category == "Pistol"
+		for key, field in { draw = if hip then "EquipHip" else "EquipBack", holster = if hip then "HolsterHip" else "HolsterBack" } do
+			if row[field] then
+				local track = animator:LoadAnimation(animationFor(row[field]))
+				track.Priority = Enum.AnimationPriority.Action2
+				track.Looped = false
+				draw[key] = track
+			end
+		end
+		draw.grab = if hip then row.HipGrab else row.BackDrawn
+		draw.stow = if hip then row.HipStow else row.BackStow
+	end
+	for _, setName in { "idle", "walk", "run" } do
+		local own = character:GetAttribute("Anim" .. string.upper(string.sub(setName, 1, 1)) .. string.sub(setName, 2))
+		local animation = if type(own) == "string" and own ~= "" then animationFor(own) else locomotionAnimations.get(setName)
+		if animation then
+			local track = animator:LoadAnimation(animation)
+			track.Priority = AnimationPriorities.Locomotion
+			track.Looped = true
+			locomotion[setName] = track
+		end
+	end
+	for setName, attribute in { idle = "AnimIdleCalm", walk = "AnimWalkCalm" } do
+		local id = character:GetAttribute(attribute)
+		if type(id) == "string" and id ~= "" then
+			local track = animator:LoadAnimation(animationFor(id))
+			track.Priority = AnimationPriorities.Locomotion
+			track.Looped = true
+			calm[setName] = track
+		end
+	end
+	for key, attribute in { draw = "AnimDraw", holster = "AnimHolster" } do
+		local id = character:GetAttribute(attribute)
+		if type(id) == "string" and id ~= "" then
+			local track = animator:LoadAnimation(animationFor(id))
+			track.Priority = Enum.AnimationPriority.Action2 -- (over the weapon's Hold, Action)
+			track.Looped = false
+			draw[key] = track
+		end
+	end
+	return locomotion, calm, draw
 end
 
 -- The gun away (on) or out (2026-12-08; was the crew's relax, CrewService): the weapon's Hold clip fades so the idle and
 -- walk show the arms, and the weapon's parts hide (their own transparency kept in HolsterShown). Safe every think.
-function EnemyAI:setHolstered(on: boolean)
-	if (self.holstered == true) == on or not self.weapon then
-		return
+-- `state` is an EnemyAI or a GuardPost's locomotion table: weapon, animationController, drawTracks, holstered. With a
+-- draw clip the gun shows at once (it rides the hand up); with a holster clip it hides HOLSTER_HIDE_AT s in, as the hand
+-- reaches the hip. True when it changed.
+local HOLSTER_HIDE_AT = 0.32 -- (a template's own AnimHolster; a category's put-away says its own: draw.stow)
+function EnemyAI.holsterGun(state: any, on: boolean, quiet: boolean?): boolean
+	if (state.holstered == true) == on or not state.weapon then
+		return false
 	end
-	self.holstered = on
-	if not on then
-		self:_dropEmote() -- (no notepad or flashlight with the gun out)
-	end
-	local controller = self.animationController
+	state.holstered = on
+	local controller = state.animationController
 	local hold = controller and controller.animationTracks and controller.animationTracks.Idle
 	if hold then
 		hold:AdjustWeight(if on then 0.001 else 1, if on then 0.3 else 0.12)
 	end
-	for _, part in self.weapon:GetDescendants() do
-		if part:IsA("BasePart") or part:IsA("Decal") or part:IsA("Texture") then
-			if on then
-				part:SetAttribute("HolsterShown", part.Transparency)
-				part.Transparency = 1
-			else
-				local shown = part:GetAttribute("HolsterShown")
-				if shown ~= nil then
-					part.Transparency = shown
-					part:SetAttribute("HolsterShown", nil)
+	local clips = if quiet then nil else state.drawTracks
+	local clip = clips and clips[if on then "holster" else "draw"]
+	local other = clips and clips[if on then "draw" else "holster"]
+	if other and other.IsPlaying then
+		other:Stop(0.1)
+	end
+	if clip then
+		clip:Play(0.1)
+	end
+	local weapon = state.weapon
+	local function show(visible: boolean)
+		for _, part in weapon:GetDescendants() do
+			if part:IsA("BasePart") or part:IsA("Decal") or part:IsA("Texture") then
+				if not visible then
+					if part:GetAttribute("HolsterShown") == nil then
+						part:SetAttribute("HolsterShown", part.Transparency)
+					end
+					part.Transparency = 1
+				else
+					local shown = part:GetAttribute("HolsterShown")
+					if shown ~= nil then
+						part.Transparency = shown
+						part:SetAttribute("HolsterShown", nil)
+					end
 				end
 			end
 		end
+	end
+	local at = clips and (if on then clips.stow else clips.grab)
+	if clip and on then
+		-- in the hand until the hand lets go of it at the holster
+		task.delay(at or HOLSTER_HIDE_AT, function()
+			if state.holstered and weapon.Parent then
+				show(false)
+			end
+		end)
+	elseif clip and at then
+		-- still away until the hand takes it
+		task.delay(at, function()
+			if not state.holstered and weapon.Parent then
+				show(true)
+			end
+		end)
+	else
+		show(not on)
+	end
+	return true
+end
+
+function EnemyAI:setHolstered(on: boolean)
+	if EnemyAI.holsterGun(self, on) and not on then
+		self:_dropEmote() -- (no notepad or flashlight with the gun out)
 	end
 end
 
@@ -554,11 +650,12 @@ function EnemyAI:_airState(state: Enum.HumanoidStateType)
 			return
 		end
 		self.airborne = true
-		local loco = self.currentLocomotionSet and self.locomotionTracks[self.currentLocomotionSet]
+		local loco = self.currentLocomotionTrack
 		if loco then
 			loco:Stop(0.1)
 		end
 		self.currentLocomotionSet = nil
+		self.currentLocomotionTrack = nil
 	end
 	if state == Enum.HumanoidStateType.Jumping then
 		lift()
@@ -611,24 +708,29 @@ function EnemyAI:_updateLocomotionAnimation()
 	self.lastSpeedSampleTime = now
 
 	local desiredSet
+	-- (2026-12-19) a calm walk is walked up to its fastest rate (1.6 x WALK_CLIP_SPEED): a passive crew member at its
+	-- owner's 20 studs/s ran with its gun away, and the calm walk never showed
+	local calmWalk = self.holstered and self.calmTracks and self.calmTracks.walk
 	if speed <= Constants.IDLE_SPEED_THRESHOLD then
 		desiredSet = "idle"
-	elseif speed > self.config.walkSpeed + Constants.RUN_SPEED_MARGIN then
+	elseif speed > math.max(self.config.walkSpeed + Constants.RUN_SPEED_MARGIN, if calmWalk then WALK_CLIP_SPEED * 1.6 else 0) then
 		desiredSet = "run"
 	else
 		desiredSet = "walk"
 	end
 
-	if desiredSet ~= self.currentLocomotionSet then
-		local previous = self.currentLocomotionSet and tracks[self.currentLocomotionSet]
-		if previous and previous.IsPlaying then
-			previous:Stop(0.2)
+	-- the gun away: the calm idle or walk where the character has one (loadClips)
+	local chosen = (self.holstered and self.calmTracks and self.calmTracks[desiredSet]) or tracks[desiredSet]
+	if desiredSet ~= self.currentLocomotionSet or chosen ~= self.currentLocomotionTrack then
+		local previous = self.currentLocomotionTrack
+		if previous and previous ~= chosen and previous.IsPlaying then
+			previous:Stop(0.25)
 		end
 		self.currentLocomotionSet = desiredSet
+		self.currentLocomotionTrack = chosen
 		self.locomotionRate = nil
-		local track = tracks[desiredSet]
-		if track and not track.IsPlaying then
-			track:Play(0.2)
+		if chosen and not chosen.IsPlaying then
+			chosen:Play(0.25)
 		end
 	end
 
@@ -638,7 +740,7 @@ function EnemyAI:_updateLocomotionAnimation()
 	local rate = if desiredSet == "walk" then math.clamp(speed / WALK_CLIP_SPEED, 0.35, 1.6)
 		elseif desiredSet == "run" then RUN_CLIP_RATE
 		else 1
-	local track = tracks[desiredSet]
+	local track = chosen
 	if track and math.abs(rate - (self.locomotionRate or -1)) > 0.05 then
 		track:AdjustSpeed(rate)
 		self.locomotionRate = rate
@@ -1573,9 +1675,11 @@ function EnemyAI:_enterDead()
 	self:_releaseFacing()
 	NpcFire.tokens:clear(self.character) -- the shooter tokens other NPCs held on this one as a target
 
-	for _, track in self.locomotionTracks or {} do
-		if track.IsPlaying then
-			track:Stop(0.1)
+	for _, set in { self.locomotionTracks or {}, self.calmTracks or {}, self.drawTracks or {} } do
+		for _, track in set do
+			if typeof(track) == "Instance" and track.IsPlaying then -- (drawTracks also holds its grab and stow times)
+				track:Stop(0.1)
+			end
 		end
 	end
 	for _, track in self.airTracks or {} do
@@ -1583,6 +1687,7 @@ function EnemyAI:_enterDead()
 	end
 	self.airborne = false
 	self.currentLocomotionSet = nil
+	self.currentLocomotionTrack = nil
 	if self.animationController then
 		pcall(function()
 			self.animationController:disable()
@@ -2061,6 +2166,8 @@ function EnemyAI:_thinkArrest(now: number, targetHumanoid: Humanoid)
 		self:_stopMoving()
 		self:_faceTowards(target.Position)
 		Arrests.tryCuff(self, player)
+	elseif now < (self.moveLockUntil or 0) then
+		return -- (mid-dive or mid-scene: Arrests carries the root)
 	else
 		self:_releaseFacing()
 		self:_followPath(target.Position, self.config.chaseSpeed, now)
@@ -2203,6 +2310,11 @@ function EnemyAI:think(now: number)
 	-- its gun away (Attack then walks up and cuffs them: _thinkArrest).
 	if self:_faction() == POLICE_FACTION then
 		Arrests.holdCuffs(self, (self.state == STATE.Chase or self.state == STATE.Attack) and Arrests.wants(self, self.target))
+		-- the tackle (2026-12-19, Arrests.tackleStep): an officer with its cuffs out on a fleeing suspect may sprint and
+		-- dive; while it does, the step is the think
+		if self.cuffsOut and Arrests.tackleStep(self, now) then
+			return
+		end
 	end
 	-- Holster (2026-12-08, police sets): a template with Holster walks its patrol with the gun away and draws it the moment
 	-- it has a target or leaves Patrol; while the cuffs are out they keep the gun hidden themselves. On the radio for backup

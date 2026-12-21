@@ -118,6 +118,14 @@ CombatAudio.SETS = {
 		{ id = 9113520310, rms = -12.6 }, { id = 9113520076, rms = -13.1 } } },
 	KillThump = { group = "Interface", target = -22, gap = 0.1, takes = {
 		{ id = 9113520310, rms = -12.6 }, { id = 9113520076, rms = -13.1 } } },
+	-- The deep punch (2026-12-21 night; developer: "I need something more bassy and deep with thud sounds for gun system
+	-- and hurting player"; picker "Deep punch"): a sub-bass thud UNDER every shot, every hit on a body and your own hit
+	-- taken, the crack kept (Art/Audio/thuds.py: the sub-bass share of a pistol shot 0.01 to 0.36, a rifle's 0.06 to
+	-- 0.50, the crack's energy unchanged)
+	ShotThud = { group = "Outdoor", target = 0, gap = 0.05, jitter = 0.08, max = 140, takes = { house("ShotThud", 0.55) } },
+	ShotThudHeavy = { group = "Outdoor", target = 0, gap = 0.08, jitter = 0.06, max = 200, takes = { house("ShotThudHeavy", 0.6) } },
+	BodyThud = { group = "Bodies", target = 0, gap = 0.04, max = 90, takes = { house("BodyThud", 0.7) } },
+	HurtThud = { group = "Bodies", target = 0, gap = 0.1, takes = { house("HurtThud", 0.9) } },
 } :: { [string]: Set }
 
 -- part materials to their bullet set (anything else is Concrete: the city is mostly plastic, concrete and brick)
@@ -390,19 +398,25 @@ function CombatAudio.shot(shoot: Instance?, source: Instance?, weapon: Instance?
 	end
 	local pitch = rng:NextNumber(1 - CombatAudio.SHOT_JITTER, 1 + CombatAudio.SHOT_JITTER)
 	local at = if source then positionOf(source) else nil
+	local suppressed = weapon ~= nil and weapon:GetAttribute("Suppressed") == true
+	local category = weapon and weapon:GetAttribute("Category")
+	local thud = if category == "Shotgun" or category == "Launcher" then "ShotThudHeavy" else "ShotThud"
 	if own or not at then
-		CombatAudio.template(template, nil, group(if CombatAudio.indoors(camera()) then "Indoor" else "Outdoor"),
-			{ pitch = pitch, priority = 3 })
+		local room = group(if CombatAudio.indoors(camera()) then "Indoor" else "Outdoor")
+		CombatAudio.template(template, nil, room, { pitch = pitch, priority = 3 })
+		CombatAudio.play(thud, nil, { group = room, volume = if suppressed then 0.4 else 1, priority = 3 })
 		return
 	end
-	local suppressed = weapon ~= nil and weapon:GetAttribute("Suppressed") == true
 	if not suppressed and (at - camera()).Magnitude > CombatAudio.FAR then
 		CombatAudio.template(template, at, group("Far"), { pitch = pitch * 0.97, volume = CombatAudio.FAR_GAIN })
 	elseif suppressed then
 		CombatAudio.template(template, at, group("Outdoor"), { pitch = pitch, mode = Enum.RollOffMode.InverseTapered,
 			min = 6, max = 160 })
+		CombatAudio.play(thud, at, { volume = 0.4, max = 60 })
 	else
-		CombatAudio.template(template, at, group(if CombatAudio.indoors(at) then "Indoor" else "Outdoor"), { pitch = pitch })
+		local room = group(if CombatAudio.indoors(at) then "Indoor" else "Outdoor")
+		CombatAudio.template(template, at, room, { pitch = pitch })
+		CombatAudio.play(thud, at, { group = room })
 	end
 end
 
@@ -439,6 +453,7 @@ function CombatAudio.playerHit(at: Vector3, hitPart: Instance?, weapon: Instance
 	if not (model and Players:GetPlayerFromCharacter(model)) or model == (Players.LocalPlayer and Players.LocalPlayer.Character) then
 		return -- (an NPC, or you: your own hit is CombatAudio.hurt)
 	end
+	CombatAudio.play("BodyThud", at)
 	if not CombatAudio.play("FleshBullet", at) then
 		CombatAudio.play("Thud", at)
 	end
@@ -525,6 +540,7 @@ end
 -- a melee blow's sound is its weapon's own Hit), and a grunt now and then.
 function CombatAudio.body(model: Model, at: Vector3, tier: number, melee: boolean)
 	recent[model] = os.clock()
+	CombatAudio.play("BodyThud", at, { volume = (if melee then 0.8 else 1) + 0.2 * tier })
 	if not melee then
 		if not CombatAudio.play(if tier >= 1 then "FleshHeavy" else "FleshBullet", at, { volume = 1 + 0.15 * tier }) then
 			if not CombatAudio.goreOn() then
@@ -716,6 +732,7 @@ local function character(char: Model)
 		last = health
 		if drop >= 4 and health > 0 then
 			CombatAudio.play("Hurt", nil, { volume = math.clamp(0.5 + drop / 40, 0.5, 1.3), pitch = 0.75 })
+			CombatAudio.play("HurtThud", nil, { volume = math.clamp(0.6 + drop / 35, 0.6, 1.4) }) -- (the felt hit)
 		end
 		lowHealth(health > 0 and health / math.max(humanoid.MaxHealth, 1) < CombatAudio.LOW_HEALTH)
 	end)

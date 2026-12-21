@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, audio, ui]
-updated: 2026-12-17
+updated: 2026-12-22
 sources: ["[[2026-12-09 Sound Pass House UI Set]]", "[[2026-12-09 Sound Overhaul earshot Voices]]", "[[90 Reference/Original Prompts/Tycoon/2026-12-09 Car Exit Logos Own Car Crew Robs Sound Pass VoiceStudio]]", "CrimeLifeRoblox/Art/Audio/", "CrimeLifeRoblox/CityScripts/ReplicatedStorage.UI.Sounds.luau", "CrimeLifeRoblox/CityScripts/ReplicatedStorage.UI.SoundIds.luau", "CrimeLifeRoblox/CityScripts/ReplicatedStorage.UI.VoiceLines.luau"]
 ---
 
@@ -107,3 +107,6 @@ volumes: `UI.Sounds` Hitmarker 0.6, Headshot 0.7; `NpcHitReact` thud 0.6 + 0.2 t
 - **The cue:** `CombatAudio.cue(name, at, range, extra, power)` passes `power` on. The explosion cue now also kicks each camera by distance (`CameraFX.explosion`), and every blast source sends it: RPG 1, car 1.3, crew blast by radius, grenade 0.9. The unseen engine `Explosion`s that cued the old shake are gone.
 - **The whiz:** `CombatAudio.flyby` returns the whiz point, and ShotReplication flinches the camera there.
 - **Settings:** the card's SOUND panel is now SETTINGS, with the CAMERA SHAKE slider under the three volumes.
+
+## The deep punch (2026-12-22)
+- Four synthesised sub-bass thuds (`Art/Audio/thuds.py`, `Art/Audio/SFX/World/`): BodyThud 82599980935562, HurtThud 122857026049223, ShotThud 139280678728984, ShotThudHeavy 138553341399302. `CombatAudio` plays one under every shot (heavy guns: ShotThudHeavy), every hit on a body, and the hit you take (HurtThud, volume 0.6 to 1.4 with the damage). Sub-bass share of a shot: Glock 0.008 to 0.361, AK47 0.057 to 0.498, Remington 0.459 to 0.537; the crack's energy kept (0.96 to 1.03). Test `CombatAudio_Test` 12/12. [[70 Batches/2026-12-22 Carjack Realistic Car Entry Rear Doors Roll HD Deep Thuds NPC Car Damage|2026-12-22 Carjack Realistic Car Entry Rear Doors Roll HD Deep Thuds NPC Car Damage]]

@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, vehicles, traffic, police, npc-ai, physics]
-updated: 2026-12-19
+updated: 2026-12-22
 sources: ["70 Batches/2026-12-04 Driving Feel Traffic Police Cars Ragdoll Civilians.md", "Studio: ServerScriptService.Traffic.*"]
 ---
 
@@ -70,3 +70,6 @@ Police and traffic drivers get the same steering IK as players (VehicleService `
 
 ## Doors (2026-12-19)
 An officer getting out of a chase car opens the driver's door and leaves it open (`PoliceCars.getOut`, attribute DoorL). Traffic and police cars share the rigs' front doors ([[Vehicles and Garage]]). [[70 Batches/2026-12-19 Bug Round Tackle Cuffs Carry Crew Passive Car Doors|2026-12-19 Bug Round Tackle Cuffs Carry Crew Passive Car Doors]]
+
+## Carjacking (2026-12-22)
+- Every traffic and police car (tag NpcCar) can be stolen while slow (`Vehicles.Carjack`, see [[Vehicles and Garage]]): TrafficService and PoliceCars let a car go once it has `Stolen`. A traffic driver gets up and flees as a civilian of the same look (CivilianService); a police driver gets up as an officer on foot after the thief (`PoliceDispatcher.spawnBackup`), and a gunner gets out at once. Police cars themselves come only from 2 stars with the target in a car (`PoliceCars.MIN_STARS`). [[70 Batches/2026-12-22 Carjack Realistic Car Entry Rear Doors Roll HD Deep Thuds NPC Car Damage|2026-12-22 Carjack Realistic Car Entry Rear Doors Roll HD Deep Thuds NPC Car Damage]]

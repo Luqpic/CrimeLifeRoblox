@@ -168,6 +168,13 @@ return function(t)
 			expect.falsy(AnimeFX.steady({ sheet = "UBurst", count = 1, size = 1, life = 1, grow = 1.5 }))
 			-- a column, a fire, rising smoke stand upright (their HD sheets too); round sheets turn at random
 			expect.truthy(AnimeFX.upright("UExplosionHD_3") and AnimeFX.upright("UFireTallHD") and AnimeFX.upright("USmokeColumn"))
+			-- (2026-12-21 night) the sprint lines leave from inside the back of the torso, shoulders to hips; the roll's ring
+			-- and its two HD trail textures are in
+			for _, at in AnimeFX.LINE_SPOTS do
+				expect.truthy(math.abs(at.X) <= 1 and at.Y >= -1 and at.Y <= 1 and at.Z <= 0.5 and at.Z > 0)
+			end
+			expect.truthy(AnimeFX.RECIPES.RollRing ~= nil)
+			expect.truthy((AnimeFX.SHEETS.UStrandTrail or "") ~= "" and (AnimeFX.SHEETS.UWindSweep or "") ~= "")
 			expect.falsy(AnimeFX.upright("UPow"))
 			local col = AnimeFX.emitter({ sheet = "USmokeColumn", count = 1, size = 1, life = 1 }, nil, 4) :: ParticleEmitter
 			expect.equal(col.Rotation.Max, 0)

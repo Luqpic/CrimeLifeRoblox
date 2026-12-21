@@ -30,7 +30,8 @@ local pistolLeft=CFrame.new(.460241,-.178339,-.076939,.822718,-.160241,-.545397,
 -- Every shipped viewmodel is classified explicitly (shop categories are not mechanical types).
 local profiles = {
 	["AK47"]={"rock",1.00,.42}, ["AKM"]={"rock",1.18,.46},
-	["AMB-17"]={"rock",.78,.38}, ["APS"]={"pistol",.68,.30},
+	-- (the APS mesh is a stocked machine pistol on the AK skeleton, 7 studs long: rifle-handled since 2026-12-19)
+	["AMB-17"]={"rock",.78,.38}, ["APS"]={"rifle",.68,.30},
 	["AR-18"]={"rifle",.90,.40}, ["AUG A-3"]={"bullpup",.90,.44},
 	["Baton"]={"melee",.78,.32}, ["Benelli M4"]={"shell",1.30,.43},
 	["Crowbar"]={"melee",1.00,.42}, ["Deagle"]={"pistol",1.38,.38},
@@ -106,6 +107,40 @@ local showcase = {
 				{.76,pose(.02,.18,.38,-10,5,-3)},{1,I}},
 		},markers={{.72,"MagIn"}}},
 }
+
+-- Grips for every rifle-skeleton gun without authored ones (2026-12-19, developer: "Fix all teh viewmodel animation for
+-- all weapons"): the donor rests (rifleRight / rifleLeft) turned both arms 60 to 100 degrees out to the right, so on 23
+-- rifles, SMGs and the RPG no hand touched the gun (measured: hands 2.6 to 3.9 studs off it; only the AK47, with authored
+-- grips, held its gun). Each gun gets the AK47's approved grips moved onto its own box (pivot space, visible gun parts):
+-- the same offsets from the box centre, along the gun scaled by its length. Bullpups and top-feeders hold further
+-- forward (their grip is ahead of the magazine). FIT_NUDGE holds per-gun corrections from the frozen-pose screenshots.
+local AK_BOX_CENTRE, AK_BOX_LENGTH = Vector3.new(.30,-.19,-.44), 6.87
+local AK_GRIPS = {RightArm=Vector3.new(.28,-.20,.75), LeftArm=Vector3.new(-.03,-.10,-1.48)}
+local FIT_ALONG = { bullpup={RightArm=.02,LeftArm=-.24}, top={RightArm=.06,LeftArm=-.20} } -- share of the length behind the centre
+local FIT_NUDGE: {[string]: {[string]: Vector3}} = {}
+local FIT_KINDS = {rock=true,rifle=true,bullpup=true,top=true,launcher=true}
+local function fitGrips(model, pivot, kind)
+	local lo, hi = Vector3.one * 1e9, -Vector3.one * 1e9
+	for _, d in model:GetDescendants() do
+		if d:IsA("BasePart") and d.Transparency < .95 and d.Name ~= "Root" and not d.Name:find("Arm") then
+			for _, corner in {Vector3.new(-1,-1,-1),Vector3.new(-1,-1,1),Vector3.new(-1,1,-1),Vector3.new(-1,1,1),
+				Vector3.new(1,-1,-1),Vector3.new(1,-1,1),Vector3.new(1,1,-1),Vector3.new(1,1,1)} do
+				local c = pivot:PointToObjectSpace(d.CFrame * (d.Size / 2 * corner))
+				lo, hi = lo:Min(c), hi:Max(c)
+			end
+		end
+	end
+	if hi.Z < lo.Z then return {} end
+	local centre, length = (lo + hi) / 2, hi.Z - lo.Z
+	local grips = {}
+	for arm, ak in AK_GRIPS do
+		local rel = ak - AK_BOX_CENTRE
+		local along = FIT_ALONG[kind] and FIT_ALONG[kind][arm]
+		local z = centre.Z + (if along then along * length else rel.Z / AK_BOX_LENGTH * length)
+		grips[arm] = Vector3.new(centre.X + rel.X, centre.Y + rel.Y, z) + (FIT_NUDGE[model.Name] and FIT_NUDGE[model.Name][arm] or Vector3.zero)
+	end
+	return grips
+end
 
 local function reloadTracks(kind)
 	local pistol=kind=="pistol"
@@ -231,8 +266,9 @@ function Motion.new(model,tool,emit)
 			-- Keep each magazine's extraction direction and rig-specific hand path.
 			tracks.Body=family.reload.Body
 		end
-		-- Other meshes retain their own corrected arm rests, not the showcase grip coordinates.
-		authored={carry=family.carry,omega=family.omega,kick=family.kick,grips={},reload=tracks,markers=markers}
+		-- Pistols and shotguns keep their own corrected arm rests; rifle-skeleton guns get fitted grips (fitGrips).
+		local grips = if FIT_KINDS[kind] then fitGrips(model, model:GetPivot(), kind) else {}
+		authored={carry=family.carry,omega=family.omega,kick=family.kick,grips=grips,reload=tracks,markers=markers}
 	end
 	local joints={}
 	local pivot=model:GetPivot()

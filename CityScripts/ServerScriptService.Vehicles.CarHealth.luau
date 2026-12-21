@@ -10,8 +10,10 @@
 --   CarHealth.setup(car)                   at spawn
 --   CarHealth.hit(car, amount, attacker?)  attacker: the Player or NPC Model to credit for kills in the blast
 --   CarHealth.carOf(part) -> Model?        the player car a part belongs to (a live one)
---   CarHealth.mayHurt(attacker, car)       NPCs always; a player never the one they ride; their own car yes (since
---                                          2026-12-09 evening); another player's only where PvP lets them hurt its owner
+--   CarHealth.mayHurt(attacker, car)       NPCs any car but the one they ride (every car since 2026-12-21 night); a
+--                                          player never the one they ride; their own car yes (since 2026-12-09 evening);
+--                                          another player's only where PvP lets them hurt its owner
+--   CarHealth.near(at, radius, attacker, amount, edge)  a blast on every car within radius (gang grenades, molotovs)
 local CollectionService = game:GetService("CollectionService")
 local Debris = game:GetService("Debris")
 local Players = game:GetService("Players")
@@ -122,12 +124,40 @@ function CarHealth.carOf(part: Instance?): Model?
 	return nil
 end
 
+-- A blast at `at` on every car within `radius` (to the car's nearest point, about): `amount` at the centre, `edge` of it
+-- at the rim. Returns how many cars it hurt.
+function CarHealth.near(at: Vector3, radius: number, attacker: Instance?, amount: number, edge: number): number
+	local seen: { [Model]: true } = {}
+	local hurt = 0
+	for _, part in workspace:GetPartBoundsInRadius(at, radius) do
+		local car = CarHealth.carOf(part)
+		if car and not seen[car] then
+			seen[car] = true
+			if attacker == nil or CarHealth.mayHurt(attacker, car) then
+				local d = (part.Position - at).Magnitude
+				local falloff = math.clamp(d / radius, 0, 1)
+				CarHealth.hit(car, amount * (1 - (1 - edge) * falloff), attacker)
+				hurt += 1
+			end
+		end
+	end
+	return hurt
+end
+
 function CarHealth.mayHurt(attacker: any, car: Model): boolean
 	if typeof(attacker) ~= "Instance" or car:GetAttribute("Wrecked") then
 		return false
 	end
 	if not attacker:IsA("Player") then
-		return car:GetAttribute("Owner") ~= nil -- an NPC's gun (police, gangs, guards) hurts players' cars only
+		-- an NPC's gun or blast (police, gangs, guards, crew) hurts any car but the one it sits in (players' cars only until
+		-- 2026-12-21 night; developer: "Grneades or shots from criminals doens7 Taffect vehicles which should")
+		local npc = attacker:FindFirstChildOfClass("Humanoid")
+		local seat = npc and npc.SeatPart
+		if seat and seat:IsDescendantOf(car) then
+			return false
+		end
+		local crewOwner = attacker:GetAttribute("CrewOwner") -- a crew member never hurts its own boss's car
+		return crewOwner == nil or Catalog.driverOf(car) ~= crewOwner -- (a stolen one too: Carjack)
 	end
 	if car:GetAttribute("Owner") == nil then
 		return true -- a traffic or police car: anyone's to shoot

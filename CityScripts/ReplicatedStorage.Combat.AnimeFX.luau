@@ -89,6 +89,9 @@ AnimeFX.SHEETS = {
 	UTracer = "rbxassetid://127426748990536",
 	UWind = "rbxassetid://81130780461567",
 	UWindTrail = "rbxassetid://137178005087818", -- (2026-12-21 late) the sprint and roll wind-line Trail (wind_trail.py)
+	-- (2026-12-21 night, the roll in three HD effects; tools/vfx/niagara/roll_trails.py, 256 x 1024 Trail textures)
+	UStrandTrail = "rbxassetid://114889909046344", -- the hand and foot ribbons: five strands fanning apart
+	UWindSweep = "rbxassetid://135288179468902", -- the swept wind arc: fine streaks, a bright outer rim
 } :: { [string]: string }
 
 -- (2026-12-21 late; developer: "VFX are not HD which I susoect taht you enlarge it ... fix this for all vfx ... especially
@@ -789,16 +792,13 @@ R.LandHard = {
 }
 -- Sprint and roll (developer, 2026-12-21: "Give a sprinting VFX, replace the trail. Same as rolling as well"): the wake is
 -- a running emitter AnimeFX.start keeps on each sprinting player (SPRINT_*); a roll plays R.Roll on the body.
-R.Roll = { -- (2026-12-21 evening, "Add VFX for rolling as well": bigger, with wind lines; the torso wake also fires)
-	{ sheet = "URollSwirl", count = 1, size = 1.5, life = 0.65, light = 0.4, bright = 1.6, spin = 200, z = 1, lock = true },
-	{ sheet = "URollSwirl", count = 1, size = 1, life = 0.5, light = 0.4, bright = 1.4, spin = -260, z = 1.1, delay = 0.12, lock = true },
-	{ sheet = "UWind", still = true, count = 2, size = 1.2, life = 0.35, z = 1.2, grow = 1.3, lock = true },
+R.Roll = { -- the dust puff (2026-12-21: "No, add that puff back."); the three HD effects are AnimeFX.rollFX's. (The 4x4
+	-- swirl sheets, wind puffs, back streaks and 3D crescents came off on 2026-12-21 night: "The rolling feels not hd".)
 	{ sheet = "UDust", count = 1, size = 0.9, life = 0.5, colour = C(205, 185, 150), z = 0.5 },
-	{ sheet = "UStreak", still = true, count = 7, size = 0.22, life = 0.32, speed = 18, spread = 25, dir = Enum.NormalId.Back,
-		streak = true, bright = 2, rich = true },
-	-- (2026-12-21 late; developer: "I don'T see any swirl roll, I want it liek this" (a clip): big faint 3D wind crescents
-	-- turning round the body, a ring across it and one on the ground; the hand and foot ribbons are watchMover's)
-	{ mesh = "RollWind", count = 1, size = 1, life = 0.6 },
+}
+R.RollRing = { -- the roll's ring burst at the feet (flat, 512 px rings), played by AnimeFX.rollFX with the risers
+	{ sheet = "URing", count = 1, size = 2.6, life = 0.4, flat = true, bright = 1.8, light = 0.3 },
+	{ sheet = "URing", count = 1, size = 1.5, life = 0.3, flat = true, bright = 1.4, light = 0.3, delay = 0.07 },
 }
 R.CrawlDown = { -- (2026-12-21 evening, "Add VFX during the transition to crawl") the body hits the floor: a pow, a dust wave,
 	-- a flat ring, grit, dazed stars
@@ -1617,11 +1617,24 @@ AnimeFX.LINE_LIFE = 0.26 -- s a line's point lives: about 8 studs of line at a s
 AnimeFX.SKID_GRACE = 0.6 -- s: a crouch this soon after running fast is a skid out of the sprint
 AnimeFX.SKID_TIME = 0.5 -- s the lines stay on through the skid
 AnimeFX.ROLL_TIME = 0.75 -- s the hand and foot ribbons draw (RollAuthority: 0.62 s, a sprint roll 0.74 s)
--- where the lines leave the body (root space, studs: x across, y up, z back), the first SPRINT_LINES of them
+-- The roll's three effects (2026-12-21 night; developer: "The rolling feels not hd, I want 3 effects for this. Something
+-- similar like this video ... Basically same but replace dash animatuon with rolling"), the reference dash's three, all
+-- drawn as Trails with 1024 px textures (crisp at any size): (1) strand ribbons from the hands and feet, (2) two wind
+-- arcs swept round the body (a Trail between two radii on a turning part, flat to its plane), (3) a ring burst at the
+-- feet with streaks rising from it. The dust puff stays (2026-12-21: "No, add that puff back.").
+AnimeFX.RIBBON_LIFE = 0.42 -- s a ribbon point lives
+AnimeFX.SWEEP = { inner = 2.4, outer = 4.6, degrees = 240, time = 0.32, life = 0.26 } -- the wind arcs (studs, s)
+AnimeFX.RISERS = 10 -- streaks rising from the ring (phones: 6)
+-- where the lines leave the body (root space, studs: x across, y up, z back), the first SPRINT_LINES of them. (2026-12-21
+-- night; developer: "the lines start from the back of the torso"; picker "Out of the torso's back"): all inside the back
+-- of the torso, shoulders to hips (R15 torso: 2 wide, y -1 to 1, back face at z 0.5), a little less deep higher up
+-- where a running lean brings the back forward, so each line comes out of the back with no gap (they spread head to knees
+-- and stood 0.3 to 0.5 back, a gap behind a leaning runner, until then)
 local LINE_SPOTS = {
-	Vector3.new(-1.15, 1.1, 0.35), Vector3.new(1.15, 0.8, 0.35), Vector3.new(-0.55, -0.5, 0.5), Vector3.new(0.7, -1.2, 0.45),
-	Vector3.new(0.1, 1.9, 0.3), Vector3.new(-1.3, -1.7, 0.3), Vector3.new(1.35, 0.05, 0.4),
+	Vector3.new(-0.6, 0.75, 0.3), Vector3.new(0.6, 0.55, 0.32), Vector3.new(-0.2, -0.3, 0.4), Vector3.new(0.4, 0.15, 0.36),
+	Vector3.new(0.75, -0.7, 0.42), Vector3.new(-0.75, -0.55, 0.42), Vector3.new(0.05, 0.95, 0.28),
 }
+AnimeFX.LINE_SPOTS = LINE_SPOTS
 local LIMBS = { -- R15, then R6 (offset down the limb to the hand or foot)
 	{ "LeftHand", 0 }, { "RightHand", 0 }, { "LeftFoot", 0 }, { "RightFoot", 0 },
 	{ "Left Arm", -0.9 }, { "Right Arm", -0.9 }, { "Left Leg", -0.9 }, { "Right Leg", -0.9 },
@@ -1639,7 +1652,8 @@ type Mover = {
 local movers: { [Model]: Mover } = {}
 
 -- A white wind line: a Trail between two attachments `width` apart (its thickness), bright at its head, gone at its tail
-local function windLine(parent: BasePart, at: Vector3, across: Vector3, width: number, life: number, opacity: number): Trail
+local function windLine(parent: BasePart, at: Vector3, across: Vector3, width: number, life: number, opacity: number,
+	opts: { tex: string?, flat: boolean? }?): Trail
 	local a0, a1 = Instance.new("Attachment"), Instance.new("Attachment")
 	a0.Name, a1.Name = "WindLine0", "WindLine1"
 	a0.Position, a1.Position = at - across * width / 2, at + across * width / 2
@@ -1647,21 +1661,22 @@ local function windLine(parent: BasePart, at: Vector3, across: Vector3, width: n
 	local t = Instance.new("Trail")
 	t.Name = "WindLine"
 	t.Attachment0, t.Attachment1 = a0, a1
-	t.FaceCamera = true
+	t.FaceCamera = not (opts and opts.flat)
 	t.Lifetime = life
 	t.MinLength = 0.05
 	t.Color = ColorSequence.new(WHITE)
 	local clear = 1 - opacity
-	t.Transparency = NumberSequence.new({ -- (a soft head, then full, then gone: it fades in and out like every effect)
-		NumberSequenceKeypoint.new(0, math.min(1, clear + 0.35)), NumberSequenceKeypoint.new(0.12, clear),
+	t.Transparency = NumberSequence.new({ -- (a soft head, then full, then gone: it fades in and out like every effect; the
+		-- head firmer since 2026-12-21 night so a line starts at the body)
+		NumberSequenceKeypoint.new(0, math.min(1, clear + 0.15)), NumberSequenceKeypoint.new(0.05, clear),
 		NumberSequenceKeypoint.new(0.55, clear + (1 - clear) * 0.4), NumberSequenceKeypoint.new(1, 1),
 	})
 	t.WidthScale = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(1, 0.15) })
 	t.LightEmission = 0.6
 	t.Brightness = 2
 	t.LightInfluence = 0
-	local tex = AnimeFX.SHEETS.UWindTrail
-	if tex and tex ~= "" then -- (the drawn line: a hot core with a soft wisp, two breaks)
+	local tex = if opts and opts.tex then AnimeFX.SHEETS[opts.tex] else AnimeFX.SHEETS.UWindTrail
+	if tex and tex ~= "" then -- (the drawn line: a hot core with a soft wisp, two breaks; or the roll's own textures)
 		t.Texture = tex
 		t.TextureMode = Enum.TextureMode.Stretch
 		t.WidthScale = NumberSequence.new(1)
@@ -1684,12 +1699,108 @@ local function setLines(m: Mover, on: boolean)
 end
 
 -- The roll's hand and foot ribbons (built on the first roll seen)
+-- (2) A wind arc: a flat Trail between two radii on an invisible part that follows the root and turns `degrees` about the
+-- roll's axis (the body's right) in `time` s, easing out; `tilt` rolls the arc's plane about the way it goes.
+local function sweepArc(root: BasePart, along: Vector3, tilt: number, delay: number)
+	task.delay(delay, function()
+		if not root.Parent then
+			return
+		end
+		local S = AnimeFX.SWEEP
+		local p = Instance.new("Part")
+		p.Name = "AnimeFXSweep"
+		p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow = true, false, false, false, false
+		p.Transparency, p.Size = 1, Vector3.one * 0.2
+		local t = windLine(p, Vector3.new(0, (S.inner + S.outer) / 2, 0), Vector3.yAxis, S.outer - S.inner, S.life, 0.9,
+			{ tex = "UWindSweep", flat = true })
+		t.WidthScale = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(1, 0.55) })
+		local frame = CFrame.lookAt(Vector3.zero, along) * CFrame.Angles(0, 0, math.rad(tilt))
+		local function place(k: number)
+			local e = math.sin(k * math.pi / 2) -- (a sine ease: about 20 degrees a frame at most, so the rim stays round;
+			-- a cubic ease stepped 45 degrees in the first frames and drew a polygon)
+			p.CFrame = CFrame.new(root.Position) * frame * CFrame.Angles(-math.rad(S.degrees * e), 0, 0)
+		end
+		place(0)
+		p.Parent = Workspace
+		t.Enabled = true
+		local start = os.clock()
+		local conn: RBXScriptConnection
+		conn = RunService.RenderStepped:Connect(function()
+			local k = math.min(1, (os.clock() - start) / S.time)
+			place(k)
+			if k >= 1 then
+				conn:Disconnect()
+				t.Enabled = false
+				Debris:AddItem(p, S.life + 0.1)
+			end
+		end)
+	end)
+end
+
+-- (3) The ring burst at the feet: the flat rings (R.RollRing) and white streaks rising from a circle round the body
+local function ringBurst(feet: Vector3)
+	AnimeFX.burst("RollRing", CFrame.new(feet), nil, 6)
+	local n = if PHONE then 6 else AnimeFX.RISERS
+	local p = Instance.new("Part")
+	p.Name = "AnimeFXRisers"
+	p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow = true, false, false, false, false
+	p.Transparency, p.Size, p.CFrame = 1, Vector3.one * 0.2, CFrame.new(feet)
+	local risers = {}
+	for i = 1, n do
+		local a = (i + math.random() * 0.4) / n * math.pi * 2
+		local r = 2.6 + math.random() * 0.9
+		local t = windLine(p, Vector3.new(math.cos(a) * r, 0, math.sin(a) * r), Vector3.new(-math.sin(a), 0, math.cos(a)),
+			0.22, 0.16, 0.9)
+		table.insert(risers, { t = t, rise = 6 + math.random() * 4, wait = math.random() * 0.08 })
+	end
+	p.Parent = Workspace
+	local start = os.clock()
+	local conn: RBXScriptConnection
+	conn = RunService.RenderStepped:Connect(function()
+		local now = os.clock() - start
+		for _, r in risers do
+			local k = math.clamp((now - r.wait) / 0.3, 0, 1)
+			if k > 0 and k < 1 and not r.t.Enabled then
+				r.t.Enabled = true
+			end
+			local y = r.rise * (1 - (1 - k) ^ 2)
+			local a0, a1 = r.t.Attachment0 :: Attachment, r.t.Attachment1 :: Attachment
+			a0.Position = Vector3.new(a0.Position.X, y, a0.Position.Z)
+			a1.Position = Vector3.new(a1.Position.X, y, a1.Position.Z)
+			if k >= 1 then
+				r.t.Enabled = false
+			end
+		end
+		if now > 0.45 then
+			conn:Disconnect()
+			Debris:AddItem(p, 0.3)
+		end
+	end)
+end
+
+-- The roll's three effects on `root` (the ribbons are the caller's: they live on the limbs)
+function AnimeFX.rollFX(root: BasePart)
+	local v = root.AssemblyLinearVelocity * Vector3.new(1, 0, 1)
+	local along = if v.Magnitude > 4 then v.Unit else root.CFrame.LookVector * Vector3.new(1, 0, 1)
+	if along.Magnitude < 0.1 then
+		along = Vector3.zAxis
+	end
+	along = along.Unit
+	sweepArc(root, along, 0, 0)
+	if not PHONE then
+		sweepArc(root, along, 50, 0.12)
+	end
+	ringBurst(root.Position - Vector3.new(0, 2.9, 0))
+end
+
 local function limbTrails(character: Model): { Trail }
 	local out = {}
 	for _, l in LIMBS do
 		local part = character:FindFirstChild(l[1])
 		if part and part:IsA("BasePart") then
-			table.insert(out, windLine(part, Vector3.new(0, l[2], 0), Vector3.yAxis, 0.32, 0.32, 0.85))
+			-- (2026-12-21 night) the reference's ribbons: five strands fanning out, 0.9 wide, about 12 studs long
+			table.insert(out, windLine(part, Vector3.new(0, l[2], 0), Vector3.yAxis, 0.9, AnimeFX.RIBBON_LIFE, 0.95,
+				{ tex = "UStrandTrail" }))
 		end
 	end
 	return out
@@ -1755,6 +1866,7 @@ local function watchMover(character: Model)
 			return
 		end
 		AnimeFX.attach("Roll", root, nil, 6)
+		AnimeFX.rollFX(root)
 		local limbs = m.limbs or limbTrails(character)
 		m.limbs = limbs
 		for _, t in limbs do

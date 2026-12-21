@@ -52,8 +52,35 @@ local RAGDOLL_COLLISION_GROUP = "Ragdoll"
 RagdollController.CORPSE_GROUP = "Corpse"
 local collisionGroupReady = false
 
+-- A limp body never leans on the living (2026-12-18, developer: "When I die, the player just hangs rather than ragdoll to
+-- the ground"): a player's crew follows a step behind, and the dead body fell onto it and stayed propped up at 30 to 48
+-- degrees (Ragdoll collided with EnemyCharacter and Players). Limp bodies pass through living NPCs and players (players
+-- already walked through corpses on their own screens, CorpseClient) and still land on the floor and the props. Set
+-- once each group exists (they register at their own scripts' start).
+local LIVING_GROUPS = { "EnemyCharacter", "Players" }
+local livingDone = false
+local function separateFromLiving()
+	if livingDone or not RunService:IsServer() then
+		return
+	end
+	local all = true
+	for _, group in LIVING_GROUPS do
+		if PhysicsService:IsCollisionGroupRegistered(group) then
+			pcall(PhysicsService.CollisionGroupSetCollidable, PhysicsService, RAGDOLL_COLLISION_GROUP, group, false)
+		else
+			all = false
+		end
+	end
+	-- the Corpse group (a client's own view of a body) is off with players only: see ensureCollisionGroup
+	if PhysicsService:IsCollisionGroupRegistered("Players") and PhysicsService:IsCollisionGroupRegistered(RagdollController.CORPSE_GROUP) then
+		pcall(PhysicsService.CollisionGroupSetCollidable, PhysicsService, RagdollController.CORPSE_GROUP, "Players", false)
+	end
+	livingDone = all
+end
+
 local function ensureCollisionGroup(): boolean
 	if collisionGroupReady then
+		separateFromLiving()
 		return true
 	end
 	-- Collision groups are a server-side registry; a client has nothing to register.
@@ -68,17 +95,26 @@ local function ensureCollisionGroup(): boolean
 		end
 		PhysicsService:CollisionGroupSetCollidable(RAGDOLL_COLLISION_GROUP, RAGDOLL_COLLISION_GROUP, false)
 		-- CorpseClient puts a dead body's parts in this group on its own screen only (a client-side CanCollide does not
-		-- hold: the Humanoid writes its torso's back every step): players (Default) walk through it there. The server
-		-- never uses it, so the body still lies on the floor.
+		-- hold: the Humanoid writes its torso's back every step): players walk through it there. It meets the floor
+		-- (Default) since 2026-12-19: it was off with Default when players were in Default, and a body piece whose
+		-- physics a player's screen ran (a cut, a weld or a dropped gun after the ragdoll hands a piece back to automatic
+		-- ownership) fell through the world there (developer: "Soemtimes killing a civilian or enemy and decpaitate
+		-- their limb, tehy would no clip and drop to bewlo teh world"). Players are in their own group (VehicleService).
 		if not PhysicsService:IsCollisionGroupRegistered(RagdollController.CORPSE_GROUP) then
 			PhysicsService:RegisterCollisionGroup(RagdollController.CORPSE_GROUP)
 		end
-		PhysicsService:CollisionGroupSetCollidable(RagdollController.CORPSE_GROUP, "Default", false)
+		PhysicsService:CollisionGroupSetCollidable(RagdollController.CORPSE_GROUP, "Default", true)
+		if PhysicsService:IsCollisionGroupRegistered("Players") then
+			PhysicsService:CollisionGroupSetCollidable(RagdollController.CORPSE_GROUP, "Players", false)
+		end
 		PhysicsService:CollisionGroupSetCollidable(RagdollController.CORPSE_GROUP, RagdollController.CORPSE_GROUP, false)
 		PhysicsService:CollisionGroupSetCollidable(RagdollController.CORPSE_GROUP, RAGDOLL_COLLISION_GROUP, false)
 	end)
 
 	collisionGroupReady = ok
+	if ok then
+		separateFromLiving()
+	end
 	if not ok then
 		warn("RagdollController: could not register the ragdoll collision group; limbs will self-collide")
 	end
@@ -143,9 +179,91 @@ end
 -- fling idk) when I run top of their dead corpse"): CorpseClient stops each player's own character colliding with it.
 -- Tagged after the body's collisions are set below, so a client never ghosts parts the server then switches back on.
 RagdollController.CORPSE_TAG = "Corpse"
+-- With the tag, attribute DIED_AT (server time, once): Enemy.Scripts.Injuries leaves a body alone once it has been dead
+-- longer than its KILL_GRACE (2026-12-19, developer: "Gore system still apply to corpse").
+RagdollController.DIED_AT = "DiedAt"
 local function markCorpse(character: Model, humanoid: Humanoid)
 	if humanoid.Health <= 0 then
+		if character:GetAttribute(RagdollController.DIED_AT) == nil then
+			character:SetAttribute(RagdollController.DIED_AT, workspace:GetServerTimeNow())
+		end
 		CollectionService:AddTag(character, RagdollController.CORPSE_TAG)
+	end
+end
+
+-- The fall at death: the whole body leant TOPPLE_STEP degrees over the outer edge of its feet on the falling side, then
+-- turned over it at TOPPLE_RATE rad/s; the loop in ragdoll repeats it until the torso leans past TOPPLE_LEAN (about
+-- 32 degrees: past the feet, gravity finishes it). A push alone slid the whole body along the floor instead of tipping
+-- it (measured: feet sliding 0.5 to 0.9 studs, the torso still upright, 3 deaths of 4). Skipped for a body already low
+-- (crawling, downed, cut legs).
+RagdollController.TOPPLE_RATE = 2.4
+RagdollController.TOPPLE_STEP = 8 -- degrees a try
+RagdollController.TOPPLE_AFTER = 0.15 -- s after death (the server owns the body by then)
+RagdollController.TOPPLE_STILL = 2 -- studs/s: a body moving faster is already falling or flung
+RagdollController.TOPPLE_EVERY, RagdollController.TOPPLE_TRIES = 0.12, 8
+RagdollController.TOPPLE_LEAN = 0.85 -- the torso's up vector's height: under it the body is falling
+local function topple(character: Model, humanoid: Humanoid, rootPart: BasePart?)
+	local upper = character:FindFirstChild("UpperTorso")
+	if not (upper and upper:IsA("BasePart")) or upper.CFrame.UpVector.Y < 0.6 then
+		return
+	end
+	local away: Vector3? = nil
+	local from = humanoid:GetAttribute("HitFrom")
+	if typeof(from) == "Vector3" then
+		away = (upper.Position - from) * Vector3.new(1, 0, 1)
+	end
+	if not away or away.Magnitude < 0.1 then
+		away = -((rootPart or upper).CFrame.LookVector * Vector3.new(1, 0, 1))
+	end
+	if away.Magnitude < 0.1 then
+		away = Vector3.xAxis
+	end
+	local dir = (away :: Vector3).Unit
+	-- the outer edge of the soles on the falling side: as far along `dir` as a foot's box reaches, at the lowest sole
+	-- (sideways the two feet side by side reach 1 stud out, forward or back half a foot: a pivot inside that edge pushed
+	-- the outer foot into the floor and the body stood back up)
+	local feet: { BasePart } = {}
+	local centre = Vector3.zero
+	for _, name in { "LeftFoot", "RightFoot" } do
+		local foot = character:FindFirstChild(name)
+		if foot and foot:IsA("BasePart") and not CollectionService:HasTag(foot, "SeveredLimb") then
+			table.insert(feet, foot)
+			centre += foot.Position
+		end
+	end
+	local pivot
+	if #feet > 0 then
+		centre /= #feet
+		local out, sole = 0, math.huge
+		for _, foot in feet do
+			local cf, half = foot.CFrame, foot.Size / 2
+			local function extent(axis: Vector3): number
+				return math.abs(cf.RightVector:Dot(axis)) * half.X + math.abs(cf.UpVector:Dot(axis)) * half.Y
+					+ math.abs(cf.LookVector:Dot(axis)) * half.Z
+			end
+			out = math.max(out, (foot.Position - centre):Dot(dir) + extent(dir))
+			sole = math.min(sole, foot.Position.Y - extent(Vector3.yAxis))
+		end
+		pivot = Vector3.new(centre.X, sole, centre.Z) + dir * out
+	else
+		pivot = upper.Position - Vector3.new(0, 3, 0)
+	end
+	local axisUnit = Vector3.yAxis:Cross(dir)
+	local turn = CFrame.new(pivot) * CFrame.fromAxisAngle(axisUnit, math.rad(RagdollController.TOPPLE_STEP)) * CFrame.new(-pivot)
+	local parts, frames = {}, {}
+	for _, part in character:GetDescendants() do
+		if part:IsA("BasePart") and not CollectionService:HasTag(part, "SeveredLimb") then
+			table.insert(parts, part)
+			table.insert(frames, turn * part.CFrame)
+		end
+	end
+	workspace:BulkMoveTo(parts, frames, Enum.BulkMoveMode.FireCFrameChanged)
+	local axis = axisUnit * RagdollController.TOPPLE_RATE
+	for _, part in parts do
+		if not part:FindFirstAncestorOfClass("Tool") and not CollectionService:HasTag(part, "Gore") then
+			part.AssemblyLinearVelocity = axis:Cross(part.Position - pivot)
+			part.AssemblyAngularVelocity = axis
+		end
 	end
 end
 
@@ -246,9 +364,14 @@ function RagdollController.ragdoll(character: Model, options: RagdollOptions?)
 			local isCarried = descendant:FindFirstAncestorOfClass("Tool") ~= nil
 
 			-- Only body parts have their collision switched on. A carried weapon keeps whatever it
-			-- shipped with.
-			if not isCarried and descendant ~= rootPart then
+			-- shipped with. So do accessories and worn gear (2026-12-18): a hat, a back-holstered gun, a
+			-- scythe on the back used to be switched on too, and the long ones dug into the floor and held
+			-- the dead body up like a kickstand (developer: "the player just hangs rather than ragdoll to the
+			-- ground"; measured on a scythe avatar: the upper torso held at 1.00 while the hips leant 30 degrees).
+			if not isCarried and descendant ~= rootPart and descendant.Parent == character then
 				descendant.CanCollide = true
+			elseif not isCarried and descendant:FindFirstAncestorOfClass("Accessory") then
+				descendant.CanCollide = false -- (an avatar item that ships colliding; a stagger's recover puts it back)
 			end
 
 			-- The collision group covers carried parts too. An equipped gun stays rigidly welded to the
@@ -279,6 +402,33 @@ function RagdollController.ragdoll(character: Model, options: RagdollOptions?)
 				end)
 			end
 		end
+	end
+
+	-- 7. A dead body falls (2026-12-18, developer: "When I die, the player just hangs rather than ragdoll to the ground").
+	-- Step 5 leaves it at rest, and a standing rig on straight legs (knees 5 degrees) balances there for good: measured,
+	-- a player killed with no push stood 3 s and more, torso upright (root 4.11 studs, unchanged); a 7 studs/s shove on
+	-- the chest died away in 0.13 s. NPC kills fell only because a knockback came after. The body now turns over its feet
+	-- away from the killing hit (the Humanoid's HitFrom, Wanted.DeathCause) or backward: lying flat in 0.85 s. Applied
+	-- TOPPLE_AFTER s later: a player's body is still their client's this frame, and its last physics update wiped a tip
+	-- given now (measured: no fall). Only a body still standing and at rest tips, so a kill's fling (flingRagdoll, a
+	-- blast, push) is never overwritten. Given again every TOPPLE_EVERY s (TOPPLE_TRIES at most) until the torso leans
+	-- past TOPPLE_LEAN: under a slow Studio frame one tip died away in 0.1 s with the body still up (1 of 3 deaths).
+	if humanoid.Health <= 0 and not (options and options.keepMomentum) then
+		task.spawn(function()
+			task.wait(RagdollController.TOPPLE_AFTER)
+			for try = 1, RagdollController.TOPPLE_TRIES do
+				local upper = character:FindFirstChild("UpperTorso")
+				if not (character.Parent and RagdollController.isRagdolled(character) and upper and upper:IsA("BasePart"))
+					or upper.CFrame.UpVector.Y < RagdollController.TOPPLE_LEAN then
+					return -- gone, or on its way down
+				end
+				if try == 1 and upper.AssemblyLinearVelocity.Magnitude >= RagdollController.TOPPLE_STILL then
+					return -- flung by the kill: it falls its own way
+				end
+				topple(character, humanoid, rootPart)
+				task.wait(RagdollController.TOPPLE_EVERY)
+			end
+		end)
 	end
 
 	markCorpse(character, humanoid)

@@ -63,6 +63,7 @@ Throwables.MOLOTOV_RADIUS = 7
 Throwables.MOLOTOV_SECONDS = 4.5
 Throwables.MOLOTOV_TICK = 0.5
 Throwables.MOLOTOV_DAMAGE = 5
+Throwables.MOLOTOV_CAR = 3 -- (2026-12-21 night) car health a tick for a car standing in the flames
 local SOUND = {
 	boom = HouseSounds.Explosion, -- (was the heists' Explosion (HeistShared.Config))
 	glass = HouseSounds.GlassBreak, -- (was Roblox library, Pro Sound Effects "Glass Break 1" (as Crew.CrewAbilities))
@@ -238,6 +239,10 @@ local function grenade(thrower: Model, at: Vector3)
 		ShotResolver.hurt(thrower, humanoid, dealt, (flat + Vector3.new(0, Throwables.GRENADE_LIFT, 0)).Unit,
 			Throwables.GRENADE_PUSH * (1 - (1 - Throwables.GRENADE_EDGE_PUSH) * falloff), "Grenade")
 	end
+	-- cars in the blast (2026-12-21 night; a grenade hurt only people): as an RPG's blast, CAR_BLAST x the damage
+	local CarHealth = require(ServerScriptService.Vehicles.CarHealth) :: any
+	CarHealth.near(at, Throwables.GRENADE_RADIUS + 2, thrower, Throwables.GRENADE_DAMAGE * CarHealth.CAR_BLAST,
+		Throwables.GRENADE_EDGE)
 end
 
 local function molotov(thrower: Model, at: Vector3)
@@ -253,6 +258,8 @@ local function molotov(thrower: Model, at: Vector3)
 	task.spawn(function()
 		for _ = 1, math.floor(seconds / Throwables.MOLOTOV_TICK) do
 			task.wait(Throwables.MOLOTOV_TICK)
+			local CarHealth = require(ServerScriptService.Vehicles.CarHealth) :: any
+			CarHealth.near(at, Throwables.MOLOTOV_RADIUS, thrower, Throwables.MOLOTOV_CAR, 1)
 			for humanoid in victims(thrower, at, Throwables.MOLOTOV_RADIUS) do
 				local amount = Throwables.MOLOTOV_DAMAGE
 				humanoid:TakeDamage(amount)

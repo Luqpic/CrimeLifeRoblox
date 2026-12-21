@@ -348,3 +348,9 @@ An NPC driver's parts have `CanQuery` false (shots hit the car), so any rule tha
 - **A scripted `Humanoid:Move` is overridden** by the ControlModule every frame in a test: hold the key (user_keyboard_input) instead.
 - **The Corpse group must collide with the world:** off with Default, client-owned cut pieces fell through the floor.
 - **`Model:GetBoundingBox()` is the model's own axes:** for a turned model, size.Y is not its height; measure part corners. [[70 Batches/2026-12-19 Bug Round Tackle Cuffs Carry Crew Passive Car Doors|2026-12-19 Bug Round Tackle Cuffs Carry Crew Passive Car Doors]]
+
+## 2026-12-22
+- **A Seat sits a humanoid that touches it:** a scripted carry onto a seat ended with the Seat's own SeatWeld before the code's `Seat:Sit`, so a check "`seat.Occupant` set -> someone else took it" failed the member's own boarding, and it boarded again while welded (the car flung, the driver thrown out). Accept `Occupant == own humanoid`; break a SeatWeld whose Part1 is the root before a new carry.
+- **Anchoring a root welded into a car anchors the car:** a seated root is one assembly with the car. Destroy the SeatWeld and set `Sit = false` first.
+- **An anchored root does not replicate from its owning client:** hold a player's body through a scripted beat with `PlatformStand` and a per-frame carry, not `Anchored`.
+- **A clip's first play in a server starts late:** about 0.8 s while it loads, and its `Length` reads 0 meanwhile, so `task.delay(track.Length)` and wall-clock holds fire early. Time holds and hand-offs by the track's own `TimePosition` (`Carjack`). [[70 Batches/2026-12-22 Carjack Realistic Car Entry Rear Doors Roll HD Deep Thuds NPC Car Damage|2026-12-22 Carjack Realistic Car Entry Rear Doors Roll HD Deep Thuds NPC Car Damage]]

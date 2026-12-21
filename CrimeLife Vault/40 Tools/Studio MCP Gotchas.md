@@ -154,3 +154,9 @@ Three `ProfileAdoption_Test` cases (a Police kill, and the two `CashService.hydr
 - **CollisionFidelity cannot be set from `execute_luau`** (the write fails; a pcall hides it). Imported MeshParts keep Default; `GetPartsInPart` then flags a neighbour 0.015 studs away. Measure extents instead.
 - **Sculta GLBs import 1:1 in studs** through `InsertService:LoadAsset` (a group Model): Sculta X becomes Roblox -X, Sculta Z (up) Roblox Y, Sculta Y Roblox Z (a rotation, not a mirror); each named part is a MeshPart in a `<name>_Node` Model.
 - **Sculta has no install on this Mac:** `npx -y sculta-3d eval --strict --scene --out x.glb --render x.png` works (WASM); a `+` list continuation over lines is an error (only `|` continues), and a stray mesh list is refused. [[70 Batches/2026-12-18 Bug Round Lift Crew Roles Optimisation|2026-12-18 Bug Round Lift Crew Roles Optimisation]]
+
+## Play-test finds (2026-12-22)
+- **`execute_luau` calls during Play start about 10 s apart:** a 2 s event cannot be caught by separate calls. Run the whole scenario in one call and log replicated state (positions, `SeatPart`, `Animator:GetPlayingAnimationTracks()` with `TimePosition` and `WeightCurrent`).
+- **Police arrest an idle tester:** after a star (a carjack), officers anchor the root (`Arrests`) and respawn the character at spawn, undoing a test setup. Clear stars (admin `setStars` 0) or finish within one call.
+- **Stars from a test:** the Client can call `ReplicatedStorage.AdminRemote:InvokeServer("setStars", { target = userId, stars = n })` (owner role in Studio).
+- **`start_stop_play` can hang past 120 s:** stop that task, then start Play from Edit with `task.spawn(function() pcall(StudioTestService.ExecutePlayModeAsync, StudioTestService, {}) end)`. [[70 Batches/2026-12-22 Carjack Realistic Car Entry Rear Doors Roll HD Deep Thuds NPC Car Damage|2026-12-22 Carjack Realistic Car Entry Rear Doors Roll HD Deep Thuds NPC Car Damage]]

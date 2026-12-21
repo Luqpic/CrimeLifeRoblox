@@ -1,10 +1,36 @@
 local CollectionService = game:GetService("CollectionService")
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 
 local Constants = require(ReplicatedStorage.Blaster.Constants)
 local canDamageHumanoid = require(ReplicatedStorage.Blaster.Utility.canDamageHumanoid)
 local findOwningHumanoid = require(ReplicatedStorage.Blaster.Utility.findOwningHumanoid)
+local Rivals = require(ReplicatedStorage:WaitForChild("Crew"):WaitForChild("Rivals"))
+
+-- One side's shots pass through that side (2026-12-18, developer: "my bullets would land on my crew which tends to block
+-- the fight, make my bullets noclip to the crew"). A side is a player and their crew (Crew.Rivals.ownerOf): a player's
+-- shot passes through their own crew members, a crew member's through its owner and the rest of that crew. Crew models
+-- carry the tag CREW_TAG (Crew.CrewService.spawnMember, CrewAbilities' offer) and CrewOwner. Shared by the client's
+-- tracer and crosshair, the server's ShotResolver and EnemyAI's line of sight, so they agree.
+local CREW_TAG = "CrewSide"
+local function addOwnSide(shooter: Player | Model, shooterCharacter: Instance?, exclude: { Instance })
+	local ownerId = Rivals.ownerOf(shooter)
+	if not ownerId then
+		return -- a gang member, an officer, a guard: no side of their own
+	end
+	for _, member in CollectionService:GetTagged(CREW_TAG) do
+		if member ~= shooterCharacter and member:GetAttribute("CrewOwner") == ownerId then
+			table.insert(exclude, member)
+		end
+	end
+	if not shooter:IsA("Player") then
+		local owner = Players:GetPlayerByUserId(ownerId)
+		if owner and owner.Character then
+			table.insert(exclude, owner.Character)
+		end
+	end
+end
 
 export type RayResult = {
 	taggedHumanoid: Humanoid?,
@@ -94,6 +120,7 @@ local function castRays(
 	if shooterCharacter then
 		table.insert(exclude, shooterCharacter)
 	end
+	addOwnSide(shooter, shooterCharacter, exclude)
 
 	local collisionGroup = nil
 

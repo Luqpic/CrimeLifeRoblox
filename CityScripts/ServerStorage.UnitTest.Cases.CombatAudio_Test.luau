@@ -212,17 +212,31 @@ return function(t)
 		expect.equal(names(neck), "Sever,BoneCrack,Spurt")
 	end)
 
-	t.test("an NPC hit: a round's flesh by the stagger tier; a melee blow adds none (its weapon's own Hit)", function()
+	t.test("an NPC hit: the deep thud, then a round's flesh by the stagger tier; a melee blow adds no flesh (its weapon's own Hit)", function()
 		local model = Instance.new("Model")
 		expect.equal(names(spy(function()
 			CombatAudio.body(model, SKY, 1, false)
-		end)):sub(1, 10), "FleshHeavy")
+		end)):sub(1, 19), "BodyThud,FleshHeavy")
 		local melee = spy(function()
 			CombatAudio.body(model, SKY, 0, true)
 		end)
 		for _, c in melee do
 			expect.truthy(c[1] ~= "FleshBullet" and c[1] ~= "FleshHeavy" and c[1] ~= "Thud")
 		end
+	end)
+
+	t.test("the deep punch (2026-12-21 night): a shot plays its sub-bass thud under it, the heavy one for a shotgun or a launcher", function()
+		local shoot = Instance.new("Sound")
+		shoot.SoundId, shoot.Volume = "rbxassetid://139280678728984", 0
+		for category, thud in { Shotgun = "ShotThudHeavy", Launcher = "ShotThudHeavy", Pistol = "ShotThud", AutoRifle = "ShotThud" } do
+			local gun = Instance.new("Tool")
+			gun:SetAttribute("Category", category)
+			expect.equal(names(spy(function()
+				CombatAudio.shot(shoot, nil, gun, true)
+			end)), thud)
+			gun:Destroy()
+		end
+		shoot:Destroy()
 	end)
 
 	t.test("(cleanup) the pool's attachments are removed", function()

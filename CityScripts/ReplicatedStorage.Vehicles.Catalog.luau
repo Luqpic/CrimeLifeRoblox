@@ -37,11 +37,35 @@ Catalog.SEAT_CLIPS = {
 	DriveIdle = "rbxassetid://131453923278332", -- loop: leaning back a touch, a breath and a glance
 	DriveCrash = "rbxassetid://105104499893765", -- one-shot: thrown forward by a hard hit, rebound, settle
 	RideIdle = "rbxassetid://80073422621565", -- loop: a passenger leaning back, looking out and around
-	CarHop = "rbxassetid://104117151492407", -- one-shot: a crouch, the push and the tuck in the air (0.8 s: SeatHop.HOP)
+	CarHop = "rbxassetid://104117151492407", -- one-shot: a crouch, the push and the tuck in the air (0.8 s: SeatHop.HOP; a seat with no door)
 	CarSeat = "rbxassetid://87939094083864", -- one-shot: landing in the seat, the dip and one bounce, into the seated pose
 	CarExitR = "rbxassetid://123396508213680", -- one-shot: the right hand on the frame, over the side to the right, the landing and up (32 frames)
 	CarExitL = "rbxassetid://84970218261650", -- the same to the left
+	-- the front doors (2026-12-19, Blender/_skill/CrimeLife/Civilians/door_clips.py; SeatHop's OPEN, SHUT_AT, PUSH):
+	DoorOpenL = "rbxassetid://89448112553313", -- standing at the left door: the right hand pulls it open (0.8 s)
+	DoorOpenR = "rbxassetid://87565087324721", -- the right door, the left hand
+	DoorShutL = "rbxassetid://100407516033017", -- seated: the left arm out for the door, pulled shut (0.6 s)
+	DoorShutR = "rbxassetid://139208940914738", -- the right arm
+	DoorPushL = "rbxassetid://130648621939085", -- seated: a shove out on the left door (0.5 s)
+	DoorPushR = "rbxassetid://91101006561275", -- the right door
+	-- the realistic way in and out (2026-12-21 night, developer: "The animation to enter vehicle is not like OBT, I want
+	-- a more realistic approach"; Civilians/car_entry_clips.py; the root's path and timings: Vehicles.CarEntry), the
+	-- player's and the crew's alike; CarHop / CarSeat / CarExit stay for a seat with no door
+	CarEnterL = "rbxassetid://114886192841775", -- at the open left door: the turn, the roof edge, the inner leg in, the duck, sat, the outer leg in (1.5 s)
+	CarEnterR = "rbxassetid://139279852554610", -- the right door
+	CarLeaveL = "rbxassetid://97959300850104", -- seated: the outer leg out, the roof edge, the push up and out, standing (1.2 s)
+	CarLeaveR = "rbxassetid://135204119054794", -- the right door
+	DoorCloseL = "rbxassetid://78589114504834", -- standing outside: the left hand swings the door shut (upper body, 0.7 s)
+	DoorCloseR = "rbxassetid://74454044118266", -- the right hand
+	-- the carjack (picker "Traffic + police, +1 star"; ServerScriptService.Vehicles.Carjack)
+	CarjackL = "rbxassetid://71114208055820", -- at the driver's door: the yank, the lunge, the heave, the throw (1.8 s)
+	JackedL = "rbxassetid://106417655603369", -- the driver: grabbed, dragged out over the sill, on the back on the ground (1.8 s)
 }
+
+-- Who drives `car`: its owner, or the player who stole it (Carjack's attribute Thief), as a UserId.
+function Catalog.driverOf(car: Instance): number?
+	return car:GetAttribute("Owner") or car:GetAttribute("Thief")
+end
 
 -- All four hop clips uploaded: the hop in and climb out are on (SeatHop on the server, VehicleClient here).
 function Catalog.hopReady(): boolean

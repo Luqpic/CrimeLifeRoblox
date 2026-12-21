@@ -30,7 +30,8 @@ return function(t)
 		expect.equal(CrewConfig.trait("Penny").robSpeed, 2)
 		for _, character in CrewConfig.CHARACTERS do
 			local share = CrewConfig.bagShare(character.key)
-			expect.equal(share, CrewConfig.BAG_SHARE[character.rarity])
+			-- (times its trait's bag: Fredo the Bag man since 2026-12-18)
+			expect.near(share, CrewConfig.BAG_SHARE[character.rarity] * (CrewConfig.trait(character.key).bag or 1), 0.0001)
 			-- the minus line says so for exactly the ones that cannot
 			expect.equal(CrewConfig.canRob(character.key), string.find(character.minus, "can't rob", 1, true) == nil)
 		end

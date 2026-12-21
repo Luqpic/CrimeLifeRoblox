@@ -39,7 +39,7 @@ Config.JewelSpeedCap = 12
 -- like the broadcast desk (picker "Puzzle, then defend"): UploadSeconds counted while a robber stays within
 -- UploadRange studs; pauses otherwise, never resets.
 Config.ComputerCount = 3
-Config.UploadSeconds = 30
+Config.UploadSeconds = 15 -- 30 until 2026-12-18 (developer: "for casino's hack, reduce 30 seconds to 15 seconds")
 Config.UploadRange = 12 -- 18 on 2026-12-02 only; back to 12 on 2026-12-02 (developer: "Make the radius smaller for the computer upload")
 Config.DoorOpenSeconds = 1.6
 

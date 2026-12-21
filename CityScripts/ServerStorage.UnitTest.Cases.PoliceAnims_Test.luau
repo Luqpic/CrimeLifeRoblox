@@ -1,14 +1,15 @@
--- Police animation sets (2026-12-08): the template attributes EnemyAI reads (AnimIdle, AnimWalk, AnimRun, AnimHit,
--- Holster) and EnemyAI.setHolstered.
+-- Police animation sets (2026-12-08, own set 2026-12-19): the template attributes EnemyAI reads (AnimIdle, AnimWalk,
+-- AnimRun, AnimHit, AnimIdleCalm, AnimWalkCalm, Holster) and EnemyAI.setHolstered.
 return function(t)
 	local expect = t.expect
 	local templates = game:GetService("ServerStorage").EnemyTemplates
 	local EnemyAI = require(game:GetService("ServerScriptService").Enemy.Scripts.EnemyAI)
 
-	t.test("Police and Armed Police have their own idle, walk, run and three hits; only Police holsters", function()
+	t.test("Police and Armed Police have their own alert and calm sets and three hits, and both holster", function()
 		for _, name in { "Police", "Armed Police" } do
 			local template = templates[name]
-			for _, key in { "AnimIdle", "AnimWalk", "AnimRun" } do
+			expect.equal(template:GetAttribute("Holster"), true) -- (gun away until needed, 2026-12-19)
+			for _, key in { "AnimIdle", "AnimWalk", "AnimRun", "AnimIdleCalm", "AnimWalkCalm" } do
 				expect.truthy(string.match(tostring(template:GetAttribute(key)), "^%d+$"))
 			end
 			local hits = 0
@@ -17,8 +18,20 @@ return function(t)
 			end
 			expect.equal(hits, 3)
 		end
-		expect.equal(templates.Police:GetAttribute("Holster"), true)
-		expect.equal(templates["Armed Police"]:GetAttribute("Holster"), nil)
+	end)
+
+	t.test("loadClips gives the calm set and a draw and holster with their grab and stow times", function()
+		local rig = templates.Police:Clone()
+		local animator = rig:FindFirstChildOfClass("Humanoid"):FindFirstChildOfClass("Animator")
+			or Instance.new("Animator", rig:FindFirstChildOfClass("Humanoid"))
+		local weapon = Instance.new("Model")
+		weapon:SetAttribute("Category", "Pistol") -- (a pistol draws from the hip: CategoryClips' EquipHip and HolsterHip)
+		local _, calm, draw = EnemyAI.loadClips(rig, animator, weapon)
+		expect.truthy(calm.idle and calm.walk)
+		expect.truthy(draw.draw and draw.holster)
+		expect.truthy(type(draw.grab) == "number" and type(draw.stow) == "number")
+		weapon:Destroy()
+		rig:Destroy()
 	end)
 
 	t.test("setHolstered hides the weapon and gives each part back its own transparency", function()

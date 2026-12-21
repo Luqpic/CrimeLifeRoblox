@@ -51,10 +51,40 @@ Arrests.ROAST_RANGE, Arrests.ROAST_EVERY = 26, 2.2 -- studs, s: the officers moc
 -- from cuff to cuff).
 Arrests.HOLD_OFFSET = CFrame.new(0, -0.45, -0.1) * CFrame.Angles(0, 0, math.rad(90))
 Arrests.WRIST_OFFSET = CFrame.new(-0.5, -0.25, 0)
+-- The cuffing scene (2026-12-19; Constants CUFF_SCENE_*): the officer stands SCENE_GAP behind the suspect, held there
+-- for SCENE_SECONDS; the cuffs leave its hand and close round the wrists at the click, SCENE_CLICK s in (CuffGrabCop
+-- frame 37).
+Arrests.SCENE_SECONDS = Constants.CUFF_SCENE_SECONDS
+Arrests.SCENE_GAP = Constants.CUFF_SCENE_GAP
+Arrests.SCENE_CLICK = 37 / 30
+-- The tackle (2026-12-19, developer: "police tackling a player down and arrest, they have a chance of tackling us
+-- down"; picker "Fleeing at 1-2 stars, 30%"): the arresting officer within TACKLE_RUSH studs of a suspect running away
+-- from it (at least TACKLE_FLEE studs/s away) rolls TACKLE_CHANCE once every TACKLE_EVERY s. On a hit it sprints at
+-- RUSH_SPEED for up to RUSH_SECONDS (EnemyAI:_thinkArrest; police chase at about 12 and never closed on a running
+-- player at 20, measured: 17 to 62 studs; a sprint at 38 still gets away) and dives once TACKLE_MIN to TACKLE_MAX
+-- studs behind: PoliceTackle, its root carried over TACKLE_FLIGHT s of the clip to land TACKLE_SHORT behind where the
+-- suspect will be (no dive past TACKLE_REACH). At TACKLE_IMPACT the suspect goes down for TACKLE_DOWN s
+-- (RagdollController.stagger, pushed along the dive) and gets up the way any body does; then the officer, right
+-- there, cuffs them. A suspect is tackled once every TACKLE_COOLDOWN s at most.
+Arrests.TACKLE_CHANCE = 0.3
+Arrests.TACKLE_MIN, Arrests.TACKLE_MAX = 3.5, 8
+Arrests.TACKLE_RUSH = 22
+Arrests.RUSH_SPEED, Arrests.RUSH_SECONDS = 26, 3
+Arrests.TACKLE_REACH = 14
+Arrests.TACKLE_FLEE = 8
+Arrests.TACKLE_EVERY = 2.5
+Arrests.TACKLE_COOLDOWN = 8
+Arrests.TACKLE_FLIGHT = { 5 / 30, 19 / 30 }
+Arrests.TACKLE_IMPACT = 15 / 30
+Arrests.TACKLE_SHORT = 1.6
+Arrests.TACKLE_DOWN = 1.8
+Arrests.TACKLE_PUSH = 16
+Arrests.TACKLE_CLIP = 44 / 30
 
 type Cuff = { officer: any, at: number, picked: number?, busted: boolean?, model: Model?, conn: RBXScriptConnection? }
 local cuffs: { [Player]: Cuff } = {}
 local freedAt: { [Player]: number } = {}
+local tackledAt: { [Player]: number } = {}
 
 local remotes = ReplicatedStorage:WaitForChild("PoliceRemotes")
 local Arrest = remotes:FindFirstChild("Arrest") or Instance.new("RemoteEvent")
@@ -95,7 +125,7 @@ local function attach(model: Model, hand: BasePart, offset: CFrame)
 	model.Parent = hand.Parent
 end
 
-local function play(humanoid: Humanoid, id: string): AnimationTrack?
+local function play(humanoid: Humanoid, id: string, priority: Enum.AnimationPriority?): AnimationTrack?
 	local animator = humanoid:FindFirstChildOfClass("Animator")
 	if not animator or id == "rbxassetid://0" then
 		return nil
@@ -103,7 +133,7 @@ local function play(humanoid: Humanoid, id: string): AnimationTrack?
 	local animation = Instance.new("Animation")
 	animation.AnimationId = id
 	local track = animator:LoadAnimation(animation)
-	track.Priority = Enum.AnimationPriority.Action2
+	track.Priority = priority or Enum.AnimationPriority.Action2
 	track.Looped = false
 	track:Play(0.15)
 	return track
@@ -357,18 +387,46 @@ function Arrests.tryCuff(ai: any, player: Player): boolean
 	end)
 	root.AssemblyLinearVelocity = Vector3.zero
 	root.Anchored = true
-	local hand = character:FindFirstChild("RightHand") :: BasePart?
-	local model = hand and cuffsModel()
-	if hand and model then
-		attach(model, hand, Arrests.WRIST_OFFSET)
-		cuff.model = model
-	end
 	player:SetAttribute("CuffedAt", Workspace:GetServerTimeNow())
 	player:SetAttribute("Cuffed", true)
 	PoliceBrain.say(ai, "arrest", true)
-	if ai.humanoid then
-		play(ai.humanoid, Constants.CUFFING_ANIMATION)
+	-- the scene: the officer SCENE_GAP behind, facing the way the suspect faces, held there; its CuffGrabCop over the
+	-- suspect's CuffGrabbed (ArrestClient); the cuffs pass from its hand to the wrists at the click
+	local officerRoot = ai.rootPart :: BasePart?
+	if officerRoot and ai.humanoid then
+		local look = root.CFrame.LookVector * Vector3.new(1, 0, 1)
+		look = if look.Magnitude > 0.1 then look.Unit else Vector3.new(0, 0, -1)
+		local spot = root.Position - look * Arrests.SCENE_GAP
+		officerRoot.Anchored = true
+		officerRoot.CFrame = CFrame.lookAt(Vector3.new(spot.X, officerRoot.Position.Y, spot.Z),
+			Vector3.new(spot.X, officerRoot.Position.Y, spot.Z) + look)
+		ai.moveLockUntil = now + Arrests.SCENE_SECONDS
+		play(ai.humanoid, Constants.CUFF_SCENE_COP, Enum.AnimationPriority.Action4)
+		task.delay(Arrests.SCENE_SECONDS, function()
+			if officerRoot.Parent and ai.humanoid and ai.humanoid.Health > 0 then
+				officerRoot.Anchored = false
+			end
+		end)
 	end
+	task.delay(Arrests.SCENE_CLICK, function()
+		if cuffs[player] ~= cuff or not character.Parent then
+			return
+		end
+		local hand = character:FindFirstChild("RightHand") :: BasePart?
+		local model = hand and cuffsModel()
+		if hand and model then
+			attach(model, hand, Arrests.WRIST_OFFSET)
+			cuff.model = model
+		end
+		local held = ai.cuffsOut :: Model?
+		if held then
+			for _, part in held:GetDescendants() do
+				if part:IsA("BasePart") then
+					part.Transparency = 1
+				end
+			end
+		end
+	end)
 	-- the roast (2026-12-05 evening, developer: "give a ragebait speech by the polices mocking you"): while the cuffs are
 	-- on, the officers within ROAST_RANGE take turns, one line every ROAST_EVERY s, never the same officer twice running
 	task.spawn(function()
@@ -401,6 +459,97 @@ function Arrests.tryCuff(ai: any, player: Player): boolean
 	return true
 end
 
+-- One think of an officer with its cuffs out (EnemyAI, every think, before its state's own): the tackle (see TACKLE_*).
+-- True while it is the think: sprinting (RUSH_SPEED, straight at where the suspect will be a second on: the path's
+-- waypoint stops held a chase to about 12 studs/s) or diving. False leaves the officer to its usual arrest.
+function Arrests.tackleStep(ai: any, now: number): boolean
+	local player = ai.target
+	if typeof(player) ~= "Instance" or not player:IsA("Player") or cuffs[player] then
+		ai.rushUntil = nil
+		return false
+	end
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	local officerRoot = ai.rootPart :: BasePart?
+	if not (character and humanoid and root and officerRoot and ai.humanoid) or humanoid.Health <= 0 or humanoid.SeatPart
+		or RagdollController.isRagdolled(character) or root.Anchored then
+		ai.rushUntil = nil
+		return false
+	end
+	local away = (root.Position - officerRoot.Position) * Vector3.new(1, 0, 1)
+	local flat = away.Magnitude
+	if flat < 0.1 then
+		return false
+	end
+	local dir = away.Unit
+	local velocity = root.AssemblyLinearVelocity * Vector3.new(1, 0, 1)
+	local fleeing = velocity:Dot(dir) >= Arrests.TACKLE_FLEE
+	local rushing = now < (ai.rushUntil or 0)
+	if not rushing then
+		if not fleeing or flat < Arrests.TACKLE_MIN or flat > Arrests.TACKLE_RUSH
+			or now - (tackledAt[player] or -math.huge) < Arrests.TACKLE_COOLDOWN
+			or now - (ai.tackleRollAt or -math.huge) < Arrests.TACKLE_EVERY then
+			return false
+		end
+		ai.tackleRollAt = now
+		if math.random() >= Arrests.TACKLE_CHANCE then
+			return false
+		end
+		ai.rushUntil = now + Arrests.RUSH_SECONDS
+	end
+	-- the dive: TACKLE_SHORT behind where the suspect will be at the impact, within TACKLE_REACH
+	local from = officerRoot.CFrame
+	local aim = root.Position + velocity * Arrests.TACKLE_IMPACT - dir * Arrests.TACKLE_SHORT
+	if flat <= Arrests.TACKLE_MAX and ((aim - from.Position) * Vector3.new(1, 0, 1)).Magnitude <= Arrests.TACKLE_REACH then
+		ai.rushUntil = nil
+		tackledAt[player] = now
+		local to = CFrame.lookAt(Vector3.new(aim.X, from.Position.Y, aim.Z), Vector3.new(aim.X, from.Position.Y, aim.Z) + dir)
+		ai.moveLockUntil = now + Arrests.TACKLE_CLIP
+		if ai._stopMoving then
+			ai:_stopMoving()
+		end
+		officerRoot.Anchored = true
+		officerRoot.CFrame = CFrame.lookAt(from.Position, from.Position + dir)
+		play(ai.humanoid, Constants.TACKLE_ANIMATION, Enum.AnimationPriority.Action4)
+		PoliceBrain.say(ai, "arrest", true)
+		task.spawn(function()
+			local t0 = os.clock()
+			local start = officerRoot.CFrame
+			local a, b = Arrests.TACKLE_FLIGHT[1], Arrests.TACKLE_FLIGHT[2]
+			local hit = false
+			while officerRoot.Parent and os.clock() - t0 < b do
+				local t = os.clock() - t0
+				if t >= a then
+					local s = math.clamp((t - a) / (b - a), 0, 1)
+					officerRoot.CFrame = start:Lerp(to, 1 - (1 - s) * (1 - s)) -- (fast off the ground, slowing into the landing)
+				end
+				if not hit and t >= Arrests.TACKLE_IMPACT then
+					hit = true
+					if character.Parent and humanoid.Health > 0 and not humanoid.SeatPart
+						and (root.Position - officerRoot.Position).Magnitude <= Arrests.TACKLE_MAX then
+						RagdollController.stagger(character, Arrests.TACKLE_DOWN)
+						RagdollController.push(character, dir * Arrests.TACKLE_PUSH + Vector3.new(0, 4, 0))
+					end
+				end
+				task.wait()
+			end
+			if officerRoot.Parent then
+				officerRoot.CFrame = to
+			end
+			task.wait(math.max(Arrests.TACKLE_CLIP - (os.clock() - t0), 0))
+			if officerRoot.Parent and ai.humanoid and ai.humanoid.Health > 0 then
+				officerRoot.Anchored = false
+			end
+		end)
+		return true
+	end
+	-- the sprint, straight at where the suspect will be a second on
+	ai.humanoid.WalkSpeed = Arrests.RUSH_SPEED
+	ai.humanoid:MoveTo(root.Position + velocity)
+	return true
+end
+
 function Arrests._onRemote(player: Player, action: unknown, won: unknown)
 	local cuff = cuffs[player]
 	if not cuff or cuff.busted then
@@ -430,6 +579,7 @@ function Arrests.start()
 			release(player, cuff)
 		end
 		freedAt[player] = nil
+		tackledAt[player] = nil
 	end)
 end
 

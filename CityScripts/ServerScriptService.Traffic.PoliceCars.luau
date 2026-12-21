@@ -466,6 +466,10 @@ local function getOut(u: Unit)
 		return
 	end
 	u.outDone = true
+	-- (2026-12-19, the front doors) the driver's door swings open as the officer gets out, and is left open, as at a stop
+	if u.car:FindFirstChild("DoorL") then
+		u.car:SetAttribute("DoorL", true)
+	end
 	local chassis = u.car:FindFirstChild("Chassis") :: BasePart?
 	if u.person then
 		u.person:Destroy()
@@ -673,14 +677,6 @@ local function step(u: Unit, dt: number, now: number, roots: { BasePart })
 	if u.mode == "chase" and not wanted then
 		leave(u)
 	end
-	-- Rocket (Crew.CrewAbilities) asked for a pursuer to give up: the first car chasing that player does
-	local shake = player and player:GetAttribute("ShakeOff")
-	if u.mode == "chase" and shake and shake ~= (player :: Player):GetAttribute("ShakeOffDone")
-		and workspace:GetServerTimeNow() - shake < 3
-	then
-		(player :: Player):SetAttribute("ShakeOffDone", shake)
-		leave(u)
-	end
 	if d.loose then
 		if u.mode == "chase" or u.mode == "pullup" then
 			u.mode = "parked"
@@ -831,6 +827,16 @@ RunService.Heartbeat:Connect(function(dt)
 	local roots = playerRoots()
 	for i = #units, 1, -1 do
 		local u = units[i]
+		if u.car:GetAttribute("Stolen") then
+			-- (2026-12-21 night) stolen (ServerScriptService.Vehicles.Carjack): no longer a unit, the thief's; its officer
+			-- is Carjack's to pull out
+			table.remove(units, i)
+			u.driver:destroy()
+			if u.sim then
+				u.sim:destroy()
+			end
+			continue
+		end
 		if not u.car.Parent then
 			table.remove(units, i)
 			u.driver:destroy()

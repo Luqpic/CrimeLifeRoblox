@@ -20,6 +20,7 @@ local UserInputService = game:GetService("UserInputService")
 
 local Vehicles = ReplicatedStorage:WaitForChild("Vehicles")
 local Catalog = require(Vehicles:WaitForChild("Catalog"))
+local CarEntry = require(Vehicles:WaitForChild("CarEntry"))
 local CarLook = require(Vehicles:WaitForChild("CarLook"))
 local Placement = require(Vehicles:WaitForChild("Placement"))
 local Chassis = require(Vehicles:WaitForChild("Chassis"))
@@ -1402,16 +1403,48 @@ local function refreshPrompt(prompt: ProximityPrompt)
 	if not (car and seat and seat:IsA("BasePart")) then
 		return
 	end
-	local mine = car:GetAttribute("Owner") == player.UserId
+	local mine = Catalog.driverOf(car) == player.UserId -- (or stolen: Carjack)
 	local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
 	local seated = humanoid ~= nil and humanoid.SeatPart ~= nil
 	prompt.Enabled = (prompt:GetAttribute("Drive") == true) == mine and not seated and (seat :: any).Occupant == nil
 		and seat:GetAttribute("HopBy") == nil -- (2026-12-11: someone hopping in, SeatHop)
 end
+-- The carjack's Steal prompt on a traffic or police car's driver seat (2026-12-21 night, ServerScriptService.Vehicles.
+-- Carjack): shown while the server keeps it Open (the car near standing still) and you are on foot.
+local jackPromptList: { [ProximityPrompt]: boolean } = setmetatable({}, { __mode = "k" }) :: any
+local function refreshJackPrompt(prompt: ProximityPrompt)
+	local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+	prompt.Enabled = prompt:GetAttribute("Open") == true and humanoid ~= nil and humanoid.SeatPart == nil
+end
+local function trackJackPrompt(d: Instance)
+	if d:IsA("ProximityPrompt") and d.Name == "CarjackPrompt" and not jackPromptList[d] then
+		jackPromptList[d] = true
+		d:GetAttributeChangedSignal("Open"):Connect(function()
+			refreshJackPrompt(d)
+		end)
+		refreshJackPrompt(d)
+	end
+end
+for _, name in { "Traffic", "PoliceCars" } do
+	task.spawn(function()
+		local f = workspace:WaitForChild(name, 30)
+		if f then
+			for _, d in f:GetDescendants() do
+				trackJackPrompt(d)
+			end
+			f.DescendantAdded:Connect(trackJackPrompt)
+		end
+	end)
+end
 local function refreshSeatPrompts()
 	for prompt in seatPromptList do
 		if prompt.Parent then
 			refreshPrompt(prompt)
+		end
+	end
+	for prompt in jackPromptList do
+		if prompt.Parent then
+			refreshJackPrompt(prompt)
 		end
 	end
 end
@@ -1443,6 +1476,9 @@ carsFolder.DescendantAdded:Connect(trackPrompt)
 -- CarExitL (the near hand on the frame, over the side, the landing and up). Each holds its last frame until the next
 -- starts: never the rest pose in the air (OBT's rule). The server sits you at t, and on the way out places you only if
 -- you were never carried. Nothing here until Catalog.hopReady().
+-- Through a door (2026-12-21 night, the realistic way; HopIn / HopOut carry the door's side): CarEnter<side> while carried
+-- along Vehicles.CarEntry's path from the door onto the seat (it ends seated: no CarSeat), and CarLeave<side> from the
+-- seat out to standing beside the door, facing along the car.
 local HOP_UP, HOP_DIP, CROUCH = 4, 0.4, 0.1 -- studs over the higher end; studs into the seat; s on the ground first
 local GRIP, LAND = 5 / 30, 19 / 30 -- the way out: the seated grip until GRIP s, over the side until LAND s
 local hopTracks: { [Animator]: { [string]: AnimationTrack } } = setmetatable({}, { __mode = "k" }) :: any
@@ -1471,7 +1507,8 @@ local function preloadHop(character: Model)
 	local humanoid = character:WaitForChild("Humanoid", 10) :: Humanoid?
 	if humanoid and humanoid:WaitForChild("Animator", 10) then
 		for _, name in { "CarHop", "CarSeat", "CarExitR", "CarExitL", "DoorOpenL", "DoorOpenR", "DoorShutL", "DoorShutR",
-			"DoorPushL", "DoorPushR" } do
+			"DoorPushL", "DoorPushR", "CarEnterL", "CarEnterR", "CarLeaveL", "CarLeaveR", "DoorCloseL", "DoorCloseR",
+			"CarjackL" } do
 			hopClip(humanoid, name)
 		end
 	end
@@ -1502,14 +1539,19 @@ local function carry(root: BasePart, cf: CFrame)
 	root.AssemblyLinearVelocity, root.AssemblyAngularVelocity = Vector3.zero, Vector3.zero
 end
 
-local function hopCarry(character: Model, seat: BasePart, t: number)
+local jackHold = 0 -- os.clock() until which a carjack holds you at the door (DoorBeat "jack"); the way in ends it
+local function hopCarry(character: Model, seat: BasePart, t: number, side: string?)
 	local root = character:FindFirstChild("HumanoidRootPart") :: BasePart?
 	local humanoid = character:FindFirstChildOfClass("Humanoid")
 	if not (root and humanoid) then
 		return
 	end
-	local hop, sit = hopClip(humanoid, "CarHop"), hopClip(humanoid, "CarSeat")
-	for _, n in { "DoorOpenL", "DoorOpenR" } do -- (a door just opened: its clip gives way to the hop, 2026-12-19)
+	jackHold = 0
+	-- through a door: CarEnter, which ends seated; with none the hop, then CarSeat
+	local enter = if side then hopClip(humanoid, "CarEnter" .. string.sub(side, -1)) else nil
+	local hop = enter or hopClip(humanoid, "CarHop")
+	local sit = if enter then nil else hopClip(humanoid, "CarSeat")
+	for _, n in { "DoorOpenL", "DoorOpenR", "CarjackL" } do -- (a door just opened: its clip gives way, 2026-12-19)
 		local open = hopClip(humanoid, n)
 		if open and open.IsPlaying then
 			open:Stop(0.08)
@@ -1520,6 +1562,8 @@ local function hopCarry(character: Model, seat: BasePart, t: number)
 		holdEnd(hop)
 	end
 	local from = root.CFrame
+	local chassis = seat.Parent and seat.Parent:FindFirstChild("Chassis") :: BasePart?
+	local fromRel = if chassis then chassis.CFrame:ToObjectSpace(from) else nil -- (a car still rolling carries it on)
 	local t0 = os.clock()
 	humanoid.PlatformStand = true
 	while character.Parent and seat.Parent and humanoid.Health > 0 and not humanoid.SeatPart do
@@ -1527,13 +1571,22 @@ local function hopCarry(character: Model, seat: BasePart, t: number)
 		if e > t + 0.6 then
 			break -- (held on the seat for the server at most 0.6 s)
 		end
-		local a = math.clamp((e - CROUCH) / (t - CROUCH), 0, 1)
-		local goal = seat.CFrame * CFrame.new(0, 3 - HOP_DIP, 0)
-		carry(root, CFrame.new(arc(from.Position, goal.Position, a, HOP_UP)) * from.Rotation:Lerp(goal.Rotation, ease(a)))
+		if enter then
+			carry(root, CarEntry.enter(if chassis and fromRel then chassis.CFrame * fromRel else from, seat, e))
+		else
+			local a = math.clamp((e - CROUCH) / (t - CROUCH), 0, 1)
+			local goal = seat.CFrame * CFrame.new(0, 3 - HOP_DIP, 0)
+			carry(root, CFrame.new(arc(from.Position, goal.Position, a, HOP_UP)) * from.Rotation:Lerp(goal.Rotation, ease(a)))
+		end
 		RunService.Heartbeat:Wait()
 	end
 	humanoid.PlatformStand = false
-	if humanoid.SeatPart == seat and sit then
+	if enter then
+		-- seated: CarEnter's last frame is the seated pose; it gives way to the seat's own clips
+		task.delay(0.1, function()
+			enter:Stop(0.3)
+		end)
+	elseif humanoid.SeatPart == seat and sit then
 		sit:Play(0.06)
 		if hop then
 			hop:Stop(0.06)
@@ -1546,17 +1599,20 @@ local function hopCarry(character: Model, seat: BasePart, t: number)
 	end
 end
 
-local function exitCarry(character: Model, from: CFrame, out: CFrame, t: number)
+local function exitCarry(character: Model, from: CFrame, out: CFrame, t: number, side: string?)
 	local root = character:FindFirstChild("HumanoidRootPart") :: BasePart?
 	local humanoid = character:FindFirstChildOfClass("Humanoid")
 	if not (root and humanoid) then
 		return
 	end
 	local right = (out.Position - from.Position):Dot(from.RightVector) > 0
-	local track = hopClip(humanoid, if right then "CarExitR" else "CarExitL")
+	-- through a door: CarLeave (stood beside it facing along the car); with none the climb over the side
+	local leave = if side then hopClip(humanoid, "CarLeave" .. string.sub(side, -1)) else nil
+	local track = leave or hopClip(humanoid, if right then "CarExitR" else "CarExitL")
 	if not track then
 		return
 	end
+	local landAt = if leave then CarEntry.LEAVE - 0.3 else LAND -- (CarLeave stands up by its frame 28)
 	-- standing on the ground there (never on a car): the floor under the spot plus the hip height
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
@@ -1570,11 +1626,15 @@ local function exitCarry(character: Model, from: CFrame, out: CFrame, t: number)
 	humanoid.PlatformStand = true
 	while character.Parent and humanoid.Health > 0 and not humanoid.SeatPart do
 		local e = os.clock() - t0
-		if e >= LAND then
+		if e >= landAt then
 			break
 		end
-		local a = math.clamp((e - GRIP) / (LAND - GRIP), 0, 1)
-		carry(root, CFrame.new(arc(from.Position, land.Position, a, 2)) * from.Rotation:Lerp(land.Rotation, ease(a)))
+		if leave then
+			carry(root, CarEntry.leave(from, land, e))
+		else
+			local a = math.clamp((e - GRIP) / (LAND - GRIP), 0, 1)
+			carry(root, CFrame.new(arc(from.Position, land.Position, a, 2)) * from.Rotation:Lerp(land.Rotation, ease(a)))
+		end
 		RunService.Heartbeat:Wait()
 	end
 	if character.Parent and not humanoid.SeatPart then
@@ -1582,7 +1642,7 @@ local function exitCarry(character: Model, from: CFrame, out: CFrame, t: number)
 	end
 	humanoid.PlatformStand = false
 	-- landed: the clip stands up into the idle, unless you move off at once (then your walk or run takes over)
-	local endAt = os.clock() + math.max(0, t - LAND - 0.15)
+	local endAt = os.clock() + math.max(0, t - landAt - 0.15)
 	while track.IsPlaying and os.clock() < endAt and humanoid.MoveDirection.Magnitude < 0.1 and character.Parent do
 		RunService.Heartbeat:Wait()
 	end
@@ -1595,19 +1655,22 @@ task.spawn(function()
 	local seatRemotes = Vehicles:WaitForChild("Remotes")
 	local hopIn = seatRemotes:WaitForChild("HopIn") :: RemoteEvent
 	local hopOut = seatRemotes:WaitForChild("HopOut") :: RemoteEvent
-	hopIn.OnClientEvent:Connect(function(character, seat, t)
+	hopIn.OnClientEvent:Connect(function(character, seat, t, side)
 		if character == player.Character and typeof(seat) == "Instance" and seat:IsA("BasePart") and type(t) == "number" then
-			task.spawn(hopCarry, character, seat, t)
+			task.spawn(hopCarry, character, seat, t, if type(side) == "string" then side else nil)
 		end
 	end)
-	hopOut.OnClientEvent:Connect(function(character, chassis, rel, t)
+	hopOut.OnClientEvent:Connect(function(character, chassis, rel, t, side, seat)
 		if character ~= player.Character or typeof(chassis) ~= "Instance" or not chassis:IsA("BasePart")
 			or typeof(rel) ~= "CFrame" or type(t) ~= "number" then
 			return
 		end
 		local root = character:FindFirstChild("HumanoidRootPart") :: BasePart?
 		if root then
-			task.spawn(exitCarry, character, root.CFrame, chassis.CFrame * rel, t)
+			-- through a door, from seated in the seat (the server let go of it first: the root had dropped into it)
+			local door = type(side) == "string" and typeof(seat) == "Instance" and seat:IsA("BasePart")
+			local from = if door then CarEntry.seated(seat) else root.CFrame
+			task.spawn(exitCarry, character, from, chassis.CFrame * rel, t, if door then side else nil)
 		end
 	end)
 end)
@@ -1622,7 +1685,7 @@ local DOOR_OPEN, DOOR_SWING = 65, 0.35
 local doorAngle: { [Motor6D]: number } = setmetatable({}, { __mode = "k" }) :: any
 RunService.PreRender:Connect(function(dt)
 	for car in watched do
-		for _, side in { "L", "R" } do
+		for _, side in { "L", "R", "RearL", "RearR" } do -- (the rear doors: 2026-12-21 night)
 			local door = car:FindFirstChild("Door" .. side)
 			local motor = door and door:FindFirstChild("DoorHinge" .. side)
 			if motor and motor:IsA("Motor6D") then
@@ -1631,7 +1694,7 @@ RunService.PreRender:Connect(function(dt)
 				if a ~= goal then
 					a = if goal > a then math.min(goal, a + dt / DOOR_SWING) else math.max(goal, a - dt / DOOR_SWING)
 					doorAngle[motor] = a
-					local s = if side == "L" then -1 else 1
+					local s = if string.sub(side, -1) == "L" then -1 else 1
 					motor.Transform = CFrame.Angles(0, math.rad(s * DOOR_OPEN * ease(a)), 0)
 					if side == "L" and (a == 0 or a == 1) then
 						handsOn(car, true) -- (the wheel hands back, or off, as the driver's door settles)
@@ -1648,15 +1711,27 @@ task.spawn(function()
 		local character = player.Character
 		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 		local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
-		if not (character and humanoid and root and typeof(car) == "Instance" and (side == "L" or side == "R")) then
+		if not (character and humanoid and root and typeof(car) == "Instance" and typeof(side) == "string"
+			and (side == "L" or side == "R" or side == "RearL" or side == "RearR")) then
 			return
 		end
-		local name = (if kind == "open" then "DoorOpen" elseif kind == "shut" then "DoorShut" else "DoorPush") .. side
+		-- (a rear door's clips are its side's: it opens the same way. 2026-12-21 night: "close", stood outside after
+		-- CarLeave, DoorClose swings it shut; "jack", Carjack's pull of the driver from the driver's door, stood as "open")
+		local name = (({ open = "DoorOpen", shut = "DoorShut", close = "DoorClose", jack = "Carjack" } :: any)[kind] or "DoorPush")
+			.. string.sub(side, -1)
 		local clip = hopClip(humanoid, name)
 		if clip then
 			clip.Priority = Enum.AnimationPriority.Action4 -- (over the seated clips; the hop's own are Action2)
 		end
-		if kind == "open" then
+		if kind == "close" then
+			-- only still beside the door, on foot (walked off or back in: nothing to reach for)
+			local door = car:FindFirstChild("Door" .. side)
+			if clip and not humanoid.SeatPart and door and door:IsA("BasePart") and (door.Position - root.Position).Magnitude < 7 then
+				clip:Play(0.1)
+			end
+			return
+		end
+		if kind == "open" or kind == "jack" then
 			if clip then
 				clip:Play(0.1) -- (with the step to the door, so it ends as SeatHop's hop starts; ends on the rest pose)
 			end
@@ -1666,7 +1741,7 @@ task.spawn(function()
 				local spot = chassis.CFrame * rel
 				local params = RaycastParams.new()
 				params.FilterType = Enum.RaycastFilterType.Exclude
-				params.FilterDescendantsInstances = { character, carsFolder }
+				params.FilterDescendantsInstances = { character, carsFolder, car } -- (the car: a traffic one is elsewhere)
 				params.RespectCanCollide = true
 				local hit = workspace:Raycast(spot.Position + Vector3.new(0, 4, 0), Vector3.new(0, -12, 0), params)
 				local look = (spot.LookVector * Vector3.new(1, 0, 1)).Unit
@@ -1680,6 +1755,19 @@ task.spawn(function()
 					RunService.Heartbeat:Wait()
 				end
 				carry(root, goal)
+				if kind == "jack" then
+					-- held at the door through the pull, SeatHop's way in next (carried, not anchored: an anchored root
+					-- stops replicating, and other screens saw you frozen at the door well into the way in)
+					jackHold = os.clock() + CarEntry.JACK + 0.5
+					humanoid.PlatformStand = true
+					while os.clock() < jackHold and character.Parent and not humanoid.SeatPart do
+						carry(root, goal)
+						RunService.Heartbeat:Wait()
+					end
+					if jackHold > 0 then -- (ran out with no way in: back on your feet)
+						humanoid.PlatformStand = false
+					end
+				end
 			end
 		elseif clip then
 			for _, n in { "SteerLeft", "SteerRight" } do -- (the arm reaches for the door: off the wheel meanwhile)
@@ -1771,7 +1859,7 @@ local function watchCharacter(character: Model)
 	humanoid.Seated:Connect(function(active, seat)
 		if active and seat and seat:IsA("VehicleSeat") and seat.Name == "DriveSeat" then
 			local car = seat.Parent :: Model
-			if car:GetAttribute("Owner") ~= player.UserId then
+			if Catalog.driverOf(car) ~= player.UserId then -- (their own, or one they stole: Carjack)
 				return
 			end
 			if driving and driving.car == car then

@@ -16,10 +16,17 @@ local function template(key: string): Model?
 	return cars and cars:FindFirstChild(key) :: Model?
 end
 
--- Rims (2026-12-10): a style of the rim pack (Vehicles.Rims) on `car`, scaled to its wheel; "Stock" is the car's own
--- style (attribute RimStyle). Each corner keeps its Motor6D's position; its Offset turns the wheel half round where the
--- style's rim (attribute RimFaces, +X when unset) would face inward. Not while driving: the Chassis reads the wheels
--- when it starts.
+-- Rims (2026-12-10, reworked 2026-12-19): a style of the rim pack (Vehicles.Rims) on `car`; "Stock" is the car's own
+-- style (attribute RimStyle). Until 2026-12-19 a style replaced the whole wheel, and the pack's wheels are nearly all
+-- rim with a hairline of tyre, so a bought rim showed no tyre (developer: "I don't see tyres when I buy new rims").
+-- Now every corner keeps the car's own wheel (its tyre, Motor6D and Offset untouched) and the style is a face
+-- (`<corner>_RimFace`) welded over the wheel's rim pocket: the Sculta wheels cut a pocket of RIM_POCKET x the tyre radius
+-- on the outer face (+X of the wheel part, outward on both sides through the Offset), with a chrome hub standing out of
+-- it to the part's +X edge. The pack rims' spokes sit deep in their barrels, so the face is squashed to RIM_DEPTH x the
+-- tyre radius and its outer edge stands RIM_PROUD past the hub (spokes in front of the hub and the pocket floor, never
+-- coplanar); RIM_FIT x the pocket radius leaves a thin lip of the pocket wall round it. It spins with the wheel.
+-- Massless and without collision, so the Chassis and the crash code see only the wheel.
+local RIM_POCKET, RIM_FIT, RIM_DEPTH, RIM_PROUD = 0.62, 0.97, 0.08, 0.05
 function CarLook.setRims(car: Model, _key: string, rimKey: string)
 	local rims = script.Parent:FindFirstChild("Rims")
 	local own = car:GetAttribute("RimStyle") :: string?
@@ -29,27 +36,33 @@ function CarLook.setRims(car: Model, _key: string, rimKey: string)
 	if not (proto and chassis) then
 		return
 	end
-	local scale = (car:GetAttribute("WheelRadius") :: number? or 1.5) / (proto:GetAttribute("Radius") :: number? or 1.5)
+	local radius = car:GetAttribute("WheelRadius") :: number? or 1.5
+	local scale = radius * RIM_POCKET * RIM_FIT / (proto:GetAttribute("Radius") :: number? or 1.5)
 	for _, n in CORNERS do
 		local motor = chassis:FindFirstChild(n .. "_Tyre") :: Motor6D?
-		local current = motor and motor.Part1 :: MeshPart?
-		if motor and current and (current:GetAttribute("RimStyle") or own) ~= style then
-			local mount = chassis:FindFirstChild(n) :: Attachment?
-			local side = mount and mount:GetAttribute("Side") or (if motor.C0.Position.X < 0 then -1 else 1)
-			local offset = if side * (proto:GetAttribute("RimFaces") or 1) < 0 then CFrame.Angles(0, math.pi, 0) else CFrame.identity
-			motor.C0 = CFrame.new(motor.C0.Position) * offset
-			motor:SetAttribute("Offset", offset)
-			local wheel = proto:Clone()
-			wheel.Name = current.Name
-			wheel.Size = proto.Size * scale
-			wheel.TextureID = current.TextureID
-			wheel:SetAttribute("Radius", nil)
-			wheel:SetAttribute("RimStyle", style)
-			wheel.Anchored = current.Anchored
-			wheel.CFrame = chassis.CFrame * motor.C0 * motor.Transform
-			wheel.Parent = car
-			motor.Part1 = wheel
-			current:Destroy()
+		local wheel = motor and motor.Part1 :: BasePart?
+		local face = car:FindFirstChild(n .. "_RimFace") :: BasePart?
+		if face and (style == own or face:GetAttribute("RimStyle") ~= style) then
+			face:Destroy()
+			face = nil
+		end
+		if wheel and style ~= own and not face then
+			local f = proto:Clone()
+			f.Name = n .. "_RimFace"
+			f.Size = Vector3.new(radius * RIM_DEPTH, proto.Size.Y * scale, proto.Size.Z * scale)
+			f:SetAttribute("Radius", nil)
+			f:SetAttribute("RimStyle", style)
+			f.Massless = true
+			f.CanCollide, f.CanQuery, f.CanTouch = false, false, false
+			f.CastShadow = false
+			f.Anchored = wheel.Anchored
+			f.CollisionGroup = wheel.CollisionGroup
+			f.CFrame = wheel.CFrame * CFrame.new(wheel.Size.X / 2 + RIM_PROUD - f.Size.X / 2, 0, 0)
+			local weld = Instance.new("WeldConstraint")
+			weld.Part0 = wheel
+			weld.Part1 = f
+			weld.Parent = f
+			f.Parent = car
 		end
 	end
 end
@@ -61,6 +74,12 @@ function CarLook.apply(car: Model, key: string, mods: Mods?)
 	if body and spec then
 		local paint = m.paint or "Factory"
 		body.TextureID = Catalog.PAINT_TEXTURE[paint] or (car:GetAttribute("FactoryTexture") :: string? or body.TextureID)
+		for _, side in { "L", "R", "RearL", "RearR" } do -- (2026-12-19: the doors are body panels of their own; rear 12-21)
+			local door = car:FindFirstChild("Door" .. side)
+			if door and door:IsA("MeshPart") then
+				door.TextureID = body.TextureID
+			end
+		end
 	end
 	CarLook.setRims(car, key, m.rim or "Stock")
 	local glow = car:FindFirstChild("Underglow") :: BasePart?

@@ -46,6 +46,7 @@ local CrewTactics = require(script.Parent.CrewTactics) -- (the crew AI pass, 202
 local PlayerRevive = require(script.Parent.PlayerRevive)
 local Rivals = require(ReplicatedStorage.Crew.Rivals)
 local SeatHop = require(ServerScriptService.Vehicles.SeatHop) -- (the front doors, 2026-12-19)
+local CarEntry = require(ReplicatedStorage.Vehicles.CarEntry) -- (the realistic way in and out, 2026-12-21 night)
 
 local CrewService = {}
 CrewService.TEMPLATE = "Offender"
@@ -86,6 +87,7 @@ export type Member = {
 	spawnedGear: string?, -- the gear it came out with (a change brings it back carrying the new one)
 	ai: any?,
 	seat: Seat?,
+	boarding: boolean?, -- (getting into `seat`: sitIn's walk and CarEnter)
 	sitTrack: AnimationTrack?,
 	rideTrack: AnimationTrack?,
 	moving: boolean?,
@@ -196,29 +198,186 @@ local function ownerParts(owner: Player): (BasePart?, Humanoid?)
 	return nil, nil
 end
 
-local function freeSeat(car: Instance): Seat?
+-- Whose turn it is at a door (board): one body through a door at a time.
+local doorUser: { [BasePart]: Member } = setmetatable({}, { __mode = "k" }) :: any
+-- A door in use: another member going through it, someone getting in through it (a seat's HopBy: the owner's hop, a
+-- member's walk), or it stands open (swinging, or someone in it).
+local function doorBusy(car: Instance, door: BasePart, side: string, mine: Seat?, member: Member?): boolean
+	if doorUser[door] and doorUser[door] ~= member then
+		return true
+	end
+	if car:GetAttribute("Door" .. side) then
+		return true
+	end
 	for _, s in car:GetChildren() do
-		if s:IsA("Seat") and s.Occupant == nil then
-			return s
+		if s ~= mine and (s:IsA("Seat") or s:IsA("VehicleSeat")) and s:GetAttribute("HopBy") then
+			local _, _, d = SeatHop.wayIn(s)
+			if d == door then
+				return true
+			end
 		end
 	end
-	return nil
+	return false
 end
 
+-- A free seat (HopBy: someone getting in), the best first (2026-12-22, Play check: two at one door stood in each other,
+-- and both took the back with the front seat empty): its own door free (the front passenger's), then a back seat
+-- through a free front door, then one with no door (a van's back); a door in use after all of those (its turn waits).
+local function freeSeat(car: Instance): Seat?
+	local best, bestRank = nil, math.huge
+	for _, s in car:GetChildren() do
+		if s:IsA("Seat") and s.Occupant == nil and s:GetAttribute("HopBy") == nil then
+			local _, side, door, via = SeatHop.wayIn(s)
+			local rank = if not (door and side) then 2
+				else (if via then 1 else 0) + (if doorBusy(car, door, side, s) then 3 else 0)
+			if rank < bestRank then
+				best, bestRank = s, rank
+			end
+		end
+	end
+	return best
+end
+
+-- Standing height on the ground under `at` beside `car` (the car itself not counted), or nil.
+local function groundBeside(car: Instance, at: Vector3, from: number?): Vector3?
+	refreshIgnore()
+	local ignore = params.FilterDescendantsInstances
+	table.insert(ignore, car)
+	params.FilterDescendantsInstances = ignore
+	local up = from or 4
+	local hit = Workspace:Raycast(at + Vector3.new(0, up, 0), Vector3.new(0, -(up + 30), 0), params)
+	refreshIgnore()
+	return hit and hit.Position + Vector3.new(0, 3, 0)
+end
+
+local function playClip(animator: Animator, id: string?, priority: Enum.AnimationPriority): AnimationTrack?
+	if not id or id == "" then
+		return nil
+	end
+	local anim = Instance.new("Animation")
+	anim.AnimationId = id
+	local ok, track = pcall(animator.LoadAnimation, animator, anim)
+	if not ok then
+		return nil
+	end
+	track.Priority = priority
+	track.Looped = false
+	track:Play(0.1)
+	return track
+end
+
+-- Is the owner in `car`, or getting into it (SeatHop.boarding)?
+local function ownerIn(member: Member, car: Instance): boolean
+	local _, ownerHum = ownerParts(member.owner)
+	local seat = (ownerHum and ownerHum.SeatPart) or SeatHop.boarding[member.owner]
+	return seat ~= nil and seat.Parent == car
+end
+
+-- The realistic way in (2026-12-21 night, developer: "Apply the same for crew (shared animation)"): walked to the seat's
+-- door (WALK_MAX s at most), stood at it facing the car, the door swung open, CarEnter<side> while the server carries it
+-- along Vehicles.CarEntry's path onto the seat. False when it gave up (the owner left, the car drove off first).
+CrewService.WALK_MAX = 3
+CrewService.DOOR_WAIT = 3 -- s more a member waits its turn at a door in use
+local function board(member: Member, ai: any, seat: Seat): boolean
+	local car, side, door = SeatHop.wayIn(seat)
+	local chassis = car and car:FindFirstChild("Chassis") :: BasePart?
+	local animator = ai.humanoid:FindFirstChildOfClass("Animator")
+	if not (car and side and door and chassis and animator) or chassis.AssemblyLinearVelocity.Magnitude > 6 then
+		ai.character:PivotTo(seat.CFrame + Vector3.new(0, 2, 0)) -- (no door, or the car already moving: straight in)
+		return true
+	end
+	local standRel = SeatHop.standAt(chassis, door, side)
+	local t0 = os.clock()
+	-- to the door's stand spot; while someone else is at that door (the owner getting in, another member), a step back
+	-- from it, its turn after (DOOR_WAIT s at most: then it goes anyway)
+	while os.clock() - t0 < CrewService.WALK_MAX + CrewService.DOOR_WAIT do
+		if ai.destroyed or not car.Parent or not ownerIn(member, car) then
+			return false
+		end
+		local busy = doorBusy(car, door, side, seat, member) and os.clock() - t0 < CrewService.WALK_MAX + CrewService.DOOR_WAIT - 0.2
+		local stand = chassis.CFrame * standRel
+		if chassis.AssemblyLinearVelocity.Magnitude > 6 or (not busy and (os.clock() - t0 >= CrewService.WALK_MAX
+			or ((stand.Position - ai.rootPart.Position) * Vector3.new(1, 0, 1)).Magnitude < 1.5)) then
+			break
+		end
+		ai.moveLockUntil = os.clock() + 1
+		ai.humanoid:MoveTo((if busy then stand * CFrame.new(0, 0, 2.5) else stand).Position) -- (+Z: away from the car)
+		task.wait(0.15)
+	end
+	doorUser[door] = member
+	if ai.destroyed or not car.Parent or seat.Occupant then
+		if doorUser[door] == member then
+			doorUser[door] = nil
+		end
+		return false
+	end
+	-- (the rest of the way set at once: a walk that took too long, or the car rolling off)
+	local stand = chassis.CFrame * standRel
+	local at = groundBeside(car, stand.Position) or (stand.Position + Vector3.new(0, 3, 0))
+	local fromRel = chassis.CFrame:ToObjectSpace(CFrame.new(at) * stand.Rotation)
+	SeatHop.swingDoor(car, side, true)
+	ai.moveLockUntil = os.clock() + CarEntry.ENTER + 1
+	local enter = playClip(animator, Catalog.SEAT_CLIPS["CarEnter" .. SeatHop.sideOf(side)], Enum.AnimationPriority.Action4)
+	local done = false
+	SeatHop.carry(ai.character, CarEntry.ENTER, function(e)
+		return CarEntry.enter(chassis.CFrame * fromRel, seat, e)
+	end, function()
+		done = true
+	end)
+	while not done and not ai.destroyed and ai.character.Parent do
+		task.wait()
+	end
+	if doorUser[door] == member then
+		doorUser[door] = nil
+	end
+	if enter then
+		task.delay(0.15, function()
+			enter:Stop(0.3) -- (into the seated pose and the sit loop)
+		end)
+	end
+	-- (the seat may have taken it already: a Seat sits a body that touches it, and the carry ends on it. 2026-12-22 Play
+	-- check: counted as a failed way in, the member sat on unknown to the crew, then boarded again welded in, flinging
+	-- the car)
+	return not ai.destroyed and (seat.Occupant == nil or seat.Occupant == ai.humanoid) and seat:IsDescendantOf(Workspace)
+end
+
+local seated: (Member, any, Seat) -> ()
 local function sitIn(member: Member, ai: any, seat: Seat)
 	ai:_stopMoving()
 	ai:_releaseFacing()
-	ai.character:PivotTo(seat.CFrame + Vector3.new(0, 2, 0))
-	seat:Sit(ai.humanoid)
 	member.seat = seat
+	member.boarding = true
+	seat:SetAttribute("HopBy", -member.index) -- (nobody else takes it meanwhile)
+	task.spawn(function()
+		local ok = board(member, ai, seat)
+		seat:SetAttribute("HopBy", nil)
+		member.boarding = nil
+		if not ok or member.seat ~= seat or ai.destroyed then
+			if member.seat == seat then
+				member.seat = nil
+			end
+			local doorCar, doorSide = SeatHop.wayIn(seat)
+			if doorCar and doorSide then
+				SeatHop.swingDoor(doorCar, doorSide, false)
+			end
+			return
+		end
+		seated(member, ai, seat)
+	end)
+end
+
+-- Sat in `seat` (sitIn, after the way in): welded, the door pulled shut, the sit and ride loops.
+seated = function(member: Member, ai: any, seat: Seat)
+	seat:Sit(ai.humanoid)
 	ai.moveLockUntil = os.clock() + CrewService.TICK * 2
 	local animator = ai.humanoid:FindFirstChildOfClass("Animator")
 	-- (2026-12-19) a front seat: its door swung open as it gets in, then pulled shut from the seat (DoorShut<side>)
-	local doorCar, doorSide = SeatHop.doorFor(seat)
+	local doorCar, doorSide, _, via = SeatHop.wayIn(seat)
 	if doorCar and doorSide then
 		SeatHop.swingDoor(doorCar, doorSide, true)
 		SeatHop.swingDoor(doorCar, doorSide, false, 0.25 + SeatHop.SHUT_AT)
-		local id = animator and Catalog.SEAT_CLIPS["DoorShut" .. doorSide]
+		-- (a back seat's arm does not reach the front door: it swings shut alone)
+		local id = animator and not via and Catalog.SEAT_CLIPS["DoorShut" .. SeatHop.sideOf(doorSide)]
 		if animator and id then
 			task.delay(0.25, function()
 				if member.seat ~= seat or ai.destroyed then
@@ -275,25 +434,26 @@ end
 -- evening, developer: "When I leav ethe car, my crew can't leave"): the driver's device simulates the whole car with the
 -- member welded in, so the server's Sit = false and a jump never let go of the seat.
 local function getOut(member: Member, ai: any?)
-	if member.rideTrack then
-		member.rideTrack:Stop(0.2)
-		member.rideTrack = nil
-	end
-	if member.sitTrack then
-		member.sitTrack:Stop(0.2)
-		member.sitTrack = nil
+	local sitTrack, rideTrack = member.sitTrack, member.rideTrack
+	member.sitTrack, member.rideTrack = nil, nil
+	local function stopSeatTracks()
+		if rideTrack then
+			rideTrack:Stop(0.2)
+		end
+		if sitTrack then
+			sitTrack:Stop(0.2)
+		end
 	end
 	local seat = member.seat
 	if not seat then
+		stopSeatTracks()
 		return
 	end
 	member.seat = nil
-	-- (2026-12-19) a front seat's door swings open as it gets out and shuts behind it
-	local doorCar, doorSide = SeatHop.doorFor(seat)
-	if doorCar and doorSide then
-		SeatHop.swingDoor(doorCar, doorSide, true)
-		SeatHop.swingDoor(doorCar, doorSide, false, 0.9)
-	end
+	local doorCar, doorSide, door, via = SeatHop.wayIn(seat)
+	local chassis = doorCar and doorCar:FindFirstChild("Chassis") :: BasePart?
+	local live = ai ~= nil and not ai.destroyed and ai.humanoid.Health > 0
+	local animator = live and ai.humanoid:FindFirstChildOfClass("Animator")
 	if ai and not ai.destroyed then
 		for _, weld in seat:GetChildren() do
 			if weld:IsA("Weld") and weld.Name == "SeatWeld" and weld.Part1 and weld.Part1:IsDescendantOf(ai.character) then
@@ -301,13 +461,8 @@ local function getOut(member: Member, ai: any?)
 			end
 		end
 		ai.humanoid.Sit = false
-		local at = besideCar(seat)
-		if at then
-			ai.character:PivotTo(CFrame.new(at) * (ai.rootPart.CFrame - ai.rootPart.Position))
-		else
-			ai.humanoid.Jump = true
-		end
-		ai.moveLockUntil = 0
+	end
+	local function serverOwns()
 		task.delay(0.5, function()
 			if ai.destroyed or ai.humanoid.SeatPart then
 				return -- (still welded to the car: setting the owner would take the car off its driver)
@@ -318,6 +473,55 @@ local function getOut(member: Member, ai: any?)
 				end
 			end
 		end)
+	end
+	if ai and animator and doorCar and doorSide and door and chassis then
+		-- (2026-12-21 night, "Apply the same for crew (shared animation)") the realistic way out: the door pushed open from
+		-- the seat (DoorPush), CarLeave while carried out to standing beside it facing along the car, DoorClose behind it
+		local side = SeatHop.sideOf(doorSide)
+		local seatedRel = chassis.CFrame:ToObjectSpace(CarEntry.seated(seat))
+		local out = chassis.CFrame * SeatHop.outAt(chassis, seat, door, doorSide, via)
+		local at = groundBeside(doorCar, out.Position) or (out.Position + Vector3.new(0, 1, 0))
+		local landRel = chassis.CFrame:ToObjectSpace(CFrame.new(at) * out.Rotation)
+		ai.moveLockUntil = os.clock() + SeatHop.PUSH + CarEntry.LEAVE + 0.6
+		playClip(animator, Catalog.SEAT_CLIPS["DoorPush" .. side], Enum.AnimationPriority.Action4)
+		SeatHop.swingDoor(doorCar, doorSide, true, SeatHop.PUSH_AT)
+		task.delay(SeatHop.PUSH, function()
+			stopSeatTracks()
+			if not ai.destroyed then
+				playClip(animator, Catalog.SEAT_CLIPS["CarLeave" .. side], Enum.AnimationPriority.Action4)
+			end
+		end)
+		SeatHop.carry(ai.character, SeatHop.PUSH + CarEntry.LEAVE, function(e)
+			local from = chassis.CFrame * seatedRel
+			if e < SeatHop.PUSH then
+				return from
+			end
+			return CarEntry.leave(from, chassis.CFrame * landRel, e - SeatHop.PUSH)
+		end, function()
+			if not ai.destroyed then
+				playClip(animator, Catalog.SEAT_CLIPS["DoorClose" .. side], Enum.AnimationPriority.Action4)
+				ai.moveLockUntil = os.clock() + 0.3
+			end
+			SeatHop.swingDoor(doorCar, doorSide, false, CarEntry.CLOSE_AT)
+			serverOwns()
+		end)
+		return
+	end
+	-- no door (or no body to move): out beside the car at once, as before
+	stopSeatTracks()
+	if doorCar and doorSide then
+		SeatHop.swingDoor(doorCar, doorSide, true)
+		SeatHop.swingDoor(doorCar, doorSide, false, 0.9)
+	end
+	if ai and not ai.destroyed then
+		local at = besideCar(seat)
+		if at then
+			ai.character:PivotTo(CFrame.new(at) * (ai.rootPart.CFrame - ai.rootPart.Position))
+		else
+			ai.humanoid.Jump = true
+		end
+		ai.moveLockUntil = 0
+		serverOwns()
 	end
 end
 
@@ -442,9 +646,19 @@ local function follow(member: Member, ai: any, now: number)
 		return
 	end
 	local root = ai.rootPart :: BasePart
-	local seatPart = ownerHum.SeatPart
+	-- (2026-12-21 night) the owner seated, or getting in: the crew get in with them, each at its own door
+	local seatPart = ownerHum.SeatPart or SeatHop.boarding[member.owner]
 	local car = seatPart and seatPart.Parent
 	if car and car:FindFirstChild("DriveSeat") then
+		local sitting = ai.humanoid.SeatPart
+		if sitting then
+			-- in a seat the crew did not count (a Seat takes a body that touches it): in, as it is
+			if sitting.Parent == car and sitting:IsA("Seat") then
+				member.seat = sitting
+				seated(member, ai, sitting)
+			end
+			return
+		end
 		local seat = freeSeat(car)
 		if seat and (seat.Position - root.Position).Magnitude <= CrewService.SEAT_REACH then
 			sitIn(member, ai, seat)
@@ -1531,7 +1745,11 @@ local function tick(member: Member, EnemyAI: any)
 	local ownerRoot, ownerHum = ownerParts(member.owner)
 	local post = postOf(member)
 	if member.seat then
-		local ownerSeat = ownerHum and ownerHum.SeatPart
+		if member.boarding then
+			ai.moveLockUntil = os.clock() + CrewService.TICK * 2 -- (getting in: sitIn's walk and CarEnter)
+			return
+		end
+		local ownerSeat = (ownerHum and ownerHum.SeatPart) or SeatHop.boarding[member.owner] -- (sat before the owner: stays)
 		if not ownerSeat or ownerSeat.Parent ~= member.seat.Parent or ai.humanoid.SeatPart ~= member.seat then
 			getOut(member, ai)
 		else

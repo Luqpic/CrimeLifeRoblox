@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, crew, npc-ai, enemies]
-updated: 2026-12-19
+updated: 2026-12-22
 sources: ["[[2026-12-09 AI Combat Speed Movement Spectacle]]", "[[2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]", "[[2026-12-06 Crew B2 One Follower]]", "[[2026-12-06 Crew B3 Roster and Recruit Crate]]", "[[2026-12-06 Crew B4 Crew Menu]]", "[[2026-12-06 Crew B5 Training and Upgrades]]", "[[2026-12-06 Crew B6 Characters Looks Traits Abilities]]", "[[2026-12-07 Crew Icons]]", "[[2026-12-07 Night Real Names Idles Props Police Crew Polish]]", "[[Crew Roster Plan]]", "[[2026-12-09 Crew Weapon Animations]]", "CrimeLifeRoblox/CityScripts/ServerScriptService.Crew.CrewService.luau", "CrimeLifeRoblox/CityScripts/ServerScriptService.Crew.WeaponAnims.luau"]
 ---
 
@@ -281,3 +281,6 @@ Crew members take wounds, the limp, the aim penalty and the pain faces, but neve
 - **Passive** (`CrewService`, picker "Mirror you + any threat"): no fight, target, standoff or threat to the side and the owner holding no weapon (a Tool with the Blaster damage attribute: `CrewService._ownerArmed`): the weapon stays away walking too (`relax` and the tick's own `setHolstered`); robbing, finishing and falling back are never passive.
 - **Calm walks:** `Crew.Config.CALM_WALK` (45, `Blender/_skill/CrimeLife/Civilians/crew_walk_clips.py`: 15 styles, each member's own changes, a fixed spread), set as `AnimWalkCalm` at spawn; EnemyAI walks it while holstered, up to 23.2 studs/s, so it shows at the owner's pace.
 - **Doors:** a member sitting in a front seat swings that door open and pulls it shut (DoorShut); getting out, the door opens and shuts behind. [[70 Batches/2026-12-19 Bug Round Tackle Cuffs Carry Crew Passive Car Doors|2026-12-19 Bug Round Tackle Cuffs Carry Crew Passive Car Doors]]
+
+## Through the doors, taking turns (2026-12-22)
+- Members get in and out with the player's clips (CarEnter, CarLeave, DoorClose) through `SeatHop.wayIn`'s door; a back seat of a two-door body through the front door on its side. `freeSeat` ranks: own free door 0, a back seat through a free front door 1, no door 2, +3 when the door is busy (`doorBusy`: another member at it, the `Door<side>` open, or a seat sharing the door being hopped into). A member waits 2.5 studs back from a busy door (up to `DOOR_WAIT` 3 s more). A member that the Seat auto-sat at the end of its carry counts as seated (`board` accepts its own occupancy; `follow` adopts a member found in a seat of the boss's car). [[70 Batches/2026-12-22 Carjack Realistic Car Entry Rear Doors Roll HD Deep Thuds NPC Car Damage|2026-12-22 Carjack Realistic Car Entry Rear Doors Roll HD Deep Thuds NPC Car Damage]]
