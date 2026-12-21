@@ -137,6 +137,9 @@ function Downed.start(model: Model, from: Vector3?, onUp: (() -> ())?): boolean
 	states[model] = state
 	model:SetAttribute(Downed.ATTRIBUTE, true)
 	model:SetAttribute("WasDowned", true)
+	pcall(function() -- (2026-12-21 evening; developer: "Add VFX during the transition to crawl") the body hits the floor
+		require(ReplicatedStorage.Combat.AnimeFX).at(root.Position - Vector3.new(0, 2, 0), "CrawlDown", nil, 4)
+	end)
 	humanoid.Health = math.min(humanoid.Health, Downed.LAST_HEALTH)
 	root:SetAttribute("StunnedUntil", math.max(root:GetAttribute("StunnedUntil") or 0, os.clock() + Downed.CRAWL_TIME + LAND_WAIT))
 	humanoid.Died:Once(function()

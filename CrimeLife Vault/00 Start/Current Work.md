@@ -1,7 +1,7 @@
 ---
 type: reference
 tags: [start, in-progress]
-updated: 2026-12-20
+updated: 2026-12-21
 sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs Combat Stealth Gacha]]"]
 ---
 
@@ -9,6 +9,17 @@ sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs 
 
 **Read this first after a context compaction.** It holds the request in progress, every answer the developer gave, what is done and what is next. Update it after each step. When a part is finished, it moves to a batch note in `70 Batches/` and the line here says so.
 
+
+## Request (2026-12-21, evening): torso wind lines, roll, crawl, ground marks, hydrant, petrol, fire sound, crate suck, finishers. DONE, saved (local file)
+Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-21 Torso Wind Roll Crawl Ground Marks Hydrant Petrol Fire Sound Crate Suck Finishers|prompt]]. Local file (Studio a8a7e337 after Studio restarted itself; was b5b56602); Claude saves after each verified part; never published.
+- [x] 1. Sprint white lines from the whole torso, dust at the legs smaller; roll VFX stronger (torso wind + swirl).
+- [x] 2. Crawl transition VFX (NPC Downed.start, player PlayerRevive down).
+- [x] 3. Ground marks after a car blows: on the ground, never on the car.
+- [x] 4. Hydrant geyser 8 s (car knock or shot), launches people; petrol pump explosion (hurts, burns, 60 s wreck).
+- [x] 5. Fire sounds (molotov, car fire, pump fire).
+- [x] 6. Crate: suction of air particles + anime lines behind while it shakes; festive explosion by rarity.
+- [x] 7. Finisher VFX per move, start flash, killing-blow burst + impact frame.
+- [x] 8. Tests (573 / 576, 3 known), Play checks, vault, commit, push, report. Batch: [[70 Batches/2026-12-21 Torso Wind Roll Crawl Hydrant Petrol Fire Sound Crate Finisher VFX|2026-12-21 Torso Wind Roll Crawl Hydrant Petrol Fire Sound Crate Finisher VFX]]
 
 ## Request (2026-12-21, later): anime VFX hooks, Store mix, crate unboxing, gore, bigger fire and explosions, robbery. DONE, saved (local file)
 Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-21 Anime VFX Hooks Store Mix Crates Gore Bigger Fire Robbery|2026-12-21 Anime VFX Hooks Store Mix Crates Gore Bigger Fire Robbery]]. Local file `Crimelife city .rbxl` (Studio 8918f2f9); Claude saves after each verified section; never published.

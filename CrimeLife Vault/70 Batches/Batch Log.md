@@ -1,7 +1,7 @@
 ---
 type: moc
 tags: [batch, moc]
-updated: 2026-12-19
+updated: 2026-12-21
 sources: ["git log of Luqpic/CrimeLifeRoblox"]
 ---
 
@@ -13,6 +13,7 @@ Before 2026-11-14 every change was a change log (`FPSSystem/*.md`, `RobberySyste
 
 | Date | Place | Batch | What |
 |---|---|---|---|
+| 2026-12-21 | City (local file, **saved by Claude**) | [[70 Batches/2026-12-21 Torso Wind Roll Crawl Hydrant Petrol Fire Sound Crate Finisher VFX|2026-12-21 Torso Wind Roll Crawl Hydrant Petrol Fire Sound Crate Finisher VFX]] | Sprint lines from the whole torso, small heel dust; bigger roll; crawl-down burst; scorch marks on the ground; hydrant geyser (8 s, throws people) and petrol pump blast (hurts, burns, 60 s); fire and water loop sounds; crate suction, focus lines, rarity fireworks; each finisher's own blows, start lines, kill burst + impact frame; 2 Unreal sheets; tests 573 / 576 |
 | 2026-12-21 | City (local file, **saved by Claude**) | [[70 Batches/2026-12-21 Sprint Wake and Roll Swirl VFX|2026-12-21 Sprint Wake and Roll Swirl VFX]] (follow-up) | The sprint-start and roll dust puffs put back (developer: "No, add that puff back"), the wake and swirl kept |
 | 2026-12-21 | City (local file, **saved by Claude**) | [[70 Batches/2026-12-21 Sprint Wake and Roll Swirl VFX|2026-12-21 Sprint Wake and Roll Swirl VFX]] | Sprint wake (wind streaks and arcs from the heels, on while sprinting at speed) and roll swirl (wind spiral and dust) on every player and NPC roll; the old sprint/roll dust puffs removed; 2 Unreal sheets; tests 572 / 575 |
 | 2026-12-21 | City (local file, **saved by Claude**) | [[70 Batches/2026-12-21 Anime VFX Store Mix Bigger Fire Gore Crates Robbery Fades|2026-12-21 Anime VFX Store Mix Bigger Fire Gore Crates Robbery Fades]] | Creator Store layers under the Unreal ones (`VFX.Store`, 90 script-free emitters, 3 packs); explosions 2.5x with a smoke column, fire 2x; gore spurts / bursts / decap (Gore off respected); crate charge, burst, beam, gold rain; 13 robbery moments; the 21 remaining hooks; every particle fades in and out (476 placed + script-built + AnimeFX); tests 571 / 575 (4 known) |

@@ -203,6 +203,29 @@ local function sound(id: string, parent: Instance, volume: number, speed: number
 	Debris:AddItem(s, 4)
 end
 
+-- (2026-12-21 evening; picker "Each move its own effect") the move's own blow recipe (Combat.AnimeFX.FINISHER by name) on
+-- the i-th blow; the killing blow adds FinisherKill and an impact frame on the finisher's screen
+local function moveFx(model: Model, moveName: string, i: number, last: boolean, finisher: Player?, onBack: boolean?)
+	local AnimeFX = require(ReplicatedStorage:WaitForChild("Combat"):WaitForChild("AnimeFX"))
+	local spec = AnimeFX.FINISHER[moveName]
+	local part = model:FindFirstChild(if onBack then "UpperTorso" else "Head") :: BasePart?
+	local cam = workspace.CurrentCamera
+	if not (spec and part and cam) then
+		return
+	end
+	local face = CFrame.lookAt(part.Position, cam.CFrame.Position)
+	local recipe = (spec.blows and spec.blows[i]) or spec.blow
+	if recipe then
+		AnimeFX.burst(recipe, face, nil, if last then 6 else 4.5)
+	end
+	if last then
+		AnimeFX.burst("FinisherKill", face, nil, 6)
+		if finisher == player then
+			AnimeFX.impactFrame()
+		end
+	end
+end
+
 local function impact(model: Model, heavy: boolean, soundId: string, finisher: Player?, onBack: boolean?)
 	-- (a stomp lands on the back: the torso; every other finisher's blows on the crown)
 	local head = model:FindFirstChild(if onBack then "UpperTorso" else "Head") :: BasePart?
@@ -491,6 +514,11 @@ local function begin(model: Model, seconds: number, stomp: boolean?)
 	if not (root and enemyRoot) then
 		return
 	end
+	do -- (2026-12-21 evening) the finisher starts: a charge and ring on you, focus lines round the screen
+		local AnimeFX = require(ReplicatedStorage:WaitForChild("Combat"):WaitForChild("AnimeFX"))
+		AnimeFX.burst("FinisherStart", CFrame.new(root.Position), nil, 6)
+		AnimeFX.focusLines(0.7, Color3.new(1, 1, 1))
+	end
 	-- the player's weapon side if the view is clear there, else the other side, else closer in
 	local mid = (root.Position + enemyRoot.Position) / 2 + Vector3.new(0, 1.2, 0)
 	local s: any = { model = model, started = os.clock(), length = seconds, side = 1, reach = 1 }
@@ -583,7 +611,7 @@ local function playMove(model: Model, finisher: Player?, key: any, hitId: string
 		table.insert(events, { cue[1], "cue", cue })
 	end
 	for i, frame in move.impacts do
-		table.insert(events, { frame, "impact", i == #move.impacts })
+		table.insert(events, { frame, "impact", i == #move.impacts, i })
 	end
 	if finisher == player then
 		table.insert(events, { last, "stamp" })
@@ -622,6 +650,7 @@ local function playMove(model: Model, finisher: Player?, key: any, hitId: string
 			end
 		elseif event[2] == "impact" then
 			impact(model, event[3], "", finisher, stomp)
+			moveFx(model, move.name, event[4], event[3], finisher, stomp)
 		else
 			stamp(move.name)
 		end

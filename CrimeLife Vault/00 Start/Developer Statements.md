@@ -376,6 +376,10 @@ The full wording of each request is in [[Original Prompts]]; every picker answer
 - "No, add that puff back." (the sprint and roll dust puffs; the new wake and swirl stay) [[70 Batches/2026-12-21 Sprint Wake and Roll Swirl VFX|2026-12-21 Sprint Wake and Roll Swirl VFX]] [[90 Reference/Original Prompts/Tycoon/2026-12-21 Sprint and Roll Puff Back|prompt]]
 
 
+
+## Torso lines, world hazards, crate, finishers (2026-12-21, evening)
+- "attach it from his whole torso, no this legs, leav ethe dust from his legs and mak eteh dust small"; "Add VFX for rolling as well"; "Add VFX during the transition to crawl"; "the land marks on it would float midair, I want it to stick on the ground"; "water coming out of the ground when you knock or shoot over a fire hydraulant, or an explosion when you shoot a petrol station"; "Add Sounds to fire raging"; the crate: "it sucks so much air particles with anime lines in the background and a huge festive eplosion depending on rarity"; "Add VFX for finishers". Pickers: "Hurts + pump wrecked 60 s"; "Geyser 8 s, launches people"; "Each move its own effect". [[70 Batches/2026-12-21 Torso Wind Roll Crawl Hydrant Petrol Fire Sound Crate Finisher VFX|2026-12-21 Torso Wind Roll Crawl Hydrant Petrol Fire Sound Crate Finisher VFX]] [[90 Reference/Original Prompts/Tycoon/2026-12-21 Torso Wind Roll Crawl Ground Marks Hydrant Petrol Fire Sound Crate Suck Finishers|prompt]]
+
 ## Player text and content
 - No dash as punctuation in player text (OBT rule, 2026-10-25, carried over). [[Player-Facing Text]]
 - Keep blood non-realistic; ask before anything that could raise the maturity label. [[Content Maturity Rules]] (2026-12-17: stylised purple gore on NPCs chosen, with a Gore setting.)

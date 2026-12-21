@@ -468,6 +468,10 @@ function CrateStage.play(results: { any }, crateName: string, cancelled: () -> b
 	local crateAt = at(Vector3.new(0, 3, 0))
 	if body then
 		AnimeFX.burst("CrateCharge", CFrame.new(body.Position), bestColor, 6)
+		-- (2026-12-21 evening; developer: "when the chest is shaking ... it sucks so much air particles with anime lines in
+		-- the background") air rushing into the crate while it shakes, manga focus lines round the screen
+		AnimeFX.suck(body.Position, 14, bestColor, 1.25)
+		AnimeFX.focusLines(1.35, Color3.new(1, 1, 1))
 	end
 	if body and lid then
 		local bodyRest, lidRest = body.CFrame, lid.CFrame
@@ -510,6 +514,23 @@ function CrateStage.play(results: { any }, crateName: string, cancelled: () -> b
 	if bestRank >= 4 then
 		AnimeFX.burst("GoldRain", CFrame.new(crateAt + Vector3.new(0, 14, 0)), nil, 10)
 		UiParticles.flash(screenPoint(crateAt), "GlowSoft", GOLD, 200, 1400, 0.5)
+	end
+	-- the festive explosion by rarity (developer: "a huge festive explosion depending on rarity"): more, bigger and higher
+	-- fireworks the rarer the best roll; Epic and up an impact frame
+	do
+		local festive = ({ { 2, 6 }, { 4, 8 }, { 6, 10 }, { 9, 13 } })[math.clamp(bestRank, 1, 4)]
+		local palette = { bestColor, Color3.fromRGB(255, 255, 255), Color3.fromRGB(255, 210, 80), Color3.fromRGB(120, 220, 255),
+			Color3.fromRGB(255, 120, 200) }
+		for i = 1, festive[1] do
+			task.delay((i - 1) * 0.12, function()
+				local spot = crateAt + Vector3.new(math.random(-10, 10), 4 + math.random() * (4 + bestRank * 2), math.random(-6, 6))
+				AnimeFX.burst("Firework", CFrame.lookAt(spot, workspace.CurrentCamera.CFrame.Position),
+					palette[(i - 1) % #palette + 1], festive[2])
+			end)
+		end
+		if bestRank >= 3 then
+			AnimeFX.impactFrame()
+		end
 	end
 	flash.Color = GOLD
 	flash.Brightness = 12

@@ -47,6 +47,11 @@ function Knockables.down(obj: Instance, dir: Vector3): boolean
 	down[obj] = was
 	obj:SetAttribute("KnockDir", flat)
 	obj:SetAttribute("KnockAt", workspace:GetServerTimeNow())
+	if string.find(string.lower(obj.Name), "hydrant") then -- (2026-12-21 evening) a knocked hydrant bursts: a water geyser
+		task.spawn(function()
+			require(game:GetService("ServerScriptService").Vehicles.WorldHazards).hydrant(obj)
+		end)
+	end
 	task.delay(Knockables.BACK, function()
 		if not obj.Parent then
 			down[obj] = nil

@@ -183,3 +183,7 @@ The Explosion sheet (115996111330046) never loaded, while the six sheets uploade
 
 ### PreloadAsync on id strings, hit again
 - The 2026-12-09 entry above: the new module first preloaded bare id strings and logged "Asset type does not match" for all 61. Preload Sound instances. [[70 Batches/2026-12-17 Gore Sensitivity Gore Sounds Combat Audio Overhaul|2026-12-17 Gore Sensitivity Gore Sounds Combat Audio Overhaul]]
+
+### upload_image answers 401 "User is not authenticated" after Studio has been open long
+- **Symptom:** both sheet uploads failed with 401 in Play and in Edit; Studio then restarted itself and the reopened instance (new studio id) uploaded at once.
+- **Fix:** if an upload answers 401, check `list_roblox_studios` for a new instance; a freshly opened Studio signs in again. Re-check the place's scripts by length before pushing (the restart kept the last save). [[70 Batches/2026-12-21 Torso Wind Roll Crawl Hydrant Petrol Fire Sound Crate Finisher VFX|2026-12-21 Torso Wind Roll Crawl Hydrant Petrol Fire Sound Crate Finisher VFX]]

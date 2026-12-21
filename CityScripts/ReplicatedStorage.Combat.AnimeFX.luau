@@ -57,6 +57,8 @@ AnimeFX.SHEETS = {
 	USmokeColumn = "rbxassetid://123468388217132",
 	USprintWake = "rbxassetid://80199750886067",
 	URollSwirl = "rbxassetid://119318175747859",
+	UFocusLines = "rbxassetid://106444498606683", -- (2026-12-21 evening) manga focus lines, tintable, loops
+	UGeyser = "rbxassetid://122224327995803", -- (2026-12-21 evening) a toon water column, baked colours, loops
 	UGas = "rbxassetid://118586622214589",
 	UHex = "rbxassetid://119053656143460",
 	UHitBlood = "rbxassetid://99853013722312",
@@ -129,6 +131,48 @@ local INK = Color3.fromRGB(10, 9, 14)
 
 local function C(r: number, g: number, b: number): Color3
 	return Color3.fromRGB(r, g, b)
+end
+
+-- Looping sounds (2026-12-21 evening; developer: "Add Sounds to fire raging"): Creator Store audio, fetch Success in Play.
+AnimeFX.SOUND = {
+	FireBig = "rbxassetid://2787093357", -- "forest fire" (43.6 s): a car, a pump
+	FireSmall = "rbxassetid://122433901600398", -- "Bash fire loop" (6.7 s): a molotov
+	Water = "rbxassetid://9120552550", -- "Waterfall Steady Stream" (27 s): a hydrant geyser
+}
+-- Server or client: a looping sound on `parent` for `seconds` (nil: until stopped), faded in and out, heard 120 studs.
+-- Returns the Sound (Stop it with AnimeFX.stopLoop).
+function AnimeFX.loop(parent: Instance, name: string, volume: number, seconds: number?): Sound?
+	local id = AnimeFX.SOUND[name]
+	if not id then
+		return nil
+	end
+	local snd = Instance.new("Sound")
+	snd.Name = "AnimeFXLoop" .. name
+	snd.SoundId = id
+	snd.Looped = true
+	snd.Volume = 0
+	snd.RollOffMode = Enum.RollOffMode.InverseTapered
+	snd.RollOffMinDistance, snd.RollOffMaxDistance = 12, 120
+	local group = game:GetService("SoundService"):FindFirstChild("Main")
+	group = group and group:FindFirstChild("Ambience")
+	if group and group:IsA("SoundGroup") then
+		snd.SoundGroup = group
+	end
+	snd.Parent = parent
+	snd:Play()
+	TweenService:Create(snd, TweenInfo.new(0.6), { Volume = volume }):Play()
+	if seconds then
+		task.delay(seconds, function()
+			AnimeFX.stopLoop(snd)
+		end)
+	end
+	return snd
+end
+function AnimeFX.stopLoop(snd: Sound?)
+	if snd and snd.Parent then
+		TweenService:Create(snd, TweenInfo.new(0.8), { Volume = 0 }):Play()
+		Debris:AddItem(snd, 0.9)
+	end
 end
 
 -- Every particle fades in and out (developer, 2026-12-21: "ensure all VFX and particles fade in and out. Keep it
@@ -669,12 +713,112 @@ R.LandHard = {
 }
 -- Sprint and roll (developer, 2026-12-21: "Give a sprinting VFX, replace the trail. Same as rolling as well"): the wake is
 -- a running emitter AnimeFX.start keeps on each sprinting player (SPRINT_*); a roll plays R.Roll on the body.
-R.Roll = {
-	{ sheet = "URollSwirl", count = 1, size = 1, life = 0.6, light = 0.4, bright = 1.4, spin = 160, z = 1, lock = true },
-	{ sheet = "UDust", count = 1, size = 1.3, life = 0.55, colour = C(205, 185, 150), z = 0.5 },
-	{ sheet = "UStreak", still = true, count = 5, size = 0.2, life = 0.3, speed = 14, spread = 25, dir = Enum.NormalId.Back,
+R.Roll = { -- (2026-12-21 evening, "Add VFX for rolling as well": bigger, with wind lines; the torso wake also fires)
+	{ sheet = "URollSwirl", count = 1, size = 1.5, life = 0.65, light = 0.4, bright = 1.6, spin = 200, z = 1, lock = true },
+	{ sheet = "URollSwirl", count = 1, size = 1, life = 0.5, light = 0.4, bright = 1.4, spin = -260, z = 1.1, delay = 0.12, lock = true },
+	{ sheet = "UWind", still = true, count = 2, size = 1.2, life = 0.35, z = 1.2, grow = 1.3, lock = true },
+	{ sheet = "UDust", count = 1, size = 0.9, life = 0.5, colour = C(205, 185, 150), z = 0.5 },
+	{ sheet = "UStreak", still = true, count = 7, size = 0.22, life = 0.32, speed = 18, spread = 25, dir = Enum.NormalId.Back,
 		streak = true, bright = 2, rich = true },
 }
+R.CrawlDown = { -- (2026-12-21 evening, "Add VFX during the transition to crawl") the body hits the floor: a pow, a dust wave,
+	-- a flat ring, grit, dazed stars
+	{ sheet = "UPow", count = 1, size = 1, life = 0.26, bright = 1.6, z = 1.2 },
+	{ sheet = "UDust", count = 2, size = 1.8, life = 0.65, colour = C(205, 185, 150), z = 0.5 },
+	{ sheet = "URing", count = 1, size = 2.2, life = 0.4, flat = true, bright = 1.4, colour = C(240, 230, 210) },
+	{ sheet = "UDebris", still = true, count = 6, size = 0.06, life = 0.6, speed = 16, spread = 60, rise = -50, spin = 500,
+		colour = C(120, 110, 100), rich = true },
+	{ sheet = "USparkle", count = 2, size = 0.5, life = 0.8, light = 1, speed = 3, spread = 180, rise = 2, colour = C(255, 240, 150),
+		z = 1.3, delay = 0.15 },
+}
+R.Geyser = { -- (2026-12-21 evening; picker "Geyser 8 s, launches people") a hydrant bursting, lasting with FXSeconds: a
+	-- column of toon water shot up (cel puffs tinted water, streaks, droplets), foam at its foot
+	{ sheet = "USmoke", count = 12, size = 0.75, life = 0.9, speed = 52, spread = 6, rise = -48, drag = 0.15,
+		colour = C(150, 215, 255), z = 1 },
+	{ sheet = "UStreak", still = true, count = 14, size = 0.4, life = 0.6, speed = 64, spread = 5, rise = -50, streak = true,
+		bright = 2, colour = C(215, 245, 255), z = 1.1 },
+	{ sheet = "USpeck", still = true, count = 16, size = 0.05, life = 1.2, speed = 44, spread = 26, rise = -60,
+		colour = C(150, 210, 255), rich = true },
+	{ sheet = "USmoke", count = 5, size = 0.9, life = 0.7, speed = 5, spread = 80, colour = C(235, 248, 255), z = 0.6 },
+	{ sheet = "URing", count = 2, size = 1.4, life = 0.5, flat = true, light = 0.6, bright = 1.4, colour = C(180, 230, 255) },
+}
+R.PumpBlow = { -- a petrol pump going up: the explosion plus a fuel fireball tongue and burning fuel splashed round
+	{ sheet = "UFireTall", count = 3, size = 1.4, life = 0.9, speed = 14, spread = 60, z = 0.8, lift = 0.4 },
+	{ store = "ExplosionBase", count = 2, size = 0.5, life = 3, z = -0.6, rich = true, lift = 0.5 },
+}
+R.Firework = { -- the crate's festive bursts (tinted per burst)
+	{ sheet = "UBurst", count = 1, size = 1.2, life = 0.45, bright = 2.2, light = 0.4, z = 1 },
+	{ sheet = "UStreak", still = true, count = 16, size = 0.14, life = 0.55, speed = 34, spread = 180, drag = 0.4, rise = -12,
+		streak = true, bright = 4, z = 1.1 },
+	{ sheet = "USquare", still = true, count = 14, size = 0.05, life = 1.2, speed = 22, spread = 180, rise = -20, drag = 0.5,
+		spin = 600, light = 0.3, z = 1.2, rich = true },
+}
+R.FinisherStart = { -- the finisher begins: the charge, a ring, wind, manga focus lines round it
+	{ sheet = "UFocusLines", count = 2, size = 2.6, life = 0.55, light = 0.3, bright = 1.6, z = 0.4, lock = true },
+	{ sheet = "UCoil", count = 1, size = 1.4, life = 0.5, light = 0.8, bright = 2, z = 1 },
+	{ sheet = "URing", count = 1, size = 2.4, life = 0.4, light = 1, bright = 2, z = 1.1, delay = 0.25 },
+	{ sheet = "UWind", still = true, count = 3, size = 1.4, life = 0.4, z = 0.9, grow = 1.4 },
+}
+R.FinisherKill = { -- the killing blow of every finisher: the biggest pow, a ring, a burst, Store shockwaves
+	{ sheet = "UBurst", count = 1, size = 2, life = 0.5, bright = 2.2, z = 2 },
+	{ sheet = "UPow", count = 1, size = 1.8, life = 0.32, bright = 2.2, z = 2.1 },
+	{ sheet = "URing", count = 2, size = 3, life = 0.45, light = 1, bright = 2.4, z = 1.8 },
+	{ store = "GuardBreak", count = 0.8, size = 1, life = 0.6, z = 1.2, rich = true },
+	{ store = "CrushLines", count = 0.6, size = 0.9, life = 0.5, z = 1.1, rich = true },
+}
+R.SlapPink = {
+	{ sheet = "UPow", count = 1, size = 1.1, life = 0.26, bright = 1.8, colour = C(255, 150, 200), z = 1.3 },
+	{ sheet = "URing", count = 1, size = 1.6, life = 0.35, light = 1, bright = 2, colour = C(255, 120, 190), z = 1.2 },
+	{ sheet = "USparkle", count = 3, size = 0.5, life = 0.6, light = 1, speed = 6, spread = 180, colour = C(255, 190, 230), z = 1.4 },
+}
+R.DarkPow = {
+	{ sheet = "UBurst", count = 1, size = 1.4, life = 0.45, bright = 1, colour = C(80, 50, 120), z = 1.2 },
+	{ sheet = "UPow", count = 1, size = 1.3, life = 0.28, bright = 1.8, z = 1.3 },
+	{ sheet = "UInkX", still = true, count = 1, size = 0.7, life = 0.4, z = 1.5, rot = 0 },
+}
+R.SpinRing = {
+	{ sheet = "URollSwirl", count = 2, size = 2.6, life = 0.5, light = 0.4, bright = 1.8, spin = 400, z = 1 },
+	{ sheet = "USlash", count = 2, size = 1.6, life = 0.22, bright = 2, z = 1.2 },
+}
+R.AuraFarm = {
+	{ sheet = "UColumn", count = 1, size = 2.2, life = 1, light = 0.5, bright = 2.2, colour = C(255, 215, 90), z = 1 },
+	{ sheet = "UAura", count = 2, size = 2, life = 0.7, light = 0.4, bright = 1.8, colour = C(255, 205, 80), z = 0.8 },
+	{ sheet = "USparkle", count = 5, size = 0.6, life = 1, light = 1, speed = 6, spread = 180, rise = 4, colour = C(255, 235, 160), z = 1.3 },
+}
+R.CalledShot = {
+	{ sheet = "UHitStar", count = 1, size = 1.4, life = 0.26, bright = 2.4, colour = C(255, 230, 200), z = 1.3 },
+	{ sheet = "URing", count = 2, size = 2, life = 0.35, light = 1, bright = 2.4, colour = C(255, 80, 80), z = 1.2 },
+}
+R.SuperLanding = {
+	{ sheet = "UPow", count = 1, size = 2, life = 0.3, bright = 2, z = 1.2 },
+	{ sheet = "UDust", count = 2, size = 3.4, life = 0.8, colour = C(205, 185, 150), z = 0.5 },
+	{ sheet = "URing", count = 2, size = 4, life = 0.5, flat = true, bright = 2, z = 0.6 },
+	{ store = "CrushLines", count = 0.8, size = 1.2, life = 0.5, z = 0.7, rich = true },
+	{ sheet = "UCrack", still = true, count = 0, size = 1.6, life = 4, decal = "UCrack" },
+}
+-- Each finisher's own blows (picker "Each move its own effect"): `blows[i]` for the i-th blow (else `blow`), the last blow
+-- also plays FinisherKill. Bloodless (the finishers' rule since 2026-12-08). FinisherClient reads this by the move's name.
+AnimeFX.FINISHER = {
+	["LIGHTS OUT"] = { blow = "DarkPow" },
+	["CHARGED BACKHAND"] = { blows = { "Coil", "ShockCone" } },
+	["CALLED SHOT"] = { blow = "CalledShot" },
+	["SLAP OF SHAME"] = { blow = "SlapPink" },
+	["TO THE MOON"] = { blow = "Launch" },
+	["HEADBUTT x3"] = { blows = { "BluntHit", "BluntHit", "HeavyHit" } },
+	["SPARTAN KICK"] = { blow = "ShockCone" },
+	["ONE INCH PUNCH"] = { blow = "Release" },
+	["FLICK OF DISRESPECT"] = { blow = "Glint" },
+	["TIMBER!"] = { blows = { "Slash", "GroundSlam" } },
+	["SLICE AND DICE"] = { blow = "Slash" },
+	["SPIN TO WIN"] = { blow = "SpinRing" },
+	["AURA FARM"] = { blow = "AuraFarm" },
+	["STOMPED"] = { blow = "GroundSlam" },
+	["HAMMER TIME"] = { blow = "GroundSlam" },
+	["KNEE DROP"] = { blow = "GroundSlam" },
+	["TAKE A SEAT"] = { blow = "GroundSlam" },
+	["TAP DANCE"] = { blows = { "Skid", "Skid", "GroundSlam" } },
+	["SUPERHERO LANDING"] = { blow = "SuperLanding" },
+} :: { [string]: { blow: string?, blows: { string }? } }
 R.SprintKick = { { sheet = "USmoke", count = 1, size = 0.5, life = 0.45, speed = 3, spread = 30, dir = Enum.NormalId.Back,
 	colour = DUST, fade = true } }
 R.Skid = { { sheet = "UDust", count = 1, size = 1.2, life = 0.5, colour = DUST } }
@@ -831,7 +975,7 @@ function AnimeFX.emitter(layer: Layer, colour: Color3?, size: number, sheetName:
 	e.Size = if layer.grow then NumberSequence.new(from, from * layer.grow) else NumberSequence.new(from)
 	e.Drag = layer.drag or 0
 	if layer.spin then
-		e.RotSpeed = NumberRange.new(-layer.spin, layer.spin)
+		e.RotSpeed = NumberRange.new(-math.abs(layer.spin), math.abs(layer.spin)) -- (a negative spin: the same range)
 	end
 	e.Lifetime = NumberRange.new(lifeS * 0.9, lifeS * 1.1)
 	local sp = layer.speed or 0
@@ -891,7 +1035,30 @@ local function groundDecal(sheetName: string, at: Vector3, width: number, second
 	if not texture or texture == "" then
 		return
 	end
-	local hit = Workspace:Raycast(at + Vector3.new(0, 3, 0), Vector3.new(0, -12, 0))
+	-- (2026-12-21 evening; developer: "When you explode a vehicle, the land marks on it would float midair, I want it to
+	-- stick on the ground") the ray skips anything that can move or go: a car (and its wreck), a body, a loose part
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	local skip: { Instance } = {}
+	local hit: RaycastResult? = nil
+	local from = at + Vector3.new(0, 3, 0)
+	for _ = 1, 6 do
+		params.FilterDescendantsInstances = skip
+		hit = Workspace:Raycast(from, Vector3.new(0, -40, 0), params)
+		if not hit then
+			return
+		end
+		local inst = hit.Instance
+		local model = inst:FindFirstAncestorOfClass("Model")
+		local moving = (inst:IsA("BasePart") and not inst.Anchored)
+			or (model ~= nil and (model:FindFirstChildOfClass("Humanoid") ~= nil or model:GetAttribute("MaxHealth") ~= nil
+				or model:GetAttribute("Wrecked") ~= nil or CollectionService:HasTag(model, "PlayerCar")))
+		if not moving then
+			break
+		end
+		table.insert(skip, model or inst)
+		hit = nil
+	end
 	if not hit then
 		return
 	end
@@ -1117,8 +1284,13 @@ function AnimeFX.aura(parent: Instance, colour: Color3, seconds: number, size: n
 	if name == "UFire" and loop and loop ~= "" then
 		colour = WHITE -- (the fire loop carries its own colours)
 	end
+	local water = name == "UGeyser" -- (water is not lit: its own baked colours, no glow)
+	if water then
+		colour = WHITE
+	end
 	local layer: Layer = if loop and loop ~= ""
-		then { sheet = name, count = 0, size = 1, life = 0.55, speed = 1, rise = 4, light = 0.4, bright = 1.6 }
+		then { sheet = name, count = 0, size = 1, life = 0.55, speed = 1, rise = 4, light = if water then 0 else 0.4,
+			bright = if water then 1 else 1.6 }
 		else { sheet = "Flame", count = 0, size = 1, life = 0.6, speed = 2, rise = 6, light = 1 }
 	local e = AnimeFX.emitter(layer, colour, (size or 4) * (if loop and loop ~= "" then 2 else 1))
 	if not e then
@@ -1249,20 +1421,28 @@ local function watchMover(character: Model)
 	if not (root and humanoid) or movers[character] then
 		return
 	end
+	-- (2026-12-21 evening; developer: "For the white lines trail during the sprint, attach it from his whole torso, not his
+	-- legs, leave the dust from his legs and make the dust small") the wake emits over the torso's whole box (an emitter
+	-- parented to a part emits from its volume), thrown back; the dust stays at the heels, smaller
+	local torso = character:WaitForChild("UpperTorso", 5) or character:FindFirstChild("Torso")
 	local heels = Instance.new("Attachment")
 	heels.Name = "SprintFX"
 	heels.Position = Vector3.new(0, -2.3, 0.9)
-	local wake = AnimeFX.emitter({ sheet = "USprintWake", count = 0, size = 1, life = 0.42, speed = 5, dir = Enum.NormalId.Back,
-		streak = true, light = 0.4, bright = 1.4, z = 0.5 }, nil, 4.2)
-	local dust = AnimeFX.emitter({ sheet = "USmoke", count = 0, size = 1, life = 0.5, speed = 3, spread = 35, rise = 2,
-		dir = Enum.NormalId.Back, colour = C(205, 185, 150), z = 0.3 }, nil, 2)
-	if not (wake and dust) then
+	local wake = AnimeFX.emitter({ sheet = "USprintWake", count = 0, size = 1, life = 0.38, speed = 6, dir = Enum.NormalId.Back,
+		streak = true, light = 0.4, bright = 1.4, z = 0.5 }, nil, 3.2)
+	local dust = AnimeFX.emitter({ sheet = "USmoke", count = 0, size = 1, life = 0.4, speed = 2.5, spread = 35, rise = 1.5,
+		dir = Enum.NormalId.Back, colour = C(205, 185, 150), z = 0.3 }, nil, 1)
+	if not (wake and dust and torso and torso:IsA("BasePart")) then
 		heels:Destroy()
 		return
 	end
+	wake.Name = "SprintWake"
+	wake.Shape = Enum.ParticleEmitterShape.Box
+	wake.ShapeStyle = Enum.ParticleEmitterShapeStyle.Volume
 	wake.Rate = if PHONE then AnimeFX.SPRINT_RATE * 0.55 else AnimeFX.SPRINT_RATE
-	dust.Rate = if PHONE then 2 else 4
-	wake.Parent, dust.Parent = heels, heels
+	dust.Rate = if PHONE then 1.5 else 3
+	wake.Parent = torso
+	dust.Parent = heels
 	heels.Parent = root
 	movers[character] = { root = root, humanoid = humanoid, wake = wake, dust = dust }
 	root:GetAttributeChangedSignal("RollingUntil"):Connect(function()
@@ -1271,6 +1451,7 @@ local function watchMover(character: Model)
 			local camera = Workspace.CurrentCamera
 			if camera and (camera.CFrame.Position - root.Position).Magnitude <= AnimeFX.SPRINT_RANGE then
 				AnimeFX.attach("Roll", root, nil, 6)
+				wake:Emit(if PHONE then 4 else 8) -- (the torso's white lines on the roll too)
 			end
 		end
 	end)
@@ -1293,6 +1474,124 @@ local function stepMovers()
 			m.dust.Enabled = on
 		end
 	end
+end
+
+-- Client: air sucked into a point (2026-12-21 evening; developer, the crate: "it sucks so much air particles"): streaks and
+-- specks born on a sphere of `radius` studs flying inward to `at` for `seconds`, with a glow that swells. Phones: half.
+function AnimeFX.suck(at: Vector3, radius: number, colour: Color3?, seconds: number): ()
+	local streak, speck = AnimeFX.SHEETS.UStreak, AnimeFX.SHEETS.USpeck
+	if not (streak and speck) then
+		return
+	end
+	local ball = Instance.new("Part")
+	ball.Name = "AnimeFXSuck"
+	ball.Shape = Enum.PartType.Ball
+	ball.Anchored, ball.CanCollide, ball.CanQuery, ball.CanTouch, ball.CastShadow = true, false, false, false, false
+	ball.Transparency = 1
+	ball.Size = Vector3.one * radius * 2
+	ball.Position = at
+	local function inward(texture: string, size: number, rate: number, bright: number): ParticleEmitter
+		local e = Instance.new("ParticleEmitter")
+		e.Texture = texture
+		e.Shape = Enum.ParticleEmitterShape.Sphere
+		e.ShapeStyle = Enum.ParticleEmitterShapeStyle.Surface
+		e.ShapeInOut = Enum.ParticleEmitterShapeInOut.Inward
+		e.Orientation = Enum.ParticleOrientation.VelocityParallel
+		e.Rotation = NumberRange.new(-90)
+		e.Speed = NumberRange.new(radius * 2.2, radius * 2.8) -- (it reaches the centre in about 0.4 s)
+		e.Lifetime = NumberRange.new(0.36, 0.42)
+		e.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, size * 0.6), NumberSequenceKeypoint.new(1, size) })
+		e.Color = ColorSequence.new(colour or WHITE)
+		e.LightEmission, e.Brightness, e.LightInfluence = 0.8, bright, 0
+		e.Rate = if PHONE then rate * 0.5 else rate
+		e.Parent = ball
+		AnimeFX.softenEmitter(e)
+		return e
+	end
+	inward(streak, radius * 0.16, 70, 3)
+	inward(speck, radius * 0.03, 40, 4)
+	ball.Parent = Workspace
+	AnimeFX.burst("Coil", CFrame.new(at), colour, radius * 0.5)
+	task.delay(seconds, function()
+		for _, e in ball:GetChildren() do
+			if e:IsA("ParticleEmitter") then
+				e.Enabled = false
+			end
+		end
+		Debris:AddItem(ball, 0.6)
+	end)
+end
+
+-- Client: anime focus lines on the screen (2026-12-21 evening; developer, the crate: "anime lines in the background"):
+-- thin white wedges from the edges toward a clear centre, a new set 24 times a second, for `seconds`. Behind the HUD.
+function AnimeFX.focusLines(seconds: number, colour: Color3?, centre: Vector2?): ()
+	local player = game:GetService("Players").LocalPlayer
+	local gui = player and player:FindFirstChildOfClass("PlayerGui")
+	local camera = Workspace.CurrentCamera
+	if not (gui and camera) then
+		return
+	end
+	local screen = Instance.new("ScreenGui")
+	screen.Name = "AnimeFXFocusLines"
+	screen.IgnoreGuiInset = true
+	screen.DisplayOrder = -10
+	screen.ResetOnSpawn = false
+	local lines: { Frame } = {}
+	for i = 1, if PHONE then 26 else 40 do
+		local f = Instance.new("Frame")
+		f.AnchorPoint = Vector2.new(0.5, 0.5)
+		f.BorderSizePixel = 0
+		f.BackgroundColor3 = colour or WHITE
+		f.Active = false
+		f.Parent = screen
+		lines[i] = f
+	end
+	screen.Parent = gui
+	local started = os.clock()
+	local acc = 0
+	local conn
+	conn = RunService.RenderStepped:Connect(function(dt)
+		local t = os.clock() - started
+		if t >= seconds or not screen.Parent then
+			conn:Disconnect()
+			screen:Destroy()
+			return
+		end
+		acc += dt
+		if acc < 1 / 24 then
+			return
+		end
+		acc = 0
+		local size = camera.ViewportSize
+		local c = centre or size / 2
+		local reach = size.Magnitude * 0.6
+		local inner = math.min(size.X, size.Y) * (0.32 + 0.06 * math.sin(t * 9))
+		local fade = math.clamp(math.min(t / 0.12, (seconds - t) / 0.2), 0, 1)
+		for _, f in lines do
+			local a = math.random() * math.pi * 2
+			local r0 = inner * (0.9 + 0.4 * math.random())
+			local len = reach - r0
+			local mid = r0 + len / 2
+			f.Position = UDim2.fromOffset(c.X + math.cos(a) * mid, c.Y + math.sin(a) * mid)
+			f.Size = UDim2.fromOffset(len, 1 + math.random() * 3)
+			f.Rotation = math.deg(a)
+			f.BackgroundTransparency = 1 - fade * (0.35 + 0.5 * math.random())
+		end
+	end)
+end
+
+-- Client: an impact frame (the anime hit flash): the screen goes white, then inverted-dark for a frame each.
+function AnimeFX.impactFrame(): ()
+	local cc = Instance.new("ColorCorrectionEffect")
+	cc.Name = "AnimeFXImpactFrame"
+	cc.Brightness, cc.Contrast, cc.Saturation = 0.6, 1.2, -1
+	cc.Parent = game:GetService("Lighting")
+	task.delay(0.05, function()
+		cc.Brightness, cc.Contrast = -0.25, 2.4
+	end)
+	task.delay(0.1, function()
+		cc:Destroy()
+	end)
 end
 
 -- Client: play every marker as it arrives.

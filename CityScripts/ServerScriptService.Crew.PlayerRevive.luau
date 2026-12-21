@@ -62,6 +62,12 @@ local function down(player: Player, humanoid: Humanoid)
 	downed[player] = d
 	lastSaved[player] = os.clock()
 	character:SetAttribute("PlayerDowned", true)
+	pcall(function() -- (2026-12-21 evening; developer: "Add VFX during the transition to crawl")
+		local root = humanoid.RootPart
+		if root then
+			require(ReplicatedStorage.Combat.AnimeFX).at(root.Position - Vector3.new(0, 2, 0), "CrawlDown", nil, 4)
+		end
+	end)
 	character:SetAttribute(CAP, PlayerRevive.CRAWL_SPEED)
 	humanoid:UnequipTools()
 	d.conn = character.ChildAdded:Connect(function(child)

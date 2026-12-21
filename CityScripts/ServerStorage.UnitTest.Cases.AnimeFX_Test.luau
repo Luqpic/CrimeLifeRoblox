@@ -130,6 +130,34 @@ return function(t)
 			expect.equal(typeof(seq.sheet), "table")
 			expect.equal(#(seq.sheet :: { string }), 3)
 		end)
+
+		-- (2026-12-21 evening) every finisher has its own blow, the loops have ids, a negative spin is a valid range
+		t.test("each finisher move names playable blow recipes", function()
+			local FinisherMoves = require(ReplicatedStorage.Combat.FinisherMoves)
+			local names = {}
+			for _, move in FinisherMoves.MOVES do
+				table.insert(names, move.name)
+			end
+			for _, move in FinisherMoves.GROUND do
+				table.insert(names, move.name)
+			end
+			for _, name in names do
+				local spec = AnimeFX.FINISHER[name]
+				expect.truthy(spec ~= nil)
+				for _, r in spec.blows or { spec.blow } do
+					expect.truthy(AnimeFX.RECIPES[r] ~= nil)
+				end
+			end
+			for _, r in { "FinisherStart", "FinisherKill", "Firework", "Geyser", "PumpBlow", "CrawlDown" } do
+				expect.truthy(AnimeFX.RECIPES[r] ~= nil)
+			end
+			for _, id in AnimeFX.SOUND do
+				expect.truthy(string.match(id, "^rbxassetid://%d+$") ~= nil)
+			end
+			local e = AnimeFX.emitter({ sheet = "URollSwirl", count = 1, size = 1, life = 0.5, spin = -260 }, nil, 2)
+			expect.truthy(e ~= nil and e.RotSpeed.Max == 260)
+			table.insert(made, e)
+		end)
 	end)
 	for _, m in made do
 		m:Destroy()

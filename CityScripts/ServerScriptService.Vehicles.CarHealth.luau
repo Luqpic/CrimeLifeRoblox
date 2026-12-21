@@ -156,6 +156,13 @@ local function setFx(car: Model, health: number, max: number)
 	end
 	if fire then
 		fire.Enabled = health <= max * CarHealth.FIRE_AT
+		-- (2026-12-21 evening; developer: "Add Sounds to fire raging") the roar while it burns
+		local roar = fx:FindFirstChild("AnimeFXLoopFireBig")
+		if fire.Enabled and not roar then
+			require(ReplicatedStorage.Combat.AnimeFX).loop(fx, "FireBig", 0.8)
+		elseif not fire.Enabled and roar then
+			require(ReplicatedStorage.Combat.AnimeFX).stopLoop(roar :: Sound)
+		end
 	end
 end
 

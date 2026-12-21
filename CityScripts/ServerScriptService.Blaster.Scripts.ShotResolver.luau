@@ -969,6 +969,24 @@ function ShotResolver.resolveShot(request: ShotRequest): ShotResult
 		end
 	end
 
+	-- (2026-12-21 evening) a shot hydrant bursts into a geyser, a shot petrol pump blows up (Vehicles.WorldHazards)
+	do
+		local WorldHazards = require(ServerScriptService.Vehicles.WorldHazards) :: any
+		for _, rayResult in rayResults do
+			if rayResult.instance and not rayResult.taggedHumanoid then
+				local pump = WorldHazards.pumpOf(rayResult.instance)
+				if pump then
+					task.spawn(WorldHazards.pump, pump, if shooterIsPlayer then shooter else nil)
+				else
+					local hydrant = WorldHazards.hydrantOf(rayResult.instance)
+					if hydrant then
+						task.spawn(WorldHazards.hydrant, hydrant)
+					end
+				end
+			end
+		end
+	end
+
 	-- A ray that ended on a car's body hurts the car (2026-12-02; an explosive round's blast does it below)
 	if not explosionRadius then
 		for _, rayResult in rayResults do

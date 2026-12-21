@@ -165,3 +165,8 @@ Claude's calls:
 - Picks: blasts "About 2.5x"; "Store layers under ours"; crates "Charge, burst, beam"; Claude saves each section.
 - Developer (mid-batch): "ensure all VFX and particles fade in and out. Keep it optimised": every particle fades in over 8 % of its life and out after 75 %, done once per emitter. This replaces the video's "full light, then cut" rule.
 [[70 Batches/2026-12-21 Anime VFX Store Mix Bigger Fire Gore Crates Robbery Fades|2026-12-21 Anime VFX Store Mix Bigger Fire Gore Crates Robbery Fades]]
+
+## 2026-12-21 (evening): world hazards, finisher VFX
+- Picks: petrol pump "Hurts + pump wrecked 60 s" (45 damage at the centre, 14 studs, burns 14 s, rearms at 60 s); hydrant "Geyser 8 s, launches people" (70 studs/s up, once a second each; 60 s between bursts); finishers "Each move its own effect" (by stamp name in `AnimeFX.FINISHER`, kill blow adds `FinisherKill` + impact frame).
+- A shot hydrant or pump is found from the shot's own rays (`Vehicles.WorldHazards`), no new collision. Fire and water loops are Creator Store audio in `Main.Ambience`.
+[[70 Batches/2026-12-21 Torso Wind Roll Crawl Hydrant Petrol Fire Sound Crate Finisher VFX|2026-12-21 Torso Wind Roll Crawl Hydrant Petrol Fire Sound Crate Finisher VFX]]

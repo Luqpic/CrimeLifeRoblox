@@ -287,3 +287,7 @@ A module's `task.spawn` runs in the calling script's context: when that Script i
 - **A requiring test run from `execute_luau`** gets fresh module copies. ProfileAdoption_Test failed 3 there (the hydrators had not bound) and passes as a server Script. Run the city suite as a temp Script.
 - **The repo can lag the place:** clips added in Studio and saved but never pulled are lost when the repo copy is pushed. Before pushing a script, compare it with the saved place using `tools/rbxl_sources.py`.
 
+
+### NumberRange.new(min, max) with min > max errors the whole call
+- **Symptom:** a particle layer with a negative `spin` (a counter-spinning swirl) built `NumberRange.new(-spin, spin)` = (260, -260): "NumberRange: invalid range", and the whole burst failed.
+- **Fix:** build ranges from `math.abs` (`AnimeFX.emitter` now does). [[70 Batches/2026-12-21 Torso Wind Roll Crawl Hydrant Petrol Fire Sound Crate Finisher VFX|2026-12-21 Torso Wind Roll Crawl Hydrant Petrol Fire Sound Crate Finisher VFX]]

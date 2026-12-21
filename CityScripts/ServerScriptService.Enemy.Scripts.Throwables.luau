@@ -247,6 +247,7 @@ local function molotov(thrower: Model, at: Vector3)
 	sound(mark, SOUND.whoosh, 0.6)
 	AnimeFX.at(at, "Molotov", nil, Throwables.MOLOTOV_RADIUS * 1.2) -- (2026-12-21: the anime splash of fire)
 	AnimeFX.aura(mark, Color3.fromRGB(255, 130, 40), seconds, Throwables.MOLOTOV_RADIUS * 1.8, "UFireTall") -- (2x, 2026-12-21)
+	AnimeFX.loop(mark, "FireSmall", 0.9, seconds) -- (2026-12-21 evening: the fire's roar)
 	warning(at, Throwables.MOLOTOV_RADIUS, "Molotov", "Burn", 0, 0, seconds)
 	local events = ServerScriptService.Blaster.Events
 	task.spawn(function()
