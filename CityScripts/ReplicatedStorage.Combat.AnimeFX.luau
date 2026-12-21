@@ -88,6 +88,7 @@ AnimeFX.SHEETS = {
 	UStreak = "rbxassetid://104498079425939",
 	UTracer = "rbxassetid://127426748990536",
 	UWind = "rbxassetid://81130780461567",
+	UWindTrail = "rbxassetid://137178005087818", -- (2026-12-21 late) the sprint and roll wind-line Trail (wind_trail.py)
 } :: { [string]: string }
 
 -- (2026-12-21 late; developer: "VFX are not HD which I susoect taht you enlarge it ... fix this for all vfx ... especially
@@ -96,11 +97,30 @@ AnimeFX.SHEETS = {
 -- plays these 512 px 2x2 sheets instead (every other frame, twice the sheets; a loop: 4 frames, one sheet), once every
 -- one it needs is uploaded; until then it plays its 4x4 sheet. tools/vfx/niagara: pack.py --hd <effect>.
 AnimeFX.HD_MIN = 12
-AnimeFX.HD_SHEETS = {
-	UExplosionHD_1 = "", UExplosionHD_2 = "", UExplosionHD_3 = "", UExplosionHD_4 = "", UExplosionHD_5 = "", UExplosionHD_6 = "",
-	USmokeColumnHD_1 = "", USmokeColumnHD_2 = "", UBurstHD_1 = "", UBurstHD_2 = "", UColumnHD_1 = "", UColumnHD_2 = "",
-	URingHD_1 = "", URingHD_2 = "", UPowHD_1 = "", UPowHD_2 = "", USmokeHD_1 = "", USmokeHD_2 = "",
-	UFireTallHD = "", UAuraHD = "", UFireHD = "", UGasHD = "", UFocusLinesHD = "",
+AnimeFX.HD_SHEETS = { -- (uploaded 2026-12-21 late, each checked 1024 x 1024)
+	UExplosionHD_1 = "rbxassetid://88522135024161",
+	UExplosionHD_2 = "rbxassetid://118942669626538",
+	UExplosionHD_3 = "rbxassetid://90436413556754",
+	UExplosionHD_4 = "rbxassetid://80952195811345",
+	UExplosionHD_5 = "rbxassetid://89694251808915",
+	UExplosionHD_6 = "rbxassetid://86846021993399",
+	USmokeColumnHD_1 = "rbxassetid://102705210057941",
+	USmokeColumnHD_2 = "rbxassetid://107358854816232",
+	UBurstHD_1 = "rbxassetid://104072161423178",
+	UBurstHD_2 = "rbxassetid://137556634273532",
+	UColumnHD_1 = "rbxassetid://82620863901284",
+	UColumnHD_2 = "rbxassetid://81312862060596",
+	URingHD_1 = "rbxassetid://124717318257960",
+	URingHD_2 = "rbxassetid://134782002823487",
+	UPowHD_1 = "rbxassetid://75744164249030",
+	UPowHD_2 = "rbxassetid://104759927492967",
+	USmokeHD_1 = "rbxassetid://97565204121909",
+	USmokeHD_2 = "rbxassetid://76752380519345",
+	UFireTallHD = "rbxassetid://109809488708609",
+	UAuraHD = "rbxassetid://86033154871636",
+	UFireHD = "rbxassetid://102174727502425",
+	UGasHD = "rbxassetid://109199766032281",
+	UFocusLinesHD = "rbxassetid://134981959912887",
 } :: { [string]: string }
 AnimeFX.HD = {
 	UExplosion_1 = { "UExplosionHD_1", "UExplosionHD_2" },
@@ -1025,6 +1045,50 @@ local function hdSheets(list: { string }, drawn: number): { string }
 end
 AnimeFX.hdSheets = hdSheets
 
+-- Sheets drawn standing on the ground (a column, a fire, smoke rising): always upright. Every unturned particle got a
+-- random turn until 2026-12-21 late, so a smoke column or a fire could stand sideways or upside down.
+AnimeFX.UPRIGHT = { UExplosion = true, USmokeColumn = true, UColumn = true, UFireTall = true, UFire = true, UAura = true,
+	UGeyser = true, UDust = true } :: { [string]: boolean }
+local function upright(sheetName: string): boolean
+	local base = string.gsub(string.gsub(sheetName, "HD", ""), "_%d+$", "") -- (UExplosionHD_3 -> UExplosion)
+	return AnimeFX.UPRIGHT[base] == true
+end
+AnimeFX.upright = upright
+
+-- A layer whose sheets can hand over from one particle to the next unseen: one particle that stays put and does not grow
+-- or spin (a sheet sequence is one emitter per sheet, so a moving, spreading, growing or spinning particle would jump)
+local function steady(layer: Layer): boolean
+	return layer.count <= 1 and (layer.speed or 0) == 0 and (layer.rise or 0) == 0 and not layer.box and not layer.grow
+		and not layer.spin
+end
+AnimeFX.steady = steady
+
+-- Sheet k of n in a row plays as one particle: only the first fades in, only the last fades out (over the whole layer's
+-- FADE_IN / FADE_OUT, or its `fade`), the middle ones stay solid. (Each sheet faded in and out on its own until
+-- 2026-12-21 late: the 48-frame explosion pulsed twice.) Played only for a `steady` layer or a listed sequence.
+local function sequenceFade(e: ParticleEmitter, layer: Layer, k: number, n: number, each: number)
+	-- (and an exact life: the usual +-10 % left a blink or an overlap at each hand-over)
+	e.Lifetime = NumberRange.new(if k < n then each * 1.02 else each)
+	local NSK = NumberSequenceKeypoint.new
+	local fin = math.min(0.5, AnimeFX.FADE_IN * n)
+	local from = math.max(0, 1 - (1 - AnimeFX.FADE_OUT) * n)
+	if layer.fade then
+		from = math.min(from, math.max(0, 1 - 0.2 * n))
+	end
+	local kps
+	if k == 1 and n > 1 then
+		kps = { NSK(0, 1), NSK(fin, 0), NSK(1, 0) }
+	elseif k < n then
+		kps = { NSK(0, 0), NSK(1, 0) }
+	elseif from > 0 then
+		kps = { NSK(0, 0), NSK(from, 0), NSK(1, 1) }
+	else
+		kps = { NSK(0, 0), NSK(1, 1) }
+	end
+	e.Transparency = NumberSequence.new(kps)
+	e:SetAttribute("SoftEdges", true)
+end
+
 -- How long a recipe's marker must live: its longest particle, plus a lasting cloud's `seconds`.
 function AnimeFX.duration(recipe: string, seconds: number?): number
 	local longest = 0
@@ -1085,6 +1149,8 @@ function AnimeFX.emitter(layer: Layer, colour: Color3?, size: number, sheetName:
 		e.Rotation = NumberRange.new(layer.rot)
 	elseif layer.streak then
 		e.Rotation = NumberRange.new(-90)
+	elseif upright(name) and not layer.flat then
+		e.Rotation = NumberRange.new(0)
 	else
 		e.Rotation = NumberRange.new(0, 360)
 	end
@@ -1317,11 +1383,17 @@ local function playOn(holder: Instance, recipe: { Layer }, colour: Color3?, size
 			count = math.max(1, math.floor(count * AnimeFX.PHONE_COUNT + 0.5))
 		end
 		local list = sheets(layer)
-		local hdList = hdSheets(list, layer.size * size)
-		if seconds == 0 or #hdList == #list then -- (a lasting cloud keeps one sheet)
-			list = hdList
+		if steady(layer) then
+			local hdList = hdSheets(list, layer.size * size)
+			if seconds == 0 or #hdList == #list then -- (a lasting cloud keeps one sheet)
+				list = hdList
+			end
 		end
 		local each = layer.life / #list
+		if #list > 1 and not layer.rot and not layer.streak and not upright(list[1]) then -- (one turn for the row, not one per sheet)
+			layer = table.clone(layer)
+			layer.rot = math.random(0, 359)
+		end
 		if o.rot and not layer.streak then
 			layer = table.clone(layer)
 			layer.rot = o.rot
@@ -1330,6 +1402,9 @@ local function playOn(holder: Instance, recipe: { Layer }, colour: Color3?, size
 			local e = AnimeFX.emitter(layer, colour, size, sheetName, each)
 			if not e then
 				continue
+			end
+			if #list > 1 and not layer.still then
+				sequenceFade(e, layer, k, #list, each)
 			end
 			local twin = if layer.ink then inkTwin(e) else nil
 			e.Parent = where

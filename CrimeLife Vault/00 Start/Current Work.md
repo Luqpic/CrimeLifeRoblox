@@ -10,12 +10,12 @@ sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs 
 **Read this first after a context compaction.** It holds the request in progress, every answer the developer gave, what is done and what is next. Update it after each step. When a part is finished, it moves to a batch note in `70 Batches/` and the line here says so.
 
 
-## Request (2026-12-21, late): straight sprint lines, crouch lines, roll like the clip, anime water, 3D VFX, HD, explosion variety. DONE, saved (local file); uploads pending
-Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-21 Straight Sprint Lines Crouch Roll Reference Water Splash 3D VFX HD Explosions|prompt]]. Local file (Studio a8a7e337); Claude saves after each verified part; never published.
+## Request (2026-12-21, late): straight sprint lines, crouch lines, roll like the clip, anime water, 3D VFX, HD, explosion variety. DONE, saved (local file); uploads done (follow-up)
+Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-21 Straight Sprint Lines Crouch Roll Reference Water Splash 3D VFX HD Explosions|prompt]]. Local file (Studio a8a7e337, then 4e076048); Claude saves after each verified part; never published.
 - [x] 1. Straight white sprint lines (Trails on the root), crouch-out-of-sprint skid.
 - [x] 2. Roll: clock bug fixed, hand and foot ribbons, 3D wind crescents.
 - [x] 3. `Combat.MeshFX` runtime 3D VFX; explosion look per source; 3D toon water geyser.
-- [x] 4. HD: Lanczos repack, 512 px 2x2 sheets packed, `AnimeFX.HD` swap; fire loops animate. **Not uploaded (401): ids empty.**
+- [x] 4. HD: Lanczos repack, 512 px 2x2 sheets packed, `AnimeFX.HD` swap; fire loops animate. Uploaded in the follow-up (24 ids), sheet rows hand over smoothly, upright sheets stay upright.
 - [x] 5. Tests 574 / 577 (3 known), Play checks, vault, commit, push. Batch: [[70 Batches/2026-12-21 Straight Lines Skid Roll Fix 3D Water Explosions HD|2026-12-21 Straight Lines Skid Roll Fix 3D Water Explosions HD]]
 
 ## Request (2026-12-21, evening): torso wind lines, roll, crawl, ground marks, hydrant, petrol, fire sound, crate suck, finishers. DONE, saved (local file)

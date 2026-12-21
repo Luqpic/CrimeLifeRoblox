@@ -162,6 +162,16 @@ return function(t)
 				expect.equal(#big, 2)
 			end
 			expect.equal(MeshFX.play("Grenade", CFrame.new(), 10), 0) -- (the server never draws)
+			-- only one still particle may hand its sheets over (a moving cloud would jump at each sheet)
+			expect.truthy(AnimeFX.steady(AnimeFX.RECIPES.Explosion[1]))
+			expect.falsy(AnimeFX.steady({ sheet = "USmoke", count = 6, size = 1, life = 1, speed = 16 }))
+			expect.falsy(AnimeFX.steady({ sheet = "UBurst", count = 1, size = 1, life = 1, grow = 1.5 }))
+			-- a column, a fire, rising smoke stand upright (their HD sheets too); round sheets turn at random
+			expect.truthy(AnimeFX.upright("UExplosionHD_3") and AnimeFX.upright("UFireTallHD") and AnimeFX.upright("USmokeColumn"))
+			expect.falsy(AnimeFX.upright("UPow"))
+			local col = AnimeFX.emitter({ sheet = "USmokeColumn", count = 1, size = 1, life = 1 }, nil, 4) :: ParticleEmitter
+			expect.equal(col.Rotation.Max, 0)
+			col:Destroy()
 		end)
 
 		-- (2026-12-21 evening) every finisher has its own blow, the loops have ids, a negative spin is a valid range
