@@ -998,7 +998,7 @@ STYLES.Pow = function(cf, S, colour)
 end
 -- gun smoke: one toon puff drifting off the muzzle (never on your own first-person gun: it would fill the screen)
 STYLES.MuzzleSmoke = function(cf, S)
-	if nearCamera(cf.Position, 4) then
+	if nearCamera(cf.Position, 7.5) then
 		return
 	end
 	local fwd = cf.LookVector
@@ -1007,7 +1007,7 @@ STYLES.MuzzleSmoke = function(cf, S)
 end
 -- a shotgun's blast: a cone of hot puffs growing down the barrel's line, and streaks
 STYLES.ShotgunCone = function(cf, S)
-	if nearCamera(cf.Position, 4) then
+	if nearCamera(cf.Position, 7.5) then
 		return
 	end
 	local o, fwd = cf.Position, cf.LookVector

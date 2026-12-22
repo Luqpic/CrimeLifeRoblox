@@ -1,7 +1,7 @@
 ---
 type: trap
 tags: [trap, render, tween, viewport, mesh]
-updated: 2026-12-19
+updated: 2026-12-22
 sources: ["CLAUDE.md (Known traps)", "70 Batches/FPS System/FPS-Skins-Card-Detached-And-Palette-Expansion.md", "70 Batches/FPS System/FPS-Spraypaint-Phase-2.md", "70 Batches/FPS System/FPS-Weaponary-Persistence-Sorting-Sounds-3D-Display.md", "70 Batches/FPS System/FPS-Monetization-Cosmetics-Spec.md", "OBT Vault/50 Engine Traps/Tween and Render Traps.md (generic traps)", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -118,3 +118,6 @@ On a Part a Texture's origin is the face's top-left corner seen from outside (U 
 - **A gun's `MuzzleAttachment` need not face down the barrel.** Measure it against the gun's middle; `muzzleFx.aimed` does.
 - **Trail fade:** to end a line, fade its Transparency, then disable it, then `Clear`. Turning `Enabled` off or clearing at once pops.
 [[70 Batches/2026-12-22 Leaning Lines Nitro 3D Cartoon VFX Hurt Voices|2026-12-22 Leaning Lines Nitro 3D Cartoon VFX Hurt Voices]]
+
+## A particle's Transparency is sampled coarsely (2026-12-22)
+- **A step shorter than about a tenth of the particle's life is smeared:** a star meant to show for 3 of 16 flipbook frames came out half see-through, with a trace of the next frames. To stop a flipbook early, give the particle the longer life and call `emitter:Clear()` at the cut (`AnimeFX`, layer field `cut`). [[70 Batches/2026-12-22 Cabin Fit Drive By Shooting Effects Hurt Surroundings|2026-12-22 Cabin Fit Drive By Shooting Effects Hurt Surroundings]]

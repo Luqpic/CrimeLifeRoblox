@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, weapons, combat, blaster]
-updated: 2026-12-18
+updated: 2026-12-22
 sources: ["[[2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]", "70 Batches/2026-11-17 Known Issues Pass.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Loadout-*.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Shotgun-Kill-Knockback.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Carried-Weapons-Absorbed-Hits.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-RPG-*.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Eight-New-Pistols-And-Shotguns.md", "CrimeLifeRoblox/FPSSystem/Blaster/ShotResolver.luau", "CrimeLifeRoblox/FPSSystem/Blaster/BuildNewPistolsShotguns.luau", "CLAUDE.md (Systems)", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-3-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-3-review.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/progress.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -214,3 +214,8 @@ Every weapon has its own sounds since the overhaul: 3 synthesized shots per gun 
 
 ## 2026-12-18: shots pass your own side
 `Blaster.Utility.castRays` adds the shooter's own side to the exclude list (`addOwnSide`: crew models tagged `CrewSide` with the shooter's `CrewOwner`, and a crew member's owner). One rule for the client tracer and crosshair, `ShotResolver` and `EnemyAI` line of sight. [[70 Batches/2026-12-18 Bug Round Lift Crew Roles Optimisation|2026-12-18 Bug Round Lift Crew Roles Optimisation]]
+
+## Guns in cars; the phone's ammo count (2026-12-22)
+- `BlasterController:activate` in a car first calls `DriveBy.raise()` (lean out), then fires; a tap let go meanwhile still fires one round. `validateShot` asks `DriveByServer.mayShoot`. A new small SMG gets the Tool attribute `OneHanded`.
+- Each gun has its own `BlasterTouchGui`: find it through `touchInputController.gui`, never by name (the first one found is usually a hidden one).
+- Blasts call `Vehicles.WorldBlast.surroundings(at, radius, by, opts)`; fires call `fire(...)`. [[70 Batches/2026-12-22 Cabin Fit Drive By Shooting Effects Hurt Surroundings|2026-12-22 Cabin Fit Drive By Shooting Effects Hurt Surroundings]]

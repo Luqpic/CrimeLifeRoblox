@@ -171,6 +171,8 @@ export type Layer = {
 	fade: boolean?, -- fade out over the last fifth even when a flipbook (smoke that should not cut)
 	lightPart: { range: number, brightness: number, colour: Color3? }?, -- a PointLight flash, faded over `life`
 	decal: string?, -- a ground decal (an AnimeFX.SHEETS still) laid under the effect for `life` s
+	clear: number?, -- skipped nearer the camera than this many studs (smoke over your own first-person sights) ...
+	cut: number?, -- ... or, with this, only its first frames (of 16) play there, over the same life
 	unless: string?, -- play only while this sheet is NOT uploaded (the 2026-12-08 fallback under a v2 layer)
 	-- (v3, 2026-12-21 later; developer: "I want a combination with the creator store packs"; picker "Store layers under
 	-- ours"): a Creator Store group in ReplicatedStorage.VFX.Store (script-free emitter copies, AnimeFX_Test checks).
@@ -378,11 +380,12 @@ local DUST = C(205, 185, 150)
 -- G1-G3: muzzle flashes (client, on the muzzle; facing the camera, a random turn so shots never repeat)
 local function muzzle(sheet: string, scale: number): { Layer }
 	return {
-		{ sheet = sheet, count = 1, size = 1.1 * scale, life = 0.09, bright = 2.2, z = 1, lock = true },
+		{ sheet = sheet, count = 1, size = 1.1 * scale, life = 0.09, bright = 2.2, z = 1, lock = true,
+			clear = 7.5, cut = 4 }, -- (the sheets: a glare cut square at its edge, a star to frame 4, then rock-like smoke)
 		{ sheet = "UStreak", still = true, count = 3, size = 0.18 * scale, life = 0.12, speed = 40, spread = 30, drag = 0.05,
 			streak = true, bright = 3, colour = C(255, 210, 120), dir = Enum.NormalId.Front, z = 1.5, rich = true },
 		{ sheet = "USmoke", count = 1, size = 0.7 * scale, life = 0.55, speed = 3, spread = 20, rise = 2,
-			dir = Enum.NormalId.Front, colour = C(160, 155, 150), fade = true, delay = 0.03 },
+			dir = Enum.NormalId.Front, colour = C(160, 155, 150), fade = true, delay = 0.03, clear = 7.5 },
 	}
 end
 R.MuzzlePistol = muzzle("UMuzzle", 1)
@@ -393,7 +396,7 @@ R.MuzzleSilenced = {
 	{ sheet = "URing", count = 1, size = 0.5, life = 0.18, flat = true, dir = Enum.NormalId.Front, colour = C(220, 225, 235),
 		lock = true },
 	{ sheet = "USmoke", count = 1, size = 0.45, life = 0.45, speed = 2, dir = Enum.NormalId.Front, colour = C(190, 190, 195),
-		fade = true },
+		fade = true, clear = 7.5 },
 }
 -- G6: a brass shell thrown right and down
 R.Shell = {
@@ -1368,6 +1371,11 @@ local function playOn(holder: Instance, recipe: { Layer }, colour: Color3?, size
 		local at: Vector3? = if holder:IsA("Attachment") then (holder :: Attachment).WorldPosition
 			elseif holder:IsA("BasePart") then (holder :: BasePart).Position
 			else nil
+		local camera = Workspace.CurrentCamera
+		local close = layer.clear ~= nil and at ~= nil and camera ~= nil and (camera.CFrame.Position - at).Magnitude < layer.clear
+		if close and not layer.cut then
+			continue
+		end
 		if layer.decal then
 			if at then
 				groundDecal(layer.decal, at, layer.size * size, layer.life, layer.colour)
@@ -1441,6 +1449,16 @@ local function playOn(holder: Instance, recipe: { Layer }, colour: Color3?, size
 			end
 			if #list > 1 and not layer.still then
 				sequenceFade(e, layer, k, #list, each)
+			end
+			if close and layer.cut then
+				-- (cleared, not faded: Roblox samples Transparency too coarsely for a step this short)
+				local shown = layer.cut / 16
+				e.Lifetime = NumberRange.new(each / shown)
+				e.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.75), NumberSequenceKeypoint.new(shown * 0.4, 0),
+					NumberSequenceKeypoint.new(1, 0) })
+				task.delay((layer.delay or 0) + each, function()
+					e:Clear()
+				end)
 			end
 			local twin = if layer.ink then inkTwin(e) else nil
 			e.Parent = where

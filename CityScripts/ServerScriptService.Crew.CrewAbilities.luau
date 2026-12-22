@@ -235,6 +235,7 @@ end
 local function blast(EnemyAI: any, ai: any, at: Vector3, radius: number, damage: number, push: number)
 	require(ReplicatedStorage.Combat.CombatAudio).cue("explosion", at, 2500, true, math.clamp(radius / 14, 0.6, 1.4))
 	sound(AnimeFX.at(at, "Blast", nil, radius * 1.4), SOUND.boom, 0.7)
+	require(ServerScriptService.Vehicles.WorldBlast).surroundings(at, radius, ai.character, { burn = 0.4 })
 	for _, e in hostiles(EnemyAI, ai, at, radius) do
 		e.humanoid:TakeDamage(damage)
 		knock(e, at, push)

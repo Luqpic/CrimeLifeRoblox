@@ -48,6 +48,19 @@ return function(t)
 			end
 		end)
 
+		t.test("up close a muzzle flash is only its star: no smoke layer, no smoke frames (2026-12-22)", function()
+			for _, name in { "MuzzlePistol", "MuzzleRifle", "MuzzleShotgun", "MuzzleSilenced" } do
+				for _, layer in AnimeFX.RECIPES[name] do
+					local sheet = tostring(layer.sheet)
+					if sheet == "USmoke" then
+						expect.truthy(layer.clear ~= nil and layer.cut == nil)
+					elseif sheet:find("UMuzzle", 1, true) then
+						expect.truthy(layer.clear ~= nil and layer.cut == 4)
+					end
+				end
+			end
+		end)
+
 		t.test("the Creator Store layers are script-free emitter copies, and every store layer names a group", function()
 			local store = ReplicatedStorage:FindFirstChild("VFX") and ReplicatedStorage.VFX:FindFirstChild("Store")
 			expect.truthy(store ~= nil)

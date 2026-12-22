@@ -40,7 +40,7 @@ function stanceSpread.read(character: Model?, aiming: boolean, crouched: boolean
 	return {
 		aiming = aiming,
 		crouched = crouched,
-		airborne = humanoid ~= nil and humanoid.FloorMaterial == Enum.Material.Air,
+		airborne = humanoid ~= nil and humanoid.FloorMaterial == Enum.Material.Air and humanoid.SeatPart == nil, -- (a seat is not a jump)
 		sprinting = root ~= nil and root:GetAttribute("IsSprinting") == true,
 		speed = Vector3.new(v.X, 0, v.Z).Magnitude,
 	}

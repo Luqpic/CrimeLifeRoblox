@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, ui, hud]
-updated: 2026-12-19
+updated: 2026-12-22
 sources: ["70 Batches/2026-11-17 Known Issues Pass.md", "70 Batches/2026-11-17 Police and Wanted.md", ".superpowers/sdd/2026-11-17-police-and-wanted/task-4-report.md", "CLAUDE.md (Instance tree, Systems, Known traps)", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Figma-1to1-Image-Export-And-Font-Fix.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Figma-UI-Bugfix-Pass.md … Pass-5.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Quest-Overflow-And-Dead-Code-Removal.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Shop-Polish-And-Denied-Feedback.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/Close-Button-Unified-With-Robbery.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Banner-Title-Centring-And-UI-Fades.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-UltimateUIPack-Effects-Integration.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Shared-UI-Effects-FOV-Blur-And-Sounds.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/Notification-Card-Fix-And-Weapon-HUD-Move.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/Notification-Blank-Card-ZIndexBehavior.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-4-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-4-review.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/progress.md", ".superpowers/sdd/2026-11-18-open-items-pass/task-6-report.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -201,3 +201,7 @@ The cart (`96716975603193`) never renders (its review status: re-uploading retur
 
 ## Free cursor and modal cards (2026-12-16)
 `UI.Panels` claims the free cursor (`CameraAuthority` "Panel") while a panel is open, and `Panels.modal(name, on)` does the same for a small card with buttons that is not a full panel (the HUD stays; `CrewFightHud` registers the how-to card "CrewHint" and the challenge "CrewInvite"). Rule: [[GUI Rules]]. [[70 Batches/2026-12-16 Robbery Places Playtest and Polish|2026-12-16 Robbery Places Playtest and Polish]]
+
+## Touch in a car (2026-12-22)
+- BOOST, DRIFT, OUT, RESET (`VehicleClient.placeTouch`) and fire, reload, VIEW (`TouchInputController.IN_CAR`) share the right side; sizes follow `UI_SMALL_SCREEN_SCALE`. Jump, roll and the XP bar are kept hidden while seated.
+- KitMap: `BlasterTouchGui` `Buttons.AmmoPill` has its own rule before `Buttons.*` (first match wins). [[70 Batches/2026-12-22 Cabin Fit Drive By Shooting Effects Hurt Surroundings|2026-12-22 Cabin Fit Drive By Shooting Effects Hurt Surroundings]]

@@ -39,6 +39,9 @@ local RoadGraph = require(script.Parent:WaitForChild("RoadGraph"))
 local CarDriver = require(script.Parent:WaitForChild("CarDriver"))
 local Chassis = require(ReplicatedStorage:WaitForChild("Vehicles"):WaitForChild("Chassis"))
 local Placement = require(ReplicatedStorage.Vehicles:WaitForChild("Placement"))
+local Catalog = require(ReplicatedStorage.Vehicles:WaitForChild("Catalog"))
+local DriveBy = require(ReplicatedStorage.Vehicles:WaitForChild("DriveBy"))
+local DriveByServer = require(ServerScriptService:WaitForChild("Vehicles"):WaitForChild("DriveByServer"))
 local CarHealth = require(ServerScriptService:WaitForChild("Vehicles"):WaitForChild("CarHealth")) :: any
 local PolicePatrols = require(ServerScriptService:WaitForChild("Wanted"):WaitForChild("PolicePatrols")) :: any
 local PoliceDispatcher = require(ServerScriptService.Wanted:WaitForChild("PoliceDispatcher")) :: any
@@ -85,7 +88,7 @@ type Unit = {
 	stopAt: Vector3?, stackCheckAt: number?,
 }
 type Gunner = {
-	person: Model, tool: Tool, seat: Seat, side: number, nextAt: number, weld: Weld?, c0: CFrame?,
+	person: Model, tool: Tool, seat: Seat, side: number, nextAt: number, out: boolean?,
 	aimTrack: AnimationTrack?, shootTrack: AnimationTrack?, leaning: boolean?,
 }
 local units: { Unit } = {}
@@ -195,7 +198,7 @@ local function dress(car: Model)
 	car:SetAttribute("Siren", true)
 end
 
-local SIT_ID = "rbxassetid://2506281703"
+local SIT_ID = Catalog.SIT_ID
 -- An officer sat in `seatName` (no brain, no collisions, not hit by rays: shoot the car), named for DeathCause ("... BY
 -- THE POLICE"); his gun only when `armed`.
 local function seatPerson(u: Unit, seatName: string, name: string, armed: boolean): (Model?, Humanoid?, Animator?)
@@ -276,36 +279,23 @@ local function seatGunner(u: Unit)
 	}
 end
 
--- While a burst is on (leanUntil) the gunner leans out of his window, turned toward the target: his seat weld moved
--- out, rolled outward and turned (within his window's side); back in his seat after.
-local LEAN_OUT, LEAN_UP, LEAN_ROLL = 1.1, 0.4, math.rad(20)
+-- While a burst is on (leanUntil) the gunner is out of his window, turned toward the target; back in his seat after. The
+-- lean and the window he smashes for it are everyone's (Vehicles.DriveByServer, 2026-12-22; he had his own, and leaned
+-- through the glass). Returns true once he may shoot.
 local function lean(u: Unit, now: number)
 	local g = u.gunner
 	if not g or not g.person.Parent then
 		return
 	end
-	if not g.weld then
-		local w = g.seat:FindFirstChild("SeatWeld")
-		if not (w and w:IsA("Weld")) then
-			return
-		end
-		g.weld, g.c0 = w, w.C0
-	end
-	local weld, c0 = g.weld :: Weld, g.c0 :: CFrame
 	local root = u.target and rootOf(u.target)
 	local on = now < (u.leanUntil or 0) and root ~= nil
-	if on and root then
-		local d = g.seat.CFrame:VectorToObjectSpace(root.Position - g.seat.Position)
-		local yaw = math.atan2(-d.X, -d.Z)
-		yaw = if g.side > 0 then math.clamp(yaw, -2.6, -0.35) else math.clamp(yaw, 0.35, 2.6)
-		weld.C0 = CFrame.new(c0.Position + Vector3.new(g.side * LEAN_OUT, LEAN_UP, 0)) * CFrame.Angles(0, yaw, 0)
-			* CFrame.Angles(0, 0, -g.side * LEAN_ROLL) * c0.Rotation
-		if g.aimTrack and not g.aimTrack.IsPlaying then
+	if on or g.leaning then
+		g.out = DriveByServer.npc(g.person, g.seat, if on and root then root.Position else nil)
+	end
+	if g.aimTrack then
+		if on and not g.aimTrack.IsPlaying then
 			g.aimTrack:Play(0.15)
-		end
-	elseif g.leaning then
-		weld.C0 = c0
-		if g.aimTrack then
+		elseif not on and g.aimTrack.IsPlaying then
 			g.aimTrack:Stop(0.2)
 		end
 	end
@@ -316,12 +306,18 @@ end
 local function shoot(u: Unit, now: number, root: BasePart)
 	local g = u.gunner :: Gunner
 	g.nextAt = now + SHOOT_EVERY + math.random() * 0.8
-	u.leanUntil = now + SHOOT_TELL + SHOOT_BURST * SHOOT_GAP + 0.4
+	u.leanUntil = now + SHOOT_TELL + SHOOT_BURST * SHOOT_GAP + (if u.car:GetAttribute(DriveBy.key(g.seat) or "BrokenNone") then 0.6 else 1.6)
 	local humanoid = root.Parent and (root.Parent :: Instance):FindFirstChildOfClass("Humanoid")
 	task.spawn(function()
 		local stopTell = NpcFire.showTell(g.tool, humanoid)
-		task.wait(SHOOT_TELL)
+		local told = os.clock()
+		while os.clock() - told < SHOOT_TELL or (not g.out and os.clock() - told < SHOOT_TELL + 1.2) do
+			task.wait() -- (the first time he smashes the window before he is out)
+		end
 		stopTell()
+		if not g.out then
+			return
+		end
 		for _ = 1, SHOOT_BURST do
 			if not (g.person.Parent and root.Parent and u.mode == "chase" and not u.driver.loose) then
 				break

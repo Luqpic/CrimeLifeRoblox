@@ -1,7 +1,7 @@
 ---
 type: trap
 tags: [trap, camera, input, prompts, mouse]
-updated: 2026-12-17
+updated: 2026-12-22
 sources: ["[[2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]", "CLAUDE.md (Known traps)", "70 Batches/FPS System/Enemy-Spread-Spawn-Rate-And-Slot-Click-Equip.md", "70 Batches/FPS System/Enemies-Climbing-Each-Other-And-Nameplate-Gap.md", "70 Batches/FPS System/FPS-Hotbar-Icon-Clash-And-Drag-Drop-Feel.md", "70 Batches/FPS System/FPS-Landing-Jolt-Root-Cause.md", "70 Batches/FPS System/FPS-Dialogue-Responses-Clickable-Fix.md", "OBT Vault/50 Engine Traps/Camera and Input Traps.md (generic traps)", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-3-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/progress.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -134,3 +134,6 @@ In first person, Roblox's camera fades the character through `LocalTransparencyM
 - **Symptom:** the hurt effect found no hit direction although the server set `HitFrom` / `HitAt` on the Humanoid just before the damage.
 - **Measured:** the client's `HealthChanged` fired 2 ms before the attribute change, in the same frame.
 - **Fix:** a health drop with no new note waits for the note (`HitAt` changed), with a short fallback (0.15 s) for damage that never gets one; a used note is never reused. [[70 Batches/2026-12-17 Combat Camera Feedback Overhaul|2026-12-17 Combat Camera Feedback Overhaul]]
+
+## Roblox's jump button comes back (2026-12-22)
+- `TouchGui.TouchControlFrame.JumpButton` is shown again whenever the Jumping state is allowed again (`SetStateEnabled`), so hiding it once is not enough. `VehicleClient.layoutTouch` hides it again on each change while you sit in a car. A tap meant for fire threw the player out. [[70 Batches/2026-12-22 Cabin Fit Drive By Shooting Effects Hurt Surroundings|2026-12-22 Cabin Fit Drive By Shooting Effects Hurt Surroundings]]

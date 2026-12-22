@@ -240,6 +240,7 @@ function C4Charge:_tick(secondsRemaining: number)
 	end
 end
 
+local C4_RADIUS, C4_DAMAGE = 12, 70 -- studs; at the centre, 30% of it at the rim
 function C4Charge:_detonate()
 	-- Cascades from destroying c4Model below anyway if still parented there,
 	-- but cleared explicitly (rather than left to self-heal via the tick's
@@ -268,6 +269,13 @@ function C4Charge:_detonate()
 		if not okScale then warn("[C4Charge] failed to scale explosion clone: " .. tostring(errScale)) end
 	end
 	self:_cloneInto("explosionSound", self.soundTemplates.explosion, self.part, true)
+
+	-- (2026-12-22) it was only a look: whoever stood by it is hurt and thrown, and what is round it goes flying
+	pcall(function()
+		local WorldBlast = require(game:GetService("ServerScriptService").Vehicles.WorldBlast) :: any
+		WorldBlast.surroundings(self.part.Position, C4_RADIUS, nil, { burn = 0.4 })
+		WorldBlast.people(self.part.Position, C4_RADIUS, C4_DAMAGE, 0.3, 60, nil)
+	end)
 
 	local ok, err = pcall(self.onDetonate, self.part.Position)
 	if not ok then warn("[C4Charge] onDetonate failed: " .. tostring(err)) end

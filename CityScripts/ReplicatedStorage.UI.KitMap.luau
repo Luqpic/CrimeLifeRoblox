@@ -293,6 +293,7 @@ return {
 		end } },
 	},
 	BlasterTouchGui = {
+		{ "Buttons.AmmoPill", "PillNavy", ALWAYS }, -- (first match wins: the count is no round button)
 		{ "Buttons.*", "RoundNavy" },
 	},
 	HeistHUD = {

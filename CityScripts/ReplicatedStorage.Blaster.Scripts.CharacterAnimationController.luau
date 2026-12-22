@@ -4,6 +4,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local AnimationPriorities = require(ReplicatedStorage.Modules.AnimationPriorities)
 local CategoryClips = require(ReplicatedStorage.Blaster.CategoryClips)
+local DriveBy = require(ReplicatedStorage:WaitForChild("Vehicles"):WaitForChild("DriveBy"))
 
 -- 2026-12-02 (sprint and weapon animations remake): a player's gun whose Category has a row in Blaster.CategoryClips
 -- plays those clips instead of its Tool.Animations: Idle = Hold (Action), Aim (Action2, while the local attribute AimSlow
@@ -38,6 +39,14 @@ function CharacterAnimationController.new(blaster: Tool)
 	return self
 end
 
+-- At the wheel (2026-12-22) none of these clips play: the driving clip and DriveByClient's arm hold the gun in one hand (a
+-- two-handed clip under the arm solvers made the gun and the steering hand flicker).
+function CharacterAnimationController:atWheel(): boolean
+	local character = self.blaster.Parent
+	local seat = DriveBy.seatOf(character and character:FindFirstChildOfClass("Humanoid"))
+	return self.clips ~= nil and seat ~= nil and DriveBy.isDriver(seat)
+end
+
 -- `animationName` is the variant the viewmodel just picked, so first and third person stay in sync.
 -- speed: the clip's playback speed (a crew trait's melee rate, 2026-12-09); 1 when nil.
 function CharacterAnimationController:playShootAnimation(animationName: string?, speed: number?)
@@ -46,7 +55,7 @@ function CharacterAnimationController:playShootAnimation(animationName: string?,
 		local now = os.clock()
 		local lowered = self.clips.RaiseToShoot and not self:raised(now)
 		self.lastShotAt = now
-		if track then
+		if track and not self.driving then
 			track:Play(if lowered then RAISE_FADE else 0, 1, speed or 1)
 		end
 		return
@@ -89,7 +98,7 @@ end
 
 function CharacterAnimationController:playReloadAnimation(reloadTime: number)
 	local reload = self.animationTracks.Reload
-	if not reload then
+	if not reload or self.driving then
 		return
 	end
 	local speed = reload.Length / reloadTime
@@ -169,8 +178,8 @@ end
 -- Up in Aim: aiming (the local attribute AimSlow), or for a RaiseToShoot row, shot within RAISE_HOLD s.
 function CharacterAnimationController:raised(now: number): boolean
 	local character = self.blaster.Parent
-	if character and character:GetAttribute("AimSlow") == true then
-		return true
+	if character and (character:GetAttribute("AimSlow") == true or character:GetAttribute("LeanAim") ~= nil) then
+		return true -- (LeanAim: out of a car window, Vehicles.DriveBy)
 	end
 	return self.clips ~= nil and self.clips.RaiseToShoot == true and now - self.lastShotAt < RAISE_HOLD
 end
@@ -183,6 +192,20 @@ function CharacterAnimationController:step()
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	local animator = humanoid and humanoid:FindFirstChildOfClass("Animator")
 	if not animator then
+		return
+	end
+	local driving = self:atWheel()
+	if driving ~= self.driving then
+		self.driving = driving
+		if driving then
+			for _, track in tracks do
+				track:Stop(0.1)
+			end
+		elseif tracks.Idle then
+			tracks.Idle:Play()
+		end
+	end
+	if driving then
 		return
 	end
 	local aiming = self:raised(os.clock())
@@ -230,7 +253,8 @@ function CharacterAnimationController:enable()
 		self:loadAnimations()
 	end
 
-	if self.animationTracks.Idle then
+	self.driving = self:atWheel()
+	if self.animationTracks.Idle and not self.driving then
 		self.animationTracks.Idle:Play()
 	end
 	if self.clips and RunService:IsClient() then

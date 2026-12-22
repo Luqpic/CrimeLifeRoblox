@@ -35,12 +35,15 @@ local CrewConfig = require(ReplicatedStorage.Crew.Config)
 local GachaConfig = require(ReplicatedStorage.Gacha.Config)
 local AnimeFX = require(ReplicatedStorage.Combat.AnimeFX)
 local Catalog = require(ReplicatedStorage.Vehicles.Catalog) -- (its SEAT_CLIPS)
+local DriveBy = require(ReplicatedStorage.Vehicles.DriveBy)
+local DriveByServer = require(game:GetService("ServerScriptService").Vehicles.DriveByServer)
 local DAMAGE_ATTRIBUTE = require(ReplicatedStorage.Blaster.Constants).DAMAGE_ATTRIBUTE
 local ENEMY_TAG = require(ReplicatedStorage.Enemy.Constants).ENEMY_TAG
 local RosterService = require(script.Parent.RosterService)
 local CrewAbilities = require(script.Parent.CrewAbilities)
 local WeaponAnims = require(script.Parent.WeaponAnims)
 local Callouts = require(ServerScriptService.Enemy.Scripts.Callouts)
+local ShotResolver = require(ServerScriptService.Blaster.Scripts.ShotResolver) :: any
 local CrewRobbery = require(script.Parent.CrewRobbery)
 local CrewTactics = require(script.Parent.CrewTactics) -- (the crew AI pass, 2026-12-10)
 local PlayerRevive = require(script.Parent.PlayerRevive)
@@ -63,7 +66,7 @@ CrewService.TICK = 0.25
 CrewService.MAX = 18
 local SIGHT_AT = 40 -- studs: closer than this and in sight, it walks straight at its spot
 local LEAD = 0.5 -- s ahead of a moving owner it aims (two thinks)
-local SIT_ID = "rbxassetid://2506281703" -- (the seated pose PoliceCars' officers use)
+local SIT_ID = Catalog.SIT_ID
 local GREEN = Color3.fromRGB(155, 225, 93)
 
 export type Member = {
@@ -369,6 +372,9 @@ end
 -- Sat in `seat` (sitIn, after the way in): welded, the door pulled shut, the sit and ride loops.
 seated = function(member: Member, ai: any, seat: Seat)
 	seat:Sit(ai.humanoid)
+	if ai.weapon then
+		ai:setHolstered(true) -- (guns away in the car until a fight: rideFight)
+	end
 	ai.moveLockUntil = os.clock() + CrewService.TICK * 2
 	local animator = ai.humanoid:FindFirstChildOfClass("Animator")
 	-- (2026-12-19) a front seat: its door swung open as it gets in, then pulled shut from the seat (DoorShut<side>)
@@ -411,6 +417,71 @@ seated = function(member: Member, ai: any, seat: Seat)
 	end
 end
 
+-- Shooting out of the car (2026-12-22, developer: "same for your crew too"; picker "On their own in a fight"): riding with
+-- you, a member with a gun and a window leans out at the nearest threat it can reach (whoever attacks you, whoever you
+-- shoot, the ATTACK target: CrewTactics.threats) and fires bursts; back in with the gun away RIDE_CALM s after the last
+-- one, while it reloads, and on HOLD. Melee members and seats with no window stay in. (member.passive is not asked: it
+-- is only kept up to date on foot, so a crew that boarded calm would never fight.)
+local RIDE_REACH, RIDE_CALM = 130, 1.5
+local rideOut: { [any]: { at: number, bursting: boolean? } } = setmetatable({}, { __mode = "k" }) :: any
+local function rideFight(member: Member, ai: any)
+	local seat = member.seat :: Seat
+	local weapon = ai.weapon
+	local now = os.clock()
+	local ride = rideOut[member]
+	local target: Model? = nil
+	if weapon and DriveBy.isGun(weapon) and DriveBy.key(seat)
+		and CrewConfig.trait(member.key).noFight ~= true and not ai.character:GetAttribute("Disarmed")
+		and not CrewTactics.ordersOf(member.owner).hold then
+		for _, model in CrewTactics.threats(member.owner, seat.Position) do
+			local root = model:FindFirstChild("HumanoidRootPart") :: BasePart?
+			local humanoid = model:FindFirstChildOfClass("Humanoid")
+			local from = seat.Position + seat.CFrame.UpVector * 3
+			if root and humanoid and (root.Position - from).Magnitude <= RIDE_REACH
+				and DriveBy.inArc(seat, DriveBy.aimOf(seat, root.Position - from))
+				and ShotResolver.hasLineOfSight(ai.character, from, humanoid) then
+				target = model
+				break
+			end
+		end
+	end
+	if not target then
+		if ride and now - ride.at > RIDE_CALM then
+			rideOut[member] = nil
+			DriveByServer.npc(ai.character, seat, nil)
+			ai:setHolstered(true)
+		end
+		return
+	end
+	if not ride then
+		ride = { at = now }
+		rideOut[member] = ride
+		ai:setHolstered(false)
+	end
+	local r = ride :: any
+	r.at = now
+	local root = target:FindFirstChild("HumanoidRootPart") :: BasePart
+	if weapon:GetAttribute("_reloading") then
+		DriveByServer.npc(ai.character, seat, nil)
+		return
+	end
+	if DriveByServer.npc(ai.character, seat, root.Position) and not r.bursting then
+		r.bursting = true
+		task.spawn(function()
+			for _ = 1, math.random(3, 5) do
+				if ai.destroyed or member.seat ~= seat or rideOut[member] ~= r or not root.Parent then
+					break
+				end
+				ai.target = target
+				ai:_fireOnce()
+				task.wait(math.max(ai:_shotCooldown(), 0.11))
+			end
+			task.wait(0.5 + math.random() * 0.6)
+			r.bursting = nil
+		end)
+	end
+end
+
 -- Where a member stands after getting out of `seat`: on the ground just outside the car, on the seat's side.
 local function besideCar(seat: BasePart): Vector3?
 	local car = seat:FindFirstAncestorWhichIsA("Model")
@@ -448,6 +519,13 @@ local function getOut(member: Member, ai: any?)
 	if not seat then
 		stopSeatTracks()
 		return
+	end
+	if rideOut[member] and ai and not ai.destroyed then
+		DriveByServer.npc(ai.character, seat, nil) -- (in from the window first)
+	end
+	rideOut[member] = nil
+	if ai and not ai.destroyed and ai.weapon then
+		ai:setHolstered(member.passive == true or member.relaxed == true or CrewConfig.trait(member.key).noFight == true)
 	end
 	member.seat = nil
 	local doorCar, doorSide, door, via = SeatHop.wayIn(seat)
@@ -1753,7 +1831,8 @@ local function tick(member: Member, EnemyAI: any)
 		if not ownerSeat or ownerSeat.Parent ~= member.seat.Parent or ai.humanoid.SeatPart ~= member.seat then
 			getOut(member, ai)
 		else
-			ai.moveLockUntil = os.clock() + CrewService.TICK * 2 -- riding: no thinking, no fights
+			ai.moveLockUntil = os.clock() + CrewService.TICK * 2 -- riding: no thinking; it fights from its window
+			rideFight(member, ai)
 		end
 		return
 	end

@@ -13,6 +13,14 @@ local touchGuiTemplate = script.BlasterTouchGui
 local TouchInputController = {}
 TouchInputController.__index = TouchInputController
 
+-- In a car (2026-12-22; character attribute CarGun) the buttons move into the corner, round BOOST and DRIFT
+-- (VehicleClient placeTouch): offsets in the 280 x 290 Buttons frame. SWAP has no room there, and the car camera looks over the roof.
+local IN_CAR = {
+	ShootButton = UDim2.fromOffset(183, 180),
+	ReloadButton = UDim2.fromOffset(-80, 133),
+	ViewButton = UDim2.fromOffset(-80, 33),
+}
+
 function TouchInputController.new(blaster: Tool)
 	local touchGui = touchGuiTemplate:Clone()
 	touchGui.Enabled = false
@@ -88,7 +96,25 @@ function TouchInputController:setViewCallbacks(toggleView: () -> (), swapShoulde
 end
 
 function TouchInputController:updateSwapButton()
-	self.gui.Buttons.SwapButton.Visible = player:GetAttribute("ViewMode") ~= "first"
+	self.gui.Buttons.SwapButton.Visible = player:GetAttribute("ViewMode") ~= "first" and not self.inCar
+end
+
+function TouchInputController:updateCarLayout()
+	local character = player.Character
+	self.inCar = character ~= nil and character:GetAttribute("CarGun") == true
+	for name, at in IN_CAR do
+		self.gui.Buttons[name].Position = if self.inCar then at else touchGuiTemplate.Buttons[name].Position
+	end
+	self:placePill()
+	self:updateSwapButton()
+end
+
+-- The ammo count (GuiController.touchPill) over the fire button; on foot VIEW is up there too, so left of it.
+function TouchInputController:placePill()
+	local shoot, pill = self.gui.Buttons.ShootButton, self.gui.Buttons:FindFirstChild("AmmoPill")
+	if pill then
+		pill.Position = shoot.Position + UDim2.fromOffset(if self.inCar then 0 else -50, -math.floor(shoot.Size.Y.Offset / 2) - 6)
+	end
 end
 
 function TouchInputController:enable()
@@ -154,7 +180,15 @@ function TouchInputController:enable()
 			self:updateSwapButton()
 		end)
 	)
-	self:updateSwapButton()
+	if player.Character then
+		table.insert(
+			self.connections,
+			player.Character:GetAttributeChangedSignal("CarGun"):Connect(function()
+				self:updateCarLayout()
+			end)
+		)
+	end
+	self:updateCarLayout()
 
 	table.insert(
 		self.connections,

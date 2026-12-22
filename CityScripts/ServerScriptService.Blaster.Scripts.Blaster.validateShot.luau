@@ -3,6 +3,7 @@ local Workspace = game:GetService("Workspace")
 
 local Constants = require(ReplicatedStorage.Blaster.Constants)
 local validateFireInterval = require(script.Parent.validateFireInterval)
+local DriveByServer = require(game:GetService("ServerScriptService"):WaitForChild("Vehicles"):WaitForChild("DriveByServer"))
 
 -- player -> weapon NAME -> the last accepted shot's record (claimed timestamp, server time the next is due).
 -- Keyed by name, not by Tool instance: SetLoadoutSlotRequest hands out a fresh Tool on every call, which
@@ -68,6 +69,11 @@ local function validateShot(player: Player, timestamp: number, blaster: Tool, or
 	local distance = (primaryPart.Position - origin.Position).Magnitude
 	local maxDistance = POSITION_BUFFER_CONSTANT + primaryPart.AssemblyLinearVelocity.Magnitude * POSITION_BUFFER_FACTOR
 	if distance > maxDistance then
+		return false
+	end
+
+	-- In a car seat (2026-12-22): only a gun that seat may use, out of its broken window, inside its arc
+	if not DriveByServer.mayShoot(character, humanoid, blaster, origin.LookVector) then
 		return false
 	end
 

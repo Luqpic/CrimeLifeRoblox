@@ -73,3 +73,6 @@ An officer getting out of a chase car opens the driver's door and leaves it open
 
 ## Carjacking (2026-12-22)
 - Every traffic and police car (tag NpcCar) can be stolen while slow (`Vehicles.Carjack`, see [[Vehicles and Garage]]): TrafficService and PoliceCars let a car go once it has `Stolen`. A traffic driver gets up and flees as a civilian of the same look (CivilianService); a police driver gets up as an officer on foot after the thief (`PoliceDispatcher.spawnBackup`), and a gunner gets out at once. Police cars themselves come only from 2 stars with the target in a car (`PoliceCars.MIN_STARS`). [[70 Batches/2026-12-22 Carjack Realistic Car Entry Rear Doors Roll HD Deep Thuds NPC Car Damage|2026-12-22 Carjack Realistic Car Entry Rear Doors Roll HD Deep Thuds NPC Car Damage]]
+
+## Gunners smash their window (2026-12-22)
+- `PoliceCars.lean` uses `DriveByServer.npc`, as the crew do: the window breaks, then the gunner leans and fires. [[70 Batches/2026-12-22 Cabin Fit Drive By Shooting Effects Hurt Surroundings|2026-12-22 Cabin Fit Drive By Shooting Effects Hurt Surroundings]]

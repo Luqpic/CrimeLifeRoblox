@@ -13,7 +13,7 @@
 --            GRENADE_DAMAGE, down to GRENADE_EDGE of it at the rim, and is thrown (Blaster ShotResolver.hurt: kill
 --            credit, death cause "blast", the stagger).
 --   molotov  a fire patch MOLOTOV_RADIUS studs for MOLOTOV_SECONDS (the Flame aura, a burst): MOLOTOV_DAMAGE every
---            MOLOTOV_TICK s to everyone it may hurt standing in it (no throw, no stagger: they walk out).
+--            half second to everyone it may hurt standing in it, who catches fire (Vehicles.WorldBlast.fire, 2026-12-22).
 -- lob(from, to, colour, material, seconds, land, kind?) is the shared arc.
 -- 2026-12-17 (developer: "improve the VFX for the projectile warning, the player should be flinged from the explosion
 -- while ragdolled, use a low poly grenade or molotov from creator store"): the thrown thing is Combat.ThrowableModels'
@@ -34,6 +34,7 @@ local CombatAudio = require(ReplicatedStorage.Combat.CombatAudio)
 local Clips = require(ReplicatedStorage.Combat.Clips)
 local canDamageHumanoid = require(ReplicatedStorage.Blaster.Utility.canDamageHumanoid)
 local findOwningHumanoid = require(ReplicatedStorage.Blaster.Utility.findOwningHumanoid)
+local WorldBlast = require(ServerScriptService:WaitForChild("Vehicles"):WaitForChild("WorldBlast"))
 
 local Throwables = {}
 
@@ -61,7 +62,6 @@ Throwables.GRENADE_LIFT = 0.9
 Throwables.GRENADE_EDGE_PUSH = 0.6
 Throwables.MOLOTOV_RADIUS = 7
 Throwables.MOLOTOV_SECONDS = 4.5
-Throwables.MOLOTOV_TICK = 0.5
 Throwables.MOLOTOV_DAMAGE = 5
 Throwables.MOLOTOV_CAR = 3 -- (2026-12-21 night) car health a tick for a car standing in the flames
 local SOUND = {
@@ -229,6 +229,7 @@ local function grenade(thrower: Model, at: Vector3)
 	-- boom (was one server Sound heard 160 studs out). The same cue kicks each camera (Combat.CameraFX; it replaced an
 	-- unseen engine Explosion that cued the old shake).
 	CombatAudio.cue("explosion", at, 2500, nil, 0.9)
+	WorldBlast.surroundings(at, Throwables.GRENADE_RADIUS, thrower) -- (2026-12-22: props, windows, pumps, bodies)
 	local ShotResolver = require(ServerScriptService.Blaster.Scripts.ShotResolver) :: any
 	for humanoid, d in victims(thrower, at, Throwables.GRENADE_RADIUS) do
 		local falloff = math.clamp(d / Throwables.GRENADE_RADIUS, 0, 1)
@@ -254,26 +255,8 @@ local function molotov(thrower: Model, at: Vector3)
 	AnimeFX.aura(mark, Color3.fromRGB(255, 130, 40), seconds, Throwables.MOLOTOV_RADIUS * 1.8, "UFireTall") -- (2x, 2026-12-21)
 	AnimeFX.loop(mark, "FireSmall", 0.9, seconds) -- (2026-12-21 evening: the fire's roar)
 	warning(at, Throwables.MOLOTOV_RADIUS, "Molotov", "Burn", 0, 0, seconds)
-	local events = ServerScriptService.Blaster.Events
-	task.spawn(function()
-		for tick = 1, math.floor(seconds / Throwables.MOLOTOV_TICK) do
-			task.wait(Throwables.MOLOTOV_TICK)
-			local CarHealth = require(ServerScriptService.Vehicles.CarHealth) :: any
-			CarHealth.near(at, Throwables.MOLOTOV_RADIUS, thrower, Throwables.MOLOTOV_CAR, 1)
-			for humanoid in victims(thrower, at, Throwables.MOLOTOV_RADIUS) do
-				local amount = Throwables.MOLOTOV_DAMAGE
-				humanoid:TakeDamage(amount)
-				events.Tagged:Fire(thrower, humanoid, amount)
-				if humanoid.Health <= 0 then
-					events.Eliminated:Fire(thrower, humanoid, amount, "Molotov")
-				elseif tick % 3 == 1 then
-					-- an NPC in the flames yells, every third tick (2026-12-22)
-					local HitReaction = require(ServerScriptService.Enemy.Scripts.HitReaction) :: any
-					HitReaction.cry(humanoid, "fire")
-				end
-			end
-		end
-	end)
+	-- people in it burn and carry the fire with them, cars are hurt, trees and bushes catch (2026-12-22, WorldBlast)
+	WorldBlast.fire(at, Throwables.MOLOTOV_RADIUS, seconds, thrower, { damage = Throwables.MOLOTOV_DAMAGE, car = Throwables.MOLOTOV_CAR })
 end
 
 -- Throws one now from `ai` (an EnemyAI) at `target` (a position on the ground): `kind` "Grenade" or "Molotov".

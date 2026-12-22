@@ -27,6 +27,10 @@ local CameraAuthority = require(ReplicatedStorage.Modules.CameraAuthority)
 local BodyFacing = require(ReplicatedStorage.Modules.BodyFacing)
 local Panels = require(ReplicatedStorage.UI.Panels)
 local shoulderMath = require(script.Parent.Parent.Utility.shoulderMath)
+-- (2026-12-22) in a car seat with a gun out (Vehicles.DriveBy) the view runs too: further back and up over the roof,
+-- while DriveByClient turns the body; no facing or tilt from here
+local DriveBy = require(ReplicatedStorage:WaitForChild("Vehicles"):WaitForChild("DriveBy"))
+local CAR_ZOOM, CAR_OFFSET, CAR_AIM_OFFSET = 12, Vector3.new(1.6, 2.6, 0), Vector3.new(1.2, 1.9, 0)
 
 local ShoulderCamera = {}
 local player = Players.LocalPlayer
@@ -186,9 +190,9 @@ local function blocked(humanoid: Humanoid): boolean
 	return Panels.current() ~= nil
 		or CameraAuthority.FieldOfView:Get("Dialogue") ~= nil
 		or humanoid.Health <= 0
-		or humanoid.Sit
+		or (humanoid.Sit and DriveBy.seatOf(humanoid) == nil)
 		or humanoid.PlatformStand
-		or camera.CameraSubject ~= humanoid
+		or camera.CameraSubject ~= humanoid -- (DriveByClient points it at you in a car)
 end
 
 local rayParams = RaycastParams.new()
@@ -231,7 +235,7 @@ end
 
 local function update(dt: number)
 	local s = state
-	if not s.humanoid.Parent or blocked(s.humanoid) then
+	if not s.humanoid.Parent or blocked(s.humanoid) or DriveBy.seatOf(s.humanoid) ~= s.seat then
 		ShoulderCamera.exit()
 		return
 	end
@@ -241,16 +245,34 @@ local function update(dt: number)
 	sideValue += math.clamp(side - sideValue, -step, step)
 	local aimStep = dt / AIM_TIME
 	s.aimBlend += math.clamp((if s.aiming then 1 else 0) - s.aimBlend, -aimStep, aimStep)
-	local base = Constants.SHOULDER_OFFSET:Lerp(Constants.SHOULDER_AIM_OFFSET, shoulderMath.smooth(s.aimBlend))
+	local base = if s.seat then CAR_OFFSET:Lerp(CAR_AIM_OFFSET, shoulderMath.smooth(s.aimBlend))
+		else Constants.SHOULDER_OFFSET:Lerp(Constants.SHOULDER_AIM_OFFSET, shoulderMath.smooth(s.aimBlend))
 	local wantX = base.X * sideValue
 	local origin = s.root.Position + Vector3.new(0, base.Y, 0)
-	local x = shoulderMath.clampSide(wantX, clearance(origin, s.root.CFrame.RightVector * wantX, s.character))
-	local offset = Vector3.new(x, base.Y, 0) + (CameraAuthority.CameraOffset:Get("Crouch") or Vector3.zero)
+	local offset
+	if s.seat then
+		-- the root leans and turns with the body: the offset is the camera's right and the world's up, put in its space
+		local right = camera.CFrame.RightVector * Vector3.new(1, 0, 1)
+		offset = s.root.CFrame:VectorToObjectSpace((if right.Magnitude > 1e-3 then right.Unit else Vector3.xAxis) * wantX
+			+ Vector3.new(0, base.Y, 0))
+	else
+		local x = shoulderMath.clampSide(wantX, clearance(origin, s.root.CFrame.RightVector * wantX, s.character))
+		offset = Vector3.new(x, base.Y, 0) + (CameraAuthority.CameraOffset:Get("Crouch") or Vector3.zero)
+	end
 	local e = shoulderMath.smooth((os.clock() - s.blendStart) / BLEND_TIME)
 	setZoom(s.zoomFrom + (s.zoomTo - s.zoomFrom) * e)
-	CameraAuthority.CameraOffset:Set("Shoulder", offset * (if s.leaving then 1 - e else e))
+	-- (in a car the first-person eye has its own offset: blend from and to that one)
+	local eye = CameraAuthority.CameraOffset:Get("Car") or Vector3.zero
+	CameraAuthority.CameraOffset:Set("Shoulder", eye:Lerp(offset, if s.leaving then 1 - e else e))
 	if s.leaving and e >= 1 then
 		ShoulderCamera.exit() -- runs s.leaving
+		return
+	end
+	if s.seat then
+		if s.aiming ~= s.sentAiming then
+			s.sentAiming = s.aiming
+			aimRemote:FireServer(0, s.aiming) -- (the server's spread; the body is DriveByClient's)
+		end
 		return
 	end
 	-- face the camera heading, unless something scripted owns the body (BodyFacing: a roll or climb, a finisher, takedown
@@ -319,6 +341,7 @@ function ShoulderCamera.enter(): boolean
 		character = character,
 		humanoid = humanoid,
 		root = root,
+		seat = DriveBy.seatOf(humanoid),
 		aiming = wantAiming,
 		aimBlend = if wantAiming then 1 else 0,
 		leaving = nil :: (() -> ())?,
@@ -330,7 +353,7 @@ function ShoulderCamera.enter(): boolean
 		sentAiming = false,
 		sentAt = nil,
 		zoomFrom = math.clamp(fromZoom, 0.5, 400),
-		zoomTo = Constants.SHOULDER_ZOOM,
+		zoomTo = if DriveBy.seatOf(humanoid) then CAR_ZOOM else Constants.SHOULDER_ZOOM,
 		blendStart = os.clock(),
 		headParts = headParts(character),
 		see = 0,
@@ -398,7 +421,9 @@ function ShoulderCamera.exit()
 		end)
 	end)
 	try(function()
-		ShoulderCamera.tilt(s.waist, s.neck, 0, 0)
+		if not s.seat then
+			ShoulderCamera.tilt(s.waist, s.neck, 0, 0)
+		end
 	end)
 	try(function()
 		s.character:SetAttribute("ShoulderCam", nil)

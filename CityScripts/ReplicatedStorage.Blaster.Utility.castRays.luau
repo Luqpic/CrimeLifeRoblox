@@ -121,6 +121,19 @@ local function castRays(
 		table.insert(exclude, shooterCharacter)
 	end
 	addOwnSide(shooter, shooterCharacter, exclude)
+	-- out of a car (2026-12-22, Vehicles.DriveBy): its own car and everyone riding in it stop no shot
+	local own = shooterCharacter and shooterCharacter:FindFirstChildOfClass("Humanoid")
+	local seat = own and own.SeatPart
+	local car = seat and seat.Parent
+	if car and car:FindFirstChild("Chassis") then
+		table.insert(exclude, car)
+		for _, other in car:GetChildren() do
+			local rider = (other:IsA("Seat") or other:IsA("VehicleSeat")) and other.Occupant
+			if rider and rider.Parent then
+				table.insert(exclude, rider.Parent)
+			end
+		end
+	end
 
 	local collisionGroup = nil
 

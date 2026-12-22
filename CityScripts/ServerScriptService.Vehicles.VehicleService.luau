@@ -272,6 +272,9 @@ end
 -- only the prompts it may use (VehicleClient). In and out (2026-12-11): SeatHop's hop and climb, OBT's way, once its
 -- clips are uploaded (straight in, and out by F / the Out button / a passenger's jump, until then).
 local SeatHop = require(script.Parent:WaitForChild("SeatHop"))
+local RiderFit = require(script.Parent:WaitForChild("RiderFit"))
+local DriveByServer = require(script.Parent:WaitForChild("DriveByServer"))
+DriveByServer.start() -- (shooting out of the windows, 2026-12-22)
 local SEAT_REACH = 12
 local function seatPrompts(owner: Player, car: Model, carName: string)
 	for _, seat in car:GetChildren() do
@@ -384,8 +387,10 @@ local function handsFor(car: Instance)
 end
 for _, tag in { "PlayerCar", "NpcCar" } do
 	CollectionService:GetInstanceAddedSignal(tag):Connect(handsFor)
+	CollectionService:GetInstanceAddedSignal(tag):Connect(RiderFit.watch) -- (2026-12-22: heads under every roof)
 	for _, car in CollectionService:GetTagged(tag) do
 		task.spawn(handsFor, car)
+		task.spawn(RiderFit.watch, car)
 	end
 end
 
@@ -426,6 +431,7 @@ resetCar = function(car: Model, _why: string)
 		if groundY then
 			Placement.setDown(car, groundY, RESET_DROP)
 		end
+		DriveByServer.repair(car) -- (whole windows again)
 		car:SetAttribute("FadeInAt", workspace:GetServerTimeNow())
 		car:SetAttribute("Fading", nil)
 		task.wait(0.1)

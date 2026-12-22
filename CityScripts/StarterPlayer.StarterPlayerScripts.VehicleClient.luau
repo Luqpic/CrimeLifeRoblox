@@ -277,6 +277,7 @@ local refresh: () -> ()
 local UiParticles = require(UI:WaitForChild("UiParticles"))
 local Kit = require(UI:WaitForChild("Kit"))
 local HouseSounds = require(UI:WaitForChild("SoundIds")) -- (house sounds, 2026-12-09)
+local BlasterConstants = require(ReplicatedStorage:WaitForChild("Blaster"):WaitForChild("Constants"))
 local PURCHASE_SOUND, UPGRADE_SOUND = HouseSounds.Buy, HouseSounds.Upgrade
 local GOLD_C = Color3.fromRGB(255, 190, 46)
 
@@ -1065,17 +1066,57 @@ end);
 (driveTouch:WaitForChild("Out") :: GuiButton).Activated:Connect(getOut);
 (driveTouch:WaitForChild("Reset") :: GuiButton).Activated:Connect(resetCar)
 local HUD_PC = { anchor = driveHud.AnchorPoint, position = driveHud.Position, size = driveHud.Size }
+-- Centre from the screen's bottom right corner and size, at full size (UI_SMALL_SCREEN_SCALE on a phone, as the gun's
+-- buttons: TouchInputController.IN_CAR, which these fit round). The corner is the fire button's (2026-12-22: BOOST and
+-- RESET covered it). OUT and RESET, seldom pressed, sit between the drive HUD and the minimap.
+local HELD = { Boost = { Vector2.new(-247, -80), 117 }, Drift = { Vector2.new(-237, -200), 103 } }
+local function placeTouch()
+	local small = math.min(gui.AbsoluteSize.X, gui.AbsoluteSize.Y) < BlasterConstants.UI_SMALL_SCREEN_THRESHOLD
+	local k = if small then BlasterConstants.UI_SMALL_SCREEN_SCALE else 1
+	driveTouch.AnchorPoint, driveTouch.Position, driveTouch.Size = Vector2.zero, UDim2.new(), UDim2.fromScale(1, 1)
+	for name, at in HELD do
+		local button = driveTouch:WaitForChild(name) :: GuiObject
+		button.Position, button.Size = UDim2.new(1, at[1].X * k, 1, at[1].Y * k), UDim2.fromOffset(at[2] * k, at[2] * k)
+	end
+	for i, name in { "Out", "Reset" } do
+		local button = driveTouch:WaitForChild(name) :: GuiObject
+		button.Position, button.Size = UDim2.new(0.5, 181, 0, 34 + (i - 1) * 54), UDim2.fromOffset(50, 50)
+	end
+end
+gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(placeTouch)
+placeTouch()
+local kept: { [GuiObject]: boolean } = setmetatable({}, { __mode = "k" }) :: any
 local function layoutTouch()
 	local touch = UserInputService.PreferredInput == Enum.PreferredInput.Touch
 	local seated = seatedHumanoid() ~= nil
 	driveTouch.Visible = touch and seated;
+	-- no jump and no roll in a car (their buttons are under the fire button), and the drive HUD is where the XP bar is
+	local touchFrame = playerGui:FindFirstChild("TouchGui") and playerGui.TouchGui:FindFirstChild("TouchControlFrame")
+	for _, other in {
+		touchFrame and touchFrame:FindFirstChild("JumpButton") or false,
+		next(ContextActionService:GetBoundActionInfo("MovementRoll")) and ContextActionService:GetButton("MovementRoll") or false,
+		playerGui:FindFirstChild("LevelingGui") and playerGui.LevelingGui:FindFirstChild("LevelingBar") or false,
+	} do
+		if other then
+			local button = other :: GuiObject
+			button.Visible = not (touch and seated)
+			if not kept[button] then -- (Roblox shows JUMP again whenever jumping is allowed again: standing up from a crouch)
+				kept[button] = true
+				button:GetPropertyChangedSignal("Visible"):Connect(function()
+					if button.Visible and driveTouch.Visible then
+						button.Visible = false
+					end
+				end)
+			end
+		end
+	end
 	(driveTouch:WaitForChild("Boost") :: GuiObject).Visible = driving ~= nil;
 	(driveTouch:WaitForChild("Drift") :: GuiObject).Visible = driving ~= nil;
 	(driveTouch:WaitForChild("Reset") :: GuiObject).Visible = driving ~= nil;
 	(driveHud:WaitForChild("Hint") :: GuiObject).Visible = not touch
 	driveHud.AnchorPoint = if touch then Vector2.new(1, 0) else HUD_PC.anchor
 	driveHud.Position = if touch then UDim2.new(0.5, 150, 0, 6) else HUD_PC.position
-	driveHud.Size = if touch then UDim2.fromOffset(220, 124) else HUD_PC.size -- (wider on PC for the key hint, 2026-12-22)
+	driveHud.Size = if touch then UDim2.fromOffset(220, 98) else HUD_PC.size -- (wider on PC for the key hint, 2026-12-22)
 end
 UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(layoutTouch)
 
@@ -1237,11 +1278,14 @@ local function handsOn(car: Model, on: boolean)
 	end
 	local character = humanoid.Parent
 	-- (2026-12-19) and off while the driver's door is open: the arm reaches out for it (VehicleClient front doors)
-	local free = on and character ~= nil and character:FindFirstChildOfClass("Tool") == nil and not car:GetAttribute("DoorL")
+	-- (2026-12-22) with a gun out at the wheel the right hand steers alone, the left one holds it (DriveByClient)
+	local gun = character ~= nil and character:GetAttribute("CarGun") == true
+	local free = on and character ~= nil and (gun or character:FindFirstChildOfClass("Tool") == nil) and not car:GetAttribute("DoorL")
 	for _, n in { "SteerLeft", "SteerRight" } do
 		local ik = humanoid:FindFirstChild(n) :: IKControl?
-		if ik and ik.Enabled ~= free then
-			ik.Enabled = free
+		local want = free and not (gun and n == "SteerLeft")
+		if ik and ik.Enabled ~= want then
+			ik.Enabled = want
 		end
 	end
 end
@@ -1860,6 +1904,7 @@ local function watchCharacter(character: Model)
 	local humanoid = character:WaitForChild("Humanoid") :: Humanoid
 	humanoid:GetPropertyChangedSignal("SeatPart"):Connect(refreshSeatPrompts)
 	refreshSeatPrompts()
+	layoutTouch() -- (died in the car: the jump button back)
 	humanoid.Seated:Connect(function(active, seat)
 		if active and seat and seat:IsA("VehicleSeat") and seat.Name == "DriveSeat" then
 			local car = seat.Parent :: Model

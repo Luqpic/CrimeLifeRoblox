@@ -1,7 +1,7 @@
 ---
 type: tool
 tags: [tools, mcp, testing, gotchas]
-updated: 2026-12-18
+updated: 2026-12-22
 sources: ["docs/superpowers/plans/2026-09-23-persistence-phase-3.md (The medium)", "70 Batches/FPS System/FPS-Skins-Card-Detached-And-Palette-Expansion.md", "70 Batches/FPS System/Notification-Card-Fix-And-Weapon-HUD-Move.md", "70 Batches/FPS System/FPS-Hotbar-Icon-Clash-And-Drag-Drop-Feel.md", "70 Batches/FPS System/FPS-Quest-Givers-Law-Enforcement-Outfits.md", "70 Batches/FPS System/FPS-Skins-Card-Sticky-Fix-Responsive-Scale-Budget.md", ".superpowers/sdd/uploaded-asset-ids.md", "OBT Vault/40 Tools/Studio MCP Gotchas.md (generic parts)"]
 ---
 
@@ -160,3 +160,9 @@ Three `ProfileAdoption_Test` cases (a Police kill, and the two `CashService.hydr
 - **Police arrest an idle tester:** after a star (a carjack), officers anchor the root (`Arrests`) and respawn the character at spawn, undoing a test setup. Clear stars (admin `setStars` 0) or finish within one call.
 - **Stars from a test:** the Client can call `ReplicatedStorage.AdminRemote:InvokeServer("setStars", { target = userId, stars = n })` (owner role in Studio).
 - **`start_stop_play` can hang past 120 s:** stop that task, then start Play from Edit with `task.spawn(function() pcall(StudioTestService.ExecutePlayModeAsync, StudioTestService, {}) end)`. [[70 Batches/2026-12-22 Carjack Realistic Car Entry Rear Doors Roll HD Deep Thuds NPC Car Damage|2026-12-22 Carjack Realistic Car Entry Rear Doors Roll HD Deep Thuds NPC Car Damage]]
+
+## Drive-by test finds (2026-12-22)
+- **Test cars on a platform** (y 900): on the street police and gangs arrest you or burn the car. Keep the foes away until the crew is seated: they fight on foot first.
+- **`user_mouse_input` with x and y misses on the device simulator:** use `instance_path`. With several `BlasterTouchGui`s the path finds the first, hidden one: rename the live one first.
+- **Camera writes do not stick on the simulator:** turn the view with a real drag.
+- **Unit tests in groups:** one group for the cases that use the live player, three for the rest: 23 s instead of over 120 s in Edit. Run them in Play: some modules wait for remotes that exist only there. [[70 Batches/2026-12-22 Cabin Fit Drive By Shooting Effects Hurt Surroundings|2026-12-22 Cabin Fit Drive By Shooting Effects Hurt Surroundings]]

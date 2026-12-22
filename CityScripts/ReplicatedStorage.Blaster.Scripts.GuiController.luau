@@ -239,10 +239,10 @@ function GuiController:cardAway(rest: UDim2): UDim2
 	return rest - UDim2.fromOffset(math.ceil((right + 24) / k), 0)
 end
 
--- The touch ammo pill above the fire button (made once, shared by every weapon).
+-- The touch ammo pill above the fire button: on this weapon's own touch buttons (self.touchInput, BlasterController).
+-- (It went onto the first weapon's, hidden while another is out: with several guns no count showed. 2026-12-22)
 function GuiController:touchPill(): Frame?
-	local touchGui = playerGui:FindFirstChild("BlasterTouchGui")
-	local buttons = touchGui and touchGui:FindFirstChild("Buttons")
+	local buttons = self.touchInput and self.touchInput.gui:FindFirstChild("Buttons")
 	local shoot = buttons and buttons:FindFirstChild("ShootButton")
 	if not (buttons and shoot and shoot:IsA("GuiObject")) then
 		return nil
@@ -271,9 +271,8 @@ function GuiController:touchPill(): Frame?
 		Kit.text(count)
 		pill = frame
 	end
-	local p = pill :: Frame
-	p.Position = shoot.Position + UDim2.fromOffset(0, -math.floor(shoot.Size.Y.Offset / 2) - 6)
-	return p
+	self.touchInput:placePill()
+	return pill
 end
 
 function GuiController:updateAlignment()

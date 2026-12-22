@@ -7,7 +7,7 @@
 --
 -- Priority orders are deliberately explicit here (not inferred from connection order):
 --   FieldOfView:           Menu > Cuffed > Dialogue > ADS > Sprint > Crouch
---   CameraOffset:          Shoulder > ADS > Crouch
+--   CameraOffset:          Shoulder > Car > ADS > Crouch
 --   MinZoomDistance:       Glide > Shoulder > Blaster > BobbingCamera
 --   MaxZoomDistance:       Glide > Shoulder > Blaster > BobbingCamera
 --   MouseBehavior:         Panel > Blaster > ShiftLock
@@ -18,6 +18,9 @@
 -- while any panel is open the cursor is free and shown, over the equipped gun's LockCenter and hidden cursor. Every frame
 -- GUI opens through UI.Panels, so a new one gets this for nothing.
 --   MouseDeltaSensitivity: ADS
+--
+-- "Car" (StarterPlayerScripts.DriveByClient, 2026-12-22): a gun out in a car in first person; the eye on the real head,
+-- which sits lower than the engine's guess, and out of the window while shooting. Applied at once, eased by its owner.
 --
 -- "Shoulder" (Blaster.Scripts.ShoulderCamera, 2026-11-20) is the third-person shoulder view: it outranks ADS (aiming
 -- over the shoulder pulls the shoulder offset in instead of pushing the camera forward) and folds Crouch's drop into
@@ -92,7 +95,7 @@ end)
 
 local cameraOffsetTween: Tween? = nil
 local offsetSource: string? = nil
-CameraAuthority.CameraOffset = PropertyAuthority.new(Vector3.new(0, 0, 0), { "Shoulder", "ADS", "Crouch" }, function(value: Vector3, source: string?)
+CameraAuthority.CameraOffset = PropertyAuthority.new(Vector3.new(0, 0, 0), { "Shoulder", "Car", "ADS", "Crouch" }, function(value: Vector3, source: string?)
 	local humanoid = currentHumanoid()
 	if not humanoid then
 		return
@@ -102,7 +105,7 @@ CameraAuthority.CameraOffset = PropertyAuthority.new(Vector3.new(0, 0, 0), { "Sh
 	end
 	local previous = offsetSource
 	offsetSource = source
-	if source == "Shoulder" then
+	if source == "Shoulder" or source == "Car" then
 		humanoid.CameraOffset = value
 		return
 	end

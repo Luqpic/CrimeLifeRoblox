@@ -23,6 +23,7 @@ local thirdPersonAim = require(script.Parent.Parent.Utility.thirdPersonAim)
 local ShoulderCamera = require(script.Parent.ShoulderCamera)
 local canDamageHumanoid = require(script.Parent.Parent.Utility.canDamageHumanoid)
 local stanceSpread = require(script.Parent.Parent.Utility.stanceSpread)
+local DriveBy = require(ReplicatedStorage:WaitForChild("Vehicles"):WaitForChild("DriveBy")) -- (shooting out of a car, 2026-12-22)
 
 local player = Players.LocalPlayer
 local camera = Workspace.CurrentCamera
@@ -51,6 +52,7 @@ function BlasterController.new(blaster: Tool)
 	local viewModelController = ViewModelController.new(blaster)
 	local guiController = GuiController.new(blaster)
 	local touchInputController = TouchInputController.new(blaster)
+	guiController.touchInput = touchInputController
 	local characterAnimationController = CharacterAnimationController.new(blaster)
 
 	local self = {
@@ -91,6 +93,7 @@ end
 function BlasterController:canShoot(): boolean
 	local hasAmmo = self.infiniteAmmo or self.ammo > 0
 	return self:isHumanoidAlive() and self.equipped and hasAmmo and not self.reloading
+		and (DriveBy.seatOf(self.humanoid) == nil or (DriveBy.ready ~= nil and DriveBy.ready()))
 end
 
 function BlasterController:canReload(): boolean
@@ -159,6 +162,9 @@ function BlasterController:shoot()
 	-- by it, and a frame hitch during a melee swingDelay would otherwise shorten the gap to the next swing.
 	local now = Workspace:GetServerTimeNow()
 	self.lastShotTime = now -- MeleeController keys the combo and the heavy on it
+	if DriveBy.shot then
+		DriveBy.shot()
+	end
 	local function resolveHit()
 		-- In first person the camera sits essentially at the character's head, so it's a valid shot origin.
 		-- In third person the camera is off the shoulder and a long gun's muzzle is past the 5 studs the
@@ -488,6 +494,17 @@ function BlasterController:activate()
 
 	if self.melee then
 		self.melee:press()
+		return
+	end
+	-- in a car: out of the window first (DriveByClient), then the shot; an empty gun reloads inside
+	if DriveBy.seatOf(self.humanoid) and (self.infiniteAmmo or self.ammo > 0) then
+		if DriveBy.raise and DriveBy.raise() and self.equipped then
+			if self.activated then
+				self:startShooting()
+			elseif not self.shooting and self:canShoot() then
+				self:shoot() -- (a tap let go while leaning out: one round)
+			end
+		end
 		return
 	end
 	self:startShooting()

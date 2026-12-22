@@ -170,7 +170,14 @@ function CrewTactics.start(crews: { [Player]: any }, onRegroup: (Player) -> ())
 		-- a player who hurts you or a member is a threat too (2026-12-17 night, picker "Feud on any hit": Crew.FeudService
 		-- makes the two sides rivals, so the crew may fight them); before, a player's shots were never the crew's business
 		if (attacker :: Instance):IsA("Player") then
-			attacker = (attacker :: Player).Character
+			-- whoever you shoot out of a car, the crew riding with you shoots too (2026-12-22, picker "On their own in a
+			-- fight"); on foot they pick their own fights as before
+			local shooter, hit = attacker :: Player, (humanoid :: Humanoid).Parent
+			local own = shooter.Character and shooter.Character:FindFirstChildOfClass("Humanoid")
+			if crews[shooter] and own and own.SeatPart and hit and hit:IsA("Model") and CrewTactics.attackable(shooter, hit) then
+				CrewTactics.threat(shooter, hit, CrewTactics.THREAT_FOR)
+			end
+			attacker = shooter.Character
 		end
 		if typeof(attacker) ~= "Instance" or not (attacker :: Instance):IsA("Model") then
 			return

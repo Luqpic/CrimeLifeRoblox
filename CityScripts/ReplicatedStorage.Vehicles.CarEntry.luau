@@ -26,8 +26,22 @@ local function span(e: number, w: { number }): number
 end
 
 -- Where a seated root is in `seat`.
+-- (2026-12-22) and in from the door: a blocky body is ARM studs from its middle to an arm's outside, the doors 1.4 to 2.3
+-- (the seat's baked SideRoom, Art/Cars/bake_headroom.luau), so the arms stood out through them. The two bodies side by
+-- side still clear each other (TORSO: their shoulders just touch in the narrowest car). ARM is the crew's widest, over 6 s
+-- of RideIdle: 2.17 (2.02, one still body, let their elbows through the Hatch's doors).
+CarEntry.ARM, CarEntry.TORSO = 2.25, 0.85
+function CarEntry.inward(seat: BasePart): number
+	local room = seat:GetAttribute("SideRoom")
+	local chassis = seat.Parent and seat.Parent:FindFirstChild("Chassis")
+	if type(room) ~= "number" or not (chassis and chassis:IsA("BasePart")) then
+		return 0
+	end
+	local x = chassis.CFrame:PointToObjectSpace(seat.Position).X
+	return -math.sign(x) * math.clamp(CarEntry.ARM - room, 0, math.max(math.abs(x) - CarEntry.TORSO, 0))
+end
 function CarEntry.seated(seat: BasePart): CFrame
-	return seat.CFrame * CFrame.new(0, CarEntry.SEAT_UP, 0)
+	return seat.CFrame * CFrame.new(CarEntry.inward(seat), CarEntry.SEAT_UP, 0)
 end
 
 -- The root `e` s into CarEnter: from `from` (stood at the door, facing the car) to seated in `seat`.

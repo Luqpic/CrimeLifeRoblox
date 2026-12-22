@@ -426,3 +426,8 @@ Related: [[Start Here]] · [[Rules MOC]] · [[Decisions MOC]] · [[Design and As
 - "I really like the 3d cartoon-like vfx, find more situations around teh map that we can add more of it". The 3D cartoon look is wanted.
 - "Remove the white lines from when you open the crate (The one on the screen)". No screen lines on crates.
 - "Different hits have different sounds". Pickers: "Cartoon jets + burst"; all four VFX areas; "A voice per hit type"; "2x longer". [[70 Batches/2026-12-22 Leaning Lines Nitro 3D Cartoon VFX Hurt Voices|2026-12-22 Leaning Lines Nitro 3D Cartoon VFX Hurt Voices]]
+
+- "do their heads petrude out? It's very offputting". Nobody's head, hat or arm goes through a car. Every new body gets `Art/Cars/bake_headroom.luau` and `bake_windows.luau`.
+- "use firearm (no melee) by breaking the window and lean you rcharacter from teh side and shoot, (same for your crew too)". Pickers: "Cabin fit"; "Driver one-handed, riders all"; "Pull gun smashes, aim leans"; "On their own in a fight".
+- "I want the effects such as explosion, fire and all that to effect people and objects around them and in contact too". Every new blast or fire goes through `Vehicles.WorldBlast`.
+- "The guns were moving like it's glitching. Also you have to consider first person view since players can weld in first person". Test every weapon feature in both views. [[70 Batches/2026-12-22 Cabin Fit Drive By Shooting Effects Hurt Surroundings|2026-12-22 Cabin Fit Drive By Shooting Effects Hurt Surroundings]]

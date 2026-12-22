@@ -1,7 +1,7 @@
 ---
 type: trap
 tags: [trap, physics, character, humanoid, raycast]
-updated: 2026-12-19
+updated: 2026-12-22
 sources: ["[[2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]", "70 Batches/FPS System/FPS-Carried-Weapons-Absorbed-Hits.md", "70 Batches/FPS System/FPS-Clustered-Enemies-Stop-Attacking.md", "70 Batches/FPS System/Enemies-Climbing-Each-Other-And-Nameplate-Gap.md", "70 Batches/FPS System/FPS-Shotgun-Kill-Knockback.md", "70 Batches/FPS System/FPS-RPG-Gamepass-Launcher.md", "70 Batches/FPS System/FPS-Viewmodel-KeyframeSequence-Export.md", "70 Batches/FPS System/FPS-Knife-Bleed-Melee.md", "70 Batches/FPS System/FPS-Baton-Stun-Becomes-A-Stagger.md", "OBT Vault/50 Engine Traps/Physics and Character Traps.md (generic traps)", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-1-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-2-report.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -354,3 +354,9 @@ An NPC driver's parts have `CanQuery` false (shots hit the car), so any rule tha
 - **Anchoring a root welded into a car anchors the car:** a seated root is one assembly with the car. Destroy the SeatWeld and set `Sit = false` first.
 - **An anchored root does not replicate from its owning client:** hold a player's body through a scripted beat with `PlatformStand` and a per-frame carry, not `Anchored`.
 - **A clip's first play in a server starts late:** about 0.8 s while it loads, and its `Length` reads 0 meanwhile, so `task.delay(track.Length)` and wall-clock holds fire early. Time holds and hand-offs by the track's own `TimePosition` (`Carjack`). [[70 Batches/2026-12-22 Carjack Realistic Car Entry Rear Doors Roll HD Deep Thuds NPC Car Damage|2026-12-22 Carjack Realistic Car Entry Rear Doors Roll HD Deep Thuds NPC Car Damage]]
+
+## 2026-12-22 (later): IKControl on a body whose joints move
+- **Moving any joint or weld offset of a body drops all its IKControls for a frame:** the raw clip pose flashes. Measured 9 of 90 frames when changed in render, 6 of 62 in PreAnimation, 6 of 87 in PreSimulation, 0 of 90 when nothing moves. Characters here use AnimationConstraint joints. Keep the body still and move only the IK target.
+- **A bent arm has two solutions:** a target close to the shoulder makes the elbow jump between them. Keep the target near full reach and fade with `Weight`.
+- **A two-handed weapon clip under a one-arm IK** makes both hands flicker: play no weapon clip at the wheel.
+- **`Humanoid.Died` fires three times per player death here** (0.01, 0.03 and 0.04 s, with any cause): use `:Once`. [[70 Batches/2026-12-22 Cabin Fit Drive By Shooting Effects Hurt Surroundings|2026-12-22 Cabin Fit Drive By Shooting Effects Hurt Surroundings]]

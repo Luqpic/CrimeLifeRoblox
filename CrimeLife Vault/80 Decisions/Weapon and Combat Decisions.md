@@ -185,3 +185,8 @@ Claude's calls:
 - 3D cartoon puffs are the house dust. The flat `UDust` sheet stays only for the roll's puff.
 - The crate opening has no lines on the screen (developer, reversing 2026-12-21 evening).
 [[70 Batches/2026-12-22 Leaning Lines Nitro 3D Cartoon VFX Hurt Voices|2026-12-22 Leaning Lines Nitro 3D Cartoon VFX Hurt Voices]]
+
+## 2026-12-22 (latest): blasts, fire and guns in cars
+- **One module for what a blast does to its surroundings** (`Vehicles.WorldBlast`); the damage itself stays with its source.
+- **Fire is passed on once by touch** and ends by a roll, water or getting in a car. People in cars are safe from fire.
+- **One-handed at the wheel** (picker): pistols, and SMGs with the Tool attribute `OneHanded` (FN P-90, Kriss Vector, MP9, Sig MPX, MAC-10). [[70 Batches/2026-12-22 Cabin Fit Drive By Shooting Effects Hurt Surroundings|2026-12-22 Cabin Fit Drive By Shooting Effects Hurt Surroundings]]

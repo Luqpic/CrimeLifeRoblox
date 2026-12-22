@@ -20,6 +20,9 @@ local function readTargets()
 	for _, player in Players:GetPlayers() do
 		local character = player ~= localPlayer and player.Character
 		if character and character.Parent then
+			if character:GetAttribute("CarGun") then
+				continue -- (out of a car window: DriveByClient turns that body)
+			end
 			local target = character:GetAttribute("AimPitch")
 			target = if type(target) == "number" then target else 0
 			local roll = if character:GetAttribute("Aiming") == true then 1 else 0 -- (the head's aim lean, 2026-12-01)

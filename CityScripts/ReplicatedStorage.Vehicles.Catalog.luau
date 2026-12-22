@@ -33,6 +33,9 @@ local Catalog = {}
 -- note), both hands stay on the wheel, and the hop in and climb out are OBT's: CarHop, CarSeat, CarExitR, CarExitL,
 -- full-body one-shots for SeatHop / VehicleClient: OBT's own uploads, the same group's (Blender/_enemies/ids.json Player_Car*),
 -- timed for OBT's HOP and EXIT, which SeatHop copies; "" would mean the old way in and out.)
+-- (2026-12-22) the seated pose for everyone in a car: a player's own (Roblox's sit), hips on the seat. Crew, police and
+-- traffic drivers sat in 2506281703, which leaves the hips at standing height: 0.81 studs too high, heads out of the roofs.
+Catalog.SIT_ID = "rbxassetid://507768133"
 Catalog.SEAT_CLIPS = {
 	DriveIdle = "rbxassetid://131453923278332", -- loop: leaning back a touch, a breath and a glance
 	DriveCrash = "rbxassetid://105104499893765", -- one-shot: thrown forward by a hard hit, rebound, settle
@@ -57,6 +60,11 @@ Catalog.SEAT_CLIPS = {
 	CarLeaveR = "rbxassetid://135204119054794", -- the right door
 	DoorCloseL = "rbxassetid://78589114504834", -- standing outside: the left hand swings the door shut (upper body, 0.7 s)
 	DoorCloseR = "rbxassetid://74454044118266", -- the right hand
+	-- under the roof and out of the window (2026-12-22, Civilians/driveby_clips.py; Vehicles.RiderFit, Vehicles.DriveBy)
+	SeatSlouch = "rbxassetid://138282244703839", -- loop: low-rider, laid back 55 degrees; played at the weight the roof needs
+	WindowSmashL = "rbxassetid://124370223372834", -- upper body: the left elbow through the window (0.8 s, lands at frame 11)
+	WindowSmashR = "rbxassetid://94147235204993", -- the right elbow
+	LeanOut = "rbxassetid://140266253620881", -- loop, legs: out to the waist, knees on the seat, shins folded back inside
 	-- the carjack (picker "Traffic + police, +1 star"; ServerScriptService.Vehicles.Carjack)
 	CarjackL = "rbxassetid://71114208055820", -- at the driver's door: the yank, the lunge, the heave, the throw (1.8 s)
 	JackedL = "rbxassetid://106417655603369", -- the driver: grabbed, dragged out over the sill, on the back on the ground (1.8 s)

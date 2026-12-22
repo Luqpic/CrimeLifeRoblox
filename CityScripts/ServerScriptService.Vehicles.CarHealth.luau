@@ -23,6 +23,7 @@ local TweenService = game:GetService("TweenService")
 
 local Catalog = require(ReplicatedStorage:WaitForChild("Vehicles"):WaitForChild("Catalog"))
 local canDamageHumanoid = require(ReplicatedStorage.Blaster.Utility.canDamageHumanoid)
+local WorldBlast = require(script.Parent:WaitForChild("WorldBlast"))
 
 local CarHealth = {}
 CarHealth.SMOKE_AT, CarHealth.FIRE_AT = 0.4, 0.2 -- of MaxHealth
@@ -32,6 +33,7 @@ local CREDIT_FOR = 15 -- s the last attacker is credited with the explosion's ki
 -- surroundings and the players around it (enemies will be flinged and damaged)"): a wider, harder blast that also knocks
 -- the trees, lamps and props round it, hurts other cars and throws loose parts.
 local BLAST_RADIUS, BLAST_DAMAGE, BLAST_PUSH = 22, 85, 95
+local BURN_RADIUS, BURN_FOR = 4.5, 60 -- a burning hood: studs of flame, s it can set others alight
 local BLAST_CARS = 45 -- other cars: health at the centre (falls off to the rim)
 local RIDER_CORPSE = 6 -- s an NPC rider's body (lifted out of the wreck) stays
 local WRECK_GROUP = "CarWreck"
@@ -125,13 +127,13 @@ function CarHealth.carOf(part: Instance?): Model?
 end
 
 -- A blast at `at` on every car within `radius` (to the car's nearest point, about): `amount` at the centre, `edge` of it
--- at the rim. Returns how many cars it hurt.
-function CarHealth.near(at: Vector3, radius: number, attacker: Instance?, amount: number, edge: number): number
+-- at the rim. Returns how many cars it hurt; `skip` is left out (a burning car's own fire, Vehicles.WorldBlast).
+function CarHealth.near(at: Vector3, radius: number, attacker: Instance?, amount: number, edge: number, skip: Model?): number
 	local seen: { [Model]: true } = {}
 	local hurt = 0
 	for _, part in workspace:GetPartBoundsInRadius(at, radius) do
 		local car = CarHealth.carOf(part)
-		if car and not seen[car] then
+		if car and car ~= skip and not seen[car] then
 			seen[car] = true
 			if attacker == nil or CarHealth.mayHurt(attacker, car) then
 				local d = (part.Position - at).Magnitude
@@ -191,6 +193,13 @@ local function setFx(car: Model, health: number, max: number)
 		local roar = fx:FindFirstChild("AnimeFXLoopFireBig")
 		if fire.Enabled and not roar then
 			require(ReplicatedStorage.Combat.AnimeFX).loop(fx, "FireBig", 0.8)
+			-- (2026-12-22, developer: fire "to effect people and objects around them and in contact too") whoever and
+			-- whatever touches the burning hood catches fire, until it is out, gone or BURN_FOR s have passed
+			local last = lastAttacker[car]
+			local by: any = if last and last.who.Parent and os.clock() - last.at <= CREDIT_FOR then last.who else nil
+			WorldBlast.fire(function(): Vector3?
+				return if car.Parent and fire.Enabled and not car:GetAttribute("Wrecked") then (fx :: Attachment).WorldPosition else nil
+			end, BURN_RADIUS, BURN_FOR, by, { damage = 3, car = 2, skip = car })
 		elseif not fire.Enabled and roar then
 			require(ReplicatedStorage.Combat.AnimeFX).stopLoop(roar :: Sound)
 		end
@@ -320,6 +329,9 @@ function CarHealth.explode(car: Model)
 		end
 	end
 	boom(centre)
+	-- trees, lamps and props fall away, bushes burst, loose parts and bodies are thrown, windows break, pumps chain, and
+	-- people close to it catch fire (before the hurting below: this throws only who was already dead)
+	WorldBlast.surroundings(centre, BLAST_RADIUS, credit or owner, { burn = 0.5, skip = car })
 	local ShotResolver = require(ServerScriptService.Blaster.Scripts.ShotResolver) :: any
 	for humanoid in riders do
 		local root = humanoid.RootPart
@@ -355,13 +367,7 @@ function CarHealth.explode(car: Model)
 			end
 		end
 	end
-	-- the surroundings: trees, lamps and props fall away from it, bushes burst; other cars are hurt (a chain can follow);
-	-- loose parts are thrown
-	local Knockables = require(script.Parent:WaitForChild("Knockables")) :: any
-	for _, obj in Knockables.within(centre, BLAST_RADIUS) do
-		local cf = Knockables.boxOf(obj)
-		Knockables.down(obj, cf.Position - centre)
-	end
+	-- other cars are hurt (a chain can follow); the rest of the surroundings is WorldBlast's, above
 	local hurtCars: { [Model]: boolean } = {}
 	for _, part in workspace:GetPartBoundsInRadius(centre, BLAST_RADIUS) do
 		local other = CarHealth.carOf(part)
@@ -369,18 +375,11 @@ function CarHealth.explode(car: Model)
 			hurtCars[other] = true
 			local falloff = math.clamp((other:GetPivot().Position - centre).Magnitude / BLAST_RADIUS, 0, 1)
 			task.delay(0.15, CarHealth.hit, other, BLAST_CARS * (1 - 0.6 * falloff), blamed)
-		elseif not other and not part.Anchored and not part:IsDescendantOf(car) then
-			local model = part:FindFirstAncestorOfClass("Model")
-			if model and model:FindFirstChildOfClass("Humanoid") then
-				continue -- people are thrown above, by ShotResolver.hurt
-			end
-			local away = part.Position - centre
-			if away.Magnitude > 0.1 then
-				pcall(part.ApplyImpulse, part, (away.Unit + Vector3.yAxis * 0.6) * part.AssemblyMass * 60)
-			end
 		end
 	end
 	breakApart(car, centre)
+	-- what is left burns where it stood while the pieces lie there
+	WorldBlast.fire(centre - Vector3.yAxis, BURN_RADIUS + 2, 3, blamed, { damage = 3, car = 2 })
 end
 
 return CarHealth

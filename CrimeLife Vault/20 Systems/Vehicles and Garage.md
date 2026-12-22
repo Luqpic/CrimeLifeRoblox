@@ -139,3 +139,9 @@ old way in and out. [[70 Batches/2026-12-11 Crew Levels Ryder Clips Car Hops Car
 ## Nitro and cartoon car effects (2026-12-22, later)
 - `VehicleFX:update` with `boost`: two `NitroJet`s, a `NitroBurst` at the start, wind streaks; the driver's screen gets `AnimeFX.speedLines`. `_toon`: tyre puffs, landing dust after `AIR_MIN` 0.25 s in the air, wall scrape; within 250 studs, off on low graphics.
 - The drive panel is 264 px wide on PC so its key hint fits; `HUD_PC` in `VehicleClient` keeps the touch size. [[70 Batches/2026-12-22 Leaning Lines Nitro 3D Cartoon VFX Hurt Voices|2026-12-22 Leaning Lines Nitro 3D Cartoon VFX Hurt Voices]]
+
+## Cabin fit, windows, shooting out (2026-12-22, latest)
+- **Seat attributes**, baked on the rigs: `HeadRoom`, `SideRoom` (`Art/Cars/bake_headroom.luau`), `Window`, `WindowAt`, `WindowTop` (`bake_windows.luau`). Run both after a new or re-cut body, then `head_stage.luau` and `head_measure.luau` in Play.
+- **`RiderFit`** hooks every seat's Occupant: slouch (`SeatSlouch` by weight), hats hidden, scale at least 0.85. `RestC0` on the seat is the seated root. `CarEntry.inward` keeps the arms inside (`ARM` 2.25, `TORSO` 0.85).
+- **`DriveBy`** holds the rules (`mayUse`, `inArc`, `key`) and the pose (`rootAt`, `driverHand`). `DriveByServer` breaks windows (car attribute `Broken<key>`), checks shots (`mayShoot`) and leans NPCs (`npc`). `DriveByClient` draws every body tagged `CarGun`. RESET mends the windows.
+- **Touch:** `VehicleClient.placeTouch` and `TouchInputController.IN_CAR` fit round each other: change them together. [[70 Batches/2026-12-22 Cabin Fit Drive By Shooting Effects Hurt Surroundings|2026-12-22 Cabin Fit Drive By Shooting Effects Hurt Surroundings]]

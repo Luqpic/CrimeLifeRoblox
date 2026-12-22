@@ -1,7 +1,7 @@
 ---
 type: tool
 tags: [tool, skills, animation, blender, mcp]
-updated: 2026-12-17
+updated: 2026-12-22
 sources: ["70 Batches/2026-12-02 Finisher and Dazed Rework With Animation Skill.md", ".claude/skills/animate-roblox-characters/SKILL.md and references/*.md (github.com/dillydog580/animate-roblox-characters, commit 9f73625)", ".mcp.json", "OBT Vault/40 Tools/Animation Skill and Blender MCP.md (same setup)", "70 Batches/2026-12-02 Animation Skill and Blender MCP.md"]
 ---
 
@@ -163,3 +163,6 @@ Related: [[Animation Pipeline]] · [[Roblox Skills]] · [[Tools MOC]]
 - **No hand across the chest:** every free-hand target on the other shoulder, the chest or a cradle in front of the belly sank the forearm 0.19 to 0.34 studs into the torso (qc, rest-relative), whatever the hunch or twist. Hands stay on their own side, in front of the face (CivScared's warding spot) or behind the bowed head (CivGetDown's).
 - **Gait speed is capped by reach:** a stance long in time at a fast treadmill asks for a step longer than the R15 leg (4.4 studs at 6 studs/s slid 1.24); one foot must be down all the time (hurt + good stance >= cycle) and each stance <= 1.8 studs, so the limp runs at 3.6 studs/s and the game scales its rate.
 - **A jolt from rest pops:** a reversal right after a fast start flags `pop`; an "out" ease into the jolt over 3 frames passed. [[70 Batches/2026-12-17 Realistic Injuries Purple Gore Injury Clips Throwables|2026-12-17 Realistic Injuries Purple Gore Injury Clips Throwables]]
+
+## Seat clips (2026-12-22)
+- `DriveBy_work.blend` and `driveby_clips.py` (`Blender/_skill/CrimeLife/Civilians`) made `SeatSlouch`, `WindowSmashL`, `WindowSmashR` and `LeanOut`. A clip meant to be played over another one exports only the joints it owns (the `noarms` set), or it fights the arms of the clip below. [[70 Batches/2026-12-22 Cabin Fit Drive By Shooting Effects Hurt Surroundings|2026-12-22 Cabin Fit Drive By Shooting Effects Hurt Surroundings]]

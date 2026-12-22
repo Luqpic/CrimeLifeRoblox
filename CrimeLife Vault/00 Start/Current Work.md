@@ -10,6 +10,16 @@ sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs 
 **Read this first after a context compaction.** It holds the request in progress, every answer the developer gave, what is done and what is next. Update it after each step. When a part is finished, it moves to a batch note in `70 Batches/` and the line here says so.
 
 
+## Request (2026-12-22, later): heads inside every vehicle, drive-by shooting for you and the crew. DONE, saved (local file)
+Prompt, picks and measurements: [[90 Reference/Original Prompts/Tycoon/2026-12-22 Heads Inside Every Vehicle Drive By Shooting Lean Out Break Window Player And Crew|prompt]]. Local file (Studio 4e076048); Claude saves after each verified part; never published.
+- [x] 1. Cabin fit: headroom baked per seat, slouch clip, hat off, shrink to 85% at most; players, crew, police, traffic.
+- [x] 2. Window smash (elbow clip, glass shards, sound), window back when the car is repaired or respawned.
+- [x] 3. Lean out and shoot: driver one-handed pistols and SMGs, riders any gun; PC, phone, pad; server checks.
+- [x] 4. Crew shoot from the car on their own in a fight; HOLD keeps them in. Police gunners smash their window too.
+- [x] 5. Tests, Play checks on every vehicle, vault, commit, push.
+- [x] 6. Sent during the work: blasts and fire affect people and objects round them ([[90 Reference/Original Prompts/Tycoon/2026-12-22 Effects Affect People And Objects Around Them|prompt]]).
+- [x] 7. Sent during the work: guns no longer glitch; first person works in a car. Batch: [[70 Batches/2026-12-22 Cabin Fit Drive By Shooting Effects Hurt Surroundings|2026-12-22 Cabin Fit Drive By Shooting Effects Hurt Surroundings]]
+
 ## Request (2026-12-22): leaning sprint lines, trails fade out, nitro VFX, no crate screen lines, crew labels, explosions fade and 2x, decap corpse, more 3D VFX, enemy hurt voices. DONE, saved (local file)
 Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-22 Leaning Sprint Lines Trail Fades Nitro VFX Crate Lines Crew Labels Explosion Fade Decap Corpse More 3D VFX Enemy Hurt Sounds|prompt]]. Local file (Studio 4e076048); Claude saves after each verified part; never published.
 - [x] 1. Crate: the screen focus lines removed.

@@ -287,3 +287,7 @@ Crew members take wounds, the limp, the aim penalty and the pain faces, but neve
 
 ## Order labels (2026-12-22)
 - `CrewStrip` ATTACK / REGROUP / HOLD: text 13, `KitPad` 16/12 on PC, 8/8 on touch. `liftText` owns the label padding: change it there. [[70 Batches/2026-12-22 Leaning Lines Nitro 3D Cartoon VFX Hurt Voices|2026-12-22 Leaning Lines Nitro 3D Cartoon VFX Hurt Voices]]
+
+## Shooting from the car (2026-12-22)
+- `CrewService.rideFight`: a member with a gun and a window leans out at the nearest of `CrewTactics.threats` in its arc, in sight and within 130 studs; bursts of 3 to 5; in to reload, and 1.5 s after the last target. HOLD, melee members and seats with no window stay in.
+- Out of a car, whoever you hit becomes a threat (`CrewTactics`, Tagged). `member.passive` is only kept on foot: do not read it for riders. [[70 Batches/2026-12-22 Cabin Fit Drive By Shooting Effects Hurt Surroundings|2026-12-22 Cabin Fit Drive By Shooting Effects Hurt Surroundings]]

@@ -90,6 +90,7 @@ function WorldHazards.hydrant(obj: Instance)
 				local humanoid = model and model:FindFirstChildOfClass("Humanoid")
 				if model and humanoid and humanoid.Health > 0 and (thrown[model] or 0) < os.clock() and not humanoid.SeatPart then
 					thrown[model] = os.clock() + 1
+					(require(ServerScriptService.Vehicles.WorldBlast) :: any).douse(humanoid) -- (on fire: the water puts it out)
 					local away = (model:GetPivot().Position - base) * Vector3.new(1, 0, 1)
 					local side = if away.Magnitude > 0.1 then away.Unit * 10 else Vector3.zero
 					RagdollController.stagger(model, 1.2, { push = side + Vector3.new(0, WorldHazards.GEYSER_LAUNCH, 0) })
@@ -114,6 +115,11 @@ function WorldHazards.pump(model: Model, by: Instance?)
 	AnimeFX.aura(mark, Color3.fromRGB(255, 140, 40), WorldHazards.BURN_SECONDS, 12, "UFireTall")
 	AnimeFX.loop(mark, "FireBig", 1, WorldHazards.BURN_SECONDS)
 	require(ReplicatedStorage.Combat.CombatAudio).cue("explosion", at, 2500, nil, 1.1)
+	-- (2026-12-22) the surroundings: trees and props fall, windows break, the pumps beside it go off one after the other,
+	-- people close to it catch fire; and what burns after sets alight whoever walks into it
+	local WorldBlast = require(ServerScriptService.Vehicles.WorldBlast) :: any
+	WorldBlast.surroundings(at, WorldHazards.PUMP_RADIUS, by, { burn = 0.5 })
+	WorldBlast.fire(at, 7, WorldHazards.BURN_SECONDS, by, { damage = 4, car = 3 })
 	-- the damage and fling: Throwables' grenade rule, scaled (the shooter is credited; a pump never hurts its shooter's crew)
 	local ShotResolver = require(ServerScriptService.Blaster.Scripts.ShotResolver) :: any
 	local canDamageHumanoid = require(ReplicatedStorage.Blaster.Utility.canDamageHumanoid)

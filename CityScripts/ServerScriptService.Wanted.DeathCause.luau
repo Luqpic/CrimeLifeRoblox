@@ -47,6 +47,13 @@ DeathCause.TEXT = {
 		"Pro tip: aim it AWAY from yourself.",
 		"Your own worst enemy, as usual.",
 	} },
+	fire = { "BURNT TO A CRISP", "SET ON FIRE BY %s", "SET YOURSELF ON FIRE", {
+		"Stop, drop and roll. In that order.",
+		"Water was an option.",
+		"Extra crispy, straight from the oven.",
+	}, {
+		"Fire is hot. Now you know.",
+	} },
 	bleed = { "BLED OUT", "CUT DOWN BY %s", nil, {
 		"It was only a scratch. A lot of scratches.",
 		"A bandage would have been a great idea.",

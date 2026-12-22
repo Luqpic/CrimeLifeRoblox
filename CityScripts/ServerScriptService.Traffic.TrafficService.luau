@@ -61,7 +61,7 @@ local PANIC_SHARE, PANIC_SPEED, PANIC_TIME, PANIC_ACCEL = 0.5, 74, 12, 34 -- sha
 local YIELD_RANGE, YIELD_SPEED, YIELD_SIDE = 50, 10, 6 -- a siren behind: studs, studs/s, studs toward the kerb
 local LOOSE_GONE = 15 -- s a knocked-loose car stays at least
 local HORN_ID = HouseSounds.Horn
-local SIT_ID = "rbxassetid://" .. CivilianService.CLIPS.sit
+local SIT_ID = Catalog.SIT_ID
 
 local graph = RoadGraph.fromMap()
 CarDriver.start(CarHealth) -- (players' clients report the hits on the NPC cars they run: CarDriver.handTo)

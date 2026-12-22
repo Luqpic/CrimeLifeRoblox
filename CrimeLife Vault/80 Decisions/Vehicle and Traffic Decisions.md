@@ -78,3 +78,9 @@ Two machines each simulating one of two colliding cars cannot make them push eac
 - **Rear doors only where the body has room** (picker "Cut rear doors too"): 10 bodies; a two-door body's back seat is got into through the front door on its side (`SeatHop.wayIn`, `CABIN_REACH` 2.6 studs).
 - **Carjack rules** (picker "Traffic + police, +1 star"): a car under 6 studs/s, from its driver's door; +1 star; a civilian driver flees, an officer fights; the stolen car becomes the thief's to drive and is abandoned only after 60 s with its thief 150+ studs away (or dead, or gone from the game).
 - **NPC fire hurts every car but its own** (developer: "Grenades or shots from criminals ... should"): a crew member spares its boss's car, stolen ones too. [[70 Batches/2026-12-22 Carjack Realistic Car Entry Rear Doors Roll HD Deep Thuds NPC Car Damage|2026-12-22 Carjack Realistic Car Entry Rear Doors Roll HD Deep Thuds NPC Car Damage]]
+
+## 2026-12-22 (later): cabin fit and shooting from cars
+- **Fit the rider, not the car** (picker "Cabin fit"): slouch, then hat off, then a shrink of at most 15%. On the developer's avatar no car needs the shrink.
+- **The driver's body stays seated, only the gun arm goes out:** moving the body made the guns flicker.
+- **14 of 76 seats have no window to shoot from** (listed in the batch note); the notice says so.
+- **On touch, a car hides jump, roll and the XP bar:** the corner belongs to the fire button. [[70 Batches/2026-12-22 Cabin Fit Drive By Shooting Effects Hurt Surroundings|2026-12-22 Cabin Fit Drive By Shooting Effects Hurt Surroundings]]

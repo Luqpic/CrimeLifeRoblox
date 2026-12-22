@@ -32,6 +32,8 @@ local HitReaction = require(game:GetService("ServerScriptService").Enemy.Scripts
 -- Wounds, limb hurt and cut limbs on NPCs (2026-12-17, realistic injuries): every ray's hit and every blast
 local Injuries = require(game:GetService("ServerScriptService").Enemy.Scripts.Injuries)
 local MeleeMoves = require(script.Parent.MeleeMoves)
+local DriveByServer = require(game:GetService("ServerScriptService"):WaitForChild("Vehicles"):WaitForChild("DriveByServer"))
+local WorldBlast = require(game:GetService("ServerScriptService").Vehicles:WaitForChild("WorldBlast"))
 local CombatAudio = require(ReplicatedStorage.Combat.CombatAudio) -- (the clash and explosion cues, 2026-12-17 later)
 local castRays = require(ReplicatedStorage.Blaster.Utility.castRays)
 local canDamageHumanoid = require(ReplicatedStorage.Blaster.Utility.canDamageHumanoid)
@@ -556,14 +558,10 @@ local function explode(shooter: Player | Model, weapon: Tool, position: Vector3,
 			if humanoid.Parent ~= shooterCharacter and canDamageHumanoid(shooter, humanoid) then
 				victims[humanoid] = true
 			end
-		elseif not part.Anchored and not isCharacterPart(part) then
-			-- Loose props are thrown too, so the blast reads as a blast and not only as damage numbers.
-			local away = part.Position - position
-			if away.Magnitude > 1e-3 then
-				part:ApplyImpulse(away.Unit * part.AssemblyMass * knockback)
-			end
 		end
 	end
+	-- (2026-12-22) everything else round it: trees, lamps, loose props, bodies, windows, pumps, people set on fire
+	WorldBlast.surroundings(position, radius, shooter, { push = math.max(knockback, 40), burn = 0.5 })
 
 	-- A blast on a car (2026-12-02): CAR_BLAST x the weapon's damage at the centre, its edge share at the rim
 	for car in cars do
@@ -997,6 +995,7 @@ function ShotResolver.resolveShot(request: ShotRequest): ShotResult
 		for _, rayResult in rayResults do
 			local car = if rayResult.taggedHumanoid then nil else CarHealth.carOf(rayResult.instance)
 			if car and CarHealth.mayHurt(shooter, car) then
+				DriveByServer.shoot(rayResult.instance) -- (a round through a side window breaks it, 2026-12-22)
 				local amount = damagePerRay * (request.damageMultiplier or 1)
 				if not shooterIsPlayer then -- an NPC's shot loses damage with range, as on a player (Enemy.Combat)
 					amount = Combat.npcDamage(amount, (rayResult.position - origin.Position).Magnitude, nil)
