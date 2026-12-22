@@ -104,7 +104,7 @@ Each phase ends with something playable and measured. No dates.
 | T5 Runs 3 to 5 | Weapons, garage, bunker, roof | The rest | The full compound in 9 to 11 hours |
 | T6 After | Kingpin ranks, index rewards, weekly buyer events, crew HQ | | Day 7 holds |
 
-T1 can start on the graybox before the builder is done, because the scripts address models by name. **T1's build plan:** `CrimeLifeRoblox/docs/superpowers/plans/2026-12-22-tycoon-t1-first-ten-minutes.md` (10 tasks).
+**T1 waits for the builder's rooms** (developer, 2026-12-22: "Don't build in the studio yet, remember that I still don't have the buildings yet"), the Foundry first. No graybox in the city meanwhile. **T1's build plan:** `CrimeLifeRoblox/docs/superpowers/plans/2026-12-22-tycoon-t1-first-ten-minutes.md` (10 tasks).
 
 **Soft launch before run 3 is the point of this order.** OBT shipped 40 live versions in 18 days after it was already losing players. Here the first 45 minutes are proven first.
 

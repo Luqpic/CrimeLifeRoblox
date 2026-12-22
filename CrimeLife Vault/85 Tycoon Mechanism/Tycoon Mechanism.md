@@ -38,6 +38,6 @@ How the CrimeLife tycoon **starts, sells, grows and uses the crew**: the researc
 | Full compound | About 10 hours |
 
 ## Next
-The developer reads phase T1's build plan, `CrimeLifeRoblox/docs/superpowers/plans/2026-12-22-tycoon-t1-first-ten-minutes.md` (10 tasks), and says how it is built. The build can start on the graybox before the builder is done.
+**On hold** until the developer has the buildings and says go (2026-12-22). Then phase T1 by `CrimeLifeRoblox/docs/superpowers/plans/2026-12-22-tycoon-t1-first-ten-minutes.md` (10 tasks).
 
 Related: [[CrimeLife Tycoon Decisions]], [[CrimeLife Game Plan]], [[Tycoon Market Research 2026-11]], [[Criminal Tycoon Study]].

@@ -21,6 +21,7 @@ Research and plan: [[Tycoon Mechanism]]. Full answers: [[2026-12-22 Tycoon Mecha
   - **First reset at 30 to 45 minutes**: money and rooms reset; crew, cars, guns and skins stay; income doubles; the next floor opens.
   - **Player raids after the first reset, opt in**, uncollected cash only. Narrows the 2026-11-14 raid call.
   - **About 10 hours** for the whole compound without Robux.
+- **No building in Studio yet** (developer, 2026-12-22): "Don't build in the studio yet, remember that I still don't have the buildings yet." No graybox stand-in either; phase T1 starts on the developer's word.
 - **Claude's calls, approved with the plan the same day ("Approve plan"):** the first trip is a parked car and SlowFoods comes at minute 8; the Bar moves into the first run; starting cash $0; a recruit crate that costs 20 % more each roll; a haul brought home pays at least two minutes of income; no damage from players before the first reset; the reset is called Go Bigger; a soft launch with runs 1 and 2 before the rest is built.
 
 ## 2026-12-07 night: real names, idles, Legendary abilities, crate hero, crew polish

@@ -2,6 +2,8 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
+> **ON HOLD (developer, 2026-12-22): "Don't build in the studio yet, remember that I still don't have the buildings yet."** Start no task until the developer says so. When the builder's rooms are in, Task 1 uses them instead of the graybox.
+
 **Goal:** A new player crushes a car by hand, buys twelve things, gets Ryder as a worker, steals a car, robs SlowFoods with a Legendary on loan, and finds it all saved when they come back.
 
 **Architecture:** Pure rules (catalogue, income, opening goals) live in `ReplicatedStorage.Tycoon` and are tested alone. One server service owns the state, the save and the money; plots are built from one template by model name, so the builder's rooms replace the graybox without a script change. Everything that only has to be seen (ghosts, workers, falling scrap) is drawn by each client from attributes on the plot.
