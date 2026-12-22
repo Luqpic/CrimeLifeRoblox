@@ -9,7 +9,7 @@ sources: ["[[2026-12-22 Tycoon Mechanism Research]] (the developer's request and
 
 How the CrimeLife tycoon **starts, sells, grows and uses the crew**: the research and the long-term plan. Nothing is built; the hired builder is still making the compound. The goal, in the developer's words: "ensure our tycoon has a strong progression loop and an addictive start", because "OBT was a failure as players didn't stick through the minutes".
 
-**Status (2026-12-22): research done, plan approved by the developer ("Approve plan"), build plan for phase T1 written. The same evening the connections and the endgame were worked out in detail; those two notes wait for a yes. Nothing is built.**
+**Status (2026-12-22): research done, plan approved by the developer ("Approve plan"), build plan for phase T1 written. The same evening the connections and the endgame were worked out in detail and approved too ("Yes, approve"). Nothing is built.**
 
 ## The plan
 1. [[Tycoon Plan]]: the loop, the five runs, what happens at home, what changes in the current game, the build order, the targets. **Read this first.**
@@ -18,8 +18,8 @@ How the CrimeLife tycoon **starts, sells, grows and uses the crew**: the researc
 4. [[Tycoon Economy]]: prices and waits, from `tools/tycoon/pacing.py`.
 5. [[Builder Notes for the Tycoon]]: what to finish first and the marker parts to add.
 
-6. [[How It All Connects]]: what every system takes and gives, the goods each room makes, one round step by step, what breaks the circle today. *Waiting for a yes.*
-7. [[Endgame Plan]]: Crime Spree, boss styles, a city that changes every week, what a veteran shows off. *Waiting for a yes.*
+6. [[How It All Connects]]: what every system takes and gives, the goods each room makes, one round step by step, what breaks the circle today.
+7. [[Endgame Plan]]: Crime Spree, boss styles, a city that changes every week, what a veteran shows off.
 
 ## The evidence
 - [[Endgame Study 2026-12]]: what keeps players who already own everything.

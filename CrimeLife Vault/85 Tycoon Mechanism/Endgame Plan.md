@@ -7,7 +7,7 @@ sources: ["[[2026-12-22 Tycoon Mechanism Research]] (picker answers, round 3)", 
 
 # Endgame Plan
 
-What a player does after the last room is bought, and why it stays fun. Part of [[Tycoon Plan]]. Lines marked *(picked)* are the developer's answers of 2026-12-22; the rest are Claude's calls, **waiting for a yes**. Nothing is built.
+What a player does after the last room is bought, and why it stays fun. Part of [[Tycoon Plan]]. Lines marked *(picked)* are the developer's answers of 2026-12-22; the rest are Claude's calls. **Approved by the developer ("Yes, approve").** Nothing is built.
 
 **In one sentence:** the base stops being the goal and becomes your headquarters; the goal is how far you can push one night of crime.
 

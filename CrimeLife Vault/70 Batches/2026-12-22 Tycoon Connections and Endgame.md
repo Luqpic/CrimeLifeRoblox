@@ -29,6 +29,9 @@ Eight picker answers and Claude's open calls: [[CrimeLife Tycoon Decisions]], 20
 - The rewritten calculator gives exactly the old results for the old settings, and all twelve checks pass.
 - Robbery timers and cooldowns, fines, challenge and turf pay were read from the code, not from notes.
 
+## After the report
+The developer approved both notes the same evening ("Yes, approve"). Building stays on hold until the buildings are in.
+
 ## Not verified
 - Nothing was played or built. The spree's difficulty (each job 3% harder) and the day 7 and day 30 targets are guesses.
 - GTA Online, Payday 2 and War Tycoon come from search summaries, not from reading the pages or playing.

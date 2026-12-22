@@ -10,7 +10,7 @@ sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs 
 **Read this first after a context compaction.** It holds the request in progress, every answer the developer gave, what is done and what is next. Update it after each step. When a part is finished, it moves to a batch note in `70 Batches/` and the line here says so.
 
 ## Request (2026-12-22, evening, separate chat): Tycoon Mechanism research, no build. PLAN APPROVED, T1 build plan written
-**Same evening, follow-up (waiting for a yes):** connections and endgame worked out with 8 more picks: [[How It All Connects]], [[Endgame Plan]], batch [[70 Batches/2026-12-22 Tycoon Connections and Endgame|2026-12-22 Tycoon Connections and Endgame]]. Next: the developer reads them and says what to change. Still no Studio work.
+**Same evening, follow-up, APPROVED ("Yes, approve"):** connections and endgame worked out with 8 more picks: [[How It All Connects]], [[Endgame Plan]], batch [[70 Batches/2026-12-22 Tycoon Connections and Endgame|2026-12-22 Tycoon Connections and Endgame]]. Next: nothing until the buildings are in and the developer says go; then phase T1. Still no Studio work.
 
 Prompt and picks: [[2026-12-22 Tycoon Mechanism Research]]. The plan: [[Tycoon Plan]]; everything else from [[Tycoon Mechanism]]. Batch: [[70 Batches/2026-12-22 Tycoon Mechanism Research and Plan|2026-12-22 Tycoon Mechanism Research and Plan]]. Nothing in Studio was touched. **On hold:** the developer has no buildings yet, so nothing is built in Studio. On their word: phase T1 by `docs/superpowers/plans/2026-12-22-tycoon-t1-first-ten-minutes.md`.
 

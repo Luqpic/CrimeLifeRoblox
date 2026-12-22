@@ -9,7 +9,7 @@ sources: ["[[2026-12-22 Tycoon Mechanism Research]] (the developer's picks)", "[
 
 The long-term plan for the CrimeLife tycoon. **Status: approved by the developer on 2026-12-22 ("Approve plan"). Nothing is built.** Lines marked *(picked)* are the developer's own answers; the rest are Claude's calls, approved with the plan.
 
-> **Added the same evening, waiting for the developer's yes:** [[How It All Connects]] (what each system takes and gives, the goods each room makes, one round step by step, four things in today's game that break the circle) and [[Endgame Plan]] (Crime Spree, boss styles, the weekly city). The main points were picked by the developer; the details are Claude's.
+> **Added the same evening and approved ("Yes, approve"):** [[How It All Connects]] (what each system takes and gives, the goods each room makes, one round step by step, four things in today's game that break the circle) and [[Endgame Plan]] (Crime Spree, boss styles, the weekly city). The main points were picked by the developer; the details are Claude's.
 
 **In one sentence:** crush your first stolen car by hand, hire famous criminals to run the place for you, and rob the city to keep them busy.
 

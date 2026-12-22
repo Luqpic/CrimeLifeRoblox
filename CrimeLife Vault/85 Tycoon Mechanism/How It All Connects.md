@@ -7,7 +7,7 @@ sources: ["[[2026-12-22 Tycoon Mechanism Research]] (picker answers, round 3)", 
 
 # How It All Connects
 
-The detailed flow of the tycoon: what every system takes, what it gives, and what pulls a player from one thing to the next. Part of [[Tycoon Plan]]. Asked for on 2026-12-22 ("breakdown the plan, and brainstorm a more detailed connection and flow"). Lines marked *(picked)* are the developer's answers; the rest are Claude's calls, **waiting for a yes**. Nothing is built.
+The detailed flow of the tycoon: what every system takes, what it gives, and what pulls a player from one thing to the next. Part of [[Tycoon Plan]]. Asked for on 2026-12-22 ("breakdown the plan, and brainstorm a more detailed connection and flow"). Lines marked *(picked)* are the developer's answers; the rest are Claude's calls. **Approved by the developer on 2026-12-22 ("Yes, approve").** Nothing is built.
 
 **The change in one sentence:** loot goes into a room, the room pays cash **and makes something you take on the next job** *(picked)*, so the base makes you a better robber and robbing makes a better base.
 
