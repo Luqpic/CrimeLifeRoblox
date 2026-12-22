@@ -469,9 +469,9 @@ function CrateStage.play(results: { any }, crateName: string, cancelled: () -> b
 	if body then
 		AnimeFX.burst("CrateCharge", CFrame.new(body.Position), bestColor, 6)
 		-- (2026-12-21 evening; developer: "when the chest is shaking ... it sucks so much air particles with anime lines in
-		-- the background") air rushing into the crate while it shakes, manga focus lines round the screen
+		-- the background") air rushing into the crate while it shakes. The manga focus lines round the screen went on
+		-- 2026-12-22 (developer: "Remove the white lines from when you open the crate (The one on the screen)")
 		AnimeFX.suck(body.Position, 14, bestColor, 1.25)
-		AnimeFX.focusLines(1.35, Color3.new(1, 1, 1))
 	end
 	if body and lid then
 		local bodyRest, lidRest = body.CFrame, lid.CFrame

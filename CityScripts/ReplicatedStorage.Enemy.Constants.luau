@@ -32,6 +32,9 @@ local Constants = {
 	MIN_SPAWN_DISTANCE_FROM_PLAYER = 60,
 	-- How long a corpse stays before it is removed.
 	CORPSE_LINGER_DURATION = 4,
+	-- A corpse that lost its head stays this long in all (2026-12-22, developer: "Make the decapitated corpse last slightly
+	-- longer"); decapitated after death counts too (EnemyAI reads LostHead when the linger ends).
+	DECAPITATED_LINGER_DURATION = 8,
 
 	-- === Detection ===
 	DETECTION_RADIUS = 120,

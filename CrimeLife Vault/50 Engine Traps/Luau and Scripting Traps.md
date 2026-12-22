@@ -295,3 +295,10 @@ A module's `task.spawn` runs in the calling script's context: when that Script i
 ### A server os.clock() stamp read against GetServerTimeNow on a client never matches
 - **Symptom:** `RollAuthority` stamps `RollingUntil = os.clock() + time` (the server's own clock, which `NpcFire` and `Stealth` read on the server). The client's roll effect checked `until > Workspace:GetServerTimeNow()`: a different clock, so no player roll ever played its effect, and nothing errored.
 - **Fix:** a client treats any new stamp as the event (`GetAttributeChangedSignal`) and times itself. A stamp meant for clients uses `GetServerTimeNow()`. [[70 Batches/2026-12-21 Straight Lines Skid Roll Fix 3D Water Explosions HD|2026-12-21 Straight Lines Skid Roll Fix 3D Water Explosions HD]]
+
+## Studio test finds (2026-12-22)
+- **Play started right after a stop fails silently:** retry `StudioTestService:ExecutePlayModeAsync` every few seconds until it stays running, then wait about 10 s before calling the Client or Server.
+- **Keys sent to Studio do nothing while another app is in front**, and `ContextActionService:CallFunction` is not allowed from the MCP. Drive the module behind the key instead, and say the key was not tested.
+- **`StudioDeviceSimulatorService` switches the emulated device from Edit:** `SetDeviceAsync("iphone_7")` before Play, `StopSimulationAsync()` after. Phone layouts can be checked without the developer.
+- **The Garage remote refuses fast calls** ("Too fast."): space buy, select and spawn.
+[[70 Batches/2026-12-22 Leaning Lines Nitro 3D Cartoon VFX Hurt Voices|2026-12-22 Leaning Lines Nitro 3D Cartoon VFX Hurt Voices]]

@@ -85,6 +85,8 @@ end
 -- Camera kick for whoever rides the car, and since 2026-12-17 for whoever stands near a crash or a knocked-down tree:
 -- Combat.CameraFX (was UI.CameraShake).
 local CameraFX = require(ReplicatedStorage:WaitForChild("Combat"):WaitForChild("CameraFX"))
+local AnimeFX = require(ReplicatedStorage:WaitForChild("Combat"):WaitForChild("AnimeFX")) :: any
+local MeshFX = require(ReplicatedStorage:WaitForChild("Combat"):WaitForChild("MeshFX")) :: any
 local Catalog = require(ReplicatedStorage:WaitForChild("Vehicles"):WaitForChild("Catalog"))
 local function shake(amount: number)
 	CameraFX.shake(amount)
@@ -148,6 +150,7 @@ local function playHit(obj: Instance, at: Vector3)
 		sound(SOUNDS.metal, at, 0.8)
 		chips(at, color, material, 6, 0.5, 10)
 	end
+	MeshFX.play("Dust", CFrame.new(foot), math.clamp(size.Magnitude * 0.4, 4, 9)) -- (2026-12-22: 3D dust at its foot)
 end
 
 ------------------------------------------------------------------------------------------------ falling and rising
@@ -420,6 +423,9 @@ local function onBumps(car: Model, summaries: { any }, driven: boolean)
 	sound(SOUNDS.metal, point, 0.35 + 0.4 * a)
 	if bestSpeed >= 25 then
 		sound(SOUNDS.crash, point, 0.3 + 0.6 * a)
+		-- (2026-12-22) your own crash gets the anime burst and its 3D puffs and stars too (the server's "crash" is skipped
+		-- on this screen after a bump, so until now only other players saw them)
+		AnimeFX.burst("CrashHit", CFrame.new(point), nil, 4 + 6 * a)
 	end
 	chips(point, SPARK, Enum.Material.Neon, math.floor(3 + 9 * a), 0.25, 6 + 8 * a)
 	if driven then
@@ -587,7 +593,7 @@ CarFx.OnClientEvent:Connect(function(kind: string, position: Vector3, amount: nu
 	if kind == "crash" then
 		sound(SOUNDS.crash, position, 0.5 + 0.7 * a)
 		-- (2026-12-21, Combat.AnimeFX v2) the anime crash: a metal star, sparks, glass specks, a dust ring
-		require(ReplicatedStorage:WaitForChild("Combat"):WaitForChild("AnimeFX")).burst("CrashHit", CFrame.new(position), nil, 4 + 6 * a)
+		AnimeFX.burst("CrashHit", CFrame.new(position), nil, 4 + 6 * a)
 		chips(position, Color3.fromRGB(70, 70, 76), Enum.Material.Metal, math.floor(4 + 8 * a), 0.5, 10)
 		if mine then
 			shake(0.5 + 0.8 * a)

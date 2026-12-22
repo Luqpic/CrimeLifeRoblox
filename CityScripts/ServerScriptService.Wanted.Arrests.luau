@@ -26,6 +26,7 @@ local ServerStorage = game:GetService("ServerStorage")
 local Workspace = game:GetService("Workspace")
 
 local Constants = require(ReplicatedStorage.Wanted.Constants)
+local AnimeFX = require(ReplicatedStorage.Combat.AnimeFX)
 local PoliceBrain = require(script.Parent.PoliceBrain)
 local RagdollController = require(ReplicatedStorage.Modules.RagdollController)
 local Sight = require(script.Parent.Sight)
@@ -530,6 +531,9 @@ function Arrests.tackleStep(ai: any, now: number): boolean
 						and (root.Position - officerRoot.Position).Magnitude <= Arrests.TACKLE_MAX then
 						RagdollController.stagger(character, Arrests.TACKLE_DOWN)
 						RagdollController.push(character, dir * Arrests.TACKLE_PUSH + Vector3.new(0, 4, 0))
+						AnimeFX.at(root.Position, "Tackle", nil, 5) -- (2026-12-22: a 3D POW and dust)
+					else
+						AnimeFX.at(to.Position, "DiveDust", nil, 4)
 					end
 				end
 				task.wait()

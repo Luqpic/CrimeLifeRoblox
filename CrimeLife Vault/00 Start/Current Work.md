@@ -10,6 +10,18 @@ sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs 
 **Read this first after a context compaction.** It holds the request in progress, every answer the developer gave, what is done and what is next. Update it after each step. When a part is finished, it moves to a batch note in `70 Batches/` and the line here says so.
 
 
+## Request (2026-12-22): leaning sprint lines, trails fade out, nitro VFX, no crate screen lines, crew labels, explosions fade and 2x, decap corpse, more 3D VFX, enemy hurt voices. DONE, saved (local file)
+Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-22 Leaning Sprint Lines Trail Fades Nitro VFX Crate Lines Crew Labels Explosion Fade Decap Corpse More 3D VFX Enemy Hurt Sounds|prompt]]. Local file (Studio 4e076048); Claude saves after each verified part; never published.
+- [x] 1. Crate: the screen focus lines removed.
+- [x] 2. Crew order labels fitted inside their buttons (PC + phone).
+- [x] 3. Decapitated corpse 8 s (was 4).
+- [x] 4. Sprint lines follow the torso's lean; sprint and roll lines fade out instead of vanishing.
+- [x] 5. Explosions 2x longer and fade out.
+- [x] 6. Nitro: 3D cartoon flame jets, kick-in shock ring + puffs, wind streaks, screen speed lines.
+- [x] 7. More 3D cartoon VFX: cars, weapons, robbery, movement and world.
+- [x] 8. Enemy hurt voices per hit type (Creator Store).
+- [x] 9. Tests 581 / 585 (4 known), Play checks, vault, commit, push. Batch: [[70 Batches/2026-12-22 Leaning Lines Nitro 3D Cartoon VFX Hurt Voices|2026-12-22 Leaning Lines Nitro 3D Cartoon VFX Hurt Voices]]
+
 ## Request (2026-12-21, night): roll in three HD effects, torso lines, carjacking, realistic car entry (player + crew), NPC damage on cars, deeper sounds. DONE, saved (local file)
 Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-21 Roll Three HD Effects Torso Lines Carjack Realistic Car Entry Crew NPC Car Damage Deep Sounds|prompt]]. Local file (Studio 4e076048); Claude saves after each verified part; never published. Blender open (MCP 9876).
 - [x] 1. NPC shots, grenades and molotovs hurt every car (`CarHealth.mayHurt`, `Throwables`).

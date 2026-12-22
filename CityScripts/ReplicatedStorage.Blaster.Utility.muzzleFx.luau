@@ -31,17 +31,47 @@ function muzzleFx.recipe(blaster: Instance?): string?
 	return "MuzzlePistol"
 end
 
+-- The guns' MuzzleAttachments never face down the barrel (2026-12-22, measured on all 79: the barrel is their +Z, +X on
+-- the PB, +X or -X on some viewmodels), so what a recipe throws to the Front went back at the shooter and the shells
+-- left. A second attachment beside it, made once a gun, looks down the barrel: the level axis of the muzzle's own that
+-- points most away from the gun's middle.
+function muzzleFx.aimed(muzzle: Attachment): Attachment
+	local host = muzzle.Parent :: Instance
+	local made = host:FindFirstChild("MuzzleAimed")
+	if made and made:IsA("Attachment") then
+		return made
+	end
+	local gun = muzzle:FindFirstAncestorOfClass("Tool") or muzzle:FindFirstAncestorOfClass("Model") or host
+	local sum, volume = Vector3.zero, 0
+	for _, p in gun:GetDescendants() do
+		if p:IsA("BasePart") and p.Transparency < 1 then
+			local v = p.Size.X * p.Size.Y * p.Size.Z
+			sum += p.Position * v
+			volume += v
+		end
+	end
+	local out = if volume > 0 then muzzle.WorldCFrame:VectorToObjectSpace(muzzle.WorldPosition - sum / volume) else Vector3.zAxis
+	local axis = if math.abs(out.X) > math.abs(out.Z) then Vector3.xAxis * math.sign(out.X)
+		else Vector3.zAxis * (if out.Z < 0 then -1 else 1)
+	local aim = Instance.new("Attachment")
+	aim.Name = "MuzzleAimed"
+	aim.CFrame = muzzle.CFrame * CFrame.lookAlong(Vector3.zero, axis)
+	aim.Parent = host
+	return aim
+end
+
 function muzzleFx.play(blaster: Instance?, muzzle: Instance?): number
-	if not (muzzle and muzzle:IsA("Attachment")) then
+	if not (muzzle and muzzle:IsA("Attachment") and muzzle.Parent) then
 		return 0
 	end
 	local recipe = muzzleFx.recipe(blaster)
 	if not recipe then
 		return 0
 	end
-	local played = AnimeFX.attach(recipe, muzzle, nil, 1.6)
+	local aim = muzzleFx.aimed(muzzle)
+	local played = AnimeFX.attach(recipe, aim, nil, 1.6)
 	if played > 0 and recipe ~= "MuzzleShotgun" and recipe ~= "MuzzleSilenced" then
-		AnimeFX.attach("Shell", muzzle, nil, 1.6)
+		AnimeFX.attach("Shell", aim, nil, 1.6)
 	end
 	return played
 end

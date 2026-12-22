@@ -109,7 +109,8 @@ RunService.PreSimulation:Connect(function(dt)
 	end
 end)
 
-local function tell(character: Model, part: Instance?, from: Vector3, tier: number, point: Vector3?, melee: boolean, scale: number)
+local function tell(character: Model, part: Instance?, from: Vector3, tier: number, point: Vector3?, melee: boolean, scale: number,
+	voice: string)
 	local root = character:FindFirstChild("HumanoidRootPart") :: BasePart?
 	if not root then
 		return
@@ -121,7 +122,7 @@ local function tell(character: Model, part: Instance?, from: Vector3, tier: numb
 	for _, player in Players:GetPlayers() do
 		local theirs = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
 		if theirs and (theirs.Position - root.Position).Magnitude <= SEE_RANGE then
-			npcHit:FireClient(player, character, name, dir, tier, point or root.Position, melee)
+			npcHit:FireClient(player, character, name, dir, tier, point or root.Position, melee, voice)
 		end
 	end
 end
@@ -256,8 +257,12 @@ function HitReaction.react(humanoid: Humanoid, from: Vector3, weapon: Instance?,
 	flash(character)
 	local melee = weapon ~= nil and weapon:GetAttribute(MELEE_HIT_EFFECT) ~= nil
 	local civilian = CollectionService:HasTag(character, "Civilian")
+	-- (2026-12-22) the hit's kind for its voice (Combat.CombatAudio.HURT_VOICES): a blade (it severs: Gore), a blunt blow,
+	-- a round to the head, a round
+	local voice = if melee then (if typeof(weapon and weapon:GetAttribute("SeversLimbs")) == "number" then "blade" else "blunt")
+		elseif isHeadshot then "head" else "shot"
 	tell(character, part, from, if kind == "knockdown" then 2 elseif kind == "stagger" then 1 else 0, point, melee,
-		if civilian then CIV_KICK else 1)
+		if civilian then CIV_KICK else 1, voice)
 	-- the hit that puts it down (it crawls at once, Enemy.Scripts.Downed), or one on a body already crawling: no fall, no
 	-- stagger, no push first (2026-12-05 late, developer: they "ragdoll, get back up, then get back down to crawl")
 	local Downed = require(script.Parent:WaitForChild("Downed")) :: any
@@ -289,6 +294,22 @@ end
 
 -- Dazed (2026-12-03, a suspect who broke free of the cuffs, Wanted.Arrests): the stun EnemyAI obeys for `seconds`,
 -- with the stagger clip.
+-- A hurt NPC's voice alone, for damage that is no hit (2026-12-22): "blast" (a grenade, the RPG, a car going up) or
+-- "fire" (a molotov's flames); each screen in SEE_RANGE plays it (NpcHitReact: no sparks, no thud). Players never.
+function HitReaction.cry(humanoid: Humanoid, kind: string)
+	local character = humanoid.Parent
+	local root = humanoid.RootPart
+	if not (character and character:IsA("Model") and root) or humanoid.Health <= 0 or Players:GetPlayerFromCharacter(character) then
+		return
+	end
+	for _, player in Players:GetPlayers() do
+		local theirs = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+		if theirs and (theirs.Position - root.Position).Magnitude <= SEE_RANGE then
+			npcHit:FireClient(player, character, "UpperTorso", Vector3.zAxis, 0, root.Position, false, kind)
+		end
+	end
+end
+
 function HitReaction.daze(humanoid: Humanoid, seconds: number)
 	local root = humanoid.RootPart
 	if not root or humanoid.Health <= 0 then

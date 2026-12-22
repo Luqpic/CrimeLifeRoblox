@@ -22,6 +22,7 @@ local Vehicles = ReplicatedStorage:WaitForChild("Vehicles")
 local Catalog = require(Vehicles:WaitForChild("Catalog"))
 local CarEntry = require(Vehicles:WaitForChild("CarEntry"))
 local CarLook = require(Vehicles:WaitForChild("CarLook"))
+local AnimeFX = require(ReplicatedStorage:WaitForChild("Combat"):WaitForChild("AnimeFX")) :: any
 local Placement = require(Vehicles:WaitForChild("Placement"))
 local Chassis = require(Vehicles:WaitForChild("Chassis"))
 local UI = ReplicatedStorage:WaitForChild("UI")
@@ -1063,7 +1064,7 @@ holdButton(driveTouch:WaitForChild("Boost") :: GuiButton, function(on)
 end);
 (driveTouch:WaitForChild("Out") :: GuiButton).Activated:Connect(getOut);
 (driveTouch:WaitForChild("Reset") :: GuiButton).Activated:Connect(resetCar)
-local HUD_PC = { anchor = driveHud.AnchorPoint, position = driveHud.Position }
+local HUD_PC = { anchor = driveHud.AnchorPoint, position = driveHud.Position, size = driveHud.Size }
 local function layoutTouch()
 	local touch = UserInputService.PreferredInput == Enum.PreferredInput.Touch
 	local seated = seatedHumanoid() ~= nil
@@ -1074,6 +1075,7 @@ local function layoutTouch()
 	(driveHud:WaitForChild("Hint") :: GuiObject).Visible = not touch
 	driveHud.AnchorPoint = if touch then Vector2.new(1, 0) else HUD_PC.anchor
 	driveHud.Position = if touch then UDim2.new(0.5, 150, 0, 6) else HUD_PC.position
+	driveHud.Size = if touch then UDim2.fromOffset(220, 124) else HUD_PC.size -- (wider on PC for the key hint, 2026-12-22)
 end
 UserInputService:GetPropertyChangedSignal("PreferredInput"):Connect(layoutTouch)
 
@@ -1128,6 +1130,7 @@ local function stopDriving()
 	if sentBoost then
 		sentBoost = false
 		CarState:FireServer("boost", false)
+		AnimeFX.speedLines(false)
 	end
 	if fovBase then
 		TweenService:Create(workspace.CurrentCamera, TweenInfo.new(0.4), { FieldOfView = fovBase }):Play()
@@ -1195,6 +1198,7 @@ RunService.PreSimulation:Connect(function(dt)
 	if boosting ~= sentBoost then
 		sentBoost = boosting
 		CarState:FireServer("boost", boosting)
+		AnimeFX.speedLines(boosting) -- (2026-12-22, picker "Cartoon jets + burst": speed lines on your own screen)
 	end
 end)
 

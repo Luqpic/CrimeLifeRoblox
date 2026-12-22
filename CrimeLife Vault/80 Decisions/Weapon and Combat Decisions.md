@@ -179,3 +179,9 @@ Claude's calls:
 
 ## 2026-12-22
 - **The deep punch** (picker "Deep punch"): a synthesised sub-bass thud under every shot, body hit and hit taken, the crack kept as it was; judged by spectrum numbers and earshot (Whisper only transcribes speech). [[70 Batches/2026-12-22 Carjack Realistic Car Entry Rear Doors Roll HD Deep Thuds NPC Car Damage|2026-12-22 Carjack Realistic Car Entry Rear Doors Roll HD Deep Thuds NPC Car Damage]]
+
+## 2026-12-22 (later): hurt voices, 3D cartoon dust
+- One hurt voice per kind of hit (blunt, shot, head, blade, blast, fire), male and female, at most one per body each 0.6 s. Licensed Creator Store clips.
+- 3D cartoon puffs are the house dust. The flat `UDust` sheet stays only for the roll's puff.
+- The crate opening has no lines on the screen (developer, reversing 2026-12-21 evening).
+[[70 Batches/2026-12-22 Leaning Lines Nitro 3D Cartoon VFX Hurt Voices|2026-12-22 Leaning Lines Nitro 3D Cartoon VFX Hurt Voices]]

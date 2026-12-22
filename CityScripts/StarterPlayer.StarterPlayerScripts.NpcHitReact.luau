@@ -52,13 +52,20 @@ local function effects(): Attachment
 	return a
 end
 
-NpcHit.OnClientEvent:Connect(function(model: Model, partName: string, dir: Vector3, tier: number, point: Vector3, melee: boolean?)
+NpcHit.OnClientEvent:Connect(function(model: Model, partName: string, dir: Vector3, tier: number, point: Vector3, melee: boolean?,
+	voice: string?)
 	if typeof(model) ~= "Instance" or not model:IsA("Model") or typeof(dir) ~= "Vector3" then
 		return
 	end
 	local root = model:FindFirstChild("HumanoidRootPart") :: BasePart?
 	local camera = workspace.CurrentCamera
 	if not root or (camera.CFrame.Position - root.Position).Magnitude > RANGE then
+		return
+	end
+	-- (2026-12-22) the hit's kind picks its voice (CombatAudio.HURT_VOICES); a blast or a fire is a voice alone
+	local kind = if type(voice) == "string" then voice else nil
+	if kind == "blast" or kind == "fire" then
+		CombatAudio.cry(model, kind)
 		return
 	end
 	local t = if type(tier) == "number" then math.clamp(math.floor(tier), 0, 2) else 0
@@ -72,5 +79,5 @@ NpcHit.OnClientEvent:Connect(function(model: Model, partName: string, dir: Vecto
 	local k = if game:GetService("UserInputService").PreferredInput == Enum.PreferredInput.Touch then 0.5 else 1
 	;(a:FindFirstChild("Sparks") :: ParticleEmitter):Emit(math.ceil((6 + t * 5) * k))
 	;(a:FindFirstChild("Dust") :: ParticleEmitter):Emit(math.ceil((3 + t * 2) * k))
-	CombatAudio.body(model, at, t, melee == true)
+	CombatAudio.body(model, at, t, melee == true, kind)
 end)

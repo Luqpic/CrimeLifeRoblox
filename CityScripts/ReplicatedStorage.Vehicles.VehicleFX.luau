@@ -6,8 +6,12 @@
 --   dust    a ParticleEmitter at each rear tyre: on while the car slides sideways or brakes hard at speed
 --   skids   a Trail at each rear tyre: draws while sliding (none on the lowest graphics levels); the marks stay on the
 --           road SKID_LIFE s and fade over the last quarter (2026-12-05, picker "Skid marks that stay")
---   flames  blue exhaust flames at the rear while it boosts
---   wind    faint white trails off the roof corners while boosting fast
+--   flames  blue exhaust flames at the rear while it boosts; since 2026-12-22 (developer: "Give VFX for cars when you
+--           nitro"; picker "Cartoon jets + burst") also a 3D cartoon flame jet out of each exhaust (MeshFX NitroJet,
+--           re-made every JET_EVERY s, dropping blue toon puffs behind) and, as the boost kicks in, MeshFX NitroBurst
+--           (a ring facing back, blue puffs and spike lines thrown back); your own screen's speed lines: VehicleClient
+--   wind    white wind streaks (the sprint lines', AnimeFX.windLine) off the roof's front corners and along the body's
+--           sides while boosting fast; they fade out when the boost ends (2026-12-22, was two faint trails)
 --   engine  a looped engine (OBT's) whose pitch follows the revs, on while someone drives it
 --   skid    a looped tyre screech whose volume follows the slide
 --   whoosh  once as a boost kicks in
@@ -23,7 +27,22 @@ VehicleFX.__index = VehicleFX
 local SLIDE = 14 -- studs/s sideways before the tyres smoke and screech
 local SKID_LIFE = 20
 local DUST_RATE = 40
-local WIND_SPEED = 30
+local WIND_SPEED = 20
+local JET_EVERY = 0.06 -- s between a jet's flickers (touch screens: JET_EVERY_TOUCH)
+local JET_EVERY_TOUCH = 0.1
+-- (2026-12-22) more 3D toon effects (Combat.MeshFX), for cars within TOON_RANGE of the camera: tyre-smoke puffs while it
+-- drifts, dust as it lands a jump, sparks and puffs along a wall it scrapes
+local TOON_RANGE = 250
+local TYRE_EVERY = 0.07 -- s between puffs, the rear wheels in turn (touch screens: TYRE_EVERY_TOUCH)
+local TYRE_EVERY_TOUCH = 0.16
+local TYRE_SPEED = 12
+local AIR_MIN = 0.25 -- s off the ground before a landing raises dust
+local SCRAPE_EVERY = 0.1
+local SCRAPE_SPEED = 25
+local Combat = game:GetService("ReplicatedStorage"):WaitForChild("Combat")
+local AnimeFX = require(Combat:WaitForChild("AnimeFX")) :: any
+local MeshFX = require(Combat:WaitForChild("MeshFX")) :: any
+local UserInputService = game:GetService("UserInputService")
 local ENGINE_ID = HouseSounds.EngineLoop -- (was OBT's engine loop)
 local SKID_ID = HouseSounds.Skid -- (was Creator Store "Tire skid/screech sound")
 local WHOOSH_ID = HouseSounds.Whoosh -- (was Creator Store "long whoosh")
@@ -90,6 +109,9 @@ function VehicleFX.new(car: Model)
 	local self = setmetatable({
 		car = car, root = root, made = {} :: { Instance }, dust = {} :: { ParticleEmitter }, skids = {} :: { Trail },
 		flames = {} :: { ParticleEmitter }, wind = {} :: { Trail }, boostOn = false, windOn = false, slideOn = false,
+		jets = {} :: { CFrame }, jetSize = 2, burstAt = CFrame.new(), nextJet = 0,
+		tyres = {} :: { Attachment }, tyre = 0, nextTyre = 0, airSince = nil :: number?, nextScrape = 0,
+		lo = Vector3.zero, hi = Vector3.zero, walls = RaycastParams.new(), toon = not lowGraphics(),
 	}, VehicleFX)
 	local radius = car:GetAttribute("WheelRadius") or 1.6
 	local rest = car:GetAttribute("RestLength") or 1.6
@@ -109,7 +131,9 @@ function VehicleFX.new(car: Model)
 		end
 		local ground = mount.Position - Vector3.new(0, rest * 0.7 + radius * 0.9, 0)
 		local e = dustEmitter()
-		e.Parent = attach("Dust" .. n, ground)
+		local tyre = attach("Dust" .. n, ground)
+		e.Parent = tyre
+		table.insert(self.tyres, tyre)
 		table.insert(self.dust, e)
 		if not low then
 			local t = Instance.new("Trail")
@@ -137,23 +161,30 @@ function VehicleFX.new(car: Model)
 			end
 		end
 	end
+	local width = hi.X - lo.X
+	self.lo, self.hi = lo, hi
+	self.walls.FilterDescendantsInstances = { car }
+	self.walls.RespectCanCollide = true
+	self.jetSize = math.clamp(width * 0.42, 1.8, 3.6)
+	self.burstAt = CFrame.new(0, lo.Y + 1.3, hi.Z + 0.3) * CFrame.Angles(math.pi / 2, 0, 0) -- (+Y back)
 	for _, side in { -1, 1 } do
+		local at = Vector3.new(side * width * 0.25, lo.Y + 1.1, hi.Z - 0.2)
 		local e = flameEmitter()
-		e.Parent = attach("Exhaust", Vector3.new(side * (hi.X - lo.X) * 0.25, lo.Y + 1.1, hi.Z - 0.2))
+		e.Parent = attach("Exhaust", at)
 		table.insert(self.flames, e)
+		table.insert(self.jets, CFrame.new(at + Vector3.new(0, 0, 0.25)) * CFrame.Angles(math.pi / 2, 0, 0))
 		if not low then
-			local at = Vector3.new(if side < 0 then lo.X + 0.4 else hi.X - 0.4, hi.Y - 0.6, lo.Z + 0.25 * (hi.Z - lo.Z))
-			local t = Instance.new("Trail")
-			t.Attachment0 = attach("Wind0", at)
-			t.Attachment1 = attach("Wind1", at + Vector3.new(0, 0.2, 0))
-			t.Color = ColorSequence.new(Color3.new(1, 1, 1))
-			t.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.45), NumberSequenceKeypoint.new(1, 1) })
-			t.WidthScale = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(1, 0.2) })
-			t.Lifetime, t.LightEmission, t.FaceCamera, t.MinLength = 0.55, 0.6, true, 0.05
-			t.Enabled = false
-			t.Parent = root
-			table.insert(self.made, t)
-			table.insert(self.wind, t)
+			-- a streak off the roof's front corner and one along the side at the door's height
+			for _, spot in {
+				Vector3.new(if side < 0 then lo.X + 0.4 else hi.X - 0.4, hi.Y - 0.6, lo.Z + 0.25 * (hi.Z - lo.Z)),
+				Vector3.new(if side < 0 then lo.X + 0.15 else hi.X - 0.15, lo.Y + (hi.Y - lo.Y) * 0.45, lo.Z + 0.1 * (hi.Z - lo.Z)),
+			} do
+				local t = AnimeFX.windLine(root, spot, Vector3.yAxis, 0.5, 0.42, 0.8) :: Trail
+				table.insert(self.made, t)
+				table.insert(self.made, t.Attachment0 :: Attachment)
+				table.insert(self.made, t.Attachment1 :: Attachment)
+				table.insert(self.wind, t)
+			end
 		end
 	end
 	local bar = car:FindFirstChild("LightBar")
@@ -168,8 +199,48 @@ function VehicleFX.new(car: Model)
 	return self
 end
 
+-- The 3D extras of a frame (2026-12-22): drift puffs, a jump's landing dust, a wall's scrape
+function VehicleFX:_toon(state: State, sliding: boolean)
+	local camera = workspace.CurrentCamera
+	local root = self.root :: BasePart
+	if not self.toon or not camera or (camera.CFrame.Position - root.Position).Magnitude > TOON_RANGE then
+		return
+	end
+	local now = os.clock()
+	local touch = UserInputService.PreferredInput == Enum.PreferredInput.Touch
+	if sliding and state.speed > TYRE_SPEED and now >= self.nextTyre and #self.tyres > 0 then
+		self.nextTyre = now + (if touch then TYRE_EVERY_TOUCH else TYRE_EVERY)
+		self.tyre = self.tyre % #self.tyres + 1
+		MeshFX.play("TyrePuff", CFrame.new(self.tyres[self.tyre].WorldPosition), 2.6)
+	end
+	if state.grounded == false then
+		self.airSince = self.airSince or now
+	elseif self.airSince then
+		if now - self.airSince >= AIR_MIN then
+			MeshFX.play("Dust", root.CFrame * CFrame.new(0, self.lo.Y + 0.5, 0), (self.hi.X - self.lo.X) * 1.3)
+		end
+		self.airSince = nil
+	end
+	if state.speed > SCRAPE_SPEED and now >= self.nextScrape then
+		self.nextScrape = now + SCRAPE_EVERY
+		local y = self.lo.Y + (self.hi.Y - self.lo.Y) * 0.35
+		for _, side in { -1, 1 } do
+			local reach = (if side < 0 then -self.lo.X else self.hi.X) + 0.35
+			for _, z in { self.lo.Z * 0.75, self.hi.Z * 0.75 } do
+				local hit = workspace:Raycast(root.CFrame:PointToWorldSpace(Vector3.new(0, y, z)), root.CFrame.RightVector * side * reach, self.walls)
+				local body = hit and hit.Instance:FindFirstAncestorOfClass("Model")
+				if hit and math.abs(hit.Normal.Y) < 0.5 and not (body and body:FindFirstChildOfClass("Humanoid")) then
+					MeshFX.play("Scrape", CFrame.new(hit.Position), 2.4)
+					break -- (one a side)
+				end
+			end
+		end
+	end
+end
+
 function VehicleFX:update(state: State)
 	local sliding = (state.slip > SLIDE or state.hardBrake == true) and state.grounded ~= false
+	self:_toon(state, sliding)
 	if self.slideOn ~= sliding then
 		self.slideOn = sliding
 		for _, e in self.dust do
@@ -196,13 +267,27 @@ function VehicleFX:update(state: State)
 		end
 		if boost then
 			self.whoosh:Play()
+			MeshFX.play("NitroBurst", self.burstAt, self.jetSize * 1.6, nil, 0, self.root)
+		end
+	end
+	if boost then
+		local now = os.clock()
+		if now >= self.nextJet then
+			self.nextJet = now + (if UserInputService.PreferredInput == Enum.PreferredInput.Touch then JET_EVERY_TOUCH else JET_EVERY)
+			for _, at in self.jets do
+				MeshFX.play("NitroJet", at, self.jetSize, nil, 0, self.root)
+			end
 		end
 	end
 	local windy = boost and state.speed > WIND_SPEED
 	if self.windOn ~= windy then
 		self.windOn = windy
 		for _, t in self.wind do
-			t.Enabled = windy
+			if windy then
+				AnimeFX.lineOn(t)
+			else
+				AnimeFX.lineOff(t)
+			end
 		end
 	end
 	if self.red and self.blue then

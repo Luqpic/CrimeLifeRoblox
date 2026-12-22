@@ -225,6 +225,46 @@ return function(t)
 		end
 	end)
 
+	t.test("a hurt voice per hit (2026-12-22): every hit voiced by its kind, a man's or a woman's take, every set measured", function()
+		local function body(female: boolean): Model
+			local model = Instance.new("Model")
+			local head = Instance.new("Part")
+			head.Name, head.Anchored, head.Position = "Head", true, SKY
+			head.Parent = model
+			if female then
+				model:SetAttribute("Voice", "f")
+			end
+			return model
+		end
+		local want = { blunt = "Oof", shot = "Pain", head = "Yelp", blade = "Cry", blast = "Yell", fire = "Yell" }
+		for kind, stem in want do
+			for _, female in { false, true } do
+				local model = body(female)
+				local calls = spy(function()
+					CombatAudio.cry(model, kind)
+				end)
+				expect.equal(names(calls), stem .. (if female then "F" else "M"))
+				for _, name in CombatAudio.HURT_VOICES[kind] do
+					local set = CombatAudio.SETS[name]
+					expect.truthy(set and #set.takes >= 2)
+					for _, take in set.takes do
+						expect.truthy(type(take.rms) == "number")
+					end
+				end
+				model:Destroy()
+			end
+		end
+		-- a hit with no kind: a round's pained grunt, a melee blow's "oof" (the spy plays nothing, so no voice gap here)
+		local model = body(false)
+		expect.truthy(names(spy(function()
+			CombatAudio.body(model, SKY, 0, false)
+		end)):find("PainM") ~= nil)
+		expect.truthy(names(spy(function()
+			CombatAudio.body(model, SKY, 0, true)
+		end)):find("OofM") ~= nil)
+		model:Destroy()
+	end)
+
 	t.test("the deep punch (2026-12-21 night): a shot plays its sub-bass thud under it, the heavy one for a shotgun or a launcher", function()
 		local shoot = Instance.new("Sound")
 		shoot.SoundId, shoot.Volume = "rbxassetid://139280678728984", 0

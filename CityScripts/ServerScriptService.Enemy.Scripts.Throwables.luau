@@ -256,7 +256,7 @@ local function molotov(thrower: Model, at: Vector3)
 	warning(at, Throwables.MOLOTOV_RADIUS, "Molotov", "Burn", 0, 0, seconds)
 	local events = ServerScriptService.Blaster.Events
 	task.spawn(function()
-		for _ = 1, math.floor(seconds / Throwables.MOLOTOV_TICK) do
+		for tick = 1, math.floor(seconds / Throwables.MOLOTOV_TICK) do
 			task.wait(Throwables.MOLOTOV_TICK)
 			local CarHealth = require(ServerScriptService.Vehicles.CarHealth) :: any
 			CarHealth.near(at, Throwables.MOLOTOV_RADIUS, thrower, Throwables.MOLOTOV_CAR, 1)
@@ -266,6 +266,10 @@ local function molotov(thrower: Model, at: Vector3)
 				events.Tagged:Fire(thrower, humanoid, amount)
 				if humanoid.Health <= 0 then
 					events.Eliminated:Fire(thrower, humanoid, amount, "Molotov")
+				elseif tick % 3 == 1 then
+					-- an NPC in the flames yells, every third tick (2026-12-22)
+					local HitReaction = require(ServerScriptService.Enemy.Scripts.HitReaction) :: any
+					HitReaction.cry(humanoid, "fire")
 				end
 			end
 		end

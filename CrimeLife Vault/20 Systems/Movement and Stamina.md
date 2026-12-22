@@ -87,3 +87,6 @@ While the local character attribute `AimSlow` is on (BlasterController's zoom), 
 ## Lines out of the back, the roll in three HD effects (2026-12-22)
 - **Sprint lines** (`AnimeFX` `LINE_SPOTS`): every line starts inside the back of the R15 torso (shoulders to hips, shallower up high where the run leans the back forward), so no gap opens behind a leaning runner.
 - **Roll** (`AnimeFX.rollFX`): (1) five-strand ribbons from both hands and feet (`UStrandTrail`), (2) two wind arcs swept round the body (`UWindSweep`, `AnimeFX.SWEEP`), (3) a ring burst at the feet (`R.RollRing`) with `AnimeFX.RISERS` 10 rising streaks (phones 6); all Trails with 1024 px textures (`tools/vfx/niagara/roll_trails.py`). The dust puff stays. [[70 Batches/2026-12-22 Carjack Realistic Car Entry Rear Doors Roll HD Deep Thuds NPC Car Damage|2026-12-22 Carjack Realistic Car Entry Rear Doors Roll HD Deep Thuds NPC Car Damage]]
+
+## Lines on the leaning torso, fading out (2026-12-22, later)
+- `AnimeFX.followLines` moves each line's start with the UpperTorso's lean (`LINE_BACK`, `LEAN_SMOOTH`); lines fade over `LINE_FADE` 0.35 s, the roll's ribbons over `RIBBON_FADE` 0.4 s. [[70 Batches/2026-12-22 Leaning Lines Nitro 3D Cartoon VFX Hurt Voices|2026-12-22 Leaning Lines Nitro 3D Cartoon VFX Hurt Voices]]

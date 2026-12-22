@@ -110,3 +110,6 @@ volumes: `UI.Sounds` Hitmarker 0.6, Headshot 0.7; `NpcHitReact` thud 0.6 + 0.2 t
 
 ## The deep punch (2026-12-22)
 - Four synthesised sub-bass thuds (`Art/Audio/thuds.py`, `Art/Audio/SFX/World/`): BodyThud 82599980935562, HurtThud 122857026049223, ShotThud 139280678728984, ShotThudHeavy 138553341399302. `CombatAudio` plays one under every shot (heavy guns: ShotThudHeavy), every hit on a body, and the hit you take (HurtThud, volume 0.6 to 1.4 with the damage). Sub-bass share of a shot: Glock 0.008 to 0.361, AK47 0.057 to 0.498, Remington 0.459 to 0.537; the crack's energy kept (0.96 to 1.03). Test `CombatAudio_Test` 12/12. [[70 Batches/2026-12-22 Carjack Realistic Car Entry Rear Doors Roll HD Deep Thuds NPC Car Damage|2026-12-22 Carjack Realistic Car Entry Rear Doors Roll HD Deep Thuds NPC Car Damage]]
+
+## Hurt voices by kind of hit (2026-12-22)
+- `CombatAudio.HURT_VOICES[kind]` = { male set, female set }; kinds blunt, shot, head, blade, blast, fire. The kind travels as the last argument of `HitReaction.tell`; `HitReaction.cry` is a voice with no hit (blast, fire). `VOICE_EVERY` 0.6 s per body. [[70 Batches/2026-12-22 Leaning Lines Nitro 3D Cartoon VFX Hurt Voices|2026-12-22 Leaning Lines Nitro 3D Cartoon VFX Hurt Voices]]

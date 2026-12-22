@@ -1716,7 +1716,15 @@ function EnemyAI:_enterDead()
 	RagdollController.ragdoll(self.character, {
 		holdDuration = Constants.CORPSE_LINGER_DURATION,
 		onFinished = function()
-			self:destroy()
+			-- a headless corpse stays longer (Injuries sets LostHead; a body is still cut up for KILL_GRACE after death)
+			local extra = Constants.DECAPITATED_LINGER_DURATION - Constants.CORPSE_LINGER_DURATION
+			if extra > 0 and self.character and self.character:GetAttribute("LostHead") then
+				task.delay(extra, function()
+					self:destroy()
+				end)
+			else
+				self:destroy()
+			end
 		end,
 	})
 

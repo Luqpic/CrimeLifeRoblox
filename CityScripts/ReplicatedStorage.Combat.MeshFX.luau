@@ -43,6 +43,20 @@ MeshFX.DARKSMOKE = {
 MeshFX.BLUESMOKE = {
 	{ 0, C(215, 240, 255) }, { 0.06, C(90, 165, 255) }, { 0.18, C(46, 58, 100) }, { 0.5, C(32, 36, 62) }, { 1, C(24, 26, 42) },
 } :: Ramp
+MeshFX.NITRO = { -- (2026-12-22) a nitro flame: white-hot, cyan, blue, a deep blue as it clears
+	{ 0, C(235, 250, 255) }, { 0.12, C(120, 220, 255) }, { 0.35, C(55, 130, 255) }, { 0.7, C(40, 70, 190) }, { 1, C(36, 48, 120) },
+} :: Ramp
+
+MeshFX.DUSTY = { -- (2026-12-22) toon dust: a pale tan going grey as it clears
+	{ 0, C(246, 236, 214) }, { 0.35, C(218, 200, 168) }, { 1, C(170, 158, 140) },
+} :: Ramp
+MeshFX.MUZZLE = { -- a shotgun's blast puffs: hot at once, then gun smoke
+	{ 0, C(255, 244, 200) }, { 0.1, C(255, 190, 90) }, { 0.3, C(205, 200, 195) }, { 1, C(172, 170, 168) },
+} :: Ramp
+local STAR = C(255, 222, 60)
+local GLASS: Tones = { C(245, 252, 255), C(190, 228, 250), C(125, 175, 220) }
+local GREEN: Tones = { C(160, 225, 140), C(110, 185, 100), C(62, 125, 66) }
+local GREEN_IN: Tones = { C(78, 158, 82), C(62, 130, 66), C(44, 96, 50) }
 
 local PHONE = false
 if RunService:IsClient() then
@@ -54,7 +68,8 @@ end
 
 ---------------------------------------------------------------------------------------------- shapes
 -- A shape is built once at unit size (radius or height 1), its origin where it is placed and grown from.
-type Mesh = { verts: { Vector3 }, tris: { { number } }, colours: { Color3 } }
+-- ink: the first triangle of its ink outline (an inverted hull), if it has one.
+type Mesh = { verts: { Vector3 }, tris: { { number } }, colours: { Color3 }, ink: number? }
 
 local function newMesh(): Mesh
 	return { verts = {}, tris = {}, colours = {} }
@@ -170,6 +185,7 @@ local function puff(seed: number, ink: boolean, tones: Tones): Mesh
 		face(m, tr[1], tr[2], tr[3], tones, true)
 	end
 	if ink then
+		m.ink = #m.tris + 1
 		local base = #m.verts
 		for i, p in pos do
 			table.insert(m.verts, p + dirs[i] * 0.08)
@@ -188,6 +204,84 @@ local function teeth(count: number, seed: number): { number }
 		t[i] = if i % 2 == 0 then rnd:NextNumber(0.7, 1) else rnd:NextNumber(0, 0.25)
 	end
 	return t
+end
+
+-- (2026-12-22) a closed flat prism from an outline in the XZ plane that the origin sees all of (a star, a shard),
+-- `h` thick (Y), cel toned, with an ink hull when `ink` (inverted faces just outside it: the cartoon outline)
+local function prism(m: Mesh, pts: { Vector3 }, h: number, tones: Tones, ink: boolean)
+	local function build(off: number, out: boolean, paint: Tones | Color3)
+		local base = #m.verts
+		local y = h / 2 + off * 0.6
+		table.insert(m.verts, Vector3.new(0, y, 0))
+		table.insert(m.verts, Vector3.new(0, -y, 0))
+		for _, p in pts do
+			local q = p + p.Unit * off
+			table.insert(m.verts, Vector3.new(q.X, y, q.Z))
+			table.insert(m.verts, Vector3.new(q.X, -y, q.Z))
+		end
+		local count = #pts
+		for i = 1, count do
+			local j = i % count + 1
+			local ti, bi, tj, bj = base + 1 + 2 * i, base + 2 + 2 * i, base + 1 + 2 * j, base + 2 + 2 * j
+			face(m, base + 1, ti, tj, paint, out)
+			face(m, base + 2, bj, bi, paint, out)
+			face(m, ti, bi, bj, paint, out)
+			face(m, ti, bj, tj, paint, out)
+		end
+	end
+	build(0, true, tones)
+	if ink then
+		m.ink = #m.tris + 1
+		build(0.09, false, INK)
+	end
+end
+
+-- a box round the origin (lo..hi), cel toned
+local function box(m: Mesh, lo: Vector3, hi: Vector3, tones: Tones)
+	local base = #m.verts
+	for _, x in { lo.X, hi.X } do
+		for _, y in { lo.Y, hi.Y } do
+			for _, z in { lo.Z, hi.Z } do
+				table.insert(m.verts, Vector3.new(x, y, z))
+			end
+		end
+	end
+	local function id(x: number, y: number, z: number): number
+		return base + x * 4 + y * 2 + z + 1
+	end
+	for _, q in {
+		{ id(0, 0, 0), id(0, 0, 1), id(0, 1, 1), id(0, 1, 0) }, { id(1, 0, 0), id(1, 1, 0), id(1, 1, 1), id(1, 0, 1) },
+		{ id(0, 0, 0), id(1, 0, 0), id(1, 0, 1), id(0, 0, 1) }, { id(0, 1, 0), id(0, 1, 1), id(1, 1, 1), id(1, 1, 0) },
+		{ id(0, 0, 0), id(0, 1, 0), id(1, 1, 0), id(1, 0, 0) }, { id(0, 0, 1), id(1, 0, 1), id(1, 1, 1), id(0, 1, 1) },
+	} do
+		face(m, q[1], q[2], q[3], tones, true)
+		face(m, q[1], q[3], q[4], tones, true)
+	end
+end
+
+-- a faceted cartoon rock (debris, rubble), cel toned per facet, inked
+local function rock(seed: number): Mesh
+	local m = newMesh()
+	local dirs, faces = icosphere(1)
+	local rnd = Random.new(seed)
+	local pos = {}
+	for i, d in dirs do
+		local k = rnd:NextNumber(0.75, 1.15)
+		pos[i] = Vector3.new(d.X * k, d.Y * k * 0.75, d.Z * k)
+		table.insert(m.verts, pos[i])
+	end
+	for _, tr in faces do
+		face(m, tr[1], tr[2], tr[3], GREY, true)
+	end
+	m.ink = #m.tris + 1
+	local base = #m.verts
+	for i, p in pos do
+		table.insert(m.verts, p + dirs[i] * 0.1)
+	end
+	for _, tr in faces do
+		face(m, base + tr[1], base + tr[2], base + tr[3], INK, false)
+	end
+	return m
 end
 
 local BUILD: { [string]: () -> Mesh } = {
@@ -248,6 +342,29 @@ local BUILD: { [string]: () -> Mesh } = {
 		end, WATER, WATER_IN)
 		return m
 	end,
+	Star = function() -- (2026-12-22) a cartoon star, flat in the XZ plane (faces +Y), radius 1, inked
+		local m = newMesh()
+		local pts = {}
+		for i = 0, 9 do
+			table.insert(pts, around(math.rad(36 * i)) * (if i % 2 == 0 then 1 else 0.45))
+		end
+		prism(m, pts, 0.28, GREY, true)
+		return m
+	end,
+	Chunk = function() -- a faceted rock of debris, radius about 1
+		return rock(17)
+	end,
+	Bill = function() -- a bank note, 1 long (X), half as wide (Z), its middle printed darker on both faces
+		local m = newMesh()
+		box(m, Vector3.new(-0.5, -0.02, -0.25), Vector3.new(0.5, 0.02, 0.25), GREEN)
+		box(m, Vector3.new(-0.3, -0.024, -0.15), Vector3.new(0.3, 0.024, 0.15), GREEN_IN)
+		return m
+	end,
+	Shard = function() -- a shard of glass, flat in the XZ plane, about 1 long, inked
+		local m = newMesh()
+		prism(m, { Vector3.new(0, 0, 1), Vector3.new(0.55, 0, -0.55), Vector3.new(-0.45, 0, -0.35) }, 0.08, GLASS, true)
+		return m
+	end,
 	Bell = function() -- a water bell (an umbrella of water) falling from the column's top, torn rim
 		local m = newMesh()
 		local t = teeth(16, 9)
@@ -261,8 +378,55 @@ local BUILD: { [string]: () -> Mesh } = {
 }
 MeshFX.SHAPES = BUILD
 
-type Template = { part: MeshPart, base: Vector3, center: Vector3 }
+-- plain, hull: an inked shape's body and its outline apart (2026-12-22). A see-through part does not hide its own far
+-- side, so an inked shape fading in one piece shows black patches: it fades as these two instead (see update).
+type Template = { part: MeshPart, base: Vector3, center: Vector3, plain: Template?, hull: Template? }
 local templates: { [string]: Template | false } = {}
+
+-- A part of the mesh's triangles first..last
+local function bake(m: Mesh, first: number, last: number): Template
+	local lo, hi = Vector3.one * math.huge, -Vector3.one * math.huge
+	for i = first, last do
+		for _, v in m.tris[i] do
+			lo, hi = lo:Min(m.verts[v]), hi:Max(m.verts[v])
+		end
+	end
+	local center = (lo + hi) / 2
+	local em = AssetService:CreateEditableMesh()
+	local ids: { [number]: number } = {}
+	local function vertex(v: number): number
+		local id = ids[v]
+		if not id then
+			id = em:AddVertex(m.verts[v] - center)
+			ids[v] = id
+		end
+		return id
+	end
+	local colourIds: { [string]: number } = {}
+	for i = first, last do
+		local tr = m.tris[i]
+		local f = em:AddTriangle(vertex(tr[1]), vertex(tr[2]), vertex(tr[3]))
+		local col = m.colours[i]
+		local key = col:ToHex()
+		local cid = colourIds[key]
+		if not cid then
+			cid = em:AddColor(col, 1)
+			colourIds[key] = cid
+		end
+		em:SetFaceColors(f, { cid, cid, cid })
+	end
+	local result, content = AssetService:CreateDataModelContentAsync(Content.fromObject(em))
+	em:Destroy()
+	assert(result == Enum.CreateContentResult.Success, "content: " .. tostring(result))
+	local part = AssetService:CreateMeshPartAsync(content, {
+		CollisionFidelity = Enum.CollisionFidelity.Box,
+		RenderFidelity = Enum.RenderFidelity.Precise,
+	})
+	part.Anchored, part.CanCollide, part.CanQuery, part.CanTouch, part.CastShadow = true, false, false, false, false
+	part.Massless = true
+	part.Material = Enum.Material.SmoothPlastic
+	return { part = part, base = part.Size, center = center }
+end
 
 -- The shape's template part (built once; a failure is remembered and warned once)
 local function template(name: string): Template?
@@ -272,39 +436,11 @@ local function template(name: string): Template?
 	end
 	local ok, res = pcall(function(): Template
 		local m = BUILD[name]()
-		local lo, hi = Vector3.one * math.huge, -Vector3.one * math.huge
-		for _, v in m.verts do
-			lo, hi = lo:Min(v), hi:Max(v)
+		local t = bake(m, 1, #m.tris)
+		if m.ink then
+			t.plain, t.hull = bake(m, 1, m.ink - 1), bake(m, m.ink, #m.tris)
 		end
-		local center = (lo + hi) / 2
-		local em = AssetService:CreateEditableMesh()
-		local ids = {}
-		for i, v in m.verts do
-			ids[i] = em:AddVertex(v - center)
-		end
-		local colourIds: { [string]: number } = {}
-		for i, tr in m.tris do
-			local f = em:AddTriangle(ids[tr[1]], ids[tr[2]], ids[tr[3]])
-			local col = m.colours[i]
-			local key = col:ToHex()
-			local cid = colourIds[key]
-			if not cid then
-				cid = em:AddColor(col, 1)
-				colourIds[key] = cid
-			end
-			em:SetFaceColors(f, { cid, cid, cid })
-		end
-		local result, content = AssetService:CreateDataModelContentAsync(Content.fromObject(em))
-		em:Destroy()
-		assert(result == Enum.CreateContentResult.Success, "content: " .. tostring(result))
-		local part = AssetService:CreateMeshPartAsync(content, {
-			CollisionFidelity = Enum.CollisionFidelity.Box,
-			RenderFidelity = Enum.RenderFidelity.Precise,
-		})
-		part.Anchored, part.CanCollide, part.CanQuery, part.CanTouch, part.CastShadow = true, false, false, false, false
-		part.Massless = true
-		part.Material = Enum.Material.SmoothPlastic
-		return { part = part, base = part.Size, center = center }
+		return t
 	end)
 	if not ok then
 		warn("MeshFX: shape " .. name .. " not built: " .. tostring(res))
@@ -325,6 +461,8 @@ end
 ---------------------------------------------------------------------------------------------- pieces
 type Piece = {
 	part: MeshPart,
+	hull: MeshPart?, -- its ink outline, apart, while that fades
+	hullT: Template?,
 	t: Template,
 	born: number,
 	life: number,
@@ -332,6 +470,7 @@ type Piece = {
 	s1: Vector3,
 	grow: number,
 	shrink: number,
+	shrinkTo: number?,
 	t0: number,
 	t1: number,
 	fadeAt: number,
@@ -339,6 +478,7 @@ type Piece = {
 	cf: CFrame,
 	move: Vector3,
 	spin: Vector3?,
+	fall: number,
 	wobble: number,
 	phase: number,
 	follow: BasePart?,
@@ -352,6 +492,7 @@ export type Def = {
 	s1: (Vector3 | number)?, -- at full growth (default s0)
 	grow: number?, -- s to grow from s0 to s1 (eased out); default a third of life
 	shrink: number?, -- s at the end to fall back to s0
+	shrinkTo: number?, -- (else s0) fall back only to this part of s1 while it fades: it fades out, not pops (2026-12-22)
 	t0: number?, -- Transparency at the start
 	t1: number?, -- at the end
 	fadeAt: number?, -- the part of life (0..1) the fade starts
@@ -360,6 +501,7 @@ export type Def = {
 	neon: boolean?,
 	move: Vector3?, -- studs over its life (eased out)
 	spin: Vector3?, -- radians/s round its own axes
+	fall: number?, -- (2026-12-22) gravity, studs/s/s, on top of `move` (thrown debris, cash, shards)
 	wobble: number?, -- a breathing of its width (water)
 	follow: BasePart?,
 }
@@ -384,6 +526,23 @@ local function rampAt(ramp: Ramp, a: number): Color3
 	return ramp[#ramp][2] :: Color3
 end
 
+MeshFX.INK_FADE = 0.15 -- s an outline takes to fade, just before its body does
+
+-- Swaps an inked piece for its plain body and its outline, looking the same
+local function split(p: Piece)
+	local plain, hull = p.t.plain :: Template, p.t.hull :: Template
+	local old = p.part
+	local function twin(t: Template): MeshPart
+		local c = t.part:Clone()
+		c.Material, c.Color, c.Transparency = old.Material, old.Color, 0
+		c.Parent = old.Parent
+		return c
+	end
+	p.part, p.hull, p.t = twin(plain), twin(hull), plain
+	p.hullT = hull
+	old:Destroy()
+end
+
 -- Places a piece at its age; false when its life is over (the part is gone)
 local function update(p: Piece, now: number): boolean
 	local age = now - p.born
@@ -392,14 +551,21 @@ local function update(p: Piece, now: number): boolean
 	end
 	if age >= p.life or (p.follow and not p.follow.Parent) then
 		p.part:Destroy()
+		if p.hull then
+			p.hull:Destroy()
+		end
 		return false
 	end
 	local a = age / p.life
+	local inkAt = math.max(p.fadeAt - MeshFX.INK_FADE / p.life, p.fadeAt * 0.3) -- (never at birth: add places it whole)
+	if p.t.plain and a >= inkAt then
+		split(p)
+	end
 	local g = if p.grow > 0 then math.clamp(age / p.grow, 0, 1) else 1
 	local s = p.s0:Lerp(p.s1, 1 - (1 - g) ^ 3)
 	if p.shrink > 0 and age > p.life - p.shrink then
 		local k = (age - (p.life - p.shrink)) / p.shrink
-		s = s:Lerp(p.s0, k * k)
+		s = s:Lerp(if p.shrinkTo then p.s1 * p.shrinkTo else p.s0, k * k)
 	end
 	if p.wobble > 0 then
 		local w = 1 + p.wobble * math.sin(age * 9 + p.phase)
@@ -412,6 +578,9 @@ local function update(p: Piece, now: number): boolean
 		p.part.Color = rampAt(p.ramp, a)
 	end
 	local cf = p.cf + p.move * (1 - (1 - a) ^ 2)
+	if p.fall > 0 then
+		cf -= Vector3.new(0, 0.5 * p.fall * age * age, 0)
+	end
 	if p.spin then
 		cf *= CFrame.fromEulerAnglesXYZ(p.spin.X * age, p.spin.Y * age, p.spin.Z * age)
 	end
@@ -419,6 +588,17 @@ local function update(p: Piece, now: number): boolean
 		cf = p.follow.CFrame * cf
 	end
 	p.part.CFrame = cf * CFrame.new(p.t.center * s)
+	local hull = p.hull
+	if hull then
+		local k = (a - inkAt) / (p.fadeAt - inkAt)
+		if k >= 1 then
+			hull:Destroy()
+			p.hull = nil
+		else
+			local t = p.hullT :: Template
+			hull.Size, hull.CFrame, hull.Transparency = t.base * s, cf * CFrame.new(t.center * s), math.max(k, 0)
+		end
+	end
 	return true
 end
 
@@ -465,13 +645,15 @@ function MeshFX.add(d: Def): boolean
 		s1 = if d.s1 then v3(d.s1) else s0,
 		grow = d.grow or d.life / 3,
 		shrink = d.shrink or 0,
-		t0 = d.t0 or 0,
+		shrinkTo = d.shrinkTo,
+		t0 = if t.plain then 0 else d.t0 or 0, -- (an inked shape is solid until it fades: see Template)
 		t1 = d.t1 or 1,
 		fadeAt = d.fadeAt or 0.5,
 		ramp = d.ramp,
 		cf = d.cf,
 		move = d.move or Vector3.zero,
 		spin = d.spin,
+		fall = d.fall or 0,
 		wobble = d.wobble or 0,
 		phase = rng:NextNumber(0, 6.28),
 		follow = d.follow,
@@ -493,6 +675,11 @@ function MeshFX.alive(): number
 end
 
 ---------------------------------------------------------------------------------------------- styles
+-- (2026-12-22; developer: "When an explosion happens, when it disappears, fade it out. and make it last longer"; picker
+-- "2x longer") an explosion's puffs live BLAST_TIME times as long, drift on, and fade to nothing while shrinking only a
+-- little (they shrank to a quarter as they cleared, which read as popping away); its flash (spikes, rings, cores) stays quick
+MeshFX.BLAST_TIME = 2
+MeshFX.BLAST_FADE = { fadeAt = 0.45, shrink = 0.45, shrinkTo = 0.7 } -- (the part of life the fade starts; shrink: of life)
 local function n(k: number): number
 	return if PHONE then math.max(1, math.ceil(k * MeshFX.PHONE_COUNT)) else k
 end
@@ -538,11 +725,12 @@ local function cluster(at: Vector3, S: number, count: number, ramp: Ramp, o: { [
 			d = Vector3.new(d.X, math.abs(d.Y) * 0.8 + 0.1, d.Z)
 		end
 		local r = S * rng:NextNumber(o.r0, o.r1)
-		local life = rng:NextNumber(o.life * 0.85, o.life * 1.15)
+		local life = rng:NextNumber(o.life * 0.85, o.life * 1.15) * MeshFX.BLAST_TIME
+		local F = MeshFX.BLAST_FADE
 		MeshFX.add({ shape = puffName(i), cf = turned(at + d * S * rng:NextNumber(0.05, o.radius)), life = life,
-			delay = rng:NextNumber(0, o.stagger or 0.08), s0 = r * 0.25, s1 = r, grow = o.grow or 0.2, fadeAt = o.fadeAt or 0.55,
-			shrink = life * 0.4, -- (an anime puff dissolves by shrinking as it clears, not by turning to glass)
-			ramp = ramp, move = (d * (o.out or 0.25) + Vector3.yAxis * (o.rise or 0.35)) * S })
+			delay = rng:NextNumber(0, o.stagger or 0.08), s0 = r * 0.25, s1 = r, grow = o.grow or 0.2,
+			fadeAt = o.fadeAt or F.fadeAt, shrink = life * F.shrink, shrinkTo = F.shrinkTo,
+			ramp = ramp, move = (d * (o.out or 0.25) + Vector3.yAxis * (o.rise or 0.35) * 1.4) * S })
 	end
 end
 
@@ -565,8 +753,9 @@ STYLES.RPG = function(cf, S)
 		local h = rng:NextNumber(0, 1)
 		local r = S * rng:NextNumber(0.16, 0.24) * (1 - h * 0.3)
 		local at = o + Vector3.new(rng:NextNumber(-1, 1) * S * 0.18, h * S * 0.75, rng:NextNumber(-1, 1) * S * 0.18)
-		MeshFX.add({ shape = puffName(i), cf = turned(at), life = rng:NextNumber(1.6, 2.2), delay = h * 0.22, s0 = r * 0.3,
-			s1 = r, grow = 0.25, fadeAt = 0.6, ramp = MeshFX.DARKSMOKE, move = Vector3.new(0, S * 0.4, 0) })
+		local life = rng:NextNumber(1.6, 2.2) * MeshFX.BLAST_TIME
+		MeshFX.add({ shape = puffName(i), cf = turned(at), life = life, delay = h * 0.22, s0 = r * 0.3, s1 = r, grow = 0.25,
+			fadeAt = 0.5, shrink = life * 0.4, shrinkTo = 0.75, ramp = MeshFX.DARKSMOKE, move = Vector3.new(0, S * 0.6, 0) })
 	end
 	cores(o + Vector3.new(0, S * 0.2, 0), S, 4, C(255, 150, 50), 0.15, 0.45)
 	spikes(o + Vector3.new(0, S * 0.15, 0), S * 1.2, 10, C(255, 235, 190))
@@ -580,10 +769,11 @@ STYLES.Car = function(cf, S)
 		local a = (i / count) * 2 * math.pi + rng:NextNumber(-0.25, 0.25)
 		local dir = Vector3.new(math.cos(a), 0, math.sin(a))
 		local r = S * rng:NextNumber(0.13, 0.2)
+		local life = rng:NextNumber(1.2, 1.7) * MeshFX.BLAST_TIME
 		MeshFX.add({ shape = puffName(i), cf = turned(o + dir * S * rng:NextNumber(0.15, 0.4)),
-			life = rng:NextNumber(1.2, 1.7), delay = rng:NextNumber(0, 0.06), s0 = Vector3.new(r * 0.3, r * 0.2, r * 0.3),
-			s1 = Vector3.new(r * 1.1, r * 0.75, r * 1.1), grow = 0.22, fadeAt = 0.5, ramp = MeshFX.FIREBALL,
-			move = dir * S * 0.45 + Vector3.new(0, S * 0.06, 0) })
+			life = life, delay = rng:NextNumber(0, 0.06), s0 = Vector3.new(r * 0.3, r * 0.2, r * 0.3),
+			s1 = Vector3.new(r * 1.1, r * 0.75, r * 1.1), grow = 0.22, fadeAt = 0.45, shrink = life * 0.45, shrinkTo = 0.7,
+			ramp = MeshFX.FIREBALL, move = dir * S * 0.55 + Vector3.new(0, S * 0.15, 0) })
 	end
 	cluster(o + Vector3.new(0, S * 0.15, 0), S, 3, MeshFX.FIREBALL, { up = true, radius = 0.12, r0 = 0.18, r1 = 0.24,
 		life = 1.6, rise = 0.35, out = 0.1 })
@@ -599,9 +789,9 @@ STYLES.Pump = function(cf, S)
 		stagger = 0.1 })
 	for i = 1, n(5) do
 		local h = i / 5
-		MeshFX.add({ shape = puffName(i), cf = turned(o + Vector3.new(0, S * 0.35 * h, 0)), life = 2.2, delay = 0.15 + h * 0.1,
-			s0 = S * 0.05, s1 = S * (0.13 - 0.03 * h), grow = 0.4, fadeAt = 0.5, ramp = MeshFX.DARKSMOKE,
-			move = Vector3.new(0, S * 0.3, 0) })
+		MeshFX.add({ shape = puffName(i), cf = turned(o + Vector3.new(0, S * 0.35 * h, 0)), life = 2.2 * MeshFX.BLAST_TIME,
+			delay = 0.15 + h * 0.1, s0 = S * 0.05, s1 = S * (0.13 - 0.03 * h), grow = 0.4, fadeAt = 0.45,
+			shrink = 2.2 * MeshFX.BLAST_TIME * 0.45, shrinkTo = 0.7, ramp = MeshFX.DARKSMOKE, move = Vector3.new(0, S * 0.45, 0) })
 	end
 	cores(c, S * 1.3, 5, C(255, 240, 170), 0.1, 0.5)
 	spikes(c, S, 12, C(255, 225, 140))
@@ -614,6 +804,54 @@ STYLES.C4 = function(cf, S)
 	cores(o + Vector3.new(0, S * 0.12, 0), S, 4, C(110, 190, 255), 0.12, 0.5)
 	spikes(o + Vector3.new(0, S * 0.1, 0), S * 1.1, 10, C(170, 225, 255))
 	shockRing(o, S, C(120, 190, 255))
+end
+-- (2026-12-22; developer: "Give VFX for cars when you nitro"; picker "Cartoon jets + burst") nitro, with VehicleFX:
+-- NitroJet  a cartoon flame jet out of one exhaust: `cf` the exhaust in `follow`'s space, its +Y pointing back; a blue
+--           cone round a white-hot core riding the car, flickering (VehicleFX re-makes it every JET_EVERY s), and a toon
+--           puff left behind in the air now and then, so a boosting car draws a trail of blue puffs
+-- NitroBurst  the kick-in: a ring facing back behind the car, blue toon puffs thrown back, spike lines back
+STYLES.NitroJet = function(cf, S, colour, _, follow)
+	local L = S * rng:NextNumber(0.85, 1.3)
+	local w = S * 0.3
+	MeshFX.add({ shape = "Spike", neon = true, follow = follow, cf = cf, life = 0.13, s0 = Vector3.new(w, L * 0.55, w),
+		s1 = Vector3.new(w * 1.15, L, w * 1.15), grow = 0.05, t0 = 0.1, fadeAt = 0.45, colour = colour or C(70, 160, 255),
+		wobble = 0.2 })
+	MeshFX.add({ shape = "Spike", neon = true, follow = follow, cf = cf, life = 0.1, s0 = Vector3.new(w * 0.45, L * 0.3, w * 0.45),
+		s1 = Vector3.new(w * 0.5, L * 0.55, w * 0.5), grow = 0.04, fadeAt = 0.5, colour = C(235, 250, 255) })
+	if follow and rng:NextNumber() < (if PHONE then 0.25 else 0.5) then
+		local world = follow.CFrame * cf
+		local back = world.UpVector
+		local r = S * rng:NextNumber(0.28, 0.42)
+		local life = rng:NextNumber(0.35, 0.5)
+		MeshFX.add({ shape = puffName(math.random(1, 3)), cf = turned(world.Position + back * L * 0.7), life = life,
+			s0 = r * 0.4, s1 = r, grow = 0.1, fadeAt = 0.35, shrink = life * 0.5, shrinkTo = 0.6, ramp = MeshFX.NITRO,
+			move = back * S * 0.6 + Vector3.new(0, S * 0.25, 0) })
+	end
+end
+STYLES.NitroBurst = function(cf, S, colour, _, follow)
+	local world = if follow then follow.CFrame * cf else cf -- (left in the air: the car shoots away from it)
+	local o, back = world.Position, world.UpVector
+	MeshFX.add({ shape = "Ring", neon = true, cf = world, life = 0.38, s0 = Vector3.new(S * 0.3, 1, S * 0.3),
+		s1 = Vector3.new(S * 1.6, 1, S * 1.6), grow = 0.38, t0 = 0.15, fadeAt = 0.25, colour = colour or C(130, 210, 255) })
+	MeshFX.add({ shape = "Ring", neon = true, cf = world + back * S * 0.5, life = 0.32, delay = 0.06,
+		s0 = Vector3.new(S * 0.2, 1, S * 0.2), s1 = Vector3.new(S * 1.1, 1, S * 1.1), grow = 0.32, t0 = 0.3, fadeAt = 0.2,
+		colour = C(235, 250, 255) })
+	for i = 1, n(7) do
+		local d = (back + rng:NextUnitVector() * 0.55).Unit
+		local r = S * rng:NextNumber(0.22, 0.34)
+		local life = rng:NextNumber(0.55, 0.8)
+		MeshFX.add({ shape = puffName(i), cf = turned(o + d * S * 0.2), life = life, delay = rng:NextNumber(0, 0.05),
+			s0 = r * 0.3, s1 = r, grow = 0.15, fadeAt = 0.4, shrink = life * 0.45, shrinkTo = 0.65, ramp = MeshFX.NITRO,
+			move = d * S * 1.4 + Vector3.new(0, S * 0.2, 0) })
+	end
+	for _ = 1, n(7) do
+		local d = (back + rng:NextUnitVector() * 0.35).Unit
+		local L = S * rng:NextNumber(0.9, 1.4)
+		local w = S * 0.07
+		MeshFX.add({ shape = "Spike", neon = true, cf = CFrame.lookAt(o, o + d) * CFrame.Angles(-math.pi / 2, 0, 0),
+			life = 0.24, delay = rng:NextNumber(0, 0.04), s0 = Vector3.new(w, L * 0.15, w), s1 = Vector3.new(w * 0.6, L, w * 0.6),
+			grow = 0.1, fadeAt = 0.35, colour = C(200, 235, 255), move = d * S * 0.6 })
+	end
 end
 -- a burst hydrant: the anime water splash (the developer's reference, a Blender toon-water tutorial): a lumpy turning
 -- column of deep blue, cyan and white, a torn crown and a bell of water at its top, a splash crown at its foot, rings
@@ -677,6 +915,169 @@ STYLES.Shock = function(cf, S, colour)
 	if camera then
 		MeshFX.add({ shape = "Ring", neon = true, cf = CFrame.lookAt(o, camera.CFrame.Position) * CFrame.Angles(-math.pi / 2, 0, 0),
 			life = 0.35, s0 = S * 0.15, s1 = S * 0.7, grow = 0.35, t0 = 0.2, fadeAt = 0.2, colour = col })
+	end
+end
+
+---------------------------------------------------------------------------------------------- 2026-12-22: more 3D
+-- (developer: "I really like the 3d cartoon-like vfx, find more situations around the map that we can add more of it";
+-- picker: cars, weapons, robbery, movement and world). Each is short, few pieces, halved on phones (n), and skipped
+-- where it would sit in your own face.
+
+-- a puff of toon smoke or dust (one piece)
+local function puffAt(at: Vector3, r: number, life: number, move: Vector3, o: { [string]: any }?)
+	local x = o or {}
+	MeshFX.add({ shape = puffName(rng:NextInteger(1, 3)), cf = turned(at), life = life, delay = x.delay,
+		s0 = r * 0.3, s1 = r, grow = x.grow or 0.15, fadeAt = x.fadeAt or 0.35, shrink = life * 0.5,
+		shrinkTo = 0.65, ramp = if x.colour then nil else (x.ramp or MeshFX.DUSTY), colour = x.colour, move = move })
+end
+-- cartoon stars popping out of `at` and falling, spinning
+local function stars(at: Vector3, S: number, count: number, colour: Color3?, spread: number)
+	for _ = 1, n(count) do
+		local d = rng:NextUnitVector()
+		d = Vector3.new(d.X, math.abs(d.Y) * 0.7 + 0.3, d.Z).Unit
+		local r = S * rng:NextNumber(0.09, 0.14)
+		MeshFX.add({ shape = "Star", cf = CFrame.new(at) * CFrame.Angles(rng:NextNumber(0, 6.28), rng:NextNumber(0, 6.28), 0),
+			life = 0.6, delay = rng:NextNumber(0, 0.05), s0 = r * 0.2, s1 = r, grow = 0.12, fadeAt = 0.55,
+			colour = colour or STAR, move = d * S * spread, fall = S * 1.2,
+			spin = Vector3.new(rng:NextNumber(-8, 8), rng:NextNumber(-10, 10), 0) })
+	end
+end
+-- debris rocks thrown along `dir` (spread round it), falling
+local function chunks(at: Vector3, S: number, count: number, dir: Vector3, colour: Color3, size: number)
+	for _ = 1, n(count) do
+		local d = (dir + rng:NextUnitVector() * 0.65).Unit
+		local r = S * rng:NextNumber(size * 0.6, size)
+		MeshFX.add({ shape = "Chunk", cf = turned(at), life = 0.75, s0 = r, s1 = r, grow = 0, fadeAt = 0.7, colour = colour,
+			move = (d + Vector3.yAxis * 0.5) * S * 0.6, fall = S * 3, spin = rng:NextUnitVector() * 10 })
+	end
+end
+local GROUND = RaycastParams.new()
+GROUND.RespectCanCollide = true
+local function nearCamera(at: Vector3, within: number): boolean
+	local camera = Workspace.CurrentCamera
+	return camera ~= nil and (camera.CFrame.Position - at).Magnitude < within
+end
+
+-- toon dust thrown out along the ground (a hard landing, a slam, a tackle, a car landing a jump, a prop knocked down)
+STYLES.Dust = function(cf, S, colour)
+	local o = cf.Position
+	-- (a blow's point is at the body: the dust goes down to the ground under it)
+	local below = Workspace:Raycast(o + Vector3.new(0, 1, 0), Vector3.new(0, -9, 0), GROUND)
+	if below then
+		o = below.Position
+	end
+	local count = 6
+	for i = 1, n(count) do
+		local d = around((i / count + rng:NextNumber(-0.06, 0.06)) * 2 * math.pi)
+		puffAt(o + d * S * 0.15, S * rng:NextNumber(0.16, 0.24), rng:NextNumber(0.75, 1),
+			d * S * 0.45 + Vector3.yAxis * S * 0.12, { delay = rng:NextNumber(0, 0.04), colour = colour })
+	end
+	MeshFX.add({ shape = "Ring", cf = CFrame.new(o + Vector3.new(0, 0.2, 0)), life = 0.35, s0 = Vector3.new(S * 0.15, 1, S * 0.15),
+		s1 = Vector3.new(S * 0.7, 1, S * 0.7), grow = 0.35, t0 = 0.2, fadeAt = 0.2, colour = colour or C(245, 236, 216) })
+end
+-- a car's crash: grey puffs burst out, cartoon stars, white streaks
+STYLES.Crash = function(cf, S)
+	local o = cf.Position
+	for _ = 1, n(4) do
+		local d = rng:NextUnitVector()
+		d = Vector3.new(d.X, math.abs(d.Y) * 0.6 + 0.2, d.Z).Unit
+		puffAt(o, S * rng:NextNumber(0.13, 0.2), rng:NextNumber(0.8, 1.1), d * S * 0.4, { delay = rng:NextNumber(0, 0.05) })
+	end
+	stars(o, S, 4, nil, 0.45)
+	spikes(o, S * 0.7, 5, C(255, 240, 200), "all")
+end
+-- a melee blow: a big star POW facing you, small stars flying, streaks
+STYLES.Pow = function(cf, S, colour)
+	local o = cf.Position
+	local camera = Workspace.CurrentCamera
+	local facing = if camera then CFrame.lookAt(o, camera.CFrame.Position) * CFrame.Angles(-math.pi / 2, 0, 0) else cf
+	MeshFX.add({ shape = "Star", cf = facing * CFrame.Angles(0, rng:NextNumber(0, 6.28), 0), life = 0.36, s0 = S * 0.08,
+		s1 = S * 0.32, grow = 0.08, fadeAt = 0.6, shrink = 0.12, shrinkTo = 0.8, colour = colour or STAR })
+	stars(o, S, 3, colour, 0.5)
+	spikes(o, S * 0.6, 6, C(255, 250, 230), "all")
+end
+-- gun smoke: one toon puff drifting off the muzzle (never on your own first-person gun: it would fill the screen)
+STYLES.MuzzleSmoke = function(cf, S)
+	if nearCamera(cf.Position, 4) then
+		return
+	end
+	local fwd = cf.LookVector
+	puffAt(cf.Position + fwd * S * 0.3, S * rng:NextNumber(0.3, 0.4), 0.7, fwd * S * 0.9 + Vector3.yAxis * S * 0.5,
+		{ grow = 0.12, fadeAt = 0.25, colour = C(215, 212, 208) })
+end
+-- a shotgun's blast: a cone of hot puffs growing down the barrel's line, and streaks
+STYLES.ShotgunCone = function(cf, S)
+	if nearCamera(cf.Position, 4) then
+		return
+	end
+	local o, fwd = cf.Position, cf.LookVector
+	local count = 5
+	for i = 1, n(count) do
+		local k = i / count
+		local d = (fwd + rng:NextUnitVector() * 0.22).Unit
+		puffAt(o + d * S * (0.3 + 1.2 * k), S * (0.18 + 0.22 * k), rng:NextNumber(0.5, 0.75), d * S * 0.8 + Vector3.yAxis * S * 0.2,
+			{ delay = k * 0.03, grow = 0.1, fadeAt = 0.3, ramp = MeshFX.MUZZLE })
+	end
+	for _ = 1, n(4) do
+		local d = (fwd + rng:NextUnitVector() * 0.15).Unit
+		MeshFX.add({ shape = "Spike", neon = true, cf = CFrame.lookAt(o, o + d) * CFrame.Angles(-math.pi / 2, 0, 0), life = 0.12,
+			s0 = Vector3.new(S * 0.05, S * 0.3, S * 0.05), s1 = Vector3.new(S * 0.03, S * 1.6, S * 0.03), grow = 0.06,
+			fadeAt = 0.3, colour = C(255, 225, 140) })
+	end
+end
+-- a round into a wall: a dust puff off the surface (cf looks along its normal) and rocks of it
+STYLES.Chunks = function(cf, S, colour)
+	local o, nrm = cf.Position, cf.LookVector
+	puffAt(o + nrm * S * 0.1, S * 0.16, 0.6, nrm * S * 0.3 + Vector3.yAxis * S * 0.15, { grow = 0.12, fadeAt = 0.3 })
+	chunks(o, S, 3, nrm, colour or C(150, 142, 132), 0.07)
+end
+-- a vault, a safe or an ATM blown or torn out: a ring of dust, rubble, stars
+STYLES.Rubble = function(cf, S, colour)
+	local o = cf.Position
+	for i = 1, n(6) do
+		local d = around((i / 6 + rng:NextNumber(-0.08, 0.08)) * 2 * math.pi)
+		puffAt(o + d * S * 0.1, S * rng:NextNumber(0.14, 0.22), rng:NextNumber(1, 1.3), d * S * 0.5 + Vector3.yAxis * S * 0.25,
+			{ delay = rng:NextNumber(0, 0.06) })
+	end
+	chunks(o, S, 7, Vector3.yAxis, colour or C(140, 140, 146), 0.06)
+	stars(o, S, 2, nil, 0.5)
+end
+-- 3D cash bursting up and fluttering down, spinning
+STYLES.Cash = function(cf, S)
+	local o = cf.Position
+	for _ = 1, n(10) do
+		local d = rng:NextUnitVector()
+		d = Vector3.new(d.X * 0.7, math.abs(d.Y) * 0.5 + 0.6, d.Z * 0.7)
+		local L = S * 0.22
+		MeshFX.add({ shape = "Bill", cf = CFrame.new(o) * CFrame.Angles(rng:NextNumber(0, 6.28), rng:NextNumber(0, 6.28), 0),
+			life = rng:NextNumber(1.1, 1.5), delay = rng:NextNumber(0, 0.1), s0 = L * 0.3, s1 = L, grow = 0.12, fadeAt = 0.75,
+			move = d * S * 1.1, fall = S * 0.9, spin = Vector3.new(rng:NextNumber(-6, 6), rng:NextNumber(-9, 9), rng:NextNumber(-6, 6)) })
+	end
+end
+-- glass shot through: shards thrown out of the pane (cf looks along its normal), falling, spinning
+STYLES.Glass = function(cf, S)
+	local o, nrm = cf.Position, cf.LookVector
+	for _ = 1, n(7) do
+		local d = (nrm + rng:NextUnitVector() * 0.7).Unit
+		local r = S * rng:NextNumber(0.06, 0.12)
+		MeshFX.add({ shape = "Shard", cf = CFrame.new(o) * CFrame.Angles(rng:NextNumber(0, 6.28), rng:NextNumber(0, 6.28), 0),
+			life = 0.75, s0 = r, s1 = r, grow = 0, fadeAt = 0.65, move = d * S * 0.7, fall = S * 3.5,
+			spin = rng:NextUnitVector() * 12 })
+	end
+end
+-- a drifting car's tyre smoke: one white toon puff left on the road
+STYLES.TyrePuff = function(cf, S)
+	local life = rng:NextNumber(0.9, 1.2)
+	puffAt(cf.Position, S * rng:NextNumber(0.35, 0.5), life,
+		Vector3.new(rng:NextNumber(-0.3, 0.3), 0.5, rng:NextNumber(-0.3, 0.3)) * S, { grow = 0.25, fadeAt = 0.3,
+			colour = C(234, 232, 230) })
+end
+-- a car scraping a wall: low sparks and now and then a puff
+STYLES.Scrape = function(cf, S)
+	local o = cf.Position
+	spikes(o, S, 3, C(255, 200, 110), "low")
+	if rng:NextNumber() < 0.4 then
+		puffAt(o, S * 0.25, 0.6, Vector3.yAxis * S * 0.3, { fadeAt = 0.3 })
 	end
 end
 

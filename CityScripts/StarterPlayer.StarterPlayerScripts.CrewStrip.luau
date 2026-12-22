@@ -75,7 +75,7 @@ local function orderButton(name: string, text: string, key: string, colour: stri
 	b.LayoutOrder = buttons
 	b.Size = UDim2.fromOffset(88, 40)
 	b.Text = text
-	b.TextSize = 15
+	b.TextSize = 13 -- (2026-12-22, developer: "Labels is too big, it overflows": was 15; Kit fits it at 14 at most)
 	b.Font = Enum.Font.GothamBlack
 	b.TextColor3 = Color3.new(1, 1, 1)
 	b.BackgroundColor3 = Color3.fromRGB(30, 36, 64)
@@ -241,12 +241,14 @@ local function layout()
 		if key then
 			key.Visible = not touch
 		end
-		-- the word clear of the key cap at the top left (UI 2.2: the cap sat over the A of ATTACK and the R of REGROUP)
+		-- the word clear of the key cap at the top left (UI 2.2: the cap sat over the A of ATTACK and the R of REGROUP), and
+		-- (2026-12-22) clear of the button's dark border on every side: its 2 px outline spilled over the edges, REGROUP
+		-- touching both sides (measured on PC: 52 px of word in a 53 px box)
 		local word = b:FindFirstChild("KitText") :: TextLabel? -- (Kit.skin draws the word on this child)
 		local pad = word and word:FindFirstChildWhichIsA("UIPadding")
 		if pad then
-			pad.PaddingLeft = UDim.new(0, if touch then 4 else 16)
-			pad.PaddingRight = UDim.new(0, 4)
+			pad.PaddingLeft = UDim.new(0, if touch then 8 else 16)
+			pad.PaddingRight = UDim.new(0, if touch then 8 else 12) -- (top and bottom are Kit's: liftText centres the word)
 		end
 	end
 	header.Size = UDim2.fromOffset(W, h)

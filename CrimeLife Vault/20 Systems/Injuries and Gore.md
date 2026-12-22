@@ -65,3 +65,6 @@ See [[Batch Log]].
 
 ## No gore on corpses (2026-12-19)
 `Injuries.KILL_GRACE` 0.3 s: `npcBody` refuses a body dead longer than that (`DiedAt`, server time, set once by `RagdollController.markCorpse`), so hits, blasts, blowApart, finishers and bumps leave corpses alone (the way in was a car's dead riders blown apart). The killing blow's own cuts still land. Test `Injuries_Test` "a corpse is left alone". [[70 Batches/2026-12-19 Bug Round Tackle Cuffs Carry Crew Passive Car Doors|2026-12-19 Bug Round Tackle Cuffs Carry Crew Passive Car Doors]]
+
+## Headless corpses stay (2026-12-22)
+- `Enemy.Constants.DECAPITATED_LINGER_DURATION` 8 s; `EnemyAI` reads `LostHead` when the normal 4 s end. [[70 Batches/2026-12-22 Leaning Lines Nitro 3D Cartoon VFX Hurt Voices|2026-12-22 Leaning Lines Nitro 3D Cartoon VFX Hurt Voices]]

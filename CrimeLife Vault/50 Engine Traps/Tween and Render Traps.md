@@ -111,3 +111,10 @@ On a Part a Texture's origin is the face's top-left corner seen from outside (U 
 - **A Trail draws the path of its attachments:** on a limb or a swaying torso it zigzags; on the `HumanoidRootPart` (which does not bob or lean) it is the body's real path, straight when running straight. [[70 Batches/2026-12-21 Straight Lines Skid Roll Fix 3D Water Explosions HD|2026-12-21 Straight Lines Skid Roll Fix 3D Water Explosions HD]]
 - **A flipbook longer than one sheet, played as a row of emitters, pulses at each hand-over** if every sheet fades in and out on its own, and blinks if their lifetimes are randomised. Fade only the first in and the last out, pin each sheet's life to its slot, and do it only for one still particle: a moving or growing particle jumps when the next emitter takes over (`AnimeFX.steady`, `sequenceFade`, 2026-12-21).
 - **A particle's `Rotation` range of 0 to 360 turns sheets drawn standing up** (a smoke column, a tall fire, a geyser) sideways or upside down. Keep those at 0 (`AnimeFX.UPRIGHT`); only round sheets turn (2026-12-21).
+
+## Runtime 3D effects (2026-12-22)
+- **A see-through MeshPart shows its own far side**, so an inked shape (an inverted hull baked into the same mesh) turns to black patches as it fades. **Fix:** split it into a plain body and its outline just before the fade and fade the outline first (`MeshFX.split`, `INK_FADE` 0.15 s).
+- **A sheet filmed too tight ends in a straight cut.** Check a new flipbook's cells for paint on their borders before upload (`ReadPixelsBuffer` on each cell's edge).
+- **A gun's `MuzzleAttachment` need not face down the barrel.** Measure it against the gun's middle; `muzzleFx.aimed` does.
+- **Trail fade:** to end a line, fade its Transparency, then disable it, then `Clear`. Turning `Enabled` off or clearing at once pops.
+[[70 Batches/2026-12-22 Leaning Lines Nitro 3D Cartoon VFX Hurt Voices|2026-12-22 Leaning Lines Nitro 3D Cartoon VFX Hurt Voices]]

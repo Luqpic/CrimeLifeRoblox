@@ -98,6 +98,34 @@ CombatAudio.SETS = {
 		{ id = 9116454870, rms = -26.3, offset = 0.12 }, { id = 9116455270, rms = -23.4, offset = 0.82 } } },
 	AgonyF = { group = "Voices", target = -19, gore = true, gap = 0.3, priority = 3, cut = 1.3, min = 8, max = 130, takes = {
 		{ id = 9114399323, rms = -29.2 }, { id = 9114399356, rms = -27.1 } } },
+	-- (2026-12-22; developer: "Add Hurt sounds for enemies for when they get hurt by us, use creator store sound for this.
+	-- Different hits have different sounds"; picker "A voice per hit type") a voice per hit, men and women their own, every
+	-- take Pro Sound Effects (Roblox's licensed library: Male Scream Short Yelling Bursts, Female Voices 2 Women Short
+	-- Screams Yells), measured in Studio (AudioAnalyzer: active length, rms, brightness) and sorted by it: the short dark
+	-- ones an "oof" for a punch or a bat, the short bright ones a cut-off yelp for a headshot, the mid ones a pained grunt
+	-- for a round, the long bright ones a sharp cry for a blade, the long dark ones a yell for a blast or a fire.
+	-- CombatAudio.HURT_VOICES maps a hit's kind to its pair; gore keeps its agony (AgonyM / AgonyF).
+	OofM = { group = "Voices", target = -17, gap = 0.12, cut = 0.7, min = 8, max = 120, takes = {
+		{ id = 9125651079, rms = -11.3, offset = 0.08 }, { id = 9125651364, rms = -21.6 }, { id = 9125653559, rms = -15.9 } } },
+	OofF = { group = "Voices", target = -19, gap = 0.12, cut = 0.6, min = 8, max = 120, takes = {
+		{ id = 9114400180, rms = -22.5 }, { id = 9114399356, rms = -24.2, offset = 0.05 } } },
+	YelpM = { group = "Voices", target = -17, gap = 0.12, cut = 0.6, min = 8, max = 130, takes = {
+		{ id = 9125652466, rms = -17.3, offset = 0.07 }, { id = 9125652443, rms = -11.4 }, { id = 9125652949, rms = -17.3 } } },
+	YelpF = { group = "Voices", target = -19, gap = 0.12, cut = 0.5, min = 8, max = 130, takes = {
+		{ id = 9114398795, rms = -24.3 }, { id = 9114399475, rms = -24.3 }, { id = 9114399009, rms = -23.0 } } },
+	PainM = { group = "Voices", target = -18, gap = 0.12, cut = 0.9, min = 8, max = 120, takes = {
+		{ id = 9125652963, rms = -25.1, offset = 0.08 }, { id = 9125652676, rms = -25.0, offset = 0.08 } } },
+	PainF = { group = "Voices", target = -20, gap = 0.12, cut = 0.8, min = 8, max = 120, takes = {
+		{ id = 9114399467, rms = -21.0 }, { id = 9114399465, rms = -22.1 }, { id = 9114400175, rms = -24.7 } } },
+	CryM = { group = "Voices", target = -17, gap = 0.2, priority = 2, cut = 1.1, min = 8, max = 130, takes = {
+		{ id = 9125652432, rms = -17.3, offset = 0.08 }, { id = 9125652683, rms = -24.7, offset = 0.08 } } },
+	CryF = { group = "Voices", target = -19, gap = 0.2, priority = 2, cut = 1, min = 8, max = 130, takes = {
+		{ id = 9114400051, rms = -22.7 }, { id = 9114399668, rms = -25.1 } } },
+	YellM = { group = "Voices", target = -16, gap = 0.3, priority = 3, cut = 1.6, min = 10, max = 160, takes = {
+		{ id = 9125651408, rms = -15.4, offset = 0.08 }, { id = 9125651083, rms = -17.0, offset = 0.08 },
+		{ id = 9125653237, rms = -22.6, offset = 0.06 } } },
+	YellF = { group = "Voices", target = -18, gap = 0.3, priority = 3, cut = 1.3, min = 10, max = 160, takes = {
+		{ id = 9114398995, rms = -22.0 }, { id = 9114399323, rms = -28.3 } } },
 	Gasp = { group = "Voices", target = -23, gore = true, gap = 0.3, priority = 3, cut = 0.8, min = 6, max = 80, takes = {
 		{ id = 9125572448, rms = -11.5 }, { id = 9114029889, rms = -18.9 } } },
 	Moan = { group = "Voices", target = -26, gap = 0.5, cut = 1.4, min = 6, max = 60, takes = {
@@ -147,7 +175,17 @@ CombatAudio.EXPLOSION_FAR = 160
 CombatAudio.SHOT_JITTER = 0.06 -- (as Blaster.Constants.SHOT_PITCH_JITTER)
 CombatAudio.FLYBY_RADIUS = 7
 CombatAudio.VOICES_AT_ONCE = 3
-CombatAudio.VOICE_EVERY = 1.3 -- s between one body's voices (NpcHitReact's GRUNT_EVERY)
+CombatAudio.VOICE_EVERY = 0.6 -- s between one body's voices (was 1.3 and a grunt on 45 % of hits until 2026-12-22: now
+-- every hit is voiced, a body at most this often)
+-- a hit's kind (Enemy.Scripts.HitReaction, over Enemy.NpcHit) -> its voice for a man, a woman (2026-12-22)
+CombatAudio.HURT_VOICES = {
+	blunt = { "OofM", "OofF" }, -- a punch, a bat, a car's knock
+	shot = { "PainM", "PainF" },
+	head = { "YelpM", "YelpF" }, -- a round to the head that leaves it alive
+	blade = { "CryM", "CryF" },
+	blast = { "YellM", "YellF" },
+	fire = { "YellM", "YellF" },
+}
 CombatAudio.LOW_HEALTH = 0.25
 CombatAudio.CUE_RANGE = 250
 
@@ -536,9 +574,16 @@ function CombatAudio.voice(model: Model, name: string, urgent: boolean?): Sound?
 	return sound
 end
 
+-- A hurt NPC's voice for a hit of `kind` (HURT_VOICES; a blast is urgent: it is never skipped for the gap)
+function CombatAudio.cry(model: Model, kind: string): Sound?
+	local pair = CombatAudio.HURT_VOICES[kind] or CombatAudio.HURT_VOICES.shot
+	return CombatAudio.voice(model, if female(model) then pair[2] else pair[1], kind == "blast")
+end
+
 -- An NPC hit (NpcHitReact: tier 0 flinch, 1 stagger, 2 knockdown): a round's flesh hit (the house thud with Gore off;
--- a melee blow's sound is its weapon's own Hit), and a grunt now and then.
-function CombatAudio.body(model: Model, at: Vector3, tier: number, melee: boolean)
+-- a melee blow's sound is its weapon's own Hit), and its voice for the hit's `kind` (2026-12-22: every hit; a grunt on
+-- 45 % of them before).
+function CombatAudio.body(model: Model, at: Vector3, tier: number, melee: boolean, kind: string?)
 	recent[model] = os.clock()
 	CombatAudio.play("BodyThud", at, { volume = (if melee then 0.8 else 1) + 0.2 * tier })
 	if not melee then
@@ -548,9 +593,7 @@ function CombatAudio.body(model: Model, at: Vector3, tier: number, melee: boolea
 			end
 		end
 	end
-	if tier >= 1 or rng:NextNumber() < 0.45 then
-		CombatAudio.voice(model, if female(model) then "HurtF" else "GruntM")
-	end
+	CombatAudio.cry(model, kind or (if melee then "blunt" else "shot"))
 end
 
 -- The Gore remote, as GoreClient hears it (Gore on, within its range):

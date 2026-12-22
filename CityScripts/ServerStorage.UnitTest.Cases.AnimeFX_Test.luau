@@ -131,6 +131,24 @@ return function(t)
 			expect.equal(#(seq.sheet :: { string }), 3)
 		end)
 
+		-- (2026-12-22) the guns' MuzzleAttachments face away from or across the barrel: the aimed one looks down it
+		t.test("a muzzle effect leaves down the barrel", function()
+			local muzzleFx = require(ReplicatedStorage.Blaster.Utility.muzzleFx)
+			for _, along in { Vector3.zAxis, -Vector3.zAxis, Vector3.xAxis, -Vector3.xAxis } do
+				local gun = Instance.new("Model")
+				local body = Instance.new("Part")
+				body.CFrame = CFrame.Angles(0.3, 1.1, -0.2)
+				body.Parent = gun
+				local muzzle = Instance.new("Attachment")
+				muzzle.Position = along * 3
+				muzzle.Parent = body
+				local aim = muzzleFx.aimed(muzzle)
+				expect.truthy(aim.WorldCFrame.LookVector:Dot(body.CFrame:VectorToWorldSpace(along)) > 0.99)
+				expect.equal(muzzleFx.aimed(muzzle), aim) -- (made once)
+				gun:Destroy()
+			end
+		end)
+
 		-- (2026-12-21 late) the 3D layers name real Combat.MeshFX styles, every explosion source has its own look, the
 		-- crouch skid exists, and a big layer plays its 512 px sheets only once all of them are uploaded
 		t.test("3D layers, explosion sources and HD sheets", function()
@@ -162,6 +180,35 @@ return function(t)
 				expect.equal(#big, 2)
 			end
 			expect.equal(MeshFX.play("Grenade", CFrame.new(), 10), 0) -- (the server never draws)
+			-- (2026-12-22 later) no recipe is left empty, and only the roll's puff still uses the flat dust sheet (it was
+			-- filmed too tight: its puffs end in a straight cut)
+			for name, recipe in AnimeFX.RECIPES do
+				expect.truthy(#recipe > 0)
+				for _, layer in recipe do
+					if layer.sheet == "UDust" and name ~= "Roll" and name ~= "Skid" then
+						error(name .. " still uses the flat dust sheet")
+					end
+				end
+			end
+			-- (2026-12-22) every 3D layer names a real style, and the new shapes have faces all round
+			for name, recipe in AnimeFX.RECIPES do
+				for _, layer in recipe do
+					if layer.mesh and not MeshFX.STYLES[layer.mesh] then
+						error(name .. " names no style " .. layer.mesh)
+					end
+				end
+			end
+			for _, shape in { "Star", "Chunk", "Bill", "Shard" } do
+				local m = MeshFX.SHAPES[shape]()
+				expect.truthy(#m.tris >= 12 and #m.tris == #m.colours)
+			end
+			for _, name in { "CrashHit", "MuzzleShotgun", "HitSurface", "HitGlass", "BluntHit", "RipOut", "CashPop", "LandHard", "Tackle" } do
+				local has = false
+				for _, layer in AnimeFX.RECIPES[name] do
+					has = has or layer.mesh ~= nil
+				end
+				expect.truthy(has)
+			end
 			-- only one still particle may hand its sheets over (a moving cloud would jump at each sheet)
 			expect.truthy(AnimeFX.steady(AnimeFX.RECIPES.Explosion[1]))
 			expect.falsy(AnimeFX.steady({ sheet = "USmoke", count = 6, size = 1, life = 1, speed = 16 }))
@@ -173,6 +220,12 @@ return function(t)
 			for _, at in AnimeFX.LINE_SPOTS do
 				expect.truthy(math.abs(at.X) <= 1 and at.Y >= -1 and at.Y <= 1 and at.Z <= 0.5 and at.Z > 0)
 			end
+			-- (2026-12-22) and follow the torso's lean: every start inside the UpperTorso's back half, one per line
+			expect.truthy(#AnimeFX.LINE_BACK >= AnimeFX.SPRINT_LINES)
+			for _, b in AnimeFX.LINE_BACK do
+				expect.truthy(math.abs(b.X) <= 1 and math.abs(b.Y) <= 1 and b.Z > 0 and b.Z < 1)
+			end
+			expect.truthy(AnimeFX.LINE_FADE > 0.2 and AnimeFX.RIBBON_FADE > 0.2)
 			expect.truthy(AnimeFX.RECIPES.RollRing ~= nil)
 			expect.truthy((AnimeFX.SHEETS.UStrandTrail or "") ~= "" and (AnimeFX.SHEETS.UWindSweep or "") ~= "")
 			expect.falsy(AnimeFX.upright("UPow"))

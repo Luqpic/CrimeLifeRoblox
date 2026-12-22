@@ -335,7 +335,6 @@ R.Heal = { -- a healer's pulse on a hurt crew member
 R.Slam = { -- Trevor's ground slam
 	{ sheet = "UPow", count = 1, size = 1.2, life = 0.28, bright = 1.8, z = 2 },
 	{ sheet = "URing", count = 1, size = 1.8, life = 0.4, flat = true, bright = 1.6, z = 0.5 },
-	{ sheet = "UDust", count = 1, size = 1.6, life = 0.7, colour = C(205, 185, 150), z = 0.6 },
 	{ sheet = "UDebris", still = true, count = 7, size = 0.08, life = 0.8, speed = 30, spread = 45, rise = -60, spin = 500,
 		colour = C(120, 110, 100) },
 	{ sheet = "UCrack", still = true, count = 0, size = 0.9, life = 3, decal = "UCrack" },
@@ -453,23 +452,24 @@ R.RocketLaunch = {
 	{ sheet = "UMuzzleShotgun", count = 1, size = 1.6, life = 0.14, bright = 2, z = 1 },
 	{ sheet = "USmoke", count = 4, size = 1.2, life = 1, speed = 10, spread = 35, drag = 0.25, rise = 2, colour = C(200, 195, 190),
 		dir = Enum.NormalId.Back, fade = true },
-	{ sheet = "UDust", count = 1, size = 2, life = 0.6, flat = true, colour = DUST, rich = true },
 }
 -- G15 / T2 / V3 / W1: the 8-layer anime explosion (48 frames over three sheets), a shock ring, debris, embers, a scorch
+-- (2026-12-22, picker "2x longer": the smoke, the column and the Store fire last twice as long and fade out; the fireball's
+-- flipbook only a little longer, 1.9 to 2.3 s, or its frames would step; the 3D puffs: MeshFX.BLAST_TIME)
 R.Explosion = { -- (2.5x on 2026-12-21 later, picker "About 2.5x"; a smoke column, Store fire and rings under ours)
-	{ sheet = { "UExplosion_1", "UExplosion_2", "UExplosion_3" }, count = 1, size = 4, life = 1.9, bright = 1.6, z = 1, lift = 1.3 },
-	{ sheet = "USmokeColumn", count = 1, size = 4.6, life = 2.8, delay = 0.3, z = 0.3, fade = true, lift = 1.9 },
+	{ sheet = { "UExplosion_1", "UExplosion_2", "UExplosion_3" }, count = 1, size = 4, life = 2.3, bright = 1.6, z = 1, lift = 1.3 },
+	{ sheet = "USmokeColumn", count = 1, size = 4.6, life = 5.6, delay = 0.3, z = 0.3, fade = true, lift = 1.9 },
 	{ sheet = "URing", count = 1, size = 5.5, life = 0.45, flat = true, bright = 2, colour = C(255, 220, 160), z = 0.5 },
-	{ store = "ExplosionBase", count = 3, size = 0.55, life = 3, z = -0.6, rich = true, lift = 0.6 },
+	{ store = "ExplosionBase", count = 3, size = 0.55, life = 6, z = -0.6, rich = true, lift = 0.6 },
 	{ store = "GuardBreak", count = 0.6, size = 0.9, life = 0.6, z = -0.4, colour = C(255, 200, 140), rich = true },
 	{ sheet = "UDebris", still = true, count = 12, size = 0.08, life = 1.4, speed = 80, spread = 70, rise = -60, drag = 0.6,
 		spin = 400, colour = C(90, 80, 75), delay = 0.03 },
 	{ sheet = "USpeck", still = true, count = 20, size = 0.04, life = 1.3, speed = 70, spread = 90, rise = -25, drag = 0.4,
 		light = 1, bright = 4, colour = C(255, 170, 70), delay = 0.04, rich = true },
-	{ sheet = "USmoke", count = 6, size = 1.6, life = 2.6, speed = 16, spread = 70, rise = 5, drag = 0.6,
+	{ sheet = "USmoke", count = 6, size = 1.6, life = 5.2, speed = 16, spread = 70, rise = 5, drag = 0.6,
 		colour = C(110, 100, 95), fade = true, delay = 0.35, rich = true },
 	{ sheet = "UScorch", still = true, count = 0, size = 2.6, life = 8, decal = "UScorch" },
-	{ sheet = "UHitStar", count = 0, size = 1, life = 0.8, lightPart = { range = 90, brightness = 10, colour = C(255, 170, 90) } },
+	{ sheet = "UHitStar", count = 0, size = 1, life = 1.2, lightPart = { range = 90, brightness = 10, colour = C(255, 170, 90) } },
 }
 for _, layer in R.Explosion do -- (grenades, the RPG, cars, Tony's volley: every AnimeFX.at "Blast" gets the v2 explosion)
 	table.insert(R.Blast, layer)
@@ -486,7 +486,7 @@ table.insert(R.BlastCar, { mesh = "Car", count = 1, size = 1.6, life = 1.8 })
 local BLUE = C(120, 190, 255)
 R.BlastC4 = {
 	{ mesh = "C4", count = 1, size = 3, life = 1.8 },
-	{ sheet = "USmokeColumn", count = 1, size = 4.2, life = 2.6, delay = 0.25, z = 0.3, fade = true, lift = 1.7,
+	{ sheet = "USmokeColumn", count = 1, size = 4.2, life = 5.2, delay = 0.25, z = 0.3, fade = true, lift = 1.7,
 		colour = C(120, 130, 170) },
 	{ sheet = "URing", count = 1, size = 5, life = 0.45, flat = true, bright = 2, colour = BLUE, z = 0.5 },
 	{ sheet = "UBurst", count = 1, size = 3, life = 0.4, bright = 2.2, colour = C(150, 210, 255), z = 1.2, lift = 0.5 },
@@ -517,7 +517,6 @@ R.CrashHit = {
 		drag = 0.2, streak = true, bright = 5, colour = C(255, 225, 160), z = 1.2 },
 	{ sheet = "UShard", still = true, count = 6, size = 0.07, life = 0.7, speed = 20, spread = 70, rise = -45, spin = 700,
 		colour = C(200, 230, 255), rich = true },
-	{ sheet = "UDust", count = 1, size = 1.6, life = 0.7, flat = true, colour = DUST },
 }
 -- W2: glass shatter
 R.GlassShatter = R.HitGlass
@@ -546,7 +545,6 @@ R.HeavyHit = {
 	{ store = "HeavyPunch", count = 0.4, size = 1, life = 0.5, z = 0.7, rich = true },
 	{ store = "CrushLines", count = 0.5, size = 0.7, life = 0.5, z = 0.6, rich = true },
 	{ sheet = "URing", count = 1, size = 2.4, life = 0.35, flat = true, bright = 1.5, z = 0.8 },
-	{ sheet = "UDust", count = 1, size = 2, life = 0.6, flat = true, colour = DUST },
 	{ sheet = "UStreak", still = true, count = 8, size = 0.18, life = 0.22, speed = 35, spread = 180, streak = true,
 		bright = 3, z = 1.4, rich = true },
 	{ sheet = "UCrack", still = true, count = 0, size = 0.9, life = 3, decal = "UCrack" },
@@ -610,14 +608,12 @@ R.GroundSlam = {
 	{ sheet = "UPow", count = 1, size = 1.4, life = 0.28, bright = 1.8, z = 1 },
 	{ store = "CrushLines", count = 0.6, size = 0.9, life = 0.5, z = 0.6, rich = true },
 	{ store = "GuardBreak", count = 0.6, size = 0.6, life = 0.6, z = 0.5, rich = true },
-	{ sheet = "UDust", count = 1, size = 2.6, life = 0.7, flat = true, colour = DUST, z = 0.5 },
 	{ sheet = "UDebris", still = true, count = 7, size = 0.09, life = 0.8, speed = 30, spread = 45, rise = -60, spin = 500,
 		colour = C(120, 110, 100) },
 	{ sheet = "UCrack", still = true, count = 0, size = 1.1, life = 3, decal = "UCrack" },
 }
 R.Launch = {
 	{ sheet = "UWind", still = true, count = 3, size = 1, life = 0.35, speed = 10, rise = 30, z = 1 },
-	{ sheet = "UDust", count = 1, size = 2, life = 0.6, flat = true, colour = DUST },
 }
 R.ShockCone = {
 	{ sheet = "UBurst", count = 1, size = 1.2, life = 0.3, bright = 1.6, z = 1 },
@@ -716,7 +712,6 @@ R.CashPop = {
 }
 R.VaultOpen = {
 	{ sheet = "UColumn", count = 1, size = 1.6, life = 0.9, light = 0.6, bright = 2, colour = GOLDC, z = 1 },
-	{ sheet = "UDust", count = 1, size = 2.4, life = 0.8, flat = true, colour = DUST },
 	{ sheet = "USparkle", count = 3, size = 0.8, life = 0.7, light = 1, speed = 6, spread = 180, colour = C(255, 230, 150) },
 }
 R.AlarmPulse = { { sheet = "URing", count = 1, size = 2.2, life = 0.6, flat = true, light = 1, bright = 2, colour = C(255, 50, 60) } }
@@ -757,7 +752,6 @@ R.LaserZap = { -- a robber touching a laser
 }
 R.VaultDoor = { -- the bank vault door swinging open: gold light floods out, dust off the hinge, sparkles
 	{ sheet = "UColumn", count = 1, size = 3, life = 1.6, light = 0.5, bright = 2.2, colour = GOLDC, z = 1 },
-	{ sheet = "UDust", count = 2, size = 3, life = 1, flat = false, colour = DUST, z = 0.5 },
 	{ sheet = "USparkle", count = 6, size = 1, life = 1.2, light = 1, speed = 6, spread = 180, colour = C(255, 230, 150), z = 1.2 },
 	{ sheet = "Coin", still = true, count = 16, size = 0.1, life = 1.4, speed = 20, spread = 60, rise = -40, drag = 0.6, spin = 360 },
 }
@@ -770,10 +764,9 @@ R.RipOut = { -- an ATM torn off the wall
 	{ sheet = "UHitStar", count = 1, size = 1.6, life = 0.3, bright = 2.5, colour = C(230, 240, 255), z = 1 },
 	{ sheet = "UStreak", still = true, count = 16, size = 0.14, life = 0.4, speed = 40, spread = 80, rise = -30, drag = 0.2,
 		streak = true, bright = 5, colour = C(255, 225, 160), z = 1.2 },
-	{ sheet = "UDust", count = 1, size = 2.4, life = 0.7, colour = DUST },
 	{ store = "CrushLines", count = 0.5, size = 0.7, life = 0.5, z = 0.5, rich = true },
 }
-R.DropLoot = { { sheet = "UDust", count = 1, size = 1.6, life = 0.5, colour = DUST }, { sheet = "Coin", still = true, count = 5,
+R.DropLoot = { { sheet = "Coin", still = true, count = 5,
 	size = 0.12, life = 0.7, speed = 10, spread = 50, rise = -40, spin = 360 } }
 R.BagBanked = { -- the getaway: the haul banked (bigger than the 2026-12-16 Bank: a gold column and confetti too)
 	{ sheet = "UColumn", count = 1, size = 3, life = 1.2, light = 0.5, bright = 2.4, colour = GOLDC, z = 0.5 },
@@ -782,11 +775,8 @@ R.BagBanked = { -- the getaway: the haul banked (bigger than the 2026-12-16 Bank
 }
 
 -- P / W / L: moves, police, rewards
-R.LandDust = {
-	{ sheet = "UDust", count = 1, size = 1.6, life = 0.55, flat = false, colour = DUST, z = 0.5 },
-}
+R.LandDust = {} -- (3D dust only: the table below)
 R.LandHard = {
-	{ sheet = "UDust", count = 1, size = 2.4, life = 0.7, colour = DUST, z = 0.5 },
 	{ sheet = "URing", count = 1, size = 2.2, life = 0.35, flat = true, bright = 1.2, colour = C(240, 230, 210) },
 	{ sheet = "UCrack", still = true, count = 0, size = 0.8, life = 2.5, decal = "UCrack" },
 }
@@ -803,7 +793,6 @@ R.RollRing = { -- the roll's ring burst at the feet (flat, 512 px rings), played
 R.CrawlDown = { -- (2026-12-21 evening, "Add VFX during the transition to crawl") the body hits the floor: a pow, a dust wave,
 	-- a flat ring, grit, dazed stars
 	{ sheet = "UPow", count = 1, size = 1, life = 0.26, bright = 1.6, z = 1.2 },
-	{ sheet = "UDust", count = 2, size = 1.8, life = 0.65, colour = C(205, 185, 150), z = 0.5 },
 	{ sheet = "URing", count = 1, size = 2.2, life = 0.4, flat = true, bright = 1.4, colour = C(240, 230, 210) },
 	{ sheet = "UDebris", still = true, count = 6, size = 0.06, life = 0.6, speed = 16, spread = 60, rise = -50, spin = 500,
 		colour = C(120, 110, 100), rich = true },
@@ -826,7 +815,7 @@ R.Geyser = { -- (2026-12-21 evening; picker "Geyser 8 s, launches people") a hyd
 }
 R.PumpBlow = { -- a petrol pump going up: the explosion plus a fuel fireball tongue and burning fuel splashed round
 	{ sheet = "UFireTall", count = 3, size = 1.4, life = 0.9, speed = 14, spread = 60, z = 0.8, lift = 0.4 },
-	{ store = "ExplosionBase", count = 2, size = 0.5, life = 3, z = -0.6, rich = true, lift = 0.5 },
+	{ store = "ExplosionBase", count = 2, size = 0.5, life = 6, z = -0.6, rich = true, lift = 0.5 },
 	{ mesh = "Pump", count = 1, size = 4, life = 2.4 }, -- (2026-12-21 late: the biggest fireball)
 }
 R.Firework = { -- the crate's festive bursts (tinted per burst)
@@ -875,7 +864,6 @@ R.CalledShot = {
 }
 R.SuperLanding = {
 	{ sheet = "UPow", count = 1, size = 2, life = 0.3, bright = 2, z = 1.2 },
-	{ sheet = "UDust", count = 2, size = 3.4, life = 0.8, colour = C(205, 185, 150), z = 0.5 },
 	{ sheet = "URing", count = 2, size = 4, life = 0.5, flat = true, bright = 2, z = 0.6 },
 	{ store = "CrushLines", count = 0.8, size = 1.2, life = 0.5, z = 0.7, rich = true },
 	{ sheet = "UCrack", still = true, count = 0, size = 1.6, life = 4, decal = "UCrack" },
@@ -905,9 +893,8 @@ AnimeFX.FINISHER = {
 } :: { [string]: { blow: string?, blows: { string }? } }
 R.SprintKick = { { sheet = "USmoke", count = 1, size = 0.5, life = 0.45, speed = 3, spread = 30, dir = Enum.NormalId.Back,
 	colour = DUST, fade = true } }
-R.Skid = { { sheet = "UDust", count = 1, size = 1.2, life = 0.5, colour = DUST } }
+R.Skid = { { sheet = "UDust", count = 1, size = 1.2, life = 0.5, colour = DUST } } -- (the roll's puff at the feet, asked back on 2026-12-21)
 R.CrouchSkid = { -- (2026-12-21 late; picker "Crouch out of a sprint") dust and white streaks thrown back the way you came
-	{ sheet = "UDust", count = 1, size = 1.5, life = 0.5, colour = DUST, z = 0.5 },
 	{ sheet = "USmoke", count = 3, size = 0.6, life = 0.5, speed = 9, spread = 25, dir = Enum.NormalId.Front, colour = DUST,
 		fade = true },
 	{ sheet = "UStreak", still = true, count = 7, size = 0.3, life = 0.3, speed = 26, spread = 10, dir = Enum.NormalId.Front,
@@ -919,7 +906,6 @@ R.Spawn = {
 }
 R.DeathBurst = {
 	{ sheet = "UBurst", count = 1, size = 1.2, life = 0.45, bright = 1.2, colour = C(150, 140, 170), z = 1 },
-	{ sheet = "UDust", count = 1, size = 1.8, life = 0.7, colour = DUST },
 }
 R.StarGain = {
 	{ sheet = "UBurst", count = 1, size = 1, life = 0.35, bright = 1.8, colour = C(255, 70, 80), z = 2 },
@@ -989,6 +975,54 @@ R.RevealLegendary = {
 		spin = 600, light = 0.3, colour = C(255, 215, 90) },
 	{ sheet = "UBurst", count = 1, size = 1.6, life = 0.5, bright = 2, colour = C(255, 200, 80) },
 }
+-- (2026-12-22) an officer's flying tackle connecting, and one that only finds the road
+R.Tackle = {
+	{ sheet = "UPow", count = 1, size = 1.1, life = 0.26, bright = 1.6, z = 1.3 },
+}
+R.DiveDust = {} -- (3D dust only: the table below)
+
+-- (2026-12-22; developer: "I really like the 3d cartoon-like vfx, find more situations around teh map that we can add more
+-- of it"; picker: cars, weapons, robbery, movement and world) the 3D layer (Combat.MeshFX) each of these gets on top of
+-- its sheets: { style, size x the effect's, life, colour?, delay? }. (Later that day) the 3D dust also took over from the
+-- flat UDust sheet in every recipe but Roll and Skid (the roll's puff the developer asked back): that sheet was filmed too tight, its puffs leave the frame from the fifth
+-- picture on, so every dust wave ended in a straight cut.
+for name, layers in {
+	CrashHit = { { "Crash", 0.9, 1.1 } },
+	MuzzlePistol = { { "MuzzleSmoke", 0.8, 0.7 } },
+	MuzzleRifle = { { "MuzzleSmoke", 0.8, 0.7 } },
+	MuzzleShotgun = { { "ShotgunCone", 1.4, 0.8 } },
+	HitSurface = { { "Chunks", 1.4, 0.8 } },
+	HitWood = { { "Chunks", 1.4, 0.8, C(168, 120, 74) } },
+	HitGlass = { { "Glass", 1.3, 0.8 } }, -- (R.GlassShatter is the same table)
+	Hit = { { "Pow", 0.5, 0.6 } },
+	BluntHit = { { "Pow", 0.6, 0.6 } },
+	HeavyHit = { { "Pow", 0.7, 0.6 }, { "Dust", 0.9, 0.9 } },
+	SlashHit = { { "Pow", 0.5, 0.6 } },
+	SlashNoGore = { { "Pow", 0.5, 0.6 } },
+	RipOut = { { "Rubble", 1.2, 1.3 }, { "Cash", 0.9, 1.6 } },
+	BlastC4 = { { "Rubble", 1, 1.3, nil, 0.1 } },
+	VaultDoor = { { "Dust", 1, 1 } },
+	VaultOpen = { { "Rubble", 0.7, 1.3 }, { "Cash", 0.8, 1.6 } },
+	CashPop = { { "Cash", 1, 1.6 } },
+	Jackpot = { { "Cash", 1.1, 1.6 } },
+	LandHard = { { "Dust", 1.5, 1 } },
+	SuperLanding = { { "Dust", 1.4, 1 } },
+	GroundSlam = { { "Dust", 1.2, 1 } },
+	Slam = { { "Dust", 1, 1 } },
+	Tackle = { { "Dust", 1, 1 }, { "Pow", 0.6, 0.6 } },
+	DiveDust = { { "Dust", 1, 1 } },
+	RocketLaunch = { { "Dust", 1.2, 1 } },
+	Launch = { { "Dust", 1.2, 1 } },
+	DropLoot = { { "Dust", 0.9, 0.9 } },
+	LandDust = { { "Dust", 1, 0.9 } },
+	CrawlDown = { { "Dust", 1.1, 1 } },
+	CrouchSkid = { { "Dust", 0.9, 0.8 } },
+	DeathBurst = { { "Dust", 1.1, 1 } },
+} :: { [string]: { { any } } } do
+	for _, l in layers do
+		table.insert(R[name], { mesh = l[1], count = 1, size = l[2], life = l[3], colour = l[4], delay = l[5] })
+	end
+end
 
 ---------------------------------------------------------------------------------------------- helpers
 local PHONE = false
@@ -1347,7 +1381,9 @@ local function playOn(holder: Instance, recipe: { Layer }, colour: Color3?, size
 		if layer.mesh then -- (2026-12-21 late) a 3D look, Combat.MeshFX
 			if at then
 				local follow = if o.keepHolder and holder:IsA("BasePart") then holder :: BasePart else nil
-				local cf = if holder:IsA("BasePart") then (holder :: BasePart).CFrame else CFrame.new(at)
+				local cf = if holder:IsA("BasePart") then (holder :: BasePart).CFrame
+					elseif holder:IsA("Attachment") then (holder :: Attachment).WorldCFrame -- (a muzzle: down the barrel)
+					else CFrame.new(at)
 				local style, S, left = layer.mesh :: string, layer.size * size, math.max(0, seconds - age)
 				local tint = layer.colour or colour
 				-- (spawned: a shape's first build yields, and the other layers must not wait for it)
@@ -1623,6 +1659,7 @@ AnimeFX.ROLL_TIME = 0.75 -- s the hand and foot ribbons draw (RollAuthority: 0.6
 -- arcs swept round the body (a Trail between two radii on a turning part, flat to its plane), (3) a ring burst at the
 -- feet with streaks rising from it. The dust puff stays (2026-12-21: "No, add that puff back.").
 AnimeFX.RIBBON_LIFE = 0.42 -- s a ribbon point lives
+AnimeFX.RIBBON_FADE = 0.4 -- s the roll's ribbons take to fade out at its end (2026-12-22)
 AnimeFX.SWEEP = { inner = 2.4, outer = 4.6, degrees = 240, time = 0.32, life = 0.26 } -- the wind arcs (studs, s)
 AnimeFX.RISERS = 10 -- streaks rising from the ring (phones: 6)
 -- where the lines leave the body (root space, studs: x across, y up, z back), the first SPRINT_LINES of them. (2026-12-21
@@ -1634,7 +1671,20 @@ local LINE_SPOTS = {
 	Vector3.new(-0.6, 0.75, 0.3), Vector3.new(0.6, 0.55, 0.32), Vector3.new(-0.2, -0.3, 0.4), Vector3.new(0.4, 0.15, 0.36),
 	Vector3.new(0.75, -0.7, 0.42), Vector3.new(-0.75, -0.55, 0.42), Vector3.new(0.05, 0.95, 0.28),
 }
-AnimeFX.LINE_SPOTS = LINE_SPOTS
+AnimeFX.LINE_SPOTS = LINE_SPOTS -- (where each line starts until the torso is found, and on a rig with none)
+-- (2026-12-22; developer: "when he sprints, he slants his body forward so there is that diagonal space ... the white lines
+-- emerge as if the torso is straight but in reality, it's slanted") each frame a line starts inside the back of the torso
+-- as it really leans. Measured at a 38 studs/s sprint: the UpperTorso pitched 28 degrees forward, its centre 0.45 studs
+-- ahead of the root and 0.3 down, so lines fixed to the root began up to 0.8 studs behind the back. The attachments stay on
+-- the root and only their height and depth follow the torso, smoothed over LEAN_SMOOTH s: across stays put, so the lines
+-- stay straight (the 2026-12-21 rule) and the stride's bob draws no waves.
+-- On the UpperTorso (R6: Torso): x, y as fractions of its half width and half height, z of its half depth (+ is its back).
+local LINE_BACK = {
+	Vector3.new(-0.6, 0.8, 0.6), Vector3.new(0.6, 0.55, 0.6), Vector3.new(-0.2, -0.5, 0.7), Vector3.new(0.4, 0.05, 0.65),
+	Vector3.new(0.75, -0.9, 0.7), Vector3.new(-0.75, -0.8, 0.7), Vector3.new(0.05, 0.92, 0.55),
+}
+AnimeFX.LINE_BACK = LINE_BACK
+AnimeFX.LEAN_SMOOTH = 0.1 -- s
 local LIMBS = { -- R15, then R6 (offset down the limb to the hand or foot)
 	{ "LeftHand", 0 }, { "RightHand", 0 }, { "LeftFoot", 0 }, { "RightFoot", 0 },
 	{ "Left Arm", -0.9 }, { "Right Arm", -0.9 }, { "Left Leg", -0.9 }, { "Right Leg", -0.9 },
@@ -1648,8 +1698,54 @@ type Mover = {
 	fastAt: number,
 	skidUntil: number,
 	on: boolean,
+	torso: BasePart?,
+	spots: { Vector3 }, -- each line's start now (root space), smoothed
+	halves: { Vector3 }, -- half of each line's width, attachment 1 minus 0 over 2
+	snap: boolean, -- the next follow jumps straight to the torso (a line just turned on)
 }
 local movers: { [Model]: Mover } = {}
+
+-- (2026-12-22, developer: "Make the white lines trail fade out from both sprint and roll") a white line never vanishes at
+-- once: lineOff lets it keep drawing while its whole length fades to nothing over `seconds`, then turns it off and clears it
+-- (cleared, or what it drew in the fade would show again at full strength when its transparency comes back).
+AnimeFX.LINE_FADE = 0.35 -- s a sprint line takes to fade out
+local fading: { [Trail]: { base: NumberSequence, t0: number, time: number } } = {}
+local function lineOn(t: Trail)
+	local f = fading[t]
+	if f then
+		fading[t] = nil
+		t.Transparency = f.base
+	end
+	t.Enabled = true
+end
+local function lineOff(t: Trail, seconds: number?)
+	if fading[t] or not t.Enabled then
+		return
+	end
+	fading[t] = { base = t.Transparency, t0 = os.clock(), time = seconds or AnimeFX.LINE_FADE }
+end
+local function stepFades()
+	if next(fading) == nil then
+		return
+	end
+	local now = os.clock()
+	for t, f in fading do
+		local k = (now - f.t0) / f.time
+		if k >= 1 or not t.Parent then
+			fading[t] = nil
+			t.Enabled = false
+			t:Clear()
+			t.Transparency = f.base
+		else
+			local e = 1 - (1 - k) * (1 - k) -- (eases out: most of it goes early, the last wisps linger)
+			local keys = {}
+			for _, kp in f.base.Keypoints do
+				table.insert(keys, NumberSequenceKeypoint.new(kp.Time, kp.Value + (1 - kp.Value) * e))
+			end
+			t.Transparency = NumberSequence.new(keys)
+		end
+	end
+end
 
 -- A white wind line: a Trail between two attachments `width` apart (its thickness), bright at its head, gone at its tail
 local function windLine(parent: BasePart, at: Vector3, across: Vector3, width: number, life: number, opacity: number,
@@ -1692,9 +1788,56 @@ end
 local function setLines(m: Mover, on: boolean)
 	if m.on ~= on then
 		m.on = on
+		m.snap = on
 		for _, t in m.lines do
-			t.Enabled = on
+			if on then
+				lineOn(t)
+			else
+				lineOff(t)
+			end
 		end
+	end
+end
+
+-- (2026-12-22) shared with VehicleFX: a nitro's wind streaks are the same white lines, fading out the same way
+AnimeFX.windLine = windLine
+AnimeFX.lineOn = lineOn
+AnimeFX.lineOff = lineOff
+
+-- Each frame: every shown line's start onto the back of its leaning torso (LINE_BACK)
+local function followLines(dt: number)
+	local a = 1 - math.exp(-dt / AnimeFX.LEAN_SMOOTH)
+	for character, m in movers do
+		local first = m.lines[1]
+		if not (m.on or (first and fading[first])) then
+			continue
+		end
+		local torso = m.torso
+		if not (torso and torso.Parent) then
+			torso = (character:FindFirstChild("UpperTorso") or character:FindFirstChild("Torso")) :: BasePart?
+			m.torso = torso
+			if not torso then
+				continue
+			end
+		end
+		local tcf, rcf, half = torso.CFrame, m.root.CFrame, torso.Size / 2
+		for i, t in m.lines do
+			local s = LINE_BACK[i]
+			if not s then
+				break
+			end
+			local rel = rcf:PointToObjectSpace(tcf:PointToWorldSpace(Vector3.new(s.X * half.X, s.Y * half.Y, s.Z * half.Z)))
+			local want = Vector3.new(s.X * half.X, rel.Y, rel.Z)
+			local cur = m.spots[i]
+			cur = if m.snap or not cur then want else cur:Lerp(want, a)
+			m.spots[i] = cur
+			local h = m.halves[i]
+			local a0, a1 = t.Attachment0, t.Attachment1
+			if a0 and a1 and h then
+				a0.Position, a1.Position = cur - h, cur + h
+			end
+		end
+		m.snap = false
 	end
 end
 
@@ -1730,8 +1873,8 @@ local function sweepArc(root: BasePart, along: Vector3, tilt: number, delay: num
 			place(k)
 			if k >= 1 then
 				conn:Disconnect()
-				t.Enabled = false
-				Debris:AddItem(p, S.life + 0.1)
+				lineOff(t, S.life) -- (fades where it stopped)
+				Debris:AddItem(p, S.life + 0.15)
 			end
 		end)
 	end)
@@ -1768,12 +1911,12 @@ local function ringBurst(feet: Vector3)
 			a0.Position = Vector3.new(a0.Position.X, y, a0.Position.Z)
 			a1.Position = Vector3.new(a1.Position.X, y, a1.Position.Z)
 			if k >= 1 then
-				r.t.Enabled = false
+				lineOff(r.t, 0.2)
 			end
 		end
 		if now > 0.45 then
 			conn:Disconnect()
-			Debris:AddItem(p, 0.3)
+			Debris:AddItem(p, 0.45)
 		end
 	end)
 end
@@ -1829,7 +1972,13 @@ local function watchMover(character: Model)
 		local life = AnimeFX.LINE_LIFE * (0.8 + 0.4 * ((i * 37) % 10) / 10) -- (staggered lengths)
 		table.insert(lines, windLine(root, LINE_SPOTS[i], Vector3.yAxis, lineWidth(), life, if i <= 2 then 0.85 else 0.65))
 	end
-	local m: Mover = { root = root, humanoid = humanoid, lines = lines, dust = dust, fastAt = 0, skidUntil = 0, on = false }
+	local halves = {}
+	for i, t in lines do
+		local a0, a1 = t.Attachment0 :: Attachment, t.Attachment1 :: Attachment
+		halves[i] = (a1.Position - a0.Position) / 2
+	end
+	local m: Mover = { root = root, humanoid = humanoid, lines = lines, dust = dust, fastAt = 0, skidUntil = 0, on = false,
+		spots = {}, halves = halves, snap = false }
 	movers[character] = m
 	local function near(): boolean
 		local camera = Workspace.CurrentCamera
@@ -1870,11 +2019,11 @@ local function watchMover(character: Model)
 		local limbs = m.limbs or limbTrails(character)
 		m.limbs = limbs
 		for _, t in limbs do
-			t.Enabled = true
+			lineOn(t)
 		end
 		task.delay(AnimeFX.ROLL_TIME, function()
 			for _, t in limbs do
-				t.Enabled = false
+				lineOff(t, AnimeFX.RIBBON_FADE)
 			end
 		end)
 	end)
@@ -2008,6 +2157,74 @@ function AnimeFX.focusLines(seconds: number, colour: Color3?, centre: Vector2?):
 	end)
 end
 
+-- Client: speed lines at the screen's edges while `on` (2026-12-22, nitro; picker "Cartoon jets + burst": "anime speed
+-- lines on your own screen while boosting"). Thin white streaks born round an oval that keeps the middle (the car) clear,
+-- each sliding out to the edge and thinning away; the whole overlay fades in over SPEED_IN s and out over SPEED_OUT s.
+-- One overlay: calling it again only turns it towards on or off. Lighter than focusLines (the crate's, removed 2026-12-22).
+AnimeFX.SPEED_IN, AnimeFX.SPEED_OUT = 0.15, 0.4
+type SpeedLine = { f: Frame, a: number, t: number, life: number, w: number }
+local speed: { screen: ScreenGui, lines: { SpeedLine }, level: number, on: boolean }? = nil
+function AnimeFX.speedLines(on: boolean): ()
+	if speed then
+		speed.on = on
+		return
+	end
+	local player = game:GetService("Players").LocalPlayer
+	local gui = player and player:FindFirstChildOfClass("PlayerGui")
+	local camera = Workspace.CurrentCamera
+	if not (on and gui and camera) then
+		return
+	end
+	local screen = Instance.new("ScreenGui")
+	screen.Name = "AnimeFXSpeedLines"
+	screen.IgnoreGuiInset = true
+	screen.DisplayOrder = -10
+	screen.ResetOnSpawn = false
+	local lines: { SpeedLine } = {}
+	for _ = 1, if PHONE then 16 else 28 do
+		local f = Instance.new("Frame")
+		f.AnchorPoint = Vector2.new(0.5, 0.5)
+		f.BorderSizePixel = 0
+		f.BackgroundColor3 = WHITE
+		f.BackgroundTransparency = 1
+		f.Active = false
+		f.Parent = screen
+		table.insert(lines, { f = f, a = math.random() * math.pi * 2, t = math.random() * 0.3, life = 0.3, w = 1 })
+	end
+	screen.Parent = gui
+	local state = { screen = screen, lines = lines, level = 0, on = true }
+	speed = state
+	local conn: RBXScriptConnection
+	conn = RunService.RenderStepped:Connect(function(dt)
+		state.level = math.clamp(state.level + (if state.on then dt / AnimeFX.SPEED_IN else -dt / AnimeFX.SPEED_OUT), 0, 1)
+		if (state.level <= 0 and not state.on) or not screen.Parent then
+			conn:Disconnect()
+			screen:Destroy()
+			speed = nil
+			return
+		end
+		local size = camera.ViewportSize
+		local c = size / 2
+		for _, l in lines do
+			l.t += dt
+			if l.t >= l.life then -- (a new streak somewhere else round the oval)
+				l.t, l.life = 0, 0.22 + math.random() * 0.2
+				l.a, l.w = math.random() * math.pi * 2, 1 + math.random() * 2.5
+			end
+			local k = l.t / l.life
+			local dir = Vector2.new(math.cos(l.a), math.sin(l.a))
+			local edge = (dir * size / 2).Magnitude -- (an oval the screen's shape)
+			local r0 = edge * (0.62 + 0.55 * k) -- (born at 62 % of the way out, slides off the edge)
+			local len = edge * (0.18 + 0.25 * k)
+			local mid = c + dir * (r0 + len / 2)
+			l.f.Position = UDim2.fromOffset(mid.X, mid.Y)
+			l.f.Size = UDim2.fromOffset(len, l.w * (1 - k * 0.6))
+			l.f.Rotation = math.deg(l.a)
+			l.f.BackgroundTransparency = 1 - state.level * 0.7 * math.sin(k * math.pi)
+		end
+	end)
+end
+
 -- Client: an impact frame (the anime hit flash): the screen goes white, then inverted-dark for a frame each.
 function AnimeFX.impactFrame(): ()
 	local cc = Instance.new("ColorCorrectionEffect")
@@ -2060,6 +2277,10 @@ function AnimeFX.start()
 			acc = 0
 			stepMovers()
 		end
+	end)
+	RunService.RenderStepped:Connect(function(dt)
+		followLines(dt)
+		stepFades()
 	end)
 end
 

@@ -604,6 +604,7 @@ local function explode(shooter: Player | Model, weapon: Tool, position: Vector3,
 			flingRagdoll(humanoid, direction, flingSpeed)
 			eliminatedEvent:Fire(shooter, humanoid, dealt, weapon.Name)
 		elseif not humanoid.SeatPart then -- (seated: hurt, never thrown out of the seat; see hurt below)
+			HitReaction.cry(humanoid, "blast") -- (an NPC's yell, 2026-12-22)
 			RagdollController.stagger(character :: Model, EXPLOSION_STAGGER_TIME)
 			flingRagdoll(humanoid, direction, knockback)
 		end
@@ -653,6 +654,9 @@ function ShotResolver.hurt(attacker: (Player | Model)?, humanoid: Humanoid, amou
 		local character = humanoid.Parent
 		if character and character:IsA("Model") then
 			RagdollController.stagger(character, EXPLOSION_STAGGER_TIME)
+		end
+		if cause ~= "Car" then -- (a car's knock has its own voice: CarCrashClient)
+			HitReaction.cry(humanoid, "blast") -- (an NPC's yell, 2026-12-22)
 		end
 		flingRagdoll(humanoid, direction, push)
 	end

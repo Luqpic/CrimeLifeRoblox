@@ -284,3 +284,6 @@ Crew members take wounds, the limp, the aim penalty and the pain faces, but neve
 
 ## Through the doors, taking turns (2026-12-22)
 - Members get in and out with the player's clips (CarEnter, CarLeave, DoorClose) through `SeatHop.wayIn`'s door; a back seat of a two-door body through the front door on its side. `freeSeat` ranks: own free door 0, a back seat through a free front door 1, no door 2, +3 when the door is busy (`doorBusy`: another member at it, the `Door<side>` open, or a seat sharing the door being hopped into). A member waits 2.5 studs back from a busy door (up to `DOOR_WAIT` 3 s more). A member that the Seat auto-sat at the end of its carry counts as seated (`board` accepts its own occupancy; `follow` adopts a member found in a seat of the boss's car). [[70 Batches/2026-12-22 Carjack Realistic Car Entry Rear Doors Roll HD Deep Thuds NPC Car Damage|2026-12-22 Carjack Realistic Car Entry Rear Doors Roll HD Deep Thuds NPC Car Damage]]
+
+## Order labels (2026-12-22)
+- `CrewStrip` ATTACK / REGROUP / HOLD: text 13, `KitPad` 16/12 on PC, 8/8 on touch. `liftText` owns the label padding: change it there. [[70 Batches/2026-12-22 Leaning Lines Nitro 3D Cartoon VFX Hurt Voices|2026-12-22 Leaning Lines Nitro 3D Cartoon VFX Hurt Voices]]

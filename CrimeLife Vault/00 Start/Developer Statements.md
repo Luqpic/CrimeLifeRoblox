@@ -1,7 +1,7 @@
 ---
 type: reference
 tags: [start, developer, rules, statements]
-updated: 2026-12-19
+updated: 2026-12-22
 sources: ["90 Reference/Original Prompts/Tycoon/ (all 12 prompts, 2026-11-14 to 2026-11-30)", "80 Decisions/ (all nine decision notes)", "10 Rules/ (the quotes each rule cites)", "~/.claude/projects/-Users-luqpic-Documents-Roblox/memory/ (CrimeLife-relevant entries)"]
 ---
 
@@ -419,3 +419,10 @@ The full wording of each request is in [[Original Prompts]]; every picker answer
 | 2026-11-17 | The builder pages assumed OBT knowledge | "the builder is a new builder and doesn't know what's outbreak tycoon so you need to explain" |
 
 Related: [[Start Here]] · [[Rules MOC]] · [[Decisions MOC]] · [[Design and Asset Workflow]] · [[Batch Workflow]]
+
+## Leaning lines, nitro, 3D cartoon VFX, hurt voices (2026-12-22)
+- "when he sprints, he slants his body forward so there is that diagonal space": effects sit on the body as it is posed, not as it stands.
+- "When an explosion happens, when it disappears, fade it out. and make it last longer". Fades everywhere: nothing switches off at once.
+- "I really like the 3d cartoon-like vfx, find more situations around teh map that we can add more of it". The 3D cartoon look is wanted.
+- "Remove the white lines from when you open the crate (The one on the screen)". No screen lines on crates.
+- "Different hits have different sounds". Pickers: "Cartoon jets + burst"; all four VFX areas; "A voice per hit type"; "2x longer". [[70 Batches/2026-12-22 Leaning Lines Nitro 3D Cartoon VFX Hurt Voices|2026-12-22 Leaning Lines Nitro 3D Cartoon VFX Hurt Voices]]
