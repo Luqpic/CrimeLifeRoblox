@@ -9,6 +9,8 @@ sources: ["[[2026-12-22 Tycoon Mechanism Research]] (the developer's picks)", "[
 
 The long-term plan for the CrimeLife tycoon. **Status: approved by the developer on 2026-12-22 ("Approve plan"). Nothing is built.** Lines marked *(picked)* are the developer's own answers; the rest are Claude's calls, approved with the plan.
 
+> **Added the same evening, waiting for the developer's yes:** [[How It All Connects]] (what each system takes and gives, the goods each room makes, one round step by step, four things in today's game that break the circle) and [[Endgame Plan]] (Crime Spree, boss styles, the weekly city). The main points were picked by the developer; the details are Claude's.
+
 **In one sentence:** crush your first stolen car by hand, hire famous criminals to run the place for you, and rob the city to keep them busy.
 
 ## The loop
@@ -52,7 +54,7 @@ Rooms and stages are those of [[Compound Floor Plan]]; only the Bar moves up int
 - **Gives:** income x2 for good, the next floor, one free recruit roll.
 - **Old rooms come back whole,** one tap a room, in about five minutes. Nobody buys the same shelf twice.
 
-After run 5 each further Go Bigger is a **Kingpin rank**: a gold star on the gate, a building skin, a small permanent bonus. New floors are added on top later.
+After run 5 each further Go Bigger is a **boss style** *(picked 2026-12-22, evening)*: Driver, Gunman or Businessman, each played differently ([[Endgame Plan]]). This replaces the "Kingpin rank" of the approved text.
 
 ## What happens at home
 Picked: gang attacks, buyer orders, crew trouble. Rules for all three: never two at once, never in the first ten minutes, never while you are away, never during a purchase.
@@ -90,6 +92,8 @@ Rooms, crew and banked cash can never be lost.
 9. **New-player shield:** no damage from other players until the first Go Bigger, unless they shoot first.
 10. **Cars and guns need new prices by run.** Today's ($2,500 to $75,000) are all affordable by the end of run 1.
 11. **A drop-off on every plot** for bags and for cars.
+12. **Robberies reopen faster.** *(Found 2026-12-22, evening, after approval: a hole in this plan.)* The five places together allow about 11 robberies an hour for the whole server; six players on this loop want about 51. One trip in three as a robbery and a cooldown of 4 to 10 minutes after the last robber leaves closes it. See [[How It All Connects]].
+13. **City cash in seconds of your income,** and nothing takes more than two minutes of it. Same note.
 
 ## Build order (scripts), while the builder works
 Each phase ends with something playable and measured. No dates.
@@ -97,12 +101,12 @@ Each phase ends with something playable and measured. No dates.
 | Phase | What | Needs from the builder | Done when |
 |---|---|---|---|
 | T1 The first ten minutes | Hand press, cash, ghost buying, Ryder's entrance, the car trip, loot x3, saving | Foundry, or a graybox of it | Five people who never saw the game each reach the sixth buy without help |
-| T2 Run 1 | 26 buys, collector, crew jobs, Bar, Dispatch, offline earnings, Go Bigger, BUILD menu | Reception, Yard, Bar, Warehouse, Dispatch | A full run 1 on a phone in 30 to 45 minutes |
+| T2 Run 1 | 26 buys, collector, crew jobs, the first goods, city pay by income, Bar, Dispatch, offline earnings, Go Bigger, BUILD menu | Reception, Yard, Bar, Warehouse, Dispatch | A full run 1 on a phone in 30 to 45 minutes |
 | T3 Home life | Buyer orders, crew trouble, gang attack | Gate and yard | Each event seen on PC and phone; none in the first ten minutes |
-| T4 Run 2 | Printers, plates, upper floor, player raids | Upper floor | Run 2 in 60 to 90 minutes |
+| T4 Run 2 | Printers, plates, upper floor, player raids, **a small Crime Spree (3 jobs)** | Upper floor | Run 2 in 60 to 90 minutes |
 | **Soft launch** | Runs 1 and 2 only, a small group, then small ads for 2 to 4 weeks | | The targets below hold |
 | T5 Runs 3 to 5 | Weapons, garage, bunker, roof | The rest | The full compound in 9 to 11 hours |
-| T6 After | Kingpin ranks, index rewards, weekly buyer events, crew HQ | | Day 7 holds |
+| T6 After | Boss styles, unlimited sprees, all twelve weeks, index rewards, later families | | Day 7 holds |
 
 **T1 waits for the builder's rooms** (developer, 2026-12-22: "Don't build in the studio yet, remember that I still don't have the buildings yet"), the Foundry first. No graybox in the city meanwhile. **T1's build plan:** `CrimeLifeRoblox/docs/superpowers/plans/2026-12-22-tycoon-t1-first-ten-minutes.md` (10 tasks).
 

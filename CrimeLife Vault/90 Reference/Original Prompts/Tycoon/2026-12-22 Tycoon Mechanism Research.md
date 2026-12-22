@@ -42,3 +42,18 @@ The developer's words, unchanged.
 | How long to own the whole compound without Robux | About 10 hours |
 
 Results: [[Tycoon Mechanism]].
+
+## Follow-up (2026-12-22, evening): connections, flow and the endgame
+> In the meantime, I want you to breakdown the plan, and brainstorm a more detailed conncetion and flow. I also want you tp consider end game players and how can they retain their fun
+
+("In the meantime": while Studio building is on hold, because the buildings are not there yet.)
+
+**Picker answers, round 3 (2026-12-22, connections and endgame):**
+1. Should rooms also make things you use in the city: **each room makes one thing** (armour plates, fake cash, healing, car armour and nitro, ammo and gadgets).
+2. What a player with the whole compound logs in for: **Crime Spree** (chained jobs, a harder rule each, a growing pot, stop or push on).
+3. Resetting after the fifth Go Bigger: **pick a boss style each time** (Driver, Gunman, Businessman).
+4. Friends: **help first, families later**.
+5. Failing a spree: **the pot, never the base**.
+6. Spree opens: **small after the first Go Bigger**, longer each run, no limit after run 5.
+7. Veterans show off: **trophies in the building, boss look and title, city records board**. Not picked: crew looks at full stars.
+8. Updates after launch: **"I don't know yet"**, so the weekly change has to run by itself from a list.

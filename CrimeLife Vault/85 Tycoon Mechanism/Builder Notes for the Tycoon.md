@@ -31,6 +31,14 @@ All invisible, anchored, no collision, one stud thick. `CameraPoint` is already 
 | `CashBox` | At the Reception desk | Where the money is collected |
 | `StartSpot` | Outside the Foundry's north roll-up, about 14 studs in front of the wrecked car, facing the building | A brand-new player appears here: the yard's spawn pad is about 150 studs away, too far for the first ten seconds |
 
+Added 2026-12-22 evening, for the goods and trophies of [[How It All Connects]] and [[Endgame Plan]] (cheap now, slow to add later):
+
+| Name | Where | Why |
+|---|---|---|
+| `Shelf` | One flat place about 4 × 2 at table height, by the door, in the Foundry, Bar, Dispatch, Printers, Tailor, Weapon Shop, Chop Shop and Refinery | What the room makes for you lies there |
+| `Trophy_1` to `Trophy_12` | Free floor of 5 × 5, or a wall 6 wide, in Reception and the Exec Hall, seen from the main door | The big things you stole stand there |
+| `Board` | The City Map Wall in Dispatch, kept free 10 studs in front | The Crime Spree board |
+
 | Room | Spots |
 |---|---|
 | Foundry, Printers, Chop Shop, Refinery | 3 each |

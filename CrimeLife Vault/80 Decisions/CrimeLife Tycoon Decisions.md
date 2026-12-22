@@ -24,6 +24,11 @@ Research and plan: [[Tycoon Mechanism]]. Full answers: [[2026-12-22 Tycoon Mecha
 - **No building in Studio yet** (developer, 2026-12-22): "Don't build in the studio yet, remember that I still don't have the buildings yet." No graybox stand-in either; phase T1 starts on the developer's word.
 - **Claude's calls, approved with the plan the same day ("Approve plan"):** the first trip is a parked car and SlowFoods comes at minute 8; the Bar moves into the first run; starting cash $0; a recruit crate that costs 20 % more each roll; a haul brought home pays at least two minutes of income; no damage from players before the first reset; the reset is called Go Bigger; a soft launch with runs 1 and 2 before the rest is built.
 
+### The same evening: connections and the endgame
+Details: [[How It All Connects]], [[Endgame Plan]].
+- **Picked by the developer:** each room makes **one thing used in the city**; the endgame is a **Crime Spree** (chained jobs, one more rule each, a growing pot, stop or push on); a failed spree loses **the pot, never the base**; it opens **small after the first Go Bigger**; resets after run 5 **pick a boss style** (replaces the Kingpin rank); friends **help first, families later**; veterans show **trophies, boss look and title, a city records board** (crew looks at full stars not picked); update pace after launch **not known yet**.
+- **Claude's calls, to confirm:** the goods per room and that they work without buttons; the pot (1, 3, 6, 10, 15 minutes of income and so on); eight jobs and ten rules; the six style runs; twelve weeks chosen by the date; city cash in seconds of your income; nothing takes more than two minutes of income (police fine and crew challenge change); robberies reopen 4 to 10 minutes after the last robber leaves; no Robux for second chances, no streaks.
+
 ## 2026-12-07 night: real names, idles, Legendary abilities, crate hero, crew polish
 [[70 Batches/2026-12-07 Night Real Names Idles Props Police Crew Polish|2026-12-07 Night Real Names Idles Props Police Crew Polish]]:
 - **Picked by the developer:** real names for all 35 now, homage names later (this replaces the icons' "homage names, never the real names; no game characters"); the developer's 35 list; Marketplace clips plus Route C; all four polish areas; save after each verified part.

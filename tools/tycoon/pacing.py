@@ -18,6 +18,14 @@ CAR_TRIP, FIRST_ROB = (180, 270), 480   # 3:00 to 4:30 steal a parked car down t
 CAR_CASH = 1000
 ROB_MINUTES = 2             # a robbery brought home pays at least this many minutes of income
 HOT_SECONDS = 240           # one haul keeps the base hot this long
+CAR_LUCK = .9               # a stolen car makes it home this often
+SPREE_CAP = [0, 3, 5, 7, 10]                    # jobs a Crime Spree may have, per run
+SPREE_STOP, SPREE_DROP = 4, .03                 # a normal player stops here; every job is this much harder than the last
+def pot(k): return k * (k + 1) / 2              # the pot after k jobs, in minutes of income: 1, 3, 6, 10, 15, 21, 28 ...
+# minutes a robbery stays shut: (its timer, its cooldown). BankInstance seals only when the timer runs out, so both count.
+SHUT_TODAY = {"Gas2Go": (5, 10), "SlowFoods": (2, 20), "NewsStation": (10, 20), "Bank": (10, 30), "Casino": (12, 40)}
+SHUT_WANTED = {"Gas2Go": (4, 4), "SlowFoods": (4, 4), "NewsStation": (4, 6), "Bank": (6, 8), "Casino": (8, 10)}   # reopens after the last robber leaves
+PLAYERS, ROB_EVERY = 6, 3   # a full server; one trip in three is a robbery, the others a car or another short job
 ROLL0, ROLL_GROWTH = 300, 1.2
 REBUILD_WAIT = 35           # after Go Bigger, a room you had comes back whole in one tap, priced at 35 s of income
 ODDS = [("Common", 10, .60, 1.0), ("Rare", 11, .28, 1.25), ("Epic", 14, .10, 1.6), ("Legendary", 10, .02, 2.0)]
@@ -73,10 +81,11 @@ def rebuild(cat, r):
         out.append((q, room, "whole room", g, post, nice(REBUILD_WAIT * base * REP ** r))); base *= 1 + g
     return out + [c for c in cat if c[0] == r]
 
-def play(cat, trips=True, act=3, luck=.8, seed=1, log=None):
+def play(cat, trips=True, act=3, luck=.8, seed=1, log=None, rob_every=1, spree_every=0):
     """Second by second. act = seconds each buy takes to do. Returns [seconds at the end of each run], rolls, crew."""
     rnd, t, cash, hot, rolls, owned = random.Random(seed), 0.0, 0.0, 0, 1, {"Ryder": 1.0}
-    ends, got, spent_wait, last_buy = [], [], [], 45
+    ends, got, last_buy = [], [], 45
+    trip, back, leave = 0, None, FIRST_ROB      # trips made, when this one ends, when the next one starts
     for r in range(len(RUNS)):
         base, posts, queue = 10.0, 0, rebuild(cat, r)
         if r == 0: t, cash = 45, 250   # five parts crushed by hand
@@ -85,10 +94,22 @@ def play(cat, trips=True, act=3, luck=.8, seed=1, log=None):
             best = sorted(owned.values(), reverse=True)[3 if len(owned) > posts + 3 else 0:][:posts]   # three walk with you once you can spare them
             staff = UNMANNED + (FIRST_WORKER * best[0] + NEXT_WORKER * sum(best[1:]) if best else 0)
             running = base * staff * REP ** r if posts or r else 0
-            phase = (t - FIRST_ROB) % (TRIP + HOME)
-            away = trips and (CAR_TRIP[0] <= t < CAR_TRIP[1] or t >= FIRST_ROB and phase < TRIP)
+            if trips and back is None and t >= leave:                    # go out: a spree, a robbery or a car
+                trip += 1; load = money = 0; back = t + TRIP; cap = min(SPREE_CAP[r], SPREE_STOP)
+                if spree_every and cap and trip % spree_every == 0:
+                    back, done = t, 0
+                    while done < cap:
+                        back += TRIP
+                        if rnd.random() >= luck - SPREE_DROP * done: done = 0; break
+                        done += 1; load += HOT_SECONDS; money += max(RUNS[r][6], ROB_MINUTES * 60 * running)
+                    money += pot(done) * 60 * running
+                elif trip % rob_every == 0 or trip == 1:
+                    if rnd.random() < luck: load, money = HOT_SECONDS, max(RUNS[r][6], ROB_MINUTES * 60 * running)
+                elif rnd.random() < CAR_LUCK: load, money = HOT_SECONDS, CAR_CASH
+            if back is not None and t >= back:
+                cash += money; hot = max(hot, load); leave = t + max(HOME, load - 30); back = None
+            away = trips and (CAR_TRIP[0] <= t < CAR_TRIP[1] or back is not None)
             if trips and t == CAR_TRIP[1]: cash += CAR_CASH; hot = HOT_SECONDS
-            if trips and t > FIRST_ROB and phase == TRIP and rnd.random() < luck: cash += max(RUNS[r][6], ROB_MINUTES * 60 * running); hot = HOT_SECONDS
             cash += running * (HOT if hot > 0 else 1) + (HAND * (.5 if posts else 1) if r == 0 and not away and t < 180 else 0)
             hot -= 1; t += 1
             if away: continue
@@ -129,9 +150,26 @@ def main():
     s, h, l = res["steady (half city, half base)"], res["stays home"], res["slow, loses half the trips"]
     first10 = sum(1 for x in log if x[0] <= 600)
     print("buys in the first 10 min:", first10)
+    # Robberies a full server wants against what the five places can give (session + cooldown)
+    rate = lambda shut: sum(60 / (a + b) for a, b in shut.values())
+    want = PLAYERS * 3600 / (TRIP + HOME)
+    print(f"robberies an hour, {PLAYERS} players: plan as approved {want:.0f}, one trip in {ROB_EVERY} {want/ROB_EVERY:.0f}; the five places give {rate(SHUT_TODAY):.0f} today, {rate(SHUT_WANTED):.0f} with short cooldowns")
+    mixed = avg(rob_every=ROB_EVERY); spree = avg(rob_every=ROB_EVERY, spree_every=4)
+    print(f"{'one trip in three a robbery':32}", "  ".join(m(x) for x in mixed)); print(f"{'and every 4th trip a spree':32}", "  ".join(m(x) for x in spree))
+    def best(p):   # where someone who wins the first job with chance p should stop, and what a spree is then worth
+        V = [0.] * 32; V[31] = pot(31)
+        for k in range(30, -1, -1): V[k] = max(pot(k), max(p - SPREE_DROP * k, .05) * V[k + 1])
+        return next(k for k in range(32) if pot(k) >= V[k] - 1e-9 and k), V[0]
+    stops = {p: best(p) for p in (.7, .8, .9, .97)}
+    print("spree: pot in minutes of income", [pot(k) for k in range(1, 11)], " best stop by skill", {p: (k, round(v, 1)) for p, (k, v) in stops.items()})
     checks = {"first reset 30 to 45 min": 30 <= s[0]/60 <= 45, "full compound 9 to 11 h": 540 <= s[-1]/60 <= 660,
               "going out beats staying home": s[-1] < h[-1], "staying home still gets a first reset inside 75 min": h[0]/60 <= 75,
               "a slow player resets inside 60 min": l[0]/60 <= 60, "12 or more buys in 10 min": first10 >= 12,
+              "with one trip in three a robbery: first reset 30 to 45 min": 30 <= mixed[0]/60 <= 45,
+              "with sprees: full compound still 8 h or more": spree[-1]/60 >= 480,
+              "a spree is worth it but never the only thing (5 to 25 % faster)": 1.05 <= mixed[-1]/spree[-1] <= 1.25,
+              "short cooldowns cover one trip in three": rate(SHUT_WANTED) >= want / ROB_EVERY,
+              "a better player should push further": stops[.7][0] < stops[.9][0] < stops[.97][0],
               "old rooms are back inside 10 min, one trip included": all(b <= 10 for b in back)}
     for k, ok in checks.items(): print("ok  " if ok else "FAIL", k)
     sys.exit(not all(checks.values()))

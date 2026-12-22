@@ -2,7 +2,7 @@
 type: reference
 tags: [tycoon, plan, economy, balance, tycoon-mechanism]
 updated: 2026-12-22
-sources: ["CrimeLifeRoblox/tools/tycoon/pacing.py (run 2026-12-22, all seven checks pass)", "[[Economy and Cash]]", "[[Top 10 Tycoon Study 2026-12]]"]
+sources: ["CrimeLifeRoblox/tools/tycoon/pacing.py (run 2026-12-22, all twelve checks pass)", "[[Economy and Cash]]", "[[Top 10 Tycoon Study 2026-12]]"]
 ---
 
 # Tycoon Economy
@@ -34,6 +34,15 @@ Times are play time from the first join, averaged over 20 simulated players. **G
 | 5 | 34 | $1B to $13B | | $14M/s | 1 min | 14 min |
 
 (One sample player; gaps include the three and a half minutes of a robbery, and a failed one doubles it.)
+
+**Robberies are scarce, so the model was run again (2026-12-22, evening).** The table above gives everybody a robbery on every trip. A server cannot offer that: about 11 an hour today, for six players who want 51.
+
+| Player | Run 1 done | Run 2 | Run 3 | Run 4 | Full compound |
+|---|---|---|---|---|---|
+| Steady, one trip in three a robbery, the rest stolen cars | 33 min | 1:50 | 3:47 | 6:19 | 9:41 |
+| The same, and every fourth trip a Crime Spree | 33 min | 1:50 | 3:39 | 6:01 | 9:12 |
+
+So the plan holds without a robbery every time, because the x3 from any loot is the bigger half. It does need the shorter cooldowns: 17 robberies an hour are wanted, 29 would be possible ([[How It All Connects]]). The spree pot is in [[Endgame Plan]].
 
 ## Run 1, buy by buy
 The four-minute waits are robberies, not standing still: two or three buys follow each one at once.

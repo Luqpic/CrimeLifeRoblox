@@ -387,6 +387,11 @@ The full wording of each request is in [[Original Prompts]]; every picker answer
 ## Carjack, realistic car entry, NPC car damage, deep thuds (2026-12-21, night)
 - "The rolling feels not hd, I want 3 effects for this" (a clip, the dash swapped for a roll); "The sprinting aniamtion doesn't have the lines start from the back of the torso" (a photo); "Add animation where we can steal cars by pulling out the driver and get into teh car. Also make crew members have the animation to enter the vehcile and exit."; "The animation to enter vehicle is not like OBT, I want a more realistic approach to this. Apply the same for crew (shared animation)"; "Grneades or shots from criminals doens7 Taffect vehicles which should"; "The sound design just doesn't feel impactful enough ... I need something more bassy and deep with thud sounds for gun system and hurting player". Picks: "Out of the torso's back", "Traffic + police, +1 star", "Cut rear doors too", "Deep punch". [[70 Batches/2026-12-22 Carjack Realistic Car Entry Rear Doors Roll HD Deep Thuds NPC Car Damage|2026-12-22 Carjack Realistic Car Entry Rear Doors Roll HD Deep Thuds NPC Car Damage]] [[90 Reference/Original Prompts/Tycoon/2026-12-21 Roll Three HD Effects Torso Lines Carjack Realistic Car Entry Crew NPC Car Damage Deep Sounds|prompt]]
 
+## The tycoon while building is on hold (2026-12-22, evening)
+- "Don't build in the studio yet, remember that I still don't have the buildings yet." Nothing in Studio, no graybox either, until the developer says go. [[Tycoon Plan]]
+- "breakdown the plan, and brainstorm a more detailed conncetion and flow. I also want you tp consider end game players and how can they retain their fun" (2026-12-22). [[How It All Connects]] [[Endgame Plan]]
+- Picks: each room makes one thing for the city; Crime Spree as the endgame, small after the first Go Bigger; only the pot is lost; a boss style at each late reset; help friends first, families later. [[CrimeLife Tycoon Decisions]]
+
 ## Player text and content
 - No dash as punctuation in player text (OBT rule, 2026-10-25, carried over). [[Player-Facing Text]]
 - Keep blood non-realistic; ask before anything that could raise the maturity label. [[Content Maturity Rules]] (2026-12-17: stylised purple gore on NPCs chosen, with a Gore setting.)
