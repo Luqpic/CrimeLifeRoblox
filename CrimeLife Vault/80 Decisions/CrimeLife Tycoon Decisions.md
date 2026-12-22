@@ -9,7 +9,7 @@ sources: ["[[2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]",
 
 The product calls for **CrimeLife Tycoon**: the game made by merging FPS System, Robbery System and the tycoon building into Crimelife City. Evidence: [[Tycoon Market Research 2026-11]] and [[Four Places Survey 2026-11-14]]. The design is `docs/superpowers/specs/2026-11-14-crimelife-tycoon-design.md`, approved by the developer on 2026-11-14 ("Approve design"). Build plans are written one phase at a time in `docs/superpowers/plans/`.
 
-## 2026-12-22: the tycoon mechanism, picks and Claude's calls to confirm
+## 2026-12-22: the tycoon mechanism, picks and approved calls
 Research and plan: [[Tycoon Mechanism]]. Full answers: [[2026-12-22 Tycoon Mechanism Research]].
 - **Picked by the developer:**
   - The engine is **crew run stations**: work it by hand, put crew on it, loot from the city makes it pay more.
@@ -21,7 +21,7 @@ Research and plan: [[Tycoon Mechanism]]. Full answers: [[2026-12-22 Tycoon Mecha
   - **First reset at 30 to 45 minutes**: money and rooms reset; crew, cars, guns and skins stay; income doubles; the next floor opens.
   - **Player raids after the first reset, opt in**, uncollected cash only. Narrows the 2026-11-14 raid call.
   - **About 10 hours** for the whole compound without Robux.
-- **Claude's calls, not confirmed:** the first trip is a parked car and SlowFoods comes at minute 8; the Bar moves into the first run; starting cash $0; a recruit crate that costs 20 % more each roll; a haul brought home pays at least two minutes of income; no damage from players before the first reset; the reset is called Go Bigger; a soft launch with runs 1 and 2 before the rest is built.
+- **Claude's calls, approved with the plan the same day ("Approve plan"):** the first trip is a parked car and SlowFoods comes at minute 8; the Bar moves into the first run; starting cash $0; a recruit crate that costs 20 % more each roll; a haul brought home pays at least two minutes of income; no damage from players before the first reset; the reset is called Go Bigger; a soft launch with runs 1 and 2 before the rest is built.
 
 ## 2026-12-07 night: real names, idles, Legendary abilities, crate hero, crew polish
 [[70 Batches/2026-12-07 Night Real Names Idles Props Police Crew Polish|2026-12-07 Night Real Names Idles Props Police Crew Polish]]:

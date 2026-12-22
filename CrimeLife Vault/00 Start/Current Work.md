@@ -9,8 +9,8 @@ sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs 
 
 **Read this first after a context compaction.** It holds the request in progress, every answer the developer gave, what is done and what is next. Update it after each step. When a part is finished, it moves to a batch note in `70 Batches/` and the line here says so.
 
-## Request (2026-12-22, evening, separate chat): Tycoon Mechanism research, no build. PLAN WRITTEN, waiting for approval
-Prompt and picks: [[2026-12-22 Tycoon Mechanism Research]]. The plan: [[Tycoon Plan]]; everything else from [[Tycoon Mechanism]]. Batch: [[70 Batches/2026-12-22 Tycoon Mechanism Research and Plan|2026-12-22 Tycoon Mechanism Research and Plan]]. Nothing in Studio was touched. Next, after a yes: a build plan for phase T1, the first ten minutes.
+## Request (2026-12-22, evening, separate chat): Tycoon Mechanism research, no build. PLAN APPROVED, T1 build plan written
+Prompt and picks: [[2026-12-22 Tycoon Mechanism Research]]. The plan: [[Tycoon Plan]]; everything else from [[Tycoon Mechanism]]. Batch: [[70 Batches/2026-12-22 Tycoon Mechanism Research and Plan|2026-12-22 Tycoon Mechanism Research and Plan]]. Nothing in Studio was touched. Next, after the developer's word: phase T1 by `docs/superpowers/plans/2026-12-22-tycoon-t1-first-ten-minutes.md`.
 
 
 ## Request (2026-12-22, later): heads inside every vehicle, drive-by shooting for you and the crew. DONE, saved (local file)

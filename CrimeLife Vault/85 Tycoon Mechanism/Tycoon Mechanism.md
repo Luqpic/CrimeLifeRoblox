@@ -9,7 +9,7 @@ sources: ["[[2026-12-22 Tycoon Mechanism Research]] (the developer's request and
 
 How the CrimeLife tycoon **starts, sells, grows and uses the crew**: the research and the long-term plan. Nothing is built; the hired builder is still making the compound. The goal, in the developer's words: "ensure our tycoon has a strong progression loop and an addictive start", because "OBT was a failure as players didn't stick through the minutes".
 
-**Status (2026-12-22): research done, plan written, waiting for the developer's approval.**
+**Status (2026-12-22): research done, plan approved by the developer ("Approve plan"), build plan for phase T1 written. Nothing is built.**
 
 ## The plan
 1. [[Tycoon Plan]]: the loop, the five runs, what happens at home, what changes in the current game, the build order, the targets. **Read this first.**
@@ -38,6 +38,6 @@ How the CrimeLife tycoon **starts, sells, grows and uses the crew**: the researc
 | Full compound | About 10 hours |
 
 ## Next
-The developer approves or changes the plan, then phase T1 (the first ten minutes) gets its own build plan. It can start on the graybox before the builder is done.
+The developer reads phase T1's build plan, `CrimeLifeRoblox/docs/superpowers/plans/2026-12-22-tycoon-t1-first-ten-minutes.md` (10 tasks), and says how it is built. The build can start on the graybox before the builder is done.
 
 Related: [[CrimeLife Tycoon Decisions]], [[CrimeLife Game Plan]], [[Tycoon Market Research 2026-11]], [[Criminal Tycoon Study]].

@@ -7,7 +7,7 @@ sources: ["[[Tycoon Plan]]", "[[Crew]]", "[[Compound Floor Plan]]", "CrimeLifeRo
 
 # Crew Jobs
 
-How the 45 characters run the base. Part of [[Tycoon Plan]]. A proposal.
+How the 45 characters run the base. Part of [[Tycoon Plan]], approved 2026-12-22.
 
 **One job at a time** *(picked)*: every member is on **Work**, **Guard** or **With you**. Today only five slots do anything and the rest of a collection stands idle; with jobs, every pull has a place to go.
 

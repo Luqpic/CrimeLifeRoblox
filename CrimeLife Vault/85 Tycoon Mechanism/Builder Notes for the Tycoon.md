@@ -29,7 +29,7 @@ All invisible, anchored, no collision, one stud thick. `CameraPoint` is already 
 | `LoadPoint` | At each money line's intake | Loot goes in there |
 | `CarDrop` | A flat 14 × 26 area outside the Foundry's north roll-up; a second one at the Chop Shop's east roll-up | Stolen cars are left there |
 | `CashBox` | At the Reception desk | Where the money is collected |
-| `StartSpot` | Inside the Foundry doorway, facing the press | A brand-new player appears here: the yard's spawn pad is about 150 studs away, too far for the first ten seconds |
+| `StartSpot` | Outside the Foundry's north roll-up, about 14 studs in front of the wrecked car, facing the building | A brand-new player appears here: the yard's spawn pad is about 150 studs away, too far for the first ten seconds |
 
 | Room | Spots |
 |---|---|

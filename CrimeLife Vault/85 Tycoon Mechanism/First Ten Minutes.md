@@ -7,13 +7,13 @@ sources: ["[[Tycoon Plan]]", "[[Top 10 Tycoon Study 2026-12]]", "CrimeLifeRoblox
 
 # First Ten Minutes
 
-The opening of the tycoon, beat by beat. Part of [[Tycoon Plan]]. A proposal; times come from the pacing model and still need real players.
+The opening of the tycoon, beat by beat. Part of [[Tycoon Plan]]. Approved 2026-12-22; times come from the pacing model and still need real players.
 
 **Rules:** control from the first frame. One goal on screen at a time. No text box that has to be closed. Everything works with one thumb.
 
 | Time | What the player sees and does | What it teaches | Copied from |
 |---|---|---|---|
-| 0:00 | You stand in the Foundry's doorway. In front of you: a wrecked car and a hand press. One arrow. | This is mine | Barber Empire: the customer is already waiting |
+| 0:00 | You stand in front of your Foundry, its door open. Before you: a wrecked car, and the hand press just inside. One arrow. | This is mine | Barber Empire: the customer is already waiting |
 | 0:05 | Tap the car: a door tears off into your hands. Walk three steps, it goes in the press, **crunch**, $50 jumps out. | Scrap is cash | Cookie Factory: first cookie sold by 0:45 |
 | 0:15 to 0:45 | Bonnet, wheels, bumper. $250. A see-through **Power Press** glows next to you with $250 on it. | Cash buys that | |
 | 0:48 | One tap. It drops in. You work it by hand and it pays twice as fast. | Buying is instant | |
@@ -32,7 +32,7 @@ By now: 12 buys, two or three crew, one car trip, one robbery, about $160 a seco
 
 ## The next buy is always visible
 - At most **three** ghosts at once, the cheapest nearest to you. Later rooms stay behind a plastic sheet with their price on it.
-- One line on the HUD: `NEXT: CONVEYOR $530`, filling up as cash comes in. Tapping it turns the camera to the ghost.
+- One line on the HUD: `NEXT: CONVEYOR $530`, filling up as cash comes in. Tapping it points the arrow at the ghost.
 - When you can afford it, the ghost turns gold and hums, and the line pulses.
 
 ## Phones

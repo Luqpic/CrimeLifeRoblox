@@ -36,8 +36,14 @@ Twelve picker answers and Claude's open calls: [[CrimeLife Tycoon Decisions]], s
 - Steal a Brainrot's captions could not be downloaded, and the Mini War video was about the late game: those two openings are not described.
 - The pacing is a model, not players.
 
+## After the approval
+The developer approved the plan the same day ("Approve plan"). Then, still without touching Studio:
+- **The build plan for phase T1** (10 tasks): `docs/superpowers/plans/2026-12-22-tycoon-t1-first-ten-minutes.md`, written after reading the scripts it changes.
+- **A mistake corrected in [[Tycoon Plan]]:** it said a guided SlowFoods start exists and only has to move. That guide was scrapped on 2026-12-07; its old mirror file `CityScripts/ServerScriptService.CityMap.FirstScoreService.luau` misled Claude. The plan for the player is unchanged, only the starting point.
+- Found on the way: `CurrencyService` refuses more than $1,000,000 in one payment, which income reaches in run 4; stealing any car gives a star, so the first one needs an exception (in the build plan).
+
 ## Left open
-The developer's approval of the plan and of Claude's calls listed at the end of [[Tycoon Plan]]. Then a build plan for phase T1.
+How T1 is built, and whether `Workspace.TycoonPreview` may leave Plot3. Then T1 itself.
 
 ## Links
 [[Compound Floor Plan]], [[Crew]], [[Economy and Cash]], [[Tycoon Market Research 2026-11]]

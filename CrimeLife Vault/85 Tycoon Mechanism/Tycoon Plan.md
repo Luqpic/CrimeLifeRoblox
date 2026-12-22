@@ -7,7 +7,7 @@ sources: ["[[2026-12-22 Tycoon Mechanism Research]] (the developer's picks)", "[
 
 # Tycoon Plan
 
-The long-term plan for the CrimeLife tycoon. **Status: a proposal for the developer to approve. Nothing is built.** Lines marked *(picked)* are the developer's own answers; everything else is Claude's call and can be changed.
+The long-term plan for the CrimeLife tycoon. **Status: approved by the developer on 2026-12-22 ("Approve plan"). Nothing is built.** Lines marked *(picked)* are the developer's own answers; the rest are Claude's calls, approved with the plan.
 
 **In one sentence:** crush your first stolen car by hand, hire famous criminals to run the place for you, and rob the city to keep them busy.
 
@@ -80,8 +80,8 @@ Rooms, crew and banked cash can never be lost.
 
 ## What must change in the current game
 1. **Starting cash $500 to $0** for new players. $500 buys the first two items and a crate before the loop has started.
-2. **The guided start moves** from SlowFoods to the plot. SlowFoods becomes the step at minute 8.
-3. **The free recruit comes at 1:15 and is always Ryder,** so the scene can be staged. The free random roll after the first robbery stays.
+2. **A guided start on the plot.** Today there is none: the SlowFoods guide was scrapped with the quests on 2026-12-07, and a new player gets a how-to-play card and a free recruit crate. SlowFoods becomes the step at minute 8. *(Corrected 2026-12-22, after approval: the plan first said the guide only had to move.)*
+3. **The free recruit comes at 1:15 and is always Ryder,** so the scene can be staged. The free random roll a new player has today moves to the Bar Counter at minute 6.
 4. **Crew get jobs**: Work, Guard, With you. One at a time *(picked)*. See [[Crew Jobs]].
 5. **The recruit crate's price climbs** (from $300, 20% more a roll). At a flat $300 a guaranteed Legendary (100 rolls, $30,000) costs less than a minute of income by minute 20. The weapon crate stays $300.
 6. **Buying:** a ghost and one tap in the room, plus the BUILD menu *(picked; replaces "BUILD menu only", the no-pads rule stands)*.
@@ -104,7 +104,7 @@ Each phase ends with something playable and measured. No dates.
 | T5 Runs 3 to 5 | Weapons, garage, bunker, roof | The rest | The full compound in 9 to 11 hours |
 | T6 After | Kingpin ranks, index rewards, weekly buyer events, crew HQ | | Day 7 holds |
 
-T1 can start on the graybox before the builder is done, because the scripts address models by name.
+T1 can start on the graybox before the builder is done, because the scripts address models by name. **T1's build plan:** `CrimeLifeRoblox/docs/superpowers/plans/2026-12-22-tycoon-t1-first-ten-minutes.md` (10 tasks).
 
 **Soft launch before run 3 is the point of this order.** OBT shipped 40 live versions in 18 days after it was already losing players. Here the first 45 minutes are proven first.
 
@@ -132,7 +132,7 @@ Nothing is offered before the first Go Bigger except what already exists. Then: 
 - **The model is not a player.** `pacing.py` proves the prices agree with each other, not that it is fun. T1 with five strangers is the first real evidence.
 - **Late waits.** In runs 4 and 5 the longest gap between buys is 13 to 14 minutes, one failed robbery included. Orders and attacks have to fill it, or those runs need more buys.
 
-## Calls of Claude's to confirm
+## Calls of Claude's, approved with the plan
 - The first trip is a parked car (about 90 seconds), not SlowFoods. SlowFoods follows at minute 8. A failed robbery at minute 3 is the worst first memory the game can give.
 - The Bar moves from stage 2 into run 1.
 - New-player shield until the first Go Bigger.
