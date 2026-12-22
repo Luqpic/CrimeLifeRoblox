@@ -1,6 +1,6 @@
 ---
 type: reference
-tags: [tycoon, research, market, tycoon-mechanism, in-progress]
+tags: [tycoon, research, market, tycoon-mechanism]
 updated: 2026-12-22
 sources: ["Roblox public games API (search and games endpoints), read 2026-12-22 about 18:15 local", "YouTube captions, video ids in the note", "https://create.roblox.com/docs/discovery", "https://create.roblox.com/docs/production/game-design/onboarding"]
 ---
@@ -101,10 +101,12 @@ Speed is the main stat, trained on a treadmill even while away. Grab eggs from a
 First session (video `7XeKTd9reNI`): steal an egg with an animal chasing, carry it home, it hatches a turtle that earns, all inside 0:45. Money buys a treadmill, which raises speed, which opens the next egg area. Three beats repeat: **a risky run, a surprise at home, an upgrade that reaches further**. Income goes from the first turtle to 13,000 a second by about 1:45 and 733,000 by about 2:30. Rare eggs take 40 min to 3 h to hatch: a reason to come back. (Robux was spent, so the pace is fast.)
 
 ## Study progress
+Read: every game above, plus three talks. Not read: Steal a Brainrot (`a8DXIW43y78`, captions blocked by YouTube), Mini War's opening (the video found is late game tips).
 
-| Read | Not read yet |
-|---|---|
-| Build an Army!, Barber Empire, My Cookie Factory, Military Army Tycoon, War Tycoon x2, Restaurant Tycoon 3, Bakery x2, old Prison Tycoon, Criminal Simulator, Egg x2, My Prison, Military Army Tycoon 2, new Prison Tycoon, Mini War (a late game tips video, little on openings) | Brainrot `a8DXIW43y78`, Criminal Simulator 2 `qfcUct1pKmU`, talks: `Y93DRfB-Deo`, `CjnIt7MHC6U`, `RIWPfMJyVhQ` |
+## Three talks by developers
+- **What makes an incremental good** (`CjnIt7MHC6U`): balance hands-on and idle income, so being active pays more but idling still progresses; always show the next unlock and where it is; automate old work once it is mastered; show little at the start, because a cluttered screen loses people at once.
+- **Why Roblox games blow up** (`Y93DRfB-Deo`): the idea fits one sentence; players are playing within seconds, not learning; reward the first click. The advice on ads is small amounts over 2 to 4 weeks to give Roblox data.
+- **A solo developer's second hit** (`RIWPfMJyVhQ`): playtests with fans from Discord at every stage; ads for a week gave about 50 at once with weak numbers, updates raised the numbers, and players followed (peak 900, later 5,000).
 
 ## What they share
 1. **Paid inside the first minute**, by the player's own hands.

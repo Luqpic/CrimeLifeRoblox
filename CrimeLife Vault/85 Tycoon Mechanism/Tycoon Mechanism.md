@@ -23,8 +23,8 @@ Research and the long-term plan for how the CrimeLife tycoon **starts, sells, gr
 ## Status
 - [x] Vault, floor plan stages, crew, economy and OBT evidence read.
 - [x] Live ranking measured (2026-12-22).
-- [ ] Study of the top 10: see the table in [[Top 10 Tycoon Study 2026-12]] for what is read and what is not.
-- [ ] Interview round 2 (questions listed in [[Tycoon Design Ideas]]).
+- [x] Study of the top 10: [[Top 10 Tycoon Study 2026-12]].
+- [ ] Interview round 2 (asked 2026-12-22: engine, buying, first action, crew jobs; then base events, first prestige, player raids, length).
 - [ ] The plan note: opening minute by minute, purchase and pricing curve, crew jobs per room, long ladder, changes to current systems, funnel events, build phases, what the builder needs to know.
 - [ ] Batch note, Batch Log line, Open Items, decisions, commit.
 
