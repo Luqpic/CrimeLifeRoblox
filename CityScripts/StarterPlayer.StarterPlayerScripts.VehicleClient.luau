@@ -612,7 +612,7 @@ local function fillStrip(s: State)
 		for i, stat in Catalog.UPGRADES do
 			local level = (m and m.up[stat]) or 0
 			local label = if level >= Catalog.UPGRADE_LEVELS then "MAXED" else commas(Catalog.UPGRADE_PRICE[level + 1])
-			card(`{stat}  {level}/{Catalog.UPGRADE_LEVELS}`, label, nil, nil, preview ~= nil and preview.option == stat, i, function()
+			card(`{stat}  {level}/{Catalog.UPGRADE_LEVELS}`, label, nil, (require(UI:WaitForChild("Icons")) :: any)[stat], preview ~= nil and preview.option == stat, i, function()
 				preview = { kind = "up", option = stat }
 				refresh()
 			end)

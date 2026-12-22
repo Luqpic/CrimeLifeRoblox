@@ -12,8 +12,8 @@ local Players = game:GetService("Players")
 local ContentProvider = game:GetService("ContentProvider")
 local TweenService = game:GetService("TweenService")
 
-local LOGO_IMAGE = "" -- the Flow CRIMELIFE logo (rbxassetid://...) when the developer sends it
-local MASCOT_IMAGE = "" -- the Flow raccoon, waving
+local LOGO_IMAGE = "rbxassetid://103108632680234" -- the Flow CRIMELIFE logo (rbxassetid://...) when the developer sends it
+local MASCOT_IMAGE = "rbxassetid://100391741900771" -- the Flow raccoon, waving
 local BAR_TRACK = "rbxassetid://93535135552157" -- UI 2.0 kit BarTrack (Art/GUIKit, tools/guikit/out2/roblox_ids.json)
 local BAR_FILL = "rbxassetid://110127337900201" -- FillGold
 local HUD_CARD = "rbxassetid://138724873764619" -- HudCard

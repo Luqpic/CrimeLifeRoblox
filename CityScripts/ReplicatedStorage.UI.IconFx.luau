@@ -97,7 +97,7 @@ local GROUPS: { [string]: string } = {
 	Crates = "hop", CrateStandard = "hop", CratePremium = "hop", Supplier = "jiggle", Duffel = "jiggle",
 	Weapons = "recoil", Pistol = "recoil", Rifle = "recoil", SMG = "recoil", Shotgun = "recoil", Sniper = "recoil", RPG = "recoil",
 	Melee = "swing", Cash = "flip", PlayerCard = "flip", CashShop = "flutter", Quests = "unroll", Store = "roll",
-	Admin = "bob", Friends = "bob", Players = "bob", QuestGiver = "bob", Map = "unfold", Key = "turn",
+	Admin = "bob", Crew = "bob", Vip = "bob", Handcuffs = "shake", Friends = "bob", Players = "bob", QuestGiver = "bob", Map = "unfold", Key = "turn",
 	XP = "spin", LevelUp = "jump", Upgrade = "jump", Spray = "shake", Timer = "tick", Skull = "chatter",
 	Check = "pop", EyeOpen = "blink", EyeClosed = "blink", Server = "shake", Settings = "spin",
 	Burger = "hop", Fuel = "hop", Slots = "shake", Bank = "bob", News = "bob", Reload = "spin", Aim = "pop",

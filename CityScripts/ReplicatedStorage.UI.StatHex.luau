@@ -328,11 +328,11 @@ function StatHex.axesFor(entry: Instance, bonus: number): { Axis }
 		local stun = num(a.stunDuration)
 		return {
 			{ key = "damage", name = "DAMAGE", icon = "Skull", color = RED, ratio = ratio(damage, 60), text = short(damage) },
-			{ key = "speed", name = "SPEED", icon = "Sprint", color = ORANGE, ratio = ratio(num(a.rateOfFire), 120), text = short(num(a.rateOfFire)) },
-			{ key = "reach", name = "REACH", icon = "Melee", color = YELLOW, ratio = ratio(num(a.range), 8), text = short(num(a.range)) },
-			{ key = "knockback", name = "KNOCKBACK", icon = "Getaway", color = CYAN, ratio = ratio(num(a.knockbackForce), 140), text = short(num(a.knockbackForce)) },
-			{ key = "bleed", name = "BLEED", icon = "Spray", color = PINK, ratio = ratio(bleed, 20), text = short(bleed) },
-			{ key = "stun", name = "STUN", icon = "Timer", color = VIOLET, ratio = ratio(stun, 1.5), text = if stun > 0 then short(stun) .. "s" else "0" },
+			{ key = "speed", name = "SPEED", icon = "SwingSpeed", color = ORANGE, ratio = ratio(num(a.rateOfFire), 120), text = short(num(a.rateOfFire)) },
+			{ key = "reach", name = "REACH", icon = "Reach", color = YELLOW, ratio = ratio(num(a.range), 8), text = short(num(a.range)) },
+			{ key = "knockback", name = "KNOCKBACK", icon = "Knockback", color = CYAN, ratio = ratio(num(a.knockbackForce), 140), text = short(num(a.knockbackForce)) },
+			{ key = "bleed", name = "BLEED", icon = "Bleed", color = PINK, ratio = ratio(bleed, 20), text = short(bleed) },
+			{ key = "stun", name = "STUN", icon = "Stun", color = VIOLET, ratio = ratio(stun, 1.5), text = if stun > 0 then short(stun) .. "s" else "0" },
 		}
 	end
 	local pellets = if a.Category == "Shotgun" then math.max(num(a.raysPerShot), 1) else 1
@@ -340,9 +340,9 @@ function StatHex.axesFor(entry: Instance, bonus: number): { Axis }
 	local accuracy = math.clamp(math.floor(100 - num(a.spread) * 7 + 0.5), 5, 99)
 	return {
 		{ key = "damage", name = "DAMAGE", icon = "Skull", color = RED, ratio = ratio(damage * pellets, 60), text = if pellets > 1 then `{short(damage)}x{pellets}` else short(damage) },
-		{ key = "fireRate", name = "FIRE RATE", icon = "SMG", color = ORANGE, ratio = ratio(num(a.rateOfFire), 1200), text = short(num(a.rateOfFire)) },
+		{ key = "fireRate", name = "FIRE RATE", icon = "FireRate", color = ORANGE, ratio = ratio(num(a.rateOfFire), 1200), text = short(num(a.rateOfFire)) },
 		{ key = "magazine", name = "MAGAZINE", icon = "Bullet", color = YELLOW, ratio = ratio(num(a.magazineSize), 50), text = short(num(a.magazineSize)) },
-		{ key = "range", name = "RANGE", icon = "Sniper", color = CYAN, ratio = ratio(num(a.range), 1200), text = short(num(a.range)) },
+		{ key = "range", name = "RANGE", icon = "Range", color = CYAN, ratio = ratio(num(a.range), 1200), text = short(num(a.range)) },
 		{ key = "reload", name = "RELOAD", icon = "Reload", color = LIME, ratio = 1 - ratio(reload, 4.5), text = short(reload) .. "s" },
 		{ key = "accuracy", name = "ACCURACY", icon = "Aim", color = VIOLET, ratio = accuracy / 100, text = `{accuracy}%` },
 	}

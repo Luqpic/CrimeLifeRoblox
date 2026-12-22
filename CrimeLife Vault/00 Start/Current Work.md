@@ -15,6 +15,9 @@ sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs 
 Prompt and picks: [[2026-12-22 Tycoon Mechanism Research]]. The plan: [[Tycoon Plan]]; everything else from [[Tycoon Mechanism]]. Batch: [[70 Batches/2026-12-22 Tycoon Mechanism Research and Plan|2026-12-22 Tycoon Mechanism Research and Plan]]. Nothing in Studio was touched. **On hold:** the developer has no buildings yet, so nothing is built in Studio. On their word: phase T1 by `docs/superpowers/plans/2026-12-22-tycoon-t1-first-ten-minutes.md`.
 
 
+## Request (2026-12-22, night): a new icon set for the new GUI (Google Flow, gun style). DONE, in Studio, NOT saved
+Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-22 New Icon Set For The New GUI Google Flow Gun Style|prompt]]. Batch: [[70 Batches/2026-12-22 New GUI Icon Set Logo and Mascot|2026-12-22 New GUI Icon Set Logo and Mascot]]. The batch below stopped half way (usage limit); its police part is in Studio but **not in the saved file**: never restart Studio before a save. Two `PoliceSpawnPoint_Test` cases fail because of it.
+
 ## Request (2026-12-22, later): heads inside every vehicle, drive-by shooting for you and the crew. DONE, saved (local file)
 Prompt, picks and measurements: [[90 Reference/Original Prompts/Tycoon/2026-12-22 Heads Inside Every Vehicle Drive By Shooting Lean Out Break Window Player And Crew|prompt]]. Local file (Studio 4e076048); Claude saves after each verified part; never published.
 - [x] 1. Cabin fit: headroom baked per seat, slouch clip, hat off, shrink to 85% at most; players, crew, police, traffic.

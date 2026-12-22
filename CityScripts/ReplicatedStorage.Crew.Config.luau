@@ -194,24 +194,24 @@ Config.TARGET_LABEL = { Nearest = "NEAREST", Police = "POLICE", Gangs = "GANGS",
 -- and its one-word label. To add or revamp an icon, upload it into UI.Icons and change the name here; nothing else.
 -- Gear shows the member's weapon's own picture (UI.WeaponIconsDiagonal), "Weapons" when it has none.
 Config.MENU = {
-	Follow = { icon = "Getaway", word = "FOLLOW" },
+	Follow = { icon = "CrewFollow", word = "FOLLOW" },
 	Guard = { icon = "Admin", word = "GUARD" },
-	Hold = { icon = "Map", word = "HOLD" },
-	StayOut = { icon = "EyeClosed", word = "PASSIVE" },
+	Hold = { icon = "CrewHold", word = "HOLD" },
+	StayOut = { icon = "CrewPassive", word = "PASSIVE" },
 	Nearest = { icon = "Aim", word = "NEAREST" },
-	Police = { icon = "PlayerCard", word = "POLICE" },
+	Police = { icon = "CrewPolice", word = "POLICE" },
 	Gangs = { icon = "Skull", word = "GANGS" },
-	Weakest = { icon = "Bullet", word = "WEAKEST" },
-	Protect = { icon = "Friends", word = "PROTECT" },
+	Weakest = { icon = "CrewWeakest", word = "WEAKEST" },
+	Protect = { icon = "CrewProtect", word = "PROTECT" },
 	Rename = { icon = "Spray", word = "" },
 	Gear = { icon = "Weapons", word = "GEAR" },
-	Own = { icon = "Melee", word = "SIGNATURE" }, -- a Legendary's own weapon, locked (picture: the weapon's, else this)
+	Own = { icon = "CrewSignature", word = "SIGNATURE" }, -- a Legendary's own weapon, locked (picture: the weapon's, else this)
 	Train = { icon = "LevelUp", word = "TRAIN" },
 	Training = { icon = "Timer", word = "" }, -- (label: the time left)
 	Swap = { icon = "Players", word = "SWAP" },
 	Buy = { icon = "Cash", word = "BUY" },
 	Recruit = { icon = "Crates", word = "RECRUIT" },
-	Fire = { icon = "Duffel", word = "FIRE" },
+	Fire = { icon = "CrewFire", word = "FIRE" },
 } :: { [string]: { icon: string, word: string } }
 -- Firing refunds cash by rarity, a quarter more for each star past the first (picker "Cash by rarity").
 Config.FIRE_REFUND = { Common = 60, Rare = 150, Epic = 400, Legendary = 1000 } :: { [string]: number }

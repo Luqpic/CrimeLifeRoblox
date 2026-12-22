@@ -249,6 +249,7 @@ local function paintCard(slot: number, list: { string }, members: { [string]: an
 	local character = CrewConfig.byKey[key]
 	card.BackgroundTransparency = if slot == selected and not viewKey then 0 else 1
 	c.Where.Text = if slot <= CrewConfig.FOLLOWERS then "CITY" else "HOME"
+	c.Portrait.Lock.Visible = not slotOpen(slot) -- the padlock picture (2026-12-22; an emoji before)
 	if slotOpen(slot) and member and character then
 		c.Title.Text = displayName(key, member)
 		c.Portrait.Letters.Text = CrewConfig.badge(character.name)
@@ -268,8 +269,7 @@ local function paintCard(slot: number, list: { string }, members: { [string]: an
 	else
 		local why, price = lockOf(slot)
 		c.Title.Text = `SLOT {slot}`
-		c.Portrait.Letters.Text = "🔒"
-		c.Portrait.Letters.TextColor3 = Color3.new(1, 1, 1)
+		c.Portrait.Letters.Text = ""
 		c.Portrait.Ring.Color = Color3.fromHex(GREY)
 		face(c.Portrait, c.Portrait.Letters, nil)
 		c.Status.RichText = true

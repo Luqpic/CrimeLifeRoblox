@@ -27,8 +27,8 @@ local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
 
 local PASS_ICONS = {
-	DoubleCash = "Cash", DoubleXp = "XP", Vip = "Admin", ExtraSlot = "Slots", FastReload = "Reload",
-	InfiniteSprint = "Sprint", RPG = "RPG", CrewDuffelX2 = "Duffel",
+	DoubleCash = "Cash", DoubleXp = "XP", Vip = "Vip", ExtraSlot = "ExtraSlot", FastReload = "Reload",
+	InfiniteSprint = "Stamina", RPG = "RPG", CrewDuffelX2 = "Duffel",
 }
 local PERKS = { -- owned perks shown bottom right, in this order (RPG is a weapon, not a perk)
 	{ "DoubleCash", "2X CASH", "MedalGold" }, { "DoubleXp", "2X XP", "MedalSky" }, { "FastReload", "RELOAD", "MedalRed" },

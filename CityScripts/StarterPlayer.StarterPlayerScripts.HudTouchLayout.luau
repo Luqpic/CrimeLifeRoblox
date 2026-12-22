@@ -39,7 +39,7 @@ local TOP = {
 -- The labelled tiles, left to right then down: button, word, icon (ADMIN is appended for admins).
 local TILES = {
 	{ "playerCardButton", "PROFILE", "PlayerCard" },
-	{ "crewButton", "CREW", "Players" },
+	{ "crewButton", "CREW", "Crew" },
 	{ "garageButton", "GARAGE", "Garage" },
 	{ "mapButton", "MAP", "Map" },
 	{ "settingsButton", "SETTINGS", "Settings" },
@@ -317,36 +317,7 @@ local function makeMenu(): (GuiButton, Frame)
 	m.Size = UDim2.fromOffset(HudLayout.CELL, HudLayout.CELL)
 	m.Visible = true
 	m.Parent = inventory
-	face(m, "TileNavy", "MENU", "Settings", false)
-	local icon = (m:FindFirstChild("icon") or m:FindFirstChild("Icon")) :: GuiObject?
-	if icon then
-		icon.Visible = false
-	end
-	local bars = Instance.new("Frame")
-	bars.Name = "Bars"
-	bars.BackgroundTransparency = 1
-	bars.AnchorPoint = Vector2.new(0.5, 0)
-	bars.Position = UDim2.new(0.5, 0, 0.16, 0)
-	bars.Size = UDim2.fromScale(0.5, 0.4)
-	bars.ZIndex = m.ZIndex + 2
-	bars.Parent = m
-	local list = Instance.new("UIListLayout")
-	list.Padding = UDim.new(0.18, 0)
-	list.HorizontalAlignment = Enum.HorizontalAlignment.Center
-	list.Parent = bars
-	for i = 1, 3 do
-		local bar = Instance.new("Frame")
-		bar.Name = "Bar" .. i
-		bar.BackgroundColor3 = Color3.new(1, 1, 1)
-		bar.Size = UDim2.fromScale(1, 0.21)
-		bar.ZIndex = m.ZIndex + 2
-		bar.Parent = bars
-		Instance.new("UICorner", bar).CornerRadius = UDim.new(1, 0)
-		local stroke = Instance.new("UIStroke")
-		stroke.Color = Kit.OUTLINE
-		stroke.Thickness = 2
-		stroke.Parent = bar
-	end
+	face(m, "TileNavy", "MENU", "Menu", false)
 	m.Activated:Connect(function()
 		setFolded(not folded)
 	end)

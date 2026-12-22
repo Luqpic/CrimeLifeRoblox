@@ -437,3 +437,8 @@ Related: [[Start Here]] · [[Rules MOC]] · [[Decisions MOC]] · [[Design and As
 - "use firearm (no melee) by breaking the window and lean you rcharacter from teh side and shoot, (same for your crew too)". Pickers: "Cabin fit"; "Driver one-handed, riders all"; "Pull gun smashes, aim leans"; "On their own in a fight".
 - "I want the effects such as explosion, fire and all that to effect people and objects around them and in contact too". Every new blast or fire goes through `Vehicles.WorldBlast`.
 - "The guns were moving like it's glitching. Also you have to consider first person view since players can weld in first person". Test every weapon feature in both views. [[70 Batches/2026-12-22 Cabin Fit Drive By Shooting Effects Hurt Surroundings|2026-12-22 Cabin Fit Drive By Shooting Effects Hurt Surroundings]]
+
+## Icons (2026-12-22 night)
+- "I need icons that serve well with the new GUI look. I was thinking of icons similar to the style of our guns". Every new icon follows the gun style in candy colours.
+- "try again but individually (one icon per photo) and use nano banana 3". Never a sheet of icons in one image.
+- "Use a different account, not fallencreaper". Check which Google account Flow shows before making anything. [[70 Batches/2026-12-22 New GUI Icon Set Logo and Mascot|2026-12-22 New GUI Icon Set Logo and Mascot]]

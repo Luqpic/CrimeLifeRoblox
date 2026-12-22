@@ -341,7 +341,7 @@ return {
 		-- UI 2.1 (2026-12-20): a centred grape header above the crew screen (the stage shows through the rest)
 		{ "Root.Close", "CloseSquare", { hook = function(o: GuiObject)
 			local root = o.Parent :: GuiObject
-			Kit.window(root, "Grape", "CREW", "Players", { width = 340, top = -70 })
+			Kit.window(root, "Grape", "CREW", "Crew", { width = 340, top = -70 })
 		end } },
 		{ "Root.Sheet", "Panel" },
 		{ "Root.Sheet.Rename", "PillNavy" },
@@ -700,7 +700,7 @@ return {
 	-- Arrests (2026-12-03, ArrestClient): the cuffs puzzle (a pin tumbler) and the E at the cuffed hands (a BillboardGui
 	-- in PlayerGui)
 	ArrestGui = {
-		{ "Fit.Panel", "Panel", win("Red", "SLIP THE CUFFS", "Key", { mode = "inset", height = 54, titleFrom = "Title", hide = { "Title" } }) },
+		{ "Fit.Panel", "Panel", win("Red", "SLIP THE CUFFS", "Handcuffs", { mode = "inset", height = 54, titleFrom = "Title", hide = { "Title" } }) },
 		{ "Fit.Panel.Lock", "Well" },
 		{ "Fit.Panel.Lock.Slot*", "SlotWhite", { tint = true } },
 		{ "Fit.Panel.Timer", "BarTrack" },

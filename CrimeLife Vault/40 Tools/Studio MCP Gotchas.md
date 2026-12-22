@@ -166,3 +166,9 @@ Three `ProfileAdoption_Test` cases (a Police kill, and the two `CashService.hydr
 - **`user_mouse_input` with x and y misses on the device simulator:** use `instance_path`. With several `BlasterTouchGui`s the path finds the first, hidden one: rename the live one first.
 - **Camera writes do not stick on the simulator:** turn the view with a real drag.
 - **Unit tests in groups:** one group for the cases that use the live player, three for the rest: 23 s instead of over 120 s in Edit. Run them in Play: some modules wait for remotes that exist only there. [[70 Batches/2026-12-22 Cabin Fit Drive By Shooting Effects Hurt Surroundings|2026-12-22 Cabin Fit Drive By Shooting Effects Hurt Surroundings]]
+
+## Icon set finds (2026-12-22 night)
+- **`upload_image` answers 401 "User is not authenticated":** a Studio restart does not help; the developer logs out of Studio and back in.
+- **`start_stop_play` can hang on start:** from Edit, `task.spawn` a `StudioTestService:ExecutePlayModeAsync({})`; end it with `StudioTestService:EndTest("done")` on the Server.
+- **Checking that images load:** `ContentProvider:PreloadAsync` with ImageLabels in Edit, plus a made-up id as control. With plain id strings on the Play client it answered Failure for pictures that were on screen.
+- **`user_mouse_input` x and y** leave out the 58 px top bar that screenshots include. [[70 Batches/2026-12-22 New GUI Icon Set Logo and Mascot|2026-12-22 New GUI Icon Set Logo and Mascot]]

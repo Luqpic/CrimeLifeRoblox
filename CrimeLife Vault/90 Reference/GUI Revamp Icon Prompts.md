@@ -1,11 +1,14 @@
 ---
 type: reference
 tags: [ui, revamp, icons, prompts, google-flow]
-updated: 2026-12-08
+updated: 2026-12-22
 sources: ["[[2026-11-30 Full GUI Revamp]] (developer: \"for the icons, just give me the promtp and I will use google flow for it\")", "the GUI inventory in [[Current Work]]"]
 ---
 
 # GUI Revamp Icon Prompts (Google Flow)
+
+> [!warning] Replaced 2026-12-22
+> The icons in the game now come from `Art/GUIIcons2/prompts.py` (gun style, candy colours). New icons use that file's style line, not this one. [[70 Batches/2026-12-22 New GUI Icon Set Logo and Mascot|2026-12-22 New GUI Icon Set Logo and Mascot]]
 
 The developer generates the icons in Google Flow from these prompts; Claude keys, crops and uploads them and swaps them in for the placeholders. One style line goes in front of every subject so all icons match the kit (dark navy and gold, chunky outline, glossy).
 

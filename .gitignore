@@ -18,3 +18,7 @@ Art/Cars/Export/*.fbx
 Art/Cars/Blueprints/*.debug.png
 Art/Cars/Blueprints/*.pick.png
 *.blend1
+
+# GUI icons: the full-size Flow downloads (101 MB) stay on this Mac; the cut icons are the masters. cut.py makes the sheets again
+Art/GUIIcons2/raw/
+Art/GUIIcons2/sheets/

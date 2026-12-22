@@ -135,7 +135,7 @@ phraseLabel.TextColor3 = Color3.fromRGB(185, 199, 242)
 local function dressFor(title: string?)
 	local busted = title == "BUSTED!"
 	Kit.setImage(ribbonArt, if busted then "RibbonSky" else "RibbonRed")
-	badgeIcon.Image = if busted then (Icons.Key or Icons.Skull) else Icons.Skull
+	badgeIcon.Image = if busted then (Icons.Handcuffs or Icons.Skull) else Icons.Skull
 end
 
 -- the dark grey world under the ribbon

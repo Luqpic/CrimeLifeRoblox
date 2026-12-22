@@ -153,7 +153,7 @@ Kit.PIECES = {
 	LedWhite = { id = "rbxassetid://84213678867469", w = 24, h = 24, slice = nil },
 	LockDial = { id = "rbxassetid://125173333391873", w = 196, h = 199, slice = nil },
 	LockPick = { id = "rbxassetid://72728331120683", w = 16, h = 49, slice = nil },
-	PadlockBody = { id = "rbxassetid://84246357779126", w = 220, h = 255, slice = nil },
+	PadlockBody = { id = "rbxassetid://96289281965513", w = 220, h = 220, slice = nil }, -- UI.Icons Locked (2026-12-22; was 84246357779126, 220 x 255)
 	PlugWhite = { id = "rbxassetid://116246346473064", w = 44, h = 47, slice = nil },
 	PrintWhorl = { id = "rbxassetid://134083550765949", w = 98, h = 109, slice = nil },
 	ScanPad = { id = "rbxassetid://127519565105158", w = 200, h = 253, slice = nil },
