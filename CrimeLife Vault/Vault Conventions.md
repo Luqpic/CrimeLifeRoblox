@@ -28,6 +28,7 @@ Core Obsidian only. No community plugins, so nothing here depends on Dataview, T
 | `60 Open Items` | What is still open, unverified, or waiting on the developer | list |
 | `70 Batches` | One note per batch of work, plus the historical change logs | batch |
 | `80 Decisions` | Product decisions the developer made | decision area |
+| `85 Tycoon Mechanism` | Research and the long-term plan for the tycoon: how it starts, sells, grows and uses the crew | topic |
 | `90 Reference` | Places, pipelines, original prompts, an index of outside docs | topic |
 | `99 Archive` | Frozen snapshots kept so nothing is lost; never edited | snapshot |
 | `Templates` | Note templates for the core Templates plugin | template |

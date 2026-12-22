@@ -15,6 +15,7 @@ Places, pipelines, an index of every CrimeLife document outside the vault, and t
 - [[Compound Floor Plan]]: the builder's drawing set for the tycoon base (361 × 300, rooms around a yard, G + F2 + roof terrace + bunker, 3D block model). Supersedes the HQ blueprint.
 - [[Genre Study 2026-11]]: how criminal x cop games work (Criminal Tycoon, Jailbreak, Mad City, Emergency Hamburg, Da Hood, Criminality, BlockSpin), side by side with CrimeLife; then [[CrimeLife Gap List]] and the proposed [[CrimeLife Game Plan]] (2026-11-30). One note per game: [[Criminal Tycoon Study]], [[Jailbreak Study]], [[Mad City Study]], [[Emergency Hamburg Study]], [[Street PvP Study]]. Injury ragdolls and gore (2026-12-17): [[Injury Ragdoll Study]]. The crew restructure plan (2026-12-03, brainstorm only): [[Crew Roster Plan]].
 - [[Tycoon Market Research 2026-11]]: what holds players in Roblox tycoon games in 2025 to 2026, the crime competitors, and the policy limits.
+- [[Tycoon Mechanism]]: the December 2026 study of the top tycoons, the OBT retention numbers and the plan for the CrimeLife tycoon (its own folder, `85 Tycoon Mechanism`).
 - [[Docs Index]]: the repo's code mirrors, specs, plans, ledgers, the code graph, and the CrimeLife-relevant files at the top of `Documents/Roblox`.
 - [[Original Prompts]]: every original prompt, one line each. What was asked for, against `70 Batches`, what happened.
 

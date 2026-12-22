@@ -33,6 +33,7 @@ From 2026-11-14 this vault replaces the old routine of one change log per change
 | Open items | [[Open Items MOC]] | Open bugs, unverified work, what needs the developer |
 | Batches | [[Batch Log]] | One note per batch, plus the 143 historical change logs |
 | Decisions | [[Decisions MOC]] | The developer's product calls |
+| Tycoon Mechanism | [[Tycoon Mechanism]] | How the tycoon starts, sells, grows and uses the crew: research and plan |
 | Reference | [[Reference MOC]] | Places, pipelines, original prompts, index of outside docs |
 
 ## The seven rules that matter most

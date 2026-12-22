@@ -9,6 +9,9 @@ sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs 
 
 **Read this first after a context compaction.** It holds the request in progress, every answer the developer gave, what is done and what is next. Update it after each step. When a part is finished, it moves to a batch note in `70 Batches/` and the line here says so.
 
+## Request (2026-12-22, evening, separate chat): Tycoon Mechanism research, no build. IN PROGRESS
+Prompt and picks: [[2026-12-22 Tycoon Mechanism Research]]. Everything found so far, the answers and the next steps: [[Tycoon Mechanism]] (status list there). Nothing in Studio is touched.
+
 
 ## Request (2026-12-22, later): heads inside every vehicle, drive-by shooting for you and the crew. DONE, saved (local file)
 Prompt, picks and measurements: [[90 Reference/Original Prompts/Tycoon/2026-12-22 Heads Inside Every Vehicle Drive By Shooting Lean Out Break Window Player And Crew|prompt]]. Local file (Studio 4e076048); Claude saves after each verified part; never published.
