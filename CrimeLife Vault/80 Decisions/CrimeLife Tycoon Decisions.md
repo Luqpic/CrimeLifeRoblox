@@ -1,13 +1,27 @@
 ---
 type: decision
 tags: [decision, tycoon, merge, crimelife-tycoon]
-updated: 2026-12-08
+updated: 2026-12-22
 sources: ["[[2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]", ".superpowers/sdd/2026-11-17-known-issues-pass/progress.md", ".superpowers/sdd/2026-11-17-police-and-wanted/progress.md", "CrimeLifeRoblox/docs/superpowers/specs/2026-11-17-police-and-wanted-design.md", ".superpowers/sdd/2026-11-16-robbery-systems-into-city/progress.md", "CrimeLifeRoblox/CityMerge/phase3/classification.md", ".superpowers/sdd/2026-11-15-fps-systems-into-city/progress.md", "The developer's request and answers in the 2026-11-14 planning session", "CrimeLife Vault/90 Reference/Tycoon Market Research 2026-11.md", "CrimeLife Vault/90 Reference/Four Places Survey 2026-11-14.md"]
 ---
 
 # CrimeLife Tycoon Decisions
 
 The product calls for **CrimeLife Tycoon**: the game made by merging FPS System, Robbery System and the tycoon building into Crimelife City. Evidence: [[Tycoon Market Research 2026-11]] and [[Four Places Survey 2026-11-14]]. The design is `docs/superpowers/specs/2026-11-14-crimelife-tycoon-design.md`, approved by the developer on 2026-11-14 ("Approve design"). Build plans are written one phase at a time in `docs/superpowers/plans/`.
+
+## 2026-12-22: the tycoon mechanism, picks and Claude's calls to confirm
+Research and plan: [[Tycoon Mechanism]]. Full answers: [[2026-12-22 Tycoon Mechanism Research]].
+- **Picked by the developer:**
+  - The engine is **crew run stations**: work it by hand, put crew on it, loot from the city makes it pay more.
+  - **Buying in the room** (a see-through ghost, one tap) **plus the BUILD menu.** Replaces "BUILD menu only" of 2026-11-17; the no floor pads rule stands.
+  - **Half base, half city.** Replaces "The base earns a trickle; heists are the main income" of 2026-11-14.
+  - The first action is **crushing scrap by hand**.
+  - Crew have **one job at a time**: work, guard, or come with you.
+  - At home: **rival gang attacks, buyer orders, crew trouble**. Police inspections not picked.
+  - **First reset at 30 to 45 minutes**: money and rooms reset; crew, cars, guns and skins stay; income doubles; the next floor opens.
+  - **Player raids after the first reset, opt in**, uncollected cash only. Narrows the 2026-11-14 raid call.
+  - **About 10 hours** for the whole compound without Robux.
+- **Claude's calls, not confirmed:** the first trip is a parked car and SlowFoods comes at minute 8; the Bar moves into the first run; starting cash $0; a recruit crate that costs 20 % more each roll; a haul brought home pays at least two minutes of income; no damage from players before the first reset; the reset is called Go Bigger; a soft launch with runs 1 and 2 before the rest is built.
 
 ## 2026-12-07 night: real names, idles, Legendary abilities, crate hero, crew polish
 [[70 Batches/2026-12-07 Night Real Names Idles Props Police Crew Polish|2026-12-07 Night Real Names Idles Props Police Crew Polish]]:

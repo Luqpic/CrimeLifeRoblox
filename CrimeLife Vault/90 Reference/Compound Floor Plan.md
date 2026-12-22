@@ -17,6 +17,8 @@ The drawing set the developer's hired builder works from for the CrimeLife tycoo
 - **Sheets:** a 3D block model (orbit, level toggles, Explode, Fixtures), S-00 Site, S-01 Ground, S-02 Upper, S-03 Roof terrace, S-04 Bunker, S-05 Section + unlock order. Each sheet has a room schedule with X/Z ranges, sizes and fit-out notes.
 - **Prompt and answers:** [[Original Prompts]] (`Tycoon/2026-11-17 Compound Floor Plan.md`). Decisions: [[CrimeLife Tycoon Decisions]].
 
+> **2026-12-22:** how it is bought changed: a ghost and one tap in the room, plus the BUILD menu; still no floor pads. The first run also includes the Bar. Rooms to finish first and marker parts to add: [[Builder Notes for the Tycoon]]. The builder's HTML and PDF are not changed.
+
 ## The layout in short
 
 - **Plot 361 × 300** (the whole base plate). Origin at the NW corner, +X east, +Z south. Levels: B1 −24 to 0, G 0 to 20, F2 20 to 40, roof terrace at 40 with a parapet to 44.

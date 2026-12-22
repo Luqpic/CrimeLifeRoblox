@@ -58,6 +58,8 @@ sources: ["[[CrimeLife Gap List]]", "[[Genre Study 2026-11]]", "[[Developer Stat
 The developer's restructure: the selling point becomes **hiring and upgrading your own criminal crew** (up to 5 slots, a second gacha with 25 characters across the rarities, training at the tycoon, the crew using the rolled weapons, a loadout menu over the base, fights with police and other players' crews). Plan and brainstorm only, nothing built: [[Crew Roster Plan]]. When it starts it reshapes Phase 5 (the base becomes the crew's home) and Phase 4 (crew vs crew).
 
 ## Phase 5: the base (after the city loop)
+**Replaced on 2026-12-22 by [[Tycoon Plan]].** The text below is the older idea.
+
 Criminal Tycoon's model mapped onto the calls already on record: income per second collected at the base, upgrades through OBT's BUILD menu, a loot drop-off at your base that pays more, passive income paused during and just after a robbery (so robbing always beats idling), rebirths as the long ladder. Plan written when the developer un-parks it.
 
 ## Not planned (from the study)
