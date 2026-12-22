@@ -28,4 +28,17 @@ The developer's words, unchanged.
 | In those games, what made YOU keep playing past the first 10 minutes? | Always one more buy; Watching them work; Rare pulls to collect (not picked: taking on others) |
 | Over a normal 30 minute session, how much time at the base versus out in the city? | Even split (50/50): short trips out and back, the base gets its own activities (crew jobs, defending) |
 
+## Interview round 2 (picker answers, 2026-12-22)
+
+| Question | Answer |
+|---|---|
+| What makes the money in your base? | Crew run stations: work a station by hand first, then put a crew member on it; loot from the city makes it pay more. Not picked: classic droppers, loot only |
+| How do players buy things in the base? | In the room + menu: walk up to a see-through ghost of the next item, one tap buys it, no floor pads; the BUILD menu stays for browsing everything |
+| The very first thing a new player does | Crush scrap by hand: a stolen car by the Foundry, rip parts off, throw them in the press, cash pops out |
+| Can one crew member work a station and come with you? | One job at a time: work, guard, or come with you |
+| What happens at the base to keep you busy? | Rival gang attacks; Big buyer orders; Crew trouble. Not picked: police inspection |
+| When does the first reset come? | Early, 30 to 45 minutes: starter rooms, then go bigger; money and rooms reset, crew, cars, guns and skins stay, income doubles; each reset opens a deeper floor |
+| Other players raiding your base | After the first reset, opt in; only uncollected cash can be stolen |
+| How long to own the whole compound without Robux | About 10 hours |
+
 Results: [[Tycoon Mechanism]].

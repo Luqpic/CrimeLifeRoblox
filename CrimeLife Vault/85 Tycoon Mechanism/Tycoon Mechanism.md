@@ -24,7 +24,7 @@ Research and the long-term plan for how the CrimeLife tycoon **starts, sells, gr
 - [x] Vault, floor plan stages, crew, economy and OBT evidence read.
 - [x] Live ranking measured (2026-12-22).
 - [x] Study of the top 10: [[Top 10 Tycoon Study 2026-12]].
-- [ ] Interview round 2 (asked 2026-12-22: engine, buying, first action, crew jobs; then base events, first prestige, player raids, length).
+- [x] Interview round 2 answered: crew run stations; buy in the room plus the menu; crush scrap by hand first; one job at a time; gang attacks, buyer orders and crew trouble at home; first reset at 30 to 45 min; player raids opt in after it; about 10 h for the full compound. Full table: [[2026-12-22 Tycoon Mechanism Research]].
 - [ ] The plan note: opening minute by minute, purchase and pricing curve, crew jobs per room, long ladder, changes to current systems, funnel events, build phases, what the builder needs to know.
 - [ ] Batch note, Batch Log line, Open Items, decisions, commit.
 
