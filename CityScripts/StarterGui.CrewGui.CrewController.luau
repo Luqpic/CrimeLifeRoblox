@@ -296,8 +296,7 @@ local function bagOf(key: string): string
 	end
 	local mult = CrewConfig.bagMult(player)
 	local share = math.floor(CrewConfig.bagShare(key) * mult * 100 + 0.5)
-	return `\n<font color="#B8BECC">DUFFEL: {share}% of the base bag</font>`
-		.. (if mult > 1 then " · CREW DUFFELS X2" else ` · x2 with CREW DUFFELS in the STORE`)
+	return `\n<font color="#B8BECC">Carries {share}% of a duffel in a robbery{if mult > 1 then " (x2 pass)" else ""}</font>`
 end
 
 local function traitsOf(key: string): string

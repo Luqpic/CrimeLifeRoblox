@@ -137,7 +137,7 @@ end
 --   top bar row   Roblox's icons, the day clock, then STORE, WEAPONS, CRATES (44 px like the icons, centred on the
 --                 screen and pushed clear of the clock; icon + word, the word shrinks to fit)
 --   top centre    the long level bar under the three buttons, the wanted stars under it, the robbery strip under them
---   top left      the featured-pass ticket, then the two-column tile grid (PROFILE, CREW, GARAGE, MAP, SETTINGS, ADMIN)
+--   top left      the featured-pass ticket, then the tile column (PROFILE, CREW, GARAGE, ADMIN)
 --   top right     the minimap, the cash chip under it
 --   bottom left   the crew strip (growing up from the corner); the weapon card slides in above it
 --   bottom centre the hotbar, stamina over it while used
@@ -282,11 +282,13 @@ function HudLayout.gridTop(): number
 	end
 	return top
 end
+-- (2026-12-22, declutter: one slim column of PROFILE, CREW, GARAGE, ADMIN; two columns on a window too short for it)
 function HudLayout.tileSlot(i: number): Slot
-	local o, _ = HudLayout.safe()
+	local o, size = HudLayout.safe()
 	local s = k()
 	local cell, gap = HudLayout.TILE * s, HudLayout.TILE_GAP * s
-	local column, row = (i - 1) % 2, (i - 1) // 2
+	local columns = if HudLayout.gridTop() - o.Y + 4 * (cell + gap) <= size.Y * 0.62 then 1 else 2
+	local column, row = (i - 1) % columns, (i - 1) // columns
 	return slot(o.X + HudLayout.edge() + column * (cell + gap), HudLayout.gridTop() + row * (cell + gap), 0, 0)
 end
 

@@ -14,6 +14,8 @@ local Effects = require(ReplicatedStorage.UI.Effects)
 local NotificationController = require(ReplicatedStorage:WaitForChild("Modules"):WaitForChild("NotificationController"))
 local StatsConstants = require(ReplicatedStorage.Stats.Constants)
 local LevelingConstants = require(ReplicatedStorage:WaitForChild("Leveling"):WaitForChild("Constants"))
+local EnemyCombat = require(ReplicatedStorage:WaitForChild("Enemy"):WaitForChild("Combat"))
+local IconFx = require(ReplicatedStorage.UI:WaitForChild("IconFx"))
 
 local gui = Instance.new("ScreenGui")
 gui.Name = "PlayerCardGui"
@@ -79,8 +81,15 @@ local function openCard(target: Player)
 		if mirrored and mirrored:IsA("TextLabel") then
 			mirrored.Text = "SETTINGS"
 		end
-		-- UI 2.0 (2026-12-19, board 05): the gore switch and the sliders live in the SETTINGS window behind the rail's gear
-		-- (SettingsController); this button opens it, full width where CHALLENGE CREW sits on others' cards.
+		-- UI 2.0 (2026-12-19, board 05): the gore switch and the sliders live in the SETTINGS window (SettingsController);
+		-- this button is the way in (2026-12-22: the HUD's own SETTINGS tile is gone), full width where CHALLENGE CREW
+		-- sits on others' cards, the gear in front of its word.
+		IconFx.place(credits, "Settings", {
+			AnchorPoint = Vector2.new(0.5, 0.5),
+			Position = UDim2.new(0.5, -64, 0.5, -3),
+			Size = UDim2.fromOffset(30, 30),
+			ZIndex = 3,
+		})
 		credits.Parent = challenge.Parent
 		Effects.bind(credits)
 		credits.Activated:Connect(function()
@@ -109,6 +118,10 @@ local function openCard(target: Player)
 	local levelValue = levelRow:WaitForChild("Value") :: TextLabel
 	local levelFill = levelRow:WaitForChild("Track"):WaitForChild("Fill") :: Frame
 	local healthFill = statsContainer:WaitForChild("HealthRow"):WaitForChild("Track"):WaitForChild("Fill") :: Frame
+	-- level armor (Enemy.Combat.armor: what an NPC's or an officer's shot loses; 2026-12-22, a row of its own)
+	local armorRow = statsContainer:WaitForChild("ArmorRow")
+	local armorValue = armorRow:WaitForChild("Value") :: TextLabel
+	local armorFill = armorRow:WaitForChild("Track"):WaitForChild("Fill") :: Frame
 	local closeButton = card:WaitForChild("CloseButton") :: ImageButton
 	-- CHALLENGE CREW (crew phase B7, 2026-12-07; Crew.ChallengeService checks range and both crews): others' cards only
 	local challenge = card:FindFirstChild("ChallengeButton")
@@ -162,6 +175,10 @@ local function openCard(target: Player)
 		local fraction = if nextLevelXp > 0 then math.clamp(xp / nextLevelXp, 0, 1) else 1
 		levelFill.Visible = fraction > 0.001
 		levelFill.Size = UDim2.fromScale(fraction, 1)
+		local armor = EnemyCombat.armor(level)
+		armorValue.Text = `{math.floor(armor * 1000 + 0.5) / 10}%`
+		armorFill.Visible = armor > 0
+		armorFill.Size = UDim2.fromScale(armor / EnemyCombat.ARMOR_MAX, 1)
 		-- Criminal rank under the name, in its tier's colour; re-read on every Level change like the rest.
 		local rank = LevelingConstants.rankForLevel(level)
 		rankLabel.Text = string.upper(rank.title)

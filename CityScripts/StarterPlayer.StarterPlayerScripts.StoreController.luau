@@ -37,7 +37,7 @@ local ACCENT = Color3.fromHex("FFD22E") -- UI 2.0: cash and the main action are 
 local INSET = Color3.fromHex("12141A")
 local DEEP = Color3.fromHex("0E1016")
 local DISABLED_COLOR = Color3.fromHex("2A2F3C")
-local DISABLED_TEXT = Color3.fromHex("8A92A6")
+local DISABLED_TEXT = Color3.fromHex("DCE2F5") -- (2026-12-22: grey on the grey button could not be read)
 
 local gui = StoreBuild.build(guiTemplates)
 gui.Parent = playerGui

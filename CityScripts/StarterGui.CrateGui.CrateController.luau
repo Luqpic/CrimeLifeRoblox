@@ -514,9 +514,9 @@ local function refreshWallet()
 	local leaderstats = player:FindFirstChild("leaderstats")
 	local cash = leaderstats and leaderstats:FindFirstChild("Cash")
 	local cashValue = selectPage.Cash:FindFirstChild("Value") :: TextLabel
-	cashValue.Text = `<font color="{hex(MUTED)}">CASH</font>   {commas(if cash and cash:IsA("ValueBase") then (cash :: any).Value else 0)}`
+	cashValue.Text = commas(if cash and cash:IsA("ValueBase") then (cash :: any).Value else 0) -- (the chips' icons say cash and keys)
 	local keysValue = selectPage.Keys:FindFirstChild("Value") :: TextLabel
-	keysValue.Text = `<font color="{hex(ACCENT)}">KEYS</font>   {player:GetAttribute(kind.attr .. "Keys") or 0}`
+	keysValue.Text = tostring(player:GetAttribute(kind.attr .. "Keys") or 0)
 	for name, limit in { Epic = Config.PITY_EPIC, Legendary = Config.PITY_LEGENDARY } do
 		local since = math.clamp(tonumber(player:GetAttribute(kind.attr .. "Since" .. name)) or 0, 0, limit)
 		local row = pityRow:FindFirstChild(name) :: Frame
@@ -854,11 +854,6 @@ setKind = function(name: string)
 		if changed and preview and preview:IsA("GuiObject") then
 			CardMarquee.build(preview, marqueeItems(crateFrame.Name))
 		end
-	end
-	local note = pityRow:FindFirstChild("Note")
-	if note and note:IsA("TextLabel") then
-		headerText[note] = headerText[note] or note.Text
-		note.Text = if kind == KINDS.Recruits then "Duplicates add a star" else headerText[note]
 	end
 	message.Text = ""
 	refreshStandardOne()

@@ -45,7 +45,6 @@ local SHOP_OPEN_SIZE = UDim2.fromOffset(920, 580)
 -- ids and do not reuse an unrelated existing one.
 -- 2026-12-01 (GUI icons): the full-colour Flow set (ReplicatedStorage.UI.Icons), shown untinted. Each icon is named
 -- (IconName) so UI.IconFx gives it the shared pop and its own move (StarterPlayerScripts.IconFxBinder).
-local Kit = require(ReplicatedStorage:WaitForChild("UI"):WaitForChild("Kit"))
 local Icons = require(ReplicatedStorage:WaitForChild("UI"):WaitForChild("Icons")) :: any
 local IconFx = require(ReplicatedStorage:WaitForChild("UI"):WaitForChild("IconFx"))
 local ICON_NAMES = { Melee = "Melee", Pistol = "Pistol", AutoRifle = "Rifle", Shotgun = "Shotgun", Gamepass = "Store" }
@@ -315,79 +314,17 @@ do
 end
 local equipButton = detailPanel:WaitForChild("EquipButton") :: TextButton
 
--- Tabs are laid out with a fixed Padding but a COMPUTED equal width, so any number of category
--- tabs always exactly fills CategoryTabs' width instead of overflowing it. Re-run whenever the
--- container resizes (the shop's own open/close tween changes ShopArea's, and therefore
--- CategoryTabs', width from 650px to 700px), so this one calculation stays correct in both states
--- and for however many categories exist in the future -- not just the 6 that exist today.
-local TAB_HEIGHT = 36
-local TAB_PADDING = 8
+-- (2026-12-22: the tabs share the row by Scale, each with its icon and word as real objects in the template. The old
+-- run-time width read AbsoluteSize, which is after the window's UIScale, so the row stopped 50 px short of the grid.)
 
-local function layoutCategoryTabs()
-	local tabs = {}
-	for _, child in categoryTabs:GetChildren() do
-		if child:IsA("TextButton") then
-			table.insert(tabs, child)
-		end
-	end
-	if #tabs == 0 then
-		return
-	end
-
-	local available = categoryTabs.AbsoluteSize.X
-	local totalPadding = TAB_PADDING * (#tabs - 1)
-	local tabWidth = math.max((available - totalPadding) / #tabs, 1)
-
-	for _, tab in tabs do
-		tab.Size = UDim2.fromOffset(math.floor(tabWidth), TAB_HEIGHT)
-	end
-end
-
-categoryTabs:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutCategoryTabs)
-layoutCategoryTabs()
-
--- Renders an ImageLabel over a category tab's text once its icon id arrives (see ICON_ASSET_IDS).
--- A no-op while the id is "": the tab's own authored Text ("Melee", "Pistol", ...) is never touched,
--- so the shop looks and works exactly as it does today until the ids are filled in.
+-- Gives a category tab's icon its picture (see ICON_ASSET_IDS) and its hover move.
 local function applyCategoryIcon(tab: TextButton, category: string)
 	local iconId = ICON_ASSET_IDS[category]
-	if not iconId or iconId == "" then
-		return
-	end
-	tab.Text = ""
 	local icon = tab:FindFirstChild("Icon") :: ImageLabel?
-	if not icon then
-		icon = Instance.new("ImageLabel")
-		icon.Name = "Icon"
-		icon.BackgroundTransparency = 1
-		-- UI 2.1 (2026-12-20, the reference's labelled buttons): the icon on the tab's left, its word beside it (a 3:1 tab
-		-- showed a lone icon at a third of its width, 19 px tall)
-		icon.AnchorPoint = Vector2.new(0, 0.5)
-		icon.Position = UDim2.new(0, 6, 0.5, -2)
-		icon.Size = UDim2.new(0.34, 0, 1, -8)
-		icon.ScaleType = Enum.ScaleType.Fit
-		icon.ZIndex = 2
-		icon.Parent = tab
-		local word = Instance.new("TextLabel")
-		word.Name = "Word"
-		word.BackgroundTransparency = 1
-		word.AnchorPoint = Vector2.new(1, 0.5)
-		word.Position = UDim2.new(1, -6, 0.5, -2)
-		word.Size = UDim2.new(0.62, -8, 1, -10)
-		word.TextColor3 = Color3.new(1, 1, 1)
-		word.TextSize = 18
-		word.Text = string.upper(if category == "AutoRifle" then "Rifles" elseif category == "Gamepass" then "Passes" else category)
-		word:SetAttribute("KitDisplay", true)
-		word.ZIndex = 2
-		word.Parent = tab
-		Kit.text(word)
-		local pad = word:FindFirstChildWhichIsA("UIPadding")
-		if pad then
-			pad.PaddingLeft, pad.PaddingRight, pad.PaddingTop, pad.PaddingBottom = UDim.new(), UDim.new(), UDim.new(), UDim.new()
-		end
+	if not icon or not iconId then
+		return -- (OWNED is a word alone)
 	end
-	-- Full colour (the Flow set is drawn in colour; a tint would multiply it dark). The tab plate shows the
-	-- selected state; the word moves to the hover label.
+	-- Full colour (the Flow set is drawn in colour; a tint would multiply it dark). The tab plate shows the selected state.
 	icon.Image = iconId
 	icon.ImageColor3 = Color3.new(1, 1, 1)
 	icon:SetAttribute("IconName", ICON_NAMES[category])
@@ -965,7 +902,7 @@ function refreshDetailStats(weaponName: string)
 	end
 	-- the price or rarity pill fits its word ("COMMON" crowded the 68 px pill, "LEGENDARY" ran out of it)
 	local label = pricePillLabel :: TextLabel
-	local words = game:GetService("TextService"):GetTextSize(label.Text, label.TextSize, Enum.Font.FredokaOne, Vector2.new(1000, 100)) -- (the kit draws it in Fredoka One)
+	local words = game:GetService("TextService"):GetTextSize(label.Text, label.TextSize, Enum.Font.LuckiestGuy, Vector2.new(1000, 100)) -- (the kit draws its words in Luckiest Guy)
 	pricePill.Size = UDim2.fromOffset(math.max(68, math.ceil(words.X) + 26), pricePill.Size.Y.Offset)
 end
 

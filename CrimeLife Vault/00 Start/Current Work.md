@@ -15,6 +15,9 @@ sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs 
 Prompt and picks: [[2026-12-22 Tycoon Mechanism Research]]. The plan: [[Tycoon Plan]]; everything else from [[Tycoon Mechanism]]. Batch: [[70 Batches/2026-12-22 Tycoon Mechanism Research and Plan|2026-12-22 Tycoon Mechanism Research and Plan]]. Nothing in Studio was touched. **On hold:** the developer has no buildings yet, so nothing is built in Studio. On their word: phase T1 by `docs/superpowers/plans/2026-12-22-tycoon-t1-first-ten-minutes.md`.
 
 
+## Request (2026-12-22, late night): place four icons, fix GUI overflow and alignment, declutter the menu. DONE, in Studio, NOT saved
+Prompt: [[90 Reference/Original Prompts/Tycoon/2026-12-22 Place Four Icons Fix GUI Overflow Alignment Declutter Menu|prompt]]. Batch: [[70 Batches/2026-12-22 GUI Overflow Alignment and Menu Declutter|2026-12-22 GUI Overflow Alignment and Menu Declutter]]. Next: the developer saves the place.
+
 ## Request (2026-12-22, night): a new icon set for the new GUI (Google Flow, gun style). DONE, in Studio, NOT saved
 Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-22 New Icon Set For The New GUI Google Flow Gun Style|prompt]]. Batch: [[70 Batches/2026-12-22 New GUI Icon Set Logo and Mascot|2026-12-22 New GUI Icon Set Logo and Mascot]]. The batch below stopped half way (usage limit); its police part is in Studio but **not in the saved file**: never restart Studio before a save. Two `PoliceSpawnPoint_Test` cases fail because of it.
 

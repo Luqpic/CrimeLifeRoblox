@@ -1,12 +1,12 @@
 --!strict
 -- SETTINGS window (UI 2.0 overhaul, 2026-12-19, Claude Design board 05 "Profile and Settings"). The gore switch and the
 -- sliders used to hide on your own player card (SETTINGS and GORE buttons there, 2026-12-17); they get their own window
--- behind the gear on the menu rail, the same remotes and saved values:
+-- behind PROFILE's SETTINGS button, the same remotes and saved values:
 --   Gore            Combat.Remotes.SetGore(off: boolean)   (Persistence.Scripts.GoreSetting; player attribute GoreOff)
 --   Combat, Ambience, Menu volume, Camera shake   Combat.Remotes.SetVolume(attribute, 0..1) on release (attributes
 --                   VolCombat, VolAmbience, VolInterface, CamShake: the sound follows at once, the server saves)
 --   Sound credits   the CC BY credits list (UI.SoundCredits)
--- Opens from UI.OpenSettings (the rail's gear, HudTouchLayout), registers with UI.Panels (one window at a time, the HUD
+-- Opens from UI.OpenSettings (PROFILE's SETTINGS button, PlayerCardController), registers with UI.Panels (one window at a time, the HUD
 -- slides away, a free cursor), raises MenuFovBlur, pops in and out (UI.Transitions), closes with its X, B on a pad, or
 -- another window opening. On a pad the first row is selected when it opens; Left / Right move a slider by 10.
 
@@ -20,6 +20,7 @@ local UI = ReplicatedStorage:WaitForChild("UI")
 local Kit = require(UI:WaitForChild("Kit"))
 local Panels = require(UI:WaitForChild("Panels"))
 local Effects = require(UI:WaitForChild("Effects"))
+local IconFx = require(UI:WaitForChild("IconFx"))
 local Transitions = require(UI:WaitForChild("Transitions"))
 local MenuFovBlur = require(ReplicatedStorage:WaitForChild("Modules"):WaitForChild("MenuFovBlur"))
 
@@ -27,12 +28,12 @@ local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
 
 local PANEL = "Settings"
-local W, H = 580, 340 -- wide and short: landscape phones fit it at a readable scale
-local SLIDERS = {
-	{ "VolCombat", "COMBAT VOLUME" },
-	{ "VolAmbience", "AMBIENCE VOLUME" },
-	{ "VolInterface", "MENU VOLUME" },
-	{ "CamShake", "CAMERA SHAKE" },
+local W, H = 580, 310 -- wide and short: landscape phones fit it at a readable scale
+local SLIDERS = { -- attribute, word, icon (UI.Icons)
+	{ "VolCombat", "COMBAT VOLUME", "Speaker" },
+	{ "VolAmbience", "AMBIENCE VOLUME", "Speaker" },
+	{ "VolInterface", "MENU VOLUME", "Speaker" },
+	{ "CamShake", "CAMERA SHAKE", "CameraShake" },
 }
 
 local open = UI:FindFirstChild("OpenSettings") :: BindableEvent?
@@ -71,8 +72,8 @@ Kit.window(panel, "Navy", "SETTINGS", "Settings", { close = close })
 local list = Instance.new("Frame")
 list.Name = "Rows"
 list.BackgroundTransparency = 1
-list.Position = UDim2.fromOffset(22, 50)
-list.Size = UDim2.new(1, -44, 1, -72)
+list.Position = UDim2.fromOffset(22, 32) -- (2026-12-22: the same room over and under the rows)
+list.Size = UDim2.new(1, -44, 1, -54)
 list.Parent = panel
 local layout = Instance.new("UIListLayout")
 layout.Padding = UDim.new(0, 10)
@@ -107,9 +108,20 @@ local function label(parent: Instance, text: string, x: number, y: number, w: nu
 	return l
 end
 
+-- Each row leads with its icon (2026-12-22, the Midnight Candy set).
+local function rowIcon(parent: Instance, name: string, x: number, y: number, size: number)
+	IconFx.place(parent, name, {
+		AnchorPoint = Vector2.new(0, 0.5),
+		Position = UDim2.fromOffset(x, y),
+		Size = UDim2.fromOffset(size, size),
+		ZIndex = 3,
+	})
+end
+
 -- Gore switch
 local goreRow = rowCard("Gore", 52, 1)
-label(goreRow, "GORE", 14, 0, 200, 52, 20)
+rowIcon(goreRow, "Bleed", 12, 26, 34)
+label(goreRow, "GORE", 48, 0, 200, 52, 20)
 local goreToggle = Instance.new("ImageButton")
 goreToggle.Name = "Toggle"
 goreToggle.BackgroundTransparency = 1
@@ -145,14 +157,15 @@ gridLayout.CellPadding = UDim2.fromOffset(10, 10)
 gridLayout.SortOrder = Enum.SortOrder.LayoutOrder
 gridLayout.Parent = grid
 local sliderRows: { GuiObject } = {}
-local function slider(attribute: string, word: string, order: number)
+local function slider(attribute: string, word: string, iconName: string, order: number)
 	local card = Instance.new("Frame")
 	card.Name = attribute
 	card.LayoutOrder = order
 	card.BackgroundColor3 = Color3.fromRGB(43, 68, 141)
 	card.Parent = grid
 	Kit.skin(card, "Card", { always = true, behind = false })
-	label(card, word, 12, 4, 190, 30, 16)
+	rowIcon(card, iconName, 10, 19, 28)
+	label(card, word, 36, 4, 170, 30, 16)
 	local value = label(card, "", 0, 4, 0, 30, 16)
 	value.AnchorPoint = Vector2.new(1, 0)
 	value.Position = UDim2.new(1, -12, 0, 4)
@@ -191,7 +204,7 @@ local function slider(attribute: string, word: string, order: number)
 		local f = if type(v) == "number" then math.clamp(v, 0, 1) else 1
 		fill.Size = UDim2.new(f, -6 * f, 1, -4)
 		fill.Visible = f > 0.01
-		knob.Position = UDim2.new(f, 0, 0.5, 0)
+		knob.Position = UDim2.new(f, 15 - 30 * f, 0.5, 0) -- (2026-12-22: the knob stays on the track at 0 and at 100)
 		value.Text = tostring(math.floor(f * 100 + 0.5))
 	end
 	show()
@@ -202,19 +215,21 @@ local function slider(attribute: string, word: string, order: number)
 			remote:FireServer(attribute, player:GetAttribute(attribute))
 		end
 	end
-	local function set(f: number)
+	local function setAt(x: number)
+		local half = knob.AbsoluteSize.X / 2
+		local f = (x - track.AbsolutePosition.X - half) / math.max(track.AbsoluteSize.X - 2 * half, 1)
 		player:SetAttribute(attribute, math.floor(math.clamp(f, 0, 1) * 100 + 0.5) / 100)
 	end
 	local dragging: InputObject? = nil
 	track.InputBegan:Connect(function(input)
 		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
 			dragging = input
-			set((input.Position.X - track.AbsolutePosition.X) / math.max(track.AbsoluteSize.X, 1))
+			setAt(input.Position.X)
 		end
 	end)
 	UserInputService.InputChanged:Connect(function(input)
 		if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input == dragging) then
-			set((input.Position.X - track.AbsolutePosition.X) / math.max(track.AbsoluteSize.X, 1))
+			setAt(input.Position.X)
 		end
 	end)
 	UserInputService.InputEnded:Connect(function(input)
@@ -230,7 +245,7 @@ local function slider(attribute: string, word: string, order: number)
 end
 local saves: { [string]: () -> () } = {}
 for i, s in SLIDERS do
-	local _, save = slider(s[1], s[2], i)
+	local _, save = slider(s[1], s[2], s[3], i)
 	saves[s[1]] = save
 end
 
@@ -250,8 +265,8 @@ Effects.bind(creditsButton)
 local credits = Instance.new("ScrollingFrame")
 credits.Name = "CreditsPage"
 credits.BackgroundTransparency = 1
-credits.Position = UDim2.fromOffset(22, 50)
-credits.Size = UDim2.new(1, -44, 1, -72)
+credits.Position = UDim2.fromOffset(22, 32)
+credits.Size = UDim2.new(1, -44, 1, -54)
 credits.AutomaticCanvasSize = Enum.AutomaticSize.Y
 credits.CanvasSize = UDim2.new()
 credits.ScrollBarThickness = 6

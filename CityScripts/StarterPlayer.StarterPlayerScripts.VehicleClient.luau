@@ -642,6 +642,7 @@ refresh = function()
 	CashIcon.inline(actionButton) -- the icon before a price ("BUY  1,200"); none on EQUIP
 	actionButton.BackgroundColor3 = if currentAction.enabled then GOLD else GREY
 	spawnButton.Visible = s.selected ~= nil and s.owned[s.selected :: string] == true
+	actionButton.Size = UDim2.new(if spawnButton.Visible then 0.5 else 1, if spawnButton.Visible then -22 else -32, 0, 52) -- (alone: the card's width)
 	for _, t in tabs:GetChildren() do
 		if t:IsA("TextButton") then
 			t.BackgroundTransparency = if t.Name == tab then 0 else 1

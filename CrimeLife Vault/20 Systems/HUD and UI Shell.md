@@ -115,13 +115,13 @@ Every sliced kit piece draws its outline at the HUD buttons' weight on screen: `
 - **Centring labels:** `Kit.ink` / `watchInk` shift Luckiest Guy text down by `Kit.INK` (0.14) x its size, through the label's UIPadding. The `KitInk` attribute keeps it idempotent.
 - **Loading screen:** `ReplicatedFirst.LoadingScreen` preloads every content id in the place plus those the scripts hold (as typed instances), shows SKIP after 15 s, and gives up at 120 s. It sets the attributes Assets and AssetsLoaded.
 - **Edit sync:**
-  - Real StarterGui GUIs get Play's layout copied onto them; run-time GUIs are `EditPreview` copies (LevelingGui, StaminaGui, HudTilesPreview).
+  - Real StarterGui GUIs get Play's layout copied onto them; run-time GUIs are `EditPreview` copies (LevelingGui, StaminaGui; HudTilesPreview went on 2026-12-22 with the MAP and SETTINGS tiles).
   - Edit-only `TopbarEditInset` paddings (58 px / the gui's UIScale) stand in for the top bar Edit lacks. `EditPreviewSweep` removes them at server start.
   - To re-sync after a layout change, see [[UI Layout Traps]] (UI 2.2 finds).
 
 ## UI 2.1 reference layout (2026-12-20)
 - **Fonts:** `Kit.faceFor` / `Kit.font`: Luckiest Guy unless the text is a sentence (`Kit.isSentence`) or the label carries `KitBody`; TextBoxes Fredoka One. Follows Text / FontFace changes. World signs via `KitSkinner.watchSign`.
-- **HUD zones (`UI.HudLayout`):** `topButton(i)` STORE / WEAPONS / CRATES; `tileSlot(i)` the 2-column labelled grid under `ticket()`; `minimap()` + `crateMedal()` top right; `plate()` bottom left (badge, bar, cash); `weaponCard()` above it; `perk(i)` and `toasts()` bottom right; touch: MENU tray (`HudTouchLayout`, raised by TRAY_Z over the cash), plate under MENU, toasts under the crate medallion.
+- **HUD zones (`UI.HudLayout`):** `topButton(i)` STORE / WEAPONS / CRATES; `tileSlot(i)` the labelled tiles under `ticket()` (one column since 2026-12-22, two only when the screen is too short); `minimap()` + `crateMedal()` top right; `plate()` bottom left (badge, bar, cash); `weaponCard()` above it; `perk(i)` and `toasts()` bottom right; touch: MENU tray (`HudTouchLayout`, raised by TRAY_Z over the cash), plate under MENU, toasts under the crate medallion.
 - **Owners:** `HudTouchLayout` (top buttons, tiles, MENU, cash chip; makes settingsButton and mapButton), `HudFeatured` (ticket, crate medallion, perks; gui HudFeaturedGui), LevelingHud, CityMapController, GuiController, WantedHud, HeistClient (card from `heistCard()`), NotificationController, CrewStrip, StaminaHud. AdminPanelController keeps only the scale.
 - **Windows:** `Kit.window(frame, colour, title, icon, { mode = "above" | "inset", height, close, hide, raise, width, top })`, from KitMap `win()`. One header bar per window, the square close on it. A window centred on its anchor moves down by half the bar's rise once (`KitHeaderShift`); UIScaleController fits with `HEADER_RISE` 52.
 - **Hover:** `HudButtonEffects` scales a UIScale "HoverPop"; never tween a HUD button's Size or Position.
@@ -205,3 +205,9 @@ The cart (`96716975603193`) never renders (its review status: re-uploading retur
 ## Touch in a car (2026-12-22)
 - BOOST, DRIFT, OUT, RESET (`VehicleClient.placeTouch`) and fire, reload, VIEW (`TouchInputController.IN_CAR`) share the right side; sizes follow `UI_SMALL_SCREEN_SCALE`. Jump, roll and the XP bar are kept hidden while seated.
 - KitMap: `BlasterTouchGui` `Buttons.AmmoPill` has its own rule before `Buttons.*` (first match wins). [[70 Batches/2026-12-22 Cabin Fit Drive By Shooting Effects Hurt Surroundings|2026-12-22 Cabin Fit Drive By Shooting Effects Hurt Surroundings]]
+
+## One column, one way in (2026-12-22 late night)
+- **Tiles:** PROFILE, CREW, GARAGE (and ADMIN) in one column; on touch the MENU tray is one row sized from the tile count. No MAP or SETTINGS tile: the minimap's `Open` button (click, tap, M) opens the map, PROFILE's SETTINGS button (`CreditsButton`) opens the settings.
+- **PROFILE** has an ARMOR row (`StatsContainer.ArmorRow`), filled in `PlayerCardController.refreshLevel` from `Enemy.Combat`.
+- **WEAPONS tabs** share the row by Scale, with `Icon` and `Word` as real objects in the template.
+- **ADMIN's open tab** is `BackgroundTransparency` 0 (PillGold), like the crew orders. [[70 Batches/2026-12-22 GUI Overflow Alignment and Menu Declutter|2026-12-22 GUI Overflow Alignment and Menu Declutter]]

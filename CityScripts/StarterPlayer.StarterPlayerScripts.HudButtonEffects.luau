@@ -29,8 +29,6 @@ local BUTTONS = {
 	"playerCardButton",
 	"cashShopButton",
 	"gamepassButton",
-	"settingsButton", -- UI 2.0 (2026-12-19): the gear (HudTouchLayout makes it)
-	"mapButton", -- UI 2.1 (2026-12-20): the MAP tile (HudTouchLayout makes it)
 }
 
 local HOVER_SCALE = 1.08

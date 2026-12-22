@@ -4,16 +4,17 @@
 	UI 2.1 (2026-12-20, developer: "The layout is too cluttered, I thought about havig to utilise teh space like this", a
 	reference image; picks in 90 Reference/Original Prompts/Tycoon/2026-12-20 Full Redesign Layout and Font Sync):
 	  top bar      (UI 2.2) STORE (yellow), WEAPONS (sky), CRATES (grape) in Roblox's top bar row, after the day clock
-	  left         a two-column grid of labelled tiles under the featured-pass ticket: PROFILE, CREW, GARAGE, MAP,
-	               SETTINGS, then ADMIN for admins
+	  left         a column of labelled tiles under the featured-pass ticket: PROFILE, CREW, GARAGE, then ADMIN for
+	               admins (2026-12-22, developer: "help declutter the menu": the MAP and SETTINGS tiles are gone, the
+	               minimap and M open the map, PROFILE has the SETTINGS button)
 	  top right    (UI 2.2) the cash chip under the minimap
-	  Touch        (phones and tablets) the tiles fold into one MENU button top left: a tap opens them as a 4 x 2 grid on a
+	  Touch        (phones and tablets) the tiles fold into one MENU button top left: a tap opens them as one row on a
 	               panel, each popping in a beat after the last; MENU, a tile, or a window opening folds it again. The top
 	               buttons stay. 2026-12-01: developer, "I don't want to crowd teh screen ... mobile and tablet players".
 
 	The buttons keep their own effects: HudButtonEffects' hover and press (on a UIScale, so the layout owns size and place),
 	IconFx's moves, UI.Panels' HUD slide (MENU, the grid, the top buttons and the cash chip are top-level pieces of Custom
-	Inventory, so they slide with the HUD). The SETTINGS and MAP tiles are made here (copies of the garage tile).
+	Inventory, so they slide with the HUD).
 ]]
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -41,8 +42,6 @@ local TILES = {
 	{ "playerCardButton", "PROFILE", "PlayerCard" },
 	{ "crewButton", "CREW", "Crew" },
 	{ "garageButton", "GARAGE", "Garage" },
-	{ "mapButton", "MAP", "Map" },
-	{ "settingsButton", "SETTINGS", "Settings" },
 }
 local GRID_GAP = 10
 
@@ -103,7 +102,7 @@ local function word(b: GuiObject, text: string, top: boolean)
 	else
 		label.AnchorPoint = Vector2.new(0.5, 1)
 		label.Position = UDim2.new(0.5, 0, 1, -7)
-		label.Size = UDim2.new(1, -6, 0.25, 0)
+		label.Size = UDim2.fromScale(0.8, 0.25) -- (clear of the tile's rim on both sides)
 		label.TextSize = 18
 	end
 	Kit.text(label)
@@ -116,7 +115,7 @@ local function word(b: GuiObject, text: string, top: boolean)
 		pad.PaddingBottom = UDim.new(0, if top then 8 else 0)
 		Kit.ink(label)
 	end
-	-- (a tile word shrinks to fit: "SETTINGS" on a phone-sized tile)
+	-- (a tile word shrinks to fit: "PROFILE" on a phone-sized tile)
 	local fit = label:FindFirstChildWhichIsA("UITextSizeConstraint")
 	if fit then
 		fit.MinTextSize = 8
@@ -164,33 +163,6 @@ local function face(b: GuiObject, piece: string, text: string, iconName: string,
 	b:SetAttribute("HoverLabel", nil) -- (the word is on the button now)
 end
 
--- The SETTINGS and MAP tiles: copies of the garage tile with their own icon and action.
-local function madeTile(name: string, fire: string): GuiButton?
-	local existing = inventory:FindFirstChild(name) or (tray and tray:FindFirstChild(name))
-	if existing and existing:IsA("GuiButton") then
-		return existing
-	end
-	local garage = inventory:FindFirstChild("garageButton") or (tray and tray:FindFirstChild("garageButton"))
-	if not (garage and garage:IsA("GuiButton")) then
-		return nil
-	end
-	local b = garage:Clone()
-	b.Name = name
-	for _, c in b:GetChildren() do
-		if c:IsA("UIScale") then
-			c:Destroy() -- (HudButtonEffects and the grid give it its own)
-		end
-	end
-	b.Parent = inventory
-	b.Activated:Connect(function()
-		local event = UI:FindFirstChild(fire)
-		if event and event:IsA("BindableEvent") then
-			event:Fire()
-		end
-	end)
-	return b
-end
-
 local function adminButton(): GuiObject?
 	local adminGui = playerGui:FindFirstChild("AdminHudGui")
 	local admin = (adminGui and adminGui:FindFirstChild("AdminButton")) or (tray and tray:FindFirstChild("AdminButton"))
@@ -201,8 +173,6 @@ local function adminButton(): GuiObject?
 end
 
 local function tiles(): { GuiObject }
-	madeTile("settingsButton", "OpenSettings")
-	madeTile("mapButton", "OpenCityMap")
 	local list = {}
 	for _, spec in TILES do
 		local b = inventory:FindFirstChild(spec[1]) or (tray and tray:FindFirstChild(spec[1]))
@@ -325,7 +295,6 @@ local function makeMenu(): (GuiButton, Frame)
 	local t = Instance.new("Frame")
 	t.Name = "MenuTray"
 	t.BackgroundTransparency = 1
-	t.Size = UDim2.fromOffset(HudLayout.TILE * 4 + GRID_GAP * 3 + 28, HudLayout.TILE * 2 + GRID_GAP + 28)
 	t.Visible = false
 	local grid = Instance.new("UIGridLayout")
 	grid.CellSize = UDim2.fromOffset(HudLayout.TILE, HudLayout.TILE)
@@ -366,7 +335,9 @@ local function enterTouch()
 	touchMode = true
 	local m, t = makeMenu()
 	menuButton, tray = m, t
-	for i, b in tiles() do
+	local row = tiles()
+	t.Size = UDim2.fromOffset(HudLayout.TILE * #row + GRID_GAP * (#row - 1) + 28, HudLayout.TILE + 28)
+	for i, b in row do
 		if not saved[b] then
 			saved[b] = { parent = b.Parent :: Instance, order = b.LayoutOrder }
 		end

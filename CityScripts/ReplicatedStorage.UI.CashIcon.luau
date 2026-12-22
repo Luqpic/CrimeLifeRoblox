@@ -65,6 +65,13 @@ local function whenDrawn(label: TextLabel | TextButton, place: () -> (), state: 
 	end)
 end
 
+-- The kit pads a Luckiest Guy label down so its capitals look centred (Kit.ink); a child sits in that padded box, so it
+-- goes back up by the same amount to stand level with the digits (2026-12-22: every coin sat 2 to 4 px low).
+local function inkLift(src: Instance): number
+	local ink = src:GetAttribute("KitInk")
+	return if typeof(ink) == "Vector3" then -ink.X else 0
+end
+
 local function padOf(o: Instance, room: number): UIPadding
 	local pad = o:FindFirstChildWhichIsA("UIPadding")
 	if not pad then
@@ -115,7 +122,7 @@ function CashIcon.attach(label: TextLabel | TextButton, size: number?): ImageLab
 		-- there is (box - text) * f, f the alignment (0 left, 0.5 centre, 1 right)
 		local f = alignFactor(src)
 		local w = unscaled(icon, src.TextBounds.X)
-		icon.Position = UDim2.new(f, -w * f - GAP, 0.5, 0)
+		icon.Position = UDim2.new(f, -w * f - GAP, 0.5, inkLift(src))
 		if src.Text ~= "" and src.TextBounds.X <= 0 then
 			whenDrawn(label, place, settle)
 		end
@@ -130,6 +137,7 @@ function CashIcon.attach(label: TextLabel | TextButton, size: number?): ImageLab
 		for _, prop in { "TextBounds", "TextXAlignment", "TextTransparency", "Text" } do
 			o:GetPropertyChangedSignal(prop):Connect(place)
 		end
+		o:GetAttributeChangedSignal("KitInk"):Connect(place)
 	end
 	hook(label)
 	label.ChildAdded:Connect(function(child)
@@ -195,7 +203,7 @@ function CashIcon.inline(label: TextLabel | TextButton, size: number?): ImageLab
 		local f = alignFactor(src)
 		local w = unscaled(icon, src.TextBounds.X)
 		-- in the padded box: text starts at (box - w) * f; the icon sits centred in the spaces after the prefix
-		icon.Position = UDim2.new(f, -w * f + w * prefixShare + (w * gapShare - s) / 2, 0.5, 0)
+		icon.Position = UDim2.new(f, -w * f + w * prefixShare + (w * gapShare - s) / 2, 0.5, inkLift(src))
 	end
 
 	local function retext()
@@ -239,6 +247,7 @@ function CashIcon.inline(label: TextLabel | TextButton, size: number?): ImageLab
 		for _, prop in { "TextBounds", "TextXAlignment", "TextTransparency" } do
 			o:GetPropertyChangedSignal(prop):Connect(place)
 		end
+		o:GetAttributeChangedSignal("KitInk"):Connect(place)
 	end
 	hook(label)
 	label:GetPropertyChangedSignal("Text"):Connect(retext)

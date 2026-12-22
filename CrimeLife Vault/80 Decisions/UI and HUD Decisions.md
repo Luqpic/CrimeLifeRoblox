@@ -11,6 +11,8 @@ Calls about panels, the HUD, toasts and the camera. The code is in [[HUD and UI 
 
 ## Standing rules
 
+- **One way in per window (2026-12-22, Claude's call, "declutter the menu"):** the map opens from the minimap (or M), SETTINGS from PROFILE; no tile repeats a way in that is already on screen. [[70 Batches/2026-12-22 GUI Overflow Alignment and Menu Declutter|2026-12-22 GUI Overflow Alignment and Menu Declutter]]
+- **A bar's name sits left, its value right (2026-12-22, Claude's call):** `KitKeepAlign` on both labels. [[70 Batches/2026-12-22 GUI Overflow Alignment and Menu Declutter|2026-12-22 GUI Overflow Alignment and Menu Declutter]]
 - **Icons are gun style + candy (2026-12-22):** low poly facets and a thick navy outline like the weapon icons, in the Midnight Candy colours; one icon per image in Google Flow, Nano Banana 3 first (2.1 when its limit is out). Prompts: `Art/GUIIcons2/prompts.py`. [[70 Batches/2026-12-22 New GUI Icon Set Logo and Mascot|2026-12-22 New GUI Icon Set Logo and Mascot]]
 - **Prefer the shared module over a local rebuild.** If a behaviour exists in `ReplicatedStorage.UI.*` or `ReplicatedStorage.Modules.*`, route through it; most historical UI bugs came from five panels each reimplementing one widget. (`CLAUDE.md`, rule 6)
 - **Panel art is Figma-exported slices at 4x**; titles are baked into the banner artwork, so re-centring a title is an export change. (`CLAUDE.md`, Systems)

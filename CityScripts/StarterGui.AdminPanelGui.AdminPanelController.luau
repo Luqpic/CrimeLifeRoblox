@@ -830,8 +830,7 @@ local function showTab(name: string)
 	for _, tab in panel.Rail:GetChildren() do
 		if tab:IsA("TextButton") then
 			local on = tab.Name == name
-			tab.AccentBar.Visible = on
-			tab.TextColor3 = if on then C.accent else C.white
+			tab.BackgroundTransparency = if on then 0 else 1 -- (Kit: 0 = the gold pill)
 			if tab.Name == from then
 				fromY = tab.AbsolutePosition.Y
 			elseif on then

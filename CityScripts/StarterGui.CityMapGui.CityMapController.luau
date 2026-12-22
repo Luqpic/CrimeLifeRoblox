@@ -496,18 +496,6 @@ UserInputService.InputBegan:Connect(function(input, processed)
 		toggle()
 	end
 end)
--- UI 2.1 (2026-12-20): the HUD's MAP tile opens it (HudTouchLayout fires UI.OpenCityMap)
-do
-	local uiFolder = ReplicatedStorage:WaitForChild("UI")
-	local event = uiFolder:FindFirstChild("OpenCityMap") :: BindableEvent?
-	if not event then
-		local e = Instance.new("BindableEvent")
-		e.Name = "OpenCityMap"
-		e.Parent = uiFolder
-		event = e
-	end
-	(event :: BindableEvent).Event:Connect(toggle)
-end
 
 -- The minimap: hidden while any full panel is open. Mouse and gamepad: bottom left, just above the cash display and at
 -- the HUD's own scale (Custom Inventory's ClusterScale, at least 0.75 so pins stay readable); the bottom right is the
@@ -709,6 +697,6 @@ RunService.RenderStepped:Connect(function()
 			pins.mini.Position = fraction(at)
 		end
 	end
-	friendsChip.Text = `Friends here  {here}`
+	friendsChip.Text = `Friends  {here}`
 end)
 

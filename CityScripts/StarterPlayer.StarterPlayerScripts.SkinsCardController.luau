@@ -281,13 +281,13 @@ local function paintPrice(palette)
 	local color = if asking then COLOR_ACCENT else Color3.new(1, 1, 1)
 	local amount = price:FindFirstChild("Amount")
 	if amount and amount:IsA("TextLabel") then
-		amount.Text = if asking then `Buy for {palette.price}?` else tostring(palette.price)
+		amount.Text = if asking then `Buy {palette.price}?` else tostring(palette.price)
 		amount.TextColor3 = color
 	end
 	local icon = price:FindFirstChild("Icon")
 	if icon and icon:IsA("ImageLabel") then
-		-- Out while the question is up: icon + gap + "Buy for 8200?" is 85.5 px against the chip's 84
-		-- (measured at TextSize 11); the words alone are 71.5.
+		-- Out while the question is up: the words take the chip's width. (2026-12-22: "Buy for 500?" ran over both edges in
+		-- the display face, so it asks "Buy 500?")
 		icon.Visible = not asking
 	end
 end
@@ -466,7 +466,7 @@ for index, palette in Palettes.list do
 	lock.Name = "Lock"
 	lock.BackgroundTransparency = 1
 	lock.AnchorPoint = Vector2.new(0.5, 0.5)
-	lock.Position = UDim2.new(0.5, 0, 0.5, palette.price and -6 or 0)
+	lock.Position = UDim2.new(0.5, 0, 0.5, if palette.price then -13 else -4) -- (2026-12-22: clear of the chip's lip)
 	lock.Size = UDim2.fromOffset(24, 28)
 	lock.Visible = false
 	lock.ZIndex = 2
@@ -512,7 +512,7 @@ for index, palette in Palettes.list do
 		price.Name = "PriceLabel"
 		price.BackgroundTransparency = 1
 		price.Size = UDim2.new(1, 0, 0, 14)
-		price.Position = UDim2.new(0, 0, 1, -16)
+		price.Position = UDim2.new(0, 0, 1, -29) -- (2026-12-22: it hung over the chip's lip at -16)
 		price.Visible = false
 		price.ZIndex = 2
 		price.Parent = chip

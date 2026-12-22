@@ -442,3 +442,6 @@ Related: [[Start Here]] · [[Rules MOC]] · [[Decisions MOC]] · [[Design and As
 - "I need icons that serve well with the new GUI look. I was thinking of icons similar to the style of our guns". Every new icon follows the gun style in candy colours.
 - "try again but individually (one icon per photo) and use nano banana 3". Never a sheet of icons in one image.
 - "Use a different account, not fallencreaper". Check which Google account Flow shows before making anything. [[70 Batches/2026-12-22 New GUI Icon Set Logo and Mascot|2026-12-22 New GUI Icon Set Logo and Mascot]]
+
+## GUI overflow and clutter (2026-12-22 late night)
+- "Fix the GUI in some areaswhere I notice that the text/icons would overflow the buttons or the text not being aligned vertically and horzintally. Also help declutter the menu as well." Check every label and icon against its button's face, and drop what repeats. [[70 Batches/2026-12-22 GUI Overflow Alignment and Menu Declutter|2026-12-22 GUI Overflow Alignment and Menu Declutter]]

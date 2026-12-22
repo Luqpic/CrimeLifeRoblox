@@ -28,10 +28,9 @@ local TILE_W, TILE_H, TILE_GAP = 222, 188, 12
 local TILE_LAYOUT = {
 	-- name = { x, y, w, h } in the tile (x nil: keep the template's own X)
 	Plate = { 11, 12, 200, 70 },
-	Amount = { nil, 86, nil, 28 },
-	Caption = { nil, 112, nil, 16 },
+	Amount = { nil, 90, nil, 38 }, -- (2026-12-22: the coin says cash, the CASH line under it is gone)
 	-- a pass card reads like a cash card (2026-12-02, developer: "Make the cards the same format as the cash"): its icon
-	-- in the same inner plate, the name where the amount is, the line where CASH is
+	-- in the same inner plate, the name where the amount is, its line under it
 	PassName = { nil, 86, nil, 28 },
 	Description = { nil, 114, nil, 18 },
 	BuyButton = { 16, 136, 190, 38 },

@@ -740,6 +740,7 @@ function Kit.text(label: TextLabel | TextButton | TextBox)
 	pad(label)
 	Kit.ink(label)
 	watchInk(label)
+	Kit.liftChild(label)
 	local stroke = label:FindFirstChild("KitStroke") :: UIStroke?
 	if stroke and once(label, "stroke") then
 		label:GetPropertyChangedSignal("TextTransparency"):Connect(function()
@@ -767,16 +768,42 @@ local function lipShift(piece: any): number?
 end
 local function liftText(o: GuiObject, label: TextLabel)
 	local padding = label:FindFirstChildWhichIsA("UIPadding")
-	local skin = o:FindFirstChild("KitSkin")
+	local skin = if o:GetAttribute("KitOwnImage") then o else o:FindFirstChild("KitSkin")
 	if not padding or not (skin and (skin:IsA("ImageLabel") or skin:IsA("ImageButton"))) or o:GetAttribute("KitIcon") then
 		return -- (an icon tile places its own label: iconTile)
 	end
 	local shift = lipShift(o:GetAttribute("KitPiece"))
 	local top = inkBase(label, padding)
 	local extra = if shift then math.floor(2 * shift * (skin :: ImageLabel).SliceScale + 0.5) else 0
+	-- (2026-12-22: a tag or pill too short for its text, the padding and the lip keeps the lip's room only: a crate's
+	-- "28%" had 9 px of a 22 px tag and was cut)
+	if o.Size.Y.Scale == 0 and o.Size.Y.Offset < Kit.MIN_TEXT + Kit.PAD_Y * 2 + extra then
+		top = 0
+	end
 	padding.PaddingTop = UDim.new(0, top)
 	padding.PaddingBottom = UDim.new(0, top + extra)
 	Kit.ink(label)
+end
+
+-- A word in its own label that fills a lipped piece (HINT, CLOSE, BEST VALUE, a rarity tag) is lifted onto the face like
+-- the piece's own text (2026-12-22, developer: "the text not being aligned vertically"): it sat 2 to 3 px low.
+function Kit.liftChild(label: TextLabel | TextButton | TextBox)
+	local o = label.Parent
+	if not label:IsA("TextLabel") or label.Name == "KitText" or not (o and o:IsA("GuiObject")) or label.Size ~= UDim2.fromScale(1, 1)
+		or label.Position ~= UDim2.new() or not lipShift(o:GetAttribute("KitPiece")) then
+		return
+	end
+	liftText(o, label)
+	if once(label, "lift") then
+		local function again()
+			liftText(o, label)
+		end
+		o:GetAttributeChangedSignal("KitPiece"):Connect(again)
+		local skin = if o:GetAttribute("KitOwnImage") then o else o:FindFirstChild("KitSkin")
+		if skin then
+			skin:GetPropertyChangedSignal("SliceScale" :: any):Connect(again)
+		end
+	end
 end
 
 -- Icon tiles (2026-12-08 evening, developer: "It looks very cluttered. I'd prefer we have icons"): an element with a

@@ -269,7 +269,12 @@ return {
 				local pad = t:FindFirstChildWhichIsA("UIPadding")
 				if pad then
 					pad.PaddingTop, pad.PaddingBottom = UDim.new(0, 0), UDim.new(0, 4)
+					pad.PaddingLeft = UDim.new(0, 34) -- (2026-12-22: right of the map icon, not under it)
 				end
+			end
+			local icon = o:FindFirstChild("Icon")
+			if icon and icon:IsA("GuiObject") then
+				icon.Position = UDim2.new(0, 10, 0.5, -2)
 			end
 		end } },
 		-- UI 2.0 (2026-12-19): on the minimap a place is its logo only, in a round navy button (developer, 2026-11-30: "use
@@ -371,7 +376,6 @@ return {
 		{ "Panel.Select.Tabs.*", "TabOff", with(stateByTransparency("TabOn", "TabOff"), ALWAYS) },
 		{ "Panel.Select.Standard", "Card" },
 		{ "Panel.Select.Premium", "Card" },
-		{ "Panel.Select.*.Tag", "PillWhite", TINT },
 		-- (2026-12-02: the crate's picture sits on the card's top left corner with no frame; the card preview's frame)
 		{ "Panel.Select.*.Preview", "Well", ALWAYS },
 		{ "Panel.Select.*.ButtonWell", "Well", ALWAYS }, -- (2026-12-02: the roll and buy buttons' inner frame)
@@ -524,7 +528,8 @@ return {
 		{ "Panel.Header.RoleChip", "PillGold" },
 		{ "Panel.Header.Close", "CloseSquare" },
 		{ "Panel.Rule", "Divider" },
-		{ "Panel.Rail.*", "PillNavy", { only = "TextButton" } },
+		-- (2026-12-22: the open tab is the gold pill, like the crew orders; its green bar ran through the icon)
+		{ "Panel.Rail.*", "PillNavy", with(stateByTransparency("PillGold", "PillNavy"), ALWAYS, { only = "TextButton" }) },
 		{ "Templates.PlayerRow", "Card" },
 		{ "Templates.ListButton", "PillNavy" },
 		-- pages are built at run time at several depths: inputs are Wells, buttons are navy pills

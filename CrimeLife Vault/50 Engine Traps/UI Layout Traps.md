@@ -287,3 +287,9 @@ With `TextWrapped`, a word wider than the box is split across lines: the admin C
 - **Tweening a HUD button's Size or Position fights the layout,** which re-places it on every resize: hover and press on a UIScale instead.
 - **Custom Inventory uses Global ZIndex:** a tray opened over the cash chip ties with it at z 1; raise the tray and its tiles together.
 
+## Centring on a lipped button (2026-12-22)
+- **Centre on the face, not the picture.** Buttons, pills, tags and tabs have a lip at the bottom, so a label sized to the whole piece reads low. `Kit.liftChild` handles a full-size child label; a label with its own size needs about -3 to -4 px on Y.
+- **A child of a Luckiest Guy label inherits its ink padding.** The kit pads the text down by 0.14 of its size, and an icon parented there moves down too. Take it off with the label's `KitInk` attribute (`UI.CashIcon.inkLift`).
+- **`AbsoluteSize` is after UIScale, `Size` offsets are before it.** Tab widths worked out from `AbsoluteSize` under a 0.92 scale left the row 50 px short. Share a row by Scale instead.
+- **The kit pads every TextButton, also one with no text.** Its Scale-sized children shrink unevenly (round map pins became ovals). Set `KitSkip` on a picture-only button.
+- **A clone keeps its source's `ImageColor3`.** The Armor icon cloned from the health row came out red. [[70 Batches/2026-12-22 GUI Overflow Alignment and Menu Declutter|2026-12-22 GUI Overflow Alignment and Menu Declutter]]
