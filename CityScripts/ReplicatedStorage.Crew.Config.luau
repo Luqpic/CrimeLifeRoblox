@@ -237,6 +237,7 @@ Config.MENU = {
 	Train = { icon = "LevelUp", word = "TRAIN" },
 	Training = { icon = "Timer", word = "" }, -- (label: the time left)
 	Swap = { icon = "Players", word = "SWAP" },
+	Job = { icon = "Engine", word = "WORK" }, -- (2026-12-23: a post of the tycoon)
 	Buy = { icon = "Cash", word = "BUY" },
 	Recruit = { icon = "Crates", word = "RECRUIT" },
 	Fire = { icon = "CrewFire", word = "FIRE" },

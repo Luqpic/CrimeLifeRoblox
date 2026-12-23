@@ -225,6 +225,19 @@ local function buy(purchases: Instance, id: string, x: number, z: number, build:
 	return m
 end
 
+-- The shelf by a room's back door where its goods for the city lie (Tycoon.Goods): the clients put them on the top board.
+local function kitRack(parent: Instance, x: number)
+	local rack = group(parent, "KitRack")
+	for _, dx in { -3.4, 3.4 } do for _, z in { 77.2, 78.5 } do
+		box(rack, "Post", x + dx - 0.15, x + dx + 0.15, 0.3, 6.2, z - 0.15, z + 0.15, STEEL, M.Metal)
+	end end
+	for _, y in { 1.2, 3.4 } do box(rack, "Board", x - 3.2, x + 3.2, y, y + 0.2, 77, 78.7, WOOD, M.Wood) end
+	box(rack, "Toolbox", x - 2.6, x - 0.8, 1.4, 2.4, 77.4, 78.4, RED, M.Metal)
+	box(rack, "ToolboxGrip", x - 2.1, x - 1.3, 2.4, 2.6, 77.8, 78, DARK, M.Metal)
+	box(rack, "Carton", x + 0.4, x + 2.4, 1.4, 2.7, 77.3, 78.5, RGB(196, 150, 96), M.Cardboard)
+	letters(box(rack, "Sign", x - 2.6, x + 2.6, 6.3, 7.8, 78.2, 78.6, NAVY), Enum.NormalId.Front, "YOUR KIT", GOLD)
+end
+
 local function feeder(m: Model, x: number)
 	-- a hopper on legs, a chute down to the belt; Mouth is where scrap falls from
 	for _, dx in { -3, 3 } do for _, z in { 39.4, 44.6 } do box(m, "Leg", x + dx - 0.35, x + dx + 0.35, 0.3, 6.6, z - 0.35, z + 0.35, DARK, M.Metal) end end
@@ -302,6 +315,7 @@ return function(): Model
 	end
 	nameBoard(foundry, "SCRAP FOUNDRY", 252, 15.9, 36, 26, "N")
 	nameBoard(foundry, "FOUNDRY", 190, 11, 80, 14, "S")
+	kitRack(foundry, 202)
 	for _, line in { { 240, 264, 34.2, 34.6 }, { 240, 240.4, 10, 34.2 }, { 263.6, 264, 10, 34.2 }, { 240, 264, 9.6, 10 } } do
 		box(shell, "DropLine", line[1], line[2], 0, 0.27, line[3], line[4], AMBER).CastShadow = false
 	end
@@ -380,6 +394,9 @@ return function(): Model
 	marker(markers, "CarStop", 270, 20, 90, 6, 6)
 	marker(markers, "ForeDoor", 250, 34, 180)
 	marker(markers, "Entrance", 130, 296, 0, 6, 6)
+	for name, x in { KitFoundry = 202, KitBar = 97.5, KitDispatch = 151.5 } do
+		marker(markers, name, x, 77.85, 0).CFrame = at(x, 3.6, 77.85) -- (on the top board)
+	end
 
 	---------------------------------------------------------------- Sheets: run 1 rooms that are not open yet
 	local sheets = Instance.new("Folder")
@@ -416,6 +433,7 @@ return function(): Model
 	room(bar, 4, 112, 36, 80, { { side = "S", from = 80, to = 92, top = 10 }, { side = "E", from = 52, to = 64, top = 10 } }, RGB(120, 62, 52), RGB(74, 40, 34), RGB(146, 96, 62), M.WoodPlanks)
 	roof(bar, 4, 112, 36, 80, RGB(58, 40, 40), 4, RGB(255, 178, 104), 1.3)
 	nameBoard(bar, "THE BAR", 86, 11, 80, 18, "S")
+	kitRack(bar, 97.5)
 	for i = 0, 1 do
 		local x = 42 + i * 18
 		prop(bar, "Sofa", x, 0.3, 72, 0)
@@ -433,6 +451,7 @@ return function(): Model
 	room(dispatch, 112, 168, 36, 80, { { side = "W", from = 52, to = 64, top = 10 }, { side = "E", from = 52, to = 64, top = 10 }, { side = "S", from = 134, to = 146, top = 10 } }, PALE, RGB(36, 138, 132), RGB(132, 138, 148))
 	roof(dispatch, 112, 168, 36, 80, RGB(70, 80, 98), 2, RGB(226, 238, 255), 1.2)
 	nameBoard(dispatch, "DISPATCH", 140, 11, 80, 18, "S")
+	kitRack(dispatch, 151.5)
 	for _, x in { 120.5, 159.5 } do
 		prop(dispatch, "Pallet", x, 0.3, 43.4)
 		crates(dispatch, x - 5, x + 5, 1.45, 41.6, 4, x)
@@ -648,11 +667,7 @@ return function(): Model
 	m = buy(purchases, "CityMapWall", 140, 45, function(p)
 		box(p, "Frame", 128.4, 151.6, 3, 17.4, 37.2, 37.6, DARK, M.Metal)
 		local map = box(p, "Map", 129.4, 150.6, 4, 16.4, 37.6, 37.8, RGB(30, 44, 82))
-		map:SetAttribute("CityMap", true)
-		for i, s in { { 133, 7, RED }, { 139, 12, GOLD }, { 146, 9, RGB(80, 230, 110) }, { 143, 5.4, RED } } :: { { any } } do
-			local pin = tube(p, "Pin", s[1], s[2], 38, 0.4, 0.4, "z", s[3], M.Neon)
-			pin.CastShadow = false
-		end
+		map:SetAttribute("CityMap", true) -- (TycoonGoods draws the live map on it)
 	end)
 	marker(m, "Board", 140, 42, 0, 16, 6)
 
@@ -743,5 +758,34 @@ return function(): Model
 	local spots = markers:Clone()
 	spots.Parent = ghosts
 	ghosts.Parent = shared
+
+	---------------------------------------------------------------- the goods, standing on y 0 at the origin
+	local oldGoods = shared:FindFirstChild("TycoonGoods")
+	if oldGoods then oldGoods:Destroy() end
+	local goods = Instance.new("Folder")
+	goods.Name = "TycoonGoods"
+	local plate = group(goods, "plate")
+	box(plate, "Chest", CX - 0.62, CX + 0.62, 0.05, 1.35, CZ - 0.16, CZ + 0.16, RGB(118, 130, 148), M.DiamondPlate)
+	box(plate, "Ridge", CX - 0.1, CX + 0.1, 0.12, 1.28, CZ - 0.26, CZ - 0.16, PALE, M.Metal)
+	for _, x in { -0.5, 0.26 } do box(plate, "Strap", CX + x, CX + x + 0.24, 1.2, 1.75, CZ - 0.1, CZ + 0.24, DARK, M.Fabric) end
+	for _, x in { -0.48, 0.48 } do for _, y in { 0.2, 1.1 } do tube(plate, "Rivet", CX + x, y, CZ - 0.2, 0.08, 0.1, "z", GOLD, M.Metal) end end
+	local round = group(goods, "round")
+	tube(round, "Tray", CX, 0.08, CZ, 0.68, 0.14, "y", GOLD, M.Metal)
+	for i, s in { { -0.3, 0.14 }, { 0.3, 0.14 }, { 0, -0.3 } } do
+		local color = ({ RGB(150, 82, 30), RGB(40, 120, 66), RGB(150, 82, 30) })[i]
+		tube(round, "Bottle", CX + s[1], 0.6, CZ + s[2], 0.2, 0.9, "y", color, M.Glass)
+		tube(round, "Neck", CX + s[1], 1.22, CZ + s[2], 0.08, 0.36, "y", color, M.Glass)
+		tube(round, "Cap", CX + s[1], 1.45, CZ + s[2], 0.1, 0.1, "y", GOLD, M.Metal)
+	end
+	local tip = group(goods, "tip")
+	box(tip, "Envelope", CX - 0.7, CX + 0.7, 0.05, 1, CZ - 0.05, CZ + 0.05, RGB(222, 182, 116), M.Cardboard)
+	box(tip, "Flap", CX - 0.62, CX + 0.62, 0.66, 0.94, CZ - 0.09, CZ - 0.05, RGB(196, 152, 88), M.Cardboard)
+	tube(tip, "Seal", CX, 0.66, CZ - 0.13, 0.16, 0.1, "z", RED)
+	box(tip, "Note", CX - 0.5, CX + 0.36, 0.5, 1.42, CZ + 0.06, CZ + 0.09, RGB(250, 246, 226))
+	for _, d in goods:GetDescendants() do
+		if d:IsA("BasePart") then d.CanCollide, d.CanQuery, d.CastShadow = false, false, false end
+	end
+	for _, m in goods:GetChildren() do (m :: Model).WorldPivot = CFrame.identity end
+	goods.Parent = shared
 	return top
 end

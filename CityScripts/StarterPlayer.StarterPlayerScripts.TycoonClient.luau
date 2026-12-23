@@ -2,7 +2,8 @@
 -- Your own tycoon on screen (2026-12-23): the ghosts of what you can buy next with their price tags and buy prompts, the
 -- NEXT card (what comes next, the cash toward it, income, HOT), the guide arrow while the map has no route of its own, and
 -- the news of the server's beats (money home, a line from the crew). Everything here only shows: a buy is a wish sent to
--- the server (ReplicatedStorage.Tycoon.Remotes.Buy). Machines and workers are TycoonFX and TycoonWorkers.
+-- the server (ReplicatedStorage.Tycoon.Shop). Machines and workers are TycoonFX and TycoonWorkers, the BUILD and JOBS
+-- windows TycoonMenus, the goods TycoonGoods.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -21,6 +22,7 @@ local CrewConfig = require(ReplicatedStorage:WaitForChild("Crew"):WaitForChild("
 local Tycoon = ReplicatedStorage:WaitForChild("Tycoon")
 local Catalog = require(Tycoon:WaitForChild("Catalog"))
 local Economy = require(Tycoon:WaitForChild("Economy"))
+local Shop = require(Tycoon:WaitForChild("Shop"))
 local Remotes = Tycoon:WaitForChild("Remotes")
 local ghosts = ReplicatedStorage:WaitForChild("TycoonGhosts")
 
@@ -30,31 +32,11 @@ local playerGui = player:WaitForChild("PlayerGui")
 local BLUE, GOLD = Color3.fromRGB(84, 170, 255), Color3.fromRGB(255, 206, 70)
 local HOT = Color3.fromRGB(255, 122, 40)
 
-local function cash(): number
-	local stats = player:FindFirstChild("leaderstats")
-	local value = stats and stats:FindFirstChild("Cash")
-	return if value and value:IsA("ValueBase") then (value :: any).Value else 0
-end
-local function run(): number
-	return tonumber(player:GetAttribute("TycoonRun")) or 0
-end
+local cash, run = Shop.cash, Shop.run
 
 -- ===== The plot =====
 local tycoons = workspace:WaitForChild("Tycoons")
-local function myPlot(): Model?
-	local name = player:GetAttribute("Plot")
-	local plot = typeof(name) == "string" and tycoons:FindFirstChild(name)
-	return if plot and plot:IsA("Model") and plot:GetAttribute("Owner") == player.UserId then plot else nil
-end
-local function ownedSet(plot: Model?): { [string]: boolean }
-	local set = {}
-	for _, id in string.split(tostring(plot and plot:GetAttribute("Owned") or ""), ",") do
-		if id ~= "" then
-			set[id] = true
-		end
-	end
-	return set
-end
+local myPlot, ownedSet = Shop.plot, Shop.owned
 local function marker(name: string): CFrame?
 	local plot = myPlot()
 	local spot = ghosts:FindFirstChild("Markers") and ghosts.Markers:FindFirstChild(name)
@@ -69,7 +51,6 @@ folder.Name = "TycoonGhostsShown"
 folder.Parent = workspace
 local shown: { [string]: Ghost } = {}
 local order: { string } = {} -- the offers, as Economy lists them
-local buying = false
 local pointAtGhost = 0 -- os.clock() until which the arrow leads to the next ghost
 
 local function text(parent: Instance, name: string, size: number, at: UDim2, box: UDim2): TextLabel
@@ -86,24 +67,10 @@ local function text(parent: Instance, name: string, size: number, at: UDim2, box
 end
 
 local function buy(ghost: Ghost)
-	if buying then
-		return
-	end
-	if cash() < ghost.price then
-		Sounds.denied():Play()
-		Notifications.notEnoughCash(ghost.price - cash())
-		return
-	end
-	buying = true
-	local ok, done, why = pcall(function()
-		return Remotes.Buy:InvokeServer(ghost.id)
-	end)
-	buying = false
-	if ok and done then
-		Sounds.play("Buy")
-	elseif ok and why ~= "" then
-		Sounds.denied():Play()
-		Notifications.error(tostring(why))
+	if ghost.id == "GoBigger" then
+		Tycoon.OpenBuild:Fire(ghost.id) -- (it burns the base down: asked twice, in the menu)
+	else
+		Shop.buy(ghost.id, ghost.price)
 	end
 end
 
@@ -406,7 +373,8 @@ layout()
 
 card.Activated:Connect(function()
 	Sounds.click():Play()
-	pointAtGhost = os.clock() + 5
+	pointAtGhost = os.clock() + 8 -- (once the menu is closed the arrow still leads to the machine)
+	Tycoon.OpenBuild:Fire()
 end)
 
 -- ===== The arrow =====

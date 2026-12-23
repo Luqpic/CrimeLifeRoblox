@@ -61,6 +61,7 @@ local function defaultGear(key: string): string
 	return CrewConfig.defaultGear(key) or DEFAULT_GEAR
 end
 local HOLD_TO_FIRE = 1.2
+local HOME_WORDS = s.Home.Text -- (slots 4 and 5; somebody in no slot shows their post there)
 
 -- An icon tile (2026-12-08 evening, picker "Icon, tiny label"): its picture and one-word label from CrewConfig.MENU, the
 -- one list the developer swaps icons in; `word` and `picture` override them (a price, the member's own weapon). Kit draws it.
@@ -88,6 +89,7 @@ local RANK = { Common = 1, Rare = 2, Epic = 3, Legendary = 4 }
 local isOpen = false
 local selected = 1
 local pickerMode: string? = nil
+local jobFor: string? = nil -- who the "job" picker is open for
 local viewKey: string? = nil -- the character in front of the line-up when it is in no slot: the sheet shows it
 local line: { CrewStage.Entry } = {} -- the line-up's order (CrewStage.order)
 
@@ -316,6 +318,31 @@ end
 
 -- Where a roster member in front of the line-up goes: the first open empty slot, else the selected open one, else the
 -- first open one (a swap: who was there goes back to the roster).
+-- The tycoon's posts (2026-12-23): { [post] = crew key } and which posts stand, from the player's plot.
+local TycoonCatalog = require(ReplicatedStorage:WaitForChild("Tycoon"):WaitForChild("Catalog"))
+local function posts(): ({ string }, { [string]: string })
+	local plots = Workspace:FindFirstChild("Tycoons")
+	local plot = plots and plots:FindFirstChild(tostring(player:GetAttribute("Plot")))
+	local owned = plot and string.split(tostring(plot:GetAttribute("Owned") or ""), ",") or {}
+	local out = {}
+	for _, id in TycoonCatalog.POSTS do
+		if table.find(owned, id) then
+			table.insert(out, id)
+		end
+	end
+	local ok, jobs = pcall(HttpService.JSONDecode, HttpService, tostring(plot and plot:GetAttribute("Jobs") or "{}"))
+	return out, if ok and typeof(jobs) == "table" then jobs else {}
+end
+local function postOf(key: string): string?
+	local _, jobs = posts()
+	for id, who in jobs do
+		if who == key and TycoonCatalog.byId[id] then
+			return TycoonCatalog.byId[id].label
+		end
+	end
+	return nil
+end
+
 local function targetSlot(list: { string }, members: { [string]: any }): number?
 	for slot = 1, CrewConfig.SLOTS do
 		if slotOpen(slot) and not members[list[slot]] then
@@ -350,6 +377,11 @@ local function paintView(key: string, list: { string }, members: { [string]: any
 		s.Traits.Text = traitsOf(key)
 		tile(s.Swap, "Swap", if slot then `TO SLOT {slot}` else nil)
 		s.Swap.Visible = slot ~= nil
+		local at = postOf(key)
+		s.Home.Text = if at then `WORKS AT YOUR BASE: {string.upper(at)}` else "NO JOB YET"
+		s.Home.Visible = true
+		tile(s.Gear, "Job")
+		s.Gear.Visible = #(posts()) > 0
 	else
 		local restricted = player:GetAttribute("GachaAllowed") ~= true
 		s.Title.Text = "???"
@@ -380,6 +412,7 @@ local function paintSheet(list: { string }, members: { [string]: any })
 	for _, name in { "Rename", "Orders", "OrdersCaption", "Targets", "TargetsCaption", "Gear", "Train", "Fire" } do
 		s[name].Visible = has
 	end
+	s.Home.Text = HOME_WORDS
 	s.Home.Visible = has and home
 	s.Orders.Visible = has and not home
 	s.OrdersCaption.Visible = has and not home
@@ -508,6 +541,13 @@ local function openPicker(mode: string)
 		local restricted = player:GetAttribute("GachaAllowed") ~= true
 		p.Note.Text = if restricted then "Tap a member to put them here. HIRE adds one for cash."
 			else "Tap a member to put them here. New members come from RECRUIT."
+		local mine = list[selected]
+		if members[mine] and #(posts()) > 0 then
+			first = addTile(0, "SEND TO WORK", "PICK A JOB", function()
+				jobFor = mine
+				openPicker("job")
+			end, nil, nil, Icons.Engine)
+		end
 		local keys = {}
 		for key in members do
 			if CrewConfig.byKey[key] and key ~= list[selected] then
@@ -525,7 +565,7 @@ local function openPicker(mode: string)
 			local character = CrewConfig.byKey[key]
 			local where = table.find(list, key)
 			local tile = addTile(i, displayName(key, members[key]),
-				starsText(members[key].stars or 1) .. (if where then `  SLOT {where}` else "  FREE"), function()
+				starsText(members[key].stars or 1) .. (if where then `  SLOT {where}` elseif postOf(key) then "  AT WORK" else "  FREE"), function()
 					if manage("swap", selected, key) then
 						closePicker()
 					end
@@ -547,6 +587,29 @@ local function openPicker(mode: string)
 		end
 		if #keys == 0 and not restricted then
 			p.Note.Text = "No one else in your roster yet. RECRUIT, top left, opens the recruit crate."
+		end
+	elseif mode == "job" and jobFor then
+		local who = jobFor :: string
+		local open, jobs = posts()
+		p.Title.Text = `A JOB FOR {displayName(who, members[who])}`
+		p.Note.Text = "Whoever works there now is free again. A job at their own trade counts half again as much."
+		for i, id in open do
+			local buy = TycoonCatalog.byId[id]
+			local now = jobs[id]
+			local words = if now == who then `<font color="{GREEN}">WORKS HERE</font>`
+				elseif CrewConfig.TRADES[who] == buy.trade then `<font color="{GOLD}">THEIR TRADE</font>`
+				elseif now and members[now] then displayName(now, members[now]) else "EMPTY"
+			local tile = addTile(i, string.upper(buy.label), words, function()
+				local ok, done, why = pcall(function()
+					return ReplicatedStorage.Tycoon.Remotes.Job:InvokeServer(id, who)
+				end)
+				report(ok and done == true, if ok then why else nil)
+				if ok and done then
+					closePicker()
+					refreshAll()
+				end
+			end, nil, nil, if now and members[now] then nil else Icons.Engine, if now and members[now] then now else nil)
+			first = first or tile
 		end
 	elseif mode == "gear" then
 		local key = list[selected]
@@ -788,6 +851,11 @@ bind(s.Swap, function()
 	openPicker("member")
 end)
 bind(s.Gear, function()
+	if viewKey then -- (at work or waiting for a job: this button is WORK)
+		jobFor = viewKey
+		openPicker("job")
+		return
+	end
 	local key = slots()[selected]
 	local own = key and CrewConfig.OWN_WEAPON[key]
 	if own then

@@ -733,6 +733,22 @@ function RosterService.roster(player: Player): { [string]: Config.Member }?
 	return states[player] and states[player].roster
 end
 
+-- The place with the player somebody can take: the first open empty one, else the last open one and who walks there.
+function RosterService.place(player: Player): (number?, string?)
+	local state = states[player]
+	local isOpen = state and open(player, state)
+	local last: number? = nil
+	for slot = 1, Config.FOLLOWERS do
+		if state and isOpen and isOpen(slot) then
+			if state.slots[slot] == "" or not state.roster[state.slots[slot]] then
+				return slot, nil
+			end
+			last = slot
+		end
+	end
+	return last, if state and last then state.slots[last] else nil
+end
+
 -- Look at the posts again (a new one was bought, the tycoon loaded).
 function RosterService.refresh(player: Player)
 	local state = states[player]

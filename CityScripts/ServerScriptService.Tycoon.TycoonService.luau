@@ -15,6 +15,7 @@ local ServerScriptService = game:GetService("ServerScriptService")
 local Catalog = require(ReplicatedStorage.Tycoon.Catalog)
 local CrewConfig = require(ReplicatedStorage.Crew.Config)
 local Economy = require(ReplicatedStorage.Tycoon.Economy)
+local Goods = require(ReplicatedStorage.Tycoon.Goods)
 local CurrencyService = require(ServerScriptService.PlayerData.CurrencyService)
 local PlotBuild = require(script.Parent.PlotBuild)
 local ProfileGateway = require(ServerScriptService.Persistence.Scripts.ProfileGateway) :: any
@@ -29,7 +30,8 @@ export type State = {
 	owned: Set,
 	jobs: { [string]: string },
 	marks: Set,
-	goods: { [string]: number },
+	goods: { [string]: number }, -- on the shelves (Tycoon.Goods)
+	kit: { [string]: number }, -- out with the player; saved as if it lay on the shelves
 	run: number,
 	box: number,
 	offline: number, -- how much of the box was earned while they were gone
@@ -56,7 +58,7 @@ TycoonService.loaded = loaded -- (player)
 TycoonService.wentBigger = wentBigger -- (player, run)
 
 local function blank(): State
-	return { owned = {}, jobs = {}, marks = {}, goods = {}, run = 0, box = 0, offline = 0, hotUntil = 0, handUntil = 0, fraction = 0,
+	return { owned = {}, jobs = {}, marks = {}, goods = {}, kit = {}, run = 0, box = 0, offline = 0, hotUntil = 0, handUntil = 0, fraction = 0,
 		home = false, loaded = false }
 end
 
@@ -127,8 +129,8 @@ function TycoonService._restore(saved: any, roster: { [string]: any }): State
 		end
 	end
 	for id, n in (if typeof(saved.goods) == "table" then saved.goods else {}) :: any do
-		if typeof(id) == "string" and #id <= 20 then
-			state.goods[id] = math.floor(number(n, 10))
+		if Goods.byId[id] then
+			state.goods[id] = math.floor(number(n, Goods.cap(state.owned)))
 		end
 	end
 	state.run = math.floor(number(saved.run, 50))
@@ -199,7 +201,7 @@ local function save(player: Player, state: State)
 	end
 	ProfileGateway.mirror(player, function(profile)
 		profile.Data.tycoon = { owned = table.clone(state.owned), jobs = table.clone(state.jobs), marks = table.clone(state.marks),
-			goods = table.clone(state.goods), run = state.run, box = math.floor(state.box), left = os.time() }
+			goods = Goods.total(state.goods, state.kit), run = state.run, box = math.floor(state.box), left = os.time() }
 	end)
 end
 function TycoonService.save(player: Player)
@@ -257,6 +259,7 @@ local function publish(player: Player, state: State)
 		end
 		set(plot, "Owned", table.concat(names, ","))
 		set(plot, "Jobs", HttpService:JSONEncode(state.jobs))
+		set(plot, "Goods", HttpService:JSONEncode(state.goods))
 		set(plot, "HotUntil", state.hotUntil)
 		set(plot, "Run", state.run)
 	end
@@ -309,6 +312,29 @@ function TycoonService.assign(player: Player, id: unknown, key: unknown): (boole
 	state.jobs[buy.id] = key
 	RosterService.refresh(player)
 	return true, `{CrewConfig.byKey[key].name} works the {buy.label}.`
+end
+
+-- "Come with me": whoever works at post `id` walks with the player, in the first free place or in the last one, whose
+-- member takes the post.
+function TycoonService.bring(player: Player, id: unknown): (boolean, string)
+	local state = states[player]
+	local post = typeof(id) == "string" and id or ""
+	local key = state and state.jobs[post]
+	if not (state and key) then
+		return false, "Nobody works there."
+	end
+	local slot, other = RosterService.place(player)
+	if not slot then
+		return false, "No place with you is open yet."
+	end
+	local ok, why = RosterService.manage(player, "swap", slot, key)
+	if not ok then
+		return false, why
+	end
+	if other then
+		TycoonService.assign(player, post, other)
+	end
+	return true, `{CrewConfig.byKey[key].name} walks with you.`
 end
 
 -- ===== Buying =====
@@ -373,7 +399,7 @@ function TycoonService.goBigger(player: Player): (boolean, string)
 	end
 	CurrencyService:Spend(player.UserId, CurrencyService:Get(player.UserId))
 	state.run += 1
-	state.owned, state.jobs, state.goods = {}, {}, {}
+	state.owned, state.jobs, state.goods, state.kit = {}, {}, {}, {}
 	state.box, state.offline, state.hotUntil, state.fraction = 0, 0, 0, 0
 	save(player, state)
 	Remotes.Beat:FireAllClients("bigger", player.UserId, state.run)
@@ -392,11 +418,11 @@ end
 
 -- ===== Loot, hands and marks =====
 
--- One load of loot in the machines: x3 for four minutes.
-function TycoonService.addHeat(player: Player)
+-- One load of loot in the machines: x3 for four minutes (`seconds`: a smaller one).
+function TycoonService.addHeat(player: Player, seconds: number?)
 	local state = states[player]
 	if state then
-		state.hotUntil = Economy.heat(workspace:GetServerTimeNow(), state.hotUntil, state.owned.LootShelves == true)
+		state.hotUntil = Economy.heat(workspace:GetServerTimeNow(), state.hotUntil, state.owned.LootShelves == true, seconds)
 		publish(player, state)
 	end
 end

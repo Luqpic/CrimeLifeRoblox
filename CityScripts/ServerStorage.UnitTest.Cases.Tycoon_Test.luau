@@ -203,6 +203,52 @@ return function(t)
 		expect.falsy(Haul.carCounts(7, 7, true, 100, 60))
 	end)
 
+	t.test("one load makes one good, on the emptiest shelf, from the Radio Desk on", function()
+		local Goods = require(ReplicatedStorage.Tycoon.Goods)
+		local all = first(#Catalog.BUYS)
+		expect.equal(Goods.next({}, {}, first(18)), nil) -- no Radio Desk yet
+		expect.equal(Goods.next({}, {}, first(19)), "plate")
+		expect.equal(Goods.next({ plate = 1 }, {}, first(19)), "round")
+		expect.equal(Goods.next({ plate = 1, round = 1 }, {}, first(19)), "tip")
+		expect.equal(Goods.next({ plate = 0, round = 1, tip = 1 }, { plate = 1 }, first(19)), "plate") -- (all ones: the order)
+		expect.equal(Goods.next({ plate = 2, round = 2, tip = 2 }, {}, first(19)), nil)
+		expect.equal(Goods.next({ plate = 2, round = 2, tip = 2 }, {}, all), "plate") -- the Second Shelves
+		local goods, kit = { plate = 2, tip = 1 }, {}
+		expect.equal(table.concat(Goods.pack(goods, kit), ","), "plate,tip")
+		expect.equal(goods.plate, 1) expect.equal(goods.tip, 0) expect.equal(kit.plate, 1)
+		expect.equal(#Goods.pack(goods, kit), 0) -- one of each at a time
+		expect.equal(Goods.total(goods, kit).plate, 2)
+		for _, good in Goods.LIST do
+			expect.truthy(ReplicatedStorage.TycoonGhosts.Markers:FindFirstChild(good.shelf))
+			expect.truthy(ReplicatedStorage.TycoonGoods:FindFirstChild(good.id))
+			expect.truthy(Catalog.byId[good.needs])
+		end
+		-- a save: only goods that exist, never more than the shelf holds
+		local state = TycoonService._restore({ owned = first(19), goods = { plate = 9, bomb = 3 } }, {})
+		expect.equal(state.goods.plate, 2) expect.equal(state.goods.bomb, nil)
+	end)
+
+	t.test("a tip pays a quarter more, a runner's load is small", function()
+		expect.equal(Economy.haulRest(0, 1000, 0.25), 750)
+		expect.equal(Economy.haulRest(100, 1000, 0.25), 12000 + 3000 - 500)
+		expect.equal(Economy.heat(1000, 0, false, 20), 1020)
+		expect.equal(Economy.heat(1000, 1230, false, 20), 1240) -- never past the full four minutes
+		expect.equal(Economy.heat(1000, 1230, true, 20), 1250)
+	end)
+
+	t.test("a plate takes damage first, a round picks a member up once", function()
+		local PlayerRevive = require(ServerScriptService.Crew.PlayerRevive)
+		local before = PlayerRevive.kit
+		PlayerRevive.kit = function(_, dealt) return dealt / 2 end
+		local model = Instance.new("Model")
+		local humanoid = Instance.new("Humanoid")
+		humanoid.Parent = model
+		local left = PlayerRevive.absorb(humanoid, 40)
+		PlayerRevive.kit = before
+		model:Destroy()
+		expect.equal(left, 20)
+	end)
+
 	t.test("the first recruit is any Common", function()
 		local OpeningService = require(ServerScriptService.Tycoon.OpeningService)
 		local seen, rng = {}, Random.new(3)

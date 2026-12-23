@@ -72,19 +72,20 @@ function Economy.income(owned: Set, qualities: { number }, hot: boolean, run: nu
 	return Economy.base(owned) * Economy.staff(qualities) * Economy.REP ^ r * (if hot then Economy.HOT else 1)
 end
 
--- When the machines go cold after one more load. Shelves let a second load wait its turn.
-function Economy.heat(now: number, hotUntil: number, shelves: boolean): number
+-- When the machines go cold after one more load (`seconds`: a runner's small one). Shelves let a second load wait its turn.
+function Economy.heat(now: number, hotUntil: number, shelves: boolean, seconds: number?): number
 	local cap = if shelves then Economy.HOT_SECONDS * 2 else Economy.HOT_SECONDS
-	return math.min(math.max(hotUntil, now) + Economy.HOT_SECONDS, now + cap)
+	return math.min(math.max(hotUntil, now) + (seconds or Economy.HOT_SECONDS), now + cap)
 end
 
 -- What a robber gets on the spot (Heist.Services.Stash), and what waits at home (HaulService): the rest of it, or of two
--- minutes of income when that is more.
+-- minutes of income when that is more; `tip` = the share a tipped robbery pays on top.
 function Economy.stash(amount: number): number
 	return math.ceil(amount * Economy.STASH)
 end
-function Economy.haulRest(incomePerSec: number, amount: number): number
-	return math.max(amount, math.floor(incomePerSec * Economy.HAUL_SECONDS)) - Economy.stash(amount)
+function Economy.haulRest(incomePerSec: number, amount: number, tip: number?): number
+	local whole = math.max(amount, math.floor(incomePerSec * Economy.HAUL_SECONDS))
+	return whole + math.floor(whole * (tip or 0)) - Economy.stash(amount)
 end
 
 -- The city pays in seconds of your own income, never less than its old number; and takes no more than two minutes of it.

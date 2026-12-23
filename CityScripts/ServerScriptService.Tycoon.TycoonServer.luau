@@ -1,6 +1,6 @@
 --!strict
 -- Starts the tycoon (2026-12-23): the service that owns it all, then what feeds it. Remotes (ReplicatedStorage.Tycoon.Remotes):
--- Buy (RemoteFunction: id -> ok, message), Job (RemoteFunction: post, crew key -> ok, message), Beat (RemoteEvent to
+-- Buy (RemoteFunction: id -> ok, message), Job (RemoteFunction: post, crew key or "with" -> ok, message), Beat (RemoteEvent to
 -- clients: something to show). Every wish is checked in TycoonService.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -34,6 +34,9 @@ end
 Remotes.Job.OnServerInvoke = function(player: Player, post: unknown, key: unknown)
 	if early(player) then
 		return false, ""
+	end
+	if key == "with" then
+		return TycoonService.bring(player, post)
 	end
 	return TycoonService.assign(player, post, key)
 end

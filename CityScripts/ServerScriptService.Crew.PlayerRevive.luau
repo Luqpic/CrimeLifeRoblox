@@ -106,8 +106,14 @@ local function down(player: Player, humanoid: Humanoid)
 	end)
 end
 
+-- What a kit from the tycoon takes off first: an armour plate, a round (Tycoon.GoodsService sets it).
+PlayerRevive.kit = nil :: ((Humanoid, number) -> number)?
+
 -- The damage to actually deal (see the top).
 function PlayerRevive.absorb(humanoid: Humanoid, dealt: number): number
+	if PlayerRevive.kit then
+		dealt = PlayerRevive.kit(humanoid, dealt)
+	end
 	if dealt < humanoid.Health or humanoid.Health <= 0 then
 		return dealt
 	end

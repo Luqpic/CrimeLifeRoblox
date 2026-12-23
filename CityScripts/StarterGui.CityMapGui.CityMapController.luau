@@ -497,6 +497,8 @@ UserInputService.InputBegan:Connect(function(input, processed)
 	end
 end)
 
+ReplicatedStorage.UI:WaitForChild("OpenMap").Event:Connect(open) -- (the City Map Wall, TycoonGoods)
+
 -- The minimap: hidden while any full panel is open. Mouse and gamepad: bottom left, just above the cash display and at
 -- the HUD's own scale (Custom Inventory's ClusterScale, at least 0.75 so pins stay readable); the bottom right is the
 -- notification stack's (NotificationController) and nothing may overlap. Touch: top right at 0.6, clear of the jump
@@ -671,6 +673,14 @@ RunService.RenderStepped:Connect(function()
 		stateLabel.Text = if state == "Active" then "BEING ROBBED"
 			elseif state == "Cooldown" then "SEALED " .. clock((ends or serverNow) - serverNow)
 			else "OPEN"
+		-- (2026-12-23: a tip from the tycoon's Dispatch)
+		local tipped = player:GetAttribute("TipPlace") == entry.name
+		if tipped then
+			stateLabel.Text ..= "  +25%"
+		end
+		local name = entry.pins[1]:FindFirstChild("Label") :: TextLabel
+		name.Text = string.upper(entry.name) .. (if tipped then " +25%" else "")
+		name.TextColor3 = if tipped then C.accent else Color3.new(1, 1, 1)
 		stateLabel.TextColor3 = STATE_COLOR[state] or C.accent
 		local distance = entry.row:FindFirstChild("Distance") :: TextLabel
 		distance.Text = string.format("%d studs", math.floor(MapMath.flat(entry.anchor.Position, position)))

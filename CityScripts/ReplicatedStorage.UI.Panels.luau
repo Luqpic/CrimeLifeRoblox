@@ -42,6 +42,7 @@ local HUD: { [string]: { except: { [string]: boolean }? } } = {
 	CrewFightGui = {},
 	CrewStripGui = {}, -- (the crew strip, 2026-12-10, developer: "Hide teh Crew HUD when you are in otehr menus")
 	HudFeaturedGui = {}, -- (UI 2.1, 2026-12-20: the featured-pass ticket and the owned perks)
+	TycoonKitGui = {}, -- (2026-12-23: what comes along when you leave the base, TycoonGoods)
 	TycoonHudGui = {}, -- (2026-12-23: the tycoon's NEXT card, TycoonClient)
 	TopBarGui = {}, -- (UI 2.2, 2026-12-20: STORE, WEAPONS, CRATES in Roblox's top bar row, HudTouchLayout)
 }

@@ -21,10 +21,15 @@ local homeEvent = Instance.new("BindableEvent")
 HaulService.home = homeEvent.Event -- (player, "car" | "robbery")
 
 local pending: { [Player]: number } = {} -- robbed since the last time home (the whole of it, half is paid already)
+local tips: { [Player]: number } = {} -- the share on top of what waits (GoodsService)
 local lastCar: { [Player]: number } = {}
 
 function HaulService.pending(player: Player): number?
 	return pending[player]
+end
+
+function HaulService.tip(player: Player, share: number)
+	tips[player] = share
 end
 
 function HaulService.carCounts(thief: number?, owner: number, onDrop: boolean, now: number, last: number): boolean
@@ -83,7 +88,8 @@ local function step()
 		if banked and press and ((press.Position - root.Position) * Vector3.new(1, 0, 1)).Magnitude <= 26 then
 			pending[owner] = nil
 			owner:SetAttribute("HaulWaiting", nil)
-			local more = Economy.haulRest(TycoonService.income(owner), banked)
+			local more = Economy.haulRest(TycoonService.income(owner), banked, tips[owner])
+			tips[owner] = nil
 			if more > 0 then
 				TycoonService.pay(owner, more)
 			end
@@ -107,7 +113,7 @@ function HaulService.start()
 			local humanoid = character:WaitForChild("Humanoid", 10)
 			if humanoid and humanoid:IsA("Humanoid") then
 				humanoid.Died:Connect(function()
-					pending[player] = nil
+					pending[player], tips[player] = nil, nil
 					player:SetAttribute("HaulWaiting", nil)
 				end)
 			end
@@ -118,7 +124,7 @@ function HaulService.start()
 		watch(player)
 	end
 	Players.PlayerRemoving:Connect(function(player)
-		pending[player], lastCar[player] = nil, nil
+		pending[player], tips[player], lastCar[player] = nil, nil, nil
 	end)
 	task.spawn(function()
 		while true do
