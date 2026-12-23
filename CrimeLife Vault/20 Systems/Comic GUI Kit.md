@@ -59,6 +59,7 @@ The look and layout every CrimeLife screen shares since 2026-12-23, "Getaway Com
 
 - On a notched phone the painted plate is `StreetSet`'s `NOTCH` (1.15) wider, or it ends short of the screen's sides.
 - A crew page lifts its right page 20 px off the edge and 6 down, the store its cards 12 up: on a phone the bottom strip covered the buttons.
+- **The hanging sign on a short phone (2026-12-24):** Roblox's buttons (58 px) push the sign down over the left page. `TiltStage.layout` moves a page with the slot attribute `Clear` (units of its top the sign may cover) below the sign's end (`Low` on the slot Title). Set it on a page that starts with bare text (crew: 24); a page with a coloured header may sit under the sign. Test on the Galaxy A06 view (705 x 338): it is the tightest.
 
 ## Related
 [[HUD and UI Shell]], [[GUI Rules]], [[UI Layout Traps]], [[Phones First and Keep Optimised]]

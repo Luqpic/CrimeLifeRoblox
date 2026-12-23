@@ -57,6 +57,7 @@ return function(): ScreenGui
 
 	------------------------------------------------------------------------------ left: whom, or what for them
 	local left = C.page(gui, "Left", "Left", Vector2.new(364, 400))
+	gui.Left:SetAttribute("Clear", 24) -- (its heading is ink on the bare paper: the hanging sign must not touch it)
 	left.Parent:SetAttribute("At", UDim2.new(0, 20, 0.5, 22))
 	left.Parent:SetAttribute("FlatTurn", 0) -- (it holds a list: a turned page does not clip one)
 	C.picture("Banner", left, "ButtonGold", C.with(C.box(158, 42, 276, 46), { Visible = false }), 2)

@@ -9,7 +9,8 @@
 --
 -- Slot attributes: Units (Vector2, the page's size), At (UDim2, offsets in units), TopBar ("Left" / "Right": clear of
 -- Roblox's own buttons), Under (number: hangs below them in its corner instead, this many units of its top behind them;
--- smaller where they take a big part of the screen), Tilt (Vector3, degrees: pitch, yaw, roll), Lean (degrees, 0 = still), From (Vector2, units: where it
+-- smaller where they take a big part of the screen), Low (units: where
+-- that hanging page ends), Clear (units of this page's top it may cover: on a short phone the page moves down for it), Tilt (Vector3, degrees: pitch, yaw, roll), Lean (degrees, 0 = still), From (Vector2, units: where it
 -- comes in from), Flat (its scale when it lies flat), FlatTurn (degrees it lies turned then; default the Tilt's roll. A page with a
 -- ScrollingFrame needs 0: Roblox clips nothing under a turned parent). A higher ZIndex hangs nearer the camera, so pages overlap in order. One unit =
 -- min(width / 1180, height / 600) px. `Weight` is an image's or stroke's thickness, or a text cap's size, in units (a UIScale
@@ -104,6 +105,7 @@ function TiltStage.layout(gui: ScreenGui, screen: Vector2): number
 	local bar, x = GuiService.TopbarInset, gui.AbsolutePosition.X
 	local left = if bar.Width > 0 then math.max(0, bar.Min.X - x) else 0
 	local right = if bar.Width > 0 then math.max(0, x + screen.X - bar.Max.X) else 0
+	local low, below = 0, {} :: { [GuiObject]: number }
 	for _, slot in gui:GetChildren() do
 		local units, at = slot:GetAttribute("Units"), slot:GetAttribute("At")
 		if slot:IsA("GuiObject") and typeof(units) == "Vector2" and typeof(at) == "UDim2" then
@@ -113,6 +115,7 @@ function TiltStage.layout(gui: ScreenGui, screen: Vector2): number
 			local px, py = at.X.Offset * k, at.Y.Offset * k
 			if under then
 				py = math.max(py, bar.Height - under * s)
+				low = py + (tonumber(slot:GetAttribute("Low")) or 0) * s
 			elseif side == "Left" and left > 0 then
 				px = math.max(px, left + 8)
 			elseif side == "Right" then
@@ -120,6 +123,10 @@ function TiltStage.layout(gui: ScreenGui, screen: Vector2): number
 			end
 			slot.Size = UDim2.fromOffset(units.X, units.Y)
 			slot.Position = UDim2.new(at.X.Scale, px, at.Y.Scale, py)
+			local clear = tonumber(slot:GetAttribute("Clear"))
+			if clear then
+				below[slot] = at.Y.Scale * screen.Y + py - slot.AnchorPoint.Y * units.Y * s + clear * s
+			end
 			local fit = slot:FindFirstChild("Fit")
 			if fit and fit:IsA("UIScale") then
 				fit.Scale = s
@@ -128,6 +135,9 @@ function TiltStage.layout(gui: ScreenGui, screen: Vector2): number
 				weigh(d, s)
 			end
 		end
+	end
+	for slot, line in below do
+		slot.Position += UDim2.fromOffset(0, math.max(0, low - line))
 	end
 	return k
 end

@@ -143,10 +143,11 @@ end
 -- Kit.NEON). Level, so it reads at once. Slot "Title"; `Under` = the chains' part, behind Roblox's own buttons.
 function C.title(gui: Instance, text: string, colour: string)
 	local title = C.slot(gui, "Title", Vector2.new(286, 164), Vector2.zero, UDim2.fromOffset(0, 0), 5,
-		{ Under = 62, Tilt = Vector3.new(0, 6, 0), Lean = 3, From = Vector2.new(0, -240) })
+		{ Under = 62, Low = 146, Tilt = Vector3.new(0, 6, 0), Lean = 3, From = Vector2.new(0, -240) })
 	for _, x in { 62, 222 } do
 		C.picture("Chain", title, "SignChain", C.box(x, 35, 16, 62), 1)
 		C.picture("Chain", title, "SignChain", C.box(x, -25, 16, 62), 1) -- (phones hang it lower: more chain above)
+		C.picture("Chain", title, "SignChain", C.box(x, -85, 16, 62), 1)
 	end
 	local sign = C.new("Frame", "Sign", title, C.with(C.box(142, 104, 236, 84), { ZIndex = 2 }))
 	local word = C.word("Text", sign, text, 46, C.box(118, 42, 188, 56), 3, WHITE, 0)

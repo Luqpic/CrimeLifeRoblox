@@ -58,6 +58,8 @@ Word for word in the [[90 Reference/Original Prompts/Tycoon/2026-12-23 GUI Revam
 - **Edit read back:** six `*StreetGui` disabled, no test leftovers, no script names a removed module or GUI. Camera home. Saved 04:25.
 - **Frame rate, this overloaded Mac (load 20 to 48):** city HUD 27 fps, crates menu 42 fps. Not a phone number.
 
+- **After the crew batch (saved 06:24), Galaxy A06 view, 705 x 338:** all six menus, HUD and MENU tray captured. The CREW sign cut "RECRUITED 75 / 75": now clear of it (`TiltStage` `Clear`). Chains started in mid-air on phones: one more chain on every sign. Crew page captured again on iPhone 7, iPhone 13 and PC: unchanged. No unit test covers `TiltStage`; the suites were not run again after this change.
+
 ## Not verified
 - A real phone, tablet or console; gamepad selection (injected keys cannot switch Roblox to gamepad mode; the code for it is in `UI.Panels`).
 - Captured never: busted sign, jackpot, breached screen, single recruit reveal, another player's profile and CHALLENGE CREW, a player whose country bars paid random items.
