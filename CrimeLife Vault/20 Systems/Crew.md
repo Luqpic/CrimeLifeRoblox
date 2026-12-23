@@ -296,5 +296,9 @@ Crew members take wounds, the limp, the aim penalty and the pain faces, but neve
 ## Shared door code (2026-12-23)
 Getting in and out of cars lives in `Vehicles.SeatHop` (`npcEnter`, `npcOut`), shared with the police. [[70 Batches/2026-12-23 Smoke Fade Boost Strips Tougher Cars Police Drive Up|2026-12-23 Smoke Fade Boost Strips Tougher Cars Police Drive Up]]
 
-## 3D clothes, waiting for review (2026-12-23)
-All 45 are dressed in a lab place only; nothing in the game reads it yet. One skinned mesh per member for the outer clothes, own classic shirt and trousers. Kit and ids: `Art/Crew/kit/`, `Art/Crew/ids.json`. Skills: `roblox-character-looks`. [[70 Batches/2026-12-23 Crew 3D Clothes All 45|2026-12-23 Crew 3D Clothes All 45]]. First test: [[70 Batches/2026-12-23 Crew 3D Clothing Test Thomas Shelby|2026-12-23 Crew 3D Clothing Test Thomas Shelby]]
+## 3D clothes, waiting for the second review (2026-12-23)
+75 characters are dressed in a lab place only (`Roblox Games/Crew Look Lab.rbxlx`): today's 45 and 30 newcomers. **Nothing in the game reads it yet.**
+- One skinned mesh per member holds **all** the clothes (coat, shirt front, trousers, shoes, gloves); no classic shirt or trousers. Under it only the six `BodyColors`.
+- Who wears what, the new names and the real counterpart: `Art/Crew/kit/specs.py` (`who(KEY, 'Name', of='Counterpart')`). Mesh ids: `Art/Crew/ids.json`. Pictures: `Art/Crew/Sheets/crew_1.jpg` to `crew_15.jpg`.
+- Skill: `roblox-character-looks`. Batches: [[70 Batches/2026-12-23 Crew Sharp Clothes Names And 30 Newcomers|2026-12-23 Crew Sharp Clothes Names And 30 Newcomers]], [[70 Batches/2026-12-23 Crew 3D Clothes All 45|2026-12-23 Crew 3D Clothes All 45]], [[70 Batches/2026-12-23 Crew 3D Clothing Test Thomas Shelby|2026-12-23 Crew 3D Clothing Test Thomas Shelby]].
+- **To put them in the game:** `Crew.Config.LOOKS` and `CrewService.dress` take a mesh id, body colours, `fit` and `tint` per piece (copy `wear` from `Art/Crew/kit/dress.luau`); `Config.MEMBERS` takes the new names, and the role lines that still name an original ("Dragon of Dojima"); the 30 need rarity, role, plus, minus and ability; `Crew_Test`'s "one head each, none a civilian's" goes. Keys stay, so saved rosters need no change.

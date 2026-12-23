@@ -12,6 +12,7 @@ SIZE = dict(Hand=(.984, 1.028, .316), LowerArm=(1.001, 1.002, 1.118), UpperArm=(
 # Humanoid:AddAccessory scales an accessory by the body's own scale, which for this body is not 1 (measured: x .9716, up 1.0613,
 # depth 1.0040; times look.width / height). Dividing it out here makes the worn size exactly the drawn size on every crew member.
 WORN = Vector((.97161, 1.0040, 1.06127))
+HEAD_LIFT = .66                                                        # Roblox hangs a skin's Head bone at the neck, not at the head's centre (measured in the lab 2026-12-23): hoods and masks go up by this
 def pw(t, x):                                                          # piecewise straight, slope 1 outside
     if x <= t[0][0]: return x+t[0][1]-t[0][0]
     for (p, b), (c, d) in zip(t, t[1:]):
@@ -24,7 +25,7 @@ def fit(p, w):                                                         # plain b
     m = pw([(-.004, .9955), (.397, .9715)], z) if -.004 < z < .397 else (.9955 if z <= 0 else .9715)
     return Vector((p[0]*m*(1-k)+s*(1.472+(abs(p[0])-1.5))*k, p[1], pw(BODY_Z, z)*(1-k)+pw(ARM_Z, z)*k))
 def build(key):
-    d = os.path.join(OUT, key); os.makedirs(d, exist_ok=True); K.reset(); specs.CREW[key]['make'](K); K.turn(); W, box, pos, place = K.pack()
+    d = os.path.join(OUT, key); os.makedirs(d, exist_ok=True); K.reset(); specs.CREW[key]['make'](K); K.under(specs.CREW[key]); K.turn(); W, box, pos, place = K.pack()
     bpy.ops.wm.read_factory_settings(use_empty=True); bpy.ops.import_scene.fbx(filepath=os.path.join(HERE, '../templates/blocky/b.fbx'))
     me = bpy.data.meshes.new(key); me.from_pydata([fit(p, w) for p, w in zip(K.V, K.WGT)], [], K.F); ul = me.uv_layers.new(name='UVMap'); i = 0
     for uv, n in zip(K.UVS, K.ISL):
@@ -62,7 +63,8 @@ def export(key):
     ob.data.materials.clear()
     if MODE == '--shape':
         isl = json.load(open(os.path.join(d, 'uv.json')))['names']; at = ob.data.attributes['island'].data; import re
-        for n in isl: c = sp['cloth'].get(n) or sp['cloth'].get(re.sub('[FB]$', '', n)) or ('', (120, 120, 126)); ob.data.materials.append(mat(n, c[1]))
+        cl = {**specs.under(sp), **sp['cloth']}
+        for n in isl: c = cl.get(n) or cl.get(re.sub('[FBLR]$', '', n)) or ('', (120, 120, 126)); ob.data.materials.append(mat(n, c[1]))
         for p in ob.data.polygons: p.material_index = at[p.index].value
         preview(key, d, ob, sp); print('SHAPE', key, flush=True); return
     ob.data.materials.append(mat(key, (255, 255, 255), os.path.join(d, 'color.png'))); preview(key, d, ob, sp)
@@ -74,19 +76,21 @@ def export(key):
         if b.name not in keep: arm.data.edit_bones.remove(b); continue
         h, t = mw@b.head, mw@b.tail; b.head = mi@un(h); b.tail = mi@(un(h)+t-h)
     bpy.ops.object.mode_set(mode='OBJECT'); arm.animation_data_clear()
-    for v in ob.data.vertices: v.co = un(v.co)
+    hd = ob.vertex_groups.get('Head')
+    for v in ob.data.vertices:
+        if hd and any(g.group == hd.index for g in v.groups): v.co.z += HEAD_LIFT
+        v.co = un(v.co)
     for x in list(bpy.data.actions): bpy.data.actions.remove(x)
     f = os.path.join(d, key+'.fbx'); bpy.ops.export_scene.fbx(filepath=f, apply_scale_options='FBX_SCALE_UNITS', object_types={'ARMATURE', 'MESH'}, add_leaf_bones=False, bake_anim=False, path_mode='COPY', embed_textures=True, mesh_smooth_type='FACE', use_mesh_modifiers=False)
     print('EXPORTED', key, os.path.getsize(f)//1024, 'KB', flush=True)
-def preview(key, d, ob, sp):                                           # the body as blocks in the classic clothes' colours, just to judge the shape
-    sc = bpy.context.scene; skin, pants, shoe = mat('s', sp.get('tone', (224, 172, 136))), mat('p', sp['pants']['c']), mat('b', sp['pants'].get('shoe', (30, 28, 28))); arms = sp['shirt'].get('arms', []); top = sp['shirt'].get('top')
+def preview(key, d, ob, sp):                                           # with the body as plain blocks in its own colours
+    sc = bpy.context.scene; tone = specs.body(sp); K = {}
     for o in list(bpy.data.objects):
         if o.type == 'MESH' and o is not ob: bpy.data.objects.remove(o)
     for part, (x, z) in AT.items():
         for s in ((1, -1) if x else (1,)):
             me = bpy.data.meshes.new(part); bm = bmesh.new(); bmesh.ops.create_cube(bm, size=1); bmesh.ops.scale(bm, verts=bm.verts, vec=SIZE[part]); bm.to_mesh(me); bm.free(); o = bpy.data.objects.new(part, me); o.location = (s*x, 0, 1.197+z); sc.collection.objects.link(o)
-            row = {'UpperArm': 20, 'LowerArm': 84}.get(part); c = next((c for r, c in arms if row and row < r), None) if row else None
-            me.materials.append(shoe if part == 'Foot' else pants if 'Leg' in part or part == 'LowerTorso' else mat('t', top) if part == 'UpperTorso' and top else mat('a', c) if c else skin)
+            c = tone['Head' if part == 'Head' else 'Torso' if not x else ('Left' if s > 0 else 'Right')+('Leg' if 'Leg' in part or part == 'Foot' else 'Arm')]; K[c] = K.get(c) or mat('b', c); me.materials.append(K[c])
     sc.render.engine = 'BLENDER_EEVEE'; sc.eevee.taa_render_samples = 8; sc.world = bpy.data.worlds.new('w'); sc.world.use_nodes = True; bg = sc.world.node_tree.nodes['Background'].inputs; bg[0].default_value = (.36, .4, .45, 1); bg[1].default_value = 1.1
     for rot, e in (((50, 0, 35), 3.0), ((60, 0, 215), 1.6)):
         l = bpy.data.lights.new('s', 'SUN'); l.energy = e; o = bpy.data.objects.new('s', l); o.rotation_euler = [math.radians(x) for x in rot]; sc.collection.objects.link(o)

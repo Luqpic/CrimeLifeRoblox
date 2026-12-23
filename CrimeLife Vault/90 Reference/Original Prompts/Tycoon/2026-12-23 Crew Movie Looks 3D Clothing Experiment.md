@@ -48,3 +48,13 @@ Their fixes: brush size in pixels, uneven pressure, broken edges; connected plan
 ## Third message (2026-12-23, verbatim)
 
 > You can use subagents for this session for more effective output
+
+## Fourth message, the review (2026-12-23, verbatim)
+
+> - Find a workaround to improve the blurry clothes, maybe can use google flow. Or any other method for textures or can use blender
+> - For the names, I still want some reference to their real counterparts but just subtle hints only
+> - Trevor has different color for his hair and beard, I don't liek that. Change it and check for other characters too
+> - Grive has his hat floating and not touching his scalp, fix this anc check for other characters
+> - Eye patch dude doesn't even havehsi eye patch aligned with his eyes
+> - Not a big fan of joker because you can see his original skin color with his face bit on it covered with teh joker mask, just make his face white
+> - I love these characters, I want you to brainstorm, find 30 more characters and  build them. Use the same pipeline as well thatwe just did.

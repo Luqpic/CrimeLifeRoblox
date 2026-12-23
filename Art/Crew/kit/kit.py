@@ -169,7 +169,7 @@ def ring(cx, hx, hy, z, r=.14, k=4):
 def sleeves(end=.36, loose=0.0, name='sleeve', flare=0.0, rib=False, two=False):
     base = [(2.0, .55, .555), (1.75, .575, .58), (1.4, .565, .57), (1.16, .555, .56), (1.03, .56, .565), (.9, .55, .56), (.6, .56, .565), (.36, .575, .575)]
     for s, side in ((1, 'Left'), (-1, 'Right')):
-        w = w_arm(side); n = name+(side[0] if two else ''); prof = [(2.075, .36, .36, .1), (2.065, .47, .47, .13)]
+        w = w_arm(side); n = name+(side[0] if two else ''); prof = [(2.085, .38, .38, .1), (2.075, .505, .505, .12)]   # above the arm's square top corner
         for z, a, b in base:
             if z < end-1e-6: break
             k = loose*(1 if z < 1.9 else .3)+flare*max(0, (1.7-z)/(1.7-end)); prof.append((z, a+k, b+k, .14))
@@ -186,9 +186,9 @@ def sleeves(end=.36, loose=0.0, name='sleeve', flare=0.0, rib=False, two=False):
         z, a, b, r = prof[-1]; mk = lambda h, k, zz: [(s*x, y, q) for x, y, q in ring(1.505, h, k, zz, .12)]
         grid([mk(a, b, z), mk(.507, .507, z+.02)], w, 'hem', 'down')
     DENS.update(sleevetop=.8, hem=.5)
-def cuff(z0, z1, out, name, inner=None):                               # a band round the wrist or arm: shirt cuff, turned back coat cuff, glove rim, roll
-    for s, side in ((1, 'Left'), (-1, 'Right')):
-        mk = lambda h, z: [(s*x, y, q) for x, y, q in ring(1.505, h, h, z, .13)]; a = inner or .505
+def cuff(z0, z1, out, name, inner=None, sides=((1, 'Left'), (-1, 'Right'))):                               # a band round the wrist or arm: shirt cuff, turned back coat cuff, glove rim, roll
+    for s, side in sides:
+        mk = lambda h, z: [(s*x, y, q) for x, y, q in ring(1.505, h, h, z, min(.13, max(.02, (out-.508)/.293)))]; a = inner or .505   # the arm's square corner stays inside
         grid([mk(a, z0-.004), mk(out, z0), mk(out, z1), mk(a, z1+.004)], w_arm(side), name, lambda c, s=s: Vector((c.x-s*1.505, c.y, 0)))
     DENS.setdefault(name, .7)
 
@@ -311,10 +311,85 @@ def leafs(spots, name='leaf', size=.17, y=None, w=w_body):              # spots:
         slab([(p*size*ca-q*size*sa, p*size*sa+q*size*ca) for p, q in o], lambda p, q, h: (x+p, (c.yf(z+q)-h-.02) if fr else (tab(c.back, z+q)+h+.02), z+q), w, name, .035, .012, 'front' if fr else (lambda c: Vector((0, 1, 0))))
     DENS[name] = 1.2
 
+w_head = lambda p: {'Head': 1.0}
+def hood_up(name='hood', rx=.71):                                       # a hood worn up, open at the face; moves with the head
+    A = [(.80, 2.02), (.98, 2.24), (1, 2.72), (.88, 3.06), (.50, 3.23), (0, 3.27)]; arc = lambda k, y, dz=-.08: [(x*rx*k*sx, y, 2.62+(z-2.62)*(k if z > 2.62 else 1)+dz) for sx, pts in ((-1, A), (1, A[-2::-1])) for x, z in pts]
+    grid([arc(.95, -.50), arc(.965, -.63), arc(1, -.61), arc(1.03, -.30), arc(1.03, .20), arc(1.0, .50), arc(.88, .72), arc(.50, .80), arc(0, .81)], w_head, name, lambda c: c-Vector((0, 0, 2.6)))
+    grid([arc(.95, -.50), arc(.95, .1)], w_head, 'lining', lambda c: Vector((0, 0, 2.6))-c); DENS.setdefault('lining', .5); DENS[name] = .9
+def gloves(name='glove', z=.52):                                         # whole gloves on bare arms
+    for s, side in ((1, 'Left'), (-1, 'Right')):
+        mk = lambda h, q, r=.05: [(s*x, y, k) for x, y, k in ring(1.505, h, h, q, r)]; look = lambda c, s=s: Vector((c.x-s*1.505, c.y, 0)); w = lambda p, side=side: {side+'Hand': 1.0}
+        grid([mk(.505, z), mk(.545, z-.005), mk(.535, .30)], w_arm(side), name, look); grid([mk(.505, .30), mk(.530, .295), mk(.528, .03), mk(.52, -.02)], w, name, look); g = group('down'); c = mk(.52, -.02)[:-1]; face([vert(p, w) for p in c], [(p[0]*s-1.5, p[1]) for p in c], 'glovepalm', g)
+def split(*names):                                                     # mirrored pieces share one island; this gives the left one its own (nameL)
+    for i, f in enumerate(F):
+        if ISL[i] in names and sum(V[k].x for k in f) > 0: DENS[ISL[i]+'L'] = DENS.get(ISL[i], 1); ISL[i] += 'L'
+def backpack(z0=.55, z1=1.62, x=.52, deep=.38, name='pack'):
+    slab([(-x, z0), (x, z0), (x, z1-.12), (x-.14, z1), (-x+.14, z1), (-x, z1-.12)], lambda a, b, h: (a, .54+h, b), w_top, name, deep, .07, 'back')
+    slab([(-x+.08, z0+.08), (x-.08, z0+.08), (x-.08, z0+.50), (-x+.08, z0+.50)], lambda a, b, h: (a, .54+deep-.01+h, b), w_top, name, .10, .03, 'back')
+    for s in (1, -1): slab([(.46, 2.0), (.60, 2.0), (.60, .8), (.46, .8)], lambda a, b, h: (s*a, -.56-h, b), w_top, 'packstrap', .035, .012)
+def stick(a, b, r, name, w=w_top, sides=6): tube([Vector(a).lerp(Vector(b), i/3) for i in range(4)], r, w, name, sides)
+def epaulettes(name='flap'):
+    for s in (1, -1): slab([(.60, -.13), (.96, -.13), (.96, .13), (.60, .13)], lambda a, b, h: (s*a, b, 2.075+h), w_top, name, .035, .012, 'up')
+def thighholsters(name='holster'):                                     # two straps and a holster on the outside of each thigh
+    for s, side in ((1, 'Left'), (-1, 'Right')):
+        look = lambda c, s=s: Vector((c.x-s*.507, c.y, 0)); w = w_leg(side)
+        for z in (-.52, -.80): grid([legring(s, a, b, q, .10) for a, b, q in ((.50, .50, z+.05), (.545, .56, z+.045), (.545, .56, z-.045), (.50, .50, z-.05))], w, name, look)
+        slab([(-.19, -.22), (.19, -.22), (.17, -.94), (0, -1.0), (-.17, -.94)], lambda a, b, h, s=s: (s*(1.03+h), a, b), w, name, .16, .04, lambda c, s=s: Vector((s, 0, 0)))
+    DENS[name] = 1.1
+def scar():                                                            # Two-Face: the burnt half, laid over the left half of the head
+    xs = (0, .15, .30, .42, .52, .592, .61, .61); ys = (-.602, -.602, -.60, -.585, -.535, -.44, -.25, .05); zs = (3.10, 3.0, 2.8, 2.6, 2.4, 2.2, 2.08, 2.02); u = (0, .15, .30, .425, .54, .66, .85, 1.15)
+    pull = lambda z: 1-.16*smooth(2.95, 3.12, z)-.16*smooth(2.18, 2.02, z); grid([[(x*pull(z), y*pull(z), z) for x, y in zip(xs, ys)] for z in zs], w_head, 'scar', 'out', [[(a, z) for a in u] for z in zs]); DENS['scar'] = 1.5
+
+# ---------- the under layer: trousers, shoes, shirt front (no classic clothes: Roblox bakes those down to a blur) ----------
+def w_leg(side):
+    def f(p):
+        k = smooth(-1.14, -.92, p[2]); return {side+'UpperLeg': k, side+'LowerLeg': 1-k}
+    return f
+w_foot = lambda side: (lambda p: {side+'Foot': 1.0})
+def legring(s, hx, hy, z, r=.05, front=0.0, cx=.507):                  # starts behind on the inside, so the seam is hidden; then front, outside, back. r: hx-.293r must pass .5, or the leg's square corner shows
+    q = ring(cx, hx, hy, z, r, 3)[:-1]; q = q[8:]+q[:8]; return [(s*x, y-(front if y < -.2 else 0), b) for x, y, b in q+q[:1]]
+def legtube(prof, name, wf, two=False, lip=True, r=.05):                      # prof: (z, half width, half depth[, toe]); u = 0 on the front crease, .98 on the outer seam
+    for s, side in ((1, 'Left'), (-1, 'Right')):
+        rows = [legring(s, p[1], p[2], p[0], r, front=p[3] if len(p) > 3 else 0) for p in prof]; us = []
+        for q in rows:
+            d = [0]
+            for i in range(len(q)-1): d.append(d[-1]+(Vector(q[i+1])-Vector(q[i])).length)
+            us.append([x-(d[3]+d[4])/2 for x in d])
+        look = lambda c, s=s: Vector((c.x-s*.507, c.y, 0)); grid(rows, wf(side), name+(side[0] if two else ''), look, [[(u, p[0]) for u in us[r]] for r, p in enumerate(prof)])
+        if lip: z, a, b = prof[-1][:3]; grid([legring(s, a, b, z), legring(s, .503, .503, z+.02)], wf(side), 'hem', 'down')
+def trousers(low=-1.66, two=False, flare=.0, short=False, loose=.0):
+    c = Cut('tight', half=[(.42, 1.0), (-.06, 1.006)], front=[(.42, .512), (-.06, .518)], back=[(.42, .512), (-.06, .518)], hem=-.06, top=.42); shell(c, 'hip', shoulders=False, edges=False, w=w_hip)
+    prof = [(.04, .495, .50), (-.06, .500, .516), (-.5, .506+loose, .522+loose), (-.94, .510+loose, .526+loose), (-1.04, .511+loose, .527+loose), (-1.14, .511+loose, .527+loose), (-1.42, .514+loose, .530+loose)]
+    prof = [p for p in prof if p[0] > low+.06]+[(low, .518+loose+flare, .534+loose+flare)]; legtube(prof, 'leg', w_leg, two)
+    DENS.update(hem=.5)
+def shoes(boot=None):                                                  # boot: height of the shaft's top; a low shoe ends under the trouser hem
+    legtube([(-1.60, .505, .508), (-1.70, .510, .520), (-1.80, .516, .530, .05), (-1.905, .520, .536, .07)], 'shoe', w_foot, lip=False)
+    legtube([(-1.895, .515, .53, .06), (-1.90, .545, .56, .09), (-1.985, .545, .56, .09), (-2.025, .53, .545, .08)], 'sole', w_foot)
+    for s, side in ((1, 'Left'), (-1, 'Right')): c = legring(s, .53, .545, -2.025, front=.08)[:-1]; w = w_foot(side); face([vert(p, w) for p in c], [(abs(p[0]), p[1]) for p in c], 'solebase', group('down')) # seen from behind on every step
+    if boot: legtube([(boot, .505, .508), (boot, .538, .552), (boot-.07, .540, .554)]+[(z, .532, .546) for z in (-.94, -1.04, -1.14) if z < boot-.12]+[(-1.60, .528, .542), (-1.72, .522, .534)], 'shaft', w_leg, lip=False)
+    DENS.update(sole=.6, shoe=1.1, solebase=.3)
+def chest(neck=None, name='under', wide=.80, low=.36):                 # the shirt in the opening of a coat; neck: bare V (half width at the top, depth)
+    w, d = neck or (0, 1); e = lambda z: w*max(0, 1-(2.0-z)/d); zs = sorted({2.0, 1.7, 1.35, 1.0, .68, low}|({2-d, 2-d/2} if neck else set()), reverse=True)
+    y = lambda x, z: -.509-.012*math.cos(min(1, abs(x)/wide)*math.pi/2)
+    for s in (1, -1): rows = [[(s*lerp(e(z), wide, i/3), y(lerp(e(z), wide, i/3), z), z) for i in range(4)] for z in zs]; grid(rows, w_body, name, 'front', [[(q[0], q[2]) for q in r] for r in rows])
+def under(sp):                                                         # after make: everything the classic shirt and trousers used to be
+    q, t, coat = sp['pants'], sp['shirt'], sp['cloth'].get('coat', ('', None))[1]; boot = q.get('boot', 104); H = lambda r: min(-r/64, -1.12) if r is boot else -r/64 # a boot ends under the knee: across the joint it tears
+    cover = min([p[2] for i, p in zip(ISL, F) for p in [V[k] for k in p] if i.startswith('sleeve') and i != 'sleevetop'], default=2.1)
+    trousers(H(q['short']) if q.get('short') else H(boot)-.05 if boot < 100 else -1.66, 'c2' in q, q.get('flare', .04 if q.get('short') else 0), loose=q.get('loose', 0))
+    shoes(H(boot) if boot < 100 else None)
+    if q.get('sock'): legtube([(H(q['sock'][0]), .505, .505), (H(q['sock'][0]), .512, .514), (-1.04, .512, .514), (-1.62, .511, .513)] if q['sock'][0] < 66 else [(H(q['sock'][0]), .505, .505), (H(q['sock'][0]), .512, .514), (-1.62, .511, .513)], 'sock', w_leg, lip=False, r=.05)
+    if (t.get('top') and t['top'] != coat) or t.get('draw') or t.get('show'): chest(t.get('neck') if t.get('top') else None)
+    y = 0
+    for r, c in t.get('arms', []):                                     # a shirt's long sleeve or a long glove below a short 3D sleeve
+        z0, z1 = 2-y/64, 2-r/64
+        if c and z1 < cover-.12: cuff(min(z0, cover+.12), z1, .532, 'arm')
+        y = r
+    DENS['arm'] = .9
+
 # ---------- finishing ----------
 def outward(look, c):
     if callable(look): return look(c)
-    return {'front': Vector((0, -1, 0)), 'up': Vector((0, 0, 1)), 'down': Vector((0, 0, -1)), 'mid': Vector((-c.x, 0, 0)), 'in': -Vector((c.x, c.y, .25)), 'out': Vector((c.x, c.y, .25))}[look]
+    return {'front': Vector((0, -1, 0)), 'up': Vector((0, 0, 1)), 'down': Vector((0, 0, -1)), 'back': Vector((0, 1, 0)), 'mid': Vector((-c.x, 0, 0)), 'in': -Vector((c.x, c.y, .25)), 'out': Vector((c.x, c.y, .25))}[look]
 def turn():                                                            # every group faces the way it was made to look: area-weighted vote
     vote = {}
     for f, g in zip(F, GRP):

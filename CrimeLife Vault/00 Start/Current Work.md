@@ -14,9 +14,10 @@ Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-23 Crew Movie L
 - [x] 1 to 3. Built, dressed, compared, run in Play: [[70 Batches/2026-12-23 Crew 3D Clothing Test Thomas Shelby|batch note]] (ids, fits, pipeline). `Art/Crew/Sheets/thomas_first_test.jpg`. **Verdict: 3D for everyone; faces may repeat.**
 - [x] 4. Thomas: neck gap at the collar and coat tails fixed.
 - [x] 5. One clothing kit (`Art/Crew/kit/`) and a spec per character; costumes checked against photos.
-- [x] 6. All 45 dressed in the Crew Look Lab, before and after sheets (`Art/Crew/Sheets/crew_1.jpg` to `crew_9.jpg`): [[70 Batches/2026-12-23 Crew 3D Clothes All 45|2026-12-23 Crew 3D Clothes All 45]]. **STOPPED for the developer's review; the main game only after it.**
+- [x] 6. All 45 dressed in the Crew Look Lab, before and after sheets (`Art/Crew/Sheets/crew_1.jpg` to `crew_9.jpg`): [[70 Batches/2026-12-23 Crew 3D Clothes All 45|2026-12-23 Crew 3D Clothes All 45]].
 - [x] 7. The pipeline saved as a project skill: `roblox-character-looks`.
-- [ ] 8. After the review: into `Crew.Config.LOOKS` and `CrewService.dress` in the main place, then guns, cars, busts, ragdoll and a phone.
+- [x] 8. The developer's review (seven points): sharp clothes, hint names, hair and beard one colour, hats on the scalp, the eye patch, the Joker's white face, 30 newcomers. All 75 in the lab: [[70 Batches/2026-12-23 Crew Sharp Clothes Names And 30 Newcomers|2026-12-23 Crew Sharp Clothes Names And 30 Newcomers]].
+- [ ] 9. **STOPPED for the second review.** Then all 75 into the game (what it takes: [[Crew]], last section), when no other chat works in the main place; then guns, cars, busts, ragdoll and a phone.
 
 ## Request (2026-12-23, evening): car prices, gold bar, sharpen the flow, stress test for loopholes. DONE
 Batch: [[70 Batches/2026-12-23 Tycoon Stress Test Car Prices Gold Bar|2026-12-23 Tycoon Stress Test Car Prices Gold Bar]].

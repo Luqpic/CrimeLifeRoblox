@@ -205,6 +205,13 @@ The Explosion sheet (115996111330046) never loaded, while the six sheets uploade
 - To raise a hair or hat, move its attachment **down**.
 - Classic templates: paint about 12 px past every face, or thin skin-coloured lines show at the edges from afar.
 - `ContentProvider:PreloadAsync` reports Failure for shirts and trousers that show fine. [[70 Batches/2026-12-23 Crew 3D Clothes All 45|2026-12-23 Crew 3D Clothes All 45]]
+- **Blurry clothes:** a classic shirt or trousers has 64 px per stud and is baked down again on the character; nothing painted on it gets sharp. Put trousers, shoes and shirt front in the skinned mesh. [[70 Batches/2026-12-23 Crew Sharp Clothes Names And 30 Newcomers|2026-12-23 Crew Sharp Clothes Names And 30 Newcomers]]
+- **A character's body part ignores its own `Color`:** only the `BodyColors` object is drawn.
+- **The `Head` bone of a skin hangs at the neck**, .66 below where the mesh was built: lift head pieces (hood, face scar) by .66 at export.
+- **An accessory's forward and back offset can be reversed** from one Creator Store piece to the next: look from behind after every move, or a head goes bald at the back.
+- **A mask sold as a Hat in a Face slot is left out without an error** ("1 of 2 accessories"): check the item's `AssetTypeId`.
+- Mesh shoes need a closing face under the sole, .025 below the foot, or the leg's colour flashes at every step; a boot shaft that crosses the knee tears when the leg bends. The body's corners are square: a tube of half width h and corner radius r shows the leg's colour at the corner unless h - .293 r is above .5. [[70 Batches/2026-12-23 Crew Sharp Clothes Names And 30 Newcomers|2026-12-23 Crew Sharp Clothes Names And 30 Newcomers]]
+- A mesh whose picture failed to load stays grey after uploading it again: Roblox gives an identical picture file the same id. Change one pixel of the texture, export and upload again. Check a whole set with `ContentProvider:PreloadAsync(ids, function(id, status) end)`; grey for some seconds after stopping Play is only loading.
 
 ## Headless Blender can empty an add-on's library (2026-12-23)
 - **Symptom:** after `blender --background --factory-startup` runs, the installed add-on `roblox_animations_importer_exporter` had lost its unpacked Python library (`extensions/.local/.../backports`).
