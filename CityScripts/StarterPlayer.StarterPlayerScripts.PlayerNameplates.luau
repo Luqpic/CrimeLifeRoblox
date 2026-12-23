@@ -38,12 +38,12 @@ local localPlayer = Players.LocalPlayer
 
 -- Figma "EnemyGUI - Billboard" -- the same treatment a character's overhead readout gets there,
 -- reused so players and NPCs read as one system.
-local PANEL_DEEP = Color3.fromHex("0E1016")
-local LINE = Color3.fromHex("2A2F3C")
+local PANEL_DEEP = Color3.fromRGB(11, 10, 23) -- comic ink (2026-12-23): the track and its rim
+local LINE = PANEL_DEEP
 local DANGER = Color3.fromHex("FF4B4B")
 local WHITE = Color3.fromHex("FFFFFF")
-local DISPLAY = Font.fromName("Montserrat", Enum.FontWeight.Heavy)
-local BODY_STRONG = Font.fromName("RobotoCondensed", Enum.FontWeight.SemiBold)
+local DISPLAY = Font.new("rbxasset://fonts/families/LuckiestGuy.json")
+local BODY_STRONG = DISPLAY
 
 local PROMPT_DISTANCE = 12
 
@@ -90,8 +90,8 @@ local function buildNameplate(character: Model, humanoid: Humanoid, player: Play
 	rankLabel.BackgroundTransparency = 1
 	rankLabel.FontFace = BODY_STRONG
 	rankLabel.TextScaled = true
-	rankLabel.TextStrokeColor3 = Color3.new(0, 0, 0)
-	rankLabel.TextStrokeTransparency = 0.1
+	rankLabel.TextStrokeColor3 = PANEL_DEEP
+	rankLabel.TextStrokeTransparency = 0
 	rankLabel.Parent = billboard
 
 	local function refreshRank()
@@ -118,8 +118,8 @@ local function buildNameplate(character: Model, humanoid: Humanoid, player: Play
 	nameLabel.TextScaled = true
 	-- The Figma plate carries a hard drop shadow; a text stroke is the closest native equivalent and
 	-- is what keeps the name readable against a bright skybox.
-	nameLabel.TextStrokeColor3 = Color3.new(0, 0, 0)
-	nameLabel.TextStrokeTransparency = 0.1
+	nameLabel.TextStrokeColor3 = PANEL_DEEP
+	nameLabel.TextStrokeTransparency = 0
 	nameLabel.Parent = billboard
 
 	local track = Instance.new("Frame")
@@ -136,7 +136,7 @@ local function buildNameplate(character: Model, humanoid: Humanoid, player: Play
 	trackCorner.Parent = track
 	local trackStroke = Instance.new("UIStroke")
 	trackStroke.Color = LINE
-	trackStroke.Thickness = 1
+	trackStroke.Thickness = 2
 	trackStroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
 	trackStroke.Parent = track
 

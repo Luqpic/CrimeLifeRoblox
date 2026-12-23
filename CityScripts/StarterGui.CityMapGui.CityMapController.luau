@@ -543,7 +543,7 @@ local function placeMinimap()
 	-- on screen, square or round (the old 2 px grey stroke read as no outline)
 	local rim = mini:FindFirstChildOfClass("UIStroke")
 	if rim then
-		rim.Color = Kit.OUTLINE
+		rim.Color = Color3.fromRGB(11, 10, 23) -- the comic ink (2026-12-23)
 		rim.Transparency = 0
 		rim.Thickness = Kit.SLICE_SCALE * 20 * Kit.hudScale() / math.max(miniScale.Scale, 0.05)
 	end
@@ -683,7 +683,7 @@ RunService.RenderStepped:Connect(function()
 		name.TextColor3 = if tipped then C.accent else Color3.new(1, 1, 1)
 		stateLabel.TextColor3 = STATE_COLOR[state] or C.accent
 		local distance = entry.row:FindFirstChild("Distance") :: TextLabel
-		distance.Text = string.format("%d studs", math.floor(MapMath.flat(entry.anchor.Position, position)))
+		distance.Text = string.format("%d STUDS", math.floor(MapMath.flat(entry.anchor.Position, position)))
 		if route and route.id == "robbery:" .. entry.name and edge.Visible then
 			local edgeImage = edge:FindFirstChild("StatusImage", true)
 			if not edgeImage then
@@ -707,6 +707,6 @@ RunService.RenderStepped:Connect(function()
 			pins.mini.Position = fraction(at)
 		end
 	end
-	friendsChip.Text = `Friends  {here}`
+	friendsChip.Text = `FRIENDS  {here}`
 end)
 

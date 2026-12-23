@@ -92,6 +92,12 @@ local NIGHT: Look = {
 	AtmColor = rgb(150, 72, 168), Decay = rgb(22, 16, 62), Tint = rgb(255, 242, 252), Saturation = 0.12, Contrast = 0.22,
 	Bloom = 0.9, BloomSize = 24, BloomThreshold = 0.95, Rays = 0, Cover = 0.6, CloudColor = rgb(132, 86, 200),
 }
+-- (2026-12-24, developer: "clean ... easily readable") the comic menus' own light (UI.StreetSet), the same at any hour and
+-- in any weather: a bright neutral room, white paper, soft contrast; each stage's lamps do the rest
+local STUDIO: Look = table.clone(NOON :: any) :: any
+STUDIO.Brightness, STUDIO.Exposure, STUDIO.Outdoor, STUDIO.Ambient = 1, 0.3, rgb(165, 162, 172), rgb(165, 162, 172)
+STUDIO.Tint, STUDIO.Saturation, STUDIO.Contrast = rgb(255, 255, 255), 0.04, 0.06
+STUDIO.Bloom, STUDIO.Diffuse, STUDIO.Specular = 0.25, 0, 0.3
 -- { clock, look }, in order round the day
 local KEYS: { { any } } = {
 	{ 0, NIGHT }, { 4.8, NIGHT }, { 5.6, BLUE }, { 6.6, GOLDEN }, { 8.5, MORNING }, { 12, NOON }, { 15.5, MORNING },
@@ -271,11 +277,13 @@ end
 
 -- The clock in the top bar ------------------------------------------------------------------------------------------
 local player = Players.LocalPlayer
-local gui = player:WaitForChild("PlayerGui"):WaitForChild("DayClock", 30) :: ScreenGui?
-local pill = gui and gui:FindFirstChild("Pill") :: Frame?
-local timeLabel = pill and pill:FindFirstChild("Time") :: TextLabel?
-local sunIcon = pill and pill:FindFirstChild("Sun") :: ImageLabel?
-local moonIcon = pill and pill:FindFirstChild("Moon") :: ImageLabel?
+local timeLabel: TextLabel?, sunIcon: ImageLabel?, moonIcon: ImageLabel? = nil, nil, nil
+-- (2026-12-24: beside the loop and without a time limit: a join slower than 30 s left the clock standing for good)
+task.spawn(function()
+	local pill = player:WaitForChild("PlayerGui"):WaitForChild("DayClock"):WaitForChild("Pill")
+	sunIcon, moonIcon = pill:WaitForChild("Sun") :: ImageLabel, pill:WaitForChild("Moon") :: ImageLabel
+	timeLabel = pill:WaitForChild("Time") :: TextLabel
+end)
 local shownText = ""
 
 -- Loop --------------------------------------------------------------------------------------------------------------
@@ -294,7 +302,7 @@ RunService.RenderStepped:Connect(function(frameDt)
 	local clock = DayCycle.clockAt(Workspace:GetServerTimeNow(), Workspace:GetAttribute("DayOffset") or 0)
 	local wantRain = if Workspace:GetAttribute("Weather") == "Rain" then 1 else 0
 	rain += math.clamp(wantRain - rain, -dt / 6, dt / 6)
-	apply(rained(lookAt(clock), rain), clock)
+	apply(if (Lighting:GetAttribute("Streets") or 0) > 0 then STUDIO else rained(lookAt(clock), rain), clock)
 	local on = DayCycle.lampsOn(clock)
 	if on ~= lampsLit then
 		setLamps(on)

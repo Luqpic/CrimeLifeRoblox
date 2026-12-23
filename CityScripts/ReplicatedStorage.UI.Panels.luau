@@ -44,6 +44,9 @@ local HUD: { [string]: { except: { [string]: boolean }? } } = {
 	HudFeaturedGui = {}, -- (UI 2.1, 2026-12-20: the featured-pass ticket and the owned perks)
 	TycoonKitGui = {}, -- (2026-12-23: what comes along when you leave the base, TycoonGoods)
 	TycoonHudGui = {}, -- (2026-12-23: the tycoon's NEXT card, TycoonClient)
+	DayClock = {}, -- (2026-12-23: it covered the crate screen's title; a menu shows no clock)
+	GarageGui = {}, -- (2026-12-23: the drive HUD, its touch buttons and the placing bar lay over an open menu)
+	ContextActionGui = {}, -- (2026-12-24: Roblox's own touch buttons, the dodge roll: it lay over every menu on a phone)
 	TopBarGui = {}, -- (UI 2.2, 2026-12-20: STORE, WEAPONS, CRATES in Roblox's top bar row, HudTouchLayout)
 }
 local HUD_OUT = TweenInfo.new(0.24, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
@@ -182,14 +185,23 @@ local function setHudHidden(hidden: boolean)
 		return
 	end
 	-- everything that went away comes back, whatever GUI it is in now
+	local moves: { Tween } = {}
 	for o, piece in pieces do
 		if o.Parent then
-			TweenService:Create(o, HUD_IN, { Position = piece.rest }):Play()
+			local move = TweenService:Create(o, HUD_IN, { Position = piece.rest })
+			move:Play()
+			table.insert(moves, move)
 			Transitions.fade(o, 0, HUD_IN.Time)
 			o.Interactable = true
 		end
 	end
 	task.delay(HUD_IN.Time, function()
+		-- (2026-12-24: a slow frame leaves the pieces on their way after the time is over; where they are then is no rest)
+		for _, move in moves do
+			while generation == hudGeneration and (move.PlaybackState == Enum.PlaybackState.Playing or move.PlaybackState == Enum.PlaybackState.Begin) do
+				task.wait()
+			end
+		end
 		if generation == hudGeneration then
 			table.clear(pieces)
 			hudAway = false
@@ -227,6 +239,7 @@ end
 local MENUS = {
 	Store = true, WeaponaryShop = true, Crates = true, Garage = true, PlayerCard = true, QuestLog = true,
 	CityMap = true, DuffelUpgrade = true, Admin = true, AdminPanel = true,
+	Crew = true, -- (a full screen since 2026-12-23)
 }
 local controls: any = nil
 local function getControls(): any
@@ -301,8 +314,8 @@ local GuiService = game:GetService("GuiService")
 local ContextActionService = game:GetService("ContextActionService")
 local UserInputService = game:GetService("UserInputService")
 local WINDOW_GUIS = {
-	Store = "StoreGui", WeaponaryShop = "WeaponaryShopGui", Crates = "CrateGui", Garage = "GarageGui",
-	PlayerCard = "PlayerCardGui", CityMap = "CityMapGui", Crew = "CrewGui", Settings = "SettingsGui",
+	Store = "StoreStreetGui", WeaponaryShop = "WeaponStreetGui", Crates = "CrateGui", Garage = "GarageStreetGui",
+	PlayerCard = "ProfileStreetGui", CityMap = "CityMapGui", Crew = "CrewStreetGui", Settings = "SettingsGui",
 	AdminPanel = "AdminPanelGui", Admin = "AdminPanelGui", DuffelUpgrade = "DuffelUpgradeGui", Lockpick = "LockpickGui",
 	HackCode = "HackCodeGui", WordScramble = "WordScrambleGui", SafeCode = "HeistModals", CasinoJackpot = "CasinoJackpot",
 	Dialogue = "NpcChatGui",

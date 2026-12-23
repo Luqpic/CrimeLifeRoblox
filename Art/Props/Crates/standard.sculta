@@ -1,0 +1,38 @@
+# Loot crate, Standard: a wooden crate with steel straps and a yellow padlock. Measured from ref/standard_from_picture.png
+# with a fitted camera. Units: studs. X across, -Y the lock's side, Z up from the ground; origin in the footprint's middle.
+# Body_* and Lid_* solids overlap a little and share no face plane; crates.py chamfers and unions them into Body and Lid.
+seam = 2.93
+# a (y, z) profile pushed along X
+def prof(p, x0, x1) = extrude2d(p, x0, x1) | rot(90, 0, 90)
+
+# ---- Body: planks 0.13 behind the posts, an open box with thick walls
+_cav = box(3.52, 3.0, 4, at=(0, 0, 2.3))
+_cav2 = box(3.56, 3.04, 4, at=(0, 0, 2.3))
+_over = box(6, 6, 2, at=(0, 0, 3.90))
+Body_planks = box(4.18, 3.66, 2.87, at=(0, 0, 1.465)) | cut(_cav)
+Body_posts = box(0.74, 0.66, 3.4, at=[(-1.85, -1.63, 1.7), (1.85, -1.63, 1.7), (-1.85, 1.63, 1.7), (1.85, 1.63, 1.7)])
+  | bevel(all, 0.13, segs=2) | cut(_over) | cut(_cav2)
+Body_railX = box(3.36, 0.4, 0.62, at=[(0, -1.72, 0.35), (0, 1.72, 0.35)]) | bevel(all, 0.06)
+Body_railY = box(0.4, 2.84, 0.62, at=[(-1.98, 0, 0.35), (1.98, 0, 0.35)]) | bevel(all, 0.06)
+_bs = [(-1.6, 0.015), (-2.05, 0.015), (-2.05, 0.66), (-2.0, 0.82), (-2.0, 2.75), (-1.6, 2.75)]
+_bn = [(1.6, 2.75), (2.0, 2.75), (2.0, 0.82), (2.05, 0.66), (2.05, 0.015), (1.6, 0.015)]
+Body_straps = prof(_bs, -1.49, -0.95) | add(prof(_bs, 0.95, 1.49)) | add(prof(_bn, -1.49, -0.95)) | add(prof(_bn, 0.95, 1.49))
+Body_band = box(4.64, 4.12, 0.36, at=(0, 0, 2.75)) | bevel(vertical, 0.08) | bevel(bottom_rim, 0.04) | cut(box(3.96, 3.44, 2, at=(0, 0, 2.8)))
+
+# ---- Lid: hollow from below
+_lcav = box(3.52, 3.0, 2, at=(0, 0, 2.55))
+_lcav2 = box(3.56, 3.04, 2, at=(0, 0, 2.57))
+_under = box(6, 6, 2, at=(0, 0, 1.96))
+Lid_planks = box(4.3, 3.78, 0.93, at=(0, 0, 3.415)) | cut(_lcav)
+Lid_blocks = box(0.86, 0.74, 1.5, at=[(-1.79, -1.59, 3.25), (1.79, -1.59, 3.25), (-1.79, 1.59, 3.25), (1.79, 1.59, 3.25)])
+  | bevel(all, 0.13, segs=2) | cut(_under) | cut(_lcav2)
+Lid_railX = box(3.4, 0.6, 1.2, at=[(0, -1.65, 3.39), (0, 1.65, 3.39)]) | bevel(all, 0.10) | cut(_under) | cut(_lcav2)
+Lid_railY = box(0.6, 2.9, 1.2, at=[(-1.91, 0, 3.39), (1.91, 0, 3.39)]) | bevel(all, 0.10) | cut(_under) | cut(_lcav2)
+_ls = [(-2.03, 3.05), (-1.8, 3.05), (-1.8, 3.72), (1.8, 3.72), (1.8, 3.05), (2.03, 3.05), (2.03, 3.87), (2.015, 3.947), (1.971, 4.011), (1.907, 4.055), (1.83, 4.07), (-1.83, 4.07), (-1.907, 4.055), (-1.971, 4.011), (-2.015, 3.947), (-2.03, 3.87)]
+Lid_straps = prof(_ls, -1.49, -0.95) | add(prof(_ls, 0.95, 1.49))
+Lid_band = box(4.64, 4.12, 0.30, at=(0, 0, 3.08)) | bevel(vertical, 0.08) | bevel(top_rim, 0.05) | cut(box(3.96, 3.44, 2, at=(0, 0, 3.0)))
+# the hasp plate hangs over the seam, clear of the body's band
+Lid_plate = prof([(-1.9, 3.06), (-2.08, 3.06), (-2.08, 2.46), (-2.22, 2.46), (-2.26, 2.50), (-2.26, 3.44), (-2.20, 3.50), (-1.9, 3.50)], -0.44, 0.44)
+Lid_staple = tube([(0, -2.2, 3.17), (0, -2.33, 3.15), (0, -2.43, 3.06), (0, -2.46, 2.95), (0, -2.43, 2.84), (0, -2.33, 2.75), (0, -2.2, 2.73)], r=0.06, segs=8)
+Lid_shackle = tube([(-0.21, -2.35, 2.2), (-0.21, -2.35, 2.72), (-0.15, -2.35, 2.87), (0, -2.35, 2.94), (0.15, -2.35, 2.87), (0.21, -2.35, 2.72), (0.21, -2.35, 2.2)], r=0.065, segs=8)
+Lid_lock = box(0.72, 0.28, 0.62, at=(0, -2.36, 2.02)) | bevel(all, 0.035)

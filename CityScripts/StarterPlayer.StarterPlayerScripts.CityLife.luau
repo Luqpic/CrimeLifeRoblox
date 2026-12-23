@@ -166,6 +166,9 @@ RunService.Heartbeat:Connect(function()
 		return
 	end
 	local at = camera.CFrame.Position
+	if at.Y > 1000 then
+		return -- on a menu's 3D stage high above the city (crates): its weather and leaves stay down there (2026-12-23)
+	end
 	air.CFrame = CFrame.new(at)
 	ground.CFrame = CFrame.new(at.X, groundY + 1.5, at.Z)
 	cloud.CFrame = CFrame.new(at.X, at.Y + 35, at.Z)

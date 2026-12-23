@@ -53,7 +53,7 @@ local function paintTurf()
 	text(t.Title, if mine then `{name} · YOURS` elseif ownerId ~= 0 then `{name} · {string.upper(tostring(info:GetAttribute("OwnerName")))}'S`
 		else `{name}' TURF`)
 	local pays = Economy.city(tonumber(player:GetAttribute("IncomeBase")) or 0, Economy.TURF_SECONDS, CrewConfig.TURF_CASH)
-	text(t.Current, if mine then `Pays ${Economy.short(pays)} a minute while it is yours.`
+	text(t.Current, if mine then `Pays {Economy.short(pays)} cash a minute while it is yours.`
 		elseif ownerId ~= 0 then "Beat their crew to take it."
 		else "Clear the gang with your crew to take it.")
 	local taking = info:GetAttribute("TakerId") == player.UserId

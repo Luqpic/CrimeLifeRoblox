@@ -477,7 +477,7 @@ local function open(payload: any)
 	end
 	current = { id = payload.id, kind = payload.kind, frame = frame, deadline = payload.deadline, mistakes = 0, max = payload.mistakes or 3, data = payload.data };
 	(frame:FindFirstChild("Title") :: TextLabel).Text = payload.title or "";
-	(frame:FindFirstChild("Subtitle") :: TextLabel).Text = payload.subtitle or ""
+	(frame:FindFirstChild("Subtitle") :: TextLabel).Text = string.upper(payload.subtitle or "")
 	setMistakes(frame, 0, (current :: Current).max)
 	if payload.kind == "Wire" then
 		setupWire(payload.data)

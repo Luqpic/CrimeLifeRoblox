@@ -11,6 +11,7 @@ local TweenService = game:GetService("TweenService")
 
 local UI = ReplicatedStorage:WaitForChild("UI")
 local CashBurst = require(UI:WaitForChild("CashBurst"))
+local CashIcon = require(UI:WaitForChild("CashIcon"))
 local HudLayout = require(UI:WaitForChild("HudLayout"))
 local Icons = require(UI:WaitForChild("Icons")) :: any
 local Kit = require(UI:WaitForChild("Kit"))
@@ -124,9 +125,10 @@ local function make(id: string, plot: Model): Ghost?
 	name.Text = string.upper(label)
 	Kit.text(name)
 	local pill = text(tag, "Price", 20, UDim2.new(0.5, -62, 0, 30), UDim2.fromOffset(124, 38))
-	pill.Text = "$" .. Economy.short(price)
+	pill.Text = Economy.short(price)
 	Kit.skin(pill, "PillNavy", { always = true })
 	Kit.text(pill)
+	CashIcon.attach(pill) -- prices wear the coin, never "$" (2026-12-23)
 	tag.Parent = model
 
 	local prompt = Instance.new("ProximityPrompt")
@@ -261,6 +263,7 @@ income:SetAttribute("KitDisplay", true)
 for _, t in { title, priceText, income } do
 	Kit.text(t)
 end
+CashIcon.inline(priceText)
 gui.Parent = playerGui
 
 local GOALS = {
@@ -331,7 +334,7 @@ local function refreshCard()
 	local progress = 0
 	if ghost then
 		title.Text = line or `NEXT: {string.upper(ghost.label)}`
-		priceText.Text = "$" .. Economy.short(ghost.price)
+		priceText.Text = Economy.short(ghost.price)
 		progress = math.clamp(have / ghost.price, 0, 1)
 	else
 		title.Text = line or "NEXT: THE UPPER FLOOR"
@@ -347,9 +350,9 @@ local function refreshCard()
 	local rate = tonumber(player:GetAttribute("IncomePerSec")) or 0
 	local box = tonumber(player:GetAttribute("CashBox")) or 0
 	local boxCap = tonumber(player:GetAttribute("CashBoxCap")) or 0
-	local words = if rate <= 0 then "$50 A PART" else `+${Economy.short(rate)} A SECOND`
+	local words = if rate <= 0 then "50 CASH A PART" else `+{Economy.short(rate)} CASH A SECOND`
 	if player:GetAttribute("AtHome") == false and rate > 0 then
-		words = if box >= boxCap and boxCap > 0 then `CASH BOX FULL ${Economy.short(box)}` else `CASH BOX ${Economy.short(box)}`
+		words = if box >= boxCap and boxCap > 0 then `CASH BOX FULL {Economy.short(box)}` else `CASH BOX {Economy.short(box)}`
 	end
 	if hot > 0 then
 		words = string.format("HOT x3  %d:%02d   %s", hot // 60, hot % 60, words)
@@ -429,6 +432,9 @@ local function flash(words: string, amount: number?)
 	big:SetAttribute("KitDisplay", true)
 	big.Parent = gui
 	Kit.text(big)
+	if amount then
+		CashIcon.attach(big)
+	end
 	local grow = Instance.new("UIScale")
 	grow.Name = "Pop"
 	grow.Scale = 0.4
@@ -447,17 +453,17 @@ end
 local beats: { [string]: (...any) -> () } = {}
 function beats.box(amount: number, offline: boolean)
 	Sounds.play("CashOut")
-	flash(`+${Economy.short(amount)}`, amount)
-	Notifications.show({ text = if offline then `Your crew made ${Economy.short(amount)} while you were gone.` else `The cash box paid out ${Economy.short(amount)}.`, icon = Icons.Cash },
+	flash(`+{Economy.short(amount)}`, amount)
+	Notifications.show({ text = if offline then `Your crew made {Economy.short(amount)} cash while you were gone.` else `The cash box paid out {Economy.short(amount)} cash.`, icon = Icons.Cash },
 		if offline then "WELCOME BACK" else "CASH BOX")
 end
 function beats.haul(kind: string, amount: number)
 	Sounds.play("Reward")
-	flash(`+${Economy.short(amount)}`, amount)
+	flash(`+{Economy.short(amount)}`, amount)
 	Notifications.show(if kind == "car" then "Crushed. The machines run three times as fast for 4 minutes." else "The loot is in. The machines run three times as fast for 4 minutes.", "RUNNING HOT")
 end
 function beats.lost(amount: number)
-	Notifications.error(`{if amount > 0 then "$" .. Economy.short(amount) else "The loot"} never got home.`, "LOOT LOST")
+	Notifications.error(`{if amount > 0 then `{Economy.short(amount)} cash` else "The loot"} never got home.`, "LOOT LOST")
 end
 function beats.full()
 	Notifications.show("Every base is taken. You get the next one that opens up.", "NO BASE YET")

@@ -60,7 +60,7 @@ panel.Size = UDim2.fromOffset(W, H)
 panel.BackgroundColor3 = Color3.fromRGB(34, 53, 122)
 panel.Visible = false
 panel.Parent = gui
-Kit.skin(panel, "Panel", { always = true })
+Kit.skin(panel, "Paper", { always = true }) -- a paper page, ink cards on it (2026-12-23)
 
 -- UI 2.1 (2026-12-20): the shared window header (UI.Kit.window): a navy bar with the gear, SETTINGS, the square close
 local close = Instance.new("ImageButton")
@@ -308,7 +308,7 @@ local function fillCredits()
 		l.AutomaticSize = Enum.AutomaticSize.Y
 		l.TextWrapped = true
 		l.TextSize = 15
-		l.TextColor3 = if i == 1 then Color3.new(1, 1, 1) else Color3.fromRGB(185, 199, 242)
+		l.TextColor3 = Color3.fromRGB(11, 10, 23) -- (ink: it lies on the paper)
 		l.Text = text
 		l.LayoutOrder = i
 		l:SetAttribute("KitKeepAlign", true)

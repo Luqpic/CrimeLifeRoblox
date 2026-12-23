@@ -1,0 +1,1238 @@
+{
+ "Panel": {
+  "file": "Panel.png",
+  "w4": 380,
+  "h4": 382,
+  "note": "window and modal body",
+  "slice": [
+   120,
+   120,
+   260,
+   254
+  ]
+ },
+ "Card": {
+  "file": "Card.png",
+  "w4": 248,
+  "h4": 241,
+  "note": "rows, list items and tiles inside a window",
+  "slice": [
+   80,
+   80,
+   168,
+   153
+  ]
+ },
+ "Well": {
+  "file": "Well.png",
+  "w4": 192,
+  "h4": 192,
+  "note": "recessed: inputs, bar tracks, value boxes, previews",
+  "slice": [
+   64,
+   64,
+   128,
+   128
+  ]
+ },
+ "HudCard": {
+  "file": "HudCard.png",
+  "w4": 368,
+  "h4": 316,
+  "note": "HUD card: quest tracker, toasts, heist widgets",
+  "slice": [
+   96,
+   96,
+   272,
+   220
+  ]
+ },
+ "Chip": {
+  "file": "Chip.png",
+  "w4": 560,
+  "h4": 188,
+  "note": "resource chip: cash, XP, keys",
+  "slice": [
+   120,
+   80,
+   440,
+   100
+  ]
+ },
+ "ButtonGold": {
+  "file": "ButtonGold.png",
+  "w4": 655,
+  "h4": 232,
+  "note": "main button (leaning)",
+  "slice": [
+   120,
+   100,
+   535,
+   120
+  ]
+ },
+ "ButtonLime": {
+  "file": "ButtonLime.png",
+  "w4": 655,
+  "h4": 232,
+  "note": "main button (leaning)",
+  "slice": [
+   120,
+   100,
+   535,
+   120
+  ]
+ },
+ "ButtonRed": {
+  "file": "ButtonRed.png",
+  "w4": 655,
+  "h4": 232,
+  "note": "main button (leaning)",
+  "slice": [
+   120,
+   100,
+   535,
+   120
+  ]
+ },
+ "ButtonNavy": {
+  "file": "ButtonNavy.png",
+  "w4": 655,
+  "h4": 232,
+  "note": "main button (leaning)",
+  "slice": [
+   120,
+   100,
+   535,
+   120
+  ]
+ },
+ "ButtonGrey": {
+  "file": "ButtonGrey.png",
+  "w4": 655,
+  "h4": 232,
+  "note": "main button (leaning)",
+  "slice": [
+   120,
+   100,
+   535,
+   120
+  ]
+ },
+ "ButtonSky": {
+  "file": "ButtonSky.png",
+  "w4": 655,
+  "h4": 232,
+  "note": "main button (leaning)",
+  "slice": [
+   120,
+   100,
+   535,
+   120
+  ]
+ },
+ "ButtonGrape": {
+  "file": "ButtonGrape.png",
+  "w4": 655,
+  "h4": 232,
+  "note": "main button (leaning)",
+  "slice": [
+   120,
+   100,
+   535,
+   120
+  ]
+ },
+ "ButtonWhite": {
+  "file": "ButtonWhite.png",
+  "w4": 655,
+  "h4": 232,
+  "note": "main button (leaning)",
+  "slice": [
+   120,
+   100,
+   535,
+   120
+  ]
+ },
+ "PillGold": {
+  "file": "PillGold.png",
+  "w4": 493,
+  "h4": 195,
+  "note": "rounded secondary button",
+  "slice": [
+   104,
+   80,
+   389,
+   99
+  ]
+ },
+ "PillLime": {
+  "file": "PillLime.png",
+  "w4": 493,
+  "h4": 195,
+  "note": "rounded secondary button",
+  "slice": [
+   104,
+   80,
+   389,
+   99
+  ]
+ },
+ "PillRed": {
+  "file": "PillRed.png",
+  "w4": 493,
+  "h4": 195,
+  "note": "rounded secondary button",
+  "slice": [
+   104,
+   80,
+   389,
+   99
+  ]
+ },
+ "PillNavy": {
+  "file": "PillNavy.png",
+  "w4": 493,
+  "h4": 195,
+  "note": "rounded secondary button",
+  "slice": [
+   104,
+   80,
+   389,
+   99
+  ]
+ },
+ "PillSky": {
+  "file": "PillSky.png",
+  "w4": 493,
+  "h4": 195,
+  "note": "rounded secondary button",
+  "slice": [
+   104,
+   80,
+   389,
+   99
+  ]
+ },
+ "PillGrape": {
+  "file": "PillGrape.png",
+  "w4": 493,
+  "h4": 195,
+  "note": "rounded secondary button",
+  "slice": [
+   104,
+   80,
+   389,
+   99
+  ]
+ },
+ "PillWhite": {
+  "file": "PillWhite.png",
+  "w4": 493,
+  "h4": 195,
+  "note": "rounded secondary button",
+  "slice": [
+   104,
+   80,
+   389,
+   99
+  ]
+ },
+ "SquareNavy": {
+  "file": "SquareNavy.png",
+  "w4": 319,
+  "h4": 315,
+  "note": "icon button (HUD and menu)",
+  "slice": [
+   104,
+   104,
+   215,
+   203
+  ]
+ },
+ "SquareGold": {
+  "file": "SquareGold.png",
+  "w4": 319,
+  "h4": 315,
+  "note": "icon button (HUD and menu)",
+  "slice": [
+   104,
+   104,
+   215,
+   203
+  ]
+ },
+ "SquareSky": {
+  "file": "SquareSky.png",
+  "w4": 319,
+  "h4": 315,
+  "note": "icon button (HUD and menu)",
+  "slice": [
+   104,
+   104,
+   215,
+   203
+  ]
+ },
+ "SquareGrape": {
+  "file": "SquareGrape.png",
+  "w4": 319,
+  "h4": 315,
+  "note": "icon button (HUD and menu)",
+  "slice": [
+   104,
+   104,
+   215,
+   203
+  ]
+ },
+ "SquareRed": {
+  "file": "SquareRed.png",
+  "w4": 319,
+  "h4": 315,
+  "note": "icon button (HUD and menu)",
+  "slice": [
+   104,
+   104,
+   215,
+   203
+  ]
+ },
+ "SquareLime": {
+  "file": "SquareLime.png",
+  "w4": 319,
+  "h4": 315,
+  "note": "icon button (HUD and menu)",
+  "slice": [
+   104,
+   104,
+   215,
+   203
+  ]
+ },
+ "Slot": {
+  "file": "Slot.png",
+  "w4": 266,
+  "h4": 269,
+  "note": "hotbar slot",
+  "slice": [
+   80,
+   80,
+   186,
+   181
+  ]
+ },
+ "SlotSelected": {
+  "file": "SlotSelected.png",
+  "w4": 272,
+  "h4": 273,
+  "note": "hotbar slot, selected (yellow rim)",
+  "slice": [
+   80,
+   80,
+   192,
+   185
+  ]
+ },
+ "SlotWhite": {
+  "file": "SlotWhite.png",
+  "w4": 266,
+  "h4": 269,
+  "note": "tintable tile",
+  "slice": [
+   80,
+   80,
+   186,
+   181
+  ]
+ },
+ "RoundRed": {
+  "file": "RoundRed.png",
+  "w4": 206,
+  "h4": 215,
+  "note": "round button base"
+ },
+ "RoundLime": {
+  "file": "RoundLime.png",
+  "w4": 206,
+  "h4": 215,
+  "note": "round button base"
+ },
+ "RoundNavy": {
+  "file": "RoundNavy.png",
+  "w4": 206,
+  "h4": 215,
+  "note": "round button base"
+ },
+ "RoundSky": {
+  "file": "RoundSky.png",
+  "w4": 206,
+  "h4": 215,
+  "note": "round button base"
+ },
+ "RoundGold": {
+  "file": "RoundGold.png",
+  "w4": 206,
+  "h4": 215,
+  "note": "round button base"
+ },
+ "Close": {
+  "file": "Close.png",
+  "w4": 206,
+  "h4": 215,
+  "note": "close button (X)"
+ },
+ "TabOn": {
+  "file": "TabOn.png",
+  "w4": 520,
+  "h4": 191,
+  "note": "selected tab",
+  "slice": [
+   96,
+   80,
+   424,
+   159
+  ]
+ },
+ "TabOff": {
+  "file": "TabOff.png",
+  "w4": 520,
+  "h4": 191,
+  "note": "tab",
+  "slice": [
+   96,
+   80,
+   424,
+   159
+  ]
+ },
+ "BarTrack": {
+  "file": "BarTrack.png",
+  "w4": 768,
+  "h4": 96,
+  "note": "bar track",
+  "slice": [
+   56,
+   44,
+   712,
+   48
+  ]
+ },
+ "FillGold": {
+  "file": "FillGold.png",
+  "w4": 752,
+  "h4": 80,
+  "note": "bar fill",
+  "slice": [
+   48,
+   36,
+   704,
+   40
+  ]
+ },
+ "FillLime": {
+  "file": "FillLime.png",
+  "w4": 752,
+  "h4": 80,
+  "note": "bar fill",
+  "slice": [
+   48,
+   36,
+   704,
+   40
+  ]
+ },
+ "FillRed": {
+  "file": "FillRed.png",
+  "w4": 752,
+  "h4": 80,
+  "note": "bar fill",
+  "slice": [
+   48,
+   36,
+   704,
+   40
+  ]
+ },
+ "FillCyan": {
+  "file": "FillCyan.png",
+  "w4": 752,
+  "h4": 80,
+  "note": "bar fill",
+  "slice": [
+   48,
+   36,
+   704,
+   40
+  ]
+ },
+ "FillGrape": {
+  "file": "FillGrape.png",
+  "w4": 752,
+  "h4": 80,
+  "note": "bar fill",
+  "slice": [
+   48,
+   36,
+   704,
+   40
+  ]
+ },
+ "FillWhite": {
+  "file": "FillWhite.png",
+  "w4": 752,
+  "h4": 80,
+  "note": "bar fill",
+  "slice": [
+   48,
+   36,
+   704,
+   40
+  ]
+ },
+ "ShieldBadge": {
+  "file": "ShieldBadge.png",
+  "w4": 199,
+  "h4": 245,
+  "note": "level badge (number on top)"
+ },
+ "Tag": {
+  "file": "Tag.png",
+  "w4": 487,
+  "h4": 121,
+  "note": "rarity tag, tinted per rarity",
+  "slice": [
+   72,
+   48,
+   415,
+   65
+  ]
+ },
+ "Plate": {
+  "file": "Plate.png",
+  "w4": 480,
+  "h4": 144,
+  "note": "overhead name plate, small value pill",
+  "slice": [
+   88,
+   68,
+   392,
+   72
+  ]
+ },
+ "RingOpen": {
+  "file": "RingOpen.png",
+  "w4": 219,
+  "h4": 227,
+  "note": "robbery badge: open"
+ },
+ "RingActive": {
+  "file": "RingActive.png",
+  "w4": 219,
+  "h4": 227,
+  "note": "robbery badge: being robbed"
+ },
+ "RingSealed": {
+  "file": "RingSealed.png",
+  "w4": 219,
+  "h4": 227,
+  "note": "robbery badge: sealed"
+ },
+ "StarOn": {
+  "file": "StarOn.png",
+  "w4": 142,
+  "h4": 136,
+  "note": "wanted star"
+ },
+ "StarOff": {
+  "file": "StarOff.png",
+  "w4": 142,
+  "h4": 136,
+  "note": "wanted star, empty"
+ },
+ "Tooltip": {
+  "file": "Tooltip.png",
+  "w4": 384,
+  "h4": 288,
+  "note": "light tooltip",
+  "slice": [
+   80,
+   80,
+   304,
+   208
+  ]
+ },
+ "ToggleOn": {
+  "file": "ToggleOn.png",
+  "w4": 365,
+  "h4": 178,
+  "note": "toggle on"
+ },
+ "ToggleOff": {
+  "file": "ToggleOff.png",
+  "w4": 365,
+  "h4": 178,
+  "note": "toggle off"
+ },
+ "Knob": {
+  "file": "Knob.png",
+  "w4": 154,
+  "h4": 163,
+  "note": "slider knob"
+ },
+ "Ribbon": {
+  "file": "Ribbon.png",
+  "w4": 1020,
+  "h4": 218,
+  "note": "title ribbon (window header)",
+  "slice": [
+   248,
+   96,
+   772,
+   106
+  ]
+ },
+ "RibbonGrape": {
+  "file": "RibbonGrape.png",
+  "w4": 1021,
+  "h4": 218,
+  "note": "title ribbon (window header)",
+  "slice": [
+   248,
+   96,
+   773,
+   106
+  ]
+ },
+ "RibbonRed": {
+  "file": "RibbonRed.png",
+  "w4": 1020,
+  "h4": 218,
+  "note": "title ribbon (window header)",
+  "slice": [
+   248,
+   96,
+   772,
+   106
+  ]
+ },
+ "RibbonSky": {
+  "file": "RibbonSky.png",
+  "w4": 1020,
+  "h4": 218,
+  "note": "title ribbon (window header)",
+  "slice": [
+   248,
+   96,
+   772,
+   106
+  ]
+ },
+ "RibbonLime": {
+  "file": "RibbonLime.png",
+  "w4": 1020,
+  "h4": 218,
+  "note": "title ribbon (window header)",
+  "slice": [
+   248,
+   96,
+   772,
+   106
+  ]
+ },
+ "Divider": {
+  "file": "Divider.png",
+  "w4": 836,
+  "h4": 36,
+  "note": "divider",
+  "slice": [
+   80,
+   8,
+   756,
+   28
+  ]
+ },
+ "Burst": {
+  "file": "Burst.png",
+  "w4": 956,
+  "h4": 956,
+  "note": "reward sunburst (white, tinted)"
+ },
+ "HeaderGold": {
+  "file": "HeaderGold.png",
+  "w4": 912,
+  "h4": 256,
+  "note": "window header bar (gold rim)",
+  "slice": [
+   120,
+   104,
+   792,
+   136
+  ]
+ },
+ "HeaderSky": {
+  "file": "HeaderSky.png",
+  "w4": 912,
+  "h4": 256,
+  "note": "window header bar (gold rim)",
+  "slice": [
+   120,
+   104,
+   792,
+   136
+  ]
+ },
+ "HeaderGrape": {
+  "file": "HeaderGrape.png",
+  "w4": 912,
+  "h4": 256,
+  "note": "window header bar (gold rim)",
+  "slice": [
+   120,
+   104,
+   792,
+   136
+  ]
+ },
+ "HeaderRed": {
+  "file": "HeaderRed.png",
+  "w4": 912,
+  "h4": 256,
+  "note": "window header bar (gold rim)",
+  "slice": [
+   120,
+   104,
+   792,
+   136
+  ]
+ },
+ "HeaderLime": {
+  "file": "HeaderLime.png",
+  "w4": 912,
+  "h4": 256,
+  "note": "window header bar (gold rim)",
+  "slice": [
+   120,
+   104,
+   792,
+   136
+  ]
+ },
+ "HeaderNavy": {
+  "file": "HeaderNavy.png",
+  "w4": 912,
+  "h4": 256,
+  "note": "window header bar (gold rim)",
+  "slice": [
+   120,
+   104,
+   792,
+   136
+  ]
+ },
+ "CloseSquare": {
+  "file": "CloseSquare.png",
+  "w4": 209,
+  "h4": 221,
+  "note": "square close (header bar)"
+ },
+ "TopGold": {
+  "file": "TopGold.png",
+  "w4": 884,
+  "h4": 289,
+  "note": "big top-bar button",
+  "slice": [
+   136,
+   112,
+   748,
+   161
+  ]
+ },
+ "TopSky": {
+  "file": "TopSky.png",
+  "w4": 884,
+  "h4": 289,
+  "note": "big top-bar button",
+  "slice": [
+   136,
+   112,
+   748,
+   161
+  ]
+ },
+ "TopGrape": {
+  "file": "TopGrape.png",
+  "w4": 884,
+  "h4": 289,
+  "note": "big top-bar button",
+  "slice": [
+   136,
+   112,
+   748,
+   161
+  ]
+ },
+ "TopLime": {
+  "file": "TopLime.png",
+  "w4": 884,
+  "h4": 289,
+  "note": "big top-bar button",
+  "slice": [
+   136,
+   112,
+   748,
+   161
+  ]
+ },
+ "TopRed": {
+  "file": "TopRed.png",
+  "w4": 884,
+  "h4": 289,
+  "note": "big top-bar button",
+  "slice": [
+   136,
+   112,
+   748,
+   161
+  ]
+ },
+ "TileNavy": {
+  "file": "TileNavy.png",
+  "w4": 350,
+  "h4": 360,
+  "note": "labelled icon tile",
+  "slice": [
+   104,
+   96,
+   246,
+   224
+  ]
+ },
+ "TileGold": {
+  "file": "TileGold.png",
+  "w4": 350,
+  "h4": 360,
+  "note": "labelled icon tile",
+  "slice": [
+   104,
+   96,
+   246,
+   224
+  ]
+ },
+ "TileSky": {
+  "file": "TileSky.png",
+  "w4": 350,
+  "h4": 360,
+  "note": "labelled icon tile",
+  "slice": [
+   104,
+   96,
+   246,
+   224
+  ]
+ },
+ "TileGrape": {
+  "file": "TileGrape.png",
+  "w4": 350,
+  "h4": 360,
+  "note": "labelled icon tile",
+  "slice": [
+   104,
+   96,
+   246,
+   224
+  ]
+ },
+ "TileRed": {
+  "file": "TileRed.png",
+  "w4": 350,
+  "h4": 360,
+  "note": "labelled icon tile",
+  "slice": [
+   104,
+   96,
+   246,
+   224
+  ]
+ },
+ "TileLime": {
+  "file": "TileLime.png",
+  "w4": 350,
+  "h4": 360,
+  "note": "labelled icon tile",
+  "slice": [
+   104,
+   96,
+   246,
+   224
+  ]
+ },
+ "TicketGold": {
+  "file": "TicketGold.png",
+  "w4": 952,
+  "h4": 368,
+  "note": "promo ticket (featured pass)"
+ },
+ "TicketGrape": {
+  "file": "TicketGrape.png",
+  "w4": 952,
+  "h4": 368,
+  "note": "promo ticket, premium"
+ },
+ "MedalGrape": {
+  "file": "MedalGrape.png",
+  "w4": 304,
+  "h4": 316,
+  "note": "round medallion (crate button, boosts)"
+ },
+ "MedalGold": {
+  "file": "MedalGold.png",
+  "w4": 304,
+  "h4": 316,
+  "note": "round medallion (crate button, boosts)"
+ },
+ "MedalSky": {
+  "file": "MedalSky.png",
+  "w4": 304,
+  "h4": 316,
+  "note": "round medallion (crate button, boosts)"
+ },
+ "MedalRed": {
+  "file": "MedalRed.png",
+  "w4": 304,
+  "h4": 316,
+  "note": "round medallion (crate button, boosts)"
+ },
+ "MedalLime": {
+  "file": "MedalLime.png",
+  "w4": 304,
+  "h4": 316,
+  "note": "round medallion (crate button, boosts)"
+ },
+ "PlusSquare": {
+  "file": "PlusSquare.png",
+  "w4": 175,
+  "h4": 182,
+  "note": "lime + (buy more)"
+ },
+ "ChevronGold": {
+  "file": "ChevronGold.png",
+  "w4": 800,
+  "h4": 248,
+  "note": "chevron banner (overhead titles, section heads)"
+ },
+ "ChevronRed": {
+  "file": "ChevronRed.png",
+  "w4": 800,
+  "h4": 248,
+  "note": "chevron banner (overhead titles, section heads)"
+ },
+ "ChevronSky": {
+  "file": "ChevronSky.png",
+  "w4": 800,
+  "h4": 248,
+  "note": "chevron banner (overhead titles, section heads)"
+ },
+ "ChevronGrape": {
+  "file": "ChevronGrape.png",
+  "w4": 800,
+  "h4": 248,
+  "note": "chevron banner (overhead titles, section heads)"
+ },
+ "ChevronLime": {
+  "file": "ChevronLime.png",
+  "w4": 800,
+  "h4": 248,
+  "note": "chevron banner (overhead titles, section heads)"
+ },
+ "ChevronNavy": {
+  "file": "ChevronNavy.png",
+  "w4": 800,
+  "h4": 248,
+  "note": "chevron banner (overhead titles, section heads)"
+ },
+ "WindowBody": {
+  "file": "WindowBody.png",
+  "w4": 380,
+  "h4": 379,
+  "note": "window body (under a header bar)",
+  "slice": [
+   120,
+   120,
+   260,
+   251
+  ]
+ },
+ "WindowGold": {
+  "file": "WindowGold.png",
+  "w4": 811,
+  "h4": 824,
+  "note": "window: header band + body (fixed slice scale)",
+  "slice": [
+   144,
+   336,
+   667,
+   664
+  ]
+ },
+ "WindowSky": {
+  "file": "WindowSky.png",
+  "w4": 811,
+  "h4": 824,
+  "note": "window: header band + body (fixed slice scale)",
+  "slice": [
+   144,
+   336,
+   667,
+   664
+  ]
+ },
+ "WindowGrape": {
+  "file": "WindowGrape.png",
+  "w4": 811,
+  "h4": 824,
+  "note": "window: header band + body (fixed slice scale)",
+  "slice": [
+   144,
+   336,
+   667,
+   664
+  ]
+ },
+ "WindowRed": {
+  "file": "WindowRed.png",
+  "w4": 811,
+  "h4": 824,
+  "note": "window: header band + body (fixed slice scale)",
+  "slice": [
+   144,
+   336,
+   667,
+   664
+  ]
+ },
+ "WindowLime": {
+  "file": "WindowLime.png",
+  "w4": 811,
+  "h4": 824,
+  "note": "window: header band + body (fixed slice scale)",
+  "slice": [
+   144,
+   336,
+   667,
+   664
+  ]
+ },
+ "WindowNavy": {
+  "file": "WindowNavy.png",
+  "w4": 811,
+  "h4": 824,
+  "note": "window: header band + body (fixed slice scale)",
+  "slice": [
+   144,
+   336,
+   667,
+   664
+  ]
+ },
+ "BurstTitle": {
+  "file": "BurstTitle.png",
+  "w4": 882,
+  "h4": 564,
+  "note": "behind a window title (paper)"
+ },
+ "BurstPick": {
+  "file": "BurstPick.png",
+  "w4": 942,
+  "h4": 550,
+  "note": "behind the selected choice (fire)"
+ },
+ "Page": {
+  "file": "Page.png",
+  "w4": 776,
+  "h4": 776,
+  "note": "cream comic page: the tilted panels",
+  "slice": [
+   208,
+   160,
+   568,
+   536
+  ]
+ },
+ "Splat": {
+  "file": "Splat.png",
+  "w4": 433,
+  "h4": 459,
+  "note": "ink splat (white, tinted)"
+ },
+ "SpeedLines": {
+  "file": "SpeedLines.png",
+  "w4": 960,
+  "h4": 960,
+  "note": "speed lines (white, tinted) behind a reveal"
+ },
+ "CardBack": {
+  "file": "CardBack.png",
+  "w4": 586,
+  "h4": 757,
+  "note": "card back of the crate roll"
+ },
+ "HexBadge": {
+  "file": "HexBadge.png",
+  "w4": 174,
+  "h4": 210,
+  "note": "rarity badge (rim tinted)"
+ },
+ "BurstClose": {
+  "file": "BurstClose.png",
+  "w4": 382,
+  "h4": 385,
+  "note": "behind the X (red)"
+ },
+ "ChipInk": {
+  "file": "ChipInk.png",
+  "w4": 567,
+  "h4": 191,
+  "note": "plain ink chip: cash and keys on a comic screen",
+  "slice": [
+   80,
+   64,
+   487,
+   127
+  ]
+ },
+ "ButtonRoll": {
+  "file": "ButtonRoll.png",
+  "w4": 671,
+  "h4": 385,
+  "note": "the one big action of a comic page",
+  "slice": [
+   120,
+   120,
+   535,
+   249
+  ]
+ },
+ "FanCard": {
+  "file": "FanCard.png",
+  "w4": 360,
+  "h4": 448,
+  "note": "card frame: ink, white, ink; empty inside",
+  "slice": [
+   96,
+   96,
+   264,
+   352
+  ]
+ },
+ "FanFill": {
+  "file": "FanFill.png",
+  "w4": 320,
+  "h4": 408,
+  "note": "the card's face, tinted by rarity",
+  "slice": [
+   96,
+   96,
+   136,
+   224
+  ]
+ },
+ "PageFrame": {
+  "file": "PageFrame.png",
+  "w4": 960,
+  "h4": 962,
+  "note": "the whole screen as a comic panel",
+  "slice": [
+   400,
+   400,
+   560,
+   562
+  ]
+ },
+ "ShadowDots": {
+  "file": "ShadowDots.png",
+  "w4": 848,
+  "h4": 842,
+  "note": "a thing's shadow on the ground, in halftone"
+ },
+ "Paper": {
+  "file": "Paper.png",
+  "w4": 380,
+  "h4": 382,
+  "note": "a window's body: a straight comic page",
+  "slice": [
+   120,
+   120,
+   260,
+   254
+  ]
+ },
+ "Sun": {
+  "file": "Sun.png",
+  "w4": 307,
+  "h4": 316,
+  "note": "the clock by day"
+ },
+ "Moon": {
+  "file": "Moon.png",
+  "w4": 298,
+  "h4": 301,
+  "note": "the clock by night"
+ },
+ "NeonSign": {
+  "file": "NeonSign.png",
+  "w4": 772,
+  "h4": 368,
+  "note": "behind a title: a dark shop sign",
+  "slice": [
+   136,
+   120,
+   636,
+   248
+  ]
+ },
+ "NeonGlow": {
+  "file": "NeonGlow.png",
+  "w4": 888,
+  "h4": 472,
+  "note": "over NeonSign, tinted: its tube's light",
+  "slice": [
+   208,
+   192,
+   680,
+   280
+  ]
+ },
+ "SignChain": {
+  "file": "SignChain.png",
+  "w4": 64,
+  "h4": 248,
+  "note": "a street screen's title hangs from two of these"
+ },
+ "SignTag": {
+  "file": "SignTag.png",
+  "w4": 472,
+  "h4": 224,
+  "note": "a word on a yellow plate",
+  "slice": [
+   88,
+   80,
+   384,
+   144
+  ]
+ },
+ "LampGlow": {
+  "file": "LampGlow.png",
+  "w4": 942,
+  "h4": 552,
+  "note": "behind the selected choice"
+ },
+ "RoadSign": {
+  "file": "RoadSign.png",
+  "w4": 348,
+  "h4": 357,
+  "note": "the X"
+ }
+}

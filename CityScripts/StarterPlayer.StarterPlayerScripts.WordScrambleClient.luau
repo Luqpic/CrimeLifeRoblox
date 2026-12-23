@@ -219,7 +219,7 @@ local randomizesRemaining = 0
 
 -- The pill's fill is baked into the chrome and cannot be recoloured, so the
 -- disabled state is expressed by dimming the LABEL instead of the background.
-local RANDOMIZE_ENABLED_COLOR = UITheme.Color.muted
+local RANDOMIZE_ENABLED_COLOR = Color3.new(1, 1, 1) -- (2026-12-23: grey read as switched off on the comic page)
 local RANDOMIZE_DISABLED_COLOR = Color3.fromRGB(70, 74, 86)
 
 local function setRandomizeEnabled(enabled: boolean)
@@ -340,7 +340,7 @@ remotes:WaitForChild("WordScrambleResult").OnClientEvent:Connect(function(outcom
 		chrome.Image = UITheme.Assets.WordScrambleBreached
 		puzzleContainer.Visible = false
 		exitButton.Visible = false
-		breachedLabel.Text = "Computer Breached!"
+		breachedLabel.Text = "COMPUTER BREACHED!"
 		breachedLabel.TextTransparency = 0
 		breachedLabel.Visible = true
 		awaitingBreachHold = true
@@ -403,3 +403,15 @@ end)
 exitButton.Activated:Connect(exitWordScramble)
 
 hackCodeCloseButton.Activated:Connect(closeHackCodeGui)
+-- 2026-12-23: the corner X every window has
+local hackCodeExit = hackCodeDialog:WaitForChild("ExitButton") :: GuiButton
+require(ReplicatedStorage:WaitForChild("UI"):WaitForChild("Effects")).bindClose(hackCodeExit)
+hackCodeExit.Activated:Connect(closeHackCodeGui)
+-- 2026-12-23: "Computer Breached!" in ink on a burst, shown and faded with its label
+local breachSign = mainFrame:WaitForChild("BreachedSign") :: ImageLabel
+local function syncBreachSign()
+	breachSign.Visible = breachedLabel.Visible
+	breachSign.ImageTransparency = breachedLabel.TextTransparency
+end
+breachedLabel:GetPropertyChangedSignal("Visible"):Connect(syncBreachSign)
+breachedLabel:GetPropertyChangedSignal("TextTransparency"):Connect(syncBreachSign)

@@ -222,7 +222,7 @@ local function spawnCashDrop(position: Vector3, value: number, fling: Vector3?, 
 
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.HoldDuration = 0
-	prompt.ObjectText = if byIncome then "Cash" else `${value}`
+	prompt.ObjectText = if byIncome then "Cash" else `{value} cash`
 	prompt.ActionText = "Take"
 	prompt.MaxActivationDistance = PROMPT_MAX_DISTANCE
 	-- Off, unlike the weapon stations. The prompt's origin is the centre of the cash body, which ends

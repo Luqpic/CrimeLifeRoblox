@@ -12,6 +12,7 @@ local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 
 local UI = ReplicatedStorage:WaitForChild("UI")
+local CashIcon = require(UI:WaitForChild("CashIcon"))
 local Effects = require(UI:WaitForChild("Effects"))
 local Kit = require(UI:WaitForChild("Kit"))
 local Panels = require(UI:WaitForChild("Panels"))
@@ -31,7 +32,7 @@ local Remotes = Tycoon:WaitForChild("Remotes")
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
-local GOLD, SOFT = Color3.fromRGB(255, 210, 46), Color3.fromRGB(190, 214, 255)
+local GOLD, SOFT = Color3.fromRGB(255, 210, 46), Color3.new(1, 1, 1) -- (2026-12-23: pale blue washed out on paper)
 
 -- ===== A window =====
 type Window = { panel: Frame, title: TextLabel, open: () -> (), close: () -> (), shown: () -> boolean }
@@ -49,7 +50,7 @@ local function window(name: string, w: number, h: number, colour: string, words:
 	panel.BackgroundColor3 = Color3.fromRGB(34, 53, 122)
 	panel.Visible = false
 	panel.Parent = gui
-	Kit.skin(panel, "Panel", { always = true })
+	Kit.skin(panel, "Paper", { always = true }) -- (2026-12-23: the comic page, like every window)
 	local x = Instance.new("ImageButton")
 	x.Name = "Close"
 	x.BackgroundTransparency = 1
@@ -126,10 +127,11 @@ local LEFT, RIGHT = Enum.TextXAlignment.Left, Enum.TextXAlignment.Right
 
 -- ===== BUILD =====
 local build = window("TycoonBuild", 640, 336, "Gold", "BUILD", "Upgrade")
-local counted = label(build.panel, "Counted", UDim2.fromOffset(26, 24), UDim2.fromOffset(280, 26), 17, LEFT)
-local earning = label(build.panel, "Earning", UDim2.new(1, -306, 0, 24), UDim2.fromOffset(280, 26), 17, RIGHT)
+local counted = label(build.panel, "Counted", UDim2.fromOffset(26, 34), UDim2.fromOffset(280, 26), 17, LEFT)
+local earning = label(build.panel, "Earning", UDim2.new(1, -306, 0, 34), UDim2.fromOffset(280, 26), 17, RIGHT)
 earning.TextColor3 = GOLD
-local list = scroller(build.panel, UDim2.fromOffset(20, 56), UDim2.new(1, -40, 1, -76))
+CashIcon.attach(earning)
+local list = scroller(build.panel, UDim2.fromOffset(20, 66), UDim2.new(1, -40, 1, -86))
 local rowsLayout = Instance.new("UIListLayout")
 rowsLayout.Padding, rowsLayout.SortOrder = UDim.new(0, 6), Enum.SortOrder.LayoutOrder
 rowsLayout.Parent = list
@@ -159,6 +161,7 @@ local function row(id: string, order: number, height: number, piece: string, wor
 	button.ZIndex = 3
 	button.Parent = card
 	Kit.skin(button, "PillNavy", { always = true })
+	CashIcon.inline(button) -- prices wear the coin, never "$" (2026-12-23)
 	Effects.bind(button)
 	return { card = card, name = name, what = about, button = button, piece = "PillNavy" }
 end
@@ -206,13 +209,13 @@ local function makeRows()
 		rows["room:" .. room] = r
 		for _, buy in Catalog.inRoom[room] do
 			order += 1
-			local gain = if buy.gain > 0 then `+{math.round(buy.gain * 100)}% income` else "Starts the money"
-			local line = row(buy.id, order, 50, "Card", string.upper(buy.label), if buy.post then gain .. ", a job" else gain)
+			local gain = if buy.gain > 0 then `+{math.round(buy.gain * 100)}% INCOME` else "STARTS THE MONEY"
+			local line = row(buy.id, order, 50, "Card", string.upper(buy.label), if buy.post then gain .. ", A JOB" else gain)
 			line.button.Activated:Connect(function() press(buy.id) end)
 			rows[buy.id] = line
 		end
 	end
-	local big = row("GoBigger", order + 1, 60, "Card", "GO BIGGER", "Burn it all down. Income x2 for good.")
+	local big = row("GoBigger", order + 1, 60, "Card", "GO BIGGER", "BURN IT ALL DOWN. INCOME X2 FOR GOOD.")
 	big.button.Activated:Connect(function() press("GoBigger") end)
 	rows.GoBigger = big
 end
@@ -233,9 +236,9 @@ function paintBuild()
 		elseif run > 0 then
 			pill(r, "PillNavy", "WITH THE ROOM", true)
 		elseif table.find(offers, buy.id) then
-			pill(r, if cash >= buy.price then "PillGold" else "PillNavy", (if cash >= buy.price then "BUY $" else "$") .. Economy.short(buy.price))
+			pill(r, if cash >= buy.price then "PillGold" else "PillNavy", (if cash >= buy.price then "BUY " else "") .. Economy.short(buy.price))
 		else
-			pill(r, "PillNavy", "$" .. Economy.short(buy.price), true)
+			pill(r, "PillNavy", Economy.short(buy.price), true)
 		end
 	end
 	for _, room in Catalog.ROOMS do
@@ -245,7 +248,7 @@ function paintBuild()
 		r.button.Visible = sold
 		if sold then
 			local _, price = Economy.offer(id, owned, run)
-			pill(r, if cash >= price then "PillGold" else "PillNavy", (if cash >= price then "BUY $" else "$") .. Economy.short(price))
+			pill(r, if cash >= price then "PillGold" else "PillNavy", (if cash >= price then "BUY " else "") .. Economy.short(price))
 			r.what.Text = "The whole room back"
 		else
 			local n = 0
@@ -261,13 +264,13 @@ function paintBuild()
 		if rich and os.clock() < sureUntil then
 			pill(big, "PillRed", "SURE? TAP AGAIN")
 		else
-			pill(big, if rich then "PillGold" else "PillNavy", "$" .. Economy.short(Catalog.GO_BIGGER))
+			pill(big, if rich then "PillGold" else "PillNavy", Economy.short(Catalog.GO_BIGGER))
 		end
 	else
-		pill(big, "PillNavy", if run >= Catalog.RUNS then "SOON" else "$" .. Economy.short(Catalog.GO_BIGGER), true)
+		pill(big, "PillNavy", if run >= Catalog.RUNS then "SOON" else Economy.short(Catalog.GO_BIGGER), true)
 	end
 	counted.Text = `{have} OF {#Catalog.BUYS} BOUGHT`
-	earning.Text = `+${Economy.short(tonumber(player:GetAttribute("IncomePerSec")) or 0)} A SECOND`
+	earning.Text = `+{Economy.short(tonumber(player:GetAttribute("IncomePerSec")) or 0)} A SECOND`
 end
 
 local function openBuild(at: string?)
@@ -305,9 +308,9 @@ end)
 
 -- ===== JOBS =====
 local jobs = window("TycoonJobs", 640, 336, "Sky", "JOB", "Crew")
-local about = label(jobs.panel, "About", UDim2.fromOffset(26, 24), UDim2.new(1, -52, 0, 26), 16, LEFT, true)
+local about = label(jobs.panel, "About", UDim2.fromOffset(26, 34), UDim2.new(1, -52, 0, 26), 16, LEFT, true)
 about.TextColor3 = SOFT
-local faces = scroller(jobs.panel, UDim2.fromOffset(20, 56), UDim2.new(1, -40, 1, -136))
+local faces = scroller(jobs.panel, UDim2.fromOffset(20, 66), UDim2.new(1, -40, 1, -146))
 local facesLayout = Instance.new("UIGridLayout")
 facesLayout.CellSize, facesLayout.CellPadding = UDim2.fromOffset(110, 142), UDim2.fromOffset(8, 8)
 facesLayout.SortOrder = Enum.SortOrder.LayoutOrder
@@ -433,7 +436,7 @@ local function paintJobs()
 	end
 	nobody.Visible = #people == 0
 	along.Visible = at[buy.id] ~= nil
-	faces.Size = UDim2.new(1, -40, 1, if along.Visible then -136 else -76)
+	faces.Size = UDim2.new(1, -40, 1, if along.Visible then -146 else -86)
 end
 
 -- The prompts at the posts, for their owner only.

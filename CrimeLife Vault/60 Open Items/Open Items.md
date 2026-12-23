@@ -1,7 +1,7 @@
 ---
 type: open
 tags: [open-items, bugs, watch-list]
-updated: 2026-12-23
+updated: 2026-12-24
 sources: [".superpowers/sdd/2026-11-17-known-issues-pass/progress.md", ".superpowers/sdd/2026-11-17-police-and-wanted/progress.md", "CrimeLifeRoblox/CityMerge/police/final-run.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/*.md (Status lines and Notes)", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/*.md (Status lines and Notes)", "CrimeLifeRoblox/docs/superpowers/specs/2026-09-23-persistence-phase-3-design.md", "CrimeLifeRoblox/docs/superpowers/specs/2026-09-23-renown-phase-2-design.md", ".superpowers/sdd/2026-11-18-open-items-pass/open-items-closure.md", ".superpowers/sdd/2026-11-18-open-items-pass/progress.md", ".superpowers/sdd/2026-11-18-open-items-pass/task-1-report.md to task-6-report.md", ".superpowers/sdd/2026-11-20-admin-anim-thirdperson/progress.md", ".superpowers/sdd/2026-11-20-admin-anim-thirdperson/task-1-report.md to task-3-4-report.md", ".superpowers/sdd/2026-11-20-admin-anim-thirdperson/task-1-review.md, task-2-review.md, task-3-4-review.md, task-3-security-review.md", "CityMerge/after-import.md (2026-11-20 blocks)"]
 ---
 
@@ -10,6 +10,12 @@ sources: [".superpowers/sdd/2026-11-17-known-issues-pass/progress.md", ".superpo
 Harvested on 2026-11-14 (city items added the same day; 2026-11-15 items from [[2026-11-15 FPS Systems Into City]] added; 2026-11-16 items from [[2026-11-16 Robbery Systems Into City]]; 2026-11-17 items from [[2026-11-17 Police and Wanted]] and [[2026-11-17 Known Issues Pass]]; 2026-11-18 items from [[2026-11-18 Open Items Pass]]; 2026-11-20 items from [[2026-11-20 Admin Animations Third Person]]) from every change log whose `Status:` or Notes say not verified, needs a person, follow-up or later. Each item names its source; the date is the source's date. When an item closes, remove it here and say so in the batch note. Systems: [[Systems MOC]]. How to re-check: [[Regression Suite]].
 
 ## Needs the developer
+- **Comic GUI revamp (2026-12-24).** [[70 Batches/2026-12-24 Getaway Comic GUI Revamp|2026-12-24 Getaway Comic GUI Revamp]]
+  1. **Open every menu on a real phone** (Crates, Weapons, Store, Garage, Crew, Profile) and once with a gamepad: neither could be tested here.
+  2. **BEST VALUE** hangs on the 100K pack, but the bigger ones give more per Robux: move it, or change the prices?
+  3. **"GAVE UP ON LIFE"** (the sign after a reset, old text) may clash with Roblox's self-harm rules: Claude suggests "TAPPED OUT".
+  4. **Passes without code:** DoubleCash, DoubleXp, ExtraSlot, FastReload and InfiniteSprint do nothing yet, and all product ids except the RPG's are 0 (COMING SOON).
+  5. Never seen on screen: busted sign, jackpot, breached screen, single recruit reveal, another player's profile.
 - **Crew, second review (2026-12-23, late):** look at `Art/Crew/Sheets/crew_1.jpg` to `crew_15.jpg` or open `Roblox Games/Crew Look Lab.rbxlx`: 45 with sharp clothes and new names, and 30 newcomers (rows 10 to 15). Say who needs changes and which names to change. Then all 75 go into the game; the newcomers also need a rarity, a role and an ability each. [[70 Batches/2026-12-23 Crew Sharp Clothes Names And 30 Newcomers|2026-12-23 Crew Sharp Clothes Names And 30 Newcomers]]
 - **Police by car, smoke, strips, tougher cars (2026-12-23):** (1) get 1, 3 and 5 stars on foot and wait: say if about 9 to 16 s is too long or too short. (2) drive off while they are out: they should run back to their cars. (3) boost a few of your cars and look along the doors. (4) say if 3x health is too much against five stars (`Catalog.OWNED_HEALTH`). (5) say if the Bank, NewsStation and Casino police should drive up too; they still come in at their doors. [[70 Batches/2026-12-23 Smoke Fade Boost Strips Tougher Cars Police Drive Up|2026-12-23 Smoke Fade Boost Strips Tougher Cars Police Drive Up]]
 - **GUI overflow, alignment, declutter (2026-12-22 late night):** (saved 2026-12-23) look at the MENU tray, PROFILE, WEAPONS and CITY MAP on a real phone, and the boost bar while driving. Say if you want the MAP or SETTINGS tile back. [[70 Batches/2026-12-22 GUI Overflow Alignment and Menu Declutter|2026-12-22 GUI Overflow Alignment and Menu Declutter]]
@@ -19,7 +25,7 @@ Harvested on 2026-11-14 (city items added the same day; 2026-11-15 items from [[
   2. **Two real players:** one new, one not: neither may hurt the other or the other's crew; then a crew challenge twice in a row (the second pays nothing); then a server past six if you can.
   3. **Cars of runs 2 and 3 are far away for now:** without run 2's rooms the income after the first Go Bigger is about $1,800 a second, so the $1.5M Mobster is about 14 minutes and the $14M Night Runner more than two hours.
   4. **Confirm Claude's calls** in [[CrimeLife Tycoon Decisions]] (2026-12-23 evening), first of all how much a haul is worth (`Economy.HAUL_SECONDS`, `HAUL_FULL`, `HAUL_EXTRA`).
-  5. **For the GUI revamp, seen on an iPhone 7:** the CREW title is cut at the top, the roll button covers the Profile's POLICE tile, the Garage's close button is 21 px.
+  5. ~~For the GUI revamp, seen on an iPhone 7: CREW title cut, roll button over the Profile, Garage close button 21 px~~ gone with the comic menus (2026-12-24).
   6. **Assets without permission for this game** (they fail in every Play): the sound 113356549160785 and the meshes 92864196173609 and 83972724398180 (`Workspace.Model.c*`, the old HQ's penthouse).
 - **Tycoon run 1 is built (2026-12-23), T1 and T2:**
   1. **Five people who never saw the game** play the first ten minutes; watch, don't help. T3 waits for that (the plan's rule).

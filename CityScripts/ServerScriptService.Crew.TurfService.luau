@@ -126,7 +126,7 @@ local function take(turf: Turf, player: Player)
 	hold(turf, true)
 	publish(turf)
 	grantXp(player, Config.TURF_TAKE_XP)
-	RosterService.news(player, `Your crew took the {turf.name} turf! It pays ${Economy.short(Economy.city(tonumber(player:GetAttribute("IncomeBase")) or 0, Economy.TURF_SECONDS, Config.TURF_CASH))} a minute.`)
+	RosterService.news(player, `Your crew took the {turf.name} turf! It pays {Economy.short(Economy.city(tonumber(player:GetAttribute("IncomeBase")) or 0, Economy.TURF_SECONDS, Config.TURF_CASH))} cash a minute.`)
 	pcall(function() -- (2026-12-21 later) the claim: a green column and ring at the turf's centre
 		require(game:GetService("ReplicatedStorage"):WaitForChild("Combat"):WaitForChild("AnimeFX")).at(turf.region.Position, "TurfBurst", Color3.fromRGB(90, 230, 110), 10)
 	end)
@@ -210,8 +210,8 @@ local function pay()
 			paid += currency:City(player.UserId, Economy.TURF_SECONDS, Config.TURF_CASH)
 		end
 		grantXp(player, Config.TURF_HOLD_XP * count)
-		RosterService.news(player, if count == 1 then `Your turf paid ${Economy.short(paid)}.`
-			else `Your {count} turfs paid ${Economy.short(paid)}.`)
+		RosterService.news(player, if count == 1 then `Your turf paid {Economy.short(paid)} cash.`
+			else `Your {count} turfs paid {Economy.short(paid)} cash.`)
 	end
 end
 

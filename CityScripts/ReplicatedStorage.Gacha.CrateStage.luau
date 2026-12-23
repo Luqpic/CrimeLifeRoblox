@@ -3,9 +3,13 @@
 -- one because it feels cinematic, I want that too for Crimelife" and "I want the cards to be 3d"; picked "A 3D crate
 -- stage": the menu slides away, letterbox bars, the camera cuts to a lit crate room; the crate shakes and bursts
 -- open, real 3D cards circle clockwise and the winner flips in front of the camera).
--- Client only. The room is built locally high above the city when a roll starts (never replicated, never streamed)
--- and removed when the player leaves the crates. The crate is the city's own weapon cache box (the warehouse's
--- Box1, ReplicatedStorage.Gacha.StageCrate, with a lid plate added so it can blow off).
+-- 2026-12-23 ("Getaway Comic", developer's pick "Tilt + 3D stage"): the stage is the whole crate screen now, not only the
+-- roll: a painted night street behind the crate (Kit.PIECES.StreetA / StreetB), the crate standing in the lamp's light
+-- with an ink outline; the pages stand in front (Gacha.CrateStreet) and ROLL opens the crate where it stands. The navy
+-- room, the pedestal and its lime ring went.
+-- Client only. The stage is built locally high above the city when the crates open (never replicated, never streamed)
+-- and removed when the player leaves the crates. The crates are our own models
+-- (Art/Props/Crates, ReplicatedStorage.Gacha.StageCrateStandard and StageCratePremium, with a lid that blows off).
 local ContextActionService = game:GetService("ContextActionService")
 local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
@@ -18,6 +22,8 @@ local UI = ReplicatedStorage:WaitForChild("UI")
 local Kit = require(UI:WaitForChild("Kit"))
 local CinematicBars = require(UI:WaitForChild("CinematicBars"))
 local UiParticles = require(UI:WaitForChild("UiParticles"))
+local StreetSet = require(UI:WaitForChild("StreetSet"))
+local TiltStage = require(UI:WaitForChild("TiltStage"))
 local WeaponIcons = require(UI:WaitForChild("WeaponIconsDiagonal")) :: { [string]: string }
 local CrewPortrait = require(ReplicatedStorage:WaitForChild("Crew"):WaitForChild("Portrait"))
 
@@ -26,18 +32,17 @@ local player = Players.LocalPlayer
 local CrateStage = {}
 
 local ORIGIN = CFrame.new(0, 2600, 0) -- high above the city: nothing of the map in view
-local PEDESTAL_TOP = 1.2
+local GROUND = 1.2
 local RING_Y, RING_R, RING_CARDS = 5.4, 6.4, 12
 local CARD = Vector3.new(2.1, 2.75, 0.14)
 local SPIN_TIME, SPIN_TURNS = 3.4, 3
-local CAM_START = CFrame.lookAt(Vector3.new(0, 9.5, 21), Vector3.new(0, 3.6, 0))
+local CAM_SELECT = CFrame.lookAt(Vector3.new(0, 6.9, 9.8), Vector3.new(0, 2.15, 0)) -- the crate between the pages
 local CAM_RING = CFrame.lookAt(Vector3.new(0, 9, 16.5), Vector3.new(0, 4.6, 0))
 local REVEAL_AT = Vector3.new(0, 6.2, 10.2) -- the winner's spot, close to the camera
 local GOLD = Color3.fromRGB(255, 210, 80)
 local RANK = { Common = 1, Rare = 2, Epic = 3, Legendary = 4 }
 local BLOCK_ACTION = "CrateStageBlock"
-local RING_LIME = Color3.fromRGB(120, 170, 35)
--- A recruit's entrance (2026-12-08, crew polish): the camera on the pedestal, and a sting by tier. Since 2026-12-09
+-- A recruit's entrance (2026-12-08, crew polish): the camera on the recruit, and a sting by tier. Since 2026-12-09
 -- evening the house reveals (RevealCommon to RevealLegendary); they were APM Music stings (9039712090 short tag,
 -- 9039712094, 9045298695 heist brass hit, 9045751375 the 1812 Overture's sting), kept here in case they come back.
 local HERO_CAM = CFrame.lookAt(Vector3.new(0, 4.3, 7.6), Vector3.new(0, 3.5, 0))
@@ -48,7 +53,13 @@ local STINGS = { Common = HouseSounds.RevealCommon, Rare = HouseSounds.RevealRar
 
 local folder: Folder? = nil
 local crate: Model? = nil
-local camLocal = CAM_START
+local camLocal = CAM_SELECT
+local street: any = nil -- the painted street and the screen's border (UI.StreetSet)
+local leaning = 0 -- how much of the mouse's sway the camera takes now (eased, 0 to 1)
+local selecting = false -- the pages are up: the crate sways, the camera follows the mouse a little
+local opened = false -- this crate's lid is off: the next roll needs a fresh one
+local rest = CFrame.identity -- where the crate stands
+local drop: NumberValue? = nil -- 0 = above the street, 1 = landed
 local shakeUntil, shakePower = 0, 0
 local skipped = false
 local soundTemplates = ReplicatedStorage:WaitForChild("HeistShared"):WaitForChild("SoundTemplates")
@@ -87,32 +98,29 @@ local function block(name: string, size: Vector3, cf: CFrame, color: Color3, mat
 	return p
 end
 
--- The room: a dark navy box (no sky, no sun), a round pedestal with a lime ring, a warm key light from above and two
--- cool rim lights. About a dozen parts, built once per visit.
+-- The stage: walls that keep the city's sun and sky out, the painted street, the crate's shadow on the ground, a warm lamp
+-- from above and two cool rim lights. About a dozen parts, built once per visit.
 local function buildRoom()
-	local navy, deep = Color3.fromRGB(14, 18, 42), Color3.fromRGB(8, 11, 28)
-	block("Floor", Vector3.new(90, 1, 90), CFrame.new(0, -0.5, 0), deep)
-	block("Back", Vector3.new(90, 44, 1), CFrame.new(0, 21, -26), navy)
-	block("Front", Vector3.new(90, 44, 1), CFrame.new(0, 21, 34), navy)
-	block("Left", Vector3.new(1, 44, 90), CFrame.new(-34, 21, 0), navy)
-	block("Right", Vector3.new(1, 44, 90), CFrame.new(34, 21, 0), navy)
-	block("Ceiling", Vector3.new(90, 1, 90), CFrame.new(0, 42, 0), deep)
-	block("Pedestal", Vector3.new(PEDESTAL_TOP, 9, 9), CFrame.new(0, PEDESTAL_TOP / 2, 0) * CFrame.Angles(0, 0, math.rad(90)),
-		Color3.fromRGB(38, 48, 90), Enum.Material.SmoothPlastic, Enum.PartType.Cylinder)
-	-- the lime trim: a disc just under the pedestal's top, a little wider, so only its rim shows (a full neon disc bloomed
-	-- into a yellow floor)
-	block("Ring", Vector3.new(0.16, 9.5, 9.5), CFrame.new(0, PEDESTAL_TOP - 0.3, 0) * CFrame.Angles(0, 0, math.rad(90)),
-		RING_LIME, Enum.Material.Neon, Enum.PartType.Cylinder)
+	local deep = Color3.fromRGB(8, 7, 20)
+	street = StreetSet.new(folder :: Folder, ORIGIN, { spot = Vector3.new(0, GROUND, 0) })
 	local key = block("KeyLight", Vector3.new(1, 1, 1), CFrame.new(0, 20, 6), deep)
 	key.Transparency = 1
 	local spot = Instance.new("SpotLight")
 	spot.Face = Enum.NormalId.Bottom
 	spot.Angle = 55
 	spot.Range = 34
-	spot.Brightness = 5
+	spot.Brightness = 1.6
 	spot.Color = Color3.fromRGB(255, 236, 200)
 	spot.Shadows = true
 	spot.Parent = key
+	-- a soft light from the front: the crate's face is not lost against the night
+	local front = block("Front light", Vector3.new(1, 1, 1), CFrame.new(-5, 7.2, 11), deep)
+	front.Transparency = 1
+	local fill = Instance.new("PointLight")
+	fill.Range = 30
+	fill.Brightness = 0.35
+	fill.Color = Color3.fromRGB(255, 226, 170)
+	fill.Parent = front
 	for i, x in { -14, 14 } do
 		local rim = block("Rim" .. i, Vector3.new(1, 1, 1), CFrame.new(x, 9, -10), deep)
 		rim.Transparency = 1
@@ -146,51 +154,27 @@ local function buildRoom()
 	sparks.Parent = fx
 end
 
--- 2026-12-01 (developer: "Find a crate box from creator store or design yourself in Blender as the initial one looks too
--- plain and ugly"; picker "Match the crate icons"): StageCrate is the Creator Store wooden chest (2865396247): Body and
--- Lid are its wood, MetalBottom and MetalTop its bands, KeyHole its lock. Standard: warm wood, gold bands, a brass lock.
--- Premium: navy wood, gold bands and a glowing violet gem for a lock, as the crate screen's icons draw them.
-local WOOD, NAVY, BAND = Color3.fromRGB(150, 96, 52), Color3.fromRGB(46, 58, 110), Color3.fromRGB(255, 190, 46)
-local GEM = Color3.fromRGB(176, 110, 255)
--- 2026-12-01 round 2 (developer: "Add textures on the model crates"; picker "Roblox materials"): wood planks on the
--- body and lid, metal on the bands and the brass lock; the Premium gem stays glowing neon.
-local function paintCrate(model: Model, name: string)
-	local premium = name == "Premium"
-	for _, p in model:GetDescendants() do
-		if p:IsA("BasePart") then
-			p.Material = Enum.Material.Metal
-			if p.Name == "Body" or p.Name == "Lid" then
-				p.Material = Enum.Material.WoodPlanks
-				p.Color = if premium then NAVY else WOOD
-			elseif p.Name == "KeyHole" and premium then
-				p.Color = GEM
-				p.Material = Enum.Material.Neon
-				local glow = Instance.new("PointLight")
-				glow.Color = GEM
-				glow.Range = 8
-				glow.Brightness = 2
-				glow.Parent = p
-			else
-				p.Color = BAND
-			end
-		end
-	end
-end
-
+-- The two crates (2026-12-24, developer: "for teh chest models, use sculta to model teh chest to look exactlu like the
+-- reference photo, include occlusion, and texture"): Gacha.StageCrateStandard and StageCratePremium, built by
+-- BuildScripts.BuildStageCrates from Art/Props/Crates. Body and Lid are the anchored roots the roll shakes and blows off;
+-- BodyInk and LidInk (OnLid) are the thick ink line round them, welded on. Shade and ink are painted on the texture.
 local function placeCrate(name: string)
 	if crate then
 		crate:Destroy()
 	end
-	local template = script.Parent:FindFirstChild("StageCrate")
+	local template = script.Parent:FindFirstChild(if name == "Premium" then "StageCratePremium" else "StageCrateStandard")
 	if not (template and template:IsA("Model")) then
 		return
 	end
 	local m = template:Clone()
-	paintCrate(m, name)
-	local _, size = m:GetBoundingBox()
-	m:PivotTo(ORIGIN * CFrame.new(0, PEDESTAL_TOP + size.Y / 2, 0) * CFrame.Angles(0, math.rad(20), 0))
+	local box, size = m:GetBoundingBox()
+	local foot = m:GetPivot().Y - (box.Y - size.Y / 2) -- the pivot is the body's middle: it stood 0.7 studs up in the air
+	m.Name = name
+	rest = ORIGIN * CFrame.new(0, GROUND + foot, 0) * CFrame.Angles(0, math.rad(37), 0)
+	m:PivotTo(rest)
 	m.Parent = folder
 	crate = m
+	opened = false
 end
 
 -- A card: a thin slab with the drawn card back on BOTH faces (2026-12-01, developer: "During the roll, I saw the back of
@@ -219,7 +203,7 @@ local function makeCard(): Part
 	local img = Instance.new("ImageLabel")
 	img.BackgroundTransparency = 1
 	img.Size = UDim2.fromScale(1, 1)
-	Kit.setImage(img, "CardBack")
+	Kit.setImage(img, "CardBack3")
 	img.ScaleType = Enum.ScaleType.Stretch
 	img.Parent = back
 	local hidden = back:Clone()
@@ -241,19 +225,16 @@ local function paintFace(card: Part, result: any)
 	face.Parent = card
 	local bg = Instance.new("ImageLabel")
 	bg.BackgroundTransparency = 1
-	bg.Size = UDim2.fromScale(1, 1)
-	Kit.setImage(bg, "Card")
+	bg.Position, bg.Size = UDim2.fromOffset(6, 6), UDim2.new(1, -12, 1, -12) -- inside the frame's ink
+	Kit.setImage(bg, "FanFill") -- the whole card in its rarity's colour in a white frame, like the fan on the crate screen
+	bg.ImageColor3 = color
 	bg.Parent = face
-	local glow = Instance.new("ImageLabel")
-	glow.BackgroundTransparency = 1
-	glow.AnchorPoint = Vector2.new(0.5, 0.5)
-	glow.Position = UDim2.fromScale(0.5, 0.4)
-	glow.Size = UDim2.fromScale(1.1, 0.85)
-	glow.Image = Kit.PIECES.GlowSoft.id
-	glow.ImageColor3 = color
-	glow.ImageTransparency = 0.25
-	glow.ZIndex = 2
-	glow.Parent = face
+	local rim = Instance.new("ImageLabel")
+	rim.BackgroundTransparency = 1
+	rim.Size = UDim2.fromScale(1, 1)
+	rim.ZIndex = 2
+	Kit.setImage(rim, "FanCard")
+	rim.Parent = face
 	local icon = Instance.new("ImageLabel")
 	icon.BackgroundTransparency = 1
 	icon.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -283,10 +264,10 @@ local function paintFace(card: Part, result: any)
 	-- a recruit: its letters (crew B3). A ViewportFrame draws nothing in this SurfaceGui (seen 2026-12-08), so the
 	-- character itself steps out onto the pedestal after the flip (CrateStage.hero) and the reveal panel shows it.
 	if result.badge then
-		text(result.badge, 0.4, 0.42, color, 3)
+		text(result.badge, 0.4, 0.42, Color3.new(1, 1, 1), 3)
 	end
 	text(string.upper(result.weapon or result.name or "?"), 0.78, 0.11, Color3.new(1, 1, 1), 4)
-	text(string.upper(result.rarity or ""), 0.89, 0.07, color, 4)
+	text(string.upper(result.rarity or ""), 0.89, 0.07, Color3.new(1, 1, 1), 4)
 end
 
 local function ringPose(angle: number): CFrame
@@ -325,8 +306,8 @@ local function cinemaGui(show: boolean)
 		local b = Instance.new("TextButton")
 		b.Name = "Skip"
 		b.AnchorPoint = Vector2.new(1, 0.5)
-		b.Position = UDim2.fromScale(0.97, 0.5)
-		b.Size = UDim2.fromOffset(150, 40)
+		b.Position = UDim2.fromScale(0.92, 0.5) -- (the bars run under a phone's notch, the button must not)
+		b.Size = UDim2.fromOffset(160, 44)
 		b.Text = "SKIP"
 		b.TextSize = 20
 		b.TextColor3 = Color3.new(1, 1, 1)
@@ -360,7 +341,16 @@ local function cameraStep()
 		local k = shakePower * (shakeUntil - now)
 		cf *= CFrame.Angles((math.random() - 0.5) * 0.02 * k, (math.random() - 0.5) * 0.02 * k, 0)
 	end
+	-- the mouse moves the eye a little round the crate (TiltStage's pointer: still on touch and gamepad)
+	leaning += ((if selecting then 1 else 0) - leaning) * 0.12
+	local p = TiltStage.pointer() * Vector2.new(0.9, 0.4) * leaning
+	cf *= CFrame.new(p.X, -p.Y, 0) * CFrame.Angles(p.Y / 12.5, p.X / 12.5, 0)
+	if selecting and crate then
+		local fall = if drop then 1 - drop.Value else 0
+		crate:PivotTo(rest * CFrame.new(0, fall * 9, 0) * CFrame.Angles(0, math.sin(now * 0.9) * 0.22, 0))
+	end
 	camera.CFrame = cf
+	street:follow(cf)
 end
 
 local function shake(power: number, seconds: number)
@@ -391,7 +381,7 @@ local function enter()
 	f.Parent = workspace
 	folder = f
 	buildRoom()
-	camLocal = CAM_START
+	camLocal = CAM_SELECT
 	RunService:BindToRenderStep("CrateStageCamera", Enum.RenderPriority.Camera.Value + 20, cameraStep)
 	-- the body stays put while the stage plays (the camera is far away from it)
 	ContextActionService:BindActionAtPriority(BLOCK_ACTION, function()
@@ -400,11 +390,49 @@ local function enter()
 		Enum.PlayerActions.CharacterLeft, Enum.PlayerActions.CharacterRight, Enum.PlayerActions.CharacterJump)
 end
 
--- Back to the city: camera, controls, the room gone.
+local function clearRoll()
+	for _, child in (folder :: Folder):GetChildren() do
+		if child.Name == "Card" or child.Name == "Hero" or child.Name == "HeroLight" then
+			child:Destroy()
+		end
+		local light = child:FindFirstChild("RimLight")
+		if light and light:IsA("PointLight") then
+			light.Color = Color3.fromRGB(80, 120, 255)
+		end
+	end
+end
+
+-- The crate waiting on the street while the pages are up; another crate drops in from above.
+function CrateStage.select(crateName: string)
+	enter()
+	selecting = true
+	cinemaGui(false)
+	clearRoll()
+	glide(CAM_SELECT, 0.6)
+	if crate and crate.Name == crateName and not opened then
+		return
+	end
+	placeCrate(crateName)
+	if drop then
+		drop:Destroy()
+	end
+	local fall = Instance.new("NumberValue")
+	drop = fall
+	local land = TweenService:Create(fall, TweenInfo.new(0.55, Enum.EasingStyle.Bounce, Enum.EasingDirection.Out), { Value = 1 })
+	task.delay(0.2, function() -- the first touch of the ground
+		if drop == fall and selecting then
+			shake(0.7, 0.18)
+		end
+	end)
+	land:Play()
+end
+
+-- Back to the city: camera, controls, the stage gone.
 function CrateStage.leave()
 	if not folder then
 		return
 	end
+	selecting = false
 	RunService:UnbindFromRenderStep("CrateStageCamera")
 	ContextActionService:UnbindAction(BLOCK_ACTION)
 	local camera = workspace.CurrentCamera
@@ -418,7 +446,7 @@ function CrateStage.leave()
 	if folder then
 		folder:Destroy()
 	end
-	folder, crate = nil, nil
+	folder, crate, street = nil, nil, nil
 end
 
 function CrateStage.active(): boolean
@@ -433,19 +461,14 @@ function CrateStage.play(results: { any }, crateName: string, cancelled: () -> b
 	enter()
 	cinemaGui(true)
 	-- a roll again: the last roll's cards go, the lights go back to blue
-	for _, child in (folder :: Folder):GetChildren() do
-		if child.Name == "Card" or child.Name == "Hero" or child.Name == "HeroLight" then
-			child:Destroy()
-		end
-		if child.Name == "Ring" and child:IsA("BasePart") then
-			child.Color = RING_LIME
-		end
-		local light = child:FindFirstChild("RimLight")
-		if light and light:IsA("PointLight") then
-			light.Color = Color3.fromRGB(80, 120, 255)
-		end
+	clearRoll()
+	if selecting and crate and drop and drop.Value < 1 then
+		crate:PivotTo(rest) -- ROLL pressed while it was still falling
 	end
-	placeCrate(crateName)
+	selecting = false
+	if not crate or crate.Name ~= crateName or opened then
+		placeCrate(crateName)
+	end
 	local fxPart = (folder :: Folder):FindFirstChild("Fx") :: Part
 	local flash = fxPart:FindFirstChild("Flash") :: PointLight
 	local sparks = fxPart:FindFirstChild("Sparks") :: ParticleEmitter
@@ -457,7 +480,6 @@ function CrateStage.play(results: { any }, crateName: string, cancelled: () -> b
 	end
 	local bestRank = RANK[best.rarity] or 1
 	local bestColor = Config.COLORS[best.rarity] or GOLD
-	camLocal = CAM_START
 	glide(CAM_RING, 1.6)
 
 	-- 1. the crate shakes, harder and harder, the ticks speeding up
@@ -495,6 +517,7 @@ function CrateStage.play(results: { any }, crateName: string, cancelled: () -> b
 		end
 		body.CFrame = bodyRest
 		-- 2. the lid blows off, light floods out
+		opened = true
 		tweenCFrame(lid, lidRest * CFrame.new(0, 9, -3) * CFrame.Angles(math.rad(-70), math.rad(40), math.rad(25)), 0.7, Enum.EasingStyle.Quad)
 		task.delay(0.6, function()
 			if lid.Parent then
@@ -546,7 +569,7 @@ function CrateStage.play(results: { any }, crateName: string, cancelled: () -> b
 	local prizeIndex = math.random(1, RING_CARDS)
 	for i = 1, RING_CARDS do
 		local c = makeCard()
-		c.CFrame = ORIGIN * CFrame.new(0, PEDESTAL_TOP + 2.2, 0)
+		c.CFrame = ORIGIN * CFrame.new(0, GROUND + 2.2, 0)
 		c.Size = CARD * 0.3
 		cards[i] = c
 	end
@@ -623,7 +646,7 @@ function CrateStage.play(results: { any }, crateName: string, cancelled: () -> b
 	for i, c in cards do
 		if not winners[i] then
 			TweenService:Create(c, TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
-				CFrame = ORIGIN * CFrame.new(0, PEDESTAL_TOP + 1.5, 0),
+				CFrame = ORIGIN * CFrame.new(0, GROUND + 1.5, 0),
 				Size = CARD * 0.2,
 			}):Play()
 			task.delay(0.4, function()
@@ -729,7 +752,7 @@ function CrateStage.play(results: { any }, crateName: string, cancelled: () -> b
 	end
 
 	-- 7. a recruit steps out (2026-12-08, crew polish): one roll's recruit, or a ten's best when it is Epic or Legendary,
-	-- rises through the pedestal playing its own idle with its prop, under a light in its tier's colour, to its tier's
+	-- drops onto the street playing its own idle with its prop, under a light in its tier's colour, to its tier's
 	-- sting; the cards drop away and the camera comes in.
 	local hero = if #results == 1 then results[1] elseif bestRank >= 3 then best else nil
 	if hero and hero.key then
@@ -770,11 +793,7 @@ function CrateStage.hero(result: any, cards: { Part })
 		crate:Destroy()
 		crate = nil
 	end
-	-- the tier light: the pedestal's ring and a spot from above in the tier's colour
-	local ring = (folder :: Folder):FindFirstChild("Ring")
-	if ring and ring:IsA("BasePart") then
-		ring.Color = color
-	end
+	-- the tier light: a spot from above in the tier's colour
 	local lamp = block("HeroLight", Vector3.new(1, 1, 1), CFrame.new(0, 13, 3), color)
 	lamp.Transparency = 1
 	local spot = Instance.new("SpotLight")
@@ -786,28 +805,32 @@ function CrateStage.hero(result: any, cards: { Part })
 	spot.Shadows = true
 	spot.Parent = lamp
 	TweenService:Create(spot, TweenInfo.new(0.5), { Brightness = 2 + rank * 1.5 }):Play()
-	-- the character, facing the camera (+Z), rises through the pedestal
+	-- the character, facing the camera (+Z), drops onto the street and lands with a thud (2026-12-23: with no pedestal to
+	-- rise through)
 	model.Name = "Hero"
-	local stand = ORIGIN * CFrame.new(0, PEDESTAL_TOP, 0) * CFrame.Angles(0, math.pi, 0) * lift
-	model:PivotTo(stand * CFrame.new(0, -5.5, 0))
+	local stand = ORIGIN * CFrame.new(0, GROUND, 0) * CFrame.Angles(0, math.pi, 0) * lift
+	model:PivotTo(stand * CFrame.new(0, 12, 0))
+	StreetSet.ink(model)
 	model.Parent = folder
 	CrewPortrait.animate(model, result.key)
-	local rise = Instance.new("NumberValue")
-	rise.Changed:Connect(function(v)
+	local fall = Instance.new("NumberValue")
+	fall.Value = 12
+	fall.Changed:Connect(function(v)
 		if model.Parent then
-			model:PivotTo(stand * CFrame.new(0, -5.5 * (1 - v), 0))
+			model:PivotTo(stand * CFrame.new(0, v, 0))
 		end
 	end)
-	local up = TweenService:Create(rise, TweenInfo.new(0.55, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Value = 1 })
-	up.Completed:Once(function()
-		rise:Destroy()
+	local down = TweenService:Create(fall, TweenInfo.new(0.34, Enum.EasingStyle.Quad, Enum.EasingDirection.In), { Value = 0 })
+	down.Completed:Once(function()
+		fall:Destroy()
+		shake(0.8 + rank * 0.3, 0.3)
 	end)
-	up:Play()
+	down:Play()
 	glide(HERO_CAM, 0.6)
 	local fxPart = (folder :: Folder):FindFirstChild("Fx") :: Part
 	local flash = fxPart:FindFirstChild("Flash") :: PointLight
 	local sparks = fxPart:FindFirstChild("Sparks") :: ParticleEmitter
-	fxPart.Position = at(Vector3.new(0, PEDESTAL_TOP + 0.5, 0))
+	fxPart.Position = at(Vector3.new(0, GROUND + 0.5, 0))
 	sparks.Color = ColorSequence.new(color)
 	sparks:Emit(10 + rank * 12)
 	flash.Color = color

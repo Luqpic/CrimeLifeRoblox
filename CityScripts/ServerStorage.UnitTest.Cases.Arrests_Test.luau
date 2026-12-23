@@ -28,8 +28,8 @@ return function(t)
 		expect.equal(Arrests.fine(10, 3), 1)
 		expect.equal(Arrests.fine(0, 2), 0)
 		expect.equal(Arrests.fine(500, 0), 0)
-		expect.equal(Arrests._money(1234567), "$1,234,567")
-		expect.equal(Arrests._money(999), "$999")
+		expect.equal(Arrests._money(1234567), "1,234,567 cash")
+		expect.equal(Arrests._money(999), "999 cash")
 		expect.equal(Arrests.wants({}, workspace), false) -- only players are arrested
 	end)
 

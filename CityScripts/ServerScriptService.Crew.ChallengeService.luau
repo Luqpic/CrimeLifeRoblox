@@ -130,11 +130,11 @@ local function finish(fight: Fight, winner: Player?, why: string)
 		if pays then
 			grantXp(winner, Config.CHALLENGE_XP)
 		end
-		RosterService.news(winner, if pays then `Your crew beat {loser.DisplayName}'s{why}! +${Economy.short(taken)} and {Config.CHALLENGE_XP} XP.`
+		RosterService.news(winner, if pays then `Your crew beat {loser.DisplayName}'s{why}! +{Economy.short(taken)} cash and {Config.CHALLENGE_XP} XP.`
 			else `Your crew beat {loser.DisplayName}'s again{why}! A rematch this soon pays nothing.`)
 	end
 	if loser.Parent then
-		RosterService.news(loser, if pays then `{winner.DisplayName}'s crew beat yours{why}. You paid ${Economy.short(taken)}.`
+		RosterService.news(loser, if pays then `{winner.DisplayName}'s crew beat yours{why}. You paid {Economy.short(taken)} cash.`
 			else `{winner.DisplayName}'s crew beat yours again{why}.`)
 	end
 end

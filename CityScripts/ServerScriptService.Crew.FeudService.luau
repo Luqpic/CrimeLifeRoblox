@@ -195,7 +195,7 @@ function FeudService.knockout(a: number, b: number, victim: Humanoid)
 		local currency = require(ServerScriptService.PlayerData.CurrencyService) :: any
 		bounty = currency:City(winner.UserId, bounty / FeudService.BOUNTY_SECOND, bounty)
 		grantXp(winner, FeudService.KO_XP)
-		news(a, `Rival down! +${Economy.short(bounty)} and {FeudService.KO_XP} XP.`)
+		news(a, `Rival down! +{Economy.short(bounty)} cash and {FeudService.KO_XP} XP.`)
 	end
 	paint(a)
 	paint(b)

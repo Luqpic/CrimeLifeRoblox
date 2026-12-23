@@ -2,6 +2,7 @@
 
 usage: python3 rbxl_sources.py PLACE.rbxl "Full.Path.To.Script=out.luau" [...]
        python3 rbxl_sources.py PLACE.rbxl --list SUBSTRING
+       python3 rbxl_sources.py PLACE.rbxl --all OUT_DIR      (every script, for searching)
 Chunks are LZ4 or zstd (the `zstd` CLI); only INST, PRNT and the Name/Source PROP chunks are decoded.
 """
 import struct, subprocess, sys
@@ -103,6 +104,12 @@ if __name__ == "__main__":
         for k in sorted(by_path):
             if sys.argv[3] in k: print(k, len(by_path[k]))
         sys.exit(0)
+    if sys.argv[2] == "--all":
+        import os
+        os.makedirs(sys.argv[3], exist_ok=True)
+        for k, src in by_path.items():
+            open(os.path.join(sys.argv[3], k.replace("/", "_")[:240] + ".luau"), "wb").write(src)
+        print(len(by_path), "scripts"); sys.exit(0)
     for arg in sys.argv[2:]:
         path, out = arg.split("=", 1)
         src = by_path.get(path)

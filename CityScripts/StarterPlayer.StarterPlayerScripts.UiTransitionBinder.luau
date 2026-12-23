@@ -35,13 +35,7 @@ end
 local HUD_CHROME = { "Custom Inventory", "StaminaGui", "LevelingGui" }
 local HUD_COMBAT = { "BlasterGui", "ReticleGui", "BlasterTouchGui" }
 
--- The four panels that toggle a frame's Visible. PlayerCard is deliberately absent: it CREATES its
--- card on open and DESTROYS it on close, so there is no persistent node to bind -- its fade is
--- handled inside PlayerCardController itself.
-local PANELS = {
-	{ "WeaponaryShopGui", "WeaponaryShop" },
-	{ "StoreGui", "Store" }, -- 2026-12-01: the cash shop and gamepass shop in one (StoreController)
-}
+-- (No panels here any more: since 2026-12-23 the menus come in by themselves, UI.InkWipe and UI.TiltStage.)
 
 task.spawn(function()
 	for _, name in ipairs(HUD_CHROME) do
@@ -58,12 +52,3 @@ task.spawn(function()
 	end
 end)
 
-task.spawn(function()
-	for _, spec in ipairs(PANELS) do
-		local gui = get(playerGui, spec[1])
-		local frame = gui and get(gui, spec[2])
-		if frame and frame:IsA("GuiObject") then
-			Transitions.bindFrame(frame, { pop = frame })
-		end
-	end
-end)

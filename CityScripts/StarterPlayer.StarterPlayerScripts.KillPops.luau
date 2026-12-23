@@ -126,7 +126,7 @@ CashBurst.OnClientEvent:Connect(function(at: unknown, values: unknown)
 		if type(v) == "number" and i <= 6 then
 			local a = math.random() * math.pi * 2
 			local out = Vector3.new(math.cos(a) * 2.5, 2 + math.random() * 1.5, math.sin(a) * 2.5)
-			float(at + Vector3.new(0, 1, 0), "$" .. math.floor(v), CASH_COLOR, Vector2.new(110, 38), out, 1.1)
+			float(at + Vector3.new(0, 1, 0), `+{math.floor(v)} CASH`, CASH_COLOR, Vector2.new(110, 38), out, 1.1)
 		end
 	end
 end)

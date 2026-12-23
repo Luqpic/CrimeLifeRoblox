@@ -71,18 +71,29 @@ end
 -- PlayerCard) would otherwise leave one dead entry behind per open, for the whole session.
 local cache = (setmetatable({}, { __mode = "k" }) :: any) :: { [Instance]: { [Instance]: { [string]: number } } }
 
--- Where every fader last left each tree (2026-11-30): its alpha, and when its last fade ends. Two faders can drive one
+-- Where every fader last left each tree (2026-11-30): its alpha, and its last fade's tweens. Two faders can drive one
 -- tree (the puzzles' focus mode fades the HUD while UI.Panels' hide also fades it), so a re-read of the resting look
 -- is safe only when no fader holds the tree faded (alpha 0) and none is mid-fade. Reading it while the focus mode
 -- held the HUD at 1 recorded "rest = invisible" and the HUD came back transparent.
 local alphaOf = (setmetatable({}, { __mode = "k" }) :: any) :: { [Instance]: number }
-local busyUntil = (setmetatable({}, { __mode = "k" }) :: any) :: { [Instance]: number }
-local function atRest(root: Instance): boolean
-	return (alphaOf[root] or 0) == 0 and os.clock() >= (busyUntil[root] or 0)
-end
 -- Each tree's running fade tweens. A fade's onDone runs when ONE of its tweens completes; the others can finish a frame
 -- later and write their goal back, so a direct set first cancels them (2026-11-30: the HUD came back transparent).
 local running = (setmetatable({}, { __mode = "k" }) :: any) :: { [Instance]: { Tween } }
+-- Asks the tweens themselves, not the clock (2026-12-24: after a frame that took seconds the fade's time was over but its
+-- tweens had not moved yet; a menu opened then read the HUD at transparency 1 as its rest, and the minimap, the MENU
+-- tray and the crew strip stayed blank for good).
+local function atRest(root: Instance): boolean
+	if (alphaOf[root] or 0) ~= 0 then
+		return false
+	end
+	for _, tween in running[root] or {} do
+		local state = tween.PlaybackState
+		if state == Enum.PlaybackState.Begin or state == Enum.PlaybackState.Delayed or state == Enum.PlaybackState.Playing then
+			return false
+		end
+	end
+	return true
+end
 local function cancelRunning(root: Instance)
 	local tweens = running[root]
 	if tweens then
@@ -189,7 +200,6 @@ function Transitions.fade(root: Instance, alpha: number, duration: number?, onDo
 	local base = baseFor(root)
 	local info = tweenInfo(duration or DEFAULT_DURATION)
 	alphaOf[root] = alpha
-	busyUntil[root] = os.clock() + (duration or DEFAULT_DURATION)
 	cancelRunning(root)
 	local tweens = {}
 	running[root] = tweens
@@ -218,7 +228,6 @@ end
 -- Applies an alpha instantly, with no tween. Used to pre-hide a tree before its entrance.
 function Transitions.set(root: Instance, alpha: number)
 	alphaOf[root] = alpha
-	busyUntil[root] = 0
 	cancelRunning(root)
 	for inst, entry in pairs(baseFor(root)) do
 		if inst.Parent then

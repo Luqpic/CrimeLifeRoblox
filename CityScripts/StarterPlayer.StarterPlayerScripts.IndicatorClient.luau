@@ -10,14 +10,12 @@ local TweenService = game:GetService("TweenService")
 local damageIndicatorEvent = ReplicatedStorage.Blaster.Remotes:WaitForChild("DamageIndicator")
 local WINDOW = 2.9 -- s (the server's is 3)
 
--- Visual reference: Workspace.UI.OverheadGui (GothamSSm Heavy font, text stroke)
-local FONT = Font.new("rbxasset://fonts/families/GothamSSm.json", Enum.FontWeight.Heavy, Enum.FontStyle.Normal)
-local STROKE_COLOR = Color3.new(0, 0, 0)
+-- "Getaway Comic" (2026-12-23): Luckiest Guy, flat colour, a thick ink outline (the old gradient fought the ink)
+local FONT = Font.new("rbxasset://fonts/families/LuckiestGuy.json")
+local INK = Color3.fromRGB(11, 10, 23)
 
 local NORMAL_COLOR = Color3.fromRGB(255, 45, 45)
 local HEADSHOT_COLOR = Color3.fromRGB(255, 216, 0)
-local NORMAL_GRADIENT = ColorSequence.new(Color3.fromRGB(255, 140, 140), NORMAL_COLOR)
-local HEADSHOT_GRADIENT = ColorSequence.new(Color3.fromRGB(255, 240, 150), HEADSHOT_COLOR)
 
 -- BillboardGui.Size in Offset (pixel) units renders at a constant on-screen size regardless of
 -- distance to camera (unlike Scale units, which shrink/grow like a real world object) -- verified
@@ -32,7 +30,7 @@ local ANIMATION_TIME = 0.95
 -- the last total per target, to tell this hit from the running total
 local seen: { [Humanoid]: { total: number, at: number, headshot: boolean } } = setmetatable({}, { __mode = "k" }) :: any
 
-local function popNumber(head: BasePart, text: string, color: Color3, gradient: ColorSequence)
+local function popNumber(head: BasePart, text: string, color: Color3)
 	local side = (math.random() - 0.5) * 3
 	local start = BASE_STUDS_OFFSET + Vector3.new(side, 0, 0)
 	local indicator = Instance.new("BillboardGui")
@@ -49,16 +47,14 @@ local function popNumber(head: BasePart, text: string, color: Color3, gradient: 
 	label.TextScaled = true
 	label.Text = text
 	label.TextColor3 = color
-	label.TextStrokeColor3 = STROKE_COLOR
-	label.TextStrokeTransparency = 0
 	label.Parent = indicator
 	local limit = Instance.new("UITextSizeConstraint")
 	limit.MaxTextSize = MAX_TEXT_SIZE
 	limit.Parent = label
-	local shade = Instance.new("UIGradient")
-	shade.Rotation = 90
-	shade.Color = gradient
-	shade.Parent = label
+	local ink = Instance.new("UIStroke")
+	ink.Color = INK
+	ink.Thickness = 3
+	ink.Parent = label
 	local pop = Instance.new("UIScale")
 	pop.Scale = 1.9
 	pop.Parent = label
@@ -67,7 +63,9 @@ local function popNumber(head: BasePart, text: string, color: Color3, gradient: 
 	TweenService:Create(indicator, TweenInfo.new(ANIMATION_TIME, Enum.EasingStyle.Quad, Enum.EasingDirection.Out),
 		{ StudsOffset = start + Vector3.new(side * 0.4, RISE_DISTANCE, 0) }):Play()
 	TweenService:Create(label, TweenInfo.new(ANIMATION_TIME * 0.55, Enum.EasingStyle.Quad, Enum.EasingDirection.In, 0, false, ANIMATION_TIME * 0.45),
-		{ TextTransparency = 1, TextStrokeTransparency = 1 }):Play()
+		{ TextTransparency = 1 }):Play()
+	TweenService:Create(ink, TweenInfo.new(ANIMATION_TIME * 0.55, Enum.EasingStyle.Quad, Enum.EasingDirection.In, 0, false, ANIMATION_TIME * 0.45),
+		{ Transparency = 1 }):Play()
 	task.delay(ANIMATION_TIME, function()
 		indicator:Destroy()
 	end)
@@ -88,8 +86,7 @@ damageIndicatorEvent.OnClientEvent:Connect(function(humanoid: Humanoid, totalDam
 	end
 	if typeof(colour) == "Color3" then
 		if totalDamage > 0 then
-			popNumber(head, (if critLabel then critLabel .. " " else "") .. "-" .. totalDamage, colour,
-				ColorSequence.new(colour:Lerp(Color3.new(1, 1, 1), 0.55), colour))
+			popNumber(head, (if critLabel then critLabel .. " " else "") .. "-" .. totalDamage, colour)
 		end
 		return
 	end
@@ -106,7 +103,7 @@ damageIndicatorEvent.OnClientEvent:Connect(function(humanoid: Humanoid, totalDam
 	if gold then
 		text = (critLabel or "Headshot!") .. " " .. text
 	end
-	popNumber(head, text, if gold then HEADSHOT_COLOR else NORMAL_COLOR, if gold then HEADSHOT_GRADIENT else NORMAL_GRADIENT)
+	popNumber(head, text, if gold then HEADSHOT_COLOR else NORMAL_COLOR)
 end)
 
 ------------------------------------------------------------------------------------------------ downed civilians
@@ -144,15 +141,15 @@ local function watchCivilian(model: Instance)
 			b.MaxDistance = 120
 			local back = Instance.new("Frame")
 			back.Size = UDim2.fromScale(1, 1)
-			back.BackgroundColor3 = Color3.fromRGB(20, 20, 24)
+			back.BackgroundColor3 = INK
 			back.BorderSizePixel = 0
 			back.Parent = b
 			local corner = Instance.new("UICorner")
 			corner.CornerRadius = UDim.new(0.5, 0)
 			corner.Parent = back
 			local stroke = Instance.new("UIStroke")
-			stroke.Thickness = 1.5
-			stroke.Color = Color3.new(0, 0, 0)
+			stroke.Thickness = 2
+			stroke.Color = INK
 			stroke.Parent = back
 			local fill = Instance.new("Frame")
 			fill.Name = "Fill"

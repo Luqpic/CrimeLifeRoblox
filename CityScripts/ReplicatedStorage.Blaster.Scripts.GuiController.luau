@@ -84,7 +84,7 @@ function GuiController.new(blaster: Tool)
 	-- the GUI"): a fixed card, the name centred on top, the count and the magazine on one baseline below, and the
 	-- weapon's icon faint behind them. The name never changes for the life of this GUI, so it is set once here.
 	local card = blasterGui.Blaster
-	card.NameLabel.Text = blaster.Name
+	card.NameLabel.Text = string.upper(blaster.Name)
 	-- (2026-12-01 round 2, developer: "the weapon can be seen above the borders of the frame, make it behind the frame":
 	-- the picture lives in ArtClip, a clip just inside the card's rim)
 	local art = card:FindFirstChild("WeaponArt", true) :: ImageLabel?

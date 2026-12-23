@@ -1,306 +1,244 @@
--- Opens a player card: your own (top-right button) or another player's (the /view <username> chat
--- command). Reads only data that already replicates to every client by default -- Player attributes
--- (Level/XP/NextLevelXP, set by LevelingService) and Humanoid properties (Health/MaxHealth) -- so
--- viewing someone else needs no RemoteEvent or server script.
+-- A player's PROFILE: your own (the HUD's PROFILE button) or another player's (their "View Card" prompt through
+-- UI.OpenPlayerCard, or the chat command /view <username>). Since 2026-12-23 ("Getaway Comic") it is a place like the
+-- crate screen: the player stands on the painted street, alive (UI.StreetStage), between two comic pages
+-- (StarterGui.ProfileStreetGui, built by BuildScripts.BuildProfileStreetGui): level, rank, XP, health, armor and cash
+-- left, the combat record and the one action right. Reads only data that already replicates to every client (player
+-- attributes from LevelingService and KillStatsService, leaderstats, the Humanoid), so somebody else's needs no remote.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TextChatService = game:GetService("TextChatService")
 
-local player = Players.LocalPlayer
-local playerGui = player:WaitForChild("PlayerGui")
-local guiTemplates = ReplicatedStorage:WaitForChild("GuiTemplates")
-local MenuFovBlur = require(ReplicatedStorage.Modules.MenuFovBlur)
-local Effects = require(ReplicatedStorage.UI.Effects)
-local NotificationController = require(ReplicatedStorage:WaitForChild("Modules"):WaitForChild("NotificationController"))
-local StatsConstants = require(ReplicatedStorage.Stats.Constants)
-local LevelingConstants = require(ReplicatedStorage:WaitForChild("Leveling"):WaitForChild("Constants"))
+local UI = ReplicatedStorage:WaitForChild("UI")
 local EnemyCombat = require(ReplicatedStorage:WaitForChild("Enemy"):WaitForChild("Combat"))
-local IconFx = require(ReplicatedStorage.UI:WaitForChild("IconFx"))
+local InkWipe = require(UI:WaitForChild("InkWipe"))
+local LevelingConstants = require(ReplicatedStorage:WaitForChild("Leveling"):WaitForChild("Constants"))
+local Lively = require(UI:WaitForChild("Lively"))
+local NotificationController = require(ReplicatedStorage:WaitForChild("Modules"):WaitForChild("NotificationController"))
+local Panels = require(UI:WaitForChild("Panels"))
+local StatsConstants = require(ReplicatedStorage.Stats.Constants)
+local StreetStage = require(UI:WaitForChild("StreetStage"))
+local TiltStage = require(UI:WaitForChild("TiltStage"))
 
-local gui = Instance.new("ScreenGui")
-gui.Name = "PlayerCardGui"
-gui.ResetOnSpawn = false
-gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-gui.Parent = playerGui
+local player = Players.LocalPlayer
+local street = player:WaitForChild("PlayerGui"):WaitForChild("ProfileStreetGui") :: ScreenGui
+local view = TiltStage.new(street)
+local left, right = view.slots.Left.page :: any, view.slots.Right.page :: any
+local close = (view.slots.Wallet.page :: any).Close :: ImageButton
 
-local Panels = require(game:GetService("ReplicatedStorage"):WaitForChild("UI"):WaitForChild("Panels"))
--- This panel cannot be bound through UI.Transitions like the other four: those toggle a persistent
--- frame's Visible, whereas this one CREATES its card on open and DESTROYS it on close, so there is
--- no lasting node to observe. The fade is therefore driven here, around those two moments.
-local Transitions = require(ReplicatedStorage.UI:WaitForChild("Transitions"))
+local ORDER = { "Title", "Wallet", "Left", "Right", "Who" }
+local STAGE = { camera = CFrame.lookAt(Vector3.new(0, 4.2, 9.8), Vector3.new(0, 2.6, 0)), shadow = 6, turn = true }
+local PAPER = Color3.fromRGB(248, 243, 230) -- the line round a person: ink is lost on dark clothes against the night
+local idle = ReplicatedStorage:WaitForChild("PlayerMovement"):WaitForChild("Animations"):WaitForChild("Idle") :: Animation
 
-local currentCard: Frame? = nil
+local shown: Player? = nil -- whose profile is open
+local connections: { RBXScriptConnection } = {}
 
-local function closeCard()
-	if currentCard then
-		local card = currentCard
-		-- Cleared BEFORE the fade, not after: the card is logically gone the moment close is called,
-		-- so a re-open landing mid-fade builds a fresh card instead of being swallowed by the guard.
-		currentCard = nil
-		Panels.closed("PlayerCard")
-		-- Inside the guard, not outside: openCard calls closeCard first, so counting a close that
-		-- did not actually close anything would drop the reference count below the number of menus
-		-- genuinely open and clear the effect early.
-		MenuFovBlur.close()
-		-- Destroyed only once the exit has played; the fade cache is weak-keyed, so the entry for
-		-- this one-shot card is collected with it.
-		Transitions.pop(card, false) -- pop and fade (2026-11-30)
-		Transitions.fade(card, 1, 0.15, function()
-			card:Destroy()
-		end)
+local function withThousands(value: number): string
+	local grouped = tostring(math.floor(value)):reverse():gsub("(%d%d%d)", "%1,"):reverse()
+	return (grouped:gsub("^,", ""))
+end
+
+local function bar(row: any, text: string, share: number)
+	row.Value.Text = text
+	local fill = row.Room.Fill
+	fill.Visible = share > 0.001
+	fill.Size = UDim2.fromScale(math.clamp(share, 0, 1), 1)
+end
+
+local function refreshHealth()
+	local character = shown and shown.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if humanoid then
+		bar(left.Health, `{math.floor(humanoid.Health)} / {math.floor(humanoid.MaxHealth)}`,
+			if humanoid.MaxHealth > 0 then humanoid.Health / humanoid.MaxHealth else 0)
+	else
+		bar(left.Health, "...", 0) -- mid-respawn: no character to read yet
 	end
 end
 
--- (UI 2.0, 2026-12-19: the volume sliders and the sound credits moved to the SETTINGS window, SettingsController.)
+local function refreshLevel()
+	local who = shown :: Player
+	local level = (who:GetAttribute("Level") :: number?) or 1
+	local xp = (who:GetAttribute("XP") :: number?) or 0
+	local nextLevelXp = (who:GetAttribute("NextLevelXP") :: number?) or 0
+	bar(left.XP, if nextLevelXp > 0 then `{xp} / {nextLevelXp}` else tostring(xp), if nextLevelXp > 0 then xp / nextLevelXp else 1)
+	-- level armor (Enemy.Combat.armor: what an NPC's or an officer's shot loses)
+	local armor = EnemyCombat.armor(level)
+	bar(left.Armor, `{math.floor(armor * 1000 + 0.5) / 10}%`, armor / EnemyCombat.ARMOR_MAX)
+	-- the criminal rank in its tier's colour, the level in a ring of the same
+	local rank = LevelingConstants.rankForLevel(level)
+	left.Rank.Title.Text = string.upper(rank.title)
+	left.Rank.Title.TextColor3 = rank.color
+	left.Rank.Ring.ImageColor3 = rank.color
+	left.Rank.Ring.Level.Text = tostring(level)
+end
 
-local function openCard(target: Player)
-	-- Exclusive: closes whichever other panel is up, and hides the HUD behind this one.
-	Panels.opened("PlayerCard", closeCard)
-	closeCard()
-	MenuFovBlur.open()
+local function refreshRecord()
+	local who = shown :: Player
+	right.Criminals.Count.Text = tostring(who:GetAttribute(StatsConstants.CRIMINAL_ATTRIBUTE) or 0)
+	right.Police.Count.Text = tostring(who:GetAttribute(StatsConstants.POLICE_ATTRIBUTE) or 0)
+end
 
-	local card = guiTemplates:WaitForChild("PlayerCard"):Clone()
-	card.Parent = gui
-	currentCard = card
-	-- SOUND on your own card, where CHALLENGE CREW sits on others' (2026-12-10 SOUND CREDITS: the game's sounds come from
-	-- Openverse; the CC BY ones are credited here, UI.SoundCredits, generated by Art/Audio/gen_luau.py; since 2026-12-17
-	-- later it opens the volume sliders above the credits)
-	-- (UI 2.0, 2026-12-19: made before the entrance fade below. Cloned mid-fade it copied the fade's transparency 1 as its
-	-- look and stayed invisible: an empty selected box at the bottom of your own card.)
-	local challengeTemplate = card:FindFirstChild("ChallengeButton")
-	if challengeTemplate and challengeTemplate:IsA("GuiButton") and target == Players.LocalPlayer then
-		local challenge = challengeTemplate
-		local credits = challenge:Clone()
-		credits.Name = "CreditsButton"
-		credits.Visible = true
-		local label = if credits:IsA("TextButton") then credits else credits:FindFirstChildWhichIsA("TextLabel", true)
-		if label then
-			(label :: any).Text = "SETTINGS"
-		end
-		local mirrored = credits:FindFirstChild("KitText", true) -- (the kit draws a button's text in its own label)
-		if mirrored and mirrored:IsA("TextLabel") then
-			mirrored.Text = "SETTINGS"
-		end
-		-- UI 2.0 (2026-12-19, board 05): the gore switch and the sliders live in the SETTINGS window (SettingsController);
-		-- this button is the way in (2026-12-22: the HUD's own SETTINGS tile is gone), full width where CHALLENGE CREW
-		-- sits on others' cards, the gear in front of its word.
-		IconFx.place(credits, "Settings", {
-			AnchorPoint = Vector2.new(0.5, 0.5),
-			Position = UDim2.new(0.5, -64, 0.5, -3),
-			Size = UDim2.fromOffset(30, 30),
-			ZIndex = 3,
-		})
-		credits.Parent = challenge.Parent
-		Effects.bind(credits)
-		credits.Activated:Connect(function()
-			closeCard()
-			local openSettings = ReplicatedStorage:WaitForChild("UI"):FindFirstChild("OpenSettings")
-			if openSettings and openSettings:IsA("BindableEvent") then
-				task.delay(0.2, function()
-					openSettings:Fire()
-				end)
-			end
-		end)
+-- The balance now: nothing in the game tracks lifetime earnings.
+local function refreshCash()
+	local leaderstats = (shown :: Player):FindFirstChild("leaderstats")
+	local cash = leaderstats and leaderstats:FindFirstChild("Cash")
+	left.Cash.Value.Text = if cash then withThousands(cash.Value) else "..."
+end
+
+-- The person on the street, as they look now. Somebody with no body on this client (far away, or between two lives)
+-- comes in their Roblox avatar instead.
+local function stand()
+	local who = shown :: Player
+	local how = { alive = idle.AnimationId, pose = CFrame.Angles(0, math.pi, 0), sway = 0, drop = false, line = PAPER }
+	local body = StreetStage.person(who)
+	if body then
+		StreetStage.put(body, how)
+		return
 	end
-	-- Entrance: start fully transparent, then fade to the card's own authored transparencies.
-	Transitions.set(card, 1)
-	Transitions.fade(card, 0)
-	Transitions.pop(card, true) -- pop and fade (2026-11-30, picker "Pop and fade")
-
-	local nameLabel = card:WaitForChild("PlayerName") :: TextLabel
-	local rankLabel = card:WaitForChild("RankLabel") :: TextLabel
-	local thumbnail = card:WaitForChild("Thumbnail") :: ImageLabel
-	local statsContainer = card:WaitForChild("StatsContainer")
-	local healthValue = statsContainer:WaitForChild("HealthRow"):WaitForChild("Value") :: TextLabel
-	local levelRow = statsContainer:WaitForChild("LevelRow")
-	-- The rows are label + value over a coloured track now (Figma PlayerCard), so the fills live
-	-- inside a Track frame and the figures sit in the row's own Value column.
-	local levelValue = levelRow:WaitForChild("Value") :: TextLabel
-	local levelFill = levelRow:WaitForChild("Track"):WaitForChild("Fill") :: Frame
-	local healthFill = statsContainer:WaitForChild("HealthRow"):WaitForChild("Track"):WaitForChild("Fill") :: Frame
-	-- level armor (Enemy.Combat.armor: what an NPC's or an officer's shot loses; 2026-12-22, a row of its own)
-	local armorRow = statsContainer:WaitForChild("ArmorRow")
-	local armorValue = armorRow:WaitForChild("Value") :: TextLabel
-	local armorFill = armorRow:WaitForChild("Track"):WaitForChild("Fill") :: Frame
-	local closeButton = card:WaitForChild("CloseButton") :: ImageButton
-	-- CHALLENGE CREW (crew phase B7, 2026-12-07; Crew.ChallengeService checks range and both crews): others' cards only
-	local challenge = card:FindFirstChild("ChallengeButton")
-	if challenge and challenge:IsA("GuiButton") then
-		challenge.Visible = target ~= Players.LocalPlayer
-		Effects.bind(challenge)
-		challenge.Activated:Connect(function()
-			local remote = ReplicatedStorage.Crew.Remotes:FindFirstChild("Challenge") :: RemoteFunction?
-			local ok, reply = false, nil
-			if remote then
-				ok, reply = pcall(remote.InvokeServer, remote, "send", target.UserId)
-			end
-			local answer = if ok and typeof(reply) == "table" then reply else { ok = false, message = "Try again in a moment." }
-			NotificationController.show(answer.message, "CREW")
-			if answer.ok then
-				closeCard()
-			end
-		end)
-	end
-	local combatRecord = card:WaitForChild("CombatRecord")
-	local criminalsCount = combatRecord:WaitForChild("CriminalsTile"):WaitForChild("Count") :: TextLabel
-	local policeCount = combatRecord:WaitForChild("PoliceTile"):WaitForChild("Count") :: TextLabel
-
-	nameLabel.Text = target.DisplayName
-	-- Motion + hover/click audio come from the shared module, identical to every other close X in
-	-- this place and in Robbery System. Nothing button-specific here on purpose.
-	Effects.bindClose(closeButton)
-	closeButton.MouseButton1Click:Connect(closeCard)
-
-	local function refreshHealth()
-		local character = target.Character
-		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-		if humanoid then
-			healthValue.Text = `{math.floor(humanoid.Health)} / {math.floor(humanoid.MaxHealth)}`
-			local fraction = if humanoid.MaxHealth > 0 then math.clamp(humanoid.Health / humanoid.MaxHealth, 0, 1) else 0
-			healthFill.Visible = fraction > 0.001
-			healthFill.Size = UDim2.fromScale(fraction, 1)
-		else
-			healthValue.Text = "\u{2014}" -- mid-respawn: no character to read yet
-			healthFill.Visible = false
-		end
-	end
-
-	local function refreshLevel()
-		local level = (target:GetAttribute("Level") :: number?) or 1
-		local xp = (target:GetAttribute("XP") :: number?) or 0
-		local nextLevelXp = (target:GetAttribute("NextLevelXP") :: number?) or 0
-
-		-- The level itself is on the LevelChip above; this row is the XP bar, so it reads xp / next.
-		levelValue.Text = if nextLevelXp > 0 then `{xp} / {nextLevelXp}` else tostring(xp)
-		local fraction = if nextLevelXp > 0 then math.clamp(xp / nextLevelXp, 0, 1) else 1
-		levelFill.Visible = fraction > 0.001
-		levelFill.Size = UDim2.fromScale(fraction, 1)
-		local armor = EnemyCombat.armor(level)
-		armorValue.Text = `{math.floor(armor * 1000 + 0.5) / 10}%`
-		armorFill.Visible = armor > 0
-		armorFill.Size = UDim2.fromScale(armor / EnemyCombat.ARMOR_MAX, 1)
-		-- Criminal rank under the name, in its tier's colour; re-read on every Level change like the rest.
-		local rank = LevelingConstants.rankForLevel(level)
-		rankLabel.Text = string.upper(rank.title)
-		rankLabel.TextColor3 = rank.color
-		-- the level on the shield at the avatar's corner (2026-12-01 card rebuild)
-		local badge = card:FindFirstChild("LevelBadge")
-		local badgeText = badge and badge:FindFirstChild("Level")
-		if badgeText and badgeText:IsA("TextLabel") then
-			badgeText.Text = tostring(level)
-		end
-	end
-
-	-- Kill counts are Player attributes written by KillStatsService, so they replicate to every
-	-- client the same way Level/XP do -- which is what lets the /view command show another player's
-	-- record without a RemoteEvent, exactly like the rest of this card.
-	local function refreshCombatRecord()
-		criminalsCount.Text = tostring(target:GetAttribute(StatsConstants.CRIMINAL_ATTRIBUTE) or 0)
-		policeCount.Text = tostring(target:GetAttribute(StatsConstants.POLICE_ATTRIBUTE) or 0)
-	end
-
-	-- Cash pill.
-	--
-	-- NOTE ON "TOTAL EARNED": leaderstats.Cash is the only cash figure this game keeps. Nothing
-	-- anywhere tracks lifetime earnings -- CashService, QuestService and MonetizationService all just
-	-- add to this one IntValue, and spending subtracts from it -- so this shows the CURRENT BALANCE.
-	-- A true lifetime total would need a second stat incremented at every grant site and persisted.
-	local cashRow = statsContainer:FindFirstChild("CashRow")
-	local cashValue = cashRow and cashRow:FindFirstChild("Value")
-
-	local function refreshCash()
-		if not cashValue then
-			return
-		end
-		local leaderstats = target:FindFirstChild("leaderstats")
-		local cash = leaderstats and leaderstats:FindFirstChild("Cash")
-		if not cash then
-			cashValue.Text = "\u{2014}"
-			return
-		end
-		local text = tostring(math.floor(cash.Value))
-		local grouped = text:reverse():gsub("(%d%d%d)", "%1,"):reverse()
-		cashValue.Text = (grouped:gsub("^,", ""))
-	end
-
-	refreshHealth()
-	refreshLevel()
-	refreshCombatRecord()
-	refreshCash()
-
-	local connections = {}
-	do
-		-- leaderstats/Cash may not have replicated yet when a card opens early in the session.
-		local leaderstats = target:FindFirstChild("leaderstats")
-		local cash = leaderstats and leaderstats:FindFirstChild("Cash")
-		if cash then
-			table.insert(connections, cash.Changed:Connect(refreshCash))
-		elseif leaderstats then
-			table.insert(connections, leaderstats.ChildAdded:Connect(function(child)
-				if child.Name == "Cash" then
-					table.insert(connections, child.Changed:Connect(refreshCash))
-					refreshCash()
-				end
-			end))
-		end
-	end
-	table.insert(connections, target:GetAttributeChangedSignal("Level"):Connect(refreshLevel))
-	table.insert(connections, target:GetAttributeChangedSignal("XP"):Connect(refreshLevel))
-	table.insert(connections, target:GetAttributeChangedSignal("NextLevelXP"):Connect(refreshLevel))
-	table.insert(
-		connections,
-		target:GetAttributeChangedSignal(StatsConstants.CRIMINAL_ATTRIBUTE):Connect(refreshCombatRecord)
-	)
-	table.insert(
-		connections,
-		target:GetAttributeChangedSignal(StatsConstants.POLICE_ATTRIBUTE):Connect(refreshCombatRecord)
-	)
-	table.insert(
-		connections,
-		target.CharacterAdded:Connect(function()
-			task.wait(0.1)
-			refreshHealth()
-		end)
-	)
-
-	-- Health has no single changed-signal to hook once: the Humanoid instance itself is replaced on
-	-- every respawn, and Health changes continuously in combat. Polling while the card is open is
-	-- simpler and more robust than chasing every Humanoid instance's Changed signal individually.
+	StreetStage.put(nil)
 	task.spawn(function()
-		while card.Parent do
+		local ok, avatar = pcall(Players.CreateHumanoidModelFromUserIdAsync, Players, who.UserId)
+		if ok and avatar then
+			if shown == who and StreetStage.active() == "Profile" and not StreetStage.thing() then
+				StreetStage.put(avatar, how)
+			else
+				avatar:Destroy()
+			end
+		end
+	end)
+end
+
+local function unhook()
+	for _, connection in connections do
+		connection:Disconnect()
+	end
+	connections = {}
+end
+
+local function hook(who: Player)
+	unhook()
+	local mine = connections
+	local function on(signal: RBXScriptSignal, call: (...any) -> ())
+		table.insert(mine, signal:Connect(call))
+	end
+	-- leaderstats/Cash may not have replicated yet when a profile opens early in the session
+	local leaderstats = who:FindFirstChild("leaderstats")
+	local cash = leaderstats and leaderstats:FindFirstChild("Cash")
+	if cash then
+		on(cash.Changed, refreshCash)
+	elseif leaderstats then
+		on(leaderstats.ChildAdded, function(child)
+			if child.Name == "Cash" then
+				on(child.Changed, refreshCash)
+				refreshCash()
+			end
+		end)
+	end
+	for _, name in { "Level", "XP", "NextLevelXP" } do
+		on(who:GetAttributeChangedSignal(name), refreshLevel)
+	end
+	for _, name in { StatsConstants.CRIMINAL_ATTRIBUTE, StatsConstants.POLICE_ATTRIBUTE } do
+		on(who:GetAttributeChangedSignal(name), refreshRecord)
+	end
+	on(who.CharacterAdded, function()
+		task.wait(1) -- (its clothes)
+		if shown == who and StreetStage.active() == "Profile" then
+			stand()
+		end
+	end)
+	-- Health: the Humanoid is a new one after each respawn and changes all the time in a fight, so it is read twice a
+	-- second while the profile is open.
+	task.spawn(function()
+		while connections == mine do
 			refreshHealth()
 			task.wait(0.5)
 		end
 	end)
+end
 
-	card.Destroying:Connect(function()
-		for _, connection in connections do
-			connection:Disconnect()
+local function closeCard()
+	if not shown then
+		return
+	end
+	shown = nil
+	unhook()
+	view:hide()
+	Lively.rest(right)
+	Lively.rest(close)
+	InkWipe.play(function()
+		if not shown then
+			StreetStage.close("Profile")
 		end
 	end)
+	Panels.closed("PlayerCard")
+end
 
-	task.spawn(function()
-		local ok, image = pcall(
-			Players.GetUserThumbnailAsync,
-			Players,
-			target.UserId,
-			-- head and shoulders (2026-12-01: the head shot cut off tall hats and horns at the square's edge), round
-			-- inside the gold hexagon frame (AvatarFrame)
-			Enum.ThumbnailType.AvatarBust,
-			Enum.ThumbnailSize.Size180x180
-		)
-		if ok and card.Parent then
-			thumbnail.Image = image
+local function openCard(target: Player)
+	local already = shown ~= nil
+	shown = target
+	Panels.opened("PlayerCard", closeCard, street) -- exclusive: closes whichever other panel is up, hides the HUD
+	;(view.slots.Who.page :: any).Text.Text = target.DisplayName
+	right.Settings.Visible = target == player
+	right.Challenge.Visible = target ~= player -- (crew phase B7: Crew.ChallengeService checks range and both crews)
+	refreshHealth()
+	refreshLevel()
+	refreshRecord()
+	refreshCash()
+	hook(target)
+	if already and StreetStage.active() == "Profile" then
+		stand() -- from one profile to the next: the same street
+		return
+	end
+	InkWipe.play(function()
+		if not shown then
+			return
 		end
+		StreetStage.open("Profile", STAGE)
+		stand()
+		view:show(ORDER)
+		Lively.padTo(right, 0.9)
 	end)
 end
 
+for _, button in { right.Settings, right.Challenge } do
+	Lively.bind(button, { grow = 1.07, tip = -2 })
+end
+Lively.bind(close, { grow = 1.14, tip = 8 })
+close.Activated:Connect(closeCard)
+-- SETTINGS: volume, gore, camera and the sound credits (SettingsController's window; this is the way in)
+right.Settings.Activated:Connect(function()
+	closeCard()
+	local openSettings = UI:FindFirstChild("OpenSettings")
+	if openSettings and openSettings:IsA("BindableEvent") then
+		task.delay(0.2, function()
+			openSettings:Fire()
+		end)
+	end
+end)
+right.Challenge.Activated:Connect(function()
+	local target = shown
+	if not target then
+		return
+	end
+	local remote = ReplicatedStorage.Crew.Remotes:FindFirstChild("Challenge") :: RemoteFunction?
+	local ok, reply = false, nil
+	if remote then
+		ok, reply = pcall(remote.InvokeServer, remote, "send", target.UserId)
+	end
+	local answer = if ok and typeof(reply) == "table" then reply else { ok = false, message = "Try again in a moment." }
+	NotificationController.show(answer.message, "CREW")
+	if answer.ok and shown == target then
+		closeCard()
+	end
+end)
+
 -- ============================================
--- OWN CARD: top-right button
+-- YOUR OWN: the HUD's PROFILE button
 -- ============================================
-local cardButton = require(ReplicatedStorage:WaitForChild("UI"):WaitForChild("HudLayout")).button("playerCardButton") :: ImageButton
+local cardButton = require(UI:WaitForChild("HudLayout")).button("playerCardButton") :: ImageButton
 cardButton.MouseButton1Click:Connect(function()
-	if currentCard then
+	if shown then
 		closeCard()
 	else
 		openCard(player)
@@ -308,7 +246,7 @@ cardButton.MouseButton1Click:Connect(function()
 end)
 
 -- ============================================
--- OTHER PLAYERS' CARDS: /view <username>
+-- OTHER PLAYERS': /view <username>
 -- ============================================
 local function findPlayerByName(query: string): Player?
 	query = query:lower()
@@ -336,7 +274,7 @@ viewCommand.Parent = TextChatService
 -- The nameplate script raises this when someone triggers another player's "View Card" prompt. It
 -- goes through a BindableEvent rather than a require because openCard is a local function in this
 -- file's closure; /view above already proves the card renders an arbitrary player correctly.
-local openPlayerCard = ReplicatedStorage:WaitForChild("UI"):WaitForChild("OpenPlayerCard")
+local openPlayerCard = UI:WaitForChild("OpenPlayerCard")
 openPlayerCard.Event:Connect(function(target: Player)
 	if typeof(target) == "Instance" and target:IsA("Player") and target.Parent then
 		openCard(target)

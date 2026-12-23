@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, vehicles, garage, ui]
-updated: 2026-12-23
+updated: 2026-12-24
 sources: ["[[2026-12-11 Driving Polish Reset Self-Righting Drive Animations]]", "[[2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]", "70 Batches/2026-12-03 Civilians Round 2 Weapons Cars.md", "70 Batches/2026-12-01 Big Batch Cinematic Crates Cars Puzzles Optimisation.md", "OBT studio-mirror/ReplicatedStorage/Vehicles/Chassis.lua (ported)"]
 ---
 
@@ -15,7 +15,7 @@ Players buy cars with cash, customise them in a garage (paint, rims, underglow, 
 ## Where it lives
 - Shared: `ReplicatedStorage.Vehicles`: `Chassis` (OBT's raycast suspension, unchanged), `Catalog` (cars, prices, options, the tune), `CarLook` (paint, rims, underglow, tune onto a model), `Placement` (the spawn test), `Cars` (the six rigs), `Remotes.Garage` (RemoteFunction, made by the server).
 - Server: `ServerScriptService.Vehicles.VehicleService`.
-- Client: `StarterPlayer.StarterPlayerScripts.VehicleClient`; GUI `StarterGui.GarageGui` (Garage menu, DriveHud, PlaceHud, Templates.ItemCard); the CAR button `Custom Inventory.garageButton` (and key G).
+- Client: `StarterPlayer.StarterPlayerScripts.VehicleClient`; the garage menu since 2026-12-24 is `StarterGui.GarageStreetGui` (`BuildScripts.BuildGarageStreetGui`, `Vehicles.GarageStreet`, the car on `Vehicles.GarageStage`; [[Comic GUI Kit]]); GUI `StarterGui.GarageGui` (the old Garage menu is removed; DriveHud, PlaceHud, Templates.ItemCard); the CAR button `Custom Inventory.garageButton` (and key G).
 - Art: `Art/Cars/Paint` (36 paint textures, `roblox_ids.json`).
 
 ## How it works

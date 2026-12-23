@@ -6,8 +6,7 @@
 -- 1100 x 679 in EditPreviewData, or cloned from the template its script clones). Panels and modals are there but
 -- switched off, so they do not stack in the viewport. They are previews: ServerScriptService.EditPreviewSweep moves
 -- them out of StarterGui at server start, and a HUD element still moves by changing its own script.
--- Not copied: HeistHUD (HeistClient builds it; none of its widgets shows outside a robbery) and SkinsCardGui (a
--- sub-panel of the weapon panel, built per open).
+-- Not copied: HeistHUD (HeistClient builds it; none of its widgets shows outside a robbery).
 local HttpService = game:GetService("HttpService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local StarterGui = game:GetService("StarterGui")
@@ -133,16 +132,11 @@ return function()
 	end
 	local templates = ReplicatedStorage.GuiTemplates
 	for _, spec in {
-		{ "WeaponaryShopGui", "WeaponaryShop" }, { "QuestLogGui", "QuestLog" }, { "PlayerCardGui", "PlayerCard" },
+		{ "QuestLogGui", "QuestLog" },
 	} do
 		fromTemplate(spec[1], templates[spec[2]], { ZIndexBehavior = Enum.ZIndexBehavior.Global })
 		table.insert(made, spec[1])
 	end
-	-- the STORE (2026-12-01): built by the same module its controller uses
-	local store = require(ReplicatedStorage.UI.StoreBuild).build(templates)
-	store.Enabled = false
-	place(store)
-	table.insert(made, "StoreGui")
 	local blaster = ReplicatedStorage.Blaster.Scripts
 	fromTemplate("BlasterGui", blaster.GuiController.BlasterGui)
 	fromTemplate("ReticleGui", blaster.GuiController.ReticleGui)

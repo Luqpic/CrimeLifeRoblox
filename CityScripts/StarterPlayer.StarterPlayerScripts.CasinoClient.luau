@@ -54,6 +54,13 @@ fadeGui.Name = "CasinoFade" fadeGui.IgnoreGuiInset = true fadeGui.DisplayOrder =
 local fade = Instance.new("Frame")
 fade.Size = UDim2.fromScale(1, 1) fade.BackgroundColor3 = Color3.new(0, 0, 0) fade.BackgroundTransparency = 1 fade.BorderSizePixel = 0
 fade.Parent = fadeGui
+-- 2026-12-23 (comic look): the lift's blackout is ink with the comic page's frame round it
+fade.BackgroundColor3 = Color3.fromRGB(11, 10, 23)
+local edge = Instance.new("ImageLabel")
+edge.Size = UDim2.fromScale(1, 1) edge.BackgroundTransparency = 1 edge.ImageTransparency = 1
+require(game:GetService("ReplicatedStorage"):WaitForChild("UI"):WaitForChild("Kit")).setImage(edge, "PageFrame")
+edge.Parent = fade
+fade:GetPropertyChangedSignal("BackgroundTransparency"):Connect(function() edge.ImageTransparency = fade.BackgroundTransparency end)
 fadeGui.Parent = player:WaitForChild("PlayerGui")
 remotes:WaitForChild("LiftFade").OnClientEvent:Connect(function(seconds: number)
 	seconds = math.clamp(tonumber(seconds) or 0.35, 0.1, 1)
@@ -233,7 +240,7 @@ local keys = label("Keys", "SPACE / E", 14, panel)
 keys.AnchorPoint = Vector2.new(1, 1)
 keys.Position = UDim2.new(1, -24, 1, -36)
 keys.Size = UDim2.fromOffset(100, 26)
-keys.TextColor3 = Color3.fromRGB(185, 192, 224)
+keys.TextColor3 = Color3.new(1, 1, 1)
 gui.Parent = player.PlayerGui
 CashIcon.attach(prize)
 Effects.bindClose(close)
@@ -389,6 +396,24 @@ remotes.JackpotResult.OnClientEvent:Connect(function(result)
 		Sounds.click():Play()
 		current.reel = i + 1
 		if outcome == "win" then
+			-- 2026-12-23: the machine's own neon lights up over the page
+			local lit = Instance.new("Frame")
+			lit.Name = "Win"
+			lit.BackgroundTransparency = 1
+			lit.AnchorPoint, lit.Position = Vector2.new(0.5, 0.5), UDim2.fromScale(0.5, 0.45)
+			lit.Size = UDim2.fromOffset(PANEL_W - 40, 112)
+			lit.ZIndex = 30
+			local words = label("Words", "JACKPOT!", 56, lit)
+			words.FontFace = Font.new(Kit.DISPLAY)
+			words:SetAttribute("KitSkip", true)
+			words.Size, words.Position = UDim2.fromScale(1, 1), UDim2.fromOffset(0, math.round(56 * Kit.INK / 2))
+			Kit.neon(lit, words, "Gold", 112 / 84, 31)
+			local pop = Instance.new("UIScale")
+			pop.Scale = 0.3
+			pop.Parent = lit
+			lit.Parent = panel
+			TweenService:Create(pop, TweenInfo.new(0.35, Enum.EasingStyle.Back), { Scale = 1 }):Play()
+			task.delay(2.2, lit.Destroy, lit)
 			for k = 1, 3 do reels[k].frame.BackgroundColor3 = STATE_COLOR.active end
 			hint.Text = string.format("JACKPOT! +%s in the bag", prize.Text)
 			hint.TextColor3 = Color3.fromRGB(255, 200, 61)

@@ -1,19 +1,15 @@
 --!strict
--- The crew line-up behind the crew menu (2026-12-06; developer: "For the crew preview, build a background for it, just
--- like the garage (in the future we will swap within the tycoon), show a preview of all the characters", then "showing
--- one by one ... like a bunch of criminals lining up", then "the camera focuses on one character then when you click
--- next, the character walks to the side until cannot be seen, and the next character walks and comes in", "up close",
--- "the whole background", the mugshot height chart; pickers: all 25 with the ones you don't own as dark silhouettes,
--- your 5 slots first). Client only; StarterGui.CrewGui.CrewController drives it.
--- The room is Workspace.CrewRoom, built in Edit (Persistent, so every client has it): a closed room lit by its own
--- lights (the same by day and by night), the height chart built of strips on its back wall (cm, 1 stud = 30 cm), and
--- Spots.Center, where the one in front stands (its pivot is the feet, facing out; its StandIn rig is for Edit,
--- Crew.CrewService removes it). Move the room or the Center in Edit and the game follows. To move the crew into the tycoon later: a Center there.
--- `order` decides who stands at which number (your 5 slots, then everyone else by rarity). The camera stays put, up
--- close on the Center (its own CFrame each frame, so a camera shake never reaches it). On a move the one in front walks
--- off to one side until hidden (the screen's edge, or behind the sheet) and the next walks in from the other side, turns
--- to the camera and shows off once: its ability clip, or a wave. Only those two exist: local clones of
--- ReplicatedStorage.CrewLooks (Crew.CrewService), owned ones dressed, the rest black with a "?" in their rarity's colour.
+-- The crew on the street behind the crew menu (2026-12-06, a police line-up room; developer: "showing one by one ... like a
+-- bunch of criminals lining up", "the camera focuses on one character then when you click next, the character walks to the
+-- side until cannot be seen, and the next character walks and comes in", "up close"; pickers: everyone, with the ones you
+-- don't own as dark silhouettes, your 5 slots first). Since 2026-12-23 ("Getaway Comic") the place is the painted comic
+-- street every full screen menu shares (UI.StreetSet), the member standing in its lamp's light. Client only;
+-- StarterGui.CrewStreetGui.CrewController drives it.
+-- `order` decides who stands at which number (your 5 slots, the rest of yours, then everyone else, each by rarity). The
+-- camera keeps its own CFrame each frame, so a camera shake never reaches it, and leans a little with the mouse. On a move
+-- the one in front walks off to one side until out of sight and the next walks in from the other side, turns to the camera
+-- and shows off once: its ability clip, or a wave. Only those two exist: local clones of ReplicatedStorage.CrewLooks
+-- (Crew.CrewService), owned ones dressed, the rest black with a "?" in their rarity's colour.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
@@ -22,15 +18,22 @@ local Workspace = game:GetService("Workspace")
 local Clips = require(ReplicatedStorage:WaitForChild("Combat"):WaitForChild("Clips"))
 local CrewConfig = require(script.Parent:WaitForChild("Config"))
 local Gacha = require(ReplicatedStorage:WaitForChild("Gacha"):WaitForChild("Config"))
+local UI = ReplicatedStorage:WaitForChild("UI")
+local Kit = require(UI:WaitForChild("Kit"))
+local StreetSet = require(UI:WaitForChild("StreetSet"))
+local TiltStage = require(UI:WaitForChild("TiltStage"))
 local locomotionAnimations = require(ReplicatedStorage:WaitForChild("Movement"):WaitForChild("Scripts"):WaitForChild("locomotionAnimations")) :: any
 
 local CrewStage = {}
-CrewStage.ROOM_NAME = "CrewRoom"
 
-local FOV = 40 -- flatter than the play camera: reads like a mugshot
-local PITCH = math.rad(2) -- the camera's tilt down
-local BOX_CENTER, BOX_HALF = 4.6, Vector2.new(2.2, 2.75) -- framed: knees to above the tallest head (Titan, 7 studs)
-local WALK = 13 -- studs a second
+local CENTER = CFrame.new(0, 3800, 0) -- the mark, facing the camera; high above the city, clear of the other stages
+local FOV = 40 -- flatter than the play camera
+local PITCH = math.rad(9) -- the camera's tilt down: enough to see the light on the ground round their feet
+local BOX_CENTER, BOX_HALF = 3.1, Vector2.new(2.2, 3.25) -- framed: feet to above a tall head (Titan, 7 studs)
+local SHADOW_WIDTH = 9 -- studs across of the halftone shadow under them
+local PAPER = Color3.fromRGB(244, 238, 226) -- the line round a member: paper, ink is lost on dark clothes at night
+local SETTLE = 0.4 -- s after opening in which the camera jumps to its place (the pages are still being laid out)
+local WALK = 16 -- studs a second
 local WALK_CLIP_SPEED = 14.5 -- the walk clip's own pace (EnemyAI's rule)
 local ENTER_AFTER = 0.22 -- s after the one in front starts off that the next starts in
 local TURN = 0.22 -- s to turn to the camera on the mark
@@ -38,7 +41,8 @@ local OFF = 1.8 -- studs past the screen's edge (half a body and a little) befor
 local SHADOW = Color3.fromRGB(16, 16, 20)
 local RANK = { Common = 1, Rare = 2, Epic = 3, Legendary = 4 }
 local SHOW = { Brick = "CrewShove", Knuckles = "CrewUppercut", Echo = "CrewWhistle", Blaze = "CrewThrow",
-	Viper = "CrewDash", Titan = "CrewSlam", TankTina = "CrewBrace" } -- (Combat.Clips uses)
+	Viper = "CrewDash", Titan = "CrewSlam", TankTina = "CrewBrace",
+	Katana = "CrewSpin", Chosen = "CrewStopBullets", Fifth = "CrewKnives", Host = "CrewRedLight", Venom = "CrewBodyThrow", Bonnie = "CrewStickUp" } -- (Combat.Clips uses)
 local WAVE, CHEER = "rbxassetid://507770239", "rbxassetid://507770677" -- Roblox's emotes, for the rest
 local WAVE_OFF = 0.9 -- s a fired member waves you off before it turns and goes (dismiss)
 local SULK = 0.45 -- its pace, of WALK
@@ -51,15 +55,15 @@ end
 -- One place in the line: a slot (slot set; key its member or nil; locked when the slot is shut) or a character not in
 -- a slot (key set; locked when not owned).
 export type Entry = { slot: number?, key: string?, locked: boolean }
--- x: studs to the screen's right of the Center; goal: where it walks to; wait: s before it starts; leaving: gone at goal.
+-- x: studs to the screen's right of the mark; goal: where it walks to; wait: s before it starts; leaving: gone at goal.
 type Actor = { model: Model, id: string, key: string, locked: boolean, lift: CFrame, animator: Animator?,
 	tracks: { [string]: AnimationTrack }, x: number, goal: number, wait: number, leaving: boolean, turn: number,
 	face: number, pace: number?, heading: number? }
 
 local isOpen = false
-local room: Model? = nil
+local set: any = nil -- the painted street (UI.StreetSet)
+local openedAt = 0
 local folder: Folder? = nil
-local lamps: { BasePart } = {}
 local front: Actor? = nil -- on the mark, or walking to it
 local gone: { Actor } = {} -- walking off
 local focusIndex = 0
@@ -70,15 +74,15 @@ local onSwipe: ((number) -> ())? = nil
 local connections: { RBXScriptConnection } = {}
 local savedFov = 70
 local camCF: CFrame? = nil
-local edges = { left = -6, right = 6 } -- studs from the Center to just out of sight on each side (from the camera)
+local edges = { left = -6, right = 6 } -- studs from the mark to just out of sight on each side (from the camera)
 local pressAt: Vector2? = nil
 local pressLast: Vector2? = nil -- where the press is now (a mouse button's own position can stay where it went down)
 local pressTime = 0
 local rayParams = RaycastParams.new()
 rayParams.FilterType = Enum.RaycastFilterType.Include
 
--- Who stands at which number: the 5 slots first (their member, or nobody), then every character not in a slot by rarity
--- (Legendary first), then roster order. Pure (Crew_Test).
+-- Who stands at which number: the 5 slots first (their member, or nobody), then every character not in a slot, yours
+-- first, by rarity (Legendary first), then roster order. Pure (Crew_Test).
 function CrewStage.order(list: { string }, members: { [string]: any }, slotOpen: (number) -> boolean): { Entry }
 	local result: { Entry } = {}
 	local slotted: { [string]: boolean } = {}
@@ -98,6 +102,10 @@ function CrewStage.order(list: { string }, members: { [string]: any }, slotOpen:
 		end
 	end
 	table.sort(rest, function(a, b)
+		local ownA, ownB = members[a.key] ~= nil, members[b.key] ~= nil
+		if ownA ~= ownB then
+			return ownA -- (yours first, 2026-12-23: the roster page reads in this order)
+		end
 		if a.rarity ~= b.rarity then
 			return (RANK[a.rarity] or 0) > (RANK[b.rarity] or 0)
 		end
@@ -123,12 +131,6 @@ function CrewStage.frame(center: Vector3, half: Vector2, look: Vector3, rectMin:
 	local right = Vector3.yAxis:Cross(back).Unit
 	local up = back:Cross(right)
 	return CFrame.fromMatrix(center - right * (c.X * d / f) + up * (c.Y * d / f) + back * d, right, up, back)
-end
-
-local function centerOf(): CFrame?
-	local spots = room and room:FindFirstChild("Spots")
-	local center = spots and spots:FindFirstChild("Center")
-	return if center and center:IsA("PVInstance") then center:GetPivot() else nil
 end
 
 local function idOf(entry: Entry?): string?
@@ -163,7 +165,7 @@ local function silhouette(model: Model, rarity: string)
 	plaque.Size = Vector3.new(1.5, 1.5, 0.05)
 	plaque.Transparency = 1
 	plaque.CanCollide, plaque.CanQuery, plaque.CanTouch, plaque.Massless = false, false, false, true
-	plaque.CFrame = torso.CFrame * CFrame.new(0, 0, -(torso.Size.Z / 2 + 0.08))
+	plaque.CFrame = torso.CFrame * CFrame.new(0, 0, -(torso.Size.Z / 2 + 0.4)) -- (clear of a coat, 2026-12-24)
 	local weld = Instance.new("WeldConstraint")
 	weld.Part0, weld.Part1 = torso, plaque
 	weld.Parent = plaque
@@ -178,7 +180,7 @@ local function silhouette(model: Model, rarity: string)
 	label.Size = UDim2.fromScale(1, 1)
 	label.Text = "?"
 	label.TextScaled = true
-	label.Font = Enum.Font.GothamBlack
+	label.FontFace = Font.new(Kit.DISPLAY)
 	label.TextColor3 = Gacha.COLORS[rarity] or Color3.new(1, 1, 1)
 	label.TextStrokeTransparency = 0.3
 	label.Parent = gui
@@ -206,12 +208,9 @@ local function load(actor: Actor, id: string, priority: Enum.AnimationPriority, 
 	return t
 end
 
--- Where an actor stands: x studs to the screen's right of the Center, turned `face` radians from facing the camera.
+-- Where an actor stands: x studs to the screen's right of the mark, turned `face` radians from facing the camera.
 local function place(actor: Actor)
-	local center = centerOf()
-	if center then
-		actor.model:PivotTo(center * CFrame.new(-actor.x, 0, 0) * CFrame.Angles(0, actor.face, 0) * actor.lift)
-	end
+	actor.model:PivotTo(CENTER * CFrame.new(-actor.x, 0, 0) * CFrame.Angles(0, actor.face, 0) * actor.lift)
 end
 
 local function showOff(actor: Actor)
@@ -260,6 +259,7 @@ local function newActor(key: string, locked: boolean): Actor?
 	if locked then
 		silhouette(model, CrewConfig.byKey[key].rarity)
 	end
+	StreetSet.ink(model).OutlineColor = if locked then Gacha.COLORS[CrewConfig.byKey[key].rarity] or PAPER else PAPER
 	local lift = CFrame.new(0, humanoid.HipHeight + root.Size.Y / 2, 0) * root.CFrame:ToObjectSpace(model:GetPivot())
 	local actor: Actor = { model = model, id = key .. (if locked then "?" else ""), key = key, locked = locked, lift = lift,
 		animator = nil, tracks = {}, x = 0, goal = 0, wait = 0, leaving = false, turn = 0, face = 0 }
@@ -303,23 +303,17 @@ local function stand(actor: Actor)
 	place(actor)
 end
 
--- How far the Center is from just out of sight on each side: the screen's left edge, and the left edge of whatever
--- covers the right (the sheet), at the Center's depth, plus OFF.
+-- How far the mark is from just out of the screen on each side, at its depth, plus OFF.
 local function measure()
 	local camera = Workspace.CurrentCamera
-	local center = centerOf()
-	if not (camera and center and rectOf) then
-		return
-	end
-	local _, rectMax = rectOf()
 	local y = camera.ViewportSize.Y / 2
 	local function at(x: number): number
 		local ray = camera:ViewportPointToRay(x, y)
-		local n = center.LookVector
-		local t = (center.Position - ray.Origin):Dot(n) / ray.Direction:Dot(n)
-		return -center:PointToObjectSpace(ray.Origin + ray.Direction * t).X -- (+ = the screen's right)
+		local n = CENTER.LookVector
+		local t = (CENTER.Position - ray.Origin):Dot(n) / ray.Direction:Dot(n)
+		return -CENTER:PointToObjectSpace(ray.Origin + ray.Direction * t).X -- (+ = the screen's right)
 	end
-	edges.left, edges.right = at(0) - OFF, at(rectMax.X) + OFF
+	edges.left, edges.right = at(0) - OFF, at(camera.ViewportSize.X) + OFF
 end
 
 -- Number `index` to the front. A step along the line walks the one in front off and the next one on (moving right
@@ -411,19 +405,21 @@ end
 
 local function step(dt: number)
 	local camera = Workspace.CurrentCamera
-	local center = centerOf()
-	if not (room and rectOf and camera and center) then
+	if not (set and rectOf and camera) then
 		return
 	end
 	local rectMin, rectMax = rectOf()
-	local look = (center * CFrame.Angles(0, math.pi, 0) * CFrame.Angles(-PITCH, 0, 0)).LookVector
-	local goal = CrewStage.frame(center.Position + Vector3.new(0, BOX_CENTER, 0), BOX_HALF, look, rectMin, rectMax,
+	local look = (CENTER * CFrame.Angles(0, math.pi, 0) * CFrame.Angles(-PITCH, 0, 0)).LookVector
+	local goal = CrewStage.frame(CENTER.Position + Vector3.new(0, BOX_CENTER, 0), BOX_HALF, look, rectMin, rectMax,
 		camera.ViewportSize, FOV)
 	-- its own CFrame each frame, never the camera's: a shake added to the camera by Combat.CameraFX does not carry over
-	camCF = if camCF then (camCF :: CFrame):Lerp(goal, 1 - math.exp(-10 * dt)) else goal
+	camCF = if camCF and os.clock() - openedAt > SETTLE then (camCF :: CFrame):Lerp(goal, 1 - math.exp(-10 * dt)) else goal
+	local p = TiltStage.pointer() * Vector2.new(0.7, 0.3) -- the mouse moves the eye a little round them
+	local cf = camCF :: CFrame * CFrame.new(p.X, -p.Y, 0) * CFrame.Angles(p.Y / 20, p.X / 20, 0)
 	camera.CameraType = Enum.CameraType.Scriptable
 	camera.FieldOfView = FOV
-	camera.CFrame = camCF :: CFrame
+	camera.CFrame = cf
+	set:follow(cf)
 	for i = #gone, 1, -1 do
 		if not stepActor(gone[i], dt) then
 			table.remove(gone, i)
@@ -432,53 +428,45 @@ local function step(dt: number)
 	if front then
 		stepActor(front, dt)
 	end
-	-- the key light from the camera's side and the spot from above follow the mark
-	if lamps[1] then
-		lamps[1].CFrame = CFrame.lookAt(center.Position + center.LookVector * 7 + Vector3.new(0, 6, 0), center.Position + Vector3.new(0, 3.5, 0))
-		lamps[2].CFrame = CFrame.lookAt(center.Position + Vector3.new(0, 10, 1), center.Position)
-	end
 end
 
 local function isPress(input: InputObject): boolean
 	return input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch
 end
 
-local function lamp(name: string, brightness: number, angle: number, shadows: boolean): BasePart
+-- `at` in the scene's space: x to the screen's right, z toward the camera.
+local function light(kind: string, name: string, at: Vector3, props: { [string]: any })
 	local part = Instance.new("Part")
 	part.Name = name
-	part.Anchored, part.CanCollide, part.CanQuery, part.CanTouch = true, false, false, false
+	part.Anchored, part.CanCollide, part.CanQuery, part.CanTouch, part.CastShadow = true, false, false, false, false
 	part.Transparency, part.Size = 1, Vector3.one
-	local light = Instance.new("SpotLight")
-	light.Face = Enum.NormalId.Front
-	light.Angle = angle
-	light.Range = 18
-	light.Brightness = brightness
-	light.Color = Color3.fromRGB(255, 246, 232)
-	light.Shadows = shadows
-	light.Parent = part
+	part.CFrame = CENTER * CFrame.Angles(0, math.pi, 0) * CFrame.new(at)
+	local l: any = Instance.new(kind :: any)
+	for k, v in props do
+		l[k] = v
+	end
+	l.Parent = part
 	part.Parent = folder
-	return part
 end
 
 -- Opens the line-up at number `index` of `entries`: `rect()` gives the free screen rectangle (camera pixels) to frame
 -- the one in front into, `picked(index)` hears a tap on them, `swiped(1 | -1)` a swipe to the next or the one before.
--- False when there is no room.
-function CrewStage.open(rect: () -> (Vector2, Vector2), picked: (number) -> (), swiped: (number) -> ()): boolean
+function CrewStage.open(rect: () -> (Vector2, Vector2), picked: (number) -> (), swiped: (number) -> ())
 	if isOpen then
-		return true
+		return
 	end
-	local found = Workspace:FindFirstChild(CrewStage.ROOM_NAME)
-	if not (found and found:IsA("Model")) then
-		return false
-	end
-	isOpen, room, rectOf, onPick, onSwipe = true, found, rect, picked, swiped
+	isOpen, openedAt, rectOf, onPick, onSwipe = true, os.clock(), rect, picked, swiped
 	focusIndex, camCF, front = 0, nil, nil
 	local f = Instance.new("Folder")
 	f.Name = "CrewStageActors"
 	f.Parent = Workspace
 	folder = f
-	-- (2026-12-08, crew polish: 2.2 and 4 burnt a white suit out to a glow; the room's strip lights and bloom add to them)
-	lamps = { lamp("KeyLight", 1.4, 50, false), lamp("TopLight", 2.2, 40, true) }
+	set = StreetSet.new(f, CENTER * CFrame.Angles(0, math.pi, 0), { shadow = SHADOW_WIDTH, place = "Crew" })
+	light("SpotLight", "Lamp", Vector3.new(0, 17, 5), { Face = Enum.NormalId.Bottom, Angle = 60, Range = 30, Brightness = 0.9, Color = Color3.fromRGB(255, 236, 200), Shadows = true })
+	light("PointLight", "Front", Vector3.new(-5, 6, 11), { Range = 26, Brightness = 0.25, Color = Color3.fromRGB(255, 238, 214) })
+	for i, x in { -9, 9 } do
+		light("PointLight", "Rim" .. i, Vector3.new(x, 6, -6), { Range = 18, Brightness = 2.4, Color = Color3.fromRGB(80, 120, 255) })
+	end
 	local camera = Workspace.CurrentCamera
 	savedFov = if camera then camera.FieldOfView else 70
 	RunService:BindToRenderStep("CrewStageCamera", Enum.RenderPriority.Camera.Value + 10, step)
@@ -541,7 +529,6 @@ function CrewStage.open(rect: () -> (Vector2, Vector2), picked: (number) -> (), 
 			end
 		end))
 	end
-	return true
 end
 
 -- Fired (2026-12-08 evening, developer: "when you fire them, make an animation for it, not just disappear"; picker
@@ -592,8 +579,7 @@ function CrewStage.close()
 		folder = nil
 	end
 	table.clear(gone)
-	table.clear(lamps)
-	front, room, rectOf, onPick, onSwipe, pressAt, focusIndex, camCF = nil, nil, nil, nil, nil, nil, 0, nil
+	front, set, rectOf, onPick, onSwipe, pressAt, focusIndex, camCF = nil, nil, nil, nil, nil, nil, 0, nil
 	local camera = Workspace.CurrentCamera
 	if camera then
 		camera.FieldOfView = savedFov

@@ -166,7 +166,8 @@ local function barRow(): (number, number, number)
 	local o, size = HudLayout.safe()
 	if inset.Height < HudLayout.TOP.Y then
 		local e = HudLayout.edge()
-		return o.X + e, o.X + size.X - e, o.Y + e + HudLayout.TOP.Y / 2
+		-- (the row then shares the minimap's height: it ends before the map)
+		return o.X + e, HudLayout.minimap().x - HudLayout.minimapSide(), o.Y + e + HudLayout.TOP.Y / 2
 	end
 	local guiTop = (GuiService:GetGuiInset()).Y
 	return inset.Min.X, inset.Max.X, inset.Max.Y - guiTop - 2 - HudLayout.TOP.Y / 2

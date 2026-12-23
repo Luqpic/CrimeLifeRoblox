@@ -107,7 +107,7 @@ end
 local function money(n: number): string
 	local text = tostring(math.floor(n))
 	local formatted = string.reverse((string.gsub(string.reverse(text), "(%d%d%d)", "%1,")))
-	return "$" .. (string.gsub(formatted, "^,", ""))
+	return (string.gsub(formatted, "^,", "")) .. " cash"
 end
 Arrests._money = money
 

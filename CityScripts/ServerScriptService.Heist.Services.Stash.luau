@@ -11,7 +11,7 @@ function Stash.pay(currency: any, player: any, amount: number): string?
 	local home = typeof(player) == "Instance" and player:GetAttribute("Plot") ~= nil
 	local now = if home then Economy.stash(amount) else amount
 	currency:Add(player.UserId, now)
-	return if home then `${Economy.short(now)} now. Bring it home for the rest!` else nil
+	return if home then `{Economy.short(now)} cash now. Bring it home for the rest!` else nil
 end
 
 return Stash

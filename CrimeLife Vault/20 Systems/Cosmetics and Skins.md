@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, cosmetics, skins, monetisation, fps]
-updated: 2026-12-06
+updated: 2026-12-24
 sources: ["70 Batches/2026-11-17 Known Issues Pass.md", "CrimeLifeRoblox/docs/superpowers/specs/2026-09-22-cosmetics-monetisation-design.md", "CrimeLifeRoblox/docs/superpowers/plans/2026-09-22-cosmetics-phase-1.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Weapon-Skins-Phase-1.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Skins-Card-Detached-And-Palette-Expansion.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Skins-Card-Preview-Hover-Feedback-Vip-On-Hold.md", "CrimeLifeRoblox/.superpowers/sdd/skins-card-revamp-report.md", "CrimeLifeRoblox/.superpowers/sdd/skins-card-sticky-fix-report.md", "CrimeLifeRoblox/FPSSystem/Cosmetics/Palettes.luau", "CrimeLifeRoblox/FPSSystem/Cosmetics/SkinApplier.luau", "CrimeLifeRoblox/FPSSystem/Cosmetics/CosmeticsService.luau", "CrimeLifeRoblox/FPSSystem/Cosmetics/SkinsCardController.luau", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-4-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-4-review.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/progress.md"]
 ---
 
@@ -18,6 +18,7 @@ Weapon skins: 20 colour palettes, any of which can dress any weapon. A skin reco
 - `ServerScriptService.Cosmetics.Scripts.CosmeticsService` (`ownsPalette`, `EquippedSkin_<weapon>` attribute, `applyToTool`, `handleEquipRequest`).
 - `ServerScriptService.Weapons.Scripts.WeaponShopService.grantWeapon` applies the skin (pcall-guarded) on equip and respawn restore.
 - `ReplicatedStorage.Blaster.Scripts.ViewModelController` `dressViewModel` (first person).
+- **Since 2026-12-24 skins are the SKINS tab of the weapons screen** (`WeaponStreetGui`, `UI.WeaponStreet`, driven by `WeaponaryShopController`): twenty swatches on the right page, the picked one shown on the 3D weapon, one button that buys, wears or takes off. [[Comic GUI Kit]]. Old and removed:
 - `StarterPlayer.StarterPlayerScripts.SkinsCardController` (own ScreenGui `SkinsCardGui`, Sibling, DisplayOrder 6; `BUY_CONFIRM_SECONDS` 4 in the Spraypaint constants) driven from `WeaponaryShopController`.
 - Tests: `ServerStorage.UnitTest.Cases.Palettes_Test`, `SkinApplier_Test`, `CosmeticsOwnership_Test`.
 - Repo copies: `CrimeLifeRoblox/FPSSystem/Cosmetics/*.luau`. Figma design: file `iRetcvpbMMD190DJA9Mwrm`, page `02 · Redesign` (chip node `139:67`, card node `147:6`).

@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, ui, player-card]
-updated: 2026-12-17
+updated: 2026-12-24
 sources: ["CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Player-Card-System.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/Player-Card-XP-Bar.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Figma-UI-Bugfix-Pass-4.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Figma-UI-Bugfix-Pass-5.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Player-Nameplates-And-LevelUp-Fix.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Criminal-Ranks-Overhead-Health-Icons-Toast-Icons.md", "CrimeLifeRoblox/CrimeLife Vault/90 Reference/Original Prompts/FPSSystem/FPS-Player-Card-System.md", "CrimeLifeRoblox/FPSSystem/Stats/KillStatsService.luau"]
 ---
 
@@ -14,6 +14,7 @@ A HUD button opens a card with the player's display name, Roblox profile photo, 
 
 ## Where it lives
 - `StarterGui."Custom Inventory".playerCardButton` (HUD button, with `ClickSound`).
+- **Since 2026-12-24 a full screen menu**: `StarterGui.ProfileStreetGui` (built by `BuildScripts.BuildProfileStreetGui`, pages Left = level, rank, XP, health, armor, cash, Right = COMBAT RECORD and SETTINGS; another player's page has CHALLENGE CREW there), the player alive on `UI.StreetStage` between them. [[Comic GUI Kit]]. Old and removed: `PlayerCardGui` and
 - `ReplicatedStorage.GuiTemplates.PlayerCard`: `RankLabel`, `LevelChip`, `StatsContainer` with `HealthRow`, `LevelRow` (`Track.Fill`), `CashRow`, each with an `Icon`; banner plate with the baked title; `CloseButton`.
 - `StarterPlayer.StarterPlayerScripts.PlayerCardController`: opens and fills the card (`openCard(target)`, `refreshLevel`), registers `/view`.
 - `ReplicatedStorage.UI.OpenPlayerCard` (BindableEvent) fired by `ViewCardPrompt` from `StarterPlayerScripts.PlayerNameplates`.

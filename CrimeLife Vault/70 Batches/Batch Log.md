@@ -1,7 +1,7 @@
 ---
 type: moc
 tags: [batch, moc]
-updated: 2026-12-23
+updated: 2026-12-24
 sources: ["git log of Luqpic/CrimeLifeRoblox"]
 ---
 
@@ -13,6 +13,7 @@ Before 2026-11-14 every change was a change log (`FPSSystem/*.md`, `RobberySyste
 
 | Date | Place | Batch | What |
 |---|---|---|---|
+| 2026-12-24 | City (local file, **saved by Claude**) | [[70 Batches/2026-12-24 Getaway Comic GUI Revamp|2026-12-24 Getaway Comic GUI Revamp]] | Every GUI in the "Getaway Comic" street look: six full screen menus (Crates, Weapons, Store, Garage, Crew, Profile) with tilted pages, hover lift and a real 3D object, each in its own painted place; neon signs; two Sculta crates; clean pass; HUD that stayed blank after a hitch fixed; the old GUIs removed |
 | 2026-12-23 | Lab only (`Crew Look Lab.rbxlx`, saved) | [[70 Batches/2026-12-23 Crew Sharp Clothes Names And 30 Newcomers|2026-12-23 Crew Sharp Clothes Names And 30 Newcomers]] | The review of the 45: no more blurry classic clothes (trousers, shoes and shirt are in the mesh), hint names, hair and beard one colour, hats and eye patch refitted, the Joker's head white; 30 newcomers; all 75 run and sit in the lab; **waiting for the second review** before the game |
 | 2026-12-23 | Lab only (`Crew Look Lab.rbxlx`, saved) | [[70 Batches/2026-12-23 Crew 3D Clothes All 45|2026-12-23 Crew 3D Clothes All 45]] | All 45 crew in 3D outer clothes with own shirt, trousers, hair and hats; Thomas's neck gap and coat tails fixed; the kit in `Art/Crew/kit`, the skill `roblox-character-looks`; run, aim and sit tested; **waiting for the developer's review** before the game |
 | 2026-12-23 | Lab only (`Crew Look Lab.rbxlx`, saved) | [[70 Batches/2026-12-23 Crew 3D Clothing Test Thomas Shelby|2026-12-23 Crew 3D Clothing Test Thomas Shelby]] | Thomas Shelby with a real 3D coat, waistcoat, collar, tie and chain in one skinned mesh, own shirt and trousers, tweed cap, undercut, blue eyes; runs cleanly; verdict: 3D for everyone |

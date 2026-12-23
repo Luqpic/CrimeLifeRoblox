@@ -1,7 +1,7 @@
 ---
 type: trap
 tags: [trap, ui, layout, gui]
-updated: 2026-12-23
+updated: 2026-12-24
 sources: ["CLAUDE.md (Known traps)", "70 Batches/FPS System/*.md and 70 Batches/Robbery System/*.md (cited per trap)", "OBT Vault/50 Engine Traps/UI Layout Traps.md (generic traps)"]
 ---
 
@@ -300,3 +300,12 @@ With `TextWrapped`, a word wider than the box is split across lines: the admin C
 - **`GuiService.TopbarInset` can be 0 for a whole session.** Everything placed "in Roblox's top bar" then lands on the first row under it. `HudLayout.levelBar` and `HudTouchLayout` fall back to the button row.
 - **Setting `CanvasPosition` while the window still scales in is clamped to the canvas of that moment.** Counting time does not help: the first frame of a new window can take half a second. Count capped frame time (`math.min(dt, 1/30)`) and set it on each frame until then.
 - **A row that fits on PC hides things on a phone.** Three chips were inside the "free" span and still covered the cash chip. Look at it on `StudioDeviceSimulatorService` `iphone_7`, with the words' real height (`TextSize` x scale). [[70 Batches/2026-12-23 Tycoon Run 1|2026-12-23 Tycoon Run 1]]
+
+## Comic GUI finds (2026-12-24)
+- **A `UIScale` already scales a `UIStroke`'s `Thickness` and a 9-slice's `SliceScale`** (both measured: the same picture under a `UIScale` of 0.5 draws like one with half the `SliceScale`), but not the `MaxTextSize` of a text cap. A script that multiplies them by the scale as well draws tilted pages 1.4 times too heavy and phone rims a third too thin.
+- **A tween is not finished when its time is over.** After a frame that takes seconds (a slow phone, an overloaded Mac) `os.clock()` is past the fade's end while its tweens have not moved yet. `UI.Transitions` judged "at rest" by the clock, read the HUD at transparency 1 as its resting look, and the minimap, the MENU tray and the crew strip stayed blank for good; `UI.Panels` read a piece's position mid-slide the same way. Ask the tween (`PlaybackState`), never the clock.
+- **`WaitForChild(name, 30)` at join gives up for good on a slow join.** The day clock then stood still all session. Wait without a limit in a thread of its own.
+- **`Camera.ViewportSize` leaves a phone's notch out**, but the 3D view is drawn there too: a painted plate fitted to `ViewportSize` ends short of the screen's edges (`StreetSet` `NOTCH`). Injected test clicks land 47 px too far left there: add the notch to x.
+- **When Roblox's own top bar fails to load** (a script timeout on an overloaded Mac), the GUI inset is 0 for that session: injected clicks land 58 px lower than usual and look like dead buttons. Check `GuiService:GetGuiInset()` before calling a button broken. [[Studio MCP Gotchas]]
+- **Luckiest Guy has no small letters:** they draw as small capitals of odd heights. Run display words through `string.upper`.
+- **A hero lit by the city's clock** is burnt out at noon and black at dusk. Menus hold `DayNight`'s `STUDIO` look. [[World Look and Lighting]]

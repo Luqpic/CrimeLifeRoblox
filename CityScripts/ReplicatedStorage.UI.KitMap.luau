@@ -17,7 +17,6 @@ local Kit = require(script.Parent.Kit)
 local NO_TEXT = { noText = true }
 -- a picture that replaces a clear-background label (the wanted stars): always shown
 local PICTURE = { noText = true, always = true }
-local BEHIND = { behind = true }
 
 -- The piece follows the element's BackgroundTransparency as a STATE (shop tabs: 0 = selected).
 local function stateByTransparency(on: string, off: string)
@@ -258,7 +257,8 @@ return {
 	},
 	MinimapGui = {
 		-- (UI 2.0, 2026-12-19: 120 x 30; at 84 x 22 the words had no room beside the map icon under the minimap's scale)
-		{ "Minimap.Hint", "PillNavy", { hook = function(o: GuiObject)
+		{ "Minimap.Hint", "ChipInk", { -- (2026-12-23: flat ink chip, the pill shine read as a mark in "MAP M")
+			hook = function(o: GuiObject)
 			o.Size = UDim2.fromOffset(120, 30)
 			o.Position = UDim2.new(o.Position.X.Scale, o.Position.X.Offset, 1, -36)
 			-- the minimap runs near 0.6 scale: Fredoka One, and only the lip's lift below, so 14 px fits the face
@@ -310,178 +310,35 @@ return {
 		{ "HeistCard.*.UpgradeButton", "RoundLime" },
 	},
 
-	-- Panels: Panel body, round Close, Plate for money, Card rows, Well insets, gold/lime buttons.
-	WeaponaryShopGui = {
-		{ "WeaponaryShop", "Panel", win("Sky", "WEAPONS", "Weapons", { mode = "inset", height = 60, close = "TitleBar.CloseButton", hide = { "TitleBar.TitleLabel" }, raise = { "TitleBar" } }) },
-		{ "WeaponaryShop.BannerPlate", "Ribbon", ribbonTitle("WEAPONS") },
-		{ "WeaponaryShop.ShopArea.WeaponGrid.*", "Card", STATE },
-		{ "WeaponaryShop.ShopArea.WeaponGrid.*.Icon", "Well", BEHIND },
-		{ "WeaponaryShop.ShopArea.DetailPanel.ActionButton.Price", "Tag" },
-		-- 2026-12-01 (developer: "fix the UI of the weapon info page, it looks awful. Just revamp it"): the model on a lit
-		-- stage, dark chips (lime and blue on white had no contrast), each stat a label pill and a value plate over a full bar.
-		{ "WeaponaryShop.ShopArea.DetailPanel.HeroStage.DragHint", "PillNavy" }, -- 2026-12-01: drag to rotate
-		{ "WeaponaryShop.ShopArea.DetailPanel.HeroStage", "Well" },
-		-- 2026-12-01 (developer: "rework it and make it look proper"): the stats in one titled card (StatsTitle above them)
-		{ "WeaponaryShop.ShopArea.DetailPanel.StatsContainer", "Card", ALWAYS },
-		-- (2026-12-01: the stat rows became the hexagon radar, UI.StatHex, which skins its own value tags)
-		{ "WeaponaryShop.ShopArea.DetailPanel.LevelChip", "Plate" },
-		{ "WeaponaryShop.TitleBar.CashChip", "Plate" },
-		{ "WeaponaryShop.TitleBar.CloseButton", "CloseSquare" },
-		{ "WeaponaryShop.InventoryColumn.Slots.*", "Card", stateByRim("SlotSelected", "Card") },
-		-- 2026-12-01 (developer: "Utilise inner frames inside of GUIs"): the loadout and the weapon grid each sit in an
-		-- inner frame drawn KitBackOutset px outside them (UI.Kit backSkin); it hides with the grid on the info page
-		{ "WeaponaryShop.InventoryColumn.Slots", "Well" },
-		{ "WeaponaryShop.ShopArea.WeaponGrid", "Well" },
-		{ "WeaponaryShop.ShopArea.CategoryTabs.*", "TabOff", stateByTransparency("TabOn", "TabOff") },
-		{ "WeaponaryShop.ShopArea.DetailPanel.BackButton", "PillNavy" },
-		{ "WeaponaryShop.ShopArea.DetailPanel.ActionButton", "ButtonWhite", TINT },
-		{ "WeaponaryShop.ShopArea.DetailPanel.EquipButton", "ButtonGold" },
-		{ "WeaponaryShop.ShopArea.DetailPanel.CategoryChip", "PillNavy" },
-		{ "WeaponaryShop.ShopArea.DetailPanel.SpraypaintChip", "Plate" },
-	},
-	-- crew B4 (2026-12-06): the crew menu (Claude Design board CrewPhone). Pills and slot cards: opaque = selected.
-	CrewGui = {
-		{ "Root.Count", "PillGold" },
-		{ "Root.Recruit", "PillNavy" },
-		-- UI 2.1 (2026-12-20): a centred grape header above the crew screen (the stage shows through the rest)
-		{ "Root.Close", "CloseSquare", { hook = function(o: GuiObject)
-			local root = o.Parent :: GuiObject
-			Kit.window(root, "Grape", "CREW", "Crew", { width = 340, top = -70 })
-		end } },
-		{ "Root.Sheet", "Panel" },
-		{ "Root.Sheet.Rename", "PillNavy" },
-		{ "Root.Sheet.Orders.*", "PillNavy", with(stateByTransparency("PillGold", "PillNavy"), ALWAYS) },
-		{ "Root.Sheet.Targets.*", "PillNavy", with(stateByTransparency("PillGold", "PillNavy"), ALWAYS) },
-		{ "Root.Sheet.Gear", "ButtonNavy" },
-		{ "Root.Sheet.Train", "ButtonLime" }, -- (B5)
-		{ "Root.Sheet.Swap", "ButtonGold" },
-		{ "Root.Sheet.Fire", "ButtonRed" },
-		{ "Root.Cards.*", "Slot", with(stateByTransparency("SlotSelected", "Slot"), ALWAYS) },
-		{ "Root.Picker", "Panel" },
-		{ "Root.Picker.Back", "PillNavy" },
-		{ "Root.Picker.Grid.*", "Slot", ALWAYS },
-		{ "Root.Prompt", "Panel" },
-		{ "Root.Prompt.Box", "Well" },
-		{ "Root.Prompt.Ok", "ButtonLime" },
-		{ "Root.Prompt.Cancel", "ButtonNavy" },
-	},
+	-- 2026-12-23 ("Getaway Comic"): the crate screen itself is CrateStreetGui (drawn by its own builder, no rules); this
+	-- panel is a roll's result over the street: no window, only the prize's cards (their colour and rim are pictures of
+	-- their own, Fill and Rim) and a burst with the page's name.
 	CrateGui = {
-		{ "Panel", "Panel", win("Grape", "WEAPON CRATES", "Crates", { close = "Select.Close", titleFrom = "BannerPlate.KitTitle" }) },
-		-- 2026-12-02 (developer: "The header is missing its golden banner like every other frame")
-		{ "Panel.BannerPlate", "RibbonGrape", ribbonTitle("WEAPON CRATES") },
-		{ "Panel.Select.Cash", "Plate" },
-		{ "Panel.Select.Keys", "Plate" },
-		{ "Panel.Select.Close", "CloseSquare" },
-		-- crew B3 (2026-12-06): WEAPONS / RECRUITS, the Store's tabs (opaque = shown)
-		{ "Panel.Select.Tabs.*", "TabOff", with(stateByTransparency("TabOn", "TabOff"), ALWAYS) },
-		{ "Panel.Select.Standard", "Card" },
-		{ "Panel.Select.Premium", "Card" },
-		-- (2026-12-02: the crate's picture sits on the card's top left corner with no frame; the card preview's frame)
-		{ "Panel.Select.*.Preview", "Well", ALWAYS },
-		{ "Panel.Select.*.ButtonWell", "Well", ALWAYS }, -- (2026-12-02: the roll and buy buttons' inner frame)
-		{ "Panel.Select.*.One", "ButtonLime" },
-		{ "Panel.Select.*.Ten", "ButtonGold" },
-		{ "Panel.Select.Pity", "Card" },
-		{ "Panel.Select.*.Odds.*.Bar", "BarTrack" },
-		{ "Panel.Select.*.Odds.*.Bar.Fill", "FillWhite", TINT },
-		{ "Panel.Select.Pity.*.Bar", "BarTrack" },
-		{ "Panel.Select.Pity.*.Bar.Fill", "FillWhite", TINT },
-		{ "Panel.Select.*.Footer.Buy*", "ButtonNavy" },
-		-- 2026-12-01 (developer: "the label of 'Ten rolls saves 300 cash', put on a blue badge with it so it stands out"):
-		-- a bright blue pill (the white pill tinted by the label's own BackgroundColor3)
-		{ "Panel.Select.Standard.Footer.Note", "PillWhite", with(TINT, ALWAYS) },
-		{ "Panel.Rolling.Skip", "PillNavy" },
-		{ "Panel.Reveal.Card", "Card" },
-		{ "Panel.Reveal.Again", "ButtonLime" },
+		{ "Panel.Close", "CloseSquare" },
+		{ "Panel.Reveal.Again", "ButtonGold" },
 		{ "Panel.Reveal.Done", "ButtonNavy" },
 		{ "Panel.TenReveal.RevealAll", "ButtonGold" },
 		{ "Panel.TenReveal.Done", "ButtonNavy" },
-		{ "CardTemplate", "Card" },
 		-- reveal (2026-12-01 sweep): art wells, rarity bars and tags tinted by rarity. The glow and the rays stay as
 		-- they are: soft gradient LIGHT, not UI chrome (as kit pieces they read as solid outlined beams and a star).
-		-- Card backs are the drawn CardBack, the same card the ring spins, so a flip reads as that card turning over.
-		{ "CardTemplate.Art", "Well" },
-		{ "CardTemplate.Back", "CardBack", CARD_BACK },
-		{ "CardTemplate.Bar", "FillWhite", TINT },
-		{ "Panel.Reveal.Card.Art", "Well" },
-		{ "Panel.Reveal.Card.Back", "CardBack", CARD_BACK },
-		{ "Panel.Reveal.Card.Bar", "FillWhite", TINT },
-		{ "Panel.Reveal.Card.Rarity", "PillWhite", TINT },
+		-- Card backs are the card the ring spins, so a flip reads as that card turning over.
+		{ "CardTemplate.Back", "CardBack3", CARD_BACK },
+		{ "Panel.Reveal.Card.Back", "CardBack3", CARD_BACK },
 	},
-	-- The garage (2026-12-01): the car stands in the middle on the 3D stage, the controls round it (category tabs left,
-	-- the item strip along the bottom, the car's card and SPAWN right, from common garage-screen layouts).
+	-- What the garage leaves in the city: the drive HUD, its touch buttons and the placing bar. (The garage itself is
+	-- GarageStreetGui, a comic street of its own: BuildScripts.BuildGarageStreetGui, 2026-12-23.)
 	GarageGui = {
 		-- 2026-12-01: the placing bar's own ROTATE and CANCEL (phones; right click turns the camera now)
-		{ "PlaceHud.Rotate", "PillNavy" },
+		{ "PlaceHud.*.Key", "KeyCapWhite" },
+		{ "PlaceHud.Rotate", "ButtonSky" },
 		{ "PlaceHud.Cancel", "ButtonRed" },
-		-- UI 2.1 (2026-12-20): the full-screen garage takes a centred header bar at the top (its ribbon hidden)
-		{ "Garage.BannerPlate", "Ribbon", { hook = function(o: GuiObject)
-			local garage = o.Parent :: GuiObject
-			Kit.window(garage, "Gold", "GARAGE", "Garage", { width = 420, top = 14 })
-		end } },
-		{ "Garage.TopBar.Cash", "Plate" },
-		{ "Garage.TopBar.Close", "CloseSquare" },
-		{ "Garage.Tabs.*", "TabOff", with(stateByTransparency("TabOn", "TabOff"), ALWAYS) },
-		{ "Garage.Info", "Card" },
-		{ "Garage.Info.Stats.*.Track", "BarTrack" },
-		{ "Garage.Info.Stats.*.Track.Fill", "FillGold" },
-		{ "Garage.Info.Action", "ButtonGold", stateByColor("ButtonGold", "ButtonGrey") },
-		{ "Garage.Info.Spawn", "ButtonLime" },
-		{ "Garage.Strip", "Panel" },
-		{ "Templates.ItemCard", "Card", stateByRim("SlotSelected", "Card") },
-		{ "Templates.ItemCard.Swatch", "FillWhite", TINT }, -- the paint or glow colour; dark under a car's picture
-		{ "DriveHud", "Plate" },
-		{ "DriveHud.Health.Track", "BarTrack" }, -- (2026-12-02) the car's health
-		{ "DriveHud.Health.Track.Fill", "FillWhite", TINT },
 		{ "PlaceHud", "Plate" },
+		{ "DriveHud", "Plate" },
+		{ "DriveHud.*.Track", "BarTrack" }, -- the car's health (2026-12-02) and nitro
+		{ "DriveHud.*.Track.Fill", "FillWhite", TINT },
+		{ "DriveTouch.*", "RoundNavy" },
 	},
-	CashShopGui = {
-		{ "CashShop", "Panel" },
-		{ "CashShop.BannerPlate", "Ribbon", ribbonTitle("CASH SHOP") },
-		{ "CashShop.TitleBar.Balance", "Plate" },
-		{ "CashShop.TitleBar.CloseButton", "CloseSquare" },
-		{ "CashShop.*.*.Plate", "Well" },
-		{ "CashShop.*.*.BuyButton", "ButtonGrape" },
-		{ "CashShop.*.*.BestValue", "PillGold" },
-		{ "CashShop.Grid.*", "Card", stateByRim("SlotSelected", "Card") },
-		{ "CashShop.TierTemplate", "Card" },
-		{ "CashShop.TierTemplate.Plate", "Well" },
-		{ "CashShop.TierTemplate.BuyButton", "ButtonGrape" },
-		{ "CashShop.TierTemplate.BestValue", "PillGold" },
-	},
-	-- 2026-12-01: the STORE (UI.StoreBuild): the cash shop's frame with the cash tiers and the passes as two pages under
-	-- header tabs (the developer's "combine the gamepass and cash shop"). The two old GUIs' rules stay for their templates.
-	StoreGui = {
-		{ "Store", "Panel", win("Gold", "STORE", "Store", { mode = "inset", height = 64, close = "TitleBar.CloseButton", hide = { "TitleBar.TitleLabel" }, raise = { "TitleBar" } }) },
-		{ "Store.BannerPlate", "Ribbon", ribbonTitle("STORE") },
-		{ "Store.TitleBar.Balance", "Plate" },
-		{ "Store.TitleBar.CloseButton", "CloseSquare" },
-		{ "Store.Inner", "Well", ALWAYS }, -- 2026-12-01: the inner frame both pages sit in
-		{ "Store.Tabs.*", "TabOff", with(stateByTransparency("TabOn", "TabOff"), ALWAYS) },
-		{ "Store.CashPage.*", "Card", stateByRim("SlotSelected", "Card") },
-		{ "Store.CashPage.*.Plate", "Well" },
-		{ "Store.CashPage.*.BuyButton", "ButtonGrape" }, -- UI 2.0: Robux buttons are grape
-		{ "Store.CashPage.*.BestValue", "PillGold" },
-		{ "Store.TierTemplate", "Card" },
-		{ "Store.TierTemplate.Plate", "Well" },
-		{ "Store.TierTemplate.BuyButton", "ButtonGrape" },
-		{ "Store.TierTemplate.BestValue", "PillGold" },
-		{ "Store.PassPage.*", "Card", stateByRim("SlotSelected", "Card") },
-		{ "Store.PassPage.*.BuyButton", "ButtonGrape" }, -- (2026-12-02: "sync their looks" with the cash cards)
-		{ "Store.PassPage.*.Plate", "Well" },
-		{ "Store.PassTemplate.Plate", "Well" },
-		{ "Store.PassTemplate", "Card" },
-		{ "Store.PassTemplate.BuyButton", "ButtonGrape" },
-	},
-	GamepassShopGui = {
-		{ "GamepassShop", "Panel" },
-		{ "GamepassShop.BannerPlate", "Ribbon", ribbonTitle("GAMEPASSES") },
-		{ "GamepassShop.TitleBar.CloseButton", "CloseSquare" },
-		{ "GamepassShop.Grid.*", "Card", stateByRim("SlotSelected", "Card") },
-		{ "GamepassShop.Grid.*.BuyButton", "ButtonGrape" },
-		{ "GamepassShop.PassTemplate", "Card" },
-		{ "GamepassShop.PassTemplate.BuyButton", "ButtonGrape" },
-	},
+	-- (The STORE and the PROFILE: built whole by BuildScripts.BuildStoreStreetGui / BuildProfileStreetGui since 2026-12-23.)
 	QuestLogGui = {
 		{ "QuestLog", "Panel" },
 		{ "QuestLog.BannerPlate", "RibbonSky", ribbonTitle("QUESTS") },
@@ -491,40 +348,8 @@ return {
 		{ "QuestLog.QuestList.*.ProgressBar", "BarTrack" },
 		{ "QuestLog.QuestList.*.Status", "PillWhite", TINT },
 	},
-	-- 2026-12-01 (developer: "Fix this UI, I don't want any traces of the old UI ... They don't even have an x button"):
-	-- the gold ribbon replaces the old lime plate, the close is always drawn (a clear button's skin started hidden),
-	-- the avatar sits in a well with the level shield, the rank in a pill, the cash in a well (first match wins).
-	PlayerCardGui = {
-		{ "PlayerCard", "Panel", win("Sky", "PROFILE", "PlayerCard", { close = "CloseButton" }) },
-		{ "PlayerCard.BannerPlate", "RibbonSky", ribbonTitle("PROFILE") },
-		{ "PlayerCard.CloseButton", "CloseSquare", ALWAYS },
-		-- (2026-12-01: the avatar sits in its own gold hexagon frame, PlayerCard.AvatarFrame, not a Well)
-		{ "PlayerCard.LevelBadge", "ShieldBadge" },
-		{ "PlayerCard.RankLabel", "PillNavy", ALWAYS },
-		{ "PlayerCard.StatsContainer", "Card" }, -- 2026-12-01: the stat rows' inner frame (KitBackOutset)
-		{ "PlayerCard.StatsContainer.CashRow.Track", "Well" },
-		{ "PlayerCard.StatsContainer.*.Track.Fill", "FillWhite", TINT },
-		{ "PlayerCard.StatsContainer.*.Track", "BarTrack" },
-		{ "PlayerCard.CombatRecord.Divider", "Divider" },
-		{ "PlayerCard.CombatRecord.*Tile", "Card" },
-	},
-	SkinsCardGui = {
-		{ "SkinsCard", "Panel" },
-		{ "SkinsCard.ScrollWell", "Well" },
-		{ "SkinsCard.ScrollWell.*", "SlotWhite", TINT_STATE },
-		-- the lock drawn from two frames becomes the kit's drawn padlock
-		{ "SkinsCard.ScrollWell.*.Lock", "PadlockBody", with(ALWAYS, {
-			hook = function(o: GuiObject)
-				for _, c in o:GetChildren() do
-					if c:IsA("GuiObject") and c.Name ~= "KitSkin" then
-						c.Visible = false
-					end
-				end
-			end,
-		}) },
-	},
 	AdminPanelGui = {
-		{ "Panel", "Panel", win("Gold", "ADMIN", "Admin", { mode = "inset", height = 44, close = "Header.Close", hide = { "Header.Title" }, raise = { "Header" } }) },
+		{ "Panel", "Paper", win("Gold", "ADMIN", "Admin", { mode = "inset", height = 44, close = "Header.Close", hide = { "Header.Title" }, raise = { "Header" } }) },
 		{ "Panel.Header.RoleChip", "PillGold" },
 		{ "Panel.Header.Close", "CloseSquare" },
 		{ "Panel.Rule", "Divider" },
@@ -553,7 +378,7 @@ return {
 		{ "Panel.Pages.*.*.*.*.*", "PillNavy", { only = "TextButton" } },
 	},
 	CityMapGui = {
-		{ "Panel", "Panel", win("Sky", "CITY MAP", "Map", { close = "Side.Close", hide = { "Side.Title" } }) },
+		{ "Panel", "Paper", win("Sky", "MAP", "Map", { close = "Side.Close", hide = { "Side.Title" } }) },
 		{ "Panel.MapFrame", "Well" },
 		{ "Panel.Side.Close", "CloseSquare" },
 		-- (UI 2.0, 2026-12-19: the map's small pin words stay in Fredoka One: Luckiest Guy runs too wide for a 10 px pin)
@@ -598,10 +423,10 @@ return {
 	-- Heist gadgets (2026-12-01, developer: puzzles "not made from shapes but rather drawn", picked "Heist gadgets"):
 	-- devices on a screwed metal faceplate, LCD timers, LED lights, cables, key caps, a scanner glass.
 	HeistPuzzleGui = {
-		{ "WireSplice", "GadgetPlate", win("Red", "WIRE SPLICE", "Wire", { close = "Close", titleFrom = "Title", hide = { "Title", "TitleIcon" } }) },
-		{ "PatternMemory", "GadgetPlate", win("Red", "PATTERN MEMORY", "Keypad", { close = "Close", titleFrom = "Title", hide = { "Title", "TitleIcon" } }) },
-		{ "Fingerprint", "GadgetPlate", win("Red", "FINGERPRINT MATCH", "Fingerprint", { close = "Close", titleFrom = "Title", hide = { "Title", "TitleIcon" } }) },
-		{ "*.Pill", "ScreenPlain" }, -- 2026-12-01: GadgetScreen's power light read as a stray dot on a small screen
+		{ "WireSplice", "Paper", win("Red", "WIRE SPLICE", "Wire", { close = "Close", titleFrom = "Title", hide = { "Title", "TitleIcon" } }) },
+		{ "PatternMemory", "Paper", win("Red", "PATTERN MEMORY", "Keypad", { close = "Close", titleFrom = "Title", hide = { "Title", "TitleIcon" } }) },
+		{ "Fingerprint", "Paper", win("Red", "FINGERPRINT MATCH", "Fingerprint", { close = "Close", titleFrom = "Title", hide = { "Title", "TitleIcon" } }) },
+		{ "*.Pill", "ChipInk" }, -- 2026-12-23: an ink chip on the paper page, like the money chips
 		{ "*.Close", "CloseSquare" },
 		-- a used mistake lights its LED red; unused ones stay dark
 		{ "*.Mistakes.D*", "LedOff", with(stateByTransparency("LedWhite", "LedOff"), TINT, ALWAYS) },
@@ -614,7 +439,7 @@ return {
 		{ "WireSplice.Body.L*", "WireEnd", with(PICTURE, TINT) },
 		{ "WireSplice.Body.R*", "Socket", PICTURE },
 		{ "WireSplice.Body.Wires.*", "CableWhite", TINT },
-		{ "PatternMemory.Status", "ScreenPlain" },
+		{ "PatternMemory.Status", "Well" },
 		{ "PatternMemory.Status.Progress.S*", "LedOff", with(stateByColor("LedWhite", "LedOff"), TINT, ALWAYS) },
 		{ "PatternMemory.Pads.*", "KeyCapWhite", TINT_STATE },
 		{ "Fingerprint.Target", "ScanPad" },
@@ -623,15 +448,15 @@ return {
 	},
 	-- (DeathScreenGui: its own slanted ribbon since 2026-12-05, built in GuiTemplates.DeathScreen; nothing to dress)
 	HeistModals = {
-		{ "SafeCodeEntry", "GadgetPlate", win("Red", "SAFE CODE", "Safe", { close = "CloseButton" }) },
-		{ "SafeCodeEntry.Digit*", "ScreenPlain" },
+		{ "SafeCodeEntry", "Paper", win("Red", "SAFE CODE", "Safe", { close = "CloseButton" }) },
+		{ "SafeCodeEntry.Digit*", "Well" },
 		{ "SafeCodeEntry.Submit", "ButtonLime" },
 		{ "SafeCodeEntry.CloseButton", "CloseSquare", ALWAYS }, -- 2026-12-01: the keypad had no close
 	},
 	-- 2026-12-01: redrawn in the kit (its words were baked into the old art): an X2 and an X4 card in an inner frame;
 	-- HeistClient turns a tier's button grey (COMING SOON, OWNED) or gold (R$ price)
 	DuffelUpgradeGui = {
-		{ "DialogFrame", "Panel", with(ALWAYS, win("Gold", "UPGRADE YOUR BAG", "Duffel", { close = "ExitButton", titleFrom = "Title", hide = { "Title", "Chrome" } })) },
+		{ "DialogFrame", "Paper", with(ALWAYS, win("Gold", "UPGRADE YOUR BAG", "Duffel", { close = "ExitButton", titleFrom = "Title", hide = { "Title", "Chrome" } })) },
 		{ "DialogFrame.Chrome", "Panel" },
 		{ "DialogFrame.Inner", "Well", ALWAYS },
 		{ "DialogFrame.Inner.*Card", "Card", ALWAYS },
@@ -639,8 +464,7 @@ return {
 		{ "DialogFrame.ExitButton", "CloseSquare" },
 	},
 	LockpickGui = {
-		{ "Track", "Card", with(ALWAYS, win("Red", "PICK THE LOCK", "Lockpick", { close = "ExitButton", titleFrom = "Title", hide = { "Title", "TitleIcon" } })) },
-		{ "Track.Chrome", "GadgetPlate" },
+		{ "Track", "Paper", with(ALWAYS, win("Red", "PICK THE LOCK", "Lockpick", { close = "ExitButton", titleFrom = "Title", hide = { "Title", "TitleIcon" } })) },
 		-- 2026-12-01 round 2: the lock is stacked drawn layers (Shackle, Padlock = PadlockBody2, Ring: LockDial2, Zone
 		-- arcs, PickHand, Hub), set as their own images in the GUI; progress is a glass tube with the gold fill inside.
 		{ "Track.ProgressBar", "GlassTube" },
@@ -648,10 +472,10 @@ return {
 		{ "Track.ExitButton", "CloseSquare" },
 	},
 	HackCodeGui = {
-		{ "DialogFrame", "Card", with(ALWAYS, win("Red", "ACCESS CODE", "Hack", { titleFrom = "Title", hide = { "Title", "TitleIcon" } })) },
-		{ "DialogFrame.Chrome", "ScreenPlain" },
+		{ "DialogFrame", "Paper", with(ALWAYS, win("Red", "ACCESS CODE", "Hack", { close = "ExitButton", titleFrom = "Title", hide = { "Title", "TitleIcon" } })) },
 		{ "DialogFrame.Digit*", "Well" },
-		{ "DialogFrame.CloseButton", "ButtonRed" },
+		{ "DialogFrame.CloseButton", "ButtonLime" },
+		{ "DialogFrame.ExitButton", "CloseSquare" },
 	},
 	-- NPC conversations (2026-12-01, picker "Chat thread"): the NPC's bubble beside their head, your replies on the right
 	NpcChatBubble = {
@@ -663,8 +487,7 @@ return {
 		{ "Replies.Leave", "PillNavy" },
 	},
 	WordScrambleGui = {
-		{ "MainFrame", "Card", with(ALWAYS, win("Red", "MASTER COMPUTER", "Hack", { close = "ExitButton", titleFrom = "Title", hide = { "Title", "TitleIcon" } })) },
-		{ "MainFrame.Chrome", "ScreenPlain" },
+		{ "MainFrame", "Paper", with(ALWAYS, win("Red", "MASTER COMPUTER", "Hack", { close = "ExitButton", titleFrom = "Title", hide = { "Title", "TitleIcon" } })) },
 		{ "MainFrame.PuzzleContainer.GuessBox", "Well" },
 		{ "MainFrame.PuzzleContainer.LetterRow.Letter*", "KeyCapWhite", TINT },
 		{ "MainFrame.PuzzleContainer.SubmitButton", "ButtonLime" },
@@ -675,8 +498,8 @@ return {
 	},
 	-- 2026-12-02: the reels rebuilt (CasinoClient): tinted slots whose colour is the reel's state, numbered badges.
 	CasinoJackpot = {
-		{ "Fit.Panel", "Panel", win("Gold", "JACKPOT", "Slots", { close = "Close" }) },
-		{ "Frame", "Panel", win("Gold", "RIG THE JACKPOT", "Slots", {}) },
+		{ "Fit.Panel", "Paper", win("Gold", "JACKPOT", "Slots", { close = "Close", hide = { "Title" } }) },
+		{ "Frame", "Paper", win("Gold", "JACKPOT", "Slots", {}) },
 		{ "Fit.Panel.Reels", "Well" },
 		{ "Fit.Panel.Reels.Reel*", "SlotWhite", { tint = true } },
 		{ "Fit.Panel.Reels.Badge", "RoundNavy" },
@@ -705,7 +528,7 @@ return {
 	-- Arrests (2026-12-03, ArrestClient): the cuffs puzzle (a pin tumbler) and the E at the cuffed hands (a BillboardGui
 	-- in PlayerGui)
 	ArrestGui = {
-		{ "Fit.Panel", "Panel", win("Red", "SLIP THE CUFFS", "Handcuffs", { mode = "inset", height = 54, titleFrom = "Title", hide = { "Title" } }) },
+		{ "Fit.Panel", "Paper", win("Red", "SLIP THE CUFFS", "Handcuffs", { titleFrom = "Title", hide = { "Title" } }) },
 		{ "Fit.Panel.Lock", "Well" },
 		{ "Fit.Panel.Lock.Slot*", "SlotWhite", { tint = true } },
 		{ "Fit.Panel.Timer", "BarTrack" },

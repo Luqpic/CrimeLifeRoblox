@@ -77,52 +77,94 @@ local RIBBON_AT = ribbon.Position
 
 textContainer.Visible = false
 
--- UI 2.0 (2026-12-19, Claude Design board 06 "Taken down / Busted"): the slanted ribbon wears the kit's red ribbon (sky
--- for BUSTED), the hand-drawn cross badge becomes the skull icon (the key for a bust), and the words take the kit faces
--- (Luckiest Guy title, Fredoka line). The sequence, timings and slides are unchanged.
+-- "Getaway Comic" (2026-12-23): the death screen is a comic page. The painted street (faint, so the camera's pan over
+-- the body still reads through it), the paper border, the cause in ink on a burst with the skull (handcuffs when busted)
+-- over it, the countdown on an ink chip. The sequence, timings and slides are unchanged.
 local Kit = require(ReplicatedStorage:WaitForChild("UI"):WaitForChild("Kit"))
 local Icons = require(ReplicatedStorage:WaitForChild("UI"):WaitForChild("Icons")) :: any
+local TiltStage = require(ReplicatedStorage.UI:WaitForChild("TiltStage"))
+local INK = Color3.fromRGB(11, 10, 23)
+local STREET_FADE = 0.3 -- how much of the world shows through the painted street
+
+local function image(parent: Instance, name: string, piece: string, z: number): ImageLabel
+	local i = Instance.new("ImageLabel")
+	i.Name = name
+	i.BackgroundTransparency = 1
+	i.Size = UDim2.fromScale(1, 1)
+	i.Image = Kit.PIECES[piece].id
+	i.ZIndex = z
+	i.Parent = parent
+	return i
+end
+local street = Instance.new("Frame")
+street.Name = "Street"
+street.BackgroundTransparency = 1
+street.AnchorPoint = Vector2.new(0.5, 0.5)
+street.Position = UDim2.fromScale(0.5, 0.5)
+street.ZIndex = 0
+street.Parent = textContainer
+for i, half in { "StreetA", "StreetB" } do -- (two halves: one picture this wide is shrunk on upload)
+	local h = image(street, half, half, 0)
+	h.ImageTransparency = STREET_FADE
+	h.Position = UDim2.fromScale((i - 1) / 2, 0)
+	h.Size = UDim2.fromScale(0.5, 1)
+end
+local edges = image(textContainer, "PageFrame", "PageFrame", 1)
+edges.ScaleType, edges.SliceCenter = Enum.ScaleType.Slice, Kit.PIECES.PageFrame.slice :: Rect
+
 ribbon.BackgroundTransparency = 1
 for _, c in ribbon:GetChildren() do
-	if c:IsA("UIGradient") or c.Name == "TopLine" or c.Name == "BottomLine" then
+	if c:IsA("UIGradient") or c:IsA("UISizeConstraint") or c.Name == "TopLine" or c.Name == "BottomLine" then
 		c:Destroy()
 	end
 end
-ribbon.Rotation = -4
-ribbon.Size = UDim2.new(0.82, 0, 0.2, 0)
+ribbon.Rotation = 0
+ribbon.Size = UDim2.fromScale(0.62, 0.34)
 ribbon.AnchorPoint = Vector2.new(0.5, 0.5)
-ribbon.Position = UDim2.fromScale(0.5, 0.42)
+ribbon.Position = UDim2.fromScale(0.5, 0.4)
 RIBBON_AT = ribbon.Position
-local ribbonArt = Instance.new("ImageLabel")
-ribbonArt.Name = "Art"
-ribbonArt.BackgroundTransparency = 1
-ribbonArt.Size = UDim2.fromScale(1, 1)
-ribbonArt.ZIndex = 0
-ribbonArt.Parent = ribbon
-Kit.setImage(ribbonArt, "RibbonRed")
+local sign = Instance.new("Frame") -- the title's neon sign (dressFor lights it)
+sign.Name = "Sign"
+sign.BackgroundTransparency = 1
+sign.AnchorPoint = Vector2.new(0.5, 0.5)
+sign.Position = UDim2.fromScale(0.5, 0.49)
+sign.Size = UDim2.fromScale(0.94, 0.5)
+sign.ZIndex = 0
+sign.Parent = ribbon
 local sizeCap = Instance.new("UISizeConstraint")
-sizeCap.MinSize = Vector2.new(320, 84)
-sizeCap.MaxSize = Vector2.new(860, 150)
+sizeCap.MinSize = Vector2.new(340, 180)
+sizeCap.MaxSize = Vector2.new(820, 330)
 sizeCap.Parent = ribbon
 local content = ribbonContent :: Frame
 content.AnchorPoint = Vector2.new(0.5, 0.5)
-content.Position = UDim2.fromScale(0.5, 0.46)
-content.Size = UDim2.fromScale(0.78, 0.86)
+content.Position = UDim2.fromScale(0.5, 0.5)
+content.Size = UDim2.fromScale(1, 1)
 for _, c in badge:GetChildren() do
 	if c:IsA("GuiObject") or c:IsA("UIStroke") then
 		c:Destroy()
 	end
 end
 badge.BackgroundTransparency = 1
-local badgeIcon = Instance.new("ImageLabel")
-badgeIcon.Name = "Icon"
-badgeIcon.BackgroundTransparency = 1
-badgeIcon.Size = UDim2.fromScale(1, 1)
+badge.AnchorPoint = Vector2.new(0.5, 0.5)
+badge.Position = UDim2.fromScale(0.5, 0.1)
+badge.Size = UDim2.fromScale(0.3, 0.34)
+local badgeIcon = image(badge, "Icon", "LampGlow", 6)
 badgeIcon.ScaleType = Enum.ScaleType.Fit
 badgeIcon.Image = Icons.Skull
-badgeIcon.Parent = badge
+titleLabel.AnchorPoint = Vector2.new(0.5, 0.5)
+titleLabel.Position = UDim2.fromScale(0.5, 0.49)
+titleLabel.Size = UDim2.fromScale(0.6, 0.32)
+countdownLabel.AnchorPoint = Vector2.new(0.5, 0.5)
+countdownLabel.Position = UDim2.fromScale(0.5, 0.88)
+countdownLabel.Size = UDim2.fromScale(0.46, 0.17)
+local chip = image(content, "Chip", "ChipInk", 3)
+chip.AnchorPoint, chip.Position = countdownLabel.AnchorPoint, countdownLabel.Position
+chip.Size = UDim2.fromScale(0.52, 0.2)
+chip.ScaleType, chip.SliceCenter = Enum.ScaleType.Slice, Kit.PIECES.ChipInk.slice :: Rect
+chip.SliceScale = 0.2
 titleLabel:SetAttribute("KitDisplay", true)
-titleLabel.TextColor3 = Color3.new(1, 1, 1)
+countdownLabel.TextColor3 = Color3.new(1, 1, 1)
+phraseLabel.TextColor3 = Color3.new(1, 1, 1)
 for _, l in { titleLabel, countdownLabel, phraseLabel } do
 	local stroke = l:FindFirstChildOfClass("UIStroke")
 	if stroke then
@@ -130,12 +172,14 @@ for _, l in { titleLabel, countdownLabel, phraseLabel } do
 	end
 	Kit.text(l)
 end
-countdownLabel.TextColor3 = Color3.new(1, 1, 1)
-phraseLabel.TextColor3 = Color3.fromRGB(185, 199, 242)
 local function dressFor(title: string?)
 	local busted = title == "BUSTED!"
-	Kit.setImage(ribbonArt, if busted then "RibbonSky" else "RibbonRed")
+	Kit.neon(sign, titleLabel, if busted then "Sky" else "Red", math.max(sign.AbsoluteSize.Y, 60) / 84, 1)
 	badgeIcon.Image = if busted then (Icons.Handcuffs or Icons.Skull) else Icons.Skull
+	local vp = (Workspace.CurrentCamera :: Camera).ViewportSize
+	local width = math.max(vp.X, vp.Y * 16 / 9)
+	street.Size = UDim2.fromOffset(width, width * 9 / 16)
+	edges.SliceScale = TiltStage.unit(vp) / 4 -- (the kit's art is 4x)
 end
 
 -- the dark grey world under the ribbon

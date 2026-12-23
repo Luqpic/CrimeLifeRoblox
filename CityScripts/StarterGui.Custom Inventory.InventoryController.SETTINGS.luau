@@ -82,9 +82,9 @@ local function hoverStroke(frame: GuiObject): UIStroke
 end
 -- Kit pieces (ReplicatedStorage.UI.Kit PIECES Slot / SlotSelected), literals because this package
 -- cannot require across its sandbox. The template carries the matching SliceCenter.
-SETTINGS.DEFAULT_IMAGEID = "rbxassetid://83469475688590"
-SETTINGS.EQUIPPED_IMAGEID = "rbxassetid://94992438443920"
-SETTINGS.DISABLED_IMAGEID = "rbxassetid://83469475688590"
+SETTINGS.DEFAULT_IMAGEID = "rbxassetid://112596867825711"
+SETTINGS.EQUIPPED_IMAGEID = "rbxassetid://115926860577156"
+SETTINGS.DISABLED_IMAGEID = "rbxassetid://112596867825711"
 SETTINGS.INVENTORY_KEYBIND = nil -- KeyCode to open the Inventory itself (set to nil to disable the Inventory or Backpack)
 SETTINGS.DRAG_OUTSIDE_TO_DROP = false -- If set to true any tool you drag outside of the Inventory or HotBar will be dropped to the floor
 SETTINGS.SHOW_EMPTY_TOOL_FRAMES_IN_HOTBAR = false -- If set to true it will display all the tool frames in the HotBar even if they are empty and the Inventory closed
@@ -372,7 +372,9 @@ function module:unlockSlotsPosition() -- Unlocks the slots positions so they can
 end
 
 function module:newTool(tool: Tool)
-	if tool:GetAttribute("toolAdded") or not tool:IsA("Tool") then
+	-- 2026-12-19: a carried supply (attribute IsSupplyCarryTool) is held, not owned: it never takes a slot (developer:
+	-- "when I hold an item, tehre's liek a new slot on my loadout").
+	if tool:GetAttribute("toolAdded") or not tool:IsA("Tool") or tool:GetAttribute("IsSupplyCarryTool") then
 		return
 	end
 
@@ -546,6 +548,7 @@ function module:addTool(tool: Tool, parent: string, position: number, isUserDrop
 			TweenService:Create(frame, TweenInfo.new(0.12), { BackgroundTransparency = math.max(frame.BackgroundTransparency - 0.15, 0) }):Play()
 		end
 		TweenService:Create(hoverStroke(frame), SETTINGS.HOVER_STROKE_TWEEN, { Transparency = 0 }):Play()
+		TweenService:Create(frame.toolIcon, SETTINGS.HOVER_STROKE_TWEEN, { Size = UDim2.fromScale(0.76, 0.76) }):Play() -- the icon grows under the mouse (2026-12-23)
 	end)
 	object.CONNECTIONS.MouseLeave = frame.MouseLeave:Connect(function()
 		object:removeDescription()
@@ -554,6 +557,7 @@ function module:addTool(tool: Tool, parent: string, position: number, isUserDrop
 			TweenService:Create(frame, TweenInfo.new(0.12), { BackgroundTransparency = resting }):Play()
 		end
 		TweenService:Create(hoverStroke(frame), SETTINGS.HOVER_STROKE_TWEEN, { Transparency = 1 }):Play()
+		TweenService:Create(frame.toolIcon, SETTINGS.HOVER_STROKE_TWEEN, { Size = UDim2.fromScale(0.62, 0.62) }):Play()
 	end)
 	object.CONNECTIONS.GrabConn = frame.MouseButton1Down:Connect(function()
 		if self.slotsPositionLocked then

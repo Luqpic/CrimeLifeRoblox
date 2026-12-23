@@ -142,7 +142,7 @@ local function confirmed(button: GuiButton, label: string, what: string): boolea
 	armed, armedLabel = button, label
 	button.Text = "CLICK AGAIN"
 	status.Text = `Click again to {what}.`
-	status.TextColor3 = C.muted
+	status.TextColor3 = Color3.new(1, 1, 1) -- (2026-12-23: grey washed out on paper)
 	task.delay(Config.CONFIRM_SECONDS, function()
 		if armed == button then
 			armed = nil
@@ -312,7 +312,7 @@ end
 
 local heistsPage = pages.HEISTS
 local STATE_TEXT = { Idle = "READY", Active = "ROBBING, %s LEFT", Cooldown = "COOLDOWN, %s", Missing = "NOT LOADED" }
-local STATE_COLOR = { Idle = C.accent, Active = C.danger, Cooldown = C.gold, Missing = C.muted }
+local STATE_COLOR = { Idle = C.accent, Active = C.danger, Cooldown = C.gold, Missing = Color3.new(1, 1, 1) }
 
 refreshers.HEISTS = function()
 	local reply = call("heistState")
@@ -323,7 +323,7 @@ refreshers.HEISTS = function()
 		local heistCard = heistsPage.Cards:FindFirstChild(row.name)
 		if heistCard then
 			heistCard.State.Text = string.format(STATE_TEXT[row.state] or row.state, clock(row.seconds))
-			heistCard.State.TextColor3 = STATE_COLOR[row.state] or C.muted
+			heistCard.State.TextColor3 = STATE_COLOR[row.state] or Color3.new(1, 1, 1)
 		end
 	end
 end

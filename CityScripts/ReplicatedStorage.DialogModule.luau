@@ -556,7 +556,7 @@ local function beginTalk(self)
 	local viewport = if workspace.CurrentCamera then workspace.CurrentCamera.ViewportSize else Vector2.new(1280, 720)
 	bubbleGui.Size = UDim2.fromOffset(math.min(380, math.floor(viewport.X * 0.45)), 190)
 	bubbleGui.Adornee = self.npc:FindFirstChild("Head")
-	bubbleNameTag.Text = self.npcName
+	bubbleNameTag.Text = string.upper(self.npcName)
 	bubbleGui.Enabled = true
 	bubblePop.Scale = 0.6
 	TweenService:Create(bubblePop, TweenInfo.new(0.25, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
@@ -685,10 +685,10 @@ local function showReplies(self, dialogNum: number, list: { string })
 		end
 		local label = b:FindFirstChild("Label") :: TextLabel?
 		if label then
-			label.Text = text
+			label.Text = string.upper(text)
 			local kt = label:FindFirstChild("KitText")
 			if kt and kt:IsA("TextLabel") then
-				kt.Text = text
+				kt.Text = string.upper(text)
 			end
 		end
 		local key = b:FindFirstChild("Key")

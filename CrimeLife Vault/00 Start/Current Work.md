@@ -28,16 +28,13 @@ Prompt: [[90 Reference/Original Prompts/Tycoon/2026-12-23 Car Prices Gold Bar Sh
 - [x] 4. Unit suite, heist suite, PC and phone walk, save, commit, push.
 - [x] 5. Batch note, Tycoon, Robbery, Garage, Crew notes, Open Items, decisions, traps.
 
-## Request (2026-12-23, evening): GUI revamp from the YorusDevs video. STAGE 1 (CRATES) IN WORK
-Prompt, picks and the video's method: [[90 Reference/Original Prompts/Tycoon/2026-12-23 GUI Revamp From The YorusDevs Video|prompt]]. Nothing in Studio is changed.
-- [x] 1. Video studied, today's HUD, Crates, Weapons and Garage captured in Play.
-- [x] 2. Six crate screen concepts in Google Flow (Nano Banana 2.1, Dia, project `0dc1b4e0-026b-4513-813c-7cf741690af1`): `Art/GUI3/concepts/` (`_sheet.jpg`, `raw/`, `prompts.py`). Claude recommends Comic 3.
-- [x] 3. Picks: **Comic 3** ("Getaway Comic"); odds as a **list like the picture** (replaces the radar); save and upload **yes, both** (slow, one queue, a backup copy of the place first, never publish).
-- [ ] 4. The Crates screen in game (tilted panels, 3D stage), then STOP for the developer's approval. Design: `docs/superpowers/specs/2026-12-23-comic-gui-design.md`. Done off Studio: the comic kit (`tools/guikit/ui3.py`, `render3.sh`, `out3/`: all 102 pieces redrawn under their old names and sizes, 5 new). Drafts of the code: `Art/GUI3/build/`. Studio waits for the tycoon chat's go.
-  - Uploaded 2026-12-23 (19 comic pieces): ids in `tools/guikit/out3/roblox_ids.json`, the lines for `Kit.PIECES` in `Art/GUI3/build/kit_pieces.txt`.
-  - Drafts to push with `multi_edit`: new `UI.TiltStage`, `UI.InkWipe`, `Gacha.CrateStreet`, `BuildScripts.BuildCrateStreetGui`; changed `Gacha.CrateStage` and `CrateGui.CrateController` (made by `patch_stage.py` / `patch_controller.py` from the mirror: run them again if the mirror moved). Then: `CrateGui.Panel.Select` and `.Rolling` go, with their `KitMap` rules; the reveal pages take the comic pieces.
-  - The empty street is downloaded (`Art/GUI3/scene/street_raw.jpg`), cut in two and uploaded: `Kit.PIECES.StreetA` / `StreetB`. The Flow tab is closed; nothing else is needed from Flow for this stage.
-- [ ] 5. The rest in stages: HUD and loading screen; Weapons, Store, Garage, Crew, Profile; puzzles, map, death screen and the rest.
+## Request (2026-12-23, evening): GUI revamp from the YorusDevs video. DONE, saved 2026-12-24
+Prompt, picks and the video's method: [[90 Reference/Original Prompts/Tycoon/2026-12-23 GUI Revamp From The YorusDevs Video|prompt]]. The look, layout, modules and traps: [[Comic GUI Kit]]. Local file `Crimelife city .rbxl`; Claude saves after each checked part; never published. Backup from before: `Roblox Games/Archive/Crimelife city BACKUP pre-comic-gui 2026-12-23.rbxl`.
+- [x] 1. to 3. Video studied; six concepts (`Art/GUI3/concepts/`); picks: **Comic 3**, odds as a list, tilt + 3D stage, save and upload yes.
+- [x] 4. The Crates screen in game, then two follow-ups: "ensure the buttons in the 3d GUI are responsive ... when I hover my mouse ... make it look 1:1 to their reference" and "Apply what we did but for all the other GUIs to synchronise the styling and layout of all GUIs. You may use agents for effective output for this session" (so no stop for approval after Crates).
+- [x] 5. The shared layer: 102 kit pieces swapped to the comic art, windows on paper with a burst title and burst X (`Kit.window`), `UI.StreetSet`, `UI.StreetStage`, `UI.Lively`, `BuildScripts.ComicBuild`, `FreshModules`. Saved 2026-12-23.
+- [x] 6. Six agents, one Studio, each its own GUIs: weapons; store and profile; garage; crew; HUD, map, loading and death screens; puzzles, modals, casino, arrest, admin.
+- [x] 7. Claude's own pass on PC and phone sizes, the unit suites, save, mirrors, batch note, commit, push. Batch: [[70 Batches/2026-12-24 Getaway Comic GUI Revamp|2026-12-24 Getaway Comic GUI Revamp]]. **Next:** the developer's look on a real phone and three questions (first lines of [[Open Items]]).
 
 ## Request (2026-12-23): build the tycoon, T1 then T2 (run 1). DONE
 Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-23 Build The Tycoon Run 1|prompt]]. Batch: [[70 Batches/2026-12-23 Tycoon Run 1|2026-12-23 Tycoon Run 1]]. System note: [[Tycoon]]. T1.1 to T1.10 and T2 are in the local file `Crimelife city .rbxl`, saved by Claude, not published. **Next:** the developer's playtest (first lines of [[Open Items]]), then T3.

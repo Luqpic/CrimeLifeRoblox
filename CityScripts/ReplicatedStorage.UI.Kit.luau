@@ -39,111 +39,146 @@ Kit.STROKE = 2
 
 -- name = { id, w, h (1x size), slice = 9-slice centre at 4x, nil = fixed picture drawn with Fit }
 Kit.PIECES = {
+	-- UI 3.0 "Getaway Comic" (2026-12-23; developer: "Apply what we did but for all the other GUIs"): every shared piece
+	-- redrawn as an inked comic page, same names, sizes and slices (tools/guikit/ui3.py -> out3, ids in out3/roblox_ids.json),
+	-- plus the pages and cards below. CardBack3 is the comic card back (CardBack: the old one, its own size).
+	Page = { id = "rbxassetid://119074068435961", w = 194, h = 194, slice = Rect.new(208, 160, 568, 536) },
+	HexBadge = { id = "rbxassetid://88623214674678", w = 44, h = 53, slice = nil },
+	-- the city signs (the same evening; developer: "Not really a big fan of the explosion kind of GUI where the text lies on
+	-- it. I wanted it to be more grounded city vibe", pick "Neon sign"): Kit.neon hangs one behind a title
+	NeonSign = { id = "rbxassetid://132092809770318", w = 193, h = 92, slice = Rect.new(136, 120, 636, 248) },
+	NeonGlow = { id = "rbxassetid://76699809473747", w = 222, h = 118, slice = Rect.new(208, 192, 680, 280) },
+	SignChain = { id = "rbxassetid://117834445040548", w = 16, h = 62, slice = nil },
+	SignTag = { id = "rbxassetid://90743457938533", w = 118, h = 56, slice = Rect.new(88, 80, 384, 144) },
+	LampGlow = { id = "rbxassetid://112708144683291", w = 236, h = 138, slice = nil }, -- lamp light behind the one picked thing
+	SpeedLines = { id = "rbxassetid://87575700160125", w = 240, h = 240, slice = nil },
+	ButtonRoll = { id = "rbxassetid://138815663751223", w = 168, h = 96, slice = Rect.new(120, 120, 535, 249) },
+	ChipInk = { id = "rbxassetid://81815037904429", w = 142, h = 48, slice = Rect.new(80, 64, 487, 127) },
+	FanCard = { id = "rbxassetid://95517523912255", w = 90, h = 112, slice = Rect.new(96, 96, 264, 352) },
+	FanFill = { id = "rbxassetid://134208242680768", w = 80, h = 102, slice = Rect.new(96, 96, 136, 224) },
+	Paper = { id = "rbxassetid://72845736030791", w = 95, h = 96, slice = Rect.new(120, 120, 260, 254) },
+	PageFrame = { id = "rbxassetid://96629033499522", w = 240, h = 240, slice = Rect.new(400, 400, 560, 562) },
+	ShadowDots = { id = "rbxassetid://70461475006672", w = 212, h = 210, slice = nil },
+	Splat = { id = "rbxassetid://113057368013849", w = 108, h = 115, slice = nil },
+	CardBack3 = { id = "rbxassetid://94104729634645", w = 146, h = 189, slice = nil },
+	StreetA = { id = "rbxassetid://108548909234926", w = 688, h = 768, slice = nil },
+	StreetB = { id = "rbxassetid://108262221203667", w = 688, h = 768, slice = nil },
+	-- the other menus' places (2026-12-24, StreetSet `place`): same light, other objects
+	WeaponsA = { id = "rbxassetid://95518517587340", w = 688, h = 768, slice = nil },
+	WeaponsB = { id = "rbxassetid://121216038004278", w = 688, h = 768, slice = nil },
+	StoreA = { id = "rbxassetid://82144608372763", w = 688, h = 768, slice = nil },
+	StoreB = { id = "rbxassetid://132946348952483", w = 688, h = 768, slice = nil },
+	GarageA = { id = "rbxassetid://139131968603196", w = 688, h = 768, slice = nil },
+	GarageB = { id = "rbxassetid://134991280918172", w = 688, h = 768, slice = nil },
+	CrewA = { id = "rbxassetid://100137805219681", w = 688, h = 768, slice = nil },
+	CrewB = { id = "rbxassetid://89940519348006", w = 688, h = 768, slice = nil },
+	ProfileA = { id = "rbxassetid://91107947535428", w = 688, h = 768, slice = nil },
+	ProfileB = { id = "rbxassetid://117366129630046", w = 688, h = 768, slice = nil },
 	-- UI 2.0 "Midnight Candy" (2026-12-19 overhaul) + UI 2.1 (2026-12-20 full redesign: windows with a header band, header
 	-- bars, top buttons, labelled tiles, ticket, medallions, chevrons, square close), tools/guikit/ui2.py -> out2,
 	-- ids in out2/roblox_ids.json.
-	Panel = { id = "rbxassetid://77893441133704", w = 92, h = 94, slice = Rect.new(120, 120, 248, 246) },
-	Card = { id = "rbxassetid://72703701651182", w = 60, h = 58, slice = Rect.new(80, 80, 160, 144) },
-	Well = { id = "rbxassetid://129063959399959", w = 48, h = 48, slice = Rect.new(64, 64, 128, 128) },
-	HudCard = { id = "rbxassetid://138724873764619", w = 92, h = 79, slice = Rect.new(96, 96, 272, 220) },
-	Chip = { id = "rbxassetid://133614614367238", w = 140, h = 47, slice = Rect.new(120, 80, 440, 100) },
-	ButtonGold = { id = "rbxassetid://109610194353366", w = 160, h = 56, slice = Rect.new(120, 100, 520, 110) },
-	ButtonLime = { id = "rbxassetid://115510838377133", w = 160, h = 56, slice = Rect.new(120, 100, 520, 110) },
-	ButtonRed = { id = "rbxassetid://112057646439149", w = 160, h = 56, slice = Rect.new(120, 100, 520, 110) },
-	ButtonNavy = { id = "rbxassetid://117074709944054", w = 160, h = 56, slice = Rect.new(120, 100, 520, 110) },
-	ButtonGrey = { id = "rbxassetid://93185466632463", w = 160, h = 56, slice = Rect.new(120, 100, 520, 110) },
-	ButtonSky = { id = "rbxassetid://102883940408210", w = 160, h = 56, slice = Rect.new(120, 100, 520, 110) },
-	ButtonGrape = { id = "rbxassetid://136830348821590", w = 160, h = 56, slice = Rect.new(120, 100, 520, 110) },
-	ButtonWhite = { id = "rbxassetid://96757681335792", w = 160, h = 56, slice = Rect.new(120, 100, 520, 110) },
-	PillGold = { id = "rbxassetid://87735829225824", w = 120, h = 48, slice = Rect.new(104, 80, 376, 94) },
-	PillLime = { id = "rbxassetid://93780395663522", w = 120, h = 48, slice = Rect.new(104, 80, 376, 94) },
-	PillRed = { id = "rbxassetid://112996545393836", w = 120, h = 48, slice = Rect.new(104, 80, 376, 94) },
-	PillNavy = { id = "rbxassetid://95467495323314", w = 120, h = 48, slice = Rect.new(104, 80, 376, 94) },
-	PillSky = { id = "rbxassetid://126204171349334", w = 120, h = 48, slice = Rect.new(104, 80, 376, 94) },
-	PillGrape = { id = "rbxassetid://128341359279720", w = 120, h = 48, slice = Rect.new(104, 80, 376, 94) },
-	PillWhite = { id = "rbxassetid://110560769737412", w = 120, h = 48, slice = Rect.new(104, 80, 376, 94) },
-	SquareNavy = { id = "rbxassetid://79161532158359", w = 76, h = 78, slice = Rect.new(104, 104, 200, 198) },
-	SquareGold = { id = "rbxassetid://74126272960348", w = 76, h = 78, slice = Rect.new(104, 104, 200, 198) },
-	SquareSky = { id = "rbxassetid://103612279507505", w = 76, h = 78, slice = Rect.new(104, 104, 200, 198) },
-	SquareGrape = { id = "rbxassetid://103586095928033", w = 76, h = 78, slice = Rect.new(104, 104, 200, 198) },
-	SquareRed = { id = "rbxassetid://91625510103650", w = 76, h = 78, slice = Rect.new(104, 104, 200, 198) },
-	SquareLime = { id = "rbxassetid://137541025779825", w = 76, h = 78, slice = Rect.new(104, 104, 200, 198) },
-	Slot = { id = "rbxassetid://113468953672946", w = 64, h = 66, slice = Rect.new(80, 80, 176, 174) },
-	SlotSelected = { id = "rbxassetid://80561952409007", w = 64, h = 66, slice = Rect.new(80, 80, 176, 174) },
-	SlotWhite = { id = "rbxassetid://103431036970294", w = 64, h = 66, slice = Rect.new(80, 80, 176, 174) },
-	RoundRed = { id = "rbxassetid://85549062713174", w = 48, h = 52, slice = nil },
-	RoundLime = { id = "rbxassetid://122455477631372", w = 48, h = 52, slice = nil },
-	RoundNavy = { id = "rbxassetid://134844244392747", w = 48, h = 52, slice = nil },
-	RoundSky = { id = "rbxassetid://128212738465159", w = 48, h = 52, slice = nil },
-	RoundGold = { id = "rbxassetid://101857880811456", w = 48, h = 52, slice = nil },
-	Close = { id = "rbxassetid://128424827853396", w = 48, h = 52, slice = nil },
-	TabOn = { id = "rbxassetid://110858429156737", w = 128, h = 46, slice = Rect.new(96, 80, 416, 152) },
-	TabOff = { id = "rbxassetid://137112228866945", w = 128, h = 46, slice = Rect.new(96, 80, 416, 152) },
-	BarTrack = { id = "rbxassetid://93535135552157", w = 192, h = 24, slice = Rect.new(56, 44, 712, 48) },
-	FillGold = { id = "rbxassetid://110127337900201", w = 188, h = 20, slice = Rect.new(48, 36, 704, 40) },
-	FillLime = { id = "rbxassetid://99662270134794", w = 188, h = 20, slice = Rect.new(48, 36, 704, 40) },
-	FillRed = { id = "rbxassetid://82960473046436", w = 188, h = 20, slice = Rect.new(48, 36, 704, 40) },
-	FillCyan = { id = "rbxassetid://116293792635063", w = 188, h = 20, slice = Rect.new(48, 36, 704, 40) },
-	FillGrape = { id = "rbxassetid://110823995545058", w = 188, h = 20, slice = Rect.new(48, 36, 704, 40) },
-	FillWhite = { id = "rbxassetid://87891675006558", w = 188, h = 20, slice = Rect.new(48, 36, 704, 40) },
-	ShieldBadge = { id = "rbxassetid://95495866258348", w = 47, h = 60, slice = nil },
-	Tag = { id = "rbxassetid://112870574279033", w = 120, h = 28, slice = Rect.new(72, 48, 408, 56) },
-	Plate = { id = "rbxassetid://120147948237097", w = 120, h = 36, slice = Rect.new(88, 68, 392, 72) },
-	RingOpen = { id = "rbxassetid://102478801905668", w = 52, h = 56, slice = nil },
-	RingActive = { id = "rbxassetid://76510480956351", w = 52, h = 56, slice = nil },
-	RingSealed = { id = "rbxassetid://131044708061959", w = 52, h = 56, slice = nil },
-	StarOn = { id = "rbxassetid://79540129906277", w = 36, h = 34, slice = nil },
-	StarOff = { id = "rbxassetid://129517540116448", w = 36, h = 34, slice = nil },
-	Tooltip = { id = "rbxassetid://98799721972192", w = 96, h = 72, slice = Rect.new(80, 80, 304, 208) },
-	ToggleOn = { id = "rbxassetid://95490055545901", w = 88, h = 44, slice = nil },
-	ToggleOff = { id = "rbxassetid://93117014632386", w = 88, h = 44, slice = nil },
-	Knob = { id = "rbxassetid://91847976151332", w = 36, h = 40, slice = nil },
-	Ribbon = { id = "rbxassetid://99735594174164", w = 255, h = 54, slice = Rect.new(248, 96, 772, 102) },
-	RibbonGrape = { id = "rbxassetid://93295017359870", w = 255, h = 54, slice = Rect.new(248, 96, 773, 102) },
-	RibbonRed = { id = "rbxassetid://98845231278196", w = 255, h = 54, slice = Rect.new(248, 96, 772, 102) },
-	RibbonSky = { id = "rbxassetid://118538897792666", w = 255, h = 54, slice = Rect.new(248, 96, 772, 102) },
-	RibbonLime = { id = "rbxassetid://130179608576704", w = 255, h = 54, slice = Rect.new(248, 96, 772, 102) },
-	Divider = { id = "rbxassetid://124237335762001", w = 209, h = 9, slice = Rect.new(80, 8, 756, 28) },
+	Panel = { id = "rbxassetid://112533240639956", w = 92, h = 94, slice = Rect.new(120, 120, 248, 246) },
+	Card = { id = "rbxassetid://112372825884381", w = 60, h = 58, slice = Rect.new(80, 80, 160, 144) },
+	Well = { id = "rbxassetid://115850541124807", w = 48, h = 48, slice = Rect.new(64, 64, 128, 128) },
+	HudCard = { id = "rbxassetid://113279848202164", w = 92, h = 79, slice = Rect.new(96, 96, 272, 220) },
+	Chip = { id = "rbxassetid://119165373916913", w = 140, h = 47, slice = Rect.new(120, 80, 440, 100) },
+	ButtonGold = { id = "rbxassetid://104927380026367", w = 160, h = 56, slice = Rect.new(120, 100, 520, 110) },
+	ButtonLime = { id = "rbxassetid://127344607841017", w = 160, h = 56, slice = Rect.new(120, 100, 520, 110) },
+	ButtonRed = { id = "rbxassetid://72355359649723", w = 160, h = 56, slice = Rect.new(120, 100, 520, 110) },
+	ButtonNavy = { id = "rbxassetid://91709657770015", w = 160, h = 56, slice = Rect.new(120, 100, 520, 110) },
+	ButtonGrey = { id = "rbxassetid://106935252140882", w = 160, h = 56, slice = Rect.new(120, 100, 520, 110) },
+	ButtonSky = { id = "rbxassetid://118332398403451", w = 160, h = 56, slice = Rect.new(120, 100, 520, 110) },
+	ButtonGrape = { id = "rbxassetid://124753745068915", w = 160, h = 56, slice = Rect.new(120, 100, 520, 110) },
+	ButtonWhite = { id = "rbxassetid://74336526260147", w = 160, h = 56, slice = Rect.new(120, 100, 520, 110) },
+	PillGold = { id = "rbxassetid://83209960037384", w = 120, h = 48, slice = Rect.new(104, 80, 376, 94) },
+	PillLime = { id = "rbxassetid://122561443555191", w = 120, h = 48, slice = Rect.new(104, 80, 376, 94) },
+	PillRed = { id = "rbxassetid://106815981074946", w = 120, h = 48, slice = Rect.new(104, 80, 376, 94) },
+	PillNavy = { id = "rbxassetid://85194556580103", w = 120, h = 48, slice = Rect.new(104, 80, 376, 94) },
+	PillSky = { id = "rbxassetid://119245294707674", w = 120, h = 48, slice = Rect.new(104, 80, 376, 94) },
+	PillGrape = { id = "rbxassetid://119486395695231", w = 120, h = 48, slice = Rect.new(104, 80, 376, 94) },
+	PillWhite = { id = "rbxassetid://107856595540185", w = 120, h = 48, slice = Rect.new(104, 80, 376, 94) },
+	SquareNavy = { id = "rbxassetid://126530428086642", w = 76, h = 78, slice = Rect.new(104, 104, 200, 198) },
+	SquareGold = { id = "rbxassetid://82211654997182", w = 76, h = 78, slice = Rect.new(104, 104, 200, 198) },
+	SquareSky = { id = "rbxassetid://73240628335860", w = 76, h = 78, slice = Rect.new(104, 104, 200, 198) },
+	SquareGrape = { id = "rbxassetid://128752021656807", w = 76, h = 78, slice = Rect.new(104, 104, 200, 198) },
+	SquareRed = { id = "rbxassetid://97174479388128", w = 76, h = 78, slice = Rect.new(104, 104, 200, 198) },
+	SquareLime = { id = "rbxassetid://137021492440022", w = 76, h = 78, slice = Rect.new(104, 104, 200, 198) },
+	Slot = { id = "rbxassetid://112596867825711", w = 64, h = 66, slice = Rect.new(80, 80, 176, 174) },
+	SlotSelected = { id = "rbxassetid://115926860577156", w = 64, h = 66, slice = Rect.new(80, 80, 176, 174) },
+	SlotWhite = { id = "rbxassetid://105085145618519", w = 64, h = 66, slice = Rect.new(80, 80, 176, 174) },
+	RoundRed = { id = "rbxassetid://121807075706598", w = 48, h = 52, slice = nil },
+	RoundLime = { id = "rbxassetid://76151252068225", w = 48, h = 52, slice = nil },
+	RoundNavy = { id = "rbxassetid://104998866353620", w = 48, h = 52, slice = nil },
+	RoundSky = { id = "rbxassetid://83869654105015", w = 48, h = 52, slice = nil },
+	RoundGold = { id = "rbxassetid://72712597405453", w = 48, h = 52, slice = nil },
+	Close = { id = "rbxassetid://120528064034107", w = 48, h = 52, slice = nil },
+	TabOn = { id = "rbxassetid://94582012334124", w = 128, h = 46, slice = Rect.new(96, 80, 416, 152) },
+	TabOff = { id = "rbxassetid://115397419455469", w = 128, h = 46, slice = Rect.new(96, 80, 416, 152) },
+	BarTrack = { id = "rbxassetid://83999184244841", w = 192, h = 24, slice = Rect.new(56, 44, 712, 48) },
+	FillGold = { id = "rbxassetid://106793895560965", w = 188, h = 20, slice = Rect.new(48, 36, 704, 40) },
+	FillLime = { id = "rbxassetid://113074753171917", w = 188, h = 20, slice = Rect.new(48, 36, 704, 40) },
+	FillRed = { id = "rbxassetid://81330404829569", w = 188, h = 20, slice = Rect.new(48, 36, 704, 40) },
+	FillCyan = { id = "rbxassetid://98601627387345", w = 188, h = 20, slice = Rect.new(48, 36, 704, 40) },
+	FillGrape = { id = "rbxassetid://139459877270806", w = 188, h = 20, slice = Rect.new(48, 36, 704, 40) },
+	FillWhite = { id = "rbxassetid://98544826948110", w = 188, h = 20, slice = Rect.new(48, 36, 704, 40) },
+	ShieldBadge = { id = "rbxassetid://132303606965347", w = 47, h = 60, slice = nil },
+	Tag = { id = "rbxassetid://84909369496310", w = 120, h = 28, slice = Rect.new(72, 48, 408, 56) },
+	Plate = { id = "rbxassetid://75792008975978", w = 120, h = 36, slice = Rect.new(88, 68, 392, 72) },
+	RingOpen = { id = "rbxassetid://122677756211357", w = 52, h = 56, slice = nil },
+	RingActive = { id = "rbxassetid://89192665279340", w = 52, h = 56, slice = nil },
+	RingSealed = { id = "rbxassetid://125739211397930", w = 52, h = 56, slice = nil },
+	StarOn = { id = "rbxassetid://105922896260325", w = 36, h = 34, slice = nil },
+	StarOff = { id = "rbxassetid://92595210709680", w = 36, h = 34, slice = nil },
+	Tooltip = { id = "rbxassetid://117635957702250", w = 96, h = 72, slice = Rect.new(80, 80, 304, 208) },
+	ToggleOn = { id = "rbxassetid://105970720111082", w = 88, h = 44, slice = nil },
+	ToggleOff = { id = "rbxassetid://75986426715074", w = 88, h = 44, slice = nil },
+	Knob = { id = "rbxassetid://89454435210603", w = 36, h = 40, slice = nil },
+	Ribbon = { id = "rbxassetid://126968720648509", w = 255, h = 54, slice = Rect.new(248, 96, 772, 102) },
+	RibbonGrape = { id = "rbxassetid://109818435568394", w = 255, h = 54, slice = Rect.new(248, 96, 773, 102) },
+	RibbonRed = { id = "rbxassetid://89667393044220", w = 255, h = 54, slice = Rect.new(248, 96, 772, 102) },
+	RibbonSky = { id = "rbxassetid://140510170680836", w = 255, h = 54, slice = Rect.new(248, 96, 772, 102) },
+	RibbonLime = { id = "rbxassetid://121763485957115", w = 255, h = 54, slice = Rect.new(248, 96, 772, 102) },
+	Divider = { id = "rbxassetid://139954287487448", w = 209, h = 9, slice = Rect.new(80, 8, 756, 28) },
 	Burst = { id = "rbxassetid://136545217211013", w = 239, h = 239, slice = nil },
-	HeaderGold = { id = "rbxassetid://140331432711620", w = 228, h = 64, slice = Rect.new(120, 104, 792, 136) },
-	HeaderSky = { id = "rbxassetid://75761393171045", w = 228, h = 64, slice = Rect.new(120, 104, 792, 136) },
-	HeaderGrape = { id = "rbxassetid://102971681187451", w = 228, h = 64, slice = Rect.new(120, 104, 792, 136) },
-	HeaderRed = { id = "rbxassetid://134945565115486", w = 228, h = 64, slice = Rect.new(120, 104, 792, 136) },
-	HeaderLime = { id = "rbxassetid://132164983007102", w = 228, h = 64, slice = Rect.new(120, 104, 792, 136) },
-	HeaderNavy = { id = "rbxassetid://92412943712961", w = 228, h = 64, slice = Rect.new(120, 104, 792, 136) },
-	CloseSquare = { id = "rbxassetid://109843146228523", w = 50, h = 54, slice = nil },
-	TopGold = { id = "rbxassetid://125054858043738", w = 218, h = 72, slice = Rect.new(136, 112, 738, 158) },
-	TopSky = { id = "rbxassetid://87081317647718", w = 218, h = 72, slice = Rect.new(136, 112, 738, 158) },
-	TopGrape = { id = "rbxassetid://134630397166393", w = 218, h = 72, slice = Rect.new(136, 112, 738, 158) },
-	TopLime = { id = "rbxassetid://129765257196956", w = 218, h = 72, slice = Rect.new(136, 112, 738, 158) },
-	TopRed = { id = "rbxassetid://71470496101384", w = 218, h = 72, slice = Rect.new(136, 112, 738, 158) },
-	TileNavy = { id = "rbxassetid://140612043278893", w = 84, h = 88, slice = Rect.new(104, 96, 232, 214) },
-	TileGold = { id = "rbxassetid://92165250403892", w = 84, h = 88, slice = Rect.new(104, 96, 232, 214) },
-	TileSky = { id = "rbxassetid://79805785518018", w = 84, h = 88, slice = Rect.new(104, 96, 232, 214) },
-	TileGrape = { id = "rbxassetid://79294287502121", w = 84, h = 88, slice = Rect.new(104, 96, 232, 214) },
-	TileRed = { id = "rbxassetid://123050056719926", w = 84, h = 88, slice = Rect.new(104, 96, 232, 214) },
-	TileLime = { id = "rbxassetid://97852780228241", w = 84, h = 88, slice = Rect.new(104, 96, 232, 214) },
-	TicketGold = { id = "rbxassetid://88029512281967", w = 238, h = 92, slice = nil },
-	TicketGrape = { id = "rbxassetid://121330538281344", w = 238, h = 92, slice = nil },
-	MedalGrape = { id = "rbxassetid://111525134185834", w = 76, h = 79, slice = nil },
-	MedalGold = { id = "rbxassetid://100820382489083", w = 76, h = 79, slice = nil },
-	MedalSky = { id = "rbxassetid://89863327092764", w = 76, h = 79, slice = nil },
-	MedalRed = { id = "rbxassetid://87246785377444", w = 76, h = 79, slice = nil },
-	MedalLime = { id = "rbxassetid://139103878064318", w = 76, h = 79, slice = nil },
-	PlusSquare = { id = "rbxassetid://128849781799665", w = 40, h = 44, slice = nil },
-	ChevronGold = { id = "rbxassetid://90651569933783", w = 200, h = 62, slice = nil },
-	ChevronRed = { id = "rbxassetid://129430856125192", w = 200, h = 62, slice = nil },
-	ChevronSky = { id = "rbxassetid://114117591857825", w = 200, h = 62, slice = nil },
-	ChevronGrape = { id = "rbxassetid://107519673634191", w = 200, h = 62, slice = nil },
-	ChevronLime = { id = "rbxassetid://94860295894036", w = 200, h = 62, slice = nil },
-	ChevronNavy = { id = "rbxassetid://78826883795151", w = 200, h = 62, slice = nil },
-	WindowBody = { id = "rbxassetid://120939905289422", w = 92, h = 94, slice = Rect.new(120, 120, 248, 246) },
-	WindowGold = { id = "rbxassetid://85622979055749", w = 200, h = 205, slice = Rect.new(144, 336, 656, 660) },
-	WindowSky = { id = "rbxassetid://80543529065593", w = 200, h = 205, slice = Rect.new(144, 336, 656, 660) },
-	WindowGrape = { id = "rbxassetid://78236602089462", w = 200, h = 205, slice = Rect.new(144, 336, 656, 660) },
-	WindowRed = { id = "rbxassetid://98160289278758", w = 200, h = 205, slice = Rect.new(144, 336, 656, 660) },
-	WindowLime = { id = "rbxassetid://105365611357032", w = 200, h = 205, slice = Rect.new(144, 336, 656, 660) },
-	WindowNavy = { id = "rbxassetid://92059023612922", w = 200, h = 205, slice = Rect.new(144, 336, 656, 660) },
+	HeaderGold = { id = "rbxassetid://106017159751665", w = 228, h = 64, slice = Rect.new(120, 104, 792, 136) },
+	HeaderSky = { id = "rbxassetid://91383883499673", w = 228, h = 64, slice = Rect.new(120, 104, 792, 136) },
+	HeaderGrape = { id = "rbxassetid://83921776272910", w = 228, h = 64, slice = Rect.new(120, 104, 792, 136) },
+	HeaderRed = { id = "rbxassetid://101940358983689", w = 228, h = 64, slice = Rect.new(120, 104, 792, 136) },
+	HeaderLime = { id = "rbxassetid://96270469466647", w = 228, h = 64, slice = Rect.new(120, 104, 792, 136) },
+	HeaderNavy = { id = "rbxassetid://89266653482450", w = 228, h = 64, slice = Rect.new(120, 104, 792, 136) },
+	CloseSquare = { id = "rbxassetid://74881794944614", w = 87, h = 89, slice = nil }, -- the red road sign with the X
+	TopGold = { id = "rbxassetid://86388443043410", w = 218, h = 72, slice = Rect.new(136, 112, 738, 158) },
+	TopSky = { id = "rbxassetid://136895975018456", w = 218, h = 72, slice = Rect.new(136, 112, 738, 158) },
+	TopGrape = { id = "rbxassetid://81373943532150", w = 218, h = 72, slice = Rect.new(136, 112, 738, 158) },
+	TopLime = { id = "rbxassetid://104356047248378", w = 218, h = 72, slice = Rect.new(136, 112, 738, 158) },
+	TopRed = { id = "rbxassetid://116149732891397", w = 218, h = 72, slice = Rect.new(136, 112, 738, 158) },
+	TileNavy = { id = "rbxassetid://135550602968936", w = 84, h = 88, slice = Rect.new(104, 96, 232, 214) },
+	TileGold = { id = "rbxassetid://133934502624915", w = 84, h = 88, slice = Rect.new(104, 96, 232, 214) },
+	TileSky = { id = "rbxassetid://137618905355481", w = 84, h = 88, slice = Rect.new(104, 96, 232, 214) },
+	TileGrape = { id = "rbxassetid://106097897489330", w = 84, h = 88, slice = Rect.new(104, 96, 232, 214) },
+	TileRed = { id = "rbxassetid://121834243160221", w = 84, h = 88, slice = Rect.new(104, 96, 232, 214) },
+	TileLime = { id = "rbxassetid://86632848670033", w = 84, h = 88, slice = Rect.new(104, 96, 232, 214) },
+	TicketGold = { id = "rbxassetid://98996127024530", w = 238, h = 92, slice = nil },
+	TicketGrape = { id = "rbxassetid://97439890224015", w = 238, h = 92, slice = nil },
+	MedalGrape = { id = "rbxassetid://100914672303654", w = 76, h = 79, slice = nil },
+	MedalGold = { id = "rbxassetid://85064601613895", w = 76, h = 79, slice = nil },
+	MedalSky = { id = "rbxassetid://83825729114000", w = 76, h = 79, slice = nil },
+	MedalRed = { id = "rbxassetid://86302471820870", w = 76, h = 79, slice = nil },
+	MedalLime = { id = "rbxassetid://96685433344018", w = 76, h = 79, slice = nil },
+	PlusSquare = { id = "rbxassetid://92424357315909", w = 40, h = 44, slice = nil },
+	ChevronGold = { id = "rbxassetid://87742724577151", w = 200, h = 62, slice = nil },
+	ChevronRed = { id = "rbxassetid://106796634351264", w = 200, h = 62, slice = nil },
+	ChevronSky = { id = "rbxassetid://98953575939355", w = 200, h = 62, slice = nil },
+	ChevronGrape = { id = "rbxassetid://93273325189142", w = 200, h = 62, slice = nil },
+	ChevronLime = { id = "rbxassetid://131502563181444", w = 200, h = 62, slice = nil },
+	ChevronNavy = { id = "rbxassetid://125441077494272", w = 200, h = 62, slice = nil },
+	WindowBody = { id = "rbxassetid://105514521362308", w = 92, h = 94, slice = Rect.new(120, 120, 248, 246) },
+	WindowGold = { id = "rbxassetid://125287231175455", w = 200, h = 205, slice = Rect.new(144, 336, 656, 660) },
+	WindowSky = { id = "rbxassetid://100286983271203", w = 200, h = 205, slice = Rect.new(144, 336, 656, 660) },
+	WindowGrape = { id = "rbxassetid://78850725176563", w = 200, h = 205, slice = Rect.new(144, 336, 656, 660) },
+	WindowRed = { id = "rbxassetid://117239093349774", w = 200, h = 205, slice = Rect.new(144, 336, 656, 660) },
+	WindowLime = { id = "rbxassetid://103808461850183", w = 200, h = 205, slice = Rect.new(144, 336, 656, 660) },
+	WindowNavy = { id = "rbxassetid://125520912005050", w = 200, h = 205, slice = Rect.new(144, 336, 656, 660) },
 	-- Heist gadgets (2026-12-01, Art/GUIKit/Gadgets, tools/guikit/gadgets.py): the puzzles as drawn devices
 	CableWhite = { id = "rbxassetid://119946209625677", w = 120, h = 18, slice = Rect.new(48, 32, 432, 40) },
 	GadgetPlate = { id = "rbxassetid://130816190095391", w = 120, h = 121, slice = Rect.new(120, 120, 360, 348) },
@@ -685,6 +720,35 @@ local function watchInk(label: TextLabel | TextButton | TextBox)
 	end
 end
 
+-- Text that stands on a window's bare paper (2026-12-23, developer: "clean and not bloated ... easily readable"): plain ink,
+-- no outline; a colour that means something (red, green, blue) stays, dark enough for the paper (4.5 to 1 and better).
+local PAPER_INK = Color3.fromRGB(11, 10, 23)
+local function onPaper(label: GuiObject): boolean
+	if label.BackgroundTransparency < 0.5 or label:GetAttribute("KitPiece") then
+		return false
+	end
+	local at = label.Parent
+	while at and at:IsA("GuiObject") do
+		local piece = at:GetAttribute("KitPiece")
+		if piece == "Paper" or piece == "Page" then
+			return true
+		elseif piece or at.BackgroundTransparency < 0.5 or ((at:IsA("ImageLabel") or at:IsA("ImageButton")) and at.Image ~= "") then
+			return false
+		end
+		at = at.Parent
+	end
+	return false
+end
+local function forPaper(c: Color3): Color3
+	local h, sat, v = c:ToHSV()
+	if v < 0.5 then
+		return c
+	elseif sat < 0.35 or (h > 0.08 and h < 0.19) then -- (white, grey, gold)
+		return PAPER_INK
+	end
+	return Color3.fromHSV(h, 1, if h > 0.19 and h < 0.55 then 0.4 else 0.62)
+end
+
 function Kit.text(label: TextLabel | TextButton | TextBox)
 	if label:GetAttribute("KitSkip") then
 		return
@@ -723,6 +787,9 @@ function Kit.text(label: TextLabel | TextButton | TextBox)
 		-- a controller that colours the label later (prices, states) still lands on the new jobs
 		label:GetPropertyChangedSignal("TextColor3"):Connect(function()
 			local c = retheme(label.TextColor3, label.Text)
+			if onPaper(label) then
+				c = forPaper(c)
+			end
 			if c ~= label.TextColor3 then
 				label.TextColor3 = c
 			end
@@ -733,7 +800,11 @@ function Kit.text(label: TextLabel | TextButton | TextBox)
 		label.TextColor3 = Color3.new(1, 1, 1)
 	end
 	styleStroke(label)
-	if dark(label.TextColor3) then
+	local plain = onPaper(label)
+	if plain then
+		label.TextColor3 = forPaper(label.TextColor3)
+	end
+	if plain or dark(label.TextColor3) then
 		-- dark text under a dark outline is a blur: dark labels keep a clean edge
 		((label:FindFirstChild("KitStroke") or label:FindFirstChildWhichIsA("UIStroke")) :: UIStroke).Thickness = 0
 	end
@@ -1002,8 +1073,49 @@ end
 
 -- Put kit piece `name` on element `o`. Safe to call again. Returns true when the element's text is
 -- now drawn by the kit (mirrored or replaced), so the caller does not restyle it.
+-- Every close button (piece "CloseSquare"): a red road sign with an X, a little past the button's box, so its touch area
+-- keeps the size its window gave it. The button itself draws nothing.
+local function closeArt(o: GuiObject)
+	o:SetAttribute("KitPiece", "CloseSquare")
+	o:SetAttribute("KitOwnImage", nil)
+	hideRim(o)
+	flattenCorners(o)
+	for _, c in o:GetChildren() do
+		if c.Name == "KitSkin" or c.Name == "KitText" then
+			c:Destroy()
+		end
+	end
+	if o:IsA("ImageLabel") or o:IsA("ImageButton") then
+		o.Image = ""
+	end
+	o.BackgroundTransparency = 1
+	hideOwn(o)
+	local sign = o:FindFirstChild("KitX") :: ImageLabel?
+	if not sign then
+		local n = Instance.new("ImageLabel")
+		n.Name = "KitX"
+		n.BackgroundTransparency = 1
+		n.Active = false
+		n.AnchorPoint = Vector2.new(0.5, 0.5)
+		n.Position = UDim2.fromScale(0.5, 0.5)
+		n.Parent = o
+		sign = n
+	end
+	local p = sign :: ImageLabel
+	p.Size = UDim2.fromScale(1.2, 1.2)
+	p.ZIndex = if isGlobal(o) then o.ZIndex + 1 else 2
+	Kit.setImage(p, "CloseSquare")
+end
+
 function Kit.skin(o: GuiObject, name: string, opts: Opts?): boolean
 	local options = opts or {}
+	if name == "CloseSquare" then
+		closeArt(o)
+		if options.hook then
+			options.hook(o)
+		end
+		return true
+	end
 	-- carried so a clone of this element can be re-skinned the same way (see applyOne)
 	o:SetAttribute("KitNoText", if options.noText then true else nil)
 	o:SetAttribute("KitTint", if options.tint then true else nil)
@@ -1143,7 +1255,7 @@ export type WindowOpts = {
 	hide: { Instance }?,
 	raise: { GuiObject }?,
 }
-local function placeOnHeader(o: GuiObject, frame: GuiObject, header: GuiObject, xFromRight: number)
+local function placeOnHeader(o: GuiObject, frame: GuiObject, header: GuiObject, xFromRight: number, down: number)
 	-- the header's right end, in o's parent's units (uniform scales cancel out)
 	local parent = o.Parent
 	if not (parent and parent:IsA("GuiBase2d")) or header.AbsoluteSize.X <= 0 then
@@ -1153,10 +1265,58 @@ local function placeOnHeader(o: GuiObject, frame: GuiObject, header: GuiObject, 
 	local ha, pa = header.AbsolutePosition, (parent :: GuiBase2d).AbsolutePosition
 	local hs = header.AbsoluteSize
 	o.AnchorPoint = Vector2.new(1, 0.5)
-	o.Position = UDim2.fromOffset(math.round((ha.X + hs.X - pa.X) / k - xFromRight), math.round((ha.Y + hs.Y / 2 - pa.Y) / k - 3))
+	o.Position = UDim2.fromOffset(math.round((ha.X + hs.X - pa.X) / k - xFromRight), math.round((ha.Y + hs.Y / 2 - pa.Y) / k + down))
 	return true
 end
-function Kit.window(frame: GuiObject, colour: string, title: string | TextLabel, iconName: string?, opts: WindowOpts?)
+-- The city's neon, by name: one colour per menu, on its sign only.
+Kit.NEON = {
+	Pink = Color3.fromRGB(255, 47, 180), Gold = Color3.fromRGB(255, 190, 40), Sky = Color3.fromRGB(39, 184, 255),
+	Orange = Color3.fromRGB(255, 130, 20), Lime = Color3.fromRGB(150, 225, 45), Purple = Color3.fromRGB(181, 80, 255),
+	Red = Color3.fromRGB(255, 60, 70),
+}
+Kit.LETTERS = Color3.fromRGB(255, 247, 221) -- a sign's lit letters
+
+-- A shop sign over the whole of `box`: a dark plate, its tube in the colour, `label`'s letters lit. Level and plain, so the
+-- word reads first. `weight` 1 = drawn for a box 84 high (pass height / 84); call again when the box or the colour changes.
+function Kit.neon(box: GuiObject, label: TextLabel, colour: string, weight: number?, z: number?)
+	local w, tint = weight or 1, Kit.NEON[colour] or Kit.NEON.Gold
+	for i, name in { "NeonSign", "NeonGlow" } do
+		local picture = box:FindFirstChild(name) :: ImageLabel?
+		if not picture then
+			local n = Instance.new("ImageLabel")
+			n.Name = name
+			n.BackgroundTransparency = 1
+			n.Active = false
+			n.Parent = box
+			picture = n
+		end
+		local p, piece = picture :: ImageLabel, Kit.PIECES[name]
+		p.Image, p.ScaleType, p.SliceCenter, p.SliceScale = piece.id, Enum.ScaleType.Slice, piece.slice :: Rect, w / 4
+		p.ZIndex = (z or 1) + i - 1
+		if name == "NeonSign" then -- (its shadow falls 3 right and 6 down)
+			p.Position, p.Size = UDim2.new(), UDim2.new(1, 3 * w, 1, 6 * w)
+		else -- (its light reaches 16 past the plate)
+			p.Position, p.Size = UDim2.fromOffset(-16 * w, -16 * w), UDim2.new(1, 32 * w, 1, 32 * w)
+			p.ImageColor3 = tint
+		end
+	end
+	label.TextColor3 = Kit.LETTERS
+	label.ZIndex = (z or 1) + 2
+	local stroke = label:FindFirstChild("Neon") :: UIStroke?
+	if not stroke then
+		local n = Instance.new("UIStroke")
+		n.Name = "Neon"
+		n.LineJoinMode = Enum.LineJoinMode.Round
+		n.Parent = label
+		stroke = n
+	end
+	local line = stroke :: UIStroke
+	line.Color, line.Thickness = tint, 2 * w
+end
+
+-- UI 3.0 (2026-12-23): the bar is gone; the title is a neon sign (its `colour`) bolted on the window's top left corner and
+-- the X sits on its top right one, like the crate screen's. (_iconName: the callers' old icon.)
+function Kit.window(frame: GuiObject, colour: string, title: string | TextLabel, _iconName: string?, opts: WindowOpts?)
 	local options = opts or {}
 	local mode = options.mode or "above"
 	local height = options.height or Kit.HEADER
@@ -1194,50 +1354,66 @@ function Kit.window(frame: GuiObject, colour: string, title: string | TextLabel,
 		frame.Position += UDim2.fromOffset(0, math.round(rise / 2))
 		frame:SetAttribute("KitHeaderShift", math.round(rise / 2))
 	end
-	Kit.setImage(bar, "Header" .. colour)
+	bar.Image = "" -- (the bar only holds the title and the close; UI 2.1 drew it in the window's colour)
 	local z = if global then bar.ZIndex + 1 else 1
-	-- icon and title live on the bar
-	local icon = bar:FindFirstChild("Icon") :: ImageLabel?
-	if iconName then
-		if not icon then
-			local n = Instance.new("ImageLabel")
-			n.Name = "Icon"
-			n.BackgroundTransparency = 1
-			n.ScaleType = Enum.ScaleType.Fit
-			n.Active = false
-			n.Parent = bar
-			icon = n
-		end
-		local i = icon :: ImageLabel
-		local Icons = require(script.Parent:WaitForChild("Icons")) :: any
-		i.Image = Icons[iconName] or ""
-		i:SetAttribute("IconName", iconName)
-		i.AnchorPoint = Vector2.new(0, 0.5)
-		i.Position = UDim2.new(0, 14, 0.5, -3)
-		i.Size = UDim2.fromOffset(math.round(height * 0.72), math.round(height * 0.72))
-		i.ZIndex = z
-	elseif icon then
+	local icon = bar:FindFirstChild("Icon")
+	if icon then
 		icon:Destroy()
 	end
+	local held = bar:FindFirstChild("KitSign") :: Frame?
+	if not held then
+		local n = Instance.new("Frame")
+		n.Name = "KitSign"
+		n.BackgroundTransparency = 1
+		n.Active = false
+		n.Parent = bar
+		held = n
+	end
+	local sign = held :: Frame
 	local t = bar:FindFirstChild("Title") :: TextLabel?
 	if not t then
 		local n = Instance.new("TextLabel")
 		n.Name = "Title"
 		n.BackgroundTransparency = 1
-		n.TextColor3 = Color3.new(1, 1, 1)
-		n:SetAttribute("KitDisplay", true)
-		n:SetAttribute("KitKeepAlign", true)
-		n.TextXAlignment = Enum.TextXAlignment.Left
 		n.Parent = bar
 		t = n
 	end
 	local label = t :: TextLabel
-	local x0 = if iconName then math.round(height * 0.72) + 24 else 22
-	label.AnchorPoint = Vector2.new(0, 0.5)
-	label.Position = UDim2.new(0, x0, 0.5, -3)
-	label.Size = UDim2.new(1, -x0 - 76, 0, math.round(height * 0.66))
-	label.TextSize = math.round(height * 0.48)
-	label.ZIndex = z
+	label:SetAttribute("KitSkip", true) -- the sign's own letters: not the kit's white text
+	label.FontFace = Font.new(Kit.DISPLAY)
+	label.TextScaled = false
+	label.Rotation = 0
+	label.TextXAlignment, label.TextYAlignment = Enum.TextXAlignment.Center, Enum.TextYAlignment.Center
+	label.AnchorPoint = Vector2.zero
+	for _, c in label:GetChildren() do
+		c:Destroy()
+	end
+	sign.ZIndex = z
+	-- as wide as its words (Luckiest Guy: 0.64 of its size a letter); a long name in a narrow window shrinks, so its sign
+	-- stops short of the corner X
+	local function wide()
+		local chars = math.max(#label.Text, 4)
+		local holder: Instance? = if frame.Size.X.Scale == 1 then frame.Parent else frame
+		local room = if holder and holder:IsA("GuiObject") then holder.Size.X.Offset else 0
+		local size = math.round(height * 0.56)
+		if room > 0 then
+			size = math.min(size, math.floor((room - (if options.close then 80 else 40)) / (chars * 0.64 + 1.5)))
+		end
+		local w, h = math.round(chars * size * 0.64 + size * 1.5), math.round(size * 1.7)
+		sign.Size = UDim2.fromOffset(w, h)
+		sign.Position = UDim2.new(0, 10, 0.5, math.round(-h / 2) - (if mode == "above" then 4 else 5))
+		label.TextSize = size
+		label.Size = sign.Size
+		label.Position = sign.Position + UDim2.fromOffset(0, math.round(size * Kit.INK / 2))
+		Kit.neon(sign, label, colour, h / 84, 1)
+		label.ZIndex = z + 1
+		if global then
+			sign.NeonSign.ZIndex, sign.NeonGlow.ZIndex = z, z
+		end
+	end
+	if once(label, "headerWide") then
+		label:GetPropertyChangedSignal("Text"):Connect(wide)
+	end
 	if typeof(title) == "string" then
 		label.Text = title
 	else
@@ -1250,12 +1426,7 @@ function Kit.window(frame: GuiObject, colour: string, title: string | TextLabel,
 			end)
 		end
 	end
-	Kit.text(label)
-	local pad = label:FindFirstChildWhichIsA("UIPadding")
-	if pad then
-		pad.PaddingLeft, pad.PaddingRight, pad.PaddingTop, pad.PaddingBottom = UDim.new(), UDim.new(), UDim.new(), UDim.new()
-		Kit.ink(label)
-	end
+	wide()
 	for _, h in options.hide or {} do
 		if h:IsA("GuiObject") then
 			h.Visible = false
@@ -1306,20 +1477,6 @@ function Kit.window(frame: GuiObject, colour: string, title: string | TextLabel,
 	local close = options.close
 	if close then
 		close.Size = UDim2.fromOffset(math.round(height * 0.74), math.round(height * 0.74))
-		if close:IsA("ImageButton") then
-			Kit.setImage(close :: ImageButton, "CloseSquare")
-			close:SetAttribute("KitOwnImage", true)
-			close:SetAttribute("KitPiece", "CloseSquare")
-			close.BackgroundTransparency = 1
-			for _, c in close:GetChildren() do
-				-- (the old skin's pieces; KitHide would keep the new image invisible)
-				if c.Name == "KitSkin" or c.Name == "KitText" or c.Name == "KitHide" then
-					c:Destroy()
-				end
-			end
-		else
-			Kit.skin(close, "CloseSquare", { always = true, noText = true })
-		end
 		if global then
 			close.ZIndex = math.max(close.ZIndex, bar.ZIndex + 2)
 		else
@@ -1334,8 +1491,10 @@ function Kit.window(frame: GuiObject, colour: string, title: string | TextLabel,
 				close.ZIndex = bar.ZIndex + 1
 			end
 		end
+		closeArt(close)
 		local function place()
-			placeOnHeader(close :: GuiButton, frame, bar, 12)
+			-- (above: on the window's own top right corner)
+			placeOnHeader(close :: GuiButton, frame, bar, 4, if mode == "above" then height / 2 - Kit.HEADER_OVERLAP + 4 else 0)
 		end
 		place()
 		if once(close, "headerPlace") then

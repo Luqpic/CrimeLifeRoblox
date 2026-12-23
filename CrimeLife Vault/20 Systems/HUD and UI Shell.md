@@ -102,6 +102,12 @@ Every sliced kit piece draws its outline at the HUD buttons' weight on screen: `
 ## Panels, swaps, close X (2026-12-01 night)
 `UI.Panels.hudPieces` walks every HUD ScreenGui (duplicates too) and the return brings back everything in `pieces`. `Transitions.swap` cancels a page's drift before putting it at rest. Kit Close art has room around the X. `UI.DragSpin` is the shared drag to rotate. [[2026-12-01 Drag Previews NPC Chat Thread Puzzle Fixes Red Errors]]
 
+## Comic GUI and the HUD (2026-12-24)
+- The six full screen menus are `*StreetGui`, see [[Comic GUI Kit]]. `UI.Panels` also sends away the day clock, the drive HUD (`GarageGui`), the crew strip and Roblox's own touch buttons (`ContextActionGui`, the dodge roll).
+- `UI.Transitions.atRest` and the return of `UI.Panels` ask the tweens (`PlaybackState`), not the clock: after a long frame the minimap, the MENU tray and the crew strip used to stay blank for good.
+- Touch: the crew strip steps aside while the MENU tray is open (`HudTouchLayout.setFolded`); it lay over PROFILE, CREW and GARAGE. Without Roblox's top bar the top buttons end left of the minimap (`HudLayout.barRow`).
+- `DayNight` and `HudTouchLayout` wait for the day clock without a time limit: on a slow join it stood still or unplaced.
+
 ## UI 2.2 top bar row and Edit sync (2026-12-20)
 [[70 Batches/2026-12-20 UI 2.2 Polish Top Bar Level Bar Edit Sync|2026-12-20 UI 2.2 Polish Top Bar Level Bar Edit Sync]]
 - **Top bar row:** the clock is placed by `HudLayout.clockRight` right of the Roblox icons. STORE / WEAPONS / CRATES are placed by `HudLayout.topButtons` (150 x 44, shrink to fit, y -46 in inset space) in ScreenGui `TopBarGui`, which `HudTouchLayout.layoutTop` makes and fills.

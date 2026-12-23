@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, monetisation, gamepass, fps]
-updated: 2026-12-17
+updated: 2026-12-24
 sources: ["CrimeLifeRoblox/docs/superpowers/specs/2026-09-22-cosmetics-monetisation-design.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Monetization-Cosmetics-Spec.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-RPG-Gamepass-Launcher.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-RPG-Preview-Flip-Real-Pass-Sounds-Icons.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Gamepass-Shop-Scrolling-Grid.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Shop-Polish-And-Denied-Feedback.md", ".superpowers/sdd/2026-11-18-open-items-pass/task-6-report.md", ".superpowers/sdd/2026-11-18-open-items-pass/progress.md"]
 ---
 
@@ -14,6 +14,7 @@ Robux sales in the FPS place: game passes shown in the Gamepasses panel, and dev
 
 ## Where it lives
 - `ReplicatedStorage.Monetization` (with `Constants`: `Gamepasses` list, `isConfigured`, `ownedAttributeFor`) and `ServerScriptService.Monetization` (MonetizationService). Both predate the cosmetics work (found already present on 2026-09-22).
+- **Since 2026-12-24 a full screen menu**: `StarterGui.StoreStreetGui` (`BuildScripts.BuildStoreStreetGui`, `UI.StoreStreet`, `StoreController`; tabs CASH and GAMEPASSES, a card per pack or pass, the thing itself on the stage). [[Comic GUI Kit]]. Old and removed: `StoreGui`, `UI.StoreBuild` and
 - Panel: `ReplicatedStorage.GuiTemplates.GamepassShop` (`Grid` is a ScrollingFrame since 2026-09-25), driven by `GamepassShopController`; ScreenGui `GamepassShopGui`.
 - A `PromptGamepassPurchase` remote is named in the cosmetics design as the existing prompt route.
 - No repo copy of the Monetization scripts exists under `CrimeLifeRoblox/FPSSystem/`.

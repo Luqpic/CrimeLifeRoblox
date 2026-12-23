@@ -47,14 +47,15 @@ end
 -- Spraypaint does not read as a Cash spend.
 export type BurstStyle = { image: string?, color: Color3?, size: number? }
 
--- Burst from the centre of `origin`, a GuiObject the player just clicked.
+-- Burst from the centre of `origin`, a GuiObject the player just clicked, or a point on the viewport (a button on a tilted
+-- page: TiltStage.at, 2026-12-23).
 --
 -- Each call owns its own ScreenGui and destroys it when the last coin has faded, so repeated
 -- spends cannot leak overlays and a burst still in flight is never torn out from under itself.
-function CashBurst.burstFrom(origin: GuiObject, amount: number?, style: BurstStyle?)
+function CashBurst.burstFrom(origin: GuiObject | Vector2, amount: number?, style: BurstStyle?)
 	local player = Players.LocalPlayer
 	local playerGui = player and player:FindFirstChildOfClass("PlayerGui")
-	if not playerGui or not origin or origin.AbsoluteSize.X == 0 then
+	if not playerGui or not origin or (typeof(origin) == "Instance" and origin.AbsoluteSize.X == 0) then
 		-- No viewport yet, or the button is not laid out. Nothing to burst from; skip rather than
 		-- spraying coins at (0,0).
 		return
@@ -71,7 +72,7 @@ function CashBurst.burstFrom(origin: GuiObject, amount: number?, style: BurstSty
 	-- AbsolutePosition is measured below the top bar, but this overlay ignores the inset -- so the
 	-- inset has to be added back or every burst sits ~36px high.
 	local inset = GuiService:GetGuiInset()
-	local centre = origin.AbsolutePosition + origin.AbsoluteSize / 2 + inset
+	local centre = if typeof(origin) == "Vector2" then origin else origin.AbsolutePosition + origin.AbsoluteSize / 2 + inset
 
 	local total = coinCountFor(amount)
 	local finished = 0

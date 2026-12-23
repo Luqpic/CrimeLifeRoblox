@@ -1,8 +1,8 @@
 """Crop the 4x sheet into tight PNG slices; write kit.json (name -> file, size at 1x, SliceCenter at 4x)."""
 import json, sys
 from PIL import Image
-P = sys.argv[1] if len(sys.argv) > 1 else ''  # '' = kit.py, 'ui2' = ui2.py
-OUTD = 'out2' if P else 'out'
+P = sys.argv[1] if len(sys.argv) > 1 else ''  # '' = kit.py, 'ui2' = ui2.py, 'ui3' = ui3.py
+OUTD = {'': 'out', 'ui2': 'out2', 'ui3': 'out3'}[P]
 meta = json.load(open((P + '_' if P else '') + 'slices.json'))
 sheet = Image.open(f'{OUTD}/sheet.png').convert('RGBA')
 k = meta['scale']

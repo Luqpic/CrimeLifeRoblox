@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, lighting, world, cinematic]
-updated: 2026-12-19
+updated: 2026-12-24
 sources: ["[[70 Batches/2026-12-18 Neon Night Ambience Revamp|2026-12-18 Neon Night Ambience Revamp]]", "CityMerge/builds/2026-12-18-neon-night.luau", "[[2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]", "70 Batches/2026-12-02 Police Squad AI Golden Hour Robbery Triggers.md", "70 Batches/2026-12-03 Cinematic Lights Casino Staff Cuff Puzzle.md", "CityMerge/builds/2026-12-03-interior-lights.luau"]
 ---
 
@@ -81,6 +81,7 @@ From the YorusDevs realism video ([[70 Batches/2026-12-11 Map Atmosphere Realism
 - **Z-fighting:** 18,608 parts stepped clear (at most 0.36), 33 duplicates quarantined; `ZFighting_Test` guards the world. [[No Coplanar Faces]]
 
 ### Watch out
+- **Studio light for menus (2026-12-24):** while the `Lighting` attribute `Streets` is above 0 (a full screen menu shows its painted street) `DayNight` applies `STUDIO` instead of the hour: the hero of a menu used to burn out at noon and go black at dusk. [[Comic GUI Kit]]
 - Any other script that writes `Lighting` in Play fights `DayNight` every frame: extend `DayNight` (a keyframe, an overlay like `rained`) instead.
 - The Edit look is the GOLDEN keyframe: changing Edit's lighting changes sunrise and sunset in Play.
 - A new lamp needs the tags (`StreetLamp` on its light, `StreetLampGlow` on its Neon head) or it stays on all day.

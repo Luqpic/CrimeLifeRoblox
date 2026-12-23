@@ -238,8 +238,19 @@ local function layoutTop()
 end
 
 ------------------------------------------------------------------------------------------------ touch: MENU + grid
+-- (2026-12-24: the crew strip hangs where the tray opens and lay over its tiles: with a crew, PROFILE, CREW and GARAGE
+-- could not be tapped. It steps aside while the tray is open.)
+local stripAside: ScreenGui? = nil
 local function setFolded(fold: boolean)
 	folded = fold
+	local strip = playerGui:FindFirstChild("CrewStripGui")
+	if not fold and tray and strip and strip:IsA("ScreenGui") and strip.Enabled then
+		stripAside = strip
+		strip.Enabled = false
+	elseif fold and stripAside then
+		stripAside.Enabled = true
+		stripAside = nil
+	end
 	local t = tray
 	if not t then
 		return
@@ -463,8 +474,8 @@ if playerGui:FindFirstChild("AdminHudGui") then
 end
 -- the day clock arrives and sizes after this script: the buttons follow its right end
 task.spawn(function()
-	local clock = playerGui:WaitForChild("DayClock", 30)
-	local pill = clock and clock:WaitForChild("Pill", 5)
+	local clock = playerGui:WaitForChild("DayClock") -- (no time limit: a slow join left it unplaced)
+	local pill = clock:WaitForChild("Pill")
 	if pill and pill:IsA("GuiObject") and clock:IsA("ScreenGui") then
 		-- no Roblox top bar: its gui is the whole screen then and the clock would lie at the bottom, under the crew strip
 		local home = pill.Position

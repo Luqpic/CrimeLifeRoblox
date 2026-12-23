@@ -2,8 +2,9 @@
 -- Your crew at a glance, and orders without a menu (2026-12-10, crew AI pass; pickers "Crew status strip" and "Quick
 -- commands"). Top left (under MENU on a touch screen, where the thumbstick and the fire buttons never are): a header
 -- with three orders and a card per member out with you (within NEAR studs, or down):
---   card    its kind's colour (Crew.Config.CLASS_COLORS), name, kind, what it is doing (character attribute CrewState,
---           Crew.CrewService), a health bar, a dot lit while its ability is ready (AbilityReadyAt, Crew.CrewAbilities);
+--   card    a small comic card with its bust in its rarity's colour on a flat ink plate (2026-12-23, "Getaway Comic"),
+--           name, kind (Crew.Config.CLASS_COLORS), what it is doing (character attribute CrewState, Crew.CrewService), a
+--           health bar, a light that is gold while its ability is ready (AbilityReadyAt, Crew.CrewAbilities);
 --           down: "DOWN 12s" (player attribute CrewBack<slot>)
 --   orders  ATTACK (T, pad D-pad left): whoever is under your crosshair becomes the crew's first target; REGROUP (Y,
 --           D-pad right): back to you now; HOLD (U, D-pad down): wait here. The CrewCommand remote (Crew.CrewTactics
@@ -18,6 +19,7 @@ local Workspace = game:GetService("Workspace")
 local Kit = require(ReplicatedStorage:WaitForChild("UI"):WaitForChild("Kit"))
 local HudLayout = require(ReplicatedStorage:WaitForChild("UI"):WaitForChild("HudLayout"))
 local CrewConfig = require(ReplicatedStorage:WaitForChild("Crew"):WaitForChild("Config"))
+local Portrait = require(ReplicatedStorage.Crew:WaitForChild("Portrait"))
 local Sounds = require(ReplicatedStorage.UI:WaitForChild("Sounds"))
 -- away with the rest of the HUD while any menu is open (UI.Panels' HUD list: CrewStripGui), the crate roll included, so
 -- a member just rolled does not show here before its reveal (2026-12-10, developer: "When i roll a crew, tehy already
@@ -123,99 +125,126 @@ status.Visible = false
 status.Parent = root
 pcall(Kit.text, status)
 
-type Card = { frame: Frame, stripe: Frame, name: TextLabel, kind: TextLabel, state: TextLabel, fill: Frame, dot: Frame,
-	level: TextLabel, xp: Frame }
+-- A picture of the kit at its own thickness (`thick` 1 = as drawn).
+local function piece(parent: Instance, name: string, kit: string, x: number, y: number, w: number, h: number, thick: number?): ImageLabel
+	local p = Kit.PIECES[kit]
+	local i = Instance.new("ImageLabel")
+	i.Name = name
+	i.BackgroundTransparency = 1
+	i.Position, i.Size = UDim2.fromOffset(x, y), UDim2.fromOffset(w, h)
+	i.Image = p.id
+	if p.slice then
+		i.ScaleType, i.SliceCenter, i.SliceScale = Enum.ScaleType.Slice, p.slice, Kit.SLICE_SCALE * (thick or 1)
+	end
+	i.Parent = parent
+	return i
+end
+
+type Card = { frame: Frame, tint: ImageLabel, pic: Frame, letters: TextLabel, name: TextLabel, kind: TextLabel, state: TextLabel,
+	fill: ImageLabel, dot: ImageLabel, level: TextLabel, xp: Frame }
 local cards: { Card } = {}
 for i = 1, SLOTS do
 	local f = Instance.new("Frame")
 	f.Name = "Member" .. i
+	f.BackgroundTransparency = 1
 	f.Size = UDim2.fromOffset(W, CARD_H)
-	f.BackgroundColor3 = Color3.fromRGB(24, 28, 52)
-	f.BackgroundTransparency = 0.15
 	f.LayoutOrder = 1 + i
 	f.Visible = false
 	f.Parent = root
-	pcall(Kit.skin, f, "HudCard", {})
-	local stripe = Instance.new("Frame")
-	stripe.Name = "Kind"
-	stripe.BorderSizePixel = 0
-	stripe.Size = UDim2.new(0, 5, 1, -16)
-	stripe.Position = UDim2.fromOffset(8, 7)
-	stripe.Parent = f
+	piece(f, "Plate", "ChipInk", 18, 3, W - 18, CARD_H - 5).ImageTransparency = 0.12
+	local mini = Instance.new("Frame")
+	mini.Name = "Bust"
+	mini.BackgroundTransparency = 1
+	mini.Position, mini.Size = UDim2.fromOffset(0, 0), UDim2.fromOffset(45, CARD_H)
+	mini.ZIndex = 2
+	mini.Parent = f
+	local tint = piece(mini, "Fill", "FanFill", 3, 3, 39, CARD_H - 6, 0.5)
+	local pic = Instance.new("Frame")
+	pic.Name = "Pic"
+	pic.BackgroundTransparency = 1
+	pic.Position, pic.Size = UDim2.fromOffset(5, 5), UDim2.fromOffset(35, CARD_H - 10)
+	pic.Parent = mini
+	piece(mini, "Rim", "FanCard", 0, 0, 45, CARD_H, 0.5).ZIndex = 3
+	-- KitSkip: every word here is drawn here (the kit's text pass would pad and centre it)
 	local function label(name: string, x: number, y: number, w: number, size: number, align: Enum.TextXAlignment): TextLabel
 		local l = Instance.new("TextLabel")
 		l.Name = name
+		l:SetAttribute("KitSkip", true)
 		l.BackgroundTransparency = 1
 		l.Position = UDim2.fromOffset(x, y)
-		l.Size = UDim2.fromOffset(w, size + 2)
-		l.TextSize = size
-		l.Font = Enum.Font.GothamBold
+		l.Size = UDim2.fromOffset(w, size + 4)
+		l.FontFace = Font.new(Kit.DISPLAY)
+		l.TextScaled = true -- (a long name shrinks to its box)
 		l.TextColor3 = Color3.new(1, 1, 1)
 		l.TextXAlignment = align
-		l.TextTruncate = Enum.TextTruncate.AtEnd
-		l:SetAttribute("KitKeepAlign", true) -- (Kit.text centres a label otherwise)
+		local cap = Instance.new("UITextSizeConstraint")
+		cap.MaxTextSize, cap.MinTextSize = size, 9
+		cap.Parent = l
+		local pad = Instance.new("UIPadding") -- (Luckiest Guy sits high in its line, Kit.INK)
+		local drop = math.round(Kit.INK * size)
+		pad.PaddingTop, pad.PaddingBottom = UDim.new(0, drop), UDim.new(0, -drop)
+		pad.Parent = l
+		local ink = Instance.new("UIStroke")
+		ink.Color, ink.Thickness = Color3.fromRGB(11, 10, 23), 2
+		ink.Parent = l
 		l.Parent = f
-		pcall(Kit.text, l)
 		return l
 	end
+	local letters = label("Letters", 7, 16, 31, 20, Enum.TextXAlignment.Center)
+	letters.ZIndex = 3
 	-- its level (2026-12-11, developer: "modify the crew's HUD on the top left and their overhead to see their levels
 	-- too"; picker "LV chip + XP line"): a chip in its rarity's colour before the name, its XP to the next level along
-	-- the bottom. KitSkip: the kit's 14 px floor and padding are for text, the chip is drawn here.
-	local chip = Instance.new("TextLabel")
-	chip.Name = "Level"
-	chip:SetAttribute("KitSkip", true)
-	chip.Position = UDim2.fromOffset(20, 7)
-	chip.Size = UDim2.fromOffset(40, 20)
+	-- the bottom.
+	local chip = label("Level", 51, 9, 38, 14, Enum.TextXAlignment.Center)
+	chip.BackgroundTransparency = 0
 	chip.BorderSizePixel = 0
-	chip.FontFace = Font.new(Kit.DISPLAY)
-	chip.TextSize = 14
-	chip.TextColor3 = Color3.fromRGB(26, 22, 34)
-	chip.Parent = f
+	chip.TextColor3 = Color3.fromRGB(11, 10, 23)
+	;(chip:FindFirstChildOfClass("UIStroke") :: UIStroke):Destroy()
 	local chipCorner = Instance.new("UICorner")
-	chipCorner.CornerRadius = UDim.new(0, 5)
+	chipCorner.CornerRadius = UDim.new(0, 4)
 	chipCorner.Parent = chip
-	-- (Kit.text pads 8 px a side: the text starts 4 px after the chip and has 114 px, where FOLLOWING begins)
-	local name = label("Name", 60, 6, 130, 18, Enum.TextXAlignment.Left)
-	local kind = label("Class", 12, 31, 96, 13, Enum.TextXAlignment.Left)
-	local state = label("Doing", 176, 7, 100, 14, Enum.TextXAlignment.Right)
-	local track = Instance.new("Frame")
-	track.Name = "Health"
-	track.BorderSizePixel = 0
-	track.BackgroundColor3 = Color3.fromRGB(12, 14, 28)
-	track.Position = UDim2.fromOffset(112, 34)
-	track.Size = UDim2.fromOffset(136, 10)
-	Instance.new("UICorner", track).CornerRadius = UDim.new(1, 0)
-	track.Parent = f
-	local fill = Instance.new("Frame")
-	fill.Name = "Fill"
-	fill.BorderSizePixel = 0
-	fill.BackgroundColor3 = Color3.fromRGB(150, 230, 90)
+	local name = label("Name", 94, 7, 100, 18, Enum.TextXAlignment.Left)
+	local state = label("Doing", 198, 9, 72, 14, Enum.TextXAlignment.Right)
+	local kind = label("Class", 51, 30, 82, 14, Enum.TextXAlignment.Left)
+	local track = piece(f, "Health", "BarTrack", 134, 32, 112, 16, 0.6)
+	local room = Instance.new("Frame")
+	room.Name = "Room"
+	room.BackgroundTransparency = 1
+	room.Position, room.Size = UDim2.fromOffset(3, 3), UDim2.new(1, -6, 1, -6)
+	room.Parent = track
+	local fill = piece(room, "Fill", "FillLime", 0, 0, 0, 0, 0.5)
 	fill.Size = UDim2.fromScale(1, 1)
-	Instance.new("UICorner", fill).CornerRadius = UDim.new(1, 0)
-	fill.Parent = track
-	local dot = Instance.new("Frame")
-	dot.Name = "Ability"
-	dot.Size = UDim2.fromOffset(12, 12)
-	dot.Position = UDim2.fromOffset(256, 33)
-	dot.BorderSizePixel = 0
-	dot.Parent = f
-	local corner = Instance.new("UICorner")
-	corner.CornerRadius = UDim.new(1, 0)
-	corner.Parent = dot
+	local dot = piece(f, "Ability", "RoundGold", 250, 30, 19, 20)
 	local xpTrack = Instance.new("Frame")
 	xpTrack.Name = "Xp"
 	xpTrack.BorderSizePixel = 0
-	xpTrack.BackgroundColor3 = Color3.fromRGB(52, 58, 96) -- (lighter than the card: an empty line still reads)
-	xpTrack.Position = UDim2.fromOffset(20, 49)
-	xpTrack.Size = UDim2.fromOffset(W - 32, 3)
+	xpTrack.BackgroundColor3 = Color3.fromRGB(52, 58, 96) -- (lighter than the plate: an empty line still reads)
+	xpTrack.Position = UDim2.fromOffset(51, 51)
+	xpTrack.Size = UDim2.fromOffset(W - 64, 3)
 	xpTrack.Parent = f
 	local xp = Instance.new("Frame")
 	xp.Name = "Fill"
 	xp.BorderSizePixel = 0
 	xp.Size = UDim2.fromScale(0, 1)
 	xp.Parent = xpTrack
-	cards[i] = { frame = f, stripe = stripe, name = name, kind = kind, state = state, fill = fill, dot = dot, level = chip,
-		xp = xp }
+	cards[i] = { frame = f, tint = tint, pic = pic, letters = letters, name = name, kind = kind, state = state, fill = fill,
+		dot = dot, level = chip, xp = xp }
+end
+
+-- The member's bust on its card; its letters while its look is missing.
+local function bust(card: Card, key: string, name: string)
+	local there = card.pic:FindFirstChild("Portrait")
+	if there and there:GetAttribute("Key") == key then
+		return
+	end
+	if there then
+		there:Destroy()
+	end
+	local new = Portrait.fill(card.pic, key, false, 0.35)
+	if new then
+		new:SetAttribute("Key", key)
+	end
+	card.letters.Text = if new then "" else CrewConfig.badge(name)
 end
 
 gui.Parent = me:WaitForChild("PlayerGui")
@@ -370,6 +399,12 @@ local lastName: { [number]: string } = {}
 local lastKey: { [number]: string } = {}
 local GREEN, RED = Color3.fromRGB(150, 230, 90), Color3.fromRGB(235, 70, 60)
 while true do
+	-- still while a menu is up (2026-12-23): cards that showed then stood at the screen's edge, for Panels had slid a
+	-- smaller strip away
+	if Panels.hudAway() then
+		task.wait(0.25)
+		continue
+	end
 	local bySlot: { [number]: Model } = {}
 	local enemies = Workspace:FindFirstChild("Enemies")
 	local myRoot = me.Character and me.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
@@ -400,9 +435,8 @@ while true do
 		any = true
 		local key = lastKey[i] or ""
 		local class = CrewConfig.classOf(key)
-		card.stripe.BackgroundColor3 = CrewConfig.CLASS_COLORS[class] or Color3.new(1, 1, 1)
 		card.name.Text = string.upper(lastName[i] or "")
-		card.kind.Text = class
+		card.kind.Text = string.upper(class)
 		card.kind.TextColor3 = CrewConfig.CLASS_COLORS[class] or Color3.new(1, 1, 1)
 		local character = CrewConfig.byKey[key]
 		local entry = roster[key]
@@ -411,6 +445,8 @@ while true do
 		local maxed = character ~= nil and level >= CrewConfig.capOf(key)
 		card.level.Text = `LV {level}`
 		card.level.BackgroundColor3 = Gacha.COLORS[character and character.rarity] or Gacha.COLORS.Common
+		card.tint.ImageColor3 = card.level.BackgroundColor3
+		bust(card, key, if character then character.name else lastName[i] or "?")
 		card.xp.BackgroundColor3 = if maxed then MAXED else XP_BLUE
 		card.xp.Size = UDim2.fromScale(if maxed then 1
 			else math.clamp((tonumber(entry and entry.xp) or 0) / CrewConfig.xpToNext(level), 0, 1), 1)
@@ -418,18 +454,18 @@ while true do
 			card.state.Text = `DOWN {math.ceil((backAt :: number) - now)}s`
 			card.state.TextColor3 = RED
 			card.fill.Size = UDim2.fromScale(0, 1)
-			card.dot.BackgroundColor3 = Color3.fromRGB(70, 70, 80)
+			card.dot.Image = Kit.PIECES.RoundNavy.id
 		else
 			local humanoid = (m :: Model):FindFirstChildOfClass("Humanoid")
 			local share = if humanoid then math.clamp(humanoid.Health / math.max(humanoid.MaxHealth, 1), 0, 1) else 0
 			card.fill.Size = UDim2.fromScale(share, 1)
-			card.fill.BackgroundColor3 = if share < 0.35 then RED else GREEN
+			card.fill.Image = Kit.PIECES[if share < 0.35 then "FillRed" else "FillLime"].id
 			local doing = tostring((m :: Model):GetAttribute("CrewState") or "Following")
 			card.state.Text = string.upper(doing)
 			card.state.TextColor3 = if doing == "Fighting" then Color3.fromRGB(255, 150, 90)
 				elseif doing == "Reviving" then GREEN else Color3.fromRGB(210, 215, 235)
 			local readyAt = tonumber((m :: Model):GetAttribute("AbilityReadyAt")) or 0
-			card.dot.BackgroundColor3 = if readyAt <= now then Color3.fromRGB(255, 200, 50) else Color3.fromRGB(70, 70, 80)
+			card.dot.Image = Kit.PIECES[if readyAt <= now then "RoundGold" else "RoundNavy"].id
 		end
 	end
 	header.Visible = any

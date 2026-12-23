@@ -1196,7 +1196,7 @@ function AnimeFX.emitter(layer: Layer, colour: Color3?, size: number, sheetName:
 	end
 	e.Lifetime = NumberRange.new(lifeS * 0.9, lifeS * 1.1)
 	local sp = layer.speed or 0
-	e.Speed = NumberRange.new(sp * 0.6, sp)
+	e.Speed = NumberRange.new(math.min(sp * 0.6, sp), math.max(sp * 0.6, sp)) -- (a negative speed flies inward: a reversed range is an error, and it stopped a crate roll for good, 2026-12-23)
 	if sp == 0 and (layer.flat or layer.streak) then
 		e.Speed = NumberRange.new(0.001) -- (a flat or streaked sprite needs a direction to show)
 	end

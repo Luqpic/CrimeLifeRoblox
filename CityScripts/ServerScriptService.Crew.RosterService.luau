@@ -436,7 +436,15 @@ function ACTIONS.fire(player, state, key)
 		state.trainKey, state.trainEnds = "", 0
 	end
 	cash.Value += refund
-	return true, `{member.name or Config.byKey[key].name} left the crew. +${refund}`
+	return true, `{member.name or Config.byKey[key].name} left the crew. +{refund} cash`
+end
+
+local function showName(player: Player, key: string, name: string)
+	for _, model in game:GetService("CollectionService"):GetTagged("CrewSide") do
+		if model:GetAttribute("CrewOwner") == player.UserId and model:GetAttribute("CrewKey") == key then
+			model:SetAttribute("CrewName", name)
+		end
+	end
 end
 
 function ACTIONS.rename(player, state, key, text)
@@ -446,6 +454,7 @@ function ACTIONS.rename(player, state, key, text)
 	end
 	if text == "" then
 		member.name = nil -- back to the character's own name
+		showName(player, key, Config.byKey[key].name)
 		return true, "Name reset."
 	end
 	local name = Config.cleanName(text)
@@ -457,6 +466,7 @@ function ACTIONS.rename(player, state, key, text)
 		return false, problem :: string
 	end
 	member.name = clean
+	showName(player, key, clean)
 	return true, `Renamed to {clean}.`
 end
 
@@ -820,7 +830,7 @@ function RosterService.start()
 			if state and goldie and cash and paid > 0 and os.clock() >= (goldieAtm[player] or 0) then
 				goldieAtm[player] = os.clock() + Config.GOLDIE_ATM_EVERY
 				cash.Value += paid
-				news(player, `{nameOf(state, goldie)} doubled that ATM: ${paid} more.`)
+				news(player, `{nameOf(state, goldie)} doubled that ATM: {paid} more cash.`)
 			end
 			return
 		end
@@ -834,7 +844,7 @@ function RosterService.start()
 		local _, goldie = outInCity(player, state, "RazorTom")
 		if cash and bonus > 0 and goldie then
 			cash.Value += bonus
-			news(player, `{nameOf(state, goldie)} got you ${bonus} more from the job.`)
+			news(player, `{nameOf(state, goldie)} got you {bonus} more cash from the job.`)
 		end
 		if (before or 0) > 0 then
 			return -- (their XP comes once a robbery, not once a trip)

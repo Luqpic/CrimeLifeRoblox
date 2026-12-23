@@ -1,204 +1,95 @@
--- The STORE (2026-12-01, developer: "combine the gamepass and cash shop GUI HUD, rework the frame on top of it. Ensure
--- they transition seamlessly between each other"; pickers "One STORE button", "Tabs in the header"). Replaces
--- CashShopController and GamepassShopController (their tiles, prices and purchase remotes, unchanged): one panel
--- (UI.StoreBuild) opened from the HUD column's STORE button (gamepassButton; the cashShopButton is gone), on the tab you
--- used last. A tab swap slides the old page out and the new one in with a fade (UI.Transitions.swap), as the weapon and
--- crate pages do; the ribbon, balance and close stay put.
+-- The STORE (2026-12-01, developer: "combine the gamepass and cash shop GUI HUD ... Ensure they transition seamlessly
+-- between each other"). Since 2026-12-23 ("Getaway Comic") it is a place like the crate screen: an ink wipe takes you to
+-- the painted street (UI.StreetStage) where the picked pack or pass stands in the lamp's light (UI.StoreGoods) between the
+-- comic pages (UI.StoreStreet: what you get, BUY, the strip of cards; the tabs CASH and GAMEPASSES). It opens from the top
+-- bar's STORE button (gamepassButton), on the tab and card you looked at last.
 --
--- No purchase logic lives here. A tile sends its KEY to the server, which owns the ids and the prompt
--- (MonetizationService). A tier or pass with no id configured renders disabled ("COMING SOON") and never fires.
+-- No purchase logic lives here. BUY sends the picked KEY to the server, which owns the ids and the prompt
+-- (MonetizationService). A pack or pass with no id configured shows COMING SOON and never fires; a pass you own, OWNED.
+local MarketplaceService = game:GetService("MarketplaceService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Constants = require(ReplicatedStorage.Monetization.Constants)
-local MenuFovBlur = require(ReplicatedStorage.Modules.MenuFovBlur)
 local UI = ReplicatedStorage:WaitForChild("UI")
-local Sounds = require(UI.Sounds)
-local Effects = require(UI.Effects)
+local InkWipe = require(UI:WaitForChild("InkWipe"))
 local Panels = require(UI:WaitForChild("Panels"))
-local Kit = require(UI:WaitForChild("Kit"))
-local Transitions = require(UI:WaitForChild("Transitions"))
-local StoreBuild = require(UI:WaitForChild("StoreBuild"))
-local CashIcon = require(UI:WaitForChild("CashIcon"))
-local Icons = require(UI:WaitForChild("Icons"))
--- each pass's picture in its card's plate (2026-12-02: the cards read like the cash ones)
-local PASS_ICONS = {
-	DoubleCash = "Cash", DoubleXp = "XP", Vip = "Vip", ExtraSlot = "ExtraSlot", FastReload = "Reload",
-	InfiniteSprint = "Stamina", RPG = "RPG", CrewDuffelX2 = "Duffel",
-}
+local Sounds = require(UI:WaitForChild("Sounds"))
+local StoreGoods = require(UI:WaitForChild("StoreGoods"))
+local StoreStreet = require(UI:WaitForChild("StoreStreet"))
+local StreetStage = require(UI:WaitForChild("StreetStage"))
 
 local player = Players.LocalPlayer
-local playerGui = player:WaitForChild("PlayerGui")
-local guiTemplates = ReplicatedStorage:WaitForChild("GuiTemplates")
+local street = player:WaitForChild("PlayerGui"):WaitForChild("StoreStreetGui") :: ScreenGui
 local productRemote = ReplicatedStorage.Monetization.Remotes.PromptProductPurchase
 local passRemote = ReplicatedStorage.Monetization.Remotes.PromptGamepassPurchase
 
-local ACCENT = Color3.fromHex("FFD22E") -- UI 2.0: cash and the main action are yellow (was the lime #CBF23C)
-local INSET = Color3.fromHex("12141A")
-local DEEP = Color3.fromHex("0E1016")
-local DISABLED_COLOR = Color3.fromHex("2A2F3C")
-local DISABLED_TEXT = Color3.fromHex("DCE2F5") -- (2026-12-22: grey on the grey button could not be read)
+local STAGE = { camera = CFrame.lookAt(Vector3.new(0, 5.7, 10.2), Vector3.new(0, 1.15, 0)), turn = true, lamp = 0.9 }
 
-local gui = StoreBuild.build(guiTemplates)
-gui.Parent = playerGui
-local store = gui:WaitForChild("Store") :: GuiObject
-local pages = { cash = store:WaitForChild("CashPage") :: GuiObject, passes = store:WaitForChild("PassPage") :: GuiObject }
-local tierTemplate = store:WaitForChild("TierTemplate")
-local passTemplate = store:WaitForChild("PassTemplate")
-local closeButton = store:WaitForChild("TitleBar"):WaitForChild("CloseButton")
-local balanceAmount = store.TitleBar:WaitForChild("Balance"):WaitForChild("amount") :: TextLabel
+local isOpen = false
+local tab = "Cash"
+local cash = 0
+
+local function idOf(item: any): number
+	return item.productId or item.gamepassId
+end
+
+local function owns(item: any): boolean
+	return item.gamepassId ~= nil and player:GetAttribute(Constants.ownedAttributeFor(item.key)) == true
+end
+
+-- what each tab shows: the best value pack, the first pass you can really buy
+local picked: { [string]: any } = {}
+for _, name in StoreStreet.TABS do
+	local list = StoreStreet.list(name)
+	picked[name] = list[1]
+	for _, item in list do
+		if item.bestValue or (item.gamepassId and Constants.isConfigured(item.gamepassId)) then
+			picked[name] = item
+			break
+		end
+	end
+end
 
 local function withThousands(value: number): string
 	local grouped = tostring(math.floor(value)):reverse():gsub("(%d%d%d)", "%1,"):reverse()
 	return (grouped:gsub("^,", ""))
 end
 
-local function disable(button: TextButton)
-	button.Text = "COMING SOON"
-	button.BackgroundColor3 = DISABLED_COLOR
-	button.TextColor3 = DISABLED_TEXT
-	button.AutoButtonColor = false
-	button.Active = false
-	-- the kit's grey button (a lime or gold one read as buyable); after KitSkinner has skinned the new tile
-	task.delay(0.3, function()
-		if button:GetAttribute("KitPiece") then
-			Kit.set(button, "ButtonGrey")
-		end
-	end)
+local function refresh()
+	local item = picked[tab]
+	local mine = {}
+	for _, pass in StoreStreet.list("Gamepasses") do
+		mine[pass.key] = Constants.isConfigured(pass.gamepassId) and owns(pass)
+	end
+	StoreStreet.refresh({
+		tab = tab,
+		key = item.key,
+		name = item.name or withThousands(item.amount),
+		line = item.description,
+		amount = item.amount,
+		cash = cash,
+		price = if Constants.isConfigured(idOf(item)) then `R$ {withThousands(item.robux)}` else nil,
+		mine = mine,
+	})
 end
 
-local function buildCash()
-	for order, tier in Constants.CashTiers do
-		local tile = tierTemplate:Clone()
-		tile.Name = tier.key
-		tile.LayoutOrder = order
-		tile.Visible = true
-		tile.Parent = pages.cash
-		tile.Amount.Text = withThousands(tier.amount)
-		CashIcon.attach(tile.Amount) -- 2026-12-01: the cash icon on every cash amount
-		tile.BestValue.Visible = tier.bestValue
-		local stroke = tile:FindFirstChildOfClass("UIStroke")
-		if stroke then
-			stroke.Color = if tier.bestValue then ACCENT else DISABLED_COLOR
-			stroke.Thickness = if tier.bestValue then 2 else 1
-		end
-		local buy = tile.BuyButton :: TextButton
-		if Constants.isConfigured(tier.productId) then
-			buy.Text = `R$ {withThousands(tier.robux)}`
-			Sounds.bind(buy)
-			buy.MouseButton1Click:Connect(function()
-				productRemote:FireServer(tier.key)
-			end)
-		else
-			disable(buy)
-		end
-	end
+local function stand()
+	local icon, color = StoreStreet.look(picked[tab].key)
+	StreetStage.put(StoreGoods.make(picked[tab].key, { icon = icon, color = color }))
 end
 
-local function buildPasses()
-	for order, pass in Constants.Gamepasses do
-		if pass.shop == false then
-			continue -- sold elsewhere (the heist duffel passes: the duffel upgrade dialog)
-		end
-		local tile = passTemplate:Clone()
-		tile.Name = pass.key
-		tile.LayoutOrder = order
-		tile.Visible = true
-		tile.Parent = pages.passes
-		tile.PassName.Text = pass.name
-		tile.Description.Text = pass.description
-		local plateIcon = tile:FindFirstChild("Plate") and tile.Plate:FindFirstChild("Icon")
-		if plateIcon then
-			plateIcon.Image = Icons[PASS_ICONS[pass.key] or "Store"] or ""
-		end
-		local buy = tile.BuyButton :: TextButton
-		local owned = Constants.ownedAttributeFor(pass.key)
-		local configured = Constants.isConfigured(pass.gamepassId)
-		local function refresh()
-			if not configured then
-				disable(buy)
-				return
-			end
-			local stroke = tile:FindFirstChildOfClass("UIStroke")
-			local has = player:GetAttribute(owned) == true
-			buy.Text = if has then "OWNED" else `R$ {withThousands(pass.robux)}`
-			buy.BackgroundColor3 = if has then INSET else ACCENT
-			buy.TextColor3 = if has then ACCENT else DEEP
-			buy.AutoButtonColor = not has
-			buy.Active = not has
-			if stroke then
-				stroke.Color = if has then ACCENT else DISABLED_COLOR
-				stroke.Thickness = if has then 2 else 1
-			end
-		end
-		refresh()
-		player:GetAttributeChangedSignal(owned):Connect(refresh)
-		Sounds.bind(buy)
-		buy.MouseButton1Click:Connect(function()
-			if buy.Active then
-				passRemote:FireServer(pass.key)
-			end
-		end)
-	end
-end
-
-local function bindBalance()
-	local leaderstats = player:WaitForChild("leaderstats", 30)
-	local cash = leaderstats and leaderstats:WaitForChild("Cash", 30)
-	if not cash then
-		return
-	end
-	balanceAmount.Text = withThousands(cash.Value)
-	cash.Changed:Connect(function(value: number)
-		balanceAmount.Text = withThousands(value)
-	end)
-end
-
--- tabs: the one shown is opaque (the kit draws TabOn), the other half clear (TabOff)
-local current = "cash"
-local tabButtons: { [string]: GuiButton } = {}
-local function showTab(key: string, animate: boolean)
-	for _, spec in StoreBuild.TABS do
-		local tab = tabButtons[spec.key]
-		if tab then
-			tab.BackgroundTransparency = if spec.key == key then 0 else 0.5
-		end
-	end
-	if key == current then
-		return
-	end
-	if animate then
-		require(ReplicatedStorage.UI.Sounds).play("Tab") -- (house sound, 2026-12-09)
-	end
-	local from, to = pages[current], pages[key]
-	current = key
-	if animate and store.Visible then
-		Transitions.swap(from, to, if key == "passes" then 1 else -1)
-	else
-		from.Visible = false
-		to.Visible = true
-	end
-end
-for _, spec in StoreBuild.TABS do
-	local tab = store.Tabs:WaitForChild(spec.name) :: GuiButton
-	tabButtons[spec.key] = tab
-	-- no bounce: the tab stands on the frame (2026-12-02); hover fades, a click switches at once
-	Effects.bindTab(tab, function()
-		return tab.BackgroundTransparency < 0.1
-	end)
-	tab.Activated:Connect(function()
-		showTab(spec.key, true)
-	end)
-end
-
-local isOpen = false
 local function close()
 	if not isOpen then
 		return
 	end
 	isOpen = false
-	store.Visible = false
-	MenuFovBlur.close()
+	StoreStreet.hide()
+	InkWipe.play(function()
+		if not isOpen then
+			StreetStage.close("Store")
+		end
+	end)
 	Panels.closed("Store")
 end
 
@@ -208,23 +99,71 @@ local function open()
 		return
 	end
 	isOpen = true
-	Panels.opened("Store", close) -- exclusive: closes any other panel and sends the HUD away
-	store.Visible = true -- pop and fade: UiTransitionBinder binds Store
-	MenuFovBlur.open()
+	Panels.opened("Store", close, street) -- exclusive: closes any other panel and sends the HUD away
+	InkWipe.play(function()
+		if not isOpen then
+			return
+		end
+		StreetStage.open("Store", STAGE)
+		stand()
+		refresh()
+		StoreStreet.show()
+	end)
 end
 
-Effects.bindClose(closeButton)
-closeButton.MouseButton1Click:Connect(close)
+StoreStreet.bind(street, {
+	tab = function(name)
+		if name ~= tab then
+			tab = name
+			Sounds.play("Tab")
+			stand()
+			refresh()
+		end
+	end,
+	pick = function(key)
+		for _, item in StoreStreet.list(tab) do
+			if item.key == key and item ~= picked[tab] then
+				picked[tab] = item
+				stand()
+				refresh()
+			end
+		end
+	end,
+	buy = function()
+		local item = picked[tab]
+		if not Constants.isConfigured(idOf(item)) or owns(item) then
+			return
+		end
+		(if item.amount then productRemote else passRemote):FireServer(item.key)
+	end,
+	close = close,
+})
 
 -- (UI 2.2: found in the inventory or TopBarGui, HudLayout.button: it moves to the top bar row)
 local storeButton = require(UI:WaitForChild("HudLayout")).button("gamepassButton") :: GuiButton
 Sounds.bind(storeButton)
 storeButton.Activated:Connect(open)
 
-buildCash()
-buildPasses()
-showTab("cash", false)
-bindBalance()
+player.AttributeChanged:Connect(function(name)
+	if isOpen and name:match("^GamepassOwned_") then
+		refresh()
+	end
+end)
+task.spawn(function()
+	local leaderstats = player:WaitForChild("leaderstats", 30)
+	local value = leaderstats and leaderstats:WaitForChild("Cash", 30)
+	if not value then
+		return
+	end
+	local function read()
+		cash = value.Value
+		if isOpen then
+			refresh()
+		end
+	end
+	read()
+	value.Changed:Connect(read)
+end)
 
 -- (2026-12-21 later) a bought pass or product: a gold sparkle and ring on you
 local function purchaseSparkle(bought: any)
@@ -233,10 +172,9 @@ local function purchaseSparkle(bought: any)
 	end
 	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
 	if root then
-		require(game:GetService("ReplicatedStorage"):WaitForChild("Combat"):WaitForChild("AnimeFX")).burst("Purchase", CFrame.new(root.Position), nil, 6)
+		require(ReplicatedStorage:WaitForChild("Combat"):WaitForChild("AnimeFX")).burst("Purchase", CFrame.new(root.Position), nil, 6)
 	end
 end
-local MarketplaceService = game:GetService("MarketplaceService")
 MarketplaceService.PromptGamePassPurchaseFinished:Connect(function(who, _passId, bought)
 	if who == player then
 		purchaseSparkle(bought)

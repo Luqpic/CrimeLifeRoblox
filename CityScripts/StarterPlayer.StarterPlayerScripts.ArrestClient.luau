@@ -240,7 +240,7 @@ local function openPuzzle()
 	local p: Puzzle = { active = 1, phases = phases, began = os.clock() + READY_TIME, lastPress = 0, missUntil = 0, lost = 0, done = false }
 	puzzle = p
 	local kind = device()
-	keysLabel.Text = if kind == "pad" then "Press A" elseif kind == "keys" then "Press E, Space or click PICK" else "Tap PICK"
+	keysLabel.Text = if kind == "pad" then "PRESS A" elseif kind == "keys" then "PRESS E, SPACE OR CLICK PICK" else "TAP PICK"
 	hintLabel.Text = HOW_TO
 	readyLabel.Visible = true
 	markSlot(1)

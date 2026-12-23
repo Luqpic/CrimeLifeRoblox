@@ -8,6 +8,7 @@ local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 
 local UI = ReplicatedStorage:WaitForChild("UI")
+local CashIcon = require(game:GetService("ReplicatedStorage"):WaitForChild("UI"):WaitForChild("CashIcon"))
 local Kit = require(UI:WaitForChild("Kit"))
 local SoundIds = require(UI:WaitForChild("SoundIds")) :: any
 local CameraFX = require(ReplicatedStorage:WaitForChild("Combat"):WaitForChild("CameraFX")) :: any
@@ -89,6 +90,7 @@ local function popup(where: Vector3, words: string)
 	t:SetAttribute("KitDisplay", true)
 	t.Parent = g
 	Kit.text(t)
+	CashIcon.attach(t)
 	g.Parent = a
 	TweenService:Create(g, TweenInfo.new(0.9, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { StudsOffsetWorldSpace = Vector3.new(0, 5, 0) }):Play()
 	task.delay(0.6, function()
@@ -445,7 +447,7 @@ function beats.crush(name: string, from: CFrame, size: Vector3, color: Color3, t
 	p:Destroy()
 	sound("CarCrash", press, 0.55, 110, 1.25)
 	burst(press, "sparks", 18)
-	popup(press + Vector3.new(0, 4, 0), "+$50")
+	popup(press + Vector3.new(0, 4, 0), "+50")
 	if who == player.UserId then
 		CameraFX.shake(0.3)
 		sound("CashPickup", press, 0.6, 90)

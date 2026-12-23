@@ -22,7 +22,7 @@ local playerGui = player:WaitForChild("PlayerGui")
 local HudLayout = require(ReplicatedStorage.UI:WaitForChild("HudLayout"))
 
 local BUTTONS = {
-	"crewButton", -- crew B4 (2026-12-06): the crew menu (CrewGui.CrewController opens it)
+	"crewButton", -- crew B4 (2026-12-06): the crew menu (CrewStreetGui.CrewController opens it)
 	"cratesButton", -- 2026-11-30: the crate screen in one tap (CrateController opens it)
 	"garageButton", -- 2026-12-01: the garage (VehicleClient opens it)
 	"weaponaryButton",
