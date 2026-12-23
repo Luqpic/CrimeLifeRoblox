@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, ui, hud]
-updated: 2026-12-22
+updated: 2026-12-23
 sources: ["70 Batches/2026-11-17 Known Issues Pass.md", "70 Batches/2026-11-17 Police and Wanted.md", ".superpowers/sdd/2026-11-17-police-and-wanted/task-4-report.md", "CLAUDE.md (Instance tree, Systems, Known traps)", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Figma-1to1-Image-Export-And-Font-Fix.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Figma-UI-Bugfix-Pass.md … Pass-5.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Quest-Overflow-And-Dead-Code-Removal.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Shop-Polish-And-Denied-Feedback.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/Close-Button-Unified-With-Robbery.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Banner-Title-Centring-And-UI-Fades.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-UltimateUIPack-Effects-Integration.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Shared-UI-Effects-FOV-Blur-And-Sounds.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/Notification-Card-Fix-And-Weapon-HUD-Move.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/Notification-Blank-Card-ZIndexBehavior.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-4-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-4-review.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/progress.md", ".superpowers/sdd/2026-11-18-open-items-pass/task-6-report.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -211,3 +211,8 @@ The cart (`96716975603193`) never renders (its review status: re-uploading retur
 - **PROFILE** has an ARMOR row (`StatsContainer.ArmorRow`), filled in `PlayerCardController.refreshLevel` from `Enemy.Combat`.
 - **WEAPONS tabs** share the row by Scale, with `Icon` and `Word` as real objects in the template.
 - **ADMIN's open tab** is `BackgroundTransparency` 0 (PillGold), like the crew orders. [[70 Batches/2026-12-22 GUI Overflow Alignment and Menu Declutter|2026-12-22 GUI Overflow Alignment and Menu Declutter]]
+
+## What stays clear of what at the top centre (2026-12-23)
+- `HudLayout.centreSpan()` / `inSpan(slot, width, edge?)`: the free width between MENU or the tiles and the minimap; the level bar, robbery card and robbery message are kept inside it.
+- `HudLayout.setGunButtons(frame, shown)` (from `TouchInputController`) and `leftOfGun(x, y0, y1)`: anything that could meet the gun's touch buttons asks for its right edge here.
+- `HudLayout.setMessageBottom(y)` (from `HeistClient`): the notification cards stay under the robbery message. [[70 Batches/2026-12-23 Smoke Fade Boost Strips Tougher Cars Police Drive Up|2026-12-23 Smoke Fade Boost Strips Tougher Cars Police Drive Up]]

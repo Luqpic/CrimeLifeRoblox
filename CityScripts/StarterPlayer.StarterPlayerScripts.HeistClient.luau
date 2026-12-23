@@ -125,7 +125,7 @@ local GETAWAY_BAR_WIDTH = 156 -- the strip's getaway bar (UI 2.2: GETAWAY_ROW_W 
 -- UI 2.2 (2026-12-20, developer: "Rework this GUI, it's too big and covers my view"; picker "Slim strip under the bars"):
 -- the rows sit side by side in one thin strip: the clock, the haul bar with its numbers inside and the "+" at its end, the
 -- getaway bar with its studs inside. Icons say what each is (no captions, except the crew's bags in gold).
-local CARD_TOP, CARD_PAD, ROW_GAP = 50, 6, 14
+local CARD_TOP, CARD_PAD, CARD_PAD_X, ROW_GAP = 50, 6, 12, 14
 local ROW_H = 30
 local TIMER_ROW_W, DUFFEL_ROW_W, GETAWAY_ROW_W = 86, 250, 190
 local CARD_MAX_H = CARD_PAD * 2 + ROW_H
@@ -140,7 +140,10 @@ do
 	end
 	CARD_TOP = math.round(HudLayout.heistCard().y - gui.AbsolutePosition.Y)
 end
-local TOAST_POSITION = UDim2.new(0.5, 0, 0, CARD_TOP + CARD_MAX_H + HUD_GUTTER) -- below the card at its tallest
+-- (below the card at its tallest; set again with the card on every layout change, placeToast. 2026-12-22 evening, developer:
+-- "when you rob, that robbery place notification overlaps with the the robbery HUD": this was worked out once, before the
+-- top bar had its size, and the card then moved down onto it: toast y 76 to 124, card y 78 to 120)
+local TOAST_POSITION = UDim2.new(0.5, 0, 0, CARD_TOP + CARD_MAX_H + HUD_GUTTER)
 local TOAST_SIZE = UDim2.new(0, 420, 0, 48)
 local TOAST_ANCHOR = Vector2.new(0.5, 0) -- matches label()'s own AnchorPoint
 
@@ -148,12 +151,6 @@ local heistCard = Instance.new("ImageLabel")
 heistCard.Name = "HeistCard"
 heistCard.AnchorPoint = Vector2.new(0.5, 0)
 heistCard.Position = UDim2.new(0.5, 0, 0, CARD_TOP)
-do
-	local HudLayout = require(ReplicatedStorage:WaitForChild("UI"):WaitForChild("HudLayout"))
-	HudLayout.changed:Connect(function()
-		HudLayout.place(heistCard, HudLayout.heistCard())
-	end)
-end
 heistCard.Size = UDim2.fromOffset(0, CARD_MAX_H)
 heistCard.AutomaticSize = Enum.AutomaticSize.X
 heistCard.BackgroundTransparency = 1
@@ -172,10 +169,36 @@ do
 		(pad :: any)[side] = UDim.new(0, CARD_PAD)
 	end
 	for _, side in { "PaddingLeft", "PaddingRight" } do
-		(pad :: any)[side] = UDim.new(0, 12)
+		(pad :: any)[side] = UDim.new(0, CARD_PAD_X)
 	end
 	pad.Parent = heistCard
 end
+
+-- The card stays clear of MENU, the minimap and the cash chip (UI.HudLayout.centreSpan): it moves sideways as it grows,
+-- and where even that is too narrow for all three rows (a phone) every row shrinks by the same `rowFit`.
+local rowFit = 1
+local function placeCard()
+	local HudLayout = require(ReplicatedStorage:WaitForChild("UI"):WaitForChild("HudLayout"))
+	local k = HudLayout.chainScale(gui)
+	local left, right = HudLayout.centreSpan()
+	local fixed = 2 * CARD_PAD_X + 2 * ROW_GAP
+	rowFit = math.clamp(((right - left) / k - fixed) / (TIMER_ROW_W + DUFFEL_ROW_W + GETAWAY_ROW_W), 0.6, 1)
+	local width, rows = 2 * CARD_PAD_X, 0
+	for _, row in heistCard:GetChildren() do
+		if row:IsA("GuiObject") then
+			local fit = row:FindFirstChild("FitScale")
+			if fit then
+				(fit :: UIScale).Scale = rowFit
+			end
+			if row.Visible then
+				width += row.Size.X.Offset * rowFit + (if rows > 0 then ROW_GAP else 0)
+				rows += 1
+			end
+		end
+	end
+	HudLayout.place(heistCard, HudLayout.inSpan(HudLayout.heistCard(), width * k))
+end
+require(ReplicatedStorage:WaitForChild("UI"):WaitForChild("HudLayout")).changed:Connect(placeCard)
 
 local function cardRow(name: string, order: number, width: number): Frame
 	local row = Instance.new("Frame")
@@ -185,6 +208,10 @@ local function cardRow(name: string, order: number, width: number): Frame
 	row.BackgroundTransparency = 1
 	row.Visible = false
 	row.Parent = heistCard
+	local fit = Instance.new("UIScale")
+	fit.Name = "FitScale"
+	fit.Scale = rowFit
+	fit.Parent = row
 	-- a thin upright divider in the gap before the row, shown when a row before it shows (setRow)
 	local divider = Instance.new("Frame")
 	divider.Name = "Divider"
@@ -242,6 +269,7 @@ end
 local cardShown = false
 local function setRow(row: GuiObject, shown: boolean)
 	row.Visible = shown
+	placeCard()
 	-- dividers: between shown rows only (none above the first)
 	local rows = {}
 	for _, child in heistCard:GetChildren() do
@@ -749,11 +777,31 @@ toastLabel.Parent = toastRoot
 -- mid-slide-in (and off-screen) at the exact moment a claim fires, since
 -- Toast and RobberySuccess are two independent remotes with no ordering
 -- guarantee between them.
-local TOAST_CENTER = UDim2.new(
-	TOAST_POSITION.X.Scale, TOAST_POSITION.X.Offset - TOAST_ANCHOR.X * TOAST_SIZE.X.Offset + TOAST_SIZE.X.Offset / 2,
-	TOAST_POSITION.Y.Scale, TOAST_POSITION.Y.Offset - TOAST_ANCHOR.Y * TOAST_SIZE.Y.Offset + TOAST_SIZE.Y.Offset / 2
-)
-local cashClaimVFX = CashClaimVFX.new({ player = player, burstOrigin = TOAST_CENTER })
+local function toastCenter(): UDim2
+	return TOAST_POSITION + UDim2.fromOffset((0.5 - TOAST_ANCHOR.X) * TOAST_SIZE.X.Offset, (0.5 - TOAST_ANCHOR.Y) * TOAST_SIZE.Y.Offset)
+end
+local cashClaimVFX = CashClaimVFX.new({ player = player, burstOrigin = toastCenter() })
+do -- the toast's spot follows the card's (heistCard, laid out above)
+	local HudLayout = require(ReplicatedStorage:WaitForChild("UI"):WaitForChild("HudLayout"))
+	local function placeToast()
+		-- (on a phone it is smaller too, so it also stays clear of the notification cards under the cash chip)
+		local k = HudLayout.chainScale(gui)
+		local left, right = HudLayout.centreSpan()
+		local top = HudLayout.heistCard().y + (CARD_MAX_H + HUD_GUTTER) * k
+		right = HudLayout.leftOfGun(right, top, top + 48 * k)
+		local fit = math.clamp((right - left) / k / 560, 0.7, 1)
+		TOAST_SIZE = UDim2.fromOffset(math.round(420 * fit), math.round(48 * fit))
+		toastRoot.Size = TOAST_SIZE
+		toastLabel.TextSize = math.round(18 * fit)
+		TOAST_POSITION = HudLayout.position(toastRoot, HudLayout.inSpan(HudLayout.heistCard(), TOAST_SIZE.X.Offset * k, right))
+			+ UDim2.fromOffset(0, CARD_MAX_H + HUD_GUTTER)
+		toastRoot.Position = TOAST_POSITION
+		cashClaimVFX.burstOrigin = toastCenter()
+		HudLayout.setMessageBottom(math.round(top + TOAST_SIZE.Y.Offset * k))
+	end
+	HudLayout.changed:Connect(placeToast)
+	placeToast()
+end
 
 local sessionStates = {}
 local duffelStates = {}

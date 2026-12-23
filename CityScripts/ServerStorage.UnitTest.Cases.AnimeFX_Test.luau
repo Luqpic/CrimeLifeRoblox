@@ -248,6 +248,27 @@ return function(t)
 		end)
 
 		-- (2026-12-21 evening) every finisher has its own blow, the loops have ids, a negative spin is a valid range
+		t.test("smoke is clear before its art breaks up, and a long one fades over its second half (2026-12-22 evening)", function()
+			for sheet, whole in AnimeFX.WHOLE do
+				expect.truthy(whole[1] < whole[2] and whole[2] < 1)
+				if not AnimeFX.SHEETS[sheet] then
+					continue
+				end
+				local e = AnimeFX.emitter({ sheet = sheet, count = 1, size = 1, life = 4 }, nil, 6)
+				table.insert(made, e)
+				local mid, late = 0, 1
+				for _, k in e.Transparency.Keypoints do
+					if k.Time >= whole[1] + 0.001 then
+						late = math.min(late, k.Value)
+					elseif k.Time > whole[1] * 0.6 then
+						mid = math.max(mid, k.Value)
+					end
+				end
+				expect.truthy(late >= 0.99) -- (gone while it is still one cloud)
+				expect.truthy(mid > 0.1) -- (and well on its way there before)
+			end
+		end)
+
 		t.test("each finisher move names playable blow recipes", function()
 			local FinisherMoves = require(ReplicatedStorage.Combat.FinisherMoves)
 			local names = {}

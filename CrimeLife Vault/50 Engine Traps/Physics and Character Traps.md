@@ -1,7 +1,7 @@
 ---
 type: trap
 tags: [trap, physics, character, humanoid, raycast]
-updated: 2026-12-22
+updated: 2026-12-23
 sources: ["[[2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]", "70 Batches/FPS System/FPS-Carried-Weapons-Absorbed-Hits.md", "70 Batches/FPS System/FPS-Clustered-Enemies-Stop-Attacking.md", "70 Batches/FPS System/Enemies-Climbing-Each-Other-And-Nameplate-Gap.md", "70 Batches/FPS System/FPS-Shotgun-Kill-Knockback.md", "70 Batches/FPS System/FPS-RPG-Gamepass-Launcher.md", "70 Batches/FPS System/FPS-Viewmodel-KeyframeSequence-Export.md", "70 Batches/FPS System/FPS-Knife-Bleed-Melee.md", "70 Batches/FPS System/FPS-Baton-Stun-Becomes-A-Stagger.md", "OBT Vault/50 Engine Traps/Physics and Character Traps.md (generic traps)", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-1-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-2-report.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -360,3 +360,6 @@ An NPC driver's parts have `CanQuery` false (shots hit the car), so any rule tha
 - **A bent arm has two solutions:** a target close to the shoulder makes the elbow jump between them. Keep the target near full reach and fade with `Weight`.
 - **A two-handed weapon clip under a one-arm IK** makes both hands flicker: play no weapon clip at the wheel.
 - **`Humanoid.Died` fires three times per player death here** (0.01, 0.03 and 0.04 s, with any cause): use `:Once`. [[70 Batches/2026-12-22 Cabin Fit Drive By Shooting Effects Hurt Surroundings|2026-12-22 Cabin Fit Drive By Shooting Effects Hurt Surroundings]]
+
+- **A loose car is flung when people stand up inside it:** anchor it first (`Placement.park`), let them out, then free it.
+- **The plots beside the roads can have no floor.** The pavement starts 19 studs from a road's centre line; past it, raycast before driving or placing anything. Two police cars fell out of the world near (-184, 2319). [[70 Batches/2026-12-23 Smoke Fade Boost Strips Tougher Cars Police Drive Up|2026-12-23 Smoke Fade Boost Strips Tougher Cars Police Drive Up]]

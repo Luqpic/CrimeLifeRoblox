@@ -1,7 +1,7 @@
 ---
 type: decision
 tags: [decision, vehicles, traffic, police, civilians]
-updated: 2026-12-22
+updated: 2026-12-23
 sources: ["The developer's pickers, 2026-12-04: [[90 Reference/Original Prompts/Tycoon/2026-12-04 Driving Feel Traffic Police Cars Ragdoll Civilians|the prompt]]"]
 ---
 
@@ -84,3 +84,10 @@ Two machines each simulating one of two colliding cars cannot make them push eac
 - **The driver's body stays seated, only the gun arm goes out:** moving the body made the guns flicker.
 - **14 of 76 seats have no window to shoot from** (listed in the batch note); the notice says so.
 - **On touch, a car hides jump, roll and the XP bar:** the corner belongs to the fire button. [[70 Batches/2026-12-22 Cabin Fit Drive By Shooting Effects Hurt Surroundings|2026-12-22 Cabin Fit Drive By Shooting Effects Hurt Surroundings]]
+
+## 2026-12-23: police arrive and leave by car
+- **Who** (picker "All street police"): every officer sent for stars, an alarm or a radio call. Patrols and guards stay as they are; the Bank, NewsStation and Casino waves come in at their doors.
+- **When** (picker "About 10 seconds"): the car starts out of sight about that far down the road.
+- **Leaving** (picker "Back in the car, drive off"). Car wrecked, stolen or too far: they walk off.
+- **The store waves drive up too** (Claude's call): at Gas2Go and SlowFoods they appeared on the street outside the door, which is what the developer complained about.
+- **Boost strips** (picker "Along the doors and tail"). **Owned cars** have 3x health; police cars, traffic and SWAT trucks keep theirs. [[70 Batches/2026-12-23 Smoke Fade Boost Strips Tougher Cars Police Drive Up|2026-12-23 Smoke Fade Boost Strips Tougher Cars Police Drive Up]]

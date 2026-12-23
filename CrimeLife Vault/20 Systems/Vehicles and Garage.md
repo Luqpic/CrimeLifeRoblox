@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, vehicles, garage, ui]
-updated: 2026-12-22
+updated: 2026-12-23
 sources: ["[[2026-12-11 Driving Polish Reset Self-Righting Drive Animations]]", "[[2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]", "70 Batches/2026-12-03 Civilians Round 2 Weapons Cars.md", "70 Batches/2026-12-01 Big Batch Cinematic Crates Cars Puzzles Optimisation.md", "OBT studio-mirror/ReplicatedStorage/Vehicles/Chassis.lua (ported)"]
 ---
 
@@ -145,3 +145,7 @@ old way in and out. [[70 Batches/2026-12-11 Crew Levels Ryder Clips Car Hops Car
 - **`RiderFit`** hooks every seat's Occupant: slouch (`SeatSlouch` by weight), hats hidden, scale at least 0.85. `RestC0` on the seat is the seated root. `CarEntry.inward` keeps the arms inside (`ARM` 2.25, `TORSO` 0.85).
 - **`DriveBy`** holds the rules (`mayUse`, `inArc`, `key`) and the pose (`rootAt`, `driverHand`). `DriveByServer` breaks windows (car attribute `Broken<key>`), checks shots (`mayShoot`) and leans NPCs (`npc`). `DriveByClient` draws every body tagged `CarGun`. RESET mends the windows.
 - **Touch:** `VehicleClient.placeTouch` and `TouchInputController.IN_CAR` fit round each other: change them together. [[70 Batches/2026-12-22 Cabin Fit Drive By Shooting Effects Hurt Surroundings|2026-12-22 Cabin Fit Drive By Shooting Effects Hurt Surroundings]]
+
+## Owned cars 3x, strips on the paint (2026-12-23)
+- `Catalog.OWNED_HEALTH` 3: `VehicleService` passes it to `CarHealth.setup(car, times)`. The bar and the smoke stages follow the car's own maximum.
+- `VehicleFX` starts the boost strips at the rig's `StripDoor` and `StripTail` attributes (Chassis space, right side, mirrored). After a new or re-cut body run `Art/Cars/bake_strips.luau` in Edit, with `bake_headroom` and `bake_windows`. [[70 Batches/2026-12-23 Smoke Fade Boost Strips Tougher Cars Police Drive Up|2026-12-23 Smoke Fade Boost Strips Tougher Cars Police Drive Up]]

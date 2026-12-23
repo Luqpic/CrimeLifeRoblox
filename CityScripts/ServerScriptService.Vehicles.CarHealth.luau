@@ -7,7 +7,7 @@
 -- SMOKE_AT it smokes, under FIRE_AT it burns; at 0 it explodes: everyone in it dies, people near it are hurt and thrown,
 -- the car flies apart and fades, and its owner waits Catalog.WRECK_WAIT s for a new one (player attribute CarReadyAt,
 -- server time; VehicleService refuses a spawn until then). A new car always comes with full health.
---   CarHealth.setup(car)                   at spawn
+--   CarHealth.setup(car, times?)           at spawn; times: x its body's health (a player's own car: Catalog.OWNED_HEALTH)
 --   CarHealth.hit(car, amount, attacker?)  attacker: the Player or NPC Model to credit for kills in the blast
 --   CarHealth.carOf(part) -> Model?        the player car a part belongs to (a live one)
 --   CarHealth.mayHurt(attacker, car)       NPCs any car but the one they ride (every car since 2026-12-21 night); a
@@ -69,9 +69,9 @@ local function emitter(name: string, texture: string, colors: ColorSequence, siz
 	return e
 end
 
-function CarHealth.setup(car: Model)
+function CarHealth.setup(car: Model, times: number?)
 	-- (BaseHealth: a tougher body's own, set by the rig: the armoured truck, the SWAT truck)
-	local max = car:GetAttribute("BaseHealth") or Catalog.CAR_HEALTH
+	local max = (car:GetAttribute("BaseHealth") or Catalog.CAR_HEALTH) * (times or 1)
 	car:SetAttribute("MaxHealth", max)
 	car:SetAttribute("Health", max)
 	local chassis = car:FindFirstChild("Chassis") :: BasePart?

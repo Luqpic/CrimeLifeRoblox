@@ -5,6 +5,7 @@ local UserInputService = game:GetService("UserInputService")
 local Constants = require(ReplicatedStorage.Blaster.Constants)
 local InputCategorizer = require(script.Parent.InputCategorizer)
 local disconnectAndClear = require(ReplicatedStorage.Utility.disconnectAndClear)
+local HudLayout = require(ReplicatedStorage:WaitForChild("UI"):WaitForChild("HudLayout"))
 
 local player = Players.LocalPlayer
 local playerGui = player.PlayerGui
@@ -47,11 +48,13 @@ function TouchInputController:enableTouchInput()
 	self.gui.Enabled = true
 	-- Since we're going to be manually activating the blaster with a gui button, we disable the default tool activation
 	self.blaster.ManualActivationOnly = true
+	HudLayout.setGunButtons(self.gui.Buttons, true) -- (messages and toasts keep clear of them)
 end
 
 function TouchInputController:disableTouchInput()
 	self.gui.Enabled = false
 	self.blaster.ManualActivationOnly = false
+	HudLayout.setGunButtons(self.gui.Buttons, false)
 end
 
 function TouchInputController:onReloadButtonInput(inputObject: InputObject)
@@ -107,6 +110,9 @@ function TouchInputController:updateCarLayout()
 	end
 	self:placePill()
 	self:updateSwapButton()
+	if self.gui.Enabled then
+		HudLayout.setGunButtons(self.gui.Buttons, true) -- (they have moved)
+	end
 end
 
 -- The ammo count (GuiController.touchPill) over the fire button; on foot VIEW is up there too, so left of it.

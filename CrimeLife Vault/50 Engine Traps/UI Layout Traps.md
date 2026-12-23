@@ -1,7 +1,7 @@
 ---
 type: trap
 tags: [trap, ui, layout, gui]
-updated: 2026-12-20
+updated: 2026-12-23
 sources: ["CLAUDE.md (Known traps)", "70 Batches/FPS System/*.md and 70 Batches/Robbery System/*.md (cited per trap)", "OBT Vault/50 Engine Traps/UI Layout Traps.md (generic traps)"]
 ---
 
@@ -293,3 +293,5 @@ With `TextWrapped`, a word wider than the box is split across lines: the admin C
 - **`AbsoluteSize` is after UIScale, `Size` offsets are before it.** Tab widths worked out from `AbsoluteSize` under a 0.92 scale left the row 50 px short. Share a row by Scale instead.
 - **The kit pads every TextButton, also one with no text.** Its Scale-sized children shrink unevenly (round map pins became ovals). Set `KitSkip` on a picture-only button.
 - **A clone keeps its source's `ImageColor3`.** The Armor icon cloned from the health row came out red. [[70 Batches/2026-12-22 GUI Overflow Alignment and Menu Declutter|2026-12-22 GUI Overflow Alignment and Menu Declutter]]
+
+- **A script that moves a StarterGui GUI at start races `EditPreviewSweep`**, which removes the Edit-only insets. ADMIN landed one row low in some sessions. Whoever moves a GUI removes its `TopbarEditInset` too. [[70 Batches/2026-12-23 Smoke Fade Boost Strips Tougher Cars Police Drive Up|2026-12-23 Smoke Fade Boost Strips Tougher Cars Police Drive Up]]

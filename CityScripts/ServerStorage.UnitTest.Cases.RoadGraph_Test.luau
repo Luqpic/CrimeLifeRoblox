@@ -58,4 +58,37 @@ return function(t)
 		local line = RoadGraph.route(g, g.nodes[1], far)
 		t.expect.truthy(line ~= nil and #line >= 2)
 	end)
+
+	-- (2026-12-22 evening, police cars drive up)
+	t.test("a path runs along the roads from any spot to any spot, its length the one `lengths` gives", function()
+		local g = RoadGraph.fromMap()
+		local rng = Random.new(5)
+		for _ = 1, 12 do
+			local ea, eb = g.edges[rng:NextInteger(1, #g.edges)], g.edges[rng:NextInteger(1, #g.edges)]
+			local da, db = rng:NextNumber(0, ea.len), rng:NextNumber(0, eb.len)
+			local a, b = RoadGraph.pointAt(ea, da), RoadGraph.pointAt(eb, db)
+			local line, len = RoadGraph.path(g, a, b)
+			if not line then
+				continue -- (a road joined to nothing)
+			end
+			t.expect.near((line[1] - a).Magnitude, 0, 1)
+			t.expect.near((line[#line] - b).Magnitude, 0, 1)
+			local sum = 0
+			for i = 2, #line do
+				sum += (line[i] - line[i - 1]).Magnitude
+			end
+			t.expect.near(sum, len, 2)
+			t.expect.near(RoadGraph.lengths(g, b)(ea, da), len, 2)
+		end
+	end)
+
+	t.test("cut takes the ends off a line, and never turns it round", function()
+		local line = { Vector3.zero, Vector3.new(0, 0, 100), Vector3.new(50, 0, 100) }
+		local cut = RoadGraph.cut(line, 10, 20)
+		t.expect.near((cut[1] - Vector3.new(0, 0, 10)).Magnitude, 0, 0.01)
+		t.expect.near((cut[#cut] - Vector3.new(30, 0, 100)).Magnitude, 0, 0.01)
+		t.expect.equal(#cut, 3)
+		local all = RoadGraph.cut(line, 200, 200)
+		t.expect.near((all[#all] - line[3]).Magnitude, 0, 0.01)
+	end)
 end

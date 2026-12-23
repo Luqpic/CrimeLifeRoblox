@@ -556,7 +556,7 @@ local function spawnCar(player: Player, state: State, at: unknown, yaw: unknown)
 	car:SetAttribute("TopSpeed", Catalog.tune(key, state.mods[key] and state.mods[key].up).TopSpeed) -- (CarCrash's ram)
 	CarLook.apply(car, key, state.mods[key])
 	carParts(car, "Car") -- (CarFast while it moves: CarCrash.fastGroup)
-	CarHealth.setup(car) -- full health, the smoke and fire it shows when hurt
+	CarHealth.setup(car, Catalog.OWNED_HEALTH) -- full health (3x a street car's), the smoke and fire it shows when hurt
 	car:PivotTo(pivot)
 	local chassis = car:FindFirstChild("Chassis") :: BasePart
 	chassis.Anchored = lift < 0.05 -- parked until its owner gets in; set on a kerb, it settles first (parks once still)

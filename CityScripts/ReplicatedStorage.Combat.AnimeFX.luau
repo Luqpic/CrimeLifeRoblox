@@ -240,6 +240,19 @@ end
 -- swept in Edit, and AnimeFX.start softens any other emitter a script builds as it enters the workspace.
 AnimeFX.FADE_IN = 0.08
 AnimeFX.FADE_OUT = 0.75
+-- (2026-12-22 evening; developer: "When i say teh explosion vfx, I also meant the 2d particles and smoke that you made,
+-- fade that out as well") two reasons they never seemed to fade: a car's or a rocket's marker went after 3 or 2 s with
+-- 6 s of smoke still on it (AnimeFX.play), and the smoke sheets break into hard crumbs long before the last quarter of
+-- their life. Now a particle that lives LONG s or more fades over its second half, and a sheet that breaks up (WHOLE:
+-- the share of its frames its art is still one cloud, and the share it is gone by, measured frame by frame) has gone
+-- clear by the time it would; it plays gone / whole slower, so it is on screen as long as before.
+AnimeFX.LONG, AnimeFX.FADE_OUT_LONG = 1, 0.45
+AnimeFX.WHOLE = {
+	USmoke = { 0.62, 0.81 }, USmokeColumn = { 0.8, 0.94 }, UExplosion = { 0.85, 0.98 }, UDust = { 0.66, 0.82 },
+} :: { [string]: { number } }
+local function wholeOf(sheetName: string): { number }?
+	return AnimeFX.WHOLE[(string.gsub(string.gsub(sheetName, "HD", ""), "_%d+$", ""))] -- (UExplosionHD_3 -> UExplosion)
+end
 local function sampleSeq(seq: NumberSequence, t: number): number
 	local kps = seq.Keypoints
 	for i = 1, #kps - 1 do
@@ -251,11 +264,12 @@ local function sampleSeq(seq: NumberSequence, t: number): number
 	end
 	return kps[#kps].Value
 end
-function AnimeFX.soften(seq: NumberSequence): NumberSequence
-	local fin, fout = AnimeFX.FADE_IN, AnimeFX.FADE_OUT
-	local times = { 0, fin, fout, 1 }
+-- `from`: where the fade starts (default FADE_OUT); `clearAt`: where it is clear (default the end of its life)
+function AnimeFX.soften(seq: NumberSequence, from: number?, clearAt: number?): NumberSequence
+	local fin, fout, gone = AnimeFX.FADE_IN, from or AnimeFX.FADE_OUT, clearAt or 1
+	local times = { 0, fin, fout, gone, 1 }
 	local kps = seq.Keypoints
-	local step = math.max(1, math.ceil(#kps / 14)) -- (a NumberSequence holds 20 keypoints at most)
+	local step = math.max(1, math.ceil(#kps / 13)) -- (a NumberSequence holds 20 keypoints at most)
 	for i = 1, #kps, step do
 		local t = kps[i].Time
 		if t > 0 and t < 1 then
@@ -266,18 +280,29 @@ function AnimeFX.soften(seq: NumberSequence): NumberSequence
 	local out, last = {}, -1
 	for _, t in times do
 		if t - last > 1e-3 then
-			local env = if t < fin then t / fin elseif t > fout then (1 - t) / (1 - fout) else 1
+			local env = if t < fin then t / fin elseif t >= gone then 0 elseif t > fout then (gone - t) / (gone - fout) else 1
 			table.insert(out, NumberSequenceKeypoint.new(t, 1 - (1 - math.clamp(sampleSeq(seq, t), 0, 1)) * env))
 			last = t
 		end
 	end
 	return NumberSequence.new(out)
 end
-function AnimeFX.softenEmitter(e: ParticleEmitter)
+-- `long`: a long fade whatever its life (a layer's `fade`)
+local wholeByTexture: { [string]: { number } }? = nil
+function AnimeFX.softenEmitter(e: ParticleEmitter, long: boolean?)
 	if e:GetAttribute("SoftEdges") then
 		return
 	end
-	e.Transparency = AnimeFX.soften(e.Transparency)
+	if not wholeByTexture then
+		wholeByTexture = {}
+		for name in AnimeFX.WHOLE do
+			(wholeByTexture :: any)[AnimeFX.SHEETS[name] or name] = AnimeFX.WHOLE[name]
+		end
+	end
+	local whole = if e.FlipbookMode == Enum.ParticleFlipbookMode.OneShot then (wholeByTexture :: any)[e.Texture] else nil
+	local gone = if whole then whole[1] else 1
+	local from = if long or e.Lifetime.Max >= AnimeFX.LONG then AnimeFX.FADE_OUT_LONG else AnimeFX.FADE_OUT
+	e.Transparency = AnimeFX.soften(e.Transparency, from * gone, gone)
 	e:SetAttribute("SoftEdges", true)
 end
 
@@ -1100,27 +1125,27 @@ local function steady(layer: Layer): boolean
 end
 AnimeFX.steady = steady
 
--- Sheet k of n in a row plays as one particle: only the first fades in, only the last fades out (over the whole layer's
--- FADE_IN / FADE_OUT, or its `fade`), the middle ones stay solid. (Each sheet faded in and out on its own until
--- 2026-12-21 late: the 48-frame explosion pulsed twice.) Played only for a `steady` layer or a listed sequence.
+-- Sheet k of n in a row plays as one particle: one envelope over the whole row (in over FADE_IN, out by the time its art
+-- breaks up, WHOLE), each sheet its own stretch of it. (Each sheet faded in and out on its own until 2026-12-21 late: the
+-- 48-frame explosion pulsed twice.) Played only for a `steady` layer or a listed sequence.
 local function sequenceFade(e: ParticleEmitter, layer: Layer, k: number, n: number, each: number)
 	-- (and an exact life: the usual +-10 % left a blink or an overlap at each hand-over)
 	e.Lifetime = NumberRange.new(if k < n then each * 1.02 else each)
-	local NSK = NumberSequenceKeypoint.new
-	local fin = math.min(0.5, AnimeFX.FADE_IN * n)
-	local from = math.max(0, 1 - (1 - AnimeFX.FADE_OUT) * n)
-	if layer.fade then
-		from = math.min(from, math.max(0, 1 - 0.2 * n))
+	local whole = wholeOf(sheets(layer)[1])
+	local gone = if whole then whole[1] else 1
+	local from = gone * (if layer.fade or each * n >= AnimeFX.LONG then AnimeFX.FADE_OUT_LONG else AnimeFX.FADE_OUT)
+	local times = { 0 }
+	for _, at in { AnimeFX.FADE_IN, from, gone } do
+		local t = at * n - (k - 1)
+		if t > 0.01 and t < 0.99 then
+			table.insert(times, t)
+		end
 	end
-	local kps
-	if k == 1 and n > 1 then
-		kps = { NSK(0, 1), NSK(fin, 0), NSK(1, 0) }
-	elseif k < n then
-		kps = { NSK(0, 0), NSK(1, 0) }
-	elseif from > 0 then
-		kps = { NSK(0, 0), NSK(from, 0), NSK(1, 1) }
-	else
-		kps = { NSK(0, 0), NSK(1, 1) }
+	table.insert(times, 1)
+	local kps = {}
+	for _, t in times do
+		local at = (k - 1 + t) / n
+		table.insert(kps, NumberSequenceKeypoint.new(t, 1 - math.clamp(math.min(at / AnimeFX.FADE_IN, (gone - at) / (gone - from)), 0, 1)))
 	end
 	e.Transparency = NumberSequence.new(kps)
 	e:SetAttribute("SoftEdges", true)
@@ -1159,11 +1184,7 @@ function AnimeFX.emitter(layer: Layer, colour: Color3?, size: number, sheetName:
 	else
 		e.FlipbookLayout = if hd then Enum.ParticleFlipbookLayout.Grid2x2 else Enum.ParticleFlipbookLayout.Grid4x4
 		e.FlipbookMode = Enum.ParticleFlipbookMode.OneShot
-		e.Transparency = if layer.fade
-			then NumberSequence.new({
-				NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.8, 0), NumberSequenceKeypoint.new(1, 1),
-			})
-			else NumberSequence.new(0)
+		e.Transparency = NumberSequence.new(0)
 	end
 	e.Color = ColorSequence.new(layer.colour or colour or WHITE)
 	-- (Size is half the drawn width in Roblox; a 1.0 layer at size 6 draws 6 studs wide)
@@ -1207,7 +1228,7 @@ function AnimeFX.emitter(layer: Layer, colour: Color3?, size: number, sheetName:
 	end
 	e.Rate = 0
 	e.Enabled = false
-	AnimeFX.softenEmitter(e)
+	AnimeFX.softenEmitter(e, layer.fade)
 	return e
 end
 
@@ -1330,6 +1351,10 @@ local function playStore(holder: Instance, layer: Layer, colour: Color3?, size: 
 			e.Color = ColorSequence.new(layer.colour)
 		end
 		e.Enabled = false
+		if e.Lifetime.Max >= AnimeFX.LONG then -- (the groups were softened in Edit, over their last quarter)
+			e.Transparency = AnimeFX.soften(e.Transparency, AnimeFX.FADE_OUT_LONG)
+			e:SetAttribute("SoftEdges", true)
+		end
 		AnimeFX.softenEmitter(e)
 		e.Parent = holder
 		local n = tonumber(src:GetAttribute("EmitCount")) or math.clamp(math.floor((tonumber(src:GetAttribute("SourceRate")) or 10) / 10), 1, 12)
@@ -1433,7 +1458,8 @@ local function playOn(holder: Instance, recipe: { Layer }, colour: Color3?, size
 				list = hdList
 			end
 		end
-		local each = layer.life / #list
+		local whole = if layer.still then nil else wholeOf(list[1])
+		local each = layer.life * (if whole then whole[2] / whole[1] else 1) / #list -- (WHOLE: on screen as long as `life` drew it)
 		if #list > 1 and not layer.rot and not layer.streak and not upright(list[1]) then -- (one turn for the row, not one per sheet)
 			layer = table.clone(layer)
 			layer.rot = math.random(0, 359)
@@ -1443,6 +1469,9 @@ local function playOn(holder: Instance, recipe: { Layer }, colour: Color3?, size
 			layer.rot = o.rot
 		end
 		for k, sheetName in list do
+			if whole and (k - 1) / #list > whole[1] - 0.04 then
+				break -- (nothing of this sheet would show)
+			end
 			local e = AnimeFX.emitter(layer, colour, size, sheetName, each)
 			if not e then
 				continue
@@ -1583,6 +1612,27 @@ local function goreSwap(recipe: string): string?
 	return recipe
 end
 
+-- A recipe on a part of this screen's own, gone when its last particle is.
+local function playHere(recipe: string, list: { Layer }, cframe: CFrame, colour: Color3?, size: number, o: { [string]: any }): number
+	o.crowded = o.crowded or alive >= AnimeFX.MAX_ALIVE
+	local part = Instance.new("Part")
+	part.Name = "AnimeFXBurst"
+	part.Anchored, part.CanCollide, part.CanQuery, part.CanTouch, part.CastShadow = true, false, false, false, false
+	part.Transparency, part.Size, part.CFrame = 1, Vector3.one, cframe
+	local played = playOn(part, list, colour, size, o)
+	if played == 0 then
+		part:Destroy()
+		return 0
+	end
+	part.Parent = Workspace
+	alive += 1
+	task.delay(AnimeFX.duration(recipe, o.seconds) + 0.3, function()
+		alive -= 1
+		part:Destroy()
+	end)
+	return played
+end
+
 -- Client: play `recipe` at `cframe` on this screen only. opts: seconds (a cloud), crowded (only the first two layers).
 -- Skipped past FAR studs from the camera; past MAX_ALIVE bursts only the first two layers play.
 function AnimeFX.burst(recipe: string, cframe: CFrame, colour: Color3?, size: number?, opts: { [string]: any }?): number
@@ -1599,25 +1649,7 @@ function AnimeFX.burst(recipe: string, cframe: CFrame, colour: Color3?, size: nu
 	if camera and (camera.CFrame.Position - cframe.Position).Magnitude > AnimeFX.FAR then
 		return 0
 	end
-	local o = table.clone(opts or {})
-	o.crowded = o.crowded or alive >= AnimeFX.MAX_ALIVE
-	local part = Instance.new("Part")
-	part.Name = "AnimeFXBurst"
-	part.Anchored, part.CanCollide, part.CanQuery, part.CanTouch, part.CastShadow = true, false, false, false, false
-	part.Transparency, part.Size, part.CFrame = 1, Vector3.one, cframe
-	local played = playOn(part, list, colour, size or 6, o)
-	if played == 0 then
-		part:Destroy()
-		return 0
-	end
-	part.Parent = Workspace
-	alive += 1
-	local lifeS = AnimeFX.duration(recipe, o.seconds) + 0.3
-	task.delay(lifeS, function()
-		alive -= 1
-		part:Destroy()
-	end)
-	return played
+	return playHere(recipe, list, cframe, colour, size or 6, table.clone(opts or {}))
 end
 
 -- Client: play `recipe` on a part or attachment that moves (a muzzle, a hand, a weapon). The emitters clean up.
@@ -1653,7 +1685,12 @@ function AnimeFX.play(part: Instance): number
 	end
 	local colour = part:GetAttribute("FXColor")
 	local size = tonumber(part:GetAttribute("FXSize")) or 6
-	return playOn(part, recipe, if typeof(colour) == "Color3" then colour else nil, size, { seconds = seconds, age = age })
+	local tint = if typeof(colour) == "Color3" then colour else nil
+	if seconds == 0 then
+		-- (not on the marker: a car's goes after 3 s, a rocket's after 2, and took 6 s of smoke with it in one frame)
+		return playHere(name :: string, recipe, (part :: BasePart).CFrame, tint, size, { age = age })
+	end
+	return playOn(part, recipe, tint, size, { seconds = seconds, age = age })
 end
 
 -- Client: the sprint lines, the skid out of a sprint and the roll on every player near the camera (one 10 Hz check).

@@ -94,6 +94,7 @@ return function()
 			room = function() return f.room end,
 			reaches = function() return f.reaches end,
 			wait = function() end,
+			sendCar = opts.sendCar,
 			addSquadHold = function(fn) f.hold = fn end,
 			addActiveRobbery = function(fn) f.active = fn end,
 			spawn = function(template, position, filter)
@@ -146,6 +147,50 @@ return function()
 		expect.equal(f.count("Police"), 0, "a new session starts the schedule over")
 		f.at(f.clock + 1)
 		expect.equal(f.count("Police"), 3, "its first wave")
+		robber.Character:Destroy()
+	end)
+
+	suite:test("a store's wave comes by car, counts once it is out, and is let go of at Seal, not removed; no car: at the markers", function(expect)
+		for _, name in { "Gas2GoShared", "RestaurantShared" } do
+			expect.equal(require(game.ReplicatedStorage[name].Config).HeistPolice.byCar, true, name .. " waves drive up")
+		end
+		local plan = { template = "Police", first = 60, count = 2, every = 60, more = 1, cap = 3, preferredRangeFraction = 0.1, byCar = true }
+		local robber = standIn(2)
+		local sent, carsLeft = {}, 1
+		local f = fixture({ players = { robber }, plan = plan, sendCar = function(template, n, suspect, onOut)
+			if carsLeft <= 0 then
+				return false
+			end
+			carsLeft -= 1
+			table.insert(sent, { template = template, n = n, suspect = suspect, onOut = onOut })
+			return true
+		end })
+		f.bank:TryStart(robber)
+		f.inside[robber] = true
+		f.at(1060)
+		expect.equal(#sent, 1, "one car at 1:00")
+		expect.equal(sent[1].n, 2, "with the wave's two officers")
+		expect.equal(sent[1].suspect, robber, "to the robber inside")
+		expect.equal(#f.spawned, 0, "nobody stands up at the door")
+		local drove = {}
+		for i = 1, 2 do
+			local ai = { state = "Patrol", destroyed = false, config = { preferredRangeFraction = 0.6 } }
+			function ai:destroy() self.destroyed = true end
+			function ai:investigate(goal) self.went = goal end
+			sent[1].onOut(ai)
+			drove[i] = ai
+			expect.equal(ai.config.preferredRangeFraction, 0.1, "closes in, as the store's police do")
+		end
+		f.at(1120)
+		expect.equal(#f.spawned, 1, "no car left: the next one stands up at the marker (2 + 1 = the cap)")
+		f.at(1180)
+		expect.equal(#f.spawned, 1, "the two from the car count under the cap")
+		f.bank:_seal("timer_expired")
+		expect.equal(f.count("Police"), 0, "the one from the marker is removed")
+		for _, ai in drove do
+			expect.equal(ai.destroyed, false, "the ones who drove walk back to their car")
+			expect.equal(ai.config.preferredRangeFraction, 0.6, "their own range again")
+		end
 		robber.Character:Destroy()
 	end)
 

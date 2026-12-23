@@ -226,10 +226,32 @@ function HudLayout.topButtons(): (Vector2, { Slot })
 	return Vector2.new(w, HudLayout.TOP.Y), slots
 end
 
--- The level bar: as long as the three buttons together, centred under them at the safe top.
+-- The free span of the top centre: between MENU (touch) or the tile grid (PC) and the minimap with the cash chip under it.
+-- (2026-12-22 evening: on a phone the level bar ran under the minimap and the robbery strip and its messages under both
+-- and off the screen.)
+function HudLayout.centreSpan(): (number, number)
+	local o, _ = HudLayout.safe()
+	local s = k()
+	local left = if HudLayout.isTouch() then HudLayout.CELL * s else (2 * HudLayout.TILE + HudLayout.TILE_GAP) * s
+	local right = HudLayout.minimap().x - math.max(HudLayout.minimapSide(), HudLayout.CHIP.X * s)
+	return o.X + HudLayout.edge() + left + 8, right - 8
+end
+
+-- A top-centre slot moved sideways as little as it takes for something `width` px wide to stay inside that span (or left
+-- of `edge`, nearer in: leftOfGun).
+function HudLayout.inSpan(s: Slot, width: number, edge: number?): Slot
+	local left, right = HudLayout.centreSpan()
+	right = math.min(right, edge or right)
+	local half = math.min(width, right - left) / 2
+	return slot(math.round(math.clamp(s.x, left + half, right - half)), s.y, 0.5, 0)
+end
+
+-- The level bar: as long as the three buttons together, centred under them at the safe top (short of the minimap).
 function HudLayout.levelBar(): (Slot, Vector2)
 	local size, slots = HudLayout.topButtons()
 	local x0, x1 = slots[1].x, slots[3].x + size.X
+	local _, right = HudLayout.centreSpan()
+	x1 = math.max(x0 + 120, math.min(x1, right))
 	local o, _ = HudLayout.safe()
 	local h = math.max(22, math.round(HudLayout.LEVEL_H * k()))
 	return slot(math.round((x0 + x1) / 2), o.Y + 8, 0.5, 0), Vector2.new(x1 - x0, h)
@@ -341,15 +363,62 @@ function HudLayout.setPerkCount(n: number)
 	end
 end
 
--- Toasts: PC bottom right above the perks; touch under the cash chip.
-function HudLayout.toasts(): Slot
+-- Touch with a gun in hand: its round buttons and the ammo pill come in from the right (Blaster's TouchInputController
+-- hands their frame over while it shows them, and takes it back). `leftOfGun(x, y0, y1)`: x, or left of whatever of them
+-- stands between y0 and y1. (2026-12-22 evening, developer: "when you rob, that robbery place notification overlaps with
+-- the the robbery HUD"; on a phone the pill lay on the robbery's message and the alarm card on the fire button.)
+local gunButtons: GuiObject? = nil
+function HudLayout.setGunButtons(buttons: GuiObject, shown: boolean)
+	if shown then
+		gunButtons = buttons
+	elseif gunButtons == buttons then
+		gunButtons = nil
+	else
+		return
+	end
+	HudLayout.refresh()
+	task.delay(0.15, HudLayout.refresh) -- (once they are laid out)
+end
+function HudLayout.leftOfGun(x: number, y0: number, y1: number): number
+	local buttons = gunButtons
+	if not (buttons and buttons.Parent and HudLayout.isTouch()) then
+		return x
+	end
+	for _, b in buttons:GetChildren() do
+		if b:IsA("GuiObject") and b.Visible then
+			local at, size = b.AbsolutePosition, b.AbsoluteSize
+			if at.Y < y1 and at.Y + size.Y > y0 then
+				x = math.min(x, at.X - 8)
+			end
+		end
+	end
+	return x
+end
+-- The bottom of the robbery's message (HeistClient), for the toasts to stay under.
+local messageBottom = 0
+function HudLayout.setMessageBottom(y: number)
+	if messageBottom ~= y then
+		messageBottom = y
+		HudLayout.refresh()
+	end
+end
+
+-- Toasts: PC bottom right above the perks; touch under the cash chip, or with a gun's buttons there left of them, under
+-- the robbery's message and smaller. The slot, and the cards' scale.
+HudLayout.TOASTS_H = 84 -- (Modules.NotificationController's container)
+function HudLayout.toasts(): (Slot, number)
 	local o, size = HudLayout.safe()
 	if HudLayout.isTouch() then
 		local cash = HudLayout.cash()
-		return slot(cash.x, cash.y + HudLayout.CHIP.Y * k() + 8, 1, 0)
+		local y = cash.y + HudLayout.CHIP.Y * k() + 8
+		if HudLayout.leftOfGun(cash.x, y, y + HudLayout.TOASTS_H) == cash.x then
+			return slot(cash.x, y, 1, 0), 1
+		end
+		y = math.max(y, messageBottom + 6)
+		return slot(HudLayout.leftOfGun(cash.x, y, y + HudLayout.TOASTS_H * 0.8), y, 1, 0), 0.8
 	end
 	local lift = if perkCount > 0 then (HudLayout.MEDAL + 18 + 12) * k() else 0
-	return slot(o.X + size.X - HudLayout.edge(), o.Y + size.Y - HudLayout.edge() - lift, 1, 1)
+	return slot(o.X + size.X - HudLayout.edge(), o.Y + size.Y - HudLayout.edge() - lift, 1, 1), 1
 end
 
 ------------------------------------------------------------------------------------------------ change signal

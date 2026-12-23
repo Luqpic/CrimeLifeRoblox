@@ -89,7 +89,9 @@ container.Parent = gui
 -- the bottom right (UI.HudLayout).
 local HudLayout = require(ReplicatedStorage:WaitForChild("UI"):WaitForChild("HudLayout"))
 local function placeContainer()
-	HudLayout.place(container, HudLayout.toasts())
+	local at, scale = HudLayout.toasts()
+	uiScale.Scale = scale
+	HudLayout.place(container, at)
 end
 HudLayout.changed:Connect(placeContainer)
 task.defer(placeContainer)

@@ -1,7 +1,7 @@
 ---
 type: trap
 tags: [trap, luau, scripting, signals]
-updated: 2026-12-19
+updated: 2026-12-23
 sources: ["[[2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]", ".superpowers/sdd/2026-11-17-police-and-wanted/task-1-report.md", ".superpowers/sdd/2026-11-17-police-and-wanted/task-2-report.md", ".superpowers/sdd/2026-11-17-police-and-wanted/task-4-report.md", "docs/superpowers/plans/2026-09-23-persistence-phase-3.md (The medium)", "70 Batches/FPS System/FPS-Spraypaint-Phase-2.md", "70 Batches/FPS System/FPS-Persistence-Phase-3.md", "70 Batches/FPS System/Notification-Queue-While-Panel-Open.md", "70 Batches/Robbery System/Puzzle-Prompt-Guard-Cash-Logo-And-GUI-Fades.md", "70 Batches/FPS System/FPS-Knife-Bleed-Melee.md", "70 Batches/FPS System/FPS-New-Guns-Missing-MuzzleAttachment-Fix.md", "70 Batches/FPS System/FPS-Enemy-Search-State-Spin-Fix.md", "70 Batches/Robbery System/Performance-Optimization-And-Unification.md", "OBT Vault/50 Engine Traps/Luau and Scripting Traps.md (generic traps)", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -302,3 +302,6 @@ A module's `task.spawn` runs in the calling script's context: when that Script i
 - **`StudioDeviceSimulatorService` switches the emulated device from Edit:** `SetDeviceAsync("iphone_7")` before Play, `StopSimulationAsync()` after. Phone layouts can be checked without the developer.
 - **The Garage remote refuses fast calls** ("Too fast."): space buy, select and spawn.
 [[70 Batches/2026-12-22 Leaning Lines Nitro 3D Cartoon VFX Hurt Voices|2026-12-22 Leaning Lines Nitro 3D Cartoon VFX Hurt Voices]]
+
+- **`execute_luau` in Play requires its own copy of every module; a server Script shares the live one.** A unit test that swaps a function or a hook can pass from the tool and fail, or break the running game, from a Script. Save what was there, restore it, and run the suite once from a server Script before a commit.
+- **`LogService:GetLogHistory()` keeps only the last few hundred lines.** Counting [PASS] lines there undercounts a full run: add up the runner's returned totals. [[70 Batches/2026-12-23 Smoke Fade Boost Strips Tougher Cars Police Drive Up|2026-12-23 Smoke Fade Boost Strips Tougher Cars Police Drive Up]]

@@ -1,7 +1,7 @@
 ---
 type: reference
 tags: [start, developer, rules, statements]
-updated: 2026-12-22
+updated: 2026-12-23
 sources: ["90 Reference/Original Prompts/Tycoon/ (all 12 prompts, 2026-11-14 to 2026-11-30)", "80 Decisions/ (all nine decision notes)", "10 Rules/ (the quotes each rule cites)", "~/.claude/projects/-Users-luqpic-Documents-Roblox/memory/ (CrimeLife-relevant entries)"]
 ---
 
@@ -445,3 +445,10 @@ Related: [[Start Here]] · [[Rules MOC]] · [[Decisions MOC]] · [[Design and As
 
 ## GUI overflow and clutter (2026-12-22 late night)
 - "Fix the GUI in some areaswhere I notice that the text/icons would overflow the buttons or the text not being aligned vertically and horzintally. Also help declutter the menu as well." Check every label and icon against its button's face, and drop what repeats. [[70 Batches/2026-12-22 GUI Overflow Alignment and Menu Declutter|2026-12-22 GUI Overflow Alignment and Menu Declutter]]
+
+## Police by car, smoke, strips (2026-12-22 evening)
+- "When i say teh explosion vfx, I also meant the 2d particles and smoke that you made, fade that out as well". "Explosion VFX" means every layer, 2D and 3D.
+- "That white strip lines when you shift on a vehicle, ensure it's on the vehicle and not floating above the vehcile". Every new body gets `Art/Cars/bake_strips.luau`.
+- "Owned Vehciles are x3 more durable".
+- "When Polices appear, make them drive up to you with a police car, not spawned out of nowhere". Nobody appears out of nowhere: bring them in through a door or a car.
+- "Also a bug where when you rob, that robbery place notification overlaps with the the robbery HUD". Check HUD pieces together, with everything showing and a gun out, on PC and phone. [[70 Batches/2026-12-23 Smoke Fade Boost Strips Tougher Cars Police Drive Up|2026-12-23 Smoke Fade Boost Strips Tougher Cars Police Drive Up]]

@@ -1,7 +1,7 @@
 ---
 type: moc
 tags: [batch, moc]
-updated: 2026-12-22
+updated: 2026-12-23
 sources: ["git log of Luqpic/CrimeLifeRoblox"]
 ---
 
@@ -13,8 +13,9 @@ Before 2026-11-14 every change was a change log (`FPSSystem/*.md`, `RobberySyste
 
 | Date | Place | Batch | What |
 |---|---|---|---|
-| 2026-12-22 | City (local file, **not saved yet**) | [[70 Batches/2026-12-22 GUI Overflow Alignment and Menu Declutter|2026-12-22 GUI Overflow Alignment and Menu Declutter]] | Nitro, Armor, Speaker and CameraShake placed; words and coins centred on their buttons (`UI.Kit`, `UI.CashIcon`); spills fixed in every window; MAP and SETTINGS tiles, map legend and filler lines gone; tests 598 / 600 (same 2 police ones) |
-| 2026-12-22 | City (local file, **not saved yet**) | [[70 Batches/2026-12-22 New GUI Icon Set Logo and Mascot|2026-12-22 New GUI Icon Set Logo and Mascot]] | 89 new pictures from Google Flow in the gun icons' style and the kit's candy colours: every icon, the CRIMELIFE logo and the raccoon; in all windows, the HUD, touch and the loading screen; own pictures for crew orders, stats, handcuffs and garage upgrades; padlock pictures; tests 598 / 600 (2 from the unfinished police batch) |
+| 2026-12-23 | City (local file, **saved by Claude**) | [[70 Batches/2026-12-23 Smoke Fade Boost Strips Tougher Cars Police Drive Up|2026-12-23 Smoke Fade Boost Strips Tougher Cars Police Drive Up]] | Street police drive up in a police car, get out, and drive off again; the two store waves too; the blast's 2D smoke fades; boost strips on the paint of all 20 cars; owned cars 3x health; robbery message clear of the robbery HUD and the gun's touch buttons; tests 600 / 600 |
+| 2026-12-22 | City (local file, saved 2026-12-23) | [[70 Batches/2026-12-22 GUI Overflow Alignment and Menu Declutter|2026-12-22 GUI Overflow Alignment and Menu Declutter]] | Nitro, Armor, Speaker and CameraShake placed; words and coins centred on their buttons (`UI.Kit`, `UI.CashIcon`); spills fixed in every window; MAP and SETTINGS tiles, map legend and filler lines gone; tests 598 / 600 (same 2 police ones) |
+| 2026-12-22 | City (local file, saved 2026-12-23) | [[70 Batches/2026-12-22 New GUI Icon Set Logo and Mascot|2026-12-22 New GUI Icon Set Logo and Mascot]] | 89 new pictures from Google Flow in the gun icons' style and the kit's candy colours: every icon, the CRIMELIFE logo and the raccoon; in all windows, the HUD, touch and the loading screen; own pictures for crew orders, stats, handcuffs and garage upgrades; padlock pictures; tests 598 / 600 (2 from the unfinished police batch) |
 | 2026-12-22 | None (vault only, Studio not touched) | [[70 Batches/2026-12-22 Tycoon Connections and Endgame|2026-12-22 Tycoon Connections and Endgame]] | How every system feeds the next, a good from every room, Crime Spree, boss styles, a city that changes weekly; 8 picks; found that robberies are too scarce for six players |
 | 2026-12-22 | None (vault only, Studio not touched) | [[70 Batches/2026-12-22 Tycoon Mechanism Research and Plan|2026-12-22 Tycoon Mechanism Research and Plan]] | Studied the current top tycoons and OBT's losses, interviewed the developer (12 picks), wrote the [[Tycoon Mechanism]] section: crew run stations, the first ten minutes, five runs over about 10 h, crew jobs, prices from `tools/tycoon/pacing.py`, builder notes. Approved the same day; build plan for phase T1 written |
 | 2026-12-22 | City (local file, **saved by Claude**) | [[70 Batches/2026-12-22 Cabin Fit Drive By Shooting Effects Hurt Surroundings|2026-12-22 Cabin Fit Drive By Shooting Effects Hurt Surroundings]] | Riders fit under every roof (slouch, hat off); guns out of car windows for you, the crew and police gunners, in third and first person; blasts and fire hurt and throw people, props, windows and pumps round them, fire spreads by touch; phone: drive and gun buttons no longer overlap, ammo count back; your own muzzle flash no longer covered by smoke in first person; tests 590 / 593 (3 known) |

@@ -288,14 +288,15 @@ function Carjack.jack(thief: Player, car: Model)
 	pcall(function()
 		service({ "Wanted", "WantedService" }).addHeat(thief, 1, "carjack")
 	end)
-	-- anyone else in it (a police gunner) gets out on foot at once
+	-- anyone else in it (police: up to three more) gets out on foot at once, each beside their own seat
 	for _, other in car:GetChildren() do
 		if other ~= seat and (other:IsA("Seat") or other:IsA("VehicleSeat")) then
 			local body = npcIn(other)
 			if body then
+				local rel = chassis.CFrame:PointToObjectSpace(other.Position)
 				body.Parent = workspace
 				body:PivotTo(CFrame.new(standing((chassis.CFrame * CFrame.new(
-					(if chassis.CFrame:PointToObjectSpace(other.Position).X < 0 then -1 else 1) * (chassis.Size.X / 2 + 2.5), 0, 0)).Position,
+					(if rel.X < 0 then -1 else 1) * (chassis.Size.X / 2 + 2.5), 0, rel.Z)).Position,
 					{ body, car })))
 				backOnFoot(body, thief, police)
 			end

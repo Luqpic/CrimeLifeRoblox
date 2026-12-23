@@ -227,6 +227,14 @@ local function callBackup(ai: any, suspect: Player)
 	local Disp = dispatcher()
 	local room = Disp.room and Disp.room() or 0
 	local count = math.min(BACKUP_COUNT, room)
+	-- By car (2026-12-22 evening: every street officer drives up, PoliceDispatcher's header). Only for a suspect deep in a
+	-- building no path leads into (past the Bank's pit) do they still come in near the caller, as the robbery's waves do.
+	local called = Disp.callPosition(suspect)
+	if count > 0 and called and (called - target.Position).Magnitude < 1
+		and Disp.sendBackup(if (suspect:GetAttribute("WantedStars") or 0) >= Constants.ARMED_FROM_STARS and math.random() < 0.5
+			then "Armed Police" else "Police", count, suspect) then
+		return
+	end
 	for _ = 1, count do
 		-- the dispatcher's own finder: street ground, out of the suspect's sight, a path to them (in a ring round the
 		-- caller, then round the suspect); then the caller's own floor (nearCaller)

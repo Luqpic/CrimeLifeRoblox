@@ -17,6 +17,11 @@
 -- with the star squads: a wave takes only free room (PoliceDispatcher.room, re-checked per officer) and moves no
 -- squad officer, and the squads count them as taken room. Seal removes every one; the getaway is the squads' job.
 --
+-- plan.byCar (Gas2Go, SlowFoods; 2026-12-22 evening, developer: "When Polices appear, make them drive up to you with a
+-- police car, not spawned out of nowhere"): a wave comes down the road in a police car (PoliceDispatcher.sendBackup),
+-- counts and is steered from when it gets out, and is let go of at Seal (it walks back and drives off, as radio backup
+-- does) instead of removed. No car free: at the markers, as before.
+--
 -- holdsSquad(player), registered with PoliceDispatcher.addSquadHold: until the first wave is due, the star squad of
 -- a participant or of anyone in the building waits (the stars and the HUD still rise at the alarm). It is also an
 -- active robbery for WantedService (the held robber counts as seen), so those stars do not drain while the police
@@ -96,6 +101,7 @@ function HeistPolice.new(deps)
 		isInside = deps.isInside,
 		now = deps.now or os.clock,
 		spawn = deps.spawn or dispatcher.spawnLoose,
+		sendCar = deps.sendCar or dispatcher.sendBackup,
 		room = deps.room or dispatcher.room,
 		reaches = deps.reaches or dispatcher._reaches,
 		players = deps.players or function() return Players:GetPlayers() end,
@@ -105,6 +111,7 @@ function HeistPolice.new(deps)
 		_gold = if deps.goldPlan then { plan = deps.goldPlan, officers = {}, fired = 0 } else nil,
 		_nextTick = 0,
 		_origin = setmetatable({}, { __mode = "k" }), -- [officer] = the first marker of the side it stood up on
+		_drove = setmetatable({}, { __mode = "k" }), -- [officer] = its own preferredRangeFraction: came by car
 		_steerTurn = 0,
 		_steering = false,
 		_reach = {}, -- [a side's first marker] = { ok, at }: its last path check to a robber (_steer)
@@ -169,7 +176,9 @@ end
 function HeistPolice:_clear()
 	for _, entry in self._plans do
 		for _, ai in entry.officers do
-			if not ai.destroyed then
+			if self._drove[ai] then
+				ai.config.preferredRangeFraction = self._drove[ai]
+			elseif not ai.destroyed then
 				ai:destroy()
 			end
 		end
@@ -223,7 +232,8 @@ function HeistPolice:_alive(entry): number
 end
 
 -- A wave of the plan (index: its wave number), or a call (`size` officers up to `cap` alive, heading for `goal`).
-function HeistPolice:_sendWave(entry, index: number?, size: number?, cap: number?, goal: Vector3?)
+-- `suspect`: the robber a plan.byCar wave drives up to.
+function HeistPolice:_sendWave(entry, index: number?, size: number?, cap: number?, goal: Vector3?, suspect: Player?)
 	cap = cap or entry.plan.cap
 	local n = if size
 		then math.max(0, math.min(size, (cap :: number) - self:_alive(entry), self.room()))
@@ -232,6 +242,17 @@ function HeistPolice:_sendWave(entry, index: number?, size: number?, cap: number
 		return
 	end
 	local session = self._session
+	if entry.plan.byCar and suspect and self.sendCar(entry.plan.template, n, suspect, function(ai)
+		if self._session ~= session then
+			return -- (the robbery is over: radio backup like any other)
+		end
+		self._drove[ai] = ai.config.preferredRangeFraction
+		self._origin[ai] = entry.sideOf[entry.markers[1]]
+		ai.config.preferredRangeFraction = entry.plan.preferredRangeFraction or self._drove[ai]
+		table.insert(entry.officers, ai)
+	end) then
+		return
+	end
 	task.spawn(function()
 		for _ = 1, n do
 			-- Re-checked per officer: a squad or the other plan may have taken the room since, or the session may have
@@ -348,11 +369,13 @@ function HeistPolice:Update()
 	end
 	self._nextTick = now + Constants.HEIST_POLICE_TICK
 	local robbers = {}
+	local suspect = nil -- (the first of them: a plan.byCar wave drives up to them)
 	for _, player in self.players() do
 		local character = player.Character
 		local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 		if humanoid and humanoid.Health > 0 and humanoid.RootPart and self.isInside(player) == true and self:mayTarget(player) then
 			table.insert(robbers, humanoid.RootPart)
+			suspect = suspect or player
 		end
 	end
 	for _, entry in self._plans do
@@ -364,7 +387,7 @@ function HeistPolice:Update()
 				end
 				entry.fired += 1
 				if #robbers > 0 then
-					self:_sendWave(entry, entry.fired)
+					self:_sendWave(entry, entry.fired, nil, nil, nil, suspect)
 				end
 			end
 		end

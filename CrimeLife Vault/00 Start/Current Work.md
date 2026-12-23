@@ -1,7 +1,7 @@
 ---
 type: reference
 tags: [start, in-progress]
-updated: 2026-12-22
+updated: 2026-12-23
 sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs Combat Stealth Gacha]]"]
 ---
 
@@ -15,11 +15,20 @@ sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs 
 Prompt and picks: [[2026-12-22 Tycoon Mechanism Research]]. The plan: [[Tycoon Plan]]; everything else from [[Tycoon Mechanism]]. Batch: [[70 Batches/2026-12-22 Tycoon Mechanism Research and Plan|2026-12-22 Tycoon Mechanism Research and Plan]]. Nothing in Studio was touched. **On hold:** the developer has no buildings yet, so nothing is built in Studio. On their word: phase T1 by `docs/superpowers/plans/2026-12-22-tycoon-t1-first-ten-minutes.md`.
 
 
-## Request (2026-12-22, late night): place four icons, fix GUI overflow and alignment, declutter the menu. DONE, in Studio, NOT saved
-Prompt: [[90 Reference/Original Prompts/Tycoon/2026-12-22 Place Four Icons Fix GUI Overflow Alignment Declutter Menu|prompt]]. Batch: [[70 Batches/2026-12-22 GUI Overflow Alignment and Menu Declutter|2026-12-22 GUI Overflow Alignment and Menu Declutter]]. Next: the developer saves the place.
+## Request (2026-12-22, late night): place four icons, fix GUI overflow and alignment, declutter the menu. DONE, saved 2026-12-23
+Prompt: [[90 Reference/Original Prompts/Tycoon/2026-12-22 Place Four Icons Fix GUI Overflow Alignment Declutter Menu|prompt]]. Batch: [[70 Batches/2026-12-22 GUI Overflow Alignment and Menu Declutter|2026-12-22 GUI Overflow Alignment and Menu Declutter]]. Saved 2026-12-23 with the police batch.
 
-## Request (2026-12-22, night): a new icon set for the new GUI (Google Flow, gun style). DONE, in Studio, NOT saved
-Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-22 New Icon Set For The New GUI Google Flow Gun Style|prompt]]. Batch: [[70 Batches/2026-12-22 New GUI Icon Set Logo and Mascot|2026-12-22 New GUI Icon Set Logo and Mascot]]. The batch below stopped half way (usage limit); its police part is in Studio but **not in the saved file**: never restart Studio before a save. Two `PoliceSpawnPoint_Test` cases fail because of it.
+## Request (2026-12-22, night): a new icon set for the new GUI (Google Flow, gun style). DONE, saved 2026-12-23
+Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-22 New Icon Set For The New GUI Google Flow Gun Style|prompt]]. Batch: [[70 Batches/2026-12-22 New GUI Icon Set Logo and Mascot|2026-12-22 New GUI Icon Set Logo and Mascot]].  The police batch below was finished and saved 2026-12-23.
+
+## Request (2026-12-22, evening): the blast's 2D smoke fades, boost strips on the car, owned cars 3x tougher, police drive up. DONE 2026-12-23, saved (local file)
+Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-22 Explosion 2D Smoke Fade Boost Strips On Car Owned Cars Tougher Police Drive Up|prompt]]. Local file (Studio 4e076048); Claude saves after each verified part; never published.
+- [x] 1. Explosion sheets (fireball, column, smoke, Store fire) fade out while the cloud is still whole.
+- [x] 2. Boost strips touch the paint on all 20 cars: along the doors and off the tail corners.
+- [x] 3. Player-owned cars have 3x health.
+- [x] 4. Street police arrive in a police car about 10 s after the call, get out, and drive off again when it is over.
+- [x] 5. Sent during the work: the robbery place notification no longer overlaps the robbery HUD.
+- [x] 6. Tests, Play checks PC and phone, vault, commit, push. Batch: [[70 Batches/2026-12-23 Smoke Fade Boost Strips Tougher Cars Police Drive Up|2026-12-23 Smoke Fade Boost Strips Tougher Cars Police Drive Up]]
 
 ## Request (2026-12-22, later): heads inside every vehicle, drive-by shooting for you and the crew. DONE, saved (local file)
 Prompt, picks and measurements: [[90 Reference/Original Prompts/Tycoon/2026-12-22 Heads Inside Every Vehicle Drive By Shooting Lean Out Break Window Player And Crew|prompt]]. Local file (Studio 4e076048); Claude saves after each verified part; never published.

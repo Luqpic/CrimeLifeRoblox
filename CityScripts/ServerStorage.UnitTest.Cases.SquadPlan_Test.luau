@@ -72,4 +72,20 @@ return function(t)
 		expect.equal(police, 1)
 		expect.equal(armed, 1)
 	end)
+
+	t.test("police cars: two officers a car under 3 stars, up to four from 3, one kind a car, nobody left behind", function()
+		local function told(police: number, armed: number, stars: number): string
+			local out = {}
+			for _, load in SquadPlan.loads(police, armed, stars) do
+				table.insert(out, load.template .. " " .. load.n)
+			end
+			return table.concat(out, ", ")
+		end
+		expect.equal(told(2, 0, 1), "Police 2")
+		expect.equal(told(4, 0, 2), "Police 2, Police 2")
+		expect.equal(told(6, 0, 3), "Police 3, Police 3")
+		expect.equal(told(4, 6, 5), "Police 4, Armed Police 3, Armed Police 3")
+		expect.equal(told(0, 1, 4), "Armed Police 1")
+		expect.equal(told(0, 0, 5), "")
+	end)
 end

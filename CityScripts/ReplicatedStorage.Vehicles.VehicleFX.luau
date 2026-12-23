@@ -10,8 +10,8 @@
 --           nitro"; picker "Cartoon jets + burst") also a 3D cartoon flame jet out of each exhaust (MeshFX NitroJet,
 --           re-made every JET_EVERY s, dropping blue toon puffs behind) and, as the boost kicks in, MeshFX NitroBurst
 --           (a ring facing back, blue puffs and spike lines thrown back); your own screen's speed lines: VehicleClient
---   wind    white wind streaks (the sprint lines', AnimeFX.windLine) off the roof's front corners and along the body's
---           sides while boosting fast; they fade out when the boost ends (2026-12-22, was two faint trails)
+--   wind    white wind streaks (the sprint lines', AnimeFX.windLine) along the doors and off the tail's corners, starting
+--           on the paint (the rig's StripDoor / StripTail), while boosting fast; they fade out when the boost ends
 --   engine  a looped engine (OBT's) whose pitch follows the revs, on while someone drives it
 --   skid    a looped tyre screech whose volume follows the slide
 --   whoosh  once as a boost kicks in
@@ -174,11 +174,16 @@ function VehicleFX.new(car: Model)
 		table.insert(self.flames, e)
 		table.insert(self.jets, CFrame.new(at + Vector3.new(0, 0, 0.25)) * CFrame.Angles(math.pi / 2, 0, 0))
 		if not low then
-			-- a streak off the roof's front corner and one along the side at the door's height
-			for _, spot in {
-				Vector3.new(if side < 0 then lo.X + 0.4 else hi.X - 0.4, hi.Y - 0.6, lo.Z + 0.25 * (hi.Z - lo.Z)),
-				Vector3.new(if side < 0 then lo.X + 0.15 else hi.X - 0.15, lo.Y + (hi.Y - lo.Y) * 0.45, lo.Z + 0.1 * (hi.Z - lo.Z)),
-			} do
+			-- a streak along the doors and one off the tail's corner, both on the paint: spots baked off each body
+			-- (Art/Cars/bake_strips.luau; Chassis space, the right side). (2026-12-22 evening; developer: "ensure it's on
+			-- the vehicle and not floating above the vehcile"; picker "Along the doors and tail": they started at the
+			-- corners of the car's box, 1 to 3 studs over the bonnet)
+			for _, name in { "StripDoor", "StripTail" } do
+				local spot = car:GetAttribute(name)
+				if typeof(spot) ~= "Vector3" then
+					continue -- (a body not baked yet: no streak rather than a floating one)
+				end
+				spot = Vector3.new(spot.X * side, spot.Y, spot.Z)
 				local t = AnimeFX.windLine(root, spot, Vector3.yAxis, 0.5, 0.42, 0.8) :: Trail
 				table.insert(self.made, t)
 				table.insert(self.made, t.Attachment0 :: Attachment)

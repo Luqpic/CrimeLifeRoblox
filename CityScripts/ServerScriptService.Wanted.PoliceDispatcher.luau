@@ -23,6 +23,12 @@
 -- addSquadHold lets a robbery hold a participant's squad until its first wave.
 -- Out of a finished robbery (evict, 2026-12-03): officers left inside a building whose robbery ended come out at its
 -- ExitSpawn after the robbers and search where they are now.
+-- By car (2026-12-22 evening, developer: "When Polices appear, make them drive up to you with a police car, not spawned out
+-- of nowhere"; picker "All street police"): Traffic.PoliceCars registers itself as the carrier (setCarrier) and brings
+-- every squad officer and radio backup in a police car; they join the squad as they get out (stepOut), those still in a
+-- car count as alive (squad, cap) and a crewed car that sees the player counts as police seeing them. Leaving officers
+-- walk back to their car while it takes them (`ai.boarding`). The rings of spawn points below are only used with no
+-- carrier (unit tests, or the cars' script failed), and by sendBackup's caller inside a building no path leads into.
 -- start() is called by WantedRunner.
 local CollectionService = game:GetService("CollectionService")
 local PathfindingService = game:GetService("PathfindingService")
@@ -265,6 +271,15 @@ local alarmAnchor = {} -- [Player] = anchor position for that player's next spaw
 local lastSeen = {} -- [Player] = where an officer last saw them
 local leavingAi = setmetatable({}, { __mode = "k" }) -- [EnemyAI] = true while leaving: sees nobody for "seen"
 local nextTopUp = 0
+type Carrier = {
+	send: (player: Player, template: string, n: number, squad: boolean, onOut: ((any) -> ())?) -> boolean, -- a car with n officers sets off
+	aboard: (player: Player) -> (number, number), -- squad officers on their way to them: police, armed
+	total: () -> number, -- all squad officers in cars
+	sees: (player: Player, at: Vector3, range: number) -> boolean, -- a crewed car within range has them in sight
+}
+local carrier: Carrier? = nil
+local lastCar: { [Player]: number } = {} -- when a squad car last set off for them
+local REPLACE_WAIT = 15 -- s: one lost officer is replaced by a car of its own only this long after the last car
 local toppingUp = false
 -- Play-check aid, off by default: when true, every spawn is logged in _spawnLog (last 40).
 PoliceDispatcher.debug = false
@@ -327,7 +342,7 @@ local function spawnOfficer(templateName: string, position: Vector3, owner: Play
 	squads[owner][record] = true
 
 	if not PoliceDispatcher.debug then
-		return character
+		return character, record.ai
 	end
 	local ownerCharacter = owner.Character
 	table.insert(PoliceDispatcher._spawnLog, {
@@ -340,7 +355,7 @@ local function spawnOfficer(templateName: string, position: Vector3, owner: Play
 	if #PoliceDispatcher._spawnLog > 40 then
 		table.remove(PoliceDispatcher._spawnLog, 1)
 	end
-	return character
+	return character, record.ai
 end
 
 local function countLive(): number
@@ -350,7 +365,7 @@ local function countLive(): number
 			n += 1
 		end
 	end
-	return n
+	return n + (if carrier then carrier.total() else 0)
 end
 
 -- Seams for PoliceSpawnPoint_Test (final review 2026-11-17): count the searches, spawn nothing.
@@ -376,6 +391,39 @@ function PoliceDispatcher.spawnBackup(templateName: string, position: Vector3, s
 		backups[{ ai = ai }] = suspect
 	end
 	return character, ai
+end
+
+------------------------------------------------------------------------------------------------ by car
+-- Returns the one before it: a unit test puts that back (run from a server Script it shares the live cars' module).
+function PoliceDispatcher.setCarrier(c: Carrier?): Carrier?
+	local was = carrier
+	carrier = c
+	return was
+end
+
+-- An officer getting out of a police car, seated at `at`: into `suspect`'s squad, or as radio backup.
+function PoliceDispatcher.stepOut(templateName: string, at: CFrame, suspect: Player, squad: boolean): (Model?, any)
+	local character, ai
+	if squad then
+		character, ai = spawnOfficer(templateName, at.Position, suspect, false)
+	else
+		character, ai = PoliceDispatcher.spawnBackup(templateName, at.Position, suspect)
+	end
+	if character then
+		character:PivotTo(at)
+	end
+	return character, ai
+end
+
+-- `n` backup officers for `suspect` by car. False when none can be sent (no cars, no road to them, the car cap).
+-- `onOut(ai)`: called with each as they get out (a store robbery's wave: Heist.Services.HeistPolice).
+function PoliceDispatcher.sendBackup(templateName: string, n: number, suspect: Player, onOut: ((any) -> ())?): boolean
+	return carrier ~= nil and carrier.send(suspect, templateName, n, false, onOut)
+end
+
+-- Is this officer on its way out of it all (startLeaving)?
+function PoliceDispatcher.isLeaving(ai: any): boolean
+	return leavingAi[ai] == true
 end
 
 -- Heist police (2026-11-20): how many more police may be alive under POLICE_CAP (squads, loose and leaving count).
@@ -413,6 +461,21 @@ end
 -- (slow fill fix, 2026-11-17): a player off the navmesh (an interior, a roof) costs at most that many path
 -- computations per round and cannot starve the other squads, while cheap misses (sight, ground) cost none.
 function PoliceDispatcher._spawnRound(player: Player, n: number, anchor: Vector3?, police: number, armed: number)
+	if carrier then
+		-- by car: what is owed, plain police first, in as many cars as it takes (SquadPlan.loads)
+		police = math.clamp(police, 0, n)
+		armed = math.clamp(armed, 0, n - police)
+		local now = os.clock()
+		if police + armed == 1 and now - (lastCar[player] or 0) < REPLACE_WAIT then
+			return
+		end
+		for _, load in SquadPlan.loads(police, armed, player:GetAttribute("WantedStars") or 0) do
+			if carrier.send(player, load.template, load.n, true) then
+				lastCar[player] = now
+			end
+		end
+		return
+	end
 	local budget = { paths = Constants.SPAWN_PATH_BUDGET }
 	for _ = 1, n do
 		local root = rootOf(player)
@@ -454,6 +517,10 @@ local function topUp()
 					alive += 1
 				end
 			end
+			if carrier then
+				local police, armed = carrier.aboard(player)
+				alive += police + armed
+			end
 			inSquads += alive
 			local held = PoliceDispatcher.isHeld(player)
 			table.insert(requests, {
@@ -477,6 +544,11 @@ local function topUp()
 		alarmAnchor[player] = nil
 		if n > 0 then
 			local police, armed = SquadPlan.target(request.stars)
+			if carrier then
+				local policeIn, armedIn = carrier.aboard(player)
+				police -= policeIn
+				armed -= armedIn
+			end
 			for record in squads[player] or {} do
 				if isLive(record) then
 					if record.ai.character:GetAttribute("EnemyTemplate") == "Armed Police" then
@@ -616,6 +688,15 @@ local function believedPosition(player: Player, root: BasePart?): Vector3?
 	return lastSeen[player]
 end
 
+-- Where a police car sent for `player` drives: to them, or to the door of the building they rob when no path leads in.
+function PoliceDispatcher.callPosition(player: Player): Vector3?
+	local root = rootOf(player)
+	if not root then
+		return nil
+	end
+	return if WantedService.inActiveRobbery(player) then believedPosition(player, root) else root.Position
+end
+
 -- Patrols (2026-11-20): where the police believe a wanted player is (the squads' own rule), or nil.
 function PoliceDispatcher.believedPosition(player: Player): Vector3?
 	return if isWanted(player) then believedPosition(player, rootOf(player)) else nil
@@ -644,7 +725,7 @@ local function tick(now: number)
 				end
 			else
 				local believed = believedPosition(player, root)
-				if believed then
+				if believed and not record.ai.boarding then -- (not one getting back into its car: Traffic.PoliceCars)
 					record.ai.spawnPosition = believed -- a later patrol circles here, not the spawn point
 					record.ai:investigate(believed)
 				end
@@ -677,7 +758,8 @@ local function tick(now: number)
 	for record, since in leaving do
 		if not isLive(record) then
 			leaving[record] = nil
-		elseif now - since >= Constants.LEAVE_TIMEOUT or (now - since >= Constants.LEAVE_MIN and not seenByAnyPlayer(record.ai)) then
+		elseif now - since >= Constants.LEAVE_TIMEOUT
+			or (now - since >= Constants.LEAVE_MIN and not record.ai.boarding and not seenByAnyPlayer(record.ai)) then
 			leaving[record] = nil
 			record.ai:destroy()
 		end
@@ -716,7 +798,7 @@ function PoliceDispatcher.isSeen(player: Player, except: Instance?): boolean
 			return true
 		end
 	end
-	if Witnesses.guardSees(root.Position, range, except) then
+	if Witnesses.guardSees(root.Position, range, except) or (carrier and carrier.sees(player, root.Position, range)) then
 		lastSeen[player] = root.Position
 		return true
 	end
@@ -843,6 +925,7 @@ function PoliceDispatcher.start()
 	local function forgetPlayer(player)
 		alarmAnchor[player] = nil
 		lastSeen[player] = nil
+		lastCar[player] = nil
 		for _, ai in EnemyAI.getLive() do
 			if ai.provokedBy then
 				ai.provokedBy[player] = nil
@@ -852,6 +935,8 @@ function PoliceDispatcher.start()
 	WantedService.Changed:Connect(function(player, heat)
 		if heat <= 0 then
 			forgetPlayer(player)
+		elseif heat >= 1 and not squads[player] and not lastCar[player] then
+			nextTopUp = 0 -- newly wanted: the first car sets off now
 		end
 	end)
 	Players.PlayerRemoving:Connect(forgetPlayer)

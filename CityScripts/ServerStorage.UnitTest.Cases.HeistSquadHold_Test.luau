@@ -65,4 +65,36 @@ return function(t)
 		hold:Disconnect()
 		expect.equal(result, false)
 	end)
+
+	-- (2026-12-22 evening) the squad comes by car (Traffic.PoliceCars, setCarrier); the live cars are put back at the end
+	t.test("officers on the road count: a squad on its way is not sent twice, and nobody stands up out of nowhere", function()
+		local saved, robber = PoliceDispatcher._players, standIn("Robber")
+		local sent, onRoad = {}, 0
+		local carrier = PoliceDispatcher.setCarrier(nil)
+		local ok, err = pcall(function()
+			PoliceDispatcher._players = function() return { robber } end
+			PoliceDispatcher.setCarrier({
+				send = function(player, template, n, squad)
+					table.insert(sent, `{player.Name} {template} {n} {squad}`)
+					onRoad += n
+					return true
+				end,
+				aboard = function() return onRoad, 0 end,
+				total = function() return onRoad end,
+				sees = function() return false end,
+			})
+			local before = #Workspace:WaitForChild("Police"):GetChildren()
+			PoliceDispatcher._topUp()
+			PoliceDispatcher._topUp()
+			expect.equal(table.concat(sent, ", "), "Robber Police 3 true, Robber Police 3 true") -- (3 stars: six officers, once)
+			expect.equal(#Workspace.Police:GetChildren(), before)
+			onRoad = 5
+			PoliceDispatcher._topUp() -- (one lost straight after: not a car of its own yet)
+			expect.equal(#sent, 2)
+		end)
+		PoliceDispatcher._players = saved
+		PoliceDispatcher.setCarrier(carrier)
+		robber.Character:Destroy()
+		if not ok then error(err, 0) end
+	end)
 end

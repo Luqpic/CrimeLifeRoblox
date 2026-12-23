@@ -83,6 +83,7 @@ return function(t)
 	-- ring once. The searches and the spawns go through PoliceDispatcher's seams, both restored.
 	t.test("no valid spawn: one search per round (two with an alarm ring), whatever is owed", function()
 		local savedFind, savedSpawn = PoliceDispatcher._findSpawn, PoliceDispatcher._spawnOfficer
+		local carrier = PoliceDispatcher.setCarrier(nil) -- (on foot: the way without police cars)
 		local calls, spawned = 0, 0
 		PoliceDispatcher._spawnOfficer = function() spawned += 1 end
 		local model = Instance.new("Model")
@@ -110,6 +111,7 @@ return function(t)
 		end)
 		model:Destroy()
 		PoliceDispatcher._findSpawn, PoliceDispatcher._spawnOfficer = savedFind, savedSpawn
+		PoliceDispatcher.setCarrier(carrier)
 		expect.truthy(ok)
 		expect.equal(plain, 1)
 		expect.equal(alarm, 2)
@@ -120,6 +122,7 @@ return function(t)
 	-- Slow fill fix (2026-11-17): only path checks are budgeted, SPAWN_PATH_BUDGET per player per round.
 	t.test("a round spends at most SPAWN_PATH_BUDGET path checks; cheap misses spend none", function()
 		local saved = { PoliceDispatcher._cheapReason, PoliceDispatcher._reaches, PoliceDispatcher._spawnOfficer }
+		local carrier = PoliceDispatcher.setCarrier(nil)
 		local paths, spawned = 0, 0
 		PoliceDispatcher._spawnOfficer = function() spawned += 1 end
 		local model = Instance.new("Model")
@@ -155,6 +158,7 @@ return function(t)
 		end)
 		model:Destroy()
 		PoliceDispatcher._cheapReason, PoliceDispatcher._reaches, PoliceDispatcher._spawnOfficer = table.unpack(saved)
+		PoliceDispatcher.setCarrier(carrier)
 		expect.truthy(ok)
 		expect.equal(results.noPath[1], Constants.SPAWN_PATH_BUDGET)
 		expect.equal(results.noPath[2], 0)

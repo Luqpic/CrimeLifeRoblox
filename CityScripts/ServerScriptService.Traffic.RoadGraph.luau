@@ -431,6 +431,115 @@ function RoadGraph.route(g: Graph, from: Node, to: Node): { Vector3 }?
 	return line
 end
 
+-- The point of the roads nearest `pos` (flat; a road more than 12 studs over or under it counts 400 further): its edge,
+-- how far along the edge from its node a, and the point.
+function RoadGraph.nearestOn(g: Graph, pos: Vector3): (Edge, number, Vector3)
+	local best, bestAt, bestPoint, bestD = g.edges[1], 0, g.edges[1].pts[1], math.huge
+	for _, e in g.edges do
+		local along = 0
+		for i = 2, #e.pts do
+			local a, seg = e.pts[i - 1], e.pts[i] - e.pts[i - 1]
+			local f = flat(seg)
+			local t = if f.Magnitude > 1e-3 then math.clamp(flat(pos - a):Dot(f) / f:Dot(f), 0, 1) else 0
+			local p = a + seg * t
+			local d = flat(p - pos).Magnitude + (if math.abs(p.Y - pos.Y) > 12 then 400 else 0)
+			if d < bestD then
+				best, bestAt, bestPoint, bestD = e, along + seg.Magnitude * t, p, d
+			end
+			along += seg.Magnitude
+		end
+	end
+	return best, bestAt, bestPoint
+end
+
+-- Edge `e`'s line from `d0` to `d1` studs along it (either way round), both ends included.
+local function slice(e: Edge, d0: number, d1: number): { Vector3 }
+	local out = { (RoadGraph.pointAt(e, math.min(d0, d1))) }
+	local along = 0
+	for i = 2, #e.pts - 1 do
+		along += (e.pts[i] - e.pts[i - 1]).Magnitude
+		if along > math.min(d0, d1) and along < math.max(d0, d1) then
+			table.insert(out, e.pts[i])
+		end
+	end
+	table.insert(out, (RoadGraph.pointAt(e, math.max(d0, d1))))
+	if d0 > d1 then
+		local back = {}
+		for i = #out, 1, -1 do
+			table.insert(back, out[i])
+		end
+		return back
+	end
+	return out
+end
+
+-- The centre line between any two places, each joined to the roads where it is nearest them, along the shortest roads,
+-- and its length; nil when no road joins them. `facing`: a start back the way it came counts TURN_BACK studs longer.
+-- (2026-12-22 evening, police cars pulling up beside someone: `route` only runs from junction to junction.)
+RoadGraph.TURN_BACK = 90
+function RoadGraph.path(g: Graph, from: Vector3, to: Vector3, facing: Vector3?): ({ Vector3 }?, number)
+	local ea, da = RoadGraph.nearestOn(g, from)
+	local eb, db = RoadGraph.nearestOn(g, to)
+	local function back(e: Edge, d: number, towardB: boolean): number
+		if not facing then
+			return 0
+		end
+		local _, dir = RoadGraph.pointAt(e, d)
+		return if flat(dir * (if towardB then 1 else -1)):Dot(flat(facing)) < 0 then RoadGraph.TURN_BACK else 0
+	end
+	local best, bestLine = math.huge, nil :: { Vector3 }?
+	local bestLen = 0
+	if ea == eb then
+		best, bestLine, bestLen = math.abs(db - da) + back(ea, da, db > da), slice(ea, da, db), math.abs(db - da)
+	end
+	for _, first in { ea.a, ea.b } do
+		local toFirst = if first == ea.a then da else ea.len - da
+		local dist = RoadGraph.distances(g, g.nodes[first])
+		for _, last in { eb.a, eb.b } do
+			local fromLast = if last == eb.a then db else eb.len - db
+			local mid = dist[last]
+			if not mid then
+				continue
+			end
+			local len = toFirst + mid + fromLast
+			local cost = len + back(ea, da, first == ea.b)
+			if cost < best then
+				local line = slice(ea, da, if first == ea.a then 0 else ea.len)
+				for _, p in RoadGraph.route(g, g.nodes[first], g.nodes[last]) or {} do
+					table.insert(line, p)
+				end
+				for _, p in slice(eb, if last == eb.a then 0 else eb.len, db) do
+					table.insert(line, p)
+				end
+				best, bestLine, bestLen = cost, line, len
+			end
+		end
+	end
+	return bestLine, bestLen
+end
+
+-- `line` without its first `a` and last `b` studs.
+function RoadGraph.cut(line: { Vector3 }, a: number, b: number): { Vector3 }
+	local len = 0
+	for i = 2, #line do
+		len += (line[i] - line[i - 1]).Magnitude
+	end
+	return slice({ id = 0, a = 0, b = 0, len = len, pts = line, curved = false }, math.min(a, len), math.clamp(len - b, math.min(a, len), len))
+end
+
+-- How far it is by road to `to` from any spot on the roads (an edge and how far along it), worked out once for them all.
+function RoadGraph.lengths(g: Graph, to: Vector3): (Edge, number) -> number
+	local eb, db = RoadGraph.nearestOn(g, to)
+	local fromA, fromB = RoadGraph.distances(g, g.nodes[eb.a]), RoadGraph.distances(g, g.nodes[eb.b])
+	return function(e: Edge, d: number): number
+		local best = if e == eb then math.abs(d - db) else math.huge
+		for node, off in { [e.a] = d, [e.b] = e.len - d } do
+			best = math.min(best, off + math.min((fromA[node] or math.huge) + db, (fromB[node] or math.huge) + eb.len - db))
+		end
+		return best
+	end
+end
+
 -- The city's graph from the place's own folders.
 function RoadGraph.fromMap(): Graph
 	local roads = workspace:WaitForChild("Map"):WaitForChild("City"):WaitForChild("Roads")

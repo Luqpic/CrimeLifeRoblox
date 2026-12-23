@@ -69,4 +69,34 @@ return function(t)
 			error(err, 0)
 		end
 	end)
+
+	t.test("an owned car has three times its body's health, any other its own (2026-12-22 evening)", function()
+		local Catalog = require(game:GetService("ReplicatedStorage").Vehicles.Catalog) :: any
+		expect.equal(Catalog.OWNED_HEALTH, 3)
+		local own, tough = car(Vector3.new(6100, 600, 6000), "PlayerCar"), car(Vector3.new(6200, 600, 6000), "PlayerCar")
+		tough:SetAttribute("BaseHealth", 200)
+		CarHealth.setup(own)
+		local plain = own:GetAttribute("MaxHealth")
+		CarHealth.setup(own, Catalog.OWNED_HEALTH)
+		CarHealth.setup(tough, Catalog.OWNED_HEALTH)
+		local max, health, toughMax = own:GetAttribute("MaxHealth"), own:GetAttribute("Health"), tough:GetAttribute("MaxHealth")
+		own:Destroy()
+		tough:Destroy()
+		expect.equal(plain, Catalog.CAR_HEALTH)
+		expect.equal(max, 3 * Catalog.CAR_HEALTH)
+		expect.equal(health, max)
+		expect.equal(toughMax, 600)
+	end)
+
+	t.test("every car knows where its boost strips start on the paint (Art/Cars/bake_strips.luau)", function()
+		for _, rig in game:GetService("ReplicatedStorage").Vehicles.Cars:GetChildren() do
+			local chassis = rig:FindFirstChild("Chassis")
+			for _, name in { "StripDoor", "StripTail" } do
+				local at = rig:GetAttribute(name)
+				if not (chassis and typeof(at) == "Vector3" and math.abs(at.X) < chassis.Size.X and math.abs(at.Z) < chassis.Size.Z) then
+					error(`{rig.Name} {name} {at}`, 0)
+				end
+			end
+		end
+	end)
 end

@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, ui, notifications]
-updated: 2026-12-01
+updated: 2026-12-23
 sources: ["CrimeLifeRoblox/FPSSystem/Cosmetics/NotificationController.luau", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Quest-Feedback-NPC-Polish.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Figma-UI-Bugfix-Pass.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Figma-UI-Bugfix-Pass-5.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/Notification-Card-Fix-And-Weapon-HUD-Move.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/Notification-Queue-While-Panel-Open.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/Notification-Blank-Card-ZIndexBehavior.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Kill-Toast-XP-Line-Gun-Icons-Leveling-Icons.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Kill-Toast-Title-Buy-To-Equip-Knife-Backstab.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Criminal-Ranks-Overhead-Health-Icons-Toast-Icons.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Global-Notifications-And-Location-Status-Billboards.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/UI-Bug-Fixes-Notification-HUD-Lockpick-Titles.md", ".superpowers/sdd/2026-11-18-open-items-pass/task-6-report.md", ".superpowers/sdd/2026-11-18-open-items-pass/progress.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -31,7 +31,7 @@ Toast cards for gains and events: quest completion, Spraypaint gains, and the ki
 - Same rules as every card: at most 3 on screen (`MAX_VISIBLE`), queued while a panel or puzzle is open. Measured at 1100 x 679: a real Gas2Go alarm card arrived 1.16 s after the heist start at (800, 533), 280 x 64; 5 heist cards plus a city toast show at most 3, x >= 800, y 513..597 (before: up to y -137, over the star meter, the duffel and the level-up popup).
 - A message that wraps grows the card by its extra height, measured with `GetTextBoundsAsync` (RichText on, the label's real width after any icon); the accent edge and a detail line follow; a failed measure grows nothing. Long names wrap one more line (heist cards 72 tall).
 - `UiButtonEffects` lost its two `HeistNotificationGui` references; the stack's own panel-open queue holds cards while a modal is up.
-- Open: on a phone (844 x 390, computed) the heist toast and the bottom-right stack overlap at x 544..632 when both show; only the 3 newest heist cards show in a burst; `GetTextBoundsAsync` yields in `displayNow`, so same-frame cards may stack out of order ([[Open Items]]).
+- Open: only the 3 newest heist cards show in a burst; `GetTextBoundsAsync` yields in `displayNow`, so same-frame cards may stack out of order ([[Open Items]]).
 
 ## Admin announcements (2026-11-20)
 `NotificationClient` also listens to `ReplicatedStorage.AdminAnnounce` and shows the already-filtered, RichText-escaped text as a card titled "ADMIN" through `NotificationController.show(text, "ADMIN")`, the city's one notification style. Measured: the card appeared 0.12 s after the call, message label 240 x 18 at (820, 567); a long announcement wrapped to a 280 x 72 card ([[Admin Panel]]).
@@ -75,3 +75,6 @@ The card's badge shows the first icon as a 34 px logo on SquareNavy (a second ic
 `NotificationGui.DisplayOrder` 200 (30 sat under the crate screen, its stage, the effect layers, and tied with the garage). The crate's NOT ENOUGH CASH passes how much more. [[2026-12-01 Inner Frames Cash Icons Rarity Radar NPC Bars Gun Swap]]
 
 See [[Batch Log]].
+
+## Clear of the robbery message and the gun (2026-12-23)
+`HudLayout.toasts()` returns the slot and a scale. On touch with a gun out the stack moves left of the gun's buttons, under the robbery message, at 0.8. [[70 Batches/2026-12-23 Smoke Fade Boost Strips Tougher Cars Police Drive Up|2026-12-23 Smoke Fade Boost Strips Tougher Cars Police Drive Up]]

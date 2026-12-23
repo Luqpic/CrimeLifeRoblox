@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, vehicles, traffic, police, npc-ai, physics]
-updated: 2026-12-22
+updated: 2026-12-23
 sources: ["70 Batches/2026-12-04 Driving Feel Traffic Police Cars Ragdoll Civilians.md", "Studio: ServerScriptService.Traffic.*"]
 ---
 
@@ -76,3 +76,11 @@ An officer getting out of a chase car opens the driver's door and leaves it open
 
 ## Gunners smash their window (2026-12-22)
 - `PoliceCars.lean` uses `DriveByServer.npc`, as the crew do: the window breaks, then the gunner leans and fires. [[70 Batches/2026-12-22 Cabin Fit Drive By Shooting Effects Hurt Surroundings|2026-12-22 Cabin Fit Drive By Shooting Effects Hurt Surroundings]]
+
+## Every street officer by car (2026-12-23)
+- `PoliceDispatcher.setCarrier({ send, aboard, total, sees })`: `PoliceCars` registers itself; the dispatcher asks it for a car instead of standing an officer up. Without a carrier the old way on foot still works (the unit tests use it). `setCarrier` returns the one before it: a test must put it back.
+- `SquadPlan.loads(police, armed, stars)`: who sits in which car (`CAR_CREW` 2, from 3 stars 4). Officers aboard count toward the squad.
+- The way there: `roadSpawn` out of sight, `RoadGraph.path`, `toKerb` (`KERB` 15 studs from the centre line, `KEEP_OFF` 13 from the player, `CAR_GAP` 21 between cars), then `SeatHop.npcOut` one by one.
+- Back in: `walkBack` holds their thinking (`moveLockUntil`), `SeatHop.npcEnter`, then `depart` or the chase. `callOff` when the car is wrecked, stolen or tipped.
+- On the road: a car behind another slows and passes on the free side (`u.side`, plus or minus 12). `besideThem` counts parked cars with their crew out against `CARS_AT`. `groundBetween` refuses a straight line over a plot with no floor; `FALLEN` -30 removes a car that fell.
+- `SeatHop` holds the door code for police and crew (`npcEnter`, `npcOut`, `groundBeside`). [[70 Batches/2026-12-23 Smoke Fade Boost Strips Tougher Cars Police Drive Up|2026-12-23 Smoke Fade Boost Strips Tougher Cars Police Drive Up]]

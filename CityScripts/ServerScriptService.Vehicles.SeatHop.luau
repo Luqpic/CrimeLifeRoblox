@@ -20,9 +20,11 @@
 -- (turned along the car, the roof edge, the inner leg in, the duck, sat, the outer leg in) and CarLeave<side> (the outer
 -- leg out, the push up and out, standing beside the door facing along the car), then DoorClose<side> swings it shut
 -- (DoorBeat "close", the door at CLOSE_AT); the root follows Vehicles.CarEntry's path. A seat with no door keeps the hop.
+-- Bodies the server owns (the crew, police officers) go the same way: SeatHop.npcEnter / npcOut.
 -- SeatHop.boarding[player] is the seat they are getting into (CrewService's crew board with them); SeatHop.carry moves a
 -- body the server owns (a crew member, a pulled-out driver) along such a path.
 local PhysicsService = game:GetService("PhysicsService")
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
@@ -351,6 +353,130 @@ function SeatHop.carry(character: Model, t: number, path: (number) -> CFrame, do
 			end
 		end
 	end)
+end
+
+------------------------------------------------------------------------------------------------ a body the server owns
+-- (2026-12-22 evening: Crew.CrewService's way in and out, moved here so Traffic.PoliceCars' officers use the same)
+
+-- Standing height over the ground beside `car` under `at` (people and NPC cars not counted), or nil.
+local groundParams = RaycastParams.new()
+groundParams.FilterType = Enum.RaycastFilterType.Exclude
+groundParams.RespectCanCollide = true
+function SeatHop.groundBeside(car: Instance, at: Vector3): Vector3?
+	local ignore: { Instance } = { car }
+	for _, name in { "Enemies", "Police", "Civilians", "Traffic", "PoliceCars" } do
+		local f = workspace:FindFirstChild(name)
+		if f then
+			table.insert(ignore, f)
+		end
+	end
+	for _, p in Players:GetPlayers() do
+		if p.Character then
+			table.insert(ignore, p.Character)
+		end
+	end
+	groundParams.FilterDescendantsInstances = ignore
+	local hit = workspace:Raycast(at + Vector3.new(0, 4, 0), Vector3.new(0, -34, 0), groundParams)
+	return if hit then hit.Position + Vector3.new(0, 3, 0) else nil
+end
+
+function SeatHop.playClip(animator: Animator, id: string?, priority: Enum.AnimationPriority, looped: boolean?): AnimationTrack?
+	if not id or id == "" then
+		return nil
+	end
+	local anim = Instance.new("Animation")
+	anim.AnimationId = id
+	local ok, track = pcall(animator.LoadAnimation, animator, anim)
+	if not ok then
+		return nil
+	end
+	track.Priority = priority
+	track.Looped = looped == true
+	track:Play(0.1)
+	return track
+end
+
+-- `ai` (an EnemyAI body) stood at `seat`'s door: the door swung open, CarEnter<side> while it is carried along
+-- Vehicles.CarEntry's path onto the seat. Yields until it is there; false when the seat, the car or the body went.
+function SeatHop.npcEnter(ai: any, seat: BasePart): boolean
+	local car, side, door = SeatHop.wayIn(seat)
+	local chassis = car and car:FindFirstChild("Chassis") :: BasePart?
+	local animator = ai.humanoid:FindFirstChildOfClass("Animator")
+	if not (car and side and door and chassis and animator) then
+		return false
+	end
+	-- (the rest of the way to the stand spot set at once: a walk that took too long, or the car rolling off)
+	local stand = chassis.CFrame * SeatHop.standAt(chassis, door, side)
+	local at = SeatHop.groundBeside(car, stand.Position) or (stand.Position + Vector3.new(0, 3, 0))
+	local fromRel = chassis.CFrame:ToObjectSpace(CFrame.new(at) * stand.Rotation)
+	SeatHop.swingDoor(car, side, true)
+	ai.moveLockUntil = os.clock() + CarEntry.ENTER + 1
+	local enter = SeatHop.playClip(animator, Catalog.SEAT_CLIPS["CarEnter" .. SeatHop.sideOf(side)], Enum.AnimationPriority.Action4)
+	local done = false
+	SeatHop.carry(ai.character, CarEntry.ENTER, function(e)
+		return CarEntry.enter(chassis.CFrame * fromRel, seat, e)
+	end, function()
+		done = true
+	end)
+	while not done and not ai.destroyed and ai.character.Parent do
+		task.wait()
+	end
+	if enter then
+		task.delay(0.15, function()
+			enter:Stop(0.3) -- (into the seated pose and the sit loop)
+		end)
+	end
+	-- (the seat may have taken it already: a Seat sits a body that touches it, and the carry ends on it. 2026-12-22 Play
+	-- check: counted as a failed way in, a crew member sat on unknown to the crew, then boarded again welded in, flinging
+	-- the car)
+	local occupant = (seat :: any).Occupant
+	return not ai.destroyed and (occupant == nil or occupant == ai.humanoid) and seat:IsDescendantOf(workspace)
+end
+
+-- `ai` out of `seat` (its weld already off) through the door: pushed open from the seat (DoorPush), CarLeave while it is
+-- carried out to standing beside it facing along the car, DoorClose behind it (not with `leaveOpen`: the police).
+-- `standing` is called as it leaves the seat (stop the seated loops), `done` once it stands outside. False (nothing
+-- done) when the seat has no way out through a door.
+function SeatHop.npcOut(ai: any, seat: BasePart, standing: () -> (), done: () -> (), leaveOpen: boolean?): boolean
+	local car, doorSide, door, via = SeatHop.wayIn(seat)
+	local chassis = car and car:FindFirstChild("Chassis") :: BasePart?
+	local animator = ai.humanoid:FindFirstChildOfClass("Animator")
+	if not (car and doorSide and door and chassis and animator) then
+		return false
+	end
+	local side = SeatHop.sideOf(doorSide)
+	local seatedRel = chassis.CFrame:ToObjectSpace(CarEntry.seated(seat))
+	local out = chassis.CFrame * SeatHop.outAt(chassis, seat, door, doorSide, via)
+	local at = SeatHop.groundBeside(car, out.Position) or (out.Position + Vector3.new(0, 1, 0))
+	local landRel = chassis.CFrame:ToObjectSpace(CFrame.new(at) * out.Rotation)
+	ai.moveLockUntil = os.clock() + SeatHop.PUSH + CarEntry.LEAVE + 0.6
+	SeatHop.playClip(animator, Catalog.SEAT_CLIPS["DoorPush" .. side], Enum.AnimationPriority.Action4)
+	SeatHop.swingDoor(car, doorSide, true, SeatHop.PUSH_AT)
+	task.delay(SeatHop.PUSH, function()
+		standing()
+		if not ai.destroyed then
+			SeatHop.playClip(animator, Catalog.SEAT_CLIPS["CarLeave" .. side], Enum.AnimationPriority.Action4)
+		end
+	end)
+	SeatHop.carry(ai.character, SeatHop.PUSH + CarEntry.LEAVE, function(e)
+		local from = chassis.CFrame * seatedRel
+		if e < SeatHop.PUSH then
+			return from
+		end
+		return CarEntry.leave(from, chassis.CFrame * landRel, e - SeatHop.PUSH)
+	end, function()
+		if not leaveOpen then
+			if not ai.destroyed then
+				SeatHop.playClip(animator, Catalog.SEAT_CLIPS["DoorClose" .. side], Enum.AnimationPriority.Action4)
+				ai.moveLockUntil = os.clock() + 0.3
+			end
+			SeatHop.swingDoor(car, doorSide, false, CarEntry.CLOSE_AT)
+		else
+			ai.moveLockUntil = os.clock()
+		end
+		done()
+	end)
+	return true
 end
 
 return SeatHop

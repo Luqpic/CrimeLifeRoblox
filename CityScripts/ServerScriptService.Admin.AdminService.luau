@@ -16,6 +16,12 @@ do
 	for _, name in { "AdminHudGui", "AdminPanelGui" } do
 		local gui = StarterGui:FindFirstChild(name)
 		if folder and gui and gui:IsA("ScreenGui") then
+			-- (its Edit-only inset goes here: EditPreviewSweep may run after this and never see it, and ADMIN then sat a row
+			-- too low, 2026-12-22 evening)
+			local inset = gui:FindFirstChild("TopbarEditInset")
+			if inset then
+				inset:Destroy()
+			end
 			gui.Enabled = true
 			gui.Parent = folder
 		end
