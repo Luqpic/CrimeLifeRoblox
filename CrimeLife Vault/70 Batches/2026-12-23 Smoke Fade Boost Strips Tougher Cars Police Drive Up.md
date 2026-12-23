@@ -35,6 +35,7 @@ Five things ([[90 Reference/Original Prompts/Tycoon/2026-12-22 Explosion 2D Smok
 - Two chase cars fell through the world over plots with no floor: a car checks the ground before it drives straight at someone.
 - A stolen or wrecked police car left its officers trying to board it: they are called off. The people thrown out of a stolen car stand beside their own seat.
 - ADMIN sat one row too low at start (a race with the Edit-only inset).
+- In Edit ADMIN still sat beside GARAGE after the declutter batch; moved to its place in the one column, as in Play (`StarterGui.AdminHudGui.AdminButton`).
 - Three police tests worked on the live police cars when run from a server Script (2 of them failed there, and one unhooked the cars): `setCarrier` returns the one before it and the tests put it back.
 
 ## Decisions
