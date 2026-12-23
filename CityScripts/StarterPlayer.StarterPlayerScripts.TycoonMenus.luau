@@ -288,9 +288,9 @@ local function openBuild(at: string?)
 	local target = rows[at or Economy.offers(Shop.owned(plot), Shop.run())[1] or "GoBigger"]
 	-- (kept on it while the window pops open: a CanvasPosition is in pixels and does not grow with the window)
 	task.spawn(function()
-		local until_ = os.clock() + 0.45
-		while target and os.clock() < until_ and build.shown() do
-			RunService.Heartbeat:Wait()
+		local spent = 0 -- (frames, not the clock: the first opening builds every row, and one long frame would use it all up)
+		while target and spent < 0.6 and build.shown() do
+			spent += math.min(RunService.Heartbeat:Wait(), 1 / 30)
 			local k = math.max(list.AbsoluteSize.X / (640 - 40), 0.05)
 			list.CanvasPosition = Vector2.new(0, math.max(0, target.card.AbsolutePosition.Y - list.AbsolutePosition.Y + list.CanvasPosition.Y - 60 * k))
 		end

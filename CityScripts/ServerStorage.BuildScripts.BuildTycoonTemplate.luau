@@ -477,7 +477,15 @@ return function(): Model
 	purchases.Name = "Purchases"
 	purchases.Parent = top
 
-	local m = buy(purchases, "PowerPress", 250, 36.6, function(p) press(p, 250, 43, 7.4, 6.4, 9, RED, 4.2) end)
+	local m = buy(purchases, "PowerPress", 250, 36.6, function(p)
+		press(p, 250, 43, 7.4, 6.4, 9, RED, 4.2)
+		-- the worker's panel on the near post: a button to slam and a valve wheel to crank (TycoonPress's hands go there)
+		box(p, "Panel", 245.95, 246.3, 3.4, 5.3, 41.5, 44.5, DARK, M.Metal)
+		tube(p, "ButtonRing", 245.9, 4.3, 43.25, 0.43, 0.1, "x", AMBER)
+		tube(p, "Button", 245.77, 4.3, 43.25, 0.32, 0.36, "x", RGB(236, 58, 52))
+		tube(p, "WheelHub", 245.8, 4.3, 42.28, 0.12, 0.3, "x", STEEL, M.Metal)
+		tube(p, "Wheel", 245.62, 4.3, 42.28, 0.42, 0.12, "x", PALE, M.Metal)
+	end)
 	marker(m, "Spot_1", 244, 43, -90)
 
 	for i, x in { 180, 190, 200, 210, 220, 230 } do
@@ -501,6 +509,7 @@ return function(): Model
 			s.CanCollide = false
 		end
 		box(p, "Mat", 228.6, 235.4, 0, 0.37, 68.4, 72, AMBER).CastShadow = false
+		box(p, "LowCrate", 230.9, 233.1, 0.3, 1.24, 68.05, 69.5, RGB(128, 82, 48), M.WoodPlanks) -- (TycoonLoad sets its crate on it)
 	end)
 	marker(m, "Spot_1", 232, 70, 0)
 
@@ -533,6 +542,8 @@ return function(): Model
 			tube(p, "Tap", x, 4.6, 44, 0.25, 1.4, "y", GOLD, M.Metal)
 			box(p, "TapHead", x - 0.8, x + 0.8, 5.3, 5.8, 43.7, 44.3, GOLD, M.Metal)
 		end
+		local glass = tube(p, "Glass", 72.32, 4.25, 43.75, 0.22, 0.7, "y", RGB(255, 190, 90), M.Glass) -- (the shaker is poured into it)
+		glass.Transparency = 0.25
 	end)
 	marker(m, "Spot_1", 72, 41.4, 180)
 
@@ -561,7 +572,7 @@ return function(): Model
 		box(p, "Table", 208.5, 221.5, 2.6, 3.1, 63, 66.6, STEEL, M.Metal)
 		for _, x in { 209, 220 } do box(p, "Leg", x, x + 1, 0.3, 2.6, 63.4, 66.2, DARK, M.Metal) end
 		for i, c in { RGB(206, 52, 46), RGB(58, 150, 88), RGB(58, 110, 178) } do
-			local x = 209 + (i - 1) * 4.4
+			local x = 209.8 + (i - 1) * 3.6 -- (the side tubs where the sorter's arm ends)
 			box(p, "Tub", x, x + 3.2, 3.1, 4.5, 63.6, 66, c)
 			local s = box(p, "Scrap", x + 0.5, x + 2.7, 4.5, 4.9, 64, 65.6, RGB(120, 130, 142), M.CorrodedMetal)
 			s.CanCollide = false

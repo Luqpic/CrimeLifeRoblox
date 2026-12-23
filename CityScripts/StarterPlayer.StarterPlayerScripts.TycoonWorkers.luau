@@ -24,14 +24,21 @@ local playerGui = player:WaitForChild("PlayerGui")
 local tycoons = workspace:WaitForChild("Tycoons")
 
 local SHOWN, RANGE = 12, 130 -- people at once; studs from the camera
--- what each post does over the member's own idle
-local WORK = { PowerPress = "CrimeATMLoop", LoaderSpot = "CarryBox", BarCounter = "CrimeRegisterLoop", SorterSpot = "CrimeRegisterLoop", RadioDesk = "CrimeType" } :: { [string]: string }
+-- what each post does over the member's own idle (clips made for these very tables), and the step (right, ahead) from the
+-- marker that puts what they reach for under their hands
+local POST = {
+	PowerPress = { clip = "TycoonPress", right = 0, ahead = -0.5 },
+	LoaderSpot = { clip = "TycoonLoad", right = 0, ahead = -0.3 },
+	BarCounter = { clip = "TycoonBar", right = 0, ahead = 0 },
+	SorterSpot = { clip = "TycoonSort", right = 0, ahead = 1.6 },
+	RadioDesk = { clip = "TycoonRadio", right = 0.45, ahead = 1.4 },
+} :: { [string]: { clip: string, right: number, ahead: number } }
 
 local folder = Instance.new("Folder")
 folder.Name = "TycoonPeople"
 folder.Parent = workspace
 
-type Actor = { key: string, model: Model, tag: BillboardGui?, at: Vector3 }
+type Actor = { key: string, model: Model, tag: BillboardGui?, at: Vector3, tick: (() -> ())? }
 local actors: { [string]: Actor } = {} -- "<plot>/<post>"
 local arriving: { [string]: boolean } = {} -- plots whose first recruit is on the way
 
@@ -164,6 +171,49 @@ local function crateFor(model: Model)
 	end
 end
 
+-- What they hold: the shaker and a glass, the radio's mic, the thing being sorted.
+local function held(model: Model, hand: string, name: string, size: Vector3, offset: CFrame, color: Color3, material: Enum.Material, shape: Enum.PartType?): BasePart?
+	local palm = model:FindFirstChild(hand)
+	if not (palm and palm:IsA("BasePart")) then
+		return nil
+	end
+	local p = Instance.new("Part")
+	p.Name = name
+	p.Shape = shape or Enum.PartType.Block
+	p.Size, p.Color, p.Material = size, color, material
+	p.CanCollide, p.CanQuery, p.CanTouch, p.Massless = false, false, false, true
+	p.CFrame = palm.CFrame * offset
+	local weld = Instance.new("WeldConstraint")
+	weld.Part0, weld.Part1, weld.Parent = palm, p, p
+	p.Parent = model
+	return p
+end
+-- The props of a post; a function to call each frame when one comes and goes with the clip.
+local function dressPost(model: Model, post: string, work: AnimationTrack?): (() -> ())?
+	local flat = CFrame.Angles(0, 0, math.rad(90)) -- a cylinder's length along the forearm
+	if post == "LoaderSpot" then
+		crateFor(model)
+	elseif post == "BarCounter" then
+		held(model, "RightHand", "Shaker", Vector3.new(1, 0.52, 0.52), CFrame.new(0, -0.62, 0) * flat, Color3.fromRGB(206, 212, 222), Enum.Material.Metal, Enum.PartType.Cylinder)
+	elseif post == "RadioDesk" then
+		held(model, "RightHand", "Mic", Vector3.new(0.4, 0.62, 0.34), CFrame.new(0, -0.42, -0.1), Color3.fromRGB(34, 38, 52), Enum.Material.SmoothPlastic)
+	elseif post == "SorterSpot" and work then
+		local right = held(model, "RightHand", "Loot", Vector3.new(0.75, 0.3, 0.42), CFrame.new(0, -0.32, 0), Color3.fromRGB(255, 200, 60), Enum.Material.Metal)
+		local left = held(model, "LeftHand", "Loot", Vector3.new(0.46, 0.46, 0.46), CFrame.new(0, -0.34, 0), Color3.fromRGB(196, 44, 62), Enum.Material.SmoothPlastic)
+		-- picked up at frame 6 of its half, let go at 33 (a half is 48 frames, the right hand first)
+		return function()
+			local f = work.TimePosition * 30
+			if right then
+				right.Transparency = if f > 6 and f < 33 then 0 else 1
+			end
+			if left then
+				left.Transparency = if f > 54 and f < 81 then 0 else 1
+			end
+		end
+	end
+	return nil
+end
+
 type Wish = { id: string, key: string, post: string, cf: CFrame, d: number, owner: number }
 
 local function stand(wish: Wish): Actor?
@@ -204,7 +254,8 @@ local function stand(wish: Wish): Actor?
 		model:SetAttribute("Faction", "Crew")
 		model:SetAttribute("CrewOwner", wish.owner)
 	end
-	model:PivotTo(wish.cf * CFrame.new(0, -0.5, 0) * lift)
+	local place = POST[wish.post]
+	model:PivotTo(wish.cf * CFrame.new(place.right, -0.5, -place.ahead) * lift)
 	model.Parent = folder
 	local idle = CrewConfig.idleAnimation(if empty then "Rookie" else wish.key)
 	local rest = idle and load(model, idle, Enum.AnimationPriority.Idle)
@@ -212,21 +263,26 @@ local function stand(wish: Wish): Actor?
 		rest:Play(0)
 	end
 	local buy = Catalog.byId[wish.post]
-	local tag
+	local tag, tick
 	if empty then
 		tag = plate(model, `? {string.upper(buy.job or "WORKER")} NEEDED`, 1.6, 32, Color3.fromRGB(90, 60, 20))
 	else
-		if wish.post == "LoaderSpot" then
-			crateFor(model)
-		end
-		local work = load(model, Clips.ids[WORK[wish.post] or "CrimeATMLoop"], Enum.AnimationPriority.Action)
+		local work = load(model, Clips.ids[place.clip], Enum.AnimationPriority.Action)
 		if work then
 			work:Play(0.2)
 		end
+		tick = dressPost(model, wish.post, work)
 		tag = plate(model, `{string.upper(CrewConfig.byKey[wish.key].name)}  {string.upper(buy.job or "")}`, 1.6, 32, Color3.fromRGB(26, 32, 70))
 	end
-	return { key = wish.key, model = model, tag = tag, at = wish.cf.Position }
+	return { key = wish.key, model = model, tag = tag, at = wish.cf.Position, tick = tick }
 end
+RunService.Heartbeat:Connect(function()
+	for _, actor in actors do
+		if actor.tick then
+			actor.tick()
+		end
+	end
+end)
 
 local function refresh()
 	local camera = workspace.CurrentCamera
@@ -275,7 +331,8 @@ local function refresh()
 	end
 	for id, actor in actors do
 		local wish = keep[id]
-		if not wish or wish.key ~= actor.key or not actor.model.Parent then
+		-- (moved: whoever was put down while the bought machine was still dropping in stood 7 studs up for good)
+		if not wish or wish.key ~= actor.key or not actor.model.Parent or (wish.cf.Position - actor.at).Magnitude > 0.05 then
 			remove(id)
 		end
 	end
@@ -439,7 +496,7 @@ local function entrance(plot: Instance, key: string)
 	local function plan(x: number, z: number): Vector3
 		return (frame * CFrame.new(x - 180.5, 0.3, z - 150)).Position
 	end
-	local route = { plan(272, 25.5), plan(264, 32.8), plan(247, 34), plan(244, 43) }
+	local route = { plan(272, 25.5), plan(264, 32.8), plan(247, 34), plan(243.5, 43) }
 	task.spawn(function()
 		task.wait(0.7)
 		run(4.2, function(t) return 1 - smooth(t) end)

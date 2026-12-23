@@ -415,6 +415,16 @@ local function fly(part: BasePart, to: Vector3, seconds: number, arc: number)
 	end
 end
 
+-- hands on a part: turned to it, or the pull goes the wrong way
+game:GetService("ProximityPromptService").PromptTriggered:Connect(function(prompt)
+	local part, root = prompt.Parent, player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+	if (prompt.ActionText == "RIP IT OFF" or prompt.ActionText == "GRAB SCRAP") and part and part:IsA("BasePart") and root and root:IsA("BasePart") then
+		local to = (part.Position - root.Position) * Vector3.new(1, 0, 1)
+		if to.Magnitude > 0.5 then
+			root.CFrame = CFrame.lookAlong(root.Position, to.Unit)
+		end
+	end
+end)
 function beats.rip(_: string, where: Vector3)
 	sound("MetalClang", where, 0.7, 110, 0.9)
 	burst(where, "sparks", 14)

@@ -114,6 +114,13 @@ Clips.ids = {
 	CrewThrow = "rbxassetid://79885944182341", -- Blaze: a left overarm throw, released at 0.4 s (upper body)
 	CrewDash = "rbxassetid://95193932749725", -- Viper: a low gather, a long left palm strike at 0.27 s (upper body)
 	CrewSlam = "rbxassetid://105913049146035", -- Titan: fists overhead, a squat slam, impact at 0.43 s (full body)
+	-- the tycoon (2026-12-23, Blender/_skill/CrimeLife/Civilians/tycoon_clips.py; TycoonWorkers POST, ScrapService)
+	TycoonPress = "rbxassetid://114520752410565", -- cranks a valve wheel, slams the big button, looks up at the ram (loop, 3 s)
+	TycoonBar = "rbxassetid://91884969470127", -- the shaker shaken hard, a high pour, a flourish (loop, 3.2 s)
+	TycoonSort = "rbxassetid://137143298775614", -- out of the middle tub, held up, tossed right, then left (loop, 3.2 s)
+	TycoonRadio = "rbxassetid://80006587327687", -- talks into the mic, then leans in and turns the knob (loop, 4 s)
+	TycoonLoad = "rbxassetid://84912806310784", -- a hugged crate: down, a shove, heaved up, swung to the side (loop, 2.7 s)
+	TycoonRip = "rbxassetid://94412846637880", -- the player: two tugs, torn off backwards into CarryBox's hug at 0.65 s (upper body, 1 s)
 	CrewBrace = "rbxassetid://101822189808139", -- Tank Tina: knees bent, the left forearm up as a shield (loop)
 } :: { [string]: string }
 

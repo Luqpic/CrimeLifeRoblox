@@ -14,12 +14,13 @@ local Remotes = ReplicatedStorage.Tycoon.Remotes
 local ScrapService = {}
 ScrapService.GAP = 2 -- s between two parts
 ScrapService.REACH = 9 -- studs from the press that count as there
+ScrapService.OFF_AT = 0.65 -- s into TycoonRip at which the part comes away
 ScrapService.BY_HAND, ScrapService.POWERED = 1.2, 0.6 -- s in the press
 
 local crushedEvent = Instance.new("BindableEvent")
 ScrapService.crushed = crushedEvent.Event -- (carrier, owner)
 
-type Carry = { part: BasePart, track: AnimationTrack?, conns: { RBXScriptConnection } }
+type Carry = { part: BasePart, tracks: { AnimationTrack }, conns: { RBXScriptConnection } }
 local carrying: { [Player]: Carry } = {}
 local last: { [Player]: number } = {}
 
@@ -34,15 +35,16 @@ local function drop(player: Player)
 		for _, c in carry.conns do
 			c:Disconnect()
 		end
-		if carry.track then
-			carry.track:Stop(0.15)
+		for _, track in carry.tracks do
+			track:Stop(0.15)
 		end
 		carry.part:Destroy()
 		player:SetAttribute("CarryingScrap", nil)
 	end
 end
 
-local function pickUp(player: Player, source: BasePart)
+-- `came` hears whether the part really came away (the carrier may fall over while pulling).
+local function pickUp(player: Player, source: BasePart, came: ((boolean) -> ())?): boolean
 	local character = player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	local torso = character and (character:FindFirstChild("UpperTorso") or character:FindFirstChild("HumanoidRootPart")) :: BasePart?
@@ -66,28 +68,40 @@ local function pickUp(player: Player, source: BasePart)
 	end
 	local turn = if size.X <= size.Z then CFrame.Angles(0, math.rad(90), 0) else CFrame.identity
 	local depth = math.min(size.X, size.Z)
-	part.CFrame = torso.CFrame * CFrame.new(0, 0.1, -(torso.Size.Z / 2 + depth / 2 + 0.25)) * turn
-	local weld = Instance.new("WeldConstraint")
-	weld.Part0, weld.Part1, weld.Parent = torso, part, part
-	part.Parent = character
-	local track
+	local hug = CFrame.new(0, 0.1, -(torso.Size.Z / 2 + depth / 2 + 0.25)) * turn
+	-- torn off, then hugged: the rip plays over the carry and ends in its pose
+	local tracks: { AnimationTrack } = {}
 	local animator = humanoid:FindFirstChildOfClass("Animator")
-	if animator then
+	for i, clip in if animator then { "CarryBox", "TycoonRip" } else {} do
 		local anim = Instance.new("Animation")
-		anim.AnimationId = Clips.ids.CarryBox
-		local ok, t = pcall(animator.LoadAnimation, animator, anim)
+		anim.AnimationId = Clips.ids[clip]
+		local ok, track = pcall(animator.LoadAnimation, animator, anim)
 		if ok then
-			track = t
-			track.Priority = Enum.AnimationPriority.Action
-			track.Looped = true
-			track:Play(0.15)
+			track.Priority = if i == 1 then Enum.AnimationPriority.Action else Enum.AnimationPriority.Action2
+			track.Looped = i == 1
+			track:Play(0.1)
+			table.insert(tracks, track)
 		end
 	end
-	carrying[player] = { part = part, track = track, conns = {
+	local carry: Carry
+	carry = { part = part, tracks = tracks, conns = {
 		humanoid.Died:Connect(function() drop(player) end),
 		character.AncestryChanged:Connect(function() if not character.Parent then drop(player) end end),
 	} }
+	carrying[player] = carry
 	player:SetAttribute("CarryingScrap", true)
+	task.delay(ScrapService.OFF_AT, function()
+		local mine = carrying[player] == carry and torso.Parent ~= nil
+		if mine then
+			part.CFrame = torso.CFrame * hug
+			local weld = Instance.new("WeldConstraint")
+			weld.Part0, weld.Part1, weld.Parent = torso, part, part
+			part.Parent = character
+		end
+		if came then
+			came(mine)
+		end
+	end)
 	return true
 end
 
@@ -146,10 +160,17 @@ function ScrapService.wreck(plot: Model)
 	-- car's middle was off the screen for somebody standing beside it, and prompts off the screen do not work.
 	for _, d in wreck:GetChildren() do
 		if d:IsA("BasePart") and d:GetAttribute("Loose") then
-			promptOn(d, "RIP IT OFF", 12).Triggered:Connect(function(player)
-				if d.Parent and pickUp(player, d) then
-					Remotes.Beat:FireAllClients("rip", plot.Name, d.Position)
-					d:Destroy()
+			local prompt = promptOn(d, "RIP IT OFF", 12)
+			prompt.Triggered:Connect(function(player)
+				if d.Parent and prompt.Enabled and pickUp(player, d, function(came)
+					if came then
+						Remotes.Beat:FireAllClients("rip", plot.Name, d.Position)
+						d:Destroy()
+					else
+						prompt.Enabled = true
+					end
+				end) then
+					prompt.Enabled = false -- (one pair of hands on it)
 				end
 			end)
 		end
@@ -212,7 +233,7 @@ function ScrapService.start()
 				local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
 				for _, plot in if root then plots:GetChildren() else {} do
 					local press = PlotBuild.marker(plot, "LoadPoint")
-					if press and ((press.Position - (root :: BasePart).Position) * Vector3.new(1, 0, 1)).Magnitude <= ScrapService.REACH then
+					if press and carrying[player].part.Parent and ((press.Position - (root :: BasePart).Position) * Vector3.new(1, 0, 1)).Magnitude <= ScrapService.REACH then
 						deliver(player, plot :: Model)
 						break
 					end
