@@ -17,6 +17,7 @@ local ServerStorage = game:GetService("ServerStorage")
 local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Crew.Config)
+local Economy = require(ReplicatedStorage.Tycoon.Economy)
 local CrewService = require(script.Parent.CrewService)
 local RosterService = require(script.Parent.RosterService)
 
@@ -27,6 +28,17 @@ type Fight = { id: string, a: Player, b: Player, center: Vector3, ends: number, 
 local invites: { [Player]: { from: Player, ends: number } } = {} -- by the player asked
 local fights: { [Player]: Fight } = {}
 local lastSent: { [Player]: number } = {}
+local paidAt: { [string]: number } = {} -- by the two UserIds: when their fights last paid
+
+-- Whether a fight between these two pays now; saying yes starts their CHALLENGE_PAID_AGAIN.
+function ChallengeService.pays(a: number, b: number, now: number): boolean
+	local pair = `{math.min(a, b)}_{math.max(a, b)}`
+	if now - (paidAt[pair] or -math.huge) < Config.CHALLENGE_PAID_AGAIN then
+		return false
+	end
+	paidAt[pair] = now
+	return true
+end
 
 local rayParams = RaycastParams.new()
 rayParams.FilterType = Enum.RaycastFilterType.Exclude
@@ -98,7 +110,9 @@ local function finish(fight: Fight, winner: Player?, why: string)
 	local loser = if winner == fight.a then fight.b else fight.a
 	local currency = require(ServerScriptService.PlayerData.CurrencyService)
 	local taken = 0
-	if loser.Parent and winner.Parent then
+	-- the same two again within CHALLENGE_PAID_AGAIN fight for nothing (two friends took turns losing for XP)
+	local pays = ChallengeService.pays(winner.UserId, loser.UserId, os.clock())
+	if pays and loser.Parent and winner.Parent then
 		-- never more than two minutes of the loser's income, nor of the winner's (2026-12-23: no feeding a second account)
 		local share = math.floor(currency:Get(loser.UserId) * Config.CHALLENGE_TAKE)
 		taken = currency:Take(loser.UserId, currency:Most(winner.UserId, currency:Most(loser.UserId, share)))
@@ -113,11 +127,15 @@ local function finish(fight: Fight, winner: Player?, why: string)
 				require(game:GetService("ReplicatedStorage"):WaitForChild("Combat"):WaitForChild("AnimeFX")).at(root.Position, "Confetti", nil, 6)
 			end
 		end)
-		grantXp(winner, Config.CHALLENGE_XP)
-		RosterService.news(winner, `Your crew beat {loser.DisplayName}'s{why}! +${taken} and {Config.CHALLENGE_XP} XP.`)
+		if pays then
+			grantXp(winner, Config.CHALLENGE_XP)
+		end
+		RosterService.news(winner, if pays then `Your crew beat {loser.DisplayName}'s{why}! +${Economy.short(taken)} and {Config.CHALLENGE_XP} XP.`
+			else `Your crew beat {loser.DisplayName}'s again{why}! A rematch this soon pays nothing.`)
 	end
 	if loser.Parent then
-		RosterService.news(loser, `{winner.DisplayName}'s crew beat yours{why}. You paid ${taken}.`)
+		RosterService.news(loser, if pays then `{winner.DisplayName}'s crew beat yours{why}. You paid ${Economy.short(taken)}.`
+			else `{winner.DisplayName}'s crew beat yours again{why}.`)
 	end
 end
 
@@ -157,6 +175,9 @@ function ChallengeService.send(from: Player, userId: unknown): (boolean, string)
 	local target = if typeof(userId) == "number" then Players:GetPlayerByUserId(userId) else nil
 	if not target or target == from then
 		return false, "Pick another player."
+	end
+	if from:GetAttribute("NewPlayer") or target:GetAttribute("NewPlayer") then
+		return false, if from:GetAttribute("NewPlayer") then "Bring your first robbery home first." else `{target.DisplayName} is new here. Give them a few minutes.`
 	end
 	if fights[from] or fights[target] then
 		return false, "One of you is already in a crew fight."

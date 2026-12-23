@@ -36,6 +36,21 @@ return function()
 		end
 	end)
 
+	-- (2026-12-23: new gold bars took the piles' burst and sound with them; CasinoServer only warns, so nobody could grab
+	-- the gold and every test still passed)
+	suite:test("every slot, ATM and gold pile in the map has what a robbery needs", function(expect)
+		for tag, sound in { CasinoATM = "ATMRobSound", CasinoSlot = "SlotRobSound", CasinoVaultCash = "GoldGrabSound" } do
+			local models = game:GetService("CollectionService"):GetTagged(Config.Tags[tag])
+			expect.truthy(#models > 0, tag .. " is in the map")
+			for _, model in models do
+				local name = model:GetFullName()
+				expect.truthy(model:FindFirstChildOfClass("Highlight"), name .. " has a Highlight")
+				expect.truthy(model:FindFirstChildWhichIsA("ParticleEmitter", true), name .. " has its cash burst")
+				expect.truthy(model:FindFirstChild(sound, true), name .. " has " .. sound)
+			end
+		end
+	end)
+
 	suite:test("the camera sweep is a pure function of time", function(expect)
 		expect.near(CasinoCamera.yawAt(90, 40, 8, 0), 90, 1e-6, "centre at t = 0")
 		expect.near(CasinoCamera.yawAt(90, 40, 8, 2), 130, 1e-6, "full sweep one way a quarter period in")

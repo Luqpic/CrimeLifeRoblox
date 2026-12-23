@@ -84,6 +84,7 @@ local function publish(player: Player, state: State)
 	player:SetAttribute("CrewFreeRolls", state.freeRolls)
 	player:SetAttribute("RecruitPrice", Config.recruitPrice(state.paidRolls, 1))
 	player:SetAttribute("RecruitPriceTen", Config.recruitPrice(state.paidRolls, 10))
+	player:SetAttribute("RecruitsPaid", state.paidRolls)
 	player:SetAttribute("CrewSlots", table.concat(state.slots, ","))
 	player:SetAttribute("CrewRoster", HttpService:JSONEncode(state.roster))
 	player:SetAttribute("CrewBought", state.bought)
@@ -537,11 +538,12 @@ function ACTIONS.hire(player, state, key)
 	if member and member.stars >= Config.MAX_STARS then
 		return false, "Already at max stars."
 	end
-	local price = Config.HIRE_PRICE[character.rarity]
+	local price = Config.hirePrice(character.rarity, state.paidRolls)
 	if cash.Value < price then
 		return false, "Not enough cash."
 	end
 	cash.Value -= price
+	state.paidRolls += 1
 	local stars, duplicate = Config.recruit(state.roster, key)
 	return true, if duplicate then `{character.name} is now {stars} stars.` else `{character.name} joined the crew.`
 end
@@ -811,7 +813,7 @@ function RosterService.start()
 	end
 	-- a banked robbery: XP to each member in the owner's city slots (not one away training)
 	local HeistEvents = require(ServerScriptService.Heist.Services.HeistEvents) :: any
-	HeistEvents.connect(function(kind: string, _location: string, player: Player, amount: number?)
+	HeistEvents.connect(function(kind: string, _location: string, player: Player, amount: number?, before: number?)
 		if kind == "atm" then -- Thomas Shelby: an ATM pays double while he is out, once per GOLDIE_ATM_EVERY
 			local state, cash, paid = states[player], cashOf(player), math.floor(tonumber(amount) or 0)
 			local goldie = state and select(2, outInCity(player, state, "RazorTom")) -- (its key: the name in the news)
@@ -833,6 +835,9 @@ function RosterService.start()
 		if cash and bonus > 0 and goldie then
 			cash.Value += bonus
 			news(player, `{nameOf(state, goldie)} got you ${bonus} more from the job.`)
+		end
+		if (before or 0) > 0 then
+			return -- (their XP comes once a robbery, not once a trip)
 		end
 		local isOpen = open(player, state)
 		for slot = 1, Config.FOLLOWERS do

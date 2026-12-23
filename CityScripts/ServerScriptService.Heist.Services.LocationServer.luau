@@ -484,6 +484,7 @@ function LocationServer:Start()
 	table.insert(conns, bank.StateChanged:Connect(function(state)
 		net:BroadcastState(self.name, state, bank:GetEndsAt(), bank:GetCooldownEndsAt())
 		if state == "Active" then
+			require(ServerScriptService.Heist.Services.HeistEvents).fresh(self.name)
 			self.alarm:Start()
 			if self._onActive then self._onActive(state) end
 			-- Anyone already standing inside the instant the session goes Active

@@ -211,10 +211,10 @@ function CashIcon.inline(label: TextLabel | TextButton, size: number?): ImageLab
 		if text == written then
 			return
 		end
-		-- the number is a whole word at the end ("ROLL  FREE x2" has none), or the whole text
-		local prefix, number = string.match(text, "^(.*%s)(%d[%d,]*)$")
+		-- the number is a whole word at the end ("ROLL  FREE x2" has none), or the whole text; long ones are short (1.2M)
+		local prefix, number = string.match(text, "^(.*%s)(%d[%d,%.]*[KMBT]?)$")
 		if not prefix then
-			number = string.match(text, "^(%d[%d,]*)$")
+			number = string.match(text, "^(%d[%d,%.]*[KMBT]?)$")
 			prefix = if number then "" else nil
 		end
 		if not prefix or not number or label.RichText then

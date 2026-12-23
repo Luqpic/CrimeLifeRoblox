@@ -34,9 +34,9 @@ A player's own criminal crew: NPCs who follow you, ride in your car and fight po
 ## How it works
 
 **Crew against crew (B7, [[70 Batches/2026-12-07 Crew B7 Turfs Challenges Scrap Quests|2026-12-07 Crew B7 Turfs Challenges Scrap Quests]]):**
-- **Rivals:** `Crew.Rivals` is the one rule: two players' sides fight only in the same turf (attribute `Turf`) or in a challenge between them (attribute `Challenge`). It is used by `canDamageHumanoid` and `EnemyAI`.
+- **Rivals:** `Crew.Rivals` is the one rule (since 2026-12-23 with `Rivals.shielded`: a new player's side and any other's leave each other alone, both ways): two players' sides fight only in the same turf (attribute `Turf`) or in a challenge between them (attribute `Challenge`). It is used by `canDamageHumanoid` and `EnemyAI`.
 - **Turfs:** `Crew.TurfService` over the six gangs' squares (`Config.TURFS`). A crew alone in one for 8 s takes it; the gang's spawn points pause (`TurfHeld`) while it is held or any crew is in it. It pays $150 and 10 XP a minute until another player's crew takes it or you leave. Data in `ReplicatedStorage.Crew.Turfs`.
-- **Challenges:** `Crew.ChallengeService` (remote `Crew.Remotes.Challenge`). From the player card, 150 studs, a 15 s answer, an 80-stud ring (`ServerStorage.CrewChallengeRing`), 2 min. The winner takes 10 % of the loser's cash and 150 XP.
+- **Challenges:** `Crew.ChallengeService` (remote `Crew.Remotes.Challenge`). From the player card, 150 studs, a 15 s answer, an 80-stud ring (`ServerStorage.CrewChallengeRing`), 2 min. The winner takes 10 % of the loser's cash and 150 XP, once in ten minutes for the same two (`ChallengeService.pays`, 2026-12-23); new players are left out.
 - **HUD:** `StarterGui.CrewFightGui` (turf, fight, invite and how-to-play cards); map pins per turf.
 - **Slots and new players:** slot 1 is open from the start; a new profile has one free recruit roll.
 **Roster and slots** (B3, `Crew.Config` + `RosterService`).
@@ -82,7 +82,7 @@ A player's own criminal crew: NPCs who follow you, ride in your car and fight po
 - **Gear:** a weapon the owner owns, shared by type, never the RPG, and of a kind its trade-off allows (`Config.GEAR_RULE`: Brick, Knuckles, Tank Tina, Mayhem melee only with the Crowbar as default; Glitch guns only); the rest default to the template's M1911 (`EnemyRig.build`'s weapon).
 - **Swap:** any roster member into an open slot; one already slotted trades places.
 - **Fire:** a 1.2 s hold; refunds `Config.refund` (rarity base, a quarter more per star past the first); the slot refills with the best free member.
-- **Hire** (restricted players only, `GachaAllowed` false): `Config.HIRE_PRICE` 1,500 / 4,000 / 12,000 / 45,000; owned already, a star up.
+- **Hire** (restricted players only, `GachaAllowed` false): `Config.HIRE_PRICE` 1,500 / 4,000 / 12,000 / 45,000, 20 % more after each paid recruit like the crate (`Config.hirePrice`, 2026-12-23); owned already, a star up.
 - Slots 4 and 5 are bought from their cards (`BuySlot`); RECRUIT opens the crate's recruit tab.
 - **The line-up behind it** (2026-12-06, [[70 Batches/2026-12-06 Crew Preview Line-Up|2026-12-06 Crew Preview Line-Up]]): `Workspace.CrewRoom` (a closed room with a built height chart, `Spots.Center`, Persistent) and `Crew.CrewStage` (client). One character at a time, up close; < >, a swipe, Q / E, the arrow keys or L1 / R1 walk the next one on. The order is your 5 slots, then everyone else by rarity; the sheet follows the one in front (TO SLOT n for a free member, RECRUIT or HIRE for an unowned one). Looks come from `ReplicatedStorage.CrewLooks` (stripped copies made by `CrewService.buildLooks`). The camera keeps its own CFrame, so shake does not reach it.
 
@@ -295,3 +295,6 @@ Crew members take wounds, the limp, the aim penalty and the pain faces, but neve
 
 ## Shared door code (2026-12-23)
 Getting in and out of cars lives in `Vehicles.SeatHop` (`npcEnter`, `npcOut`), shared with the police. [[70 Batches/2026-12-23 Smoke Fade Boost Strips Tougher Cars Police Drive Up|2026-12-23 Smoke Fade Boost Strips Tougher Cars Police Drive Up]]
+
+## 3D clothes, on trial (2026-12-23)
+One character, Thomas Shelby, in a lab place only; nothing in the game reads it yet. Files: `Art/Crew/`. [[70 Batches/2026-12-23 Crew 3D Clothing Test Thomas Shelby|2026-12-23 Crew 3D Clothing Test Thomas Shelby]]

@@ -310,3 +310,19 @@ A module's `task.spawn` runs in the calling script's context: when that Script i
 - **A service that reaches for `script.Parent.X` breaks under the heist suite's `freshRequire`:** the copy has no siblings. Use the full path.
 - **`task.wait(0.15)` can return before a 0.05 s tween took its first step:** one server frame of 0.62 s covers both. `HazardSpec` and `UITransitionsSpec` fail that way on a loaded Mac; run them alone before looking for a bug.
 - **Decoding the same JSON attribute on every look** cost a fifth of all client script time. Cache by the text (`Tycoon.Shop.read`), frozen. [[70 Batches/2026-12-23 Tycoon Run 1|2026-12-23 Tycoon Run 1]]
+
+## The unit suite dies silently on a loaded Mac (2026-12-23)
+- **Symptom:** "Script timeout: exhausted allowed execution time" at `RunUnitTest`, no summary, after 445 passes: hundreds of cases without a yield count as one long script.
+- **Fix:** run it module by module (`run("=" .. module.Name)`) with a `task.wait()` between, results in a workspace attribute. A module that only misses its 5 s limit under load is run again alone with `run(name, 15)`. In Edit a `require` stays cached: new cases only show in a fresh Play.
+
+## A body taken away is not a death (2026-12-23)
+- **Symptom:** an arrest (`LoadCharacterAsync`) kept what a death takes away, and the new body stood at home.
+- **Fix:** whatever a player may lose on the way is dropped on `CharacterRemoving` as well as on `Died`. [[70 Batches/2026-12-23 Tycoon Stress Test Car Prices Gold Bar|2026-12-23 Tycoon Stress Test Car Prices Gold Bar]]
+
+## Swapping a model's parts takes what hangs in them (2026-12-23)
+- **Symptom:** new gold bars in, "GoldPile1 is not robbable" in the server's output, no test red: a burst emitter and a sound were children of one old bar.
+- **Fix:** before replacing parts, list every descendant that is not a part and move it over; count classes before and after. Something gone already: `tools/rbxl_dump.py` reads any property out of a backup .rbxl without opening Studio. [[70 Batches/2026-12-23 Tycoon Stress Test Car Prices Gold Bar|2026-12-23 Tycoon Stress Test Car Prices Gold Bar]]
+
+## A HUD button that moves is found through HudLayout.button (2026-12-23)
+- **Symptom:** on a phone GARAGE did nothing; "Infinite yield possible on 'Custom Inventory:WaitForChild(\"playerCardButton\")'". `HudTouchLayout` had moved the tile into the MENU tray first.
+- **Fix:** `UI.HudLayout.button(name)`, never `WaitForChild` on the inventory. [[70 Batches/2026-12-23 Tycoon Stress Test Car Prices Gold Bar|2026-12-23 Tycoon Stress Test Car Prices Gold Bar]]

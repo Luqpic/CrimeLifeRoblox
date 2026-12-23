@@ -859,6 +859,7 @@ local vaultDoorUnlocked = false
 bank.StateChanged:Connect(function(state)
 	net:BroadcastState("Bank", state, bank:GetEndsAt(), bank:GetCooldownEndsAt())
 	if state == "Active" then
+		require(Heist.Services.HeistEvents).fresh("Bank")
 		alarm:Start()
 		-- CounterDoor is no longer a Gate (spec addendum, 2026-09-05): its 4
 		-- static barriers are CounterBarrier components now, opened/closed via
@@ -1125,6 +1126,7 @@ local function tryTriggerRobbery(player)
 		-- through that factory, so fixing only the shared copy would have left
 		-- this duplicate behind.
 		net:NotifyRobberyTriggered("Bank", player.Name)
+		require(Heist.Services.HeistEvents).fire("started", "Bank", player) -- (as the other places do, 2026-12-23)
 		-- Police and wanted (2026-11-17): the robbery's participants get the Bank's alarm heat. The Bank
 		-- enrols through the gauntlet, so the player who set it off may not be a participant yet.
 		local robbers = bank:GetParticipants()

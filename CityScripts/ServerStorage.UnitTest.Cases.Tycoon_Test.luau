@@ -87,14 +87,66 @@ return function(t)
 	t.test("a haul pays at least two minutes of income; the city pays in seconds of it and never takes more than two minutes", function()
 		-- half of $2,500 on the spot, at home the rest of two minutes of income; a small tycoon gets the other half
 		expect.equal(Economy.stash(2500), 1250)
-		expect.equal(Economy.haulRest(160, 2500), 19200 - 1250)
-		expect.equal(Economy.haulRest(10, 2500), 1250)
-		expect.equal(Economy.stash(101) + Economy.haulRest(0, 101), 101)
+		expect.equal(Economy.haulRest(160, 2500, 120), 19200 - 1250)
+		expect.equal(Economy.haulRest(10, 2500, 120), 1250)
+		expect.equal(Economy.stash(101) + Economy.haulRest(0, 101, 120), 101)
 		expect.equal(Economy.city(10, 20, 250), 250)
 		expect.equal(Economy.city(700, 20, 250), 14000)
 		expect.equal(Economy.take(10, 90000), 1200)
 		expect.equal(Economy.take(0, 90000), 100)
 		expect.equal(Economy.take(1000, 500), 500)
+	end)
+
+	t.test("a haul's worth follows its loot, and splitting it into trips pays nothing extra", function()
+		expect.equal(Economy.haulSeconds(2000), 120) -- one register: the two minutes
+		expect.near(Economy.haulSeconds(100), 6, 0.001) -- a handful of notes is no haul
+		expect.equal(Economy.haulSeconds(0), 0)
+		expect.equal(Economy.haulSeconds(15000), 380) -- a full Bank bag
+		expect.truthy(Economy.haulSeconds(25000) > Economy.haulSeconds(15000))
+		local split, before = 0, 0
+		for _, trip in { 500, 1500, 3000, 10000 } do
+			split += Economy.haulSeconds(trip, before)
+			before += trip
+		end
+		expect.near(split, Economy.haulSeconds(15000), 0.001)
+		-- the count that makes it so: one robbery, one player; the place shut, it starts over
+		local HeistEvents = require(ServerScriptService.Heist.Services.HeistEvents)
+		local somebody = {}
+		expect.equal(HeistEvents._count("UnitTestPlace", somebody, 500), 0)
+		expect.equal(HeistEvents._count("UnitTestPlace", somebody, 700), 500)
+		expect.equal(HeistEvents._count("UnitTestPlace", {}, 700), 0)
+		HeistEvents.fresh("UnitTestPlace")
+		expect.equal(HeistEvents._count("UnitTestPlace", somebody, 1), 0)
+		HeistEvents.fresh("UnitTestPlace")
+		-- a tip is on its own robbery's bag, not on everything that waits
+		local Haul = require(ServerScriptService.Tycoon.HaulService)
+		expect.equal(Haul.rest(0, { { amount = 1000, seconds = 60, tip = 0.25 }, { amount = 10000, seconds = 280, tip = 0 } }), 750 + 5000)
+	end)
+
+	t.test("cars cost one to two minutes of their run's income, the first two what they did", function()
+		local cars = require(ReplicatedStorage.Vehicles.Catalog).CARS
+		expect.equal(cars[1].price, 2500)
+		expect.equal(cars[2].price, 6000)
+		local income = { 888, 12600, 118000 } -- vault Tycoon Economy: the end of runs 1 to 3
+		for i = 3, #cars do
+			local at = income[if i <= 8 then 1 elseif i <= 12 then 2 else 3]
+			expect.truthy(cars[i].price >= at * 55 and cars[i].price <= at * 125 and cars[i].price > cars[i - 1].price)
+		end
+	end)
+
+	t.test("two friends who take turns losing are paid once in ten minutes, whoever wins", function()
+		local pays = require(ServerScriptService.Crew.ChallengeService).pays
+		expect.truthy(pays(-901, -902, 1000))
+		expect.falsy(pays(-901, -902, 1015))
+		expect.falsy(pays(-902, -901, 1599))
+		expect.truthy(pays(-901, -903, 1015)) -- somebody else
+		expect.truthy(pays(-902, -901, 1600))
+	end)
+
+	t.test("hiring by name climbs like the crate", function()
+		expect.equal(CrewConfig.hirePrice("Common", 0), 1500)
+		expect.equal(CrewConfig.hirePrice("Common", 1), 1800)
+		expect.equal(CrewConfig.hirePrice("Legendary", 0), 45000)
 	end)
 
 	t.test("the cash box holds ten minutes, offline pays half for two hours", function()
@@ -188,6 +240,8 @@ return function(t)
 		expect.equal(Opening.goal({ scrap = true, car = true }, 12), "robbery")
 		expect.equal(Opening.goal({ scrap = true }, 12), "robbery") -- never went for the car: fine
 		expect.equal(Opening.goal({ scrap = true, robbery = true }, 12), nil)
+		expect.equal(Opening.goal({ scrap = true }, 15), "robbery")
+		expect.equal(Opening.goal({ scrap = true }, 16), nil) -- never robbed: the shield does not last for ever
 	end)
 
 	t.test("one part at a time, two seconds apart; a car every 45 s, only the thief's own", function()
@@ -201,6 +255,15 @@ return function(t)
 		expect.falsy(Haul.carCounts(nil, 7, true, 100, 0)) -- never stolen
 		expect.falsy(Haul.carCounts(7, 7, false, 100, 0)) -- not on the drop
 		expect.falsy(Haul.carCounts(7, 7, true, 100, 60))
+		-- somebody's empty car on a drop goes after 15 s, also with other bases asking about it in between
+		local car, mine, theirs = {}, {}, {}
+		expect.falsy(Haul._blocks(car, mine, true, 0))
+		expect.falsy(Haul._blocks(car, theirs, false, 0))
+		expect.falsy(Haul._blocks(car, mine, true, 14))
+		expect.falsy(Haul._blocks(car, theirs, false, 14))
+		expect.truthy(Haul._blocks(car, mine, true, 15))
+		expect.falsy(Haul._blocks(car, mine, false, 16)) -- driven off, back again: from the start
+		expect.falsy(Haul._blocks(car, mine, true, 17))
 	end)
 
 	t.test("one load makes one good, on the emptiest shelf, from the Radio Desk on", function()
@@ -218,6 +281,7 @@ return function(t)
 		expect.equal(goods.plate, 1) expect.equal(goods.tip, 0) expect.equal(kit.plate, 1)
 		expect.equal(#Goods.pack(goods, kit), 0) -- one of each at a time
 		expect.equal(Goods.total(goods, kit).plate, 2)
+		expect.equal(Goods.total(goods, kit, { plate = true }).plate, 1) -- a plate that took a hit is not saved whole
 		for _, good in Goods.LIST do
 			expect.truthy(ReplicatedStorage.TycoonGhosts.Markers:FindFirstChild(good.shelf))
 			expect.truthy(ReplicatedStorage.TycoonGoods:FindFirstChild(good.id))
@@ -226,11 +290,15 @@ return function(t)
 		-- a save: only goods that exist, never more than the shelf holds
 		local state = TycoonService._restore({ owned = first(19), goods = { plate = 9, bomb = 3 } }, {})
 		expect.equal(state.goods.plate, 2) expect.equal(state.goods.bomb, nil)
+		-- the Legendary's time goes on where it stopped; a save from before says nothing
+		expect.equal(state.loan, nil)
+		expect.equal(TycoonService._restore({ loan = 12.5 }, {}).loan, 12.5)
+		expect.equal(TycoonService._restore({ loan = 0 / 0 }, {}).loan, 0)
 	end)
 
 	t.test("a tip pays a quarter more, a runner's load is small", function()
-		expect.equal(Economy.haulRest(0, 1000, 0.25), 750)
-		expect.equal(Economy.haulRest(100, 1000, 0.25), 12000 + 3000 - 500)
+		expect.equal(Economy.haulRest(0, 1000, 120, 0.25), 750)
+		expect.equal(Economy.haulRest(100, 1000, 120, 0.25), 12000 + 3000 - 500)
 		expect.equal(Economy.heat(1000, 0, false, 20), 1020)
 		expect.equal(Economy.heat(1000, 1230, false, 20), 1240) -- never past the full four minutes
 		expect.equal(Economy.heat(1000, 1230, true, 20), 1250)

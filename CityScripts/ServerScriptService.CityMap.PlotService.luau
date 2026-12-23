@@ -99,6 +99,13 @@ Players.PlayerRemoving:Connect(function(player)
 		owner[name] = nil
 	end
 	plotOf[player] = nil
+	-- somebody who came with every plot taken gets the one that is free now
+	for _, waiting in Players:GetPlayers() do
+		if name and waiting ~= player and not plotOf[waiting] then
+			assign(waiting)
+			break
+		end
+	end
 end)
 
 -- On any plot's plate (its footprint, up to 60 studs above it)?

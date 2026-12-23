@@ -21,6 +21,12 @@ local carryState = require(ReplicatedStorage.SharedSystems.CarryState)
 -- CurrencyService for why this must never be constructed a second time.
 local currency = require(ServerScriptService.PlayerData.CurrencyService)
 local SupplierSale = require(ServerScriptService.Heist.Services.SupplierSale)
+local Economy = require(ReplicatedStorage.Tycoon.Economy)
+-- (2026-12-23) a supply is city money too: seconds of the seller's income, never less than its price
+local saleMoney = {}
+function saleMoney:Add(userId: number, amount: number): number
+	return currency:City(userId, amount / Economy.SUPPLY_SECOND, amount)
+end
 
 -- Net.setup() is idempotent (FindFirstChild before creating each remote),
 -- same as every other robbery-site script independently calling it --
@@ -91,7 +97,7 @@ net:OnSupplierChoiceSubmitted(function(player)
 	-- nothing (a real client is always within the prompt's 10 studs).
 	local paid, outcome = SupplierSale.try(player, {
 		carryState = carryState,
-		currency = currency,
+		currency = saleMoney,
 		supplierPosition = illegalSupplier.Interaction.Position,
 	})
 	if outcome == "too_far" then return end

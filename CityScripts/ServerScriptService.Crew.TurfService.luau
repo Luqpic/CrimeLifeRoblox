@@ -156,7 +156,7 @@ local function step(dt: number)
 			if ai then
 				local turf = turfAt(ai.rootPart.Position)
 				mark(ai.character, turf and turf.id or nil)
-				if turf then
+				if turf and not owner:GetAttribute("NewPlayer") then -- (nobody could fight them for it)
 					local list = present[turf] or {}
 					present[turf] = list
 					if not table.find(list, owner.UserId) then

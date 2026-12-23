@@ -23,6 +23,7 @@ The full wording of each request is in [[Original Prompts]]; every picker answer
 - **No subagents:** "I think we should go native since the usage was too much" (2026-11-20).
 - **Keep it optimised:** "Find creative ideas, keep it optimised and take your time" (2026-11-28); "please be mindful to keep the world and gameplay optimised" (OBT, 2026-10-09). [[Phones First and Keep Optimised]]
 
+- **Car prices follow the runs; stress test every flow (2026-12-23, evening):** "yes use your car prices, and replace the gold bar from the bank vault. Then I need you to sharpen the flow, stress test it and find any possible bugs or loopholes player can do." Play the cheater against new features (`tools/tycoon/abuse.luau`), not only the happy path. [[70 Batches/2026-12-23 Tycoon Stress Test Car Prices Gold Bar|2026-12-23 Tycoon Stress Test Car Prices Gold Bar]]
 - **New clips through the animation skill; the first recruit is any Common:** "Also you can use teh blender animate skill to animate any new animations, also it doesn't have ot ncessarly be ryder, it can be any ccommon crew that they roll for the first time" (2026-12-23). [[CrimeLife Tycoon Decisions]]
 
 ## Places, saving, publishing
@@ -393,6 +394,10 @@ The full wording of each request is in [[Original Prompts]]; every picker answer
 - "Don't build in the studio yet, remember that I still don't have the buildings yet." Nothing in Studio, no graybox either, until the developer says go. [[Tycoon Plan]]
 - "breakdown the plan, and brainstorm a more detailed conncetion and flow. I also want you tp consider end game players and how can they retain their fun" (2026-12-22). [[How It All Connects]] [[Endgame Plan]]
 - Picks: each room makes one thing for the city; Crime Spree as the endgame, small after the first Go Bigger; only the pot is lost; a boss style at each late reset; help friends first, families later. [[CrimeLife Tycoon Decisions]]
+
+## The comic GUI (2026-12-23)
+- **The look can change:** "I am expecting you to revamp the GUI and 3d effect GUI look. You don't necessarily have to keep the initial looks, you can change the style if it's more immersive and engaging to look at". Method: the YorusDevs video (concept picture first, then layered pieces and staged motion), Nano Banana 2.1 in Google Flow. [[90 Reference/Original Prompts/Tycoon/2026-12-23 GUI Revamp From The YorusDevs Video|prompt]]
+- Picks: **Comic 3**; tilted pages that lean with the mouse + a real 3D object on a painted stage, phones flat; crate odds as a list; every screen in stages, **Crates first and stop for approval in game**; new art may be uploaded (slowly) and the local place saved, backup first, never published.
 
 ## Player text and content
 - No dash as punctuation in player text (OBT rule, 2026-10-25, carried over). [[Player-Facing Text]]

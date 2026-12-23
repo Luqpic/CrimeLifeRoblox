@@ -244,8 +244,8 @@ grantXpEvent.Event:Connect(function(player: Player, amount: number)
 end)
 
 -- A banked robbery pays XP by the place (2026-12-07, picker "Banked robberies"; Leveling.Constants.ROBBERY_XP).
-require(ServerScriptService.Heist.Services.HeistEvents).connect(function(kind: string, location: string, player: Player)
-	if kind == "banked" then
+require(ServerScriptService.Heist.Services.HeistEvents).connect(function(kind: string, location: string, player: Player, _: number?, before: number?)
+	if kind == "banked" and (before or 0) <= 0 then -- (once a robbery, not once a trip)
 		grantXp(player, LevelingConstants.ROBBERY_XP[location] or LevelingConstants.ROBBERY_XP_OTHER)
 	end
 end)

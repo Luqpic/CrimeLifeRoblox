@@ -81,10 +81,21 @@ local function safe(x: Side): boolean
 	return x:GetAttribute("PlotSafe") == true
 end
 
+-- The tycoon's shield (2026-12-23): the side of a new player (attribute NewPlayer, Tycoon.OpeningService) and another
+-- player's side leave each other alone, both ways, crews included. Police, gangs and guards are no player's side.
+function Rivals.shielded(a: Side, b: Side): boolean
+	local oa, ob = Rivals.ownerOf(a), Rivals.ownerOf(b)
+	if not oa or not ob or oa == ob then
+		return false
+	end
+	local pa, pb = playerOf(a), playerOf(b)
+	return (pa ~= nil and pa:GetAttribute("NewPlayer") == true) or (pb ~= nil and pb:GetAttribute("NewPlayer") == true)
+end
+
 -- Whether a and b (each a Player or a crew model) are on rival sides that may fight now.
 function Rivals.rivals(a: Side, b: Side): boolean
 	local oa, ob = Rivals.ownerOf(a), Rivals.ownerOf(b)
-	if not oa or not ob or oa == ob or safe(a) or safe(b) then
+	if not oa or not ob or oa == ob or safe(a) or safe(b) or Rivals.shielded(a, b) then
 		return false
 	end
 	local ca = challengeOf(a)

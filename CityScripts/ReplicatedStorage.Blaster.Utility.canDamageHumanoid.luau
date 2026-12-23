@@ -27,10 +27,10 @@ local function canDamageHumanoid(shooter: Player | Model, taggedHumanoid: Humano
 
 	local taggedPlayer = Players:GetPlayerFromCharacter(taggedCharacter)
 
-	-- The tycoon's opening (2026-12-23): players and their crews cannot hurt a new player, who cannot hurt players either.
-	-- Police, gangs and guards still can. NewPlayer ends with the first robbery brought home.
-	if taggedPlayer and (shooter:IsA("Player") or shooter:GetAttribute("Faction") == "Crew")
-		and (taggedPlayer:GetAttribute("NewPlayer") or (shooter:IsA("Player") and shooter:GetAttribute("NewPlayer"))) then
+	-- The tycoon's opening (2026-12-23): a new player's side and other players' sides cannot hurt each other
+	-- (Crew.Rivals.shielded). Police, gangs and guards still can.
+	local taggedSide = (taggedPlayer or taggedCharacter) :: (Player | Model)?
+	if taggedSide and Rivals.shielded(shooter, taggedSide) then
 		return false
 	end
 

@@ -25,11 +25,12 @@ function Goods.cap(owned: { [string]: boolean }): number
 	return if owned.SecondShelves then 4 else 2
 end
 
--- Shelf and pocket together: what is out in a kit keeps its place.
-function Goods.total(goods: Counts, kit: Counts): Counts
+-- Shelf and pocket together: what is out in a kit keeps its place. `opened`: what in the kit is used already (a plate that
+-- took a hit) and will not lie on a shelf again.
+function Goods.total(goods: Counts, kit: Counts, opened: { [string]: boolean }?): Counts
 	local out = {}
 	for _, good in Goods.LIST do
-		out[good.id] = (goods[good.id] or 0) + (kit[good.id] or 0)
+		out[good.id] = (goods[good.id] or 0) + (if opened and opened[good.id] then 0 else kit[good.id] or 0)
 	end
 	return out
 end

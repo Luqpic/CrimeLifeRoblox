@@ -63,10 +63,18 @@ end
 local function spend(player: Player, id: string)
 	local state, trip = TycoonService.state(player), trips[player]
 	if state and trip and (state.kit[id] or 0) > 0 then
-		state.kit[id] = nil
+		state.kit[id], state.opened[id] = nil, nil
 		show(player, trip, state.kit)
 		TycoonService.save(player)
 		Remotes.Beat:FireClient(player, "used", id)
+	end
+end
+
+-- Used from now on: it does not lie on the shelf again, not even by leaving the game.
+local function open(player: Player, state: TycoonService.State, id: string)
+	if not state.opened[id] then
+		state.opened[id] = true
+		TycoonService.save(player)
 	end
 end
 
@@ -86,6 +94,7 @@ end
 
 local function leave(player: Player, state: TycoonService.State, trip: Trip)
 	trip.out = true
+	table.clear(state.opened)
 	local took = Goods.pack(state.goods, state.kit)
 	if #took == 0 then
 		return
@@ -101,12 +110,12 @@ end
 local function comeHome(player: Player, state: TycoonService.State, trip: Trip)
 	trip.out = false
 	for id, n in state.kit do
-		local fresh = if id == "plate" then trip.plate >= Goods.PLATE elseif id == "round" then next(trip.shrugged) == nil else true
-		if fresh then
+		if not state.opened[id] then
 			state.goods[id] = (state.goods[id] or 0) + n
 		end
 	end
 	table.clear(state.kit)
+	table.clear(state.opened)
 	trip.tip, trip.onTip = nil, false
 	show(player, trip, state.kit)
 	TycoonService.publish(player)
@@ -126,6 +135,7 @@ function GoodsService.soften(humanoid: Humanoid, dealt: number): number
 		end
 		local took = math.min(trip.plate, dealt)
 		trip.plate -= took
+		open(player, state, "plate")
 		if trip.plate <= 0 then
 			spend(player, "plate")
 		else
@@ -140,6 +150,7 @@ function GoodsService.soften(humanoid: Humanoid, dealt: number): number
 	if owner and state and trip and (state.kit.round or 0) > 0 and typeof(key) == "string" and dealt >= humanoid.Health and not trip.shrugged[key] then
 		if next(trip.shrugged) == nil then
 			Remotes.Beat:FireClient(owner, "used", "round")
+			open(owner, state, "round")
 		end
 		trip.shrugged[key] = true
 		humanoid.Health = math.max(humanoid.Health, humanoid.MaxHealth * 0.5)
@@ -219,6 +230,15 @@ end
 function GoodsService.start()
 	PlayerRevive.kit = GoodsService.soften
 	HaulService.home:Connect(make)
+	HaulService.tipFor = function(player: Player, location: string): number
+		local trip = trips[player]
+		if not (trip and trip.tip == location) then
+			return 0
+		end
+		trip.tip, trip.onTip = nil, false
+		spend(player, "tip")
+		return Goods.TIP
+	end
 	local function forget(player: Player)
 		trips[player] = nil
 		for _, name in { "Kit", "KitPlate", "TipPlace" } do
@@ -232,15 +252,8 @@ function GoodsService.start()
 	end)
 	HeistEvents.connect(function(kind: string, location: string, player: Player)
 		local trip = trips[player]
-		if not (trip and trip.tip == location) then
-			return
-		end
-		if kind == "started" or kind == "bag" then
+		if trip and trip.tip == location and (kind == "started" or kind == "bag") then
 			trip.onTip = true
-		elseif kind == "banked" then
-			HaulService.tip(player, Goods.TIP)
-			trip.tip, trip.onTip = nil, false
-			spend(player, "tip")
 		end
 	end)
 	task.spawn(function()

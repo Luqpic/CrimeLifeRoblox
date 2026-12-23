@@ -298,8 +298,7 @@ end
 -- ============================================
 -- OWN CARD: top-right button
 -- ============================================
-local inventoryGui = playerGui:WaitForChild("Custom Inventory")
-local cardButton = inventoryGui:WaitForChild("playerCardButton") :: ImageButton
+local cardButton = require(ReplicatedStorage:WaitForChild("UI"):WaitForChild("HudLayout")).button("playerCardButton") :: ImageButton
 cardButton.MouseButton1Click:Connect(function()
 	if currentCard then
 		closeCard()

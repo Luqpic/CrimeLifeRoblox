@@ -185,8 +185,9 @@ local function clockRight(): number?
 	return nil
 end
 
--- A HUD button by name, wherever it sits: "Custom Inventory" (where it is made) or TopBarGui (UI 2.2: HudTouchLayout
--- moves STORE, WEAPONS and CRATES there, so a WaitForChild on the inventory alone waits forever once they have moved).
+-- A HUD button by name, wherever it sits: "Custom Inventory" (where it is made; on touch PROFILE, CREW and GARAGE are in
+-- its MENU tray) or TopBarGui (UI 2.2: STORE, WEAPONS and CRATES). HudTouchLayout moves them at any moment after joining,
+-- so a WaitForChild on the inventory alone may wait forever and leave the button dead (phones, 2026-12-23).
 -- Waits up to `timeout` s (default: for good).
 function HudLayout.button(name: string, timeout: number?): GuiButton?
 	local playerGui = Players.LocalPlayer:WaitForChild("PlayerGui")
@@ -194,7 +195,7 @@ function HudLayout.button(name: string, timeout: number?): GuiButton?
 	local started = os.clock()
 	while true do
 		local top = playerGui:FindFirstChild("TopBarGui")
-		local b = (inventory and inventory:FindFirstChild(name)) or (top and top:FindFirstChild(name))
+		local b = (inventory and inventory:FindFirstChild(name, true)) or (top and top:FindFirstChild(name))
 		if b and b:IsA("GuiButton") then
 			return b
 		end

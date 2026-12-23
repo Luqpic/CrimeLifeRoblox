@@ -23,6 +23,7 @@ local Catalog = require(Vehicles:WaitForChild("Catalog"))
 local CarEntry = require(Vehicles:WaitForChild("CarEntry"))
 local CarLook = require(Vehicles:WaitForChild("CarLook"))
 local AnimeFX = require(ReplicatedStorage:WaitForChild("Combat"):WaitForChild("AnimeFX")) :: any
+local Economy = require(ReplicatedStorage:WaitForChild("Tycoon"):WaitForChild("Economy"))
 local Placement = require(Vehicles:WaitForChild("Placement"))
 local Chassis = require(Vehicles:WaitForChild("Chassis"))
 local UI = ReplicatedStorage:WaitForChild("UI")
@@ -462,7 +463,7 @@ local function actionFor(s: State, key: string): Action
 	local car = Catalog.BY_KEY[key]
 	local m = s.mods[key]
 	if not s.owned[key] then
-		return { label = `BUY  {commas(car.price)}`, enabled = cash() >= car.price, run = function()
+		return { label = `BUY  {Economy.short(car.price)}`, enabled = cash() >= car.price, run = function()
 			if call("buy", key) then
 				preview = nil
 				celebrateCar(car.name)
@@ -550,7 +551,7 @@ local function fillStrip(s: State)
 	if tab == "CARS" then
 		for _, car in Catalog.CARS do
 			local owned = s.owned[car.key]
-			local c = card(car.name, if owned then (if s.selected == car.key then "SELECTED" else "OWNED") else commas(car.price), nil, nil, car.key == key, car.order, function()
+			local c = card(car.name, if owned then (if s.selected == car.key then "SELECTED" else "OWNED") else Economy.short(car.price), nil, nil, car.key == key, car.order, function()
 				viewKey = car.key
 				preview = nil
 				refresh()
@@ -928,28 +929,17 @@ if cancelButton then
 	end)
 end
 
--- the HUD's GARAGE button (Custom Inventory is re-copied on respawn)
-local function wireButton(inventory: Instance)
-	local button = inventory:WaitForChild("garageButton", 30) :: GuiButton?
-	if button then
-		button.Activated:Connect(function()
-			if isOpen then
-				close()
-			else
-				open()
-			end
-		end)
-	end
-end
-playerGui.ChildAdded:Connect(function(child)
-	if child.Name == "Custom Inventory" then
-		task.spawn(wireButton, child)
-	end
+-- the HUD's GARAGE button (on touch it sits in the MENU tray)
+task.spawn(function()
+	local button = require(UI:WaitForChild("HudLayout")).button("garageButton") :: GuiButton
+	button.Activated:Connect(function()
+		if isOpen then
+			close()
+		else
+			open()
+		end
+	end)
 end)
-local inventory = playerGui:FindFirstChild("Custom Inventory")
-if inventory then
-	task.spawn(wireButton, inventory)
-end
 
 ------------------------------------------------------------------------------------------------- driving
 -- (2026-12-04, developer: Criminal Life's driving; pickers "Handling feel", "Space drift, Shift boost, F out", "Nitro bar

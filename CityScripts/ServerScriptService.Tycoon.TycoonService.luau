@@ -31,7 +31,9 @@ export type State = {
 	jobs: { [string]: string },
 	marks: Set,
 	goods: { [string]: number }, -- on the shelves (Tycoon.Goods)
-	kit: { [string]: number }, -- out with the player; saved as if it lay on the shelves
+	kit: { [string]: number }, -- out with the player; saved as if it lay on the shelves ...
+	opened: { [string]: boolean }, -- ... but not what is used already (leaving the game must not mend a plate)
+	loan: number?, -- s the opening's Legendary still walks along; nil: never came yet (OpeningService)
 	run: number,
 	box: number,
 	offline: number, -- how much of the box was earned while they were gone
@@ -48,6 +50,7 @@ local function signal(): (BindableEvent, RBXScriptSignal)
 	local e = Instance.new("BindableEvent")
 	return e, e.Event
 end
+local stand: (Player) -> ()
 local boughtEvent, bought = signal()
 local markedEvent, marked = signal()
 local loadedEvent, loaded = signal()
@@ -58,7 +61,7 @@ TycoonService.loaded = loaded -- (player)
 TycoonService.wentBigger = wentBigger -- (player, run)
 
 local function blank(): State
-	return { owned = {}, jobs = {}, marks = {}, goods = {}, kit = {}, run = 0, box = 0, offline = 0, hotUntil = 0, handUntil = 0, fraction = 0,
+	return { owned = {}, jobs = {}, marks = {}, goods = {}, kit = {}, opened = {}, run = 0, box = 0, offline = 0, hotUntil = 0, handUntil = 0, fraction = 0,
 		home = false, loaded = false }
 end
 
@@ -135,6 +138,7 @@ function TycoonService._restore(saved: any, roster: { [string]: any }): State
 	end
 	state.run = math.floor(number(saved.run, 50))
 	state.box = number(saved.box, 1e12)
+	state.loan = if saved.loan ~= nil then number(saved.loan, 3600) else nil
 	return state
 end
 
@@ -201,7 +205,8 @@ local function save(player: Player, state: State)
 	end
 	ProfileGateway.mirror(player, function(profile)
 		profile.Data.tycoon = { owned = table.clone(state.owned), jobs = table.clone(state.jobs), marks = table.clone(state.marks),
-			goods = Goods.total(state.goods, state.kit), run = state.run, box = math.floor(state.box), left = os.time() }
+			goods = Goods.total(state.goods, state.kit, state.opened), run = state.run, box = math.floor(state.box),
+			loan = state.loan and math.floor(state.loan), left = os.time() }
 	end)
 end
 function TycoonService.save(player: Player)
@@ -399,15 +404,15 @@ function TycoonService.goBigger(player: Player): (boolean, string)
 	end
 	CurrencyService:Spend(player.UserId, CurrencyService:Get(player.UserId))
 	state.run += 1
-	state.owned, state.jobs, state.goods, state.kit = {}, {}, {}, {}
+	state.owned, state.jobs, state.goods, state.kit, state.opened = {}, {}, {}, {}, {}
 	state.box, state.offline, state.hotUntil, state.fraction = 0, 0, 0, 0
 	save(player, state)
 	Remotes.Beat:FireAllClients("bigger", player.UserId, state.run)
 	task.delay(2.2, function() -- (the fire is on the screen by then)
 		if states[player] == state and player.Parent then
 			PlotBuild.build(name, player)
+			stand(player) -- (what was bought while it still burnt)
 			RosterService.refresh(player)
-			publish(player, state)
 			biggerEvent:Fire(player, state.run)
 		end
 	end)
@@ -460,7 +465,7 @@ end
 
 -- ===== Life of a plot =====
 
-local function stand(player: Player)
+function stand(player: Player)
 	local name, state = plotName(player), states[player]
 	if not (name and state) then
 		return
@@ -506,6 +511,12 @@ local function onPlayer(player: Player)
 	end
 	player:GetAttributeChangedSignal("Plot"):Connect(function()
 		stand(player)
+		-- a plot after their save arrived: they had joined with every plot taken, and one is free now
+		local state = states[player]
+		if state and state.loaded and plotName(player) then
+			loadedEvent:Fire(player)
+			Remotes.Beat:FireClient(player, "base")
+		end
 	end)
 	stand(player)
 end
@@ -513,7 +524,9 @@ end
 Players.PlayerRemoving:Connect(function(player)
 	local name = plotName(player)
 	states[player] = nil
-	if name then
+	-- (only while it is still theirs: PlotService may have handed the plate on already)
+	local plot = name and PlotBuild.get(name)
+	if name and plot and plot:GetAttribute("Owner") == player.UserId then
 		PlotBuild.clear(name)
 	end
 end)
@@ -578,7 +591,7 @@ function TycoonService.start()
 			task.wait(1)
 			ticks += 1
 			for player, state in states do
-				if state.loaded and player.Parent then
+				if state.loaded and player.Parent and plotName(player) then
 					second(player, state)
 					if ticks % 5 == 0 then
 						save(player, state)

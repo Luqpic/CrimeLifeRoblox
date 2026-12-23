@@ -297,10 +297,12 @@ local function drivingHome(): boolean
 	return false
 end
 
+-- The robbery's own strip stands where the card does; on a phone the DROP button of a carried bar or crate too.
 local function heistCardUp(): boolean
 	local heist = playerGui:FindFirstChild("HeistHUD")
 	local strip = heist and heist:FindFirstChild("HeistCard")
-	return strip ~= nil and strip:IsA("GuiObject") and strip.Visible
+	local drop = heist and HudLayout.isTouch() and heist:FindFirstChild("DropSuppliesButton")
+	return (strip ~= nil and strip:IsA("GuiObject") and strip.Visible) or (drop and drop:IsA("GuiObject") and drop.Visible) == true
 end
 
 local lastFill = -1
@@ -453,6 +455,15 @@ function beats.haul(kind: string, amount: number)
 	Sounds.play("Reward")
 	flash(`+${Economy.short(amount)}`, amount)
 	Notifications.show(if kind == "car" then "Crushed. The machines run three times as fast for 4 minutes." else "The loot is in. The machines run three times as fast for 4 minutes.", "RUNNING HOT")
+end
+function beats.lost(amount: number)
+	Notifications.error(`{if amount > 0 then "$" .. Economy.short(amount) else "The loot"} never got home.`, "LOOT LOST")
+end
+function beats.full()
+	Notifications.show("Every base is taken. You get the next one that opens up.", "NO BASE YET")
+end
+function beats.base()
+	Notifications.show("A base just opened up and it's yours. It's on your map.", "YOUR BASE")
 end
 function beats.recruit()
 	Notifications.show("Word gets around the bar. Open CRATES for a free recruit.", "FREE RECRUIT")

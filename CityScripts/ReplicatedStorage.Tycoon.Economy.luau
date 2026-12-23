@@ -14,16 +14,18 @@ Economy.HAND = 1.5 -- while the player works a machine beside them
 Economy.REP = 2 -- income for each Go Bigger
 Economy.PART_CASH = 50 -- a part crushed by hand
 Economy.CAR_CASH = 1000 -- a stolen car brought home
-Economy.HAUL_SECONDS = 120 -- a robbery brought home pays at least this much income
+Economy.HAUL_SECONDS = 120 -- a robbery brought home pays at least this much income ...
+Economy.HAUL_FULL = 2000 -- ... from this much loot on (one register); less loot, less of it
+Economy.HAUL_EXTRA = 20 -- s of income more for each $1,000 past that: the big places are worth their time
 Economy.STASH = 0.5 -- of a robbery's cash paid on the spot, the rest at home
 Economy.TURF_SECONDS = 4 -- a held turf pays this much income a minute
 Economy.ATM_SECONDS = 20 -- a street ATM
+Economy.SUPPLY_SECOND = 125 -- dollars of a stolen supply's price at the supplier that are worth one second
 Economy.CASH_SECOND = 25 -- dollars of a gang member's old cash drop that are worth one second
 Economy.BOX_SECONDS = 600 -- what the cash box holds
 Economy.OFFLINE_RATE, Economy.OFFLINE_SECONDS = 0.5, 7200
 Economy.REBUILD_SECONDS = 35 -- a room you had before a Go Bigger costs this much income
 Economy.TAKE_SECONDS = 120 -- nothing in the city ever takes more of your cash than this much income
-Economy.BUY_RANGE = 20 -- studs from the machine you buy
 
 local RARITY = { Common = 1, Rare = 1.25, Epic = 1.6, Legendary = 2 } :: { [string]: number }
 
@@ -78,13 +80,21 @@ function Economy.heat(now: number, hotUntil: number, shelves: boolean, seconds: 
 	return math.min(math.max(hotUntil, now) + (seconds or Economy.HOT_SECONDS), now + cap)
 end
 
--- What a robber gets on the spot (Heist.Services.Stash), and what waits at home (HaulService): the rest of it, or of two
--- minutes of income when that is more; `tip` = the share a tipped robbery pays on top.
+-- What a robber gets on the spot (Heist.Services.Stash), and what waits at home (HaulService): the rest of it, or of
+-- `seconds` of income when that is more; `tip` = the share a tipped robbery pays on top.
 function Economy.stash(amount: number): number
 	return math.ceil(amount * Economy.STASH)
 end
-function Economy.haulRest(incomePerSec: number, amount: number, tip: number?): number
-	local whole = math.max(amount, math.floor(incomePerSec * Economy.HAUL_SECONDS))
+-- The income a haul of `amount` is worth. Two bags out of one robbery are worth what one big bag is: the second counts from
+-- where the first ended (`before`), so running home with every register pays nothing extra.
+function Economy.haulSeconds(amount: number, before: number?): number
+	local function worth(x: number): number
+		return Economy.HAUL_SECONDS * math.min(1, x / Economy.HAUL_FULL) + Economy.HAUL_EXTRA * math.max(0, x - Economy.HAUL_FULL) / 1000
+	end
+	return worth((before or 0) + amount) - worth(before or 0)
+end
+function Economy.haulRest(incomePerSec: number, amount: number, seconds: number, tip: number?): number
+	local whole = math.max(amount, math.floor(incomePerSec * seconds))
 	return whole + math.floor(whole * (tip or 0)) - Economy.stash(amount)
 end
 

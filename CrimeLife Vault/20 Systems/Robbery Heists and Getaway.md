@@ -144,7 +144,7 @@ Details: [[2026-11-20 Walking Bank Guards and Edit Rigs]].
 
 ## Heist events and the stored state (2026-11-30)
 [[2026-11-30 Phase 1 First Minute]].
-- **`Heist.Services.HeistEvents`**: one server signal, `fire(kind, location, player, amount?)` / `connect(fn)`. `LocationServer` fires "started" (the trigger), "bag" (every `_pushDuffel`, with the bag amount) and "banked" (in `_bankBag`). Used by the first-score guide ([[City Map and Navigation]]). The Bank (`HeistServer`) and the Casino do not fire it yet. `LocationServer` requires it by absolute path: the specs load a parentless copy of the module.
+- **`Heist.Services.HeistEvents`**: one server signal, `fire(kind, location, player, amount?)` / `connect(fn)`. `LocationServer` fires "started" (the trigger), "bag" (every `_pushDuffel`, with the bag amount) and "banked" (in `_bankBag`). Used by the first-score guide ([[City Map and Navigation]]). The Bank (`HeistServer`) and the Casino do not fire it yet. `LocationServer` requires it by absolute path: the specs load a parentless copy of the module. Since 2026-12-23 "banked" also hands on `before` (what this player had banked there in the same robbery; `HeistEvents.fresh(place)` starts the count again when the place is robbed anew), and the Bank fires "started" like the others.
 - **`HeistShared.LocationState`** (Configuration): `Net:BroadcastState` also writes `<Location>State`, `<Location>EndsAt`, `<Location>CooldownEndsAt`, so a player who joins after a broadcast reads the real state; `HeistClient` seeds its badges from it (before, a late joiner saw Idle everywhere until the next change).
 - Street ATMs outside the heists: [[City Map and Plots]].
 

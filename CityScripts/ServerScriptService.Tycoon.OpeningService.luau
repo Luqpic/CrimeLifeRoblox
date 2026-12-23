@@ -5,8 +5,8 @@
 --               can be any common crew that they roll for the first time"); a cab brings them, they take the press
 --   5th buy     a car waits down the street, they ride along; stolen without a star, brought home it runs the machines hot
 --   Bar Counter one free recruit roll
---   12th buy    SlowFoods with John Wick on loan, eight minutes at most
---   robbery home the guest leaves, NewPlayer (the shield and the short HUD) ends
+--   12th buy    SlowFoods with John Wick on loan, eight minutes at most in all, however often they leave and come back
+--   robbery home the guest leaves, NewPlayer (the shield and the short HUD) ends; it ends at the 16th buy anyway
 -- On the player: TycoonGoal ("scrap" | "buy" | "ride" | "robbery" | nil), OpeningPoint (where the arrow points), NewPlayer.
 local AnalyticsService = game:GetService("AnalyticsService")
 local CollectionService = game:GetService("CollectionService")
@@ -147,18 +147,23 @@ local function enter(player: Player, run: Run, goal: string?)
 			say(player, mate, "This one's picked clean. There's a ride down the street.")
 		end
 	elseif goal == "robbery" then
-		run.loanUntil = os.clock() + OpeningService.LEGEND_FOR
-		RosterService.setGuest(player, OpeningService.LEGEND, OpeningService.LEGEND_LEVEL)
-		say(player, OpeningService.LEGEND, "SlowFoods. Now. I'll come along, once.")
+		local state = TycoonService.state(player)
+		local left = state and state.loan or OpeningService.LEGEND_FOR
+		if left > 0 then
+			run.loanUntil = os.clock() + left
+			RosterService.setGuest(player, OpeningService.LEGEND, OpeningService.LEGEND_LEVEL)
+			say(player, OpeningService.LEGEND, "SlowFoods. Now. I'll come along, once.")
+		end
 	end
 end
 
 local function update(player: Player)
 	local state, run = TycoonService.state(player), runs[player]
 	if state and run and state.loaded then
-		-- (after the first Go Bigger nobody needs the opening again)
-		local goal = if state.run > 0 then nil else Opening.goal(state.marks, countOf(player))
-		set(player, "NewPlayer", if goal ~= nil then true else nil)
+		-- (after the first Go Bigger nobody needs the opening again, and without a plot there is nothing to build on yet)
+		local on = state.run == 0 and player:GetAttribute("Plot") ~= nil
+		local goal = if on then Opening.goal(state.marks, countOf(player)) else nil
+		set(player, "NewPlayer", if goal then true else nil)
 		enter(player, run, goal)
 	end
 end
@@ -260,6 +265,9 @@ function OpeningService.start()
 		player:SetAttribute("TycoonGoal", nil)
 		local state = TycoonService.state(player)
 		local plot = TycoonService.plot(player)
+		if not plot then
+			Remotes.Beat:FireClient(player, "full") -- (a server bigger than the city's plots)
+		end
 		if state and plot and state.run == 0 and countOf(player) < Opening.RIDE_AT then
 			ScrapService.wreck(plot)
 		end
@@ -343,9 +351,15 @@ function OpeningService.start()
 							end
 						end)
 					end
-				elseif run.goal == "robbery" and os.clock() > run.loanUntil and RosterService.guest(player) == OpeningService.LEGEND then
-					RosterService.setGuest(player, nil)
-					say(player, OpeningService.LEGEND, "Time's up. Call me when you can afford me.")
+				elseif run.goal == "robbery" and RosterService.guest(player) == OpeningService.LEGEND then
+					local state = TycoonService.state(player)
+					if state then
+						state.loan = math.max(0, run.loanUntil - os.clock()) -- (saved with the rest)
+					end
+					if os.clock() > run.loanUntil then
+						RosterService.setGuest(player, nil)
+						say(player, OpeningService.LEGEND, "Time's up. Call me when you can afford me.")
+					end
 				end
 				set(player, "OpeningPoint", point(player, run))
 			end

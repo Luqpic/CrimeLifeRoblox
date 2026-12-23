@@ -77,7 +77,8 @@ local function apply()
 			local screen = gui:FindFirstChild(place[1])
 			local list = {}
 			if screen and place[2] then
-				table.insert(list, screen:FindFirstChild(place[2]))
+				-- (anywhere in it: on touch HudTouchLayout moves the tiles into the MENU tray, also while they are held)
+				table.insert(list, screen:FindFirstChild(place[2], true))
 			elseif screen then
 				list = screen:GetChildren()
 			end

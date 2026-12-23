@@ -7,6 +7,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Clips = require(ReplicatedStorage.Combat.Clips) :: any
 local Economy = require(ReplicatedStorage.Tycoon.Economy)
+local carryState = require(ReplicatedStorage.SharedSystems.CarryState) :: any
 local PlotBuild = require(script.Parent.PlotBuild)
 local TycoonService = require(script.Parent.TycoonService)
 local Remotes = ReplicatedStorage.Tycoon.Remotes
@@ -49,7 +50,7 @@ local function pickUp(player: Player, source: BasePart, came: ((boolean) -> ())?
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	local torso = character and (character:FindFirstChild("UpperTorso") or character:FindFirstChild("HumanoidRootPart")) :: BasePart?
 	local now = os.clock()
-	if not (character and humanoid and torso) or humanoid.Health <= 0 or humanoid.SeatPart
+	if not (character and humanoid and torso) or humanoid.Health <= 0 or humanoid.SeatPart or carryState:IsCarrying(player)
 		or not ScrapService.canTear(now, last[player] or -math.huge, carrying[player] ~= nil) then
 		return false
 	end
@@ -87,6 +88,9 @@ local function pickUp(player: Player, source: BasePart, came: ((boolean) -> ())?
 	carry = { part = part, tracks = tracks, conns = {
 		humanoid.Died:Connect(function() drop(player) end),
 		character.AncestryChanged:Connect(function() if not character.Parent then drop(player) end end),
+		-- a gun or other loot in hand, or a car: hands full, the part goes
+		character.ChildAdded:Connect(function(child) if child:IsA("Tool") then drop(player) end end),
+		humanoid.Seated:Connect(function(on) if on then drop(player) end end),
 	} }
 	carrying[player] = carry
 	player:SetAttribute("CarryingScrap", true)

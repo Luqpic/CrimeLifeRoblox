@@ -9,6 +9,20 @@ sources: ["[[2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]",
 
 The product calls for **CrimeLife Tycoon**: the game made by merging FPS System, Robbery System and the tycoon building into Crimelife City. Evidence: [[Tycoon Market Research 2026-11]] and [[Four Places Survey 2026-11-14]]. The design is `docs/superpowers/specs/2026-11-14-crimelife-tycoon-design.md`, approved by the developer on 2026-11-14 ("Approve design"). Build plans are written one phase at a time in `docs/superpowers/plans/`.
 
+## 2026-12-23, evening: car prices approved, loopholes closed
+[[70 Batches/2026-12-23 Tycoon Stress Test Car Prices Gold Bar|2026-12-23 Tycoon Stress Test Car Prices Gold Bar]]
+- **Approved by the developer** ("yes use your car prices, and replace the gold bar from the bank vault"): the first two cars keep their price, every other one costs one to two minutes of the income at the end of its run.
+- **Claude's calls, to confirm:**
+  - *Which car in which run:* Pickup, Cruiser, Ridge Runner, Box Truck, Tow Truck, Cab in run 1; Ambulance, Crew Van, Coupe, Mobster in run 2; Executive Sedan, Limo, Armoured Truck, Night Runner in run 3. Cars already owned stay owned.
+  - *A haul's minutes follow the loot:* two for $2,000, 20 s more per $1,000 past it, less below. Without it a single register paid as much as the Bank at high income, and every small trip paid two minutes again.
+  - *One robbery is one job:* XP for the player and the crew once a robbery, not once a trip.
+  - *Arrest loses the haul,* as death does.
+  - *The shield ends* with the first robbery home or the 16th buy, whichever is first, and covers crews both ways. A new player can neither challenge nor be challenged and cannot hold a turf.
+  - *Two players' challenges* pay cash and XP once in ten minutes.
+  - *Supplies sold to the Illegal Supplier* pay by income too: 80 s for a $10,000 crate, never less than the $10,000.
+  - *Hiring by name* (where paid crates are not allowed) climbs 20 % a time like the crate.
+  - *Somebody else's empty car* on a drop is cleared after 15 s.
+
 ## 2026-12-23: run 1 built, picks and Claude's calls
 [[70 Batches/2026-12-23 Tycoon Run 1|2026-12-23 Tycoon Run 1]]. System note: [[Tycoon]].
 - **Picked by the developer:** **graybox rooms with old HQ props** now, the builder's rooms later (lifts "No building in Studio yet" of 2026-12-22); **T1, then all of run 1**; Claude saves the local file after each verified part; the first recruit is **any random Common**, not Ryder; new clips through the animation skill.

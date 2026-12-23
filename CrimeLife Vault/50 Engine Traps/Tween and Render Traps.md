@@ -121,3 +121,7 @@ On a Part a Texture's origin is the face's top-left corner seen from outside (U 
 
 ## A particle's Transparency is sampled coarsely (2026-12-22)
 - **A step shorter than about a tenth of the particle's life is smeared:** a star meant to show for 3 of 16 flipbook frames came out half see-through, with a trace of the next frames. To stop a flipbook early, give the particle the longer life and call `emitter:Clear()` at the cut (`AnimeFX`, layer field `cut`). [[70 Batches/2026-12-22 Cabin Fit Drive By Shooting Effects Hurt Surroundings|2026-12-22 Cabin Fit Drive By Shooting Effects Hurt Surroundings]]
+
+## Metal goes brown in a dim room (2026-12-23)
+- **Symptom:** the vault's gold bars (Material Metal, colour ffb000) read as wood. Metal shows what it reflects, and a vault reflects dark walls.
+- **Fix:** paint the metal: SmoothPlastic with a texture that has its own highlights. Judge it in the room, not in Blender. [[70 Batches/2026-12-23 Tycoon Stress Test Car Prices Gold Bar|2026-12-23 Tycoon Stress Test Car Prices Gold Bar]]

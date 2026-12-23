@@ -83,7 +83,7 @@ The four-minute waits are robberies, not standing still: two or three buys follo
 - **Workers:** 40% with nobody, 100% with one, +20% each after, times rarity ([[Crew Jobs]]).
 - **Go Bigger:** x2 each, so x16 in run 5.
 - **Cash box:** holds about 10 minutes of income, more with upgrades. Full means it stops, and the box shows it.
-- **A robbery brought home pays at least two minutes of your income,** or today's cash if that is more.
+- **A robbery brought home pays at least two minutes of your income,** or today's cash if that is more. Since 2026-12-23 the minutes follow the loot: two for $2,000, 20 s more for each $1,000 past it, less for a handful of notes, and trips from one robbery add up to one bag.
 - **Offline** (earning while away was decided on 2026-11-14; the figures are Claude's): half the normal rate with no loot, up to 2 hours, up to 8 with the Vault.
 - **Recruit crate:** $300, then 20% more for each roll, for good. In the model that is 24 rolls and about 17 crew by the first Go Bigger, 77 rolls and about 27 crew at the full compound. Free rolls from robberies, orders and the index come on top.
 
@@ -91,7 +91,7 @@ The four-minute waits are robberies, not standing still: two or three buys follo
 Robberies pay cash today: a register $2,000, a store safe $3,000, a ripped ATM $9,000, a full Bank bag $15,000, a Casino bag $25,000 plus the $15,000 jewel. Base income passes that quickly.
 - **At minute 11** the next buy costs $16,000 and SlowFoods pays about $2,500: a sixth of one buy for the scariest thing the player has done yet. That would teach them to stay home.
 - **So a haul brought home pays at least two minutes of your income** (about $19,000 at that moment: one good buy), on top of the x3. It holds in every run without touching the robberies' own numbers. The x3 is still the bigger half.
-- **Cars and guns** ($2,500 to $75,000) are cheap by the end of run 1. They need prices by run before T2 ships.
+- **Cars** have prices by run since 2026-12-23 (developer: "use your car prices"): the first two $2,500 and $6,000, then one to two minutes of the income at the end of a run each: $55,000 to $100,000 (run 1), $750,000 to $1.5M (run 2), $7M to $14M (run 3). **Guns** still cost what they did and are cheap by the end of run 1.
 
 ## What the model leaves out
 Trades (x1.5), working by hand beside a crew member (+50%), buyer orders, turfs, offline earnings, the free roll at 6:00 and the Legendary's visit. All of them make a player faster, so real times should land a little under these. Raise prices after the first playtest, not before.

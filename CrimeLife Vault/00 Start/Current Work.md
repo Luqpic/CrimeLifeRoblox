@@ -9,6 +9,34 @@ sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs 
 
 **Read this first after a context compaction.** It holds the request in progress, every answer the developer gave, what is done and what is next. Update it after each step. When a part is finished, it moves to a batch note in `70 Batches/` and the line here says so.
 
+## Request (2026-12-23, separate chat): crew look like their movie counterparts; 3D clothing experiment on Thomas Shelby. IN PROGRESS
+Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-23 Crew Movie Looks 3D Clothing Experiment|prompt]]. Built in its own lab place, not in the main place (another chat works there). Stop for the developer's verdict after the test character.
+- [x] 1 to 3. Built, dressed, compared, run in Play: [[70 Batches/2026-12-23 Crew 3D Clothing Test Thomas Shelby|batch note]] (ids, fits, pipeline). `Art/Crew/ThomasShelby/compare.jpg`. **Verdict: 3D for everyone; faces may repeat.**
+- [ ] 4. Thomas: neck gap at the collar and coat tails fixed.
+- [ ] 5. One clothing kit (`Art/Crew/kit/`) and a spec per character; costumes checked against photos.
+- [ ] 6. All 45 dressed in the Crew Look Lab, before and after sheets. Then STOP for the developer's review; the main game only after it.
+- [ ] 7. The pipeline saved as a project skill.
+
+## Request (2026-12-23, evening): car prices, gold bar, sharpen the flow, stress test for loopholes. DONE
+Batch: [[70 Batches/2026-12-23 Tycoon Stress Test Car Prices Gold Bar|2026-12-23 Tycoon Stress Test Car Prices Gold Bar]].
+Prompt: [[90 Reference/Original Prompts/Tycoon/2026-12-23 Car Prices Gold Bar Sharpen The Flow Stress Test|prompt]]. Local file `Crimelife city .rbxl`; Claude saves after each verified part; never published. Mirror scripts pushed to Studio by hand.
+- [x] 1. Gold bar: own mesh (asset 108155435684219, `Art/Props/GoldBar`), 216 bars on the vault racks and in the casino, the loose bar and the carried one; gold registers off Metal.
+- [x] 2. Car prices by run (`Vehicles.Catalog`), shown short in the garage.
+- [x] 3. Loopholes fixed in the scripts (haul split, arrest, tips, shield, plotless players, loan, used goods, scrap, challenges): prove each in Play.
+- [x] 4. Unit suite, heist suite, PC and phone walk, save, commit, push.
+- [x] 5. Batch note, Tycoon, Robbery, Garage, Crew notes, Open Items, decisions, traps.
+
+## Request (2026-12-23, evening): GUI revamp from the YorusDevs video. STAGE 1 (CRATES) IN WORK
+Prompt, picks and the video's method: [[90 Reference/Original Prompts/Tycoon/2026-12-23 GUI Revamp From The YorusDevs Video|prompt]]. Nothing in Studio is changed.
+- [x] 1. Video studied, today's HUD, Crates, Weapons and Garage captured in Play.
+- [x] 2. Six crate screen concepts in Google Flow (Nano Banana 2.1, Dia, project `0dc1b4e0-026b-4513-813c-7cf741690af1`): `Art/GUI3/concepts/` (`_sheet.jpg`, `raw/`, `prompts.py`). Claude recommends Comic 3.
+- [x] 3. Picks: **Comic 3** ("Getaway Comic"); odds as a **list like the picture** (replaces the radar); save and upload **yes, both** (slow, one queue, a backup copy of the place first, never publish).
+- [ ] 4. The Crates screen in game (tilted panels, 3D stage), then STOP for the developer's approval. Design: `docs/superpowers/specs/2026-12-23-comic-gui-design.md`. Done off Studio: the comic kit (`tools/guikit/ui3.py`, `render3.sh`, `out3/`: all 102 pieces redrawn under their old names and sizes, 5 new). Drafts of the code: `Art/GUI3/build/`. Studio waits for the tycoon chat's go.
+  - Uploaded 2026-12-23 (19 comic pieces): ids in `tools/guikit/out3/roblox_ids.json`, the lines for `Kit.PIECES` in `Art/GUI3/build/kit_pieces.txt`.
+  - Drafts to push with `multi_edit`: new `UI.TiltStage`, `UI.InkWipe`, `Gacha.CrateStreet`, `BuildScripts.BuildCrateStreetGui`; changed `Gacha.CrateStage` and `CrateGui.CrateController` (made by `patch_stage.py` / `patch_controller.py` from the mirror: run them again if the mirror moved). Then: `CrateGui.Panel.Select` and `.Rolling` go, with their `KitMap` rules; the reveal pages take the comic pieces.
+  - The empty street is downloaded (`Art/GUI3/scene/street_raw.jpg`), cut in two and uploaded: `Kit.PIECES.StreetA` / `StreetB`. The Flow tab is closed; nothing else is needed from Flow for this stage.
+- [ ] 5. The rest in stages: HUD and loading screen; Weapons, Store, Garage, Crew, Profile; puzzles, map, death screen and the rest.
+
 ## Request (2026-12-23): build the tycoon, T1 then T2 (run 1). DONE
 Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-23 Build The Tycoon Run 1|prompt]]. Batch: [[70 Batches/2026-12-23 Tycoon Run 1|2026-12-23 Tycoon Run 1]]. System note: [[Tycoon]]. T1.1 to T1.10 and T2 are in the local file `Crimelife city .rbxl`, saved by Claude, not published. **Next:** the developer's playtest (first lines of [[Open Items]]), then T3.
 

@@ -390,7 +390,7 @@ local function paintView(key: string, list: { string }, members: { [string]: any
 		s.Traits.Text = if restricted then "Hire them for cash to find out who it is."
 			else "Recruit them from the crate to find out who it is."
 		if restricted then
-			tile(s.Swap, "Buy", `HIRE ${commas(CrewConfig.HIRE_PRICE[character.rarity])}`)
+			tile(s.Swap, "Buy", `HIRE ${commas(CrewConfig.hirePrice(character.rarity, tonumber(player:GetAttribute("RecruitsPaid")) or 0))}`)
 		else
 			tile(s.Swap, "Recruit")
 		end
@@ -576,7 +576,7 @@ local function openPicker(mode: string)
 			for i, character in CrewConfig.CHARACTERS do
 				local member = members[character.key]
 				if not member or (member.stars or 1) < CrewConfig.MAX_STARS then
-					local price = CrewConfig.HIRE_PRICE[character.rarity]
+					local price = CrewConfig.hirePrice(character.rarity, tonumber(player:GetAttribute("RecruitsPaid")) or 0)
 					local tile = addTile(100 + i, string.upper(character.name),
 						`<font color="{GOLD}">{if member then "+1 ★" else "HIRE"} ${commas(price)}</font>`, function()
 							manage("hire", character.key)
@@ -1086,8 +1086,7 @@ Transitions.bindFrame(root, { pop = root })
 
 -- The CREW button in the HUD column (its hover and bounce come from HudButtonEffects).
 task.spawn(function()
-	local inventory = player:WaitForChild("PlayerGui"):WaitForChild("Custom Inventory", 30)
-	local button = inventory and inventory:WaitForChild("crewButton", 30) :: GuiButton?
+	local button = require(UI:WaitForChild("HudLayout")).button("crewButton")
 	if button then
 		button.Activated:Connect(function()
 			if isOpen then

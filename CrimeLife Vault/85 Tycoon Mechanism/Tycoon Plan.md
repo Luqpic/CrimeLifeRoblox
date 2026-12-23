@@ -89,8 +89,8 @@ Rooms, crew and banked cash can never be lost.
 6. **Buying:** a ghost and one tap in the room, plus the BUILD menu *(picked; replaces "BUILD menu only", the no-pads rule stands)*.
 7. **The base earns about half** *(picked; replaces "the base earns a trickle, heists are the main income")*.
 8. **HUD for the first ten minutes:** cash, the next buy with its price, one arrow. Store, crates, turf cards and the rest appear when they are first useful.
-9. **New-player shield:** no damage from other players until the first Go Bigger, unless they shoot first.
-10. **Cars and guns need new prices by run.** Today's ($2,500 to $75,000) are all affordable by the end of run 1.
+9. **New-player shield:** no damage from other players until the first Go Bigger, unless they shoot first. *(Built narrower, 2026-12-23: until the first robbery comes home or the 16th buy, crews included, both ways.)*
+10. **Cars and guns need new prices by run.** Cars have them since 2026-12-23 ([[Tycoon Economy]]); guns do not yet.
 11. **A drop-off on every plot** for bags and for cars.
 12. **Robberies reopen faster.** *(Found 2026-12-22, evening, after approval: a hole in this plan.)* The five places together allow about 11 robberies an hour for the whole server; six players on this loop want about 51. One trip in three as a robbery and a cooldown of 4 to 10 minutes after the last robber leaves closes it. See [[How It All Connects]].
 13. **City cash in seconds of your income,** and nothing takes more than two minutes of it. Same note.

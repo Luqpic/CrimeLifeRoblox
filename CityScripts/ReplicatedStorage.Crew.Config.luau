@@ -159,6 +159,11 @@ function Config.recruitPrice(paid: number, count: number): number
 	return math.round(total * (if count == 10 then 0.9 else 1) / 10) * 10
 end
 
+-- Where paid random rolls are not allowed a character is hired by name (HIRE_PRICE), and that climbs the same way.
+function Config.hirePrice(rarity: string, paid: number): number
+	return math.round(Config.HIRE_PRICE[rarity] * Config.RECRUIT_GROWTH ^ paid / 10) * 10
+end
+
 -- Empty open slots take the best members in no slot (rarity, then stars, then key), so a new recruit or a newly opened
 -- slot fills at once. `slots` holds a key or "" per slot; `busy` members (at work in the tycoon) are not free. True when
 -- anything moved.
@@ -613,6 +618,7 @@ Config.CHALLENGE_LEAVE_PAD = 25
 Config.CHALLENGE_TAKE = 0.1 -- of the loser's cash to the winner
 Config.CHALLENGE_XP = 150 -- player XP for winning
 Config.CHALLENGE_COOLDOWN = 10 -- s between one player's challenges
+Config.CHALLENGE_PAID_AGAIN = 600 -- s before the same two players' fights pay cash and XP again
 Config.GOLDIE_ATM_EVERY = 300 -- s: Thomas Shelby doubles one street ATM, then waits
 -- every ability line is built (the clip ones in Crew.CrewAbilities, 2026-12-06); a new character's goes SOON until it is
 Config.ABILITY_LIVE = {
