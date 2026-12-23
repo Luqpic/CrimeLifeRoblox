@@ -197,7 +197,15 @@ The Explosion sheet (115996111330046) never loaded, while the six sheets uploade
 - "could not fetch" for many of our own meshes at once is a bad download in that session, not a permission: they load after a restart of Play. [[70 Batches/2026-12-23 Tycoon Run 1|2026-12-23 Tycoon Run 1]]
 
 ## 3D clothes for the crew: skin them, skip the WrapLayer (2026-12-23)
-- The crew's body is not the plain block body: `BodyTypeScale` .3 with `BodyProportionScale` 1 makes the torso 1.698 tall and the arms sit at x 1.472. Clothes fitted to Roblox's `BlockyCharacter.fbx` come out bent at the cuffs and hips. Fit to the sizes in `Art/Crew/ThomasShelby/build_coat.py` (`CREW`).
+- The crew's body is not the plain block body: `BodyTypeScale` .3 with `BodyProportionScale` 1 makes the torso 1.698 tall and the arms sit at x 1.472. Clothes fitted to Roblox's `BlockyCharacter.fbx` come out bent at the cuffs and hips. Fit to the sizes in `Art/Crew/kit/build.py`.
 - A `WrapLayer` still pulled the cuffs and shoulders out of shape with matching cages. Without one, a skinned MeshPart in an Accessory follows the body parts by bone name, with each **bone at its part's centre** (at the joints, every piece shows up shifted).
 - Resizing an accessory does nothing while its Handle keeps `OriginalSize`: scale that value too, and the attachment's `OriginalPosition`.
 - The classic shirt draws over the trousers: leave the shirt's lower 62 rows of the torso empty or a white band shows at the waist. [[70 Batches/2026-12-23 Crew 3D Clothing Test Thomas Shelby|2026-12-23 Crew 3D Clothing Test Thomas Shelby]]
+- `AddAccessory` scales the piece with the body (x .9716, up 1.0613, depth 1.0040 here, times the look's width and height): divide that out when building.
+- To raise a hair or hat, move its attachment **down**.
+- Classic templates: paint about 12 px past every face, or thin skin-coloured lines show at the edges from afar.
+- `ContentProvider:PreloadAsync` reports Failure for shirts and trousers that show fine. [[70 Batches/2026-12-23 Crew 3D Clothes All 45|2026-12-23 Crew 3D Clothes All 45]]
+
+## Headless Blender can empty an add-on's library (2026-12-23)
+- **Symptom:** after `blender --background --factory-startup` runs, the installed add-on `roblox_animations_importer_exporter` had lost its unpacked Python library (`extensions/.local/.../backports`).
+- **Fix:** it was put back from the add-on's own wheel. Run Blender scripts with their own `BLENDER_USER_RESOURCES` folder, as `Art/Crew/kit/make.sh` does. [[70 Batches/2026-12-23 Crew 3D Clothes All 45|2026-12-23 Crew 3D Clothes All 45]]

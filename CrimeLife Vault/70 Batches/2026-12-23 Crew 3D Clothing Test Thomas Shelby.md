@@ -11,7 +11,7 @@ sources: ["[[2026-12-23 Crew Movie Looks 3D Clothing Experiment]]"]
 The crew should look like their film counterparts: hair, accessories and clothes, with 3D clothing tried on one character first. Prompt and picks: [[2026-12-23 Crew Movie Looks 3D Clothing Experiment]]. **Waiting for the developer's verdict: 3D or classic. The other 44 are not started.**
 
 ## What changed
-Nothing in the game. A lab place, `Roblox Games/Crew Look Lab.rbxlx` (saved), holds the old look, the new look and two running copies. `Art/Crew/ThomasShelby/compare.jpg` is the before and after sheet.
+Nothing in the game. A lab place, `Roblox Games/Crew Look Lab.rbxlx` (saved), holds the old look, the new look and two running copies. `Art/Crew/Sheets/thomas_first_test.jpg` is the before and after sheet.
 
 The new look (to go in `Crew.Config.LOOKS.RazorTom` after a yes):
 

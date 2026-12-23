@@ -22,3 +22,9 @@ Art/Cars/Blueprints/*.pick.png
 # GUI icons: the full-size Flow downloads (101 MB) stay on this Mac; the cut icons are the masters. cut.py makes the sheets again
 Art/GUIIcons2/raw/
 Art/GUIIcons2/sheets/
+
+# Crew clothes: each character's folder is made again by Art/Crew/kit/make.sh; the kit, ids.json and the sheets are the masters
+Art/Crew/*/
+!Art/Crew/kit/
+!Art/Crew/templates/
+!Art/Crew/Sheets/

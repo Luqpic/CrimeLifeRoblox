@@ -1,7 +1,7 @@
 ---
 type: tool
 tags: [tool, skills, workflow]
-updated: 2026-12-21
+updated: 2026-12-23
 sources: ["Documents/Roblox/.claude/skills/roblox-*/SKILL.md (symlinked at CrimeLifeRoblox/.claude/skills)", "~/.claude/skills/roblox-blender-modelling", "Documents/Roblox/.claude/skills/animate-roblox-characters/SKILL.md", "CrimeLifeRoblox/FPSSystem/**/*.luau (grep counts, 2026-11-14)", "OBT Vault/40 Tools/Roblox Skills.md (shape)"]
 ---
 
@@ -32,6 +32,7 @@ Since 2026-12-04 the developer named one more: **rea-games** (`Documents/Roblox/
 | Weapon shop, upgrades, `BuyRequest` / `UpgradeRequest` ([[Weapon Shop and Upgrades]]) | `roblox-game-systems`, `roblox-security` |
 | Cosmetics, skins, palettes, Spraypaint ([[Cosmetics and Skins]], [[Spraypaint]]) | `roblox-game-systems`, `roblox-ui` |
 | Ad / game-page thumbnails, Sponsored Ads creatives, Flow prompts with reference shots (made 2026-12-21 at the developer's request) | `roblox-ad-thumbnails` (project skill: pickers, Studio photo stage, MrBeast playbook, Flow prompts, folders) |
+| Crew or NPC looks: 3D clothes, matching shirt and trousers, hair and hat picks and sizes ([[Crew]]; made 2026-12-23 at the developer's request) | `roblox-character-looks` (project skill; the kit is `Art/Crew/kit/`) |
 | Gamepasses, RPG pass, Vip, Robux products ([[Gamepasses]]) | `roblox-monetization` (+ `roblox-security` for receipts) |
 | Cash, leaderstats, CashBurst ([[Economy and Cash]]) | `roblox-game-systems`, `roblox-security` |
 | Leveling, Renown, level-up VFX ([[Leveling and Renown]]) | `roblox-game-systems` |

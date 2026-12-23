@@ -296,5 +296,5 @@ Crew members take wounds, the limp, the aim penalty and the pain faces, but neve
 ## Shared door code (2026-12-23)
 Getting in and out of cars lives in `Vehicles.SeatHop` (`npcEnter`, `npcOut`), shared with the police. [[70 Batches/2026-12-23 Smoke Fade Boost Strips Tougher Cars Police Drive Up|2026-12-23 Smoke Fade Boost Strips Tougher Cars Police Drive Up]]
 
-## 3D clothes, on trial (2026-12-23)
-One character, Thomas Shelby, in a lab place only; nothing in the game reads it yet. Files: `Art/Crew/`. [[70 Batches/2026-12-23 Crew 3D Clothing Test Thomas Shelby|2026-12-23 Crew 3D Clothing Test Thomas Shelby]]
+## 3D clothes, waiting for review (2026-12-23)
+All 45 are dressed in a lab place only; nothing in the game reads it yet. One skinned mesh per member for the outer clothes, own classic shirt and trousers. Kit and ids: `Art/Crew/kit/`, `Art/Crew/ids.json`. Skills: `roblox-character-looks`. [[70 Batches/2026-12-23 Crew 3D Clothes All 45|2026-12-23 Crew 3D Clothes All 45]]. First test: [[70 Batches/2026-12-23 Crew 3D Clothing Test Thomas Shelby|2026-12-23 Crew 3D Clothing Test Thomas Shelby]]

@@ -29,5 +29,7 @@ def upload(job):
     return name, str(op["response"]["assetId"]), (op["response"].get("moderationResult") or {}).get("moderationState")
 ids = json.load(open(IDS)) if os.path.exists(IDS) else {}
 with ThreadPoolExecutor(4) as pool:
-    for name, asset, state in pool.map(upload, jobs):
+    for name, f in [(j[0], pool.submit(upload, j)) for j in jobs]:
+        try: _, asset, state = f.result()
+        except Exception as e: print("FAILED", name, e, flush=True); continue          # one failure must not lose the ids of the rest
         ids[name] = asset; json.dump(ids, open(IDS, "w"), indent=1, sort_keys=True); print("UPLOADED", name, asset, state, flush=True)

@@ -11,6 +11,7 @@ Calls about Robux, gamepasses, skins and Spraypaint. The code is in [[Gamepasses
 
 ## Newest first
 
+- **2026-12-23: the crew wear 3D outer clothes.** Verdict on the Thomas Shelby test: all 45; only the outer layer is 3D, shirt and trousers stay classic; cloth painted by code; heads may repeat ("I don't mind some of them sharing similar faces"), every other piece is on one member only; lab first, the game after the review. [[70 Batches/2026-12-23 Crew 3D Clothes All 45|2026-12-23 Crew 3D Clothes All 45]]
 - **2026-11-18: one gamepass system.** The heist duffel x2 / x4 passes fold into the city's `MonetizationService`; `GamepassManager` stops keeping its own cache. [[2026-11-18 Open Items Pass]]
 - **2026-11-18: locked Spraypaint chips ask "Buy for N?"** before the second click buys. The two-click preview already existed (since 2026-09-24); the confirm wording and a 4 s timeout were added, and the timeout never ends the 3D preview. [[2026-11-18 Open Items Pass]]
 - **2026-11-18: Spraypaint skin prices stay until a playtest** (Nebula 8,200, about 4,100 Criminal kills). [[2026-11-18 Open Items Pass]]

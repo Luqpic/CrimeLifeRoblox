@@ -35,3 +35,16 @@ overlaps, export the UV layout; 3 an edge guide on the same layout (ivory where 
 4 a style picture; 5 send layout, edge guide, style, in that order, and ask for the whole sheet flat; 6 put it on the model;
 7 a grey height map in the same spot, then normal, roughness, gloss; 8 render every side, repaint what was missed.
 Their fixes: brush size in pixels, uneven pressure, broken edges; connected planes; wear across corners; 4K for close-ups.
+
+## The verdict and the second prompt (2026-12-23, verbatim)
+
+> In terms of faces, I don't mind some of them sharing similar faces. Fix some part of Thomas Shelby's cloth and continue for the rest of the batch. Also save this pipeline as a skill so it can easily be reused
+
+| Question | Answer |
+|---|---|
+| What to fix on Thomas | "Neck gap at the collar" and "Coat tails" (sleeves, shoulders, cuffs and chest were offered and not picked: they stay) |
+| Where the 45 go | "Lab first, then the game (Recommended)": all in the Crew Look Lab with before and after sheets, the developer says who needs changes, then the main game |
+
+## Third message (2026-12-23, verbatim)
+
+> You can use subagents for this session for more effective output
