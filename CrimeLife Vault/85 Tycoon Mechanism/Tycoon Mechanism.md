@@ -1,7 +1,7 @@
 ---
 type: moc
 tags: [moc, tycoon, tycoon-mechanism]
-updated: 2026-12-22
+updated: 2026-12-23
 sources: ["[[2026-12-22 Tycoon Mechanism Research]] (the developer's request and picks)", "[[Compound Floor Plan]]", "[[Crew]]"]
 ---
 
@@ -49,6 +49,6 @@ How the CrimeLife tycoon **starts, sells, grows and uses the crew**: the researc
 | Updates after launch | Not known yet, so the city changes weekly by itself |
 
 ## Next
-**On hold** until the developer has the buildings and says go (2026-12-22). Then phase T1 by `CrimeLifeRoblox/docs/superpowers/plans/2026-12-22-tycoon-t1-first-ten-minutes.md` (10 tasks).
+**Phases T1 and T2 are built (2026-12-23)** in stand-in rooms: [[Tycoon]]. Next: five people who never saw the game play it, then T3. The builder's rooms replace the stand-ins by name. The T1 plan was `CrimeLifeRoblox/docs/superpowers/plans/2026-12-22-tycoon-t1-first-ten-minutes.md` (10 tasks).
 
 Related: [[CrimeLife Tycoon Decisions]], [[CrimeLife Game Plan]], [[Tycoon Market Research 2026-11]], [[Criminal Tycoon Study]].

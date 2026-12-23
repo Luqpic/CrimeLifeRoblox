@@ -190,3 +190,8 @@ The Explosion sheet (115996111330046) never loaded, while the six sheets uploade
 
 ## Mesh upload needs asset:write; a local file has none (2026-12-21, late)
 `AssetService:CreateAssetAsync` from the MCP: "NotAllowed ... needs the asset:write permission ... Declined"; `get_permissions` says PLACE_NOT_PUBLISHED for a local file. So a Blender or Sculta mesh cannot go in from here. Runtime `EditableMesh` meshes work in Edit and on the client (published games need Game Settings > Security > "Allow Mesh / Image APIs"). Image uploads also went 401 again the same afternoon (see "Uploads answer 401" above). [[70 Batches/2026-12-21 Straight Lines Skid Roll Fix 3D Water Explosions HD|2026-12-21 Straight Lines Skid Roll Fix 3D Water Explosions HD]]
+
+## A refused mesh is invisible and still solid (2026-12-23)
+- A MeshPart whose mesh this place may not load draws nothing, keeps its collision and counts in `GetBoundingBox`. A prop placed by its box then floats, and players bump into air. Before reusing an old prop, test each mesh: `AssetService:CreateMeshPartAsync(Content.fromUri(...))` fails for a refused one.
+- `ContentProvider:PreloadAsync` with a bare mesh id as text answers "Failure" for good meshes too. Pass the part.
+- "could not fetch" for many of our own meshes at once is a bad download in that session, not a permission: they load after a restart of Play. [[70 Batches/2026-12-23 Tycoon Run 1|2026-12-23 Tycoon Run 1]]

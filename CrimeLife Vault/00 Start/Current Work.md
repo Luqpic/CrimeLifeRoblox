@@ -9,20 +9,8 @@ sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs 
 
 **Read this first after a context compaction.** It holds the request in progress, every answer the developer gave, what is done and what is next. Update it after each step. When a part is finished, it moves to a batch note in `70 Batches/` and the line here says so.
 
-## Request (2026-12-23): build the tycoon, T1 then T2 (run 1). IN PROGRESS
-Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-23 Build The Tycoon Run 1|prompt]]. The hold of 2026-12-22 is lifted. Local file `Crimelife city .rbxl` (Studio 13ca8229); Claude saves after each verified part; never published. The building Studio (a287075b, `CrimeLife Tycoon Building Plan.rbxl`) is read only.
-Plan: `docs/superpowers/plans/2026-12-22-tycoon-t1-first-ten-minutes.md`, then T2 of [[Tycoon Plan]]. Stand-in rooms: graybox sizes, painted, with old HQ props (`ServerStorage.HQ`).
-- [ ] T1.1 The rooms on a plot
-- [ ] T1.2 Rules (catalogue, economy)
-- [ ] T1.3 Buying, earning, saving
-- [ ] T1.4 Crew at work, recruit price, guest
-- [ ] T1.5 Ghosts and the NEXT line
-- [ ] T1.6 Scrap by hand
-- [ ] T1.7 Ryder and the workers
-- [ ] T1.8 Bringing it home
-- [ ] T1.9 The guided opening
-- [ ] T1.10 Walk it (PC, phone)
-- [ ] T2 (26 buys, cash box, jobs, goods, city pay by income, faster robbery cooldowns, offline, Go Bigger, BUILD menu)
+## Request (2026-12-23): build the tycoon, T1 then T2 (run 1). DONE
+Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-23 Build The Tycoon Run 1|prompt]]. Batch: [[70 Batches/2026-12-23 Tycoon Run 1|2026-12-23 Tycoon Run 1]]. System note: [[Tycoon]]. T1.1 to T1.10 and T2 are in the local file `Crimelife city .rbxl`, saved by Claude, not published. **Next:** the developer's playtest (first lines of [[Open Items]]), then T3.
 
 ## Request (2026-12-22, evening, separate chat): Tycoon Mechanism research, no build. PLAN APPROVED, T1 build plan written
 **Same evening, follow-up, APPROVED ("Yes, approve"):** connections and endgame worked out with 8 more picks: [[How It All Connects]], [[Endgame Plan]], batch [[70 Batches/2026-12-22 Tycoon Connections and Endgame|2026-12-22 Tycoon Connections and Endgame]]. Next: nothing until the buildings are in and the developer says go; then phase T1. Still no Studio work.

@@ -1,7 +1,7 @@
 ---
 type: reference
 tags: [reference, index, prompts]
-updated: 2026-12-09
+updated: 2026-12-23
 sources: ["CrimeLifeRoblox/CrimeLife Vault/90 Reference/Original Prompts/ (listing and first headings, 2026-11-14)", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/ (listing)", "CLAUDE.md (How to work, rule 5)"]
 ---
 
@@ -198,5 +198,6 @@ The working ledger of the getaway change: briefs, reports, fix rounds, pre-chang
 | `Tycoon/2026-12-22 Explosion 2D Smoke Fade Boost Strips On Car Owned Cars Tougher Police Drive Up.md` | 4 | The explosion's 2D particles and smoke fade out too; the white boost strips sit on the car; owned vehicles 3x more durable; police drive up in a police car instead of appearing | done, [[70 Batches/2026-12-23 Smoke Fade Boost Strips Tougher Cars Police Drive Up\|2026-12-23 Smoke Fade Boost Strips Tougher Cars Police Drive Up]] |
 | `Tycoon/2026-12-22 Tycoon Mechanism Research.md` | 2 | Study the current top 10 tycoons, learn from OBT, plan how the tycoon starts, sells, grows and uses the crew; interview; no build; round 1 picks inside | plan written, [[70 Batches/2026-12-22 Tycoon Mechanism Research and Plan\|2026-12-22 Tycoon Mechanism Research and Plan]] |
 | `Tycoon/2026-12-21 Straight Sprint Lines Crouch Roll Reference Water Splash 3D VFX HD Explosions.md` | 7 | Straight sprint lines, crouch-from-sprint lines, a roll like a reference clip, anime water splash, 3D VFX (Blender or Sculta), HD for every effect, more 3D explosion variety (three reference images) | [[70 Batches/2026-12-21 Straight Lines Skid Roll Fix 3D Water Explosions HD|2026-12-21 Straight Lines Skid Roll Fix 3D Water Explosions HD]] |
+| `Tycoon/2026-12-23 Build The Tycoon Run 1.md` | 2 | Build the approved tycoon in the city: graybox rooms with old HQ props, T1 then all of run 1; new clips through the animation skill; the first recruit is any Common | built, [[70 Batches/2026-12-23 Tycoon Run 1|2026-12-23 Tycoon Run 1]] |
 
 Related: [[Docs Index]], [[Batch Log]], [[Reference MOC]].

@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, admin, security, ui, city]
-updated: 2026-12-19
+updated: 2026-12-23
 sources: [".superpowers/sdd/2026-11-20-admin-anim-thirdperson/admin-design.md", ".superpowers/sdd/2026-11-20-admin-anim-thirdperson/task-3-4-report.md", ".superpowers/sdd/2026-11-20-admin-anim-thirdperson/task-3-4-review.md", ".superpowers/sdd/2026-11-20-admin-anim-thirdperson/task-3-security-review.md", "CityMerge/after-import.md (Admin blocks, 2026-11-20)", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -88,6 +88,7 @@ How it is built:
 [[70 Batches/2026-12-07 Admin Character Preview|2026-12-07 Admin Character Preview]]
 
 ## History
+- 2026-12-23: RESET TYCOON (PLAYER tab): rooms, posts, goods and marks back to a first join; cash stays. [[70 Batches/2026-12-23 Tycoon Run 1|2026-12-23 Tycoon Run 1]]
 - 2026-12-07: the CREW tab (3D preview of the 35 crew, idle clip, drag, GIVE). [[70 Batches/2026-12-07 Admin Character Preview|2026-12-07 Admin Character Preview]]
 - 2026-11-30: layout pass (taller panel, aligned edges, Casino card), pop and fade, ADMIN above CRATES. [[2026-11-30 Arrow Crates Crouch Guards Transitions Puzzles]]
 - 2026-11-20: built and reviewed in one night (31 actions, panel, hooks, 25 specs, then 26 after the fixes); fixes for a role lost mid-session, spectate after a respawn, a quadratic text pattern, the staff-naming attribute, the god-guard leak, kick and ban filter fallback and the announce gap. Saved as place versions 21 and 23. [[2026-11-20 Admin Animations Third Person]]

@@ -1,13 +1,27 @@
 ---
 type: decision
 tags: [decision, tycoon, merge, crimelife-tycoon]
-updated: 2026-12-22
+updated: 2026-12-23
 sources: ["[[2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]", ".superpowers/sdd/2026-11-17-known-issues-pass/progress.md", ".superpowers/sdd/2026-11-17-police-and-wanted/progress.md", "CrimeLifeRoblox/docs/superpowers/specs/2026-11-17-police-and-wanted-design.md", ".superpowers/sdd/2026-11-16-robbery-systems-into-city/progress.md", "CrimeLifeRoblox/CityMerge/phase3/classification.md", ".superpowers/sdd/2026-11-15-fps-systems-into-city/progress.md", "The developer's request and answers in the 2026-11-14 planning session", "CrimeLife Vault/90 Reference/Tycoon Market Research 2026-11.md", "CrimeLife Vault/90 Reference/Four Places Survey 2026-11-14.md"]
 ---
 
 # CrimeLife Tycoon Decisions
 
 The product calls for **CrimeLife Tycoon**: the game made by merging FPS System, Robbery System and the tycoon building into Crimelife City. Evidence: [[Tycoon Market Research 2026-11]] and [[Four Places Survey 2026-11-14]]. The design is `docs/superpowers/specs/2026-11-14-crimelife-tycoon-design.md`, approved by the developer on 2026-11-14 ("Approve design"). Build plans are written one phase at a time in `docs/superpowers/plans/`.
+
+## 2026-12-23: run 1 built, picks and Claude's calls
+[[70 Batches/2026-12-23 Tycoon Run 1|2026-12-23 Tycoon Run 1]]. System note: [[Tycoon]].
+- **Picked by the developer:** **graybox rooms with old HQ props** now, the builder's rooms later (lifts "No building in Studio yet" of 2026-12-22); **T1, then all of run 1**; Claude saves the local file after each verified part; the first recruit is **any random Common**, not Ryder; new clips through the animation skill.
+- **Claude's calls, to confirm:**
+  - *Money:* income goes straight to Cash while you are on the plot, into the cash box while you are away, paid as you step back on. A crushed stolen car pays 20 s of income, at least $1,000. A robbery pays half on the spot; the rest at the press, topped up to 120 s of income. Dying on the way loses the rest.
+  - *Buying:* from anywhere on your own plot, at the ghost or in BUILD. BUILD opens with the NEXT card or N. GO BIGGER asks twice.
+  - *The opening:* the first recruit comes by cab; a hand-crushed part gives +50 % for 6 s; every loose part on the wreck has its own prompt; the NEXT card sits at the top while the level bar is hidden. A first recruit of another trade than Scrap makes $16 a second instead of $20.8 at two buys.
+  - *Crew:* one tap on a post, the best free member suggested, COME WITH ME takes them along. The runner brings 20 s of heat every 240 s, 180 s with the van.
+  - *Goods:* from the Radio Desk on, one per haul onto the emptiest shelf; two a shelf, four with the second shelves; one of each comes along by itself.
+  - *Safety:* a new player neither takes nor deals damage from players, both ways.
+  - *Go Bigger:* the rooms of run 1 come back whole for 35 s of income each, then SOON until run 2 is built.
+  - *Phones:* the goods show one after another, not in a row.
+- **Left for T3 or later:** buyer orders, crew trouble, gang attacks, friends as workers, healing at the Bar.
 
 ## 2026-12-22: the tycoon mechanism, picks and approved calls
 Research and plan: [[Tycoon Mechanism]]. Full answers: [[2026-12-22 Tycoon Mechanism Research]].

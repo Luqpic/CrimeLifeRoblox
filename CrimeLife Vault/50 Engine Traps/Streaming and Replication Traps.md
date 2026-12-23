@@ -1,7 +1,7 @@
 ---
 type: trap
 tags: [trap, streaming, replication, network]
-updated: 2026-12-18
+updated: 2026-12-23
 sources: ["[[2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]", "CLAUDE.md (Known traps)", "70 Batches/FPS System/FPS-Monetization-Cosmetics-Spec.md", "70 Batches/FPS System/Notification-Blank-Card-ZIndexBehavior.md", "70 Batches/FPS System/FPS-RPG-Gamepass-Launcher.md", "70 Batches/FPS System/FPS-Persistence-Phase-3.md", "OBT Vault/50 Engine Traps/Streaming and Replication Traps.md (generic traps)", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -95,3 +95,6 @@ A client only has the streamed-in map, so raycasts for a far turf's floor miss. 
 
 ## A client-side property write hides the server's next equal write (2026-12-18)
 If this screen sets a replicated property (a Light's `Enabled` false) and the server later sets the same value, the client sees no change and no event: the client cannot learn the server's state and restores the wrong one (an alarm light came back on). For client-only level of detail, write a property the server never writes (`Range` 0 for map lights). [[70 Batches/2026-12-18 Bug Round Lift Crew Roles Optimisation|2026-12-18 Bug Round Lift Crew Roles Optimisation]]
+
+## Something placed on a marker while its machine drops in stays in the air (2026-12-23)
+A bought machine comes in from 7 studs up for 0.42 s on this screen. A worker placed on its marker in that time stood 7 studs high for good. Place again when the marker has moved (`TycoonWorkers`, more than 0.05 studs). [[70 Batches/2026-12-23 Tycoon Run 1|2026-12-23 Tycoon Run 1]]

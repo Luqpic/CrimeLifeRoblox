@@ -1,7 +1,7 @@
 ---
 type: moc
 tags: [moc, system]
-updated: 2026-12-17
+updated: 2026-12-23
 sources: ["CLAUDE.md (Instance tree, Systems)", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Batch Log.md"]
 ---
 
@@ -51,6 +51,10 @@ What exists in CrimeLife and where it lives, one note per system. Each note has 
 - [[World Look and Lighting]]: the golden hour, the film grade, the soft far blur, the robbery interiors' lights (2026-12-03).
 - [[Movement and Stamina]]: sprint, stamina, landings, lean.
 - [[Character Movement and Animation]]: the OBT clip set, roll (Q), ledge climb, the fallback clips (2026-11-20).
+
+## Tycoon
+
+- [[Tycoon]]: the compound on each plot, scrap by hand, 26 buys, crew at posts, hauls, shelf goods, Go Bigger (run 1, 2026-12-23).
 
 ## Staff
 

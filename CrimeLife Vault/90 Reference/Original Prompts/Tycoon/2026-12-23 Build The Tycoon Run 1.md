@@ -19,3 +19,6 @@ The other Studio is `CrimeLife Tycoon Building Plan.rbxl`: the colour-coded gray
 | What stands on the plots while the builder works | **Graybox rooms + old HQ props**: the plan's rooms at exact size, painted concrete and steel, filled with props of the old HQ model; the builder's rooms replace them by name |
 | How far in this batch | **T1, then all of run 1 (T2)** |
 | Claude saves the local file after each verified part | **Yes** |
+
+## Second message, sent while the work ran (2026-12-23)
+> Also you can use teh blender animate skill to animate any new animations, also it doesn't have ot ncessarly be ryder, it can be any ccommon crew that they roll for the first time

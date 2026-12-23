@@ -1,7 +1,7 @@
 ---
 type: reference
 tags: [tycoon, plan, design, crew, tycoon-mechanism]
-updated: 2026-12-22
+updated: 2026-12-23
 sources: ["[[2026-12-22 Tycoon Mechanism Research]] (the developer's picks)", "[[Top 10 Tycoon Study 2026-12]]", "[[Why Outbreak Tycoon Lost Players]]", "[[Compound Floor Plan]]", "CrimeLifeRoblox/tools/tycoon/pacing.py"]
 ---
 
@@ -108,7 +108,7 @@ Each phase ends with something playable and measured. No dates.
 | T5 Runs 3 to 5 | Weapons, garage, bunker, roof | The rest | The full compound in 9 to 11 hours |
 | T6 After | Boss styles, unlimited sprees, all twelve weeks, index rewards, later families | | Day 7 holds |
 
-**T1 waits for the builder's rooms** (developer, 2026-12-22: "Don't build in the studio yet, remember that I still don't have the buildings yet"), the Foundry first. No graybox in the city meanwhile. **T1's build plan:** `CrimeLifeRoblox/docs/superpowers/plans/2026-12-22-tycoon-t1-first-ten-minutes.md` (10 tasks).
+**T1 and T2 are built (2026-12-23)**, on the developer's word, in graybox rooms with old HQ props: [[Tycoon]]. The five-person test of T1 is still to do. **Before that, T1 waited for the builder's rooms** (developer, 2026-12-22: "Don't build in the studio yet, remember that I still don't have the buildings yet"), the Foundry first. No graybox in the city meanwhile. **T1's build plan:** `CrimeLifeRoblox/docs/superpowers/plans/2026-12-22-tycoon-t1-first-ten-minutes.md` (10 tasks).
 
 **Soft launch before run 3 is the point of this order.** OBT shipped 40 live versions in 18 days after it was already losing players. Here the first 45 minutes are proven first.
 

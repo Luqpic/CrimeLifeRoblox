@@ -1,7 +1,7 @@
 ---
 type: tool
 tags: [tools, mcp, testing, gotchas]
-updated: 2026-12-22
+updated: 2026-12-23
 sources: ["docs/superpowers/plans/2026-09-23-persistence-phase-3.md (The medium)", "70 Batches/FPS System/FPS-Skins-Card-Detached-And-Palette-Expansion.md", "70 Batches/FPS System/Notification-Card-Fix-And-Weapon-HUD-Move.md", "70 Batches/FPS System/FPS-Hotbar-Icon-Clash-And-Drag-Drop-Feel.md", "70 Batches/FPS System/FPS-Quest-Givers-Law-Enforcement-Outfits.md", "70 Batches/FPS System/FPS-Skins-Card-Sticky-Fix-Responsive-Scale-Budget.md", ".superpowers/sdd/uploaded-asset-ids.md", "OBT Vault/40 Tools/Studio MCP Gotchas.md (generic parts)"]
 ---
 
@@ -172,3 +172,8 @@ Three `ProfileAdoption_Test` cases (a Police kill, and the two `CashService.hydr
 - **`start_stop_play` can hang on start:** from Edit, `task.spawn` a `StudioTestService:ExecutePlayModeAsync({})`; end it with `StudioTestService:EndTest("done")` on the Server.
 - **Checking that images load:** `ContentProvider:PreloadAsync` with ImageLabels in Edit, plus a made-up id as control. With plain id strings on the Play client it answered Failure for pictures that were on screen.
 - **`user_mouse_input` x and y** leave out the 58 px top bar that screenshots include. [[70 Batches/2026-12-22 New GUI Icon Set Logo and Mascot|2026-12-22 New GUI Icon Set Logo and Mascot]]
+
+## Tycoon test finds (2026-12-23)
+- **`start_stop_play` right after a stop falls back to Edit**, and once hung for minutes. From Edit, `StudioTestService:ExecutePlayModeAsync({})` in a `task.spawn` starts it; `EndTest` from the Server ends it. After a switch of the simulated device use `start_stop_play` again.
+- **Clicks and captures differ in scale:** click x = picture x × 0.629, y = picture y × 0.629 − 58 on the PC view. On the simulator use `instance_path`.
+- **A test in Play uses the mock save:** leaving and rejoining cannot be checked there. [[70 Batches/2026-12-23 Tycoon Run 1|2026-12-23 Tycoon Run 1]]

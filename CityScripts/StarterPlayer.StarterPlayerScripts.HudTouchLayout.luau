@@ -465,7 +465,18 @@ end
 task.spawn(function()
 	local clock = playerGui:WaitForChild("DayClock", 30)
 	local pill = clock and clock:WaitForChild("Pill", 5)
-	if pill and pill:IsA("GuiObject") then
+	if pill and pill:IsA("GuiObject") and clock:IsA("ScreenGui") then
+		-- no Roblox top bar: its gui is the whole screen then and the clock would lie at the bottom, under the crew strip
+		local home = pill.Position
+		local function seat()
+			local left = HudLayout.centreSpan() -- (right of the tiles)
+			local _, _, cy = HudLayout.barRow()
+			pill.Position = if game:GetService("GuiService").TopbarInset.Height >= HudLayout.TOP.Y then home
+				else UDim2.fromOffset(left - clock.AbsolutePosition.X, cy - clock.AbsolutePosition.Y)
+		end
+		game:GetService("GuiService"):GetPropertyChangedSignal("TopbarInset"):Connect(seat)
+		clock:GetPropertyChangedSignal("AbsoluteSize"):Connect(seat)
+		seat()
 		pill:GetPropertyChangedSignal("AbsoluteSize"):Connect(HudLayout.refresh)
 		pill:GetPropertyChangedSignal("AbsolutePosition"):Connect(HudLayout.refresh)
 		HudLayout.refresh()

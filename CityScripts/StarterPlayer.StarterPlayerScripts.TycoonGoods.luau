@@ -139,37 +139,52 @@ local function chip(order: number, icon: string, name: string, line: string)
 end
 
 local shown = 0
+-- One row under the NEXT card. On touch the crew strip and the cash chip leave no room for a row (measured on an iPhone 7:
+-- it covered the cash, words of 8 px): there the goods come one after another, each as wide as the NEXT card.
 local function showStrip(items: { { any } }, seconds: number)
 	shown += 1
 	local mine = shown
-	for _, c in strip:GetChildren() do
-		if c:IsA("GuiObject") then
-			c:Destroy()
+	local touch = HudLayout.isTouch()
+	local rows = { items }
+	if touch then
+		rows = {}
+		for _, item in items do
+			table.insert(rows, { item })
 		end
 	end
-	for i, item in items do
-		chip(i, item[1], item[2], item[3])
-	end
-	-- under the NEXT card, as wide as the free span of the top centre lets it be
-	local slot, s = HudLayout.nextBuy(player:GetAttribute("NewPlayer") == true)
-	local left, right = HudLayout.centreSpan()
-	local width = #items * CHIP.X + (#items - 1) * 8 + 12
-	local fit = math.min(s, (right - left) / width)
-	scale.Scale = fit
-	strip.Size = UDim2.fromOffset(width, CHIP.Y + 12)
-	HudLayout.place(strip, { x = slot.x, y = slot.y + (HudLayout.NEXT.Y + 8) * s, anchor = Vector2.new(0.5, 0) } :: any)
-	local rest = strip.Position
-	strip.Visible = true
-	strip.GroupTransparency = 1
-	strip.Position = rest - UDim2.fromOffset(0, 24)
-	TweenService:Create(strip, TweenInfo.new(0.28, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { GroupTransparency = 0, Position = rest }):Play()
-	task.delay(seconds, function()
-		if shown == mine then
+	task.spawn(function()
+		for _, row in rows do
+			for _, c in strip:GetChildren() do
+				if c:IsA("GuiObject") then
+					c:Destroy()
+				end
+			end
+			for i, item in row do
+				chip(i, item[1], item[2], item[3])
+			end
+			local slot, s = HudLayout.nextBuy(player:GetAttribute("NewPlayer") == true)
+			local left, right = HudLayout.centreSpan()
+			local width = #row * CHIP.X + (#row - 1) * 8 + 12
+			local fit = math.min(if touch then HudLayout.NEXT.X * s / width else s, (right - left) / width)
+			scale.Scale = fit
+			strip.Size = UDim2.fromOffset(width, CHIP.Y + 12)
+			local at = HudLayout.inSpan(slot, width * fit)
+			HudLayout.place(strip, { x = at.x, y = slot.y + (HudLayout.NEXT.Y + 8) * s, anchor = Vector2.new(0.5, 0) } :: any)
+			local rest = strip.Position
+			strip.Visible = true
+			strip.GroupTransparency = 1
+			strip.Position = rest - UDim2.fromOffset(0, 24)
+			TweenService:Create(strip, TweenInfo.new(0.28, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { GroupTransparency = 0, Position = rest }):Play()
+			task.wait(if #rows > 1 then 1.8 else seconds)
+			if shown ~= mine then
+				return
+			end
 			TweenService:Create(strip, TweenInfo.new(0.3), { GroupTransparency = 1, Position = rest - UDim2.fromOffset(0, 24) }):Play()
 			task.wait(0.32)
-			if shown == mine then
-				strip.Visible = false
+			if shown ~= mine then
+				return
 			end
+			strip.Visible = false
 		end
 	end)
 end

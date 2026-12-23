@@ -96,6 +96,7 @@ Details: [[2026-11-20 Heist Police and Bank Guards]], [[2026-11-20 Readable Gunf
 `GuardPost:_anyWantedNear()`: outside a robbery a guard post (casino, news station, Bank) stops patrolling when a living player with 1 or more stars is within its sight range, and targets them (`mayTarget` already allowed wanted players; the passive gate skipped them). Foliage still blocks the line of sight, as for any shot. Police and gangs see a driver through the car and shoot the car. [[2026-12-02 Car Crashes Car Health Menu Lock Buy Celebrations]]
 
 ## History
+- 2026-12-23: the fine follows the tycoon's income, at most two minutes of it (`Tycoon.Economy.take`). [[70 Batches/2026-12-23 Tycoon Run 1|2026-12-23 Tycoon Run 1]]
 - 2026-12-03 (later): no fire at a cuffed suspect; the arrest ring; BUSTED is no death; officers walk off (LEAVE_MIN, the open way, backups too); police engage wanted players only. [[70 Batches/2026-12-03 Busted Cuffs Civilian Talks Melee Sounds|2026-12-03 Busted Cuffs Civilian Talks Melee Sounds]]
 - 2026-12-03: arrests at 1 to 2 stars, busted fine, escape daze; patrols take the next road leg straight from the AI. [[70 Batches/2026-12-03 Arrests Death Causes Unique Civilians|2026-12-03 Arrests Death Causes Unique Civilians]]
 - 2026-12-02 (night): police squad brain, memory, aimed-at warning, callouts and backup. [[2026-12-02 Police Squad AI Golden Hour Robbery Triggers]]

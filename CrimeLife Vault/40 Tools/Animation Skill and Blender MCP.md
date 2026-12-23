@@ -1,7 +1,7 @@
 ---
 type: tool
 tags: [tool, skills, animation, blender, mcp]
-updated: 2026-12-22
+updated: 2026-12-23
 sources: ["70 Batches/2026-12-02 Finisher and Dazed Rework With Animation Skill.md", ".claude/skills/animate-roblox-characters/SKILL.md and references/*.md (github.com/dillydog580/animate-roblox-characters, commit 9f73625)", ".mcp.json", "OBT Vault/40 Tools/Animation Skill and Blender MCP.md (same setup)", "70 Batches/2026-12-02 Animation Skill and Blender MCP.md"]
 ---
 
@@ -166,3 +166,8 @@ Related: [[Animation Pipeline]] · [[Roblox Skills]] · [[Tools MOC]]
 
 ## Seat clips (2026-12-22)
 - `DriveBy_work.blend` and `driveby_clips.py` (`Blender/_skill/CrimeLife/Civilians`) made `SeatSlouch`, `WindowSmashL`, `WindowSmashR` and `LeanOut`. A clip meant to be played over another one exports only the joints it owns (the `noarms` set), or it fights the arms of the clip below. [[70 Batches/2026-12-22 Cabin Fit Drive By Shooting Effects Hurt Surroundings|2026-12-22 Cabin Fit Drive By Shooting Effects Hurt Surroundings]]
+
+## Learned on the tycoon clips (2026-12-23)
+- `Civilians/tycoon_clips.py` made `TycoonPress`, `TycoonLoad`, `TycoonBar`, `TycoonSort`, `TycoonRadio` and `TycoonRip`. **Pose for the machine, then measure in Play:** the hand's world position against the button, wheel or tub, and move the worker's step from the marker (`TycoonWorkers.POST`), not the clip.
+- **A machine needs something to hold.** The press got a button and a valve wheel, the loader a low crate, the bar a glass: hands in the air read as broken.
+- **A part that is ripped off changes hands at a moment of the clip** (`ScrapService.OFF_AT` 0.65 s), with the carry pose already playing under it. [[70 Batches/2026-12-23 Tycoon Run 1|2026-12-23 Tycoon Run 1]]

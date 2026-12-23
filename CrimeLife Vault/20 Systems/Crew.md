@@ -143,6 +143,7 @@ Measured 2026-12-06: about 0.25 ms of server time a second per member (18 member
 - Hints shown while the menu is open use `report(false, …)` (the red card): `NotificationController.show` waits for the panel to close ([[UI Layout Traps]]).
 
 ## History
+- 2026-12-23: jobs at the tycoon's five posts (CREW > WORK, SEND TO WORK), a Standard recruit costs 20 % more each paid roll, turfs pay 4 s of income a minute, the first recruit is a random Common, a Legendary comes on loan for eight minutes; the HOW TO PLAY card is retired. [[Tycoon]] [[70 Batches/2026-12-23 Tycoon Run 1|2026-12-23 Tycoon Run 1]]
 - 2026-12-03: planned ([[Crew Roster Plan]]).
 - 2026-12-06: B1 screens on the Claude Design canvas.
 - 2026-12-06: B2 one follower, measured ([[2026-12-06 Crew B2 One Follower]]).

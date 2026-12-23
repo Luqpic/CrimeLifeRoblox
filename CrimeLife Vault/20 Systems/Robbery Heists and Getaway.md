@@ -152,6 +152,7 @@ Details: [[2026-11-20 Walking Bank Guards and Edit Rigs]].
 `HeistClient` sizes every `StatusBillboard` by camera distance: 100 px to 120 studs, down to 44 px at 700, then fixed; `MaxDistance` infinite (also in Edit). DROP SUPPLIES: text, duffel icon, BACKSPACE, 300 px, above the XP bar. [[2026-12-01 Drag Previews NPC Chat Thread Puzzle Fixes Red Errors]]
 
 ## History
+- 2026-12-23: a robbery pays half on the spot (`Heist.Services.Stash`), the rest at the tycoon's press ([[Tycoon]]); cooldowns Bank 480 s, Casino 600, Gas2Go 240, NewsStation 360, SlowFoods 240. [[70 Batches/2026-12-23 Tycoon Run 1|2026-12-23 Tycoon Run 1]]
 - 2026-12-03 (later): the overheads hide while a dialog or another cinematic moment holds `CinematicBars.hideOthers`. [[70 Batches/2026-12-03 Busted Cuffs Civilian Talks Melee Sounds|2026-12-03 Busted Cuffs Civilian Talks Melee Sounds]]
 - 2026-12-02 (night): shot from outside starts it, upload rings, casino barrier, despawn back, zones by box math. [[2026-12-02 Police Squad AI Golden Hour Robbery Triggers]]
 - 2026-12-01 (night): overheads map-wide. [[2026-12-01 Drag Previews NPC Chat Thread Puzzle Fixes Red Errors]]

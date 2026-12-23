@@ -137,6 +137,7 @@ Every sliced kit piece draws its outline at the HUD buttons' weight on screen: `
 - **Loading:** `ReplicatedFirst.LoadingScreen` (wordmark, bar, tips; `LOGO_IMAGE`, `MASCOT_IMAGE` for the Flow art; `HoldInStudio` attribute to inspect it).
 
 ## History
+- 2026-12-23: the NEXT card under the level bar, the kit strip under it; without Roblox's top bar the level bar goes under the STORE row and the clock beside the tiles. [[70 Batches/2026-12-23 Tycoon Run 1|2026-12-23 Tycoon Run 1]]
 - 2026-12-20: UI 2.2 polish (top bar row, level bar, crew corner, loading preload, Edit sync). [[70 Batches/2026-12-20 UI 2.2 Polish Top Bar Level Bar Edit Sync|2026-12-20 UI 2.2 Polish Top Bar Level Bar Edit Sync]]
 - 2026-12-20: UI 2.1 full redesign (font rule, reference HUD layout, header-bar windows). [[70 Batches/2026-12-20 UI 2.1 Full Redesign Reference Layout|2026-12-20 UI 2.1 Full Redesign Reference Layout]]
 - 2026-12-19: UI 2.0 overhaul (art, type, HudLayout, settings window, gamepad, loading screen, window fit). [[70 Batches/2026-12-19 UI Overhaul Midnight Candy|2026-12-19 UI Overhaul Midnight Candy]]

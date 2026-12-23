@@ -319,7 +319,7 @@ local function refreshCard()
 	elseif goal == "ride" and drivingHome() then
 		line = "DRIVE IT HOME"
 	elseif player:GetAttribute("HaulWaiting") then
-		line = "TAKE THE LOOT HOME"
+		line = if player:GetAttribute("AtHome") == false then "TAKE THE LOOT HOME" else "LOOT TO THE PRESS"
 	elseif goal == "robbery" then
 		local states = ReplicatedStorage.HeistShared:FindFirstChild("LocationState")
 		if states and states:GetAttribute("SlowFoodsState") == "Cooldown" then

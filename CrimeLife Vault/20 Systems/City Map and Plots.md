@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, city, plots, streaming]
-updated: 2026-11-30
+updated: 2026-12-23
 sources: ["70 Batches/2026-11-17 Known Issues Pass.md", "70 Batches/2026-11-15 FPS Systems Into City.md", "CrimeLifeRoblox/CityMerge/after-import.md", "CrimeLifeRoblox/CityMerge/placement.md", "CrimeLifeRoblox/CityCleanup/after-task5.md", "CrimeLifeRoblox/CityCleanup/after-task6.md", "CrimeLifeRoblox/CityCleanup/workspace-layout-plan.md", "70 Batches/2026-11-14 City Baseline and Cleanup.md"]
 ---
 
@@ -77,6 +77,7 @@ Not recorded: no system code exists yet. The plots feed the tycoon phase of the 
 - **Street ATMs:** the 5 `ATM` models in `Workspace.Map.Props` carry attribute `StreetATM`, the casino ATM's `ATMRobSound` and `CashBurstEmitter` (copied in Edit), and at runtime the heist `RobATMPrompt` (8 s hold) named `StreetATMPrompt`. A full hold (measured from `PromptButtonHoldBegan` to `PromptButtonHoldEnded`, which the server sees just before `Triggered`) within 16 studs pays 250 into Cash, adds 1 heat, and puts the ATM to sleep for 300 s (attribute `ReadyAt`, prompt off). Refused while carrying. Not on the map. Measured: a 2 s hold paid nothing; a full hold 500 -> 750 and 1 star.
 
 ## History
+- 2026-12-23: every handed-out plot carries the tycoon's compound from `ServerStorage.TycoonTemplate`; Edit shows a full one on Plot3 (`Workspace.TycoonEditPreview`). [[Tycoon]] [[70 Batches/2026-12-23 Tycoon Run 1|2026-12-23 Tycoon Run 1]]
 - 2026-11-21: everything south of the border fence (the old FPS test ground) and Plot7 / Plot8 archived to `ServerStorage.OutsideMapArchive`; the Bank underground sealed (`Map.UndergroundShells`). [[2026-11-21 Vault Police Realistic Heat Quest HUD Patrols Sneak Camera Cleanup Underground]]
 - 2026-11-20 night: a second park on the empty Terrain grass block (x -395..-245, z 2275..2760): the next park's models turned 180 degrees (`Map.City.nature.GrassBlockPark`, 34 models, a pond on 30 bed tiles over the concrete slab under the block), kept clear of the Thug and Offender pads and the Level 1 Quest giver; `PathfindingModifier` "OpenLot" on the empty BaseBricks and the plots. [[2026-11-20 Bank Guards Vault Shots Patrol Paths Park and Faces]]
 - 2026-11-17: `Workspace.HQ` quarantined, the four map prompts saved `Custom`, the stuck Thug not reproduced. [[2026-11-17 Known Issues Pass]]

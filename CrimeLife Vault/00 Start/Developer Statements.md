@@ -23,6 +23,8 @@ The full wording of each request is in [[Original Prompts]]; every picker answer
 - **No subagents:** "I think we should go native since the usage was too much" (2026-11-20).
 - **Keep it optimised:** "Find creative ideas, keep it optimised and take your time" (2026-11-28); "please be mindful to keep the world and gameplay optimised" (OBT, 2026-10-09). [[Phones First and Keep Optimised]]
 
+- **New clips through the animation skill; the first recruit is any Common:** "Also you can use teh blender animate skill to animate any new animations, also it doesn't have ot ncessarly be ryder, it can be any ccommon crew that they roll for the first time" (2026-12-23). [[CrimeLife Tycoon Decisions]]
+
 ## Places, saving, publishing
 - **Never publish.** The developer publishes. [[Save and Publish Rules]]
 - **Working copy:** "Either the local file or cloud is fine, as long as it's up to date" (2026-11-30). Work in whichever copy is newest and say which.

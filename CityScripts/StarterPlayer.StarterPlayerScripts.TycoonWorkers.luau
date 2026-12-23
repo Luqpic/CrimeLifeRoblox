@@ -3,7 +3,6 @@
 -- nobody stands, three regulars on the stools, and the first recruit arriving by cab after the second buy. All copies are local and
 -- never collide: the server only knows who works where. The nearest SHOWN, none beyond RANGE.
 local Players = game:GetService("Players")
-local HttpService = game:GetService("HttpService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
@@ -14,6 +13,7 @@ local Crew = ReplicatedStorage:WaitForChild("Crew")
 local CrewConfig = require(Crew:WaitForChild("Config")) :: any
 local Portrait = require(Crew:WaitForChild("Portrait"))
 local Catalog = require(ReplicatedStorage:WaitForChild("Tycoon"):WaitForChild("Catalog"))
+local Shop = require(ReplicatedStorage.Tycoon:WaitForChild("Shop"))
 local Remotes = ReplicatedStorage.Tycoon:WaitForChild("Remotes")
 local Vehicles = ReplicatedStorage:WaitForChild("Vehicles")
 local CarCatalog = require(Vehicles:WaitForChild("Catalog")) :: any
@@ -296,7 +296,7 @@ local function refresh()
 		if not purchases then
 			continue
 		end
-		local ok, jobs = pcall(HttpService.JSONDecode, HttpService, tostring(plot:GetAttribute("Jobs") or "{}"))
+		local jobs = Shop.read(plot, "Jobs")
 		local owner = Players:GetPlayerByUserId(tonumber(plot:GetAttribute("Owner")) or 0)
 		local guest = owner and owner:GetAttribute("CrewGuest")
 		local function want(post: string, spotName: string, key: string)
@@ -310,7 +310,7 @@ local function refresh()
 			end
 		end
 		for _, post in Catalog.POSTS do
-			local key = ok and type(jobs) == "table" and jobs[post]
+			local key = jobs[post]
 			if type(key) ~= "string" or not CrewConfig.byKey[key] then
 				key = "?"
 			end

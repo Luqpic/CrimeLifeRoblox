@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, economy, cash, fps, robbery]
-updated: 2026-12-02
+updated: 2026-12-23
 sources: ["CrimeLifeRoblox/FPSSystem/Weapons/CashService.luau", "CrimeLifeRoblox/FPSSystem/UI/CashBurst.luau", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Billboard-Scale-And-Cash-Drop-System.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/Cash-Spend-Burst-Replaces-Price-Label.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Persistence-Phase-3.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Figma-UI-Bugfix-Pass-4.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/Robbery System/Cash-Burst-Emitter-Icon.md", "CrimeLifeRoblox/docs/superpowers/specs/2026-09-22-cosmetics-monetisation-design.md", "CLAUDE.md (Systems: Economy)", ".superpowers/sdd/2026-11-18-open-items-pass/task-5-report.md"]
 ---
 
@@ -56,6 +56,7 @@ A Standard roll costs 300 cash (ten for 2,700); a duplicate pays 60 / 150 / 400 
 - Leaderstats setup once depended on service init order; `CashService` is now robust to either order.
 
 ## History
+- 2026-12-23: `CurrencyService:City` pays in seconds of the tycoon's income, never less than the old number: street ATM 20 s, gang drops by `Economy.CASH_SECOND`; nothing takes more than 120 s of it (`Economy.take`). [[70 Batches/2026-12-23 Tycoon Run 1|2026-12-23 Tycoon Run 1]]
 - 2026-11-20: `Admin.Hooks.cashBonus` (set by `CashService`): finishers and takedowns credit +50 % of the kill's cash drop value straight to Cash. [[2026-11-20 Combat Feel]]
 - 2026-11-18: `CurrencyService.Add` bound (`MaxCashCredit` 1,000,000), `CashService.hydrate` `PreBindBase` merge, `CashClaimVFX` waits for `leaderstats.Cash`. [[2026-11-18 Open Items Pass]]
 - 2026-11-16 (city): Robbery cash bridged onto `leaderstats.Cash`; one cash display. [[2026-11-16 Robbery Systems Into City]]

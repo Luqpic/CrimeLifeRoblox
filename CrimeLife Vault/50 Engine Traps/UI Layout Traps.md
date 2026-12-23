@@ -295,3 +295,8 @@ With `TextWrapped`, a word wider than the box is split across lines: the admin C
 - **A clone keeps its source's `ImageColor3`.** The Armor icon cloned from the health row came out red. [[70 Batches/2026-12-22 GUI Overflow Alignment and Menu Declutter|2026-12-22 GUI Overflow Alignment and Menu Declutter]]
 
 - **A script that moves a StarterGui GUI at start races `EditPreviewSweep`**, which removes the Edit-only insets. ADMIN landed one row low in some sessions. Whoever moves a GUI removes its `TopbarEditInset` too. [[70 Batches/2026-12-23 Smoke Fade Boost Strips Tougher Cars Police Drive Up|2026-12-23 Smoke Fade Boost Strips Tougher Cars Police Drive Up]]
+
+## Tycoon GUI finds (2026-12-23)
+- **`GuiService.TopbarInset` can be 0 for a whole session.** Everything placed "in Roblox's top bar" then lands on the first row under it. `HudLayout.levelBar` and `HudTouchLayout` fall back to the button row.
+- **Setting `CanvasPosition` while the window still scales in is clamped to the canvas of that moment.** Counting time does not help: the first frame of a new window can take half a second. Count capped frame time (`math.min(dt, 1/30)`) and set it on each frame until then.
+- **A row that fits on PC hides things on a phone.** Three chips were inside the "free" span and still covered the cash chip. Look at it on `StudioDeviceSimulatorService` `iphone_7`, with the words' real height (`TextSize` x scale). [[70 Batches/2026-12-23 Tycoon Run 1|2026-12-23 Tycoon Run 1]]

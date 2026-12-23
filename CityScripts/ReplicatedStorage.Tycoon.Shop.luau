@@ -38,10 +38,22 @@ function Shop.owned(plot: Model?): { [string]: boolean }
 	return set
 end
 
--- A JSON attribute of a plot (Jobs, Goods) as a table.
+-- A JSON attribute of a plot (Jobs, Goods) as a table, to look at only: the same text gives the same table (decoding it
+-- on every look was a fifth of all client script time, measured 2026-12-23).
+local read: { [string]: { [string]: any } } = {}
+local kept = 0
 function Shop.read(plot: Instance?, name: string): { [string]: any }
-	local ok, data = pcall(HttpService.JSONDecode, HttpService, tostring(plot and plot:GetAttribute(name) or "{}"))
-	return if ok and type(data) == "table" then data else {}
+	local text = tostring(plot and plot:GetAttribute(name) or "{}")
+	if not read[text] then
+		if kept >= 64 then
+			table.clear(read)
+			kept = 0
+		end
+		local ok, data = pcall(HttpService.JSONDecode, HttpService, text)
+		read[text] = table.freeze(if ok and type(data) == "table" then data else {})
+		kept += 1
+	end
+	return read[text]
 end
 
 local buying = false

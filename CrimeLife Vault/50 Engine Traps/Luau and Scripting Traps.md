@@ -305,3 +305,8 @@ A module's `task.spawn` runs in the calling script's context: when that Script i
 
 - **`execute_luau` in Play requires its own copy of every module; a server Script shares the live one.** A unit test that swaps a function or a hook can pass from the tool and fail, or break the running game, from a Script. Save what was there, restore it, and run the suite once from a server Script before a commit.
 - **`LogService:GetLogHistory()` keeps only the last few hundred lines.** Counting [PASS] lines there undercounts a full run: add up the runner's returned totals. [[70 Batches/2026-12-23 Smoke Fade Boost Strips Tougher Cars Police Drive Up|2026-12-23 Smoke Fade Boost Strips Tougher Cars Police Drive Up]]
+
+## Tycoon test finds (2026-12-23)
+- **A service that reaches for `script.Parent.X` breaks under the heist suite's `freshRequire`:** the copy has no siblings. Use the full path.
+- **`task.wait(0.15)` can return before a 0.05 s tween took its first step:** one server frame of 0.62 s covers both. `HazardSpec` and `UITransitionsSpec` fail that way on a loaded Mac; run them alone before looking for a bug.
+- **Decoding the same JSON attribute on every look** cost a fifth of all client script time. Cache by the text (`Tycoon.Shop.read`), frozen. [[70 Batches/2026-12-23 Tycoon Run 1|2026-12-23 Tycoon Run 1]]

@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, persistence, datastore, saves]
-updated: 2026-12-17
+updated: 2026-12-23
 sources: ["CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Persistence-Phase-3.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/Per-Weapon-Spraypaint.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/Revert-Global-Spraypaint-Balance.md", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/FPS System/FPS-Weaponary-Persistence-Sorting-Sounds-3D-Display.md", "CrimeLifeRoblox/docs/superpowers/specs/2026-09-23-persistence-phase-3-design.md", "CrimeLifeRoblox/.superpowers/sdd/2026-09-23-persistence-phase-3/progress.md", "CrimeLifeRoblox/FPSSystem/Persistence/Schema.luau", "CrimeLifeRoblox/FPSSystem/Persistence/ProfileGateway.luau", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-4-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-4-review.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/progress.md", ".superpowers/sdd/2026-11-18-open-items-pass/task-5-report.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -63,6 +63,7 @@ Quest state is saved in the city since 2026-11-15 (`quests` and `questCompletion
 `crewRoster = {}` ([characterKey] = { stars, level, xp }, plus B4's optional `name`, `orders` (not Hold), `target`, `gear`, kept by the hydrator; [[70 Batches/2026-12-06 Crew B4 Crew Menu|2026-12-06 Crew B4 Crew Menu]]), `crewSlots = { "", "", "", "", "" }` (a key or "" per slot: a dense array, so it survives JSON; the hydrator also reads string keys), `crewBought = 0` (cash slots bought, 0 to 2), `crewKeys`, `crewSinceEpic`, `crewSinceLegendary`, `crewFreeRolls`, `crewReceipts` (handled recruit key PurchaseIds, last 100), and since B5 `crewTrainKey` (the member in training, "" none; dropped on load if not in the roster) and `crewTrainEnds` (`os.time()` it is done, so it runs offline; [[70 Batches/2026-12-06 Crew B5 Training and Upgrades|2026-12-06 Crew B5 Training and Upgrades]]). No version bump. Owner: `Crew.RosterService` (hydrator, `ProfileGateway.mirror`). [[70 Batches/2026-12-06 Crew B3 Roster and Recruit Crate|2026-12-06 Crew B3 Roster and Recruit Crate]]
 
 ## History
+- 2026-12-23: new profile key `tycoon`: owned, jobs, marks, goods, run, box, left. Cleaned on load by `TycoonService._restore`. [[70 Batches/2026-12-23 Tycoon Run 1|2026-12-23 Tycoon Run 1]]
 - 2026-11-20: the cloud place "Crimelife Tycoon" has Studio API access off, so the server logs `DataStoreService: StudioAccessToApisNotAllowed` at boot (ProfileStore `____PS`, SetAsync) in every Play. A developer setting, not a code fault; see [[Open Items]]. [[2026-11-20 Admin Animations Third Person]]
 - 2026-11-18: `CashService.hydrate` merges a pre-bind credit through `PreBindBase`; two `ProfileAdoption_Test` cases. [[2026-11-18 Open Items Pass]]
 - 2026-11-18: quest restore prunes the saved tables; a Police kill is pinned as counted, saved and restored; the hydrator pin in `ProfileAdoption_Test`; the real kick text recorded in full (it already asked to rejoin); stale "Session-only" comments corrected. City suite 282 / 282 after Task 4, 288 / 288 after its fix round. [[2026-11-18 Open Items Pass]]
