@@ -195,3 +195,9 @@ The Explosion sheet (115996111330046) never loaded, while the six sheets uploade
 - A MeshPart whose mesh this place may not load draws nothing, keeps its collision and counts in `GetBoundingBox`. A prop placed by its box then floats, and players bump into air. Before reusing an old prop, test each mesh: `AssetService:CreateMeshPartAsync(Content.fromUri(...))` fails for a refused one.
 - `ContentProvider:PreloadAsync` with a bare mesh id as text answers "Failure" for good meshes too. Pass the part.
 - "could not fetch" for many of our own meshes at once is a bad download in that session, not a permission: they load after a restart of Play. [[70 Batches/2026-12-23 Tycoon Run 1|2026-12-23 Tycoon Run 1]]
+
+## 3D clothes for the crew: skin them, skip the WrapLayer (2026-12-23)
+- The crew's body is not the plain block body: `BodyTypeScale` .3 with `BodyProportionScale` 1 makes the torso 1.698 tall and the arms sit at x 1.472. Clothes fitted to Roblox's `BlockyCharacter.fbx` come out bent at the cuffs and hips. Fit to the sizes in `Art/Crew/ThomasShelby/build_coat.py` (`CREW`).
+- A `WrapLayer` still pulled the cuffs and shoulders out of shape with matching cages. Without one, a skinned MeshPart in an Accessory follows the body parts by bone name, with each **bone at its part's centre** (at the joints, every piece shows up shifted).
+- Resizing an accessory does nothing while its Handle keeps `OriginalSize`: scale that value too, and the attachment's `OriginalPosition`.
+- The classic shirt draws over the trousers: leave the shirt's lower 62 rows of the torso empty or a white band shows at the waist. [[70 Batches/2026-12-23 Crew 3D Clothing Test Thomas Shelby|2026-12-23 Crew 3D Clothing Test Thomas Shelby]]
