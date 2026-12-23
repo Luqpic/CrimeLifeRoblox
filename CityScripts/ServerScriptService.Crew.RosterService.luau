@@ -45,6 +45,7 @@ type State = {
 	sinceEpic: number,
 	sinceLegendary: number,
 	freeRolls: number,
+	paidRolls: number, -- Standard rolls paid for: the price of the next (Config.recruitPrice)
 	trainKey: string, -- the member in training, "" none (B5)
 	trainEnds: number, -- os.time() it is done
 }
@@ -52,6 +53,12 @@ local states: { [Player]: State } = {}
 local holds: { [Player]: { [string]: Vector3 } } = {} -- "Hold this spot": where, for this session only
 local busy: { [Player]: boolean } = {}
 local random = Random.new()
+
+-- Set by ServerScriptService.Tycoon.TycoonService: puts free members at empty posts and returns everyone at work, who
+-- then do not fill a slot.
+RosterService.staff = nil :: ((Player, { [string]: Config.Member }, { string }, string) -> { [string]: boolean })?
+-- A character on loan in slot 1 (the opening's rides): not in the roster, no XP, not saved.
+local guests: { [Player]: { key: string, level: number } } = {}
 
 local function emptySlots(): { string }
 	local slots = {}
@@ -75,6 +82,8 @@ local function publish(player: Player, state: State)
 	player:SetAttribute("CrewSinceEpic", state.sinceEpic)
 	player:SetAttribute("CrewSinceLegendary", state.sinceLegendary)
 	player:SetAttribute("CrewFreeRolls", state.freeRolls)
+	player:SetAttribute("RecruitPrice", Config.recruitPrice(state.paidRolls, 1))
+	player:SetAttribute("RecruitPriceTen", Config.recruitPrice(state.paidRolls, 10))
 	player:SetAttribute("CrewSlots", table.concat(state.slots, ","))
 	player:SetAttribute("CrewRoster", HttpService:JSONEncode(state.roster))
 	player:SetAttribute("CrewBought", state.bought)
@@ -97,6 +106,7 @@ local function mirror(player: Player, state: State)
 		data.crewSinceEpic = state.sinceEpic
 		data.crewSinceLegendary = state.sinceLegendary
 		data.crewFreeRolls = state.freeRolls
+		data.crewPaidRolls = state.paidRolls
 		data.crewTrainKey = state.trainKey
 		data.crewTrainEnds = state.trainEnds
 	end)
@@ -104,7 +114,8 @@ end
 
 -- Fill open slots from the roster; save and publish when anything moved (or `force`).
 local function settle(player: Player, state: State, force: boolean?)
-	if Config.autofill(state.slots, state.roster, open(player, state)) or force then
+	local atWork = if RosterService.staff then RosterService.staff(player, state.roster, state.slots, state.trainKey) else nil
+	if Config.autofill(state.slots, state.roster, open(player, state), atWork) or force then
 		mirror(player, state)
 	end
 	publish(player, state)
@@ -147,6 +158,7 @@ ProfileGateway.registerHydrator(function(player, profile)
 		sinceEpic = math.max(0, tonumber(data.crewSinceEpic) or 0),
 		sinceLegendary = math.max(0, tonumber(data.crewSinceLegendary) or 0),
 		freeRolls = math.max(0, math.floor(tonumber(data.crewFreeRolls) or 0)),
+		paidRolls = math.max(0, math.floor(tonumber(data.crewPaidRolls) or 0)),
 		trainKey = if typeof(data.crewTrainKey) == "string" and roster[data.crewTrainKey] then data.crewTrainKey else "",
 		trainEnds = tonumber(data.crewTrainEnds) or 0,
 	}
@@ -158,7 +170,7 @@ end)
 function RosterService.ensure(player: Player)
 	if not states[player] then
 		local state = { roster = {}, slots = emptySlots(), bought = 0, keys = 0, sinceEpic = 0, sinceLegendary = 0, freeRolls = 0,
-			trainKey = "", trainEnds = 0 }
+			paidRolls = 0, trainKey = "", trainEnds = 0 }
 		states[player] = state
 		publish(player, state)
 	end
@@ -203,11 +215,12 @@ function RosterService.roll(player: Player, count: unknown, crate: unknown): (bo
 	if free then
 		state.freeRolls -= 1
 	elseif crate == "Standard" then
-		local price = if rolls == 10 then Gacha.TEN_ROLL_PRICE else Gacha.ROLL_PRICE
+		local price = Config.recruitPrice(state.paidRolls, rolls)
 		if cash.Value < price then
 			return false, "Not enough cash."
 		end
 		cash.Value -= price
+		state.paidRolls += rolls
 	else
 		if state.keys < rolls then
 			return false, "Not enough recruit keys."
@@ -671,6 +684,12 @@ export type SlotMember = { key: string, order: string, target: string, gear: str
 	hold: Vector3?, health: number, damage: number }
 function RosterService.slotMember(player: Player, slot: number): SlotMember?
 	local state = states[player]
+	local guest = slot == 1 and guests[player]
+	if guest then
+		local health, damage = Config.memberStats(guest.key, guest.level, 1, false)
+		return { key = guest.key, order = "Follow", target = "Nearest", gear = Config.defaultGear(guest.key),
+			name = Config.byKey[guest.key].name, level = guest.level, hold = nil, health = health, damage = damage }
+	end
 	if not state or not open(player, state)(slot) then
 		return nil
 	end
@@ -697,6 +716,41 @@ function RosterService.slotMember(player: Player, slot: number): SlotMember?
 		health = health,
 		damage = damage,
 	}
+end
+
+-- `key` walks with the player in slot 1 for now, at `level` and 1 star; nil sends them off and slot 1 is its own again.
+function RosterService.setGuest(player: Player, key: string?, level: number?)
+	guests[player] = if key and Config.byKey[key] then { key = key, level = level or 1 } else nil
+	player:SetAttribute("CrewGuest", if guests[player] then key else nil)
+end
+function RosterService.guest(player: Player): string?
+	return guests[player] and guests[player].key
+end
+
+-- The roster as it is, for the tycoon (read only): { [key] = { stars, level, ... } }, or nil while it loads.
+function RosterService.roster(player: Player): { [string]: Config.Member }?
+	return states[player] and states[player].roster
+end
+
+-- Look at the posts again (a new one was bought, the tycoon loaded).
+function RosterService.refresh(player: Player)
+	local state = states[player]
+	if state then
+		settle(player, state)
+	end
+end
+
+-- Take `key` out of its slot: they go to work. True when they are in the roster and not away training.
+function RosterService.release(player: Player, key: string): boolean
+	local state = states[player]
+	if not state or not state.roster[key] or state.trainKey == key then
+		return false
+	end
+	local slot = table.find(state.slots, key)
+	if slot then
+		state.slots[slot] = ""
+	end
+	return true
 end
 
 -- The training timer (once a second, offline time included) and the XP sources. Called once by Crew.CrewServer.
@@ -784,6 +838,7 @@ function RosterService.forget(player: Player)
 	holds[player] = nil
 	newsPending[player] = nil
 	goldieAtm[player] = nil
+	guests[player] = nil
 end
 
 Players.PlayerRemoving:Connect(RosterService.forget)

@@ -11,6 +11,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.CityMap.Config)
 local MapMath = require(ReplicatedStorage.CityMap.MapMath)
+local PlotBuild = require(game:GetService("ServerScriptService").Tycoon.PlotBuild)
 
 local plots = workspace:WaitForChild("Plots")
 local SHIELD = "PlotShield"
@@ -28,6 +29,11 @@ end
 local function spawnCFrame(plot: BasePart, player: Player): CFrame
 	-- A small, stable offset per player so two players never stack on one point of a shared respawn.
 	local seed = Random.new(player.UserId)
+	-- (2026-12-23) at the tycoon's StartSpot: the wreck, the Foundry's open door and the press are all in view from there
+	local start = PlotBuild.markerCFrame(plot.Name, "StartSpot")
+	if start then
+		return start * CFrame.new(seed:NextNumber(-3, 3), Config.SPAWN_HEIGHT, 0)
+	end
 	local offset = Vector3.new(seed:NextNumber(-12, 12), 0, seed:NextNumber(-12, 12))
 	local at = plot.Position + Vector3.new(0, plot.Size.Y / 2 + Config.SPAWN_HEIGHT, 0) + offset
 	local target = firstRobberyPosition()

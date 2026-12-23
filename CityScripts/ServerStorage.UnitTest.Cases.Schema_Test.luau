@@ -27,11 +27,10 @@ return function(t)
 
 	t.test("scalar defaults are sane for a brand new player", function()
 		expect.equal(Schema.template.spraypaint, 0)
-		-- Cash is the one non-zero starting balance: CashService.STARTING_CASH reads this value
-		-- directly (fix round 1), so a new player actually receives it rather than an empty wallet.
-		-- Pinned to the literal 500, not read back from the template and compared to itself, so this
-		-- still fails if someone changes the starting balance to something a new player should not get.
-		expect.equal(Schema.template.cash, 500)
+		-- Pinned to the literal 0 (500 until the tycoon, 2026-12-23): the approved plan starts a new player with an empty
+		-- wallet, because $500 would buy the first two machines and a crate before the loop has begun.
+		expect.equal(Schema.template.cash, 0)
+		expect.equal(Schema.template.crewFreeRolls, 0)
 		expect.equal(Schema.template.level, 1)
 		expect.equal(Schema.template.xp, 0)
 	end)

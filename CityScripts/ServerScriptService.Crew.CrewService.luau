@@ -39,6 +39,7 @@ local DriveBy = require(ReplicatedStorage.Vehicles.DriveBy)
 local DriveByServer = require(game:GetService("ServerScriptService").Vehicles.DriveByServer)
 local DAMAGE_ATTRIBUTE = require(ReplicatedStorage.Blaster.Constants).DAMAGE_ATTRIBUTE
 local ENEMY_TAG = require(ReplicatedStorage.Enemy.Constants).ENEMY_TAG
+local PlotBuild = require(game:GetService("ServerScriptService").Tycoon.PlotBuild)
 local RosterService = require(script.Parent.RosterService)
 local CrewAbilities = require(script.Parent.CrewAbilities)
 local WeaponAnims = require(script.Parent.WeaponAnims)
@@ -530,6 +531,12 @@ local function homeSpot(owner: Player, index: number): Vector3?
 	local plots = Workspace:FindFirstChild("Plots")
 	local plot = plots and plots:FindFirstChild(tostring(owner:GetAttribute("Plot") or ""))
 	if plot and plot:IsA("BasePart") then
+		-- (2026-12-23, the compound stands on the plate) the two home guards at the vehicle gate, the rest at the Foundry
+		local gate = index > 3
+		local marker = PlotBuild.markerCFrame(plot.Name, if gate then "LaneGate" else "StartSpot")
+		if marker then
+			return (marker * CFrame.new(if gate then (index - 4.5) * 22 else (index - 2) * 5, 2, if gate then -8 else 3)).Position
+		end
 		return plot.Position + Vector3.new((index - 3) * 4, plot.Size.Y / 2 + 3, 6)
 	end
 	local root = ownerParts(owner)

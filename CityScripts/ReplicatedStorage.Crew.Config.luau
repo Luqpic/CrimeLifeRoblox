@@ -132,10 +132,38 @@ end
 
 local RANK = { Common = 1, Rare = 2, Epic = 3, Legendary = 4 }
 
+-- The trade each character is good at (the tycoon, 2026-12-23; vault Crew Jobs): half again as good at a post of that
+-- trade (ReplicatedStorage.Tycoon.Catalog).
+Config.TRADES = {
+	Sparky = "Scrap", Rookie = "Scrap", Brick = "Scrap", Dozer = "Scrap", TankTina = "Scrap", Titan = "Scrap",
+	Stitches = "Paper", Penny = "Paper", Glitch = "Paper", Tarot = "Paper", Viper = "Paper", Professor = "Paper",
+	RazorTom = "Paper", BigTony = "Paper",
+	Echo = "Cars", Ace = "Cars", Rocket = "Cars", Nitro = "Cars",
+	Slick = "Gold", RedMask = "Gold", Tower = "Gold", Jackdaw = "Gold", Chemist = "Gold", Phantom = "Gold",
+	Mumbles = "Bar", Vinnie = "Bar", Knuckles = "Bar", Mayhem = "Bar", Thorn = "Bar",
+	Twitch = "Runner", Whisper = "Runner", Prowler = "Runner", Blaze = "Runner", TheBoss = "Runner",
+	Patch = "Fixer", Ghost = "Fixer", TheDon = "Fixer",
+	LookoutLou = "Guard", Grove = "Guard", Cleaner = "Guard", MadDog = "Guard", Goldie = "Guard", BabaYaga = "Guard",
+	Dragon = "Guard", Jester = "Guard",
+} :: { [string]: string }
+
+-- What the next `count` (1 or 10) Standard recruit rolls cost after `paid` of them: $300, a fifth more for each roll ever
+-- paid for, ten together a tenth off, to the nearest $10 (2026-12-23: a flat $300 was under a minute of income by minute
+-- 20). The weapon crate keeps its own prices.
+Config.RECRUIT_GROWTH = 1.2
+function Config.recruitPrice(paid: number, count: number): number
+	local total = 0
+	for i = 0, count - 1 do
+		total += Gacha.ROLL_PRICE * Config.RECRUIT_GROWTH ^ (paid + i)
+	end
+	return math.round(total * (if count == 10 then 0.9 else 1) / 10) * 10
+end
+
 -- Empty open slots take the best members in no slot (rarity, then stars, then key), so a new recruit or a newly opened
--- slot fills at once. `slots` holds a key or "" per slot. True when anything moved.
-function Config.autofill(slots: { string }, roster: { [string]: Member }, open: (number) -> boolean): boolean
-	local placed = {}
+-- slot fills at once. `slots` holds a key or "" per slot; `busy` members (at work in the tycoon) are not free. True when
+-- anything moved.
+function Config.autofill(slots: { string }, roster: { [string]: Member }, open: (number) -> boolean, busy: { [string]: boolean }?): boolean
+	local placed = if busy then table.clone(busy) else {}
 	for _, key in slots do
 		placed[key] = true
 	end

@@ -52,6 +52,25 @@ function currency:Add(userId: number, amount): number
 	return cash.Value
 end
 
+-- The tycoon's own income and hauls (2026-12-23): server sums, never a client's number, so they may pass the per-call
+-- bound that guards the robberies' credits. Still refuses NaN, infinity and anything past EARN_MAX.
+local EARN_MAX = 1e13
+function currency:Earn(userId: number, amount: number): number
+	local cash = cashValue(userId)
+	if not cash then return 0 end
+	if type(amount) ~= "number" or amount ~= amount or amount <= 0 or amount > EARN_MAX then return cash.Value end
+	cash.Value += math.floor(amount)
+	return cash.Value
+end
+
+-- Spends exactly `price`, or nothing. True when paid.
+function currency:Spend(userId: number, price: number): boolean
+	local cash = cashValue(userId)
+	if not cash or type(price) ~= "number" or price ~= price or price < 0 or cash.Value < price then return false end
+	cash.Value -= math.floor(price)
+	return true
+end
+
 -- Takes up to `amount` (floored, never below zero) and returns what it took (crew challenges, 2026-12-07: the loser
 -- pays the winner; Crew.ChallengeService).
 function currency:Take(userId: number, amount): number

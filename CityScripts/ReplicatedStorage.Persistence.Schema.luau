@@ -17,11 +17,10 @@ Schema.template = {
 	spraypaint = 0,
 	skinsOwned = {},      -- [paletteKey] = true
 	equippedSkin = {},    -- [weaponName] = paletteKey
-	-- New-player starting balance -- not a placeholder zero. CashService.STARTING_CASH reads this
-	-- value directly rather than holding its own copy, so the two cannot drift. This is written
-	-- durably into every new player's saved profile, so a debug/test amount belongs as a session-only
-	-- override in CashService, never as a change here.
-	cash = 500,
+	-- New-player starting balance. CashService.STARTING_CASH reads this value directly rather than holding its own copy,
+	-- so the two cannot drift. 0 since the tycoon (2026-12-23, approved plan of 2026-12-22): the first dollars come from
+	-- crushing scrap by hand. A debug/test amount belongs as a session-only override in CashService, never here.
+	cash = 0,
 	level = 1,
 	xp = 0,
 	-- Keyed by Stats.Constants' ATTRIBUTE names, not the faction names, so the saved table and
@@ -54,12 +53,17 @@ Schema.template = {
 	crewKeys = 0,
 	crewSinceEpic = 0,
 	crewSinceLegendary = 0,
-	crewFreeRolls = 1, -- a new player's first crew member (2026-12-07, picker "Open from the start + free recruit")
+	crewFreeRolls = 0, -- (1 until 2026-12-23: the first member is Ryder now, and the Bar Counter gives the free roll)
+	crewPaidRolls = 0, -- Standard recruit rolls paid for so far: each one makes the next a fifth dearer (Crew.Config.recruitPrice)
 	hintSeen = false, -- the one-time how-to-play card (2026-12-07, the quests gone; Crew.CrewServer)
 	crewReceipts = {},
 	-- Crew B5 (2026-12-06): the member in training ("" none) and when it is done (os.time()).
 	crewTrainKey = "",
 	crewTrainEnds = 0,
+	-- The tycoon (2026-12-23, ServerScriptService.Tycoon.TycoonService): owned [id] = true, jobs [post id] = crew key,
+	-- marks [name] = true (the opening), run = Go Biggers done, box = cash waiting in the cash box, left = os.time() of
+	-- the last save (offline earnings), goods [id] = how many lie on the shelf.
+	tycoon = { owned = {}, jobs = {}, marks = {}, goods = {}, run = 0, box = 0, left = 0 },
 	-- The Gore setting (2026-12-17, picker "Setting, on by default"): true hides the purple blood, wounds and cut limbs
 	-- on this player's screen (player attribute GoreOff; Persistence.Scripts.GoreSetting, GoreClient).
 	goreOff = false,
