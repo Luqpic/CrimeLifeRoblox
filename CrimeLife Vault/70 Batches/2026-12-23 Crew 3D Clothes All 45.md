@@ -31,7 +31,7 @@ Creator Store: heads, hair, hats, glasses, beards (ids in `specs.py`). Blender b
 
 ## Verified
 - Edit: every member from the front and from behind.
-- Play: all 45 on Roblox's run clip and on the game's own rifle aim; the stock sit clip on two rows. No tearing, sleeves and tails follow. The last four changes (Berlin, Michael, Fredo, Danny Ocean) were seen in Edit only.
+- Play: all 45 played Roblox's run and sit clips and the game's own aim clip. Looked at closely: 15 running (rows 1, 7, 9), 10 aiming (rows 1, 8), 10 sitting (rows 1, 6). No tearing there, sleeves and tails follow. The other rows were not looked at in motion. The last four changes (Berlin, Michael, Fredo, Danny Ocean) were seen in Edit only.
 
 ## Not verified
 - The main place: a gun in the hands, cars, the crew menu's busts, ragdoll, carrying, the fade when a member covers you.
