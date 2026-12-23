@@ -23,7 +23,7 @@ Config.SessionDuration = 120 -- 2 minutes
 -- final value confirmed 2026-09-11) for Supplies Robbery testing -- revert
 -- to 1200 before ship. Same revert-tracking discipline as the earlier
 -- 120s SessionDuration debug value above.
-Config.CooldownDuration = 1200 -- city (phase 3 Task 5): the spec's 20 minutes; was 60
+Config.CooldownDuration = 240 -- 4 minutes after the last robber left (2026-12-23, vault How It All Connects); was 20
 Config.DuffelCap = 4000
 -- Studs the player must get from this location's StatusBillboardAnchor,
 -- measured horizontally and only once clear of the building, before a

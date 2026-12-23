@@ -304,6 +304,27 @@ return function()
 		expect.equal(inst:GetState(), "Active", "still running with nobody inside")
 	end)
 
+	suite:test("with `occupied` set, a robbery everybody left ends after 45 s and cools down from then", function(expect)
+		local now, advance = makeClock(1000)
+		local forfeits = 0
+		local inst = makeInstance(now, function() forfeits += 1 end)
+		local here = true
+		inst.occupied = function() return here end
+		inst:TryStart("playerA")
+		inst:AddParticipant("playerA")
+		advance(60); inst:Step()
+		expect.equal(inst:GetState(), "Active", "somebody is there")
+		here = false
+		inst:Step(); advance(44); inst:Step()
+		here = true; inst:Step(); here = false -- back in time: the count starts over
+		advance(2); inst:Step()
+		expect.equal(inst:GetState(), "Active", "not yet")
+		advance(45); inst:Step()
+		expect.equal(inst:GetState(), "Cooldown", "everybody gone")
+		expect.equal(inst:GetCooldownEndsAt(), now() + Config.CooldownDuration, "cooling from now")
+		expect.equal(forfeits, 0, "nobody thrown out who had left")
+	end)
+
 	suite:test("StateChanged reports both the new and previous state", function(expect)
 		local now, advance = makeClock(1000)
 		local inst = makeInstance(now)

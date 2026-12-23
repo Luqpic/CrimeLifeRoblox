@@ -323,6 +323,7 @@ local function bust(player: Player, cuff: Cuff)
 	local stars = player:GetAttribute("WantedStars")
 	local balance = cash and cash:IsA("ValueBase") and (cash :: any).Value
 	local fine = if typeof(balance) == "number" and typeof(stars) == "number" then Arrests.fine(balance, stars) else 0
+	fine = require(game:GetService("ServerScriptService").PlayerData.CurrencyService):Most(player.UserId, fine) -- (two minutes of income at most)
 	if fine > 0 then
 		(cash :: any).Value -= fine
 	end

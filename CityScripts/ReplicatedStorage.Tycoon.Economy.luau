@@ -15,6 +15,10 @@ Economy.REP = 2 -- income for each Go Bigger
 Economy.PART_CASH = 50 -- a part crushed by hand
 Economy.CAR_CASH = 1000 -- a stolen car brought home
 Economy.HAUL_SECONDS = 120 -- a robbery brought home pays at least this much income
+Economy.STASH = 0.5 -- of a robbery's cash paid on the spot, the rest at home
+Economy.TURF_SECONDS = 4 -- a held turf pays this much income a minute
+Economy.ATM_SECONDS = 20 -- a street ATM
+Economy.CASH_SECOND = 25 -- dollars of a gang member's old cash drop that are worth one second
 Economy.BOX_SECONDS = 600 -- what the cash box holds
 Economy.OFFLINE_RATE, Economy.OFFLINE_SECONDS = 0.5, 7200
 Economy.REBUILD_SECONDS = 35 -- a room you had before a Go Bigger costs this much income
@@ -74,9 +78,13 @@ function Economy.heat(now: number, hotUntil: number, shelves: boolean): number
 	return math.min(math.max(hotUntil, now) + Economy.HOT_SECONDS, now + cap)
 end
 
--- What a robbery already paid (`paid`) still misses to two minutes of income.
-function Economy.haulTopUp(incomePerSec: number, paid: number): number
-	return math.max(0, math.floor(incomePerSec * Economy.HAUL_SECONDS - paid))
+-- What a robber gets on the spot (Heist.Services.Stash), and what waits at home (HaulService): the rest of it, or of two
+-- minutes of income when that is more.
+function Economy.stash(amount: number): number
+	return math.ceil(amount * Economy.STASH)
+end
+function Economy.haulRest(incomePerSec: number, amount: number): number
+	return math.max(amount, math.floor(incomePerSec * Economy.HAUL_SECONDS)) - Economy.stash(amount)
 end
 
 -- The city pays in seconds of your own income, never less than its old number; and takes no more than two minutes of it.

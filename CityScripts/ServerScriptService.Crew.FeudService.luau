@@ -18,12 +18,14 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local ServerScriptService = game:GetService("ServerScriptService")
 local Workspace = game:GetService("Workspace")
 
+local Economy = require(ReplicatedStorage.Tycoon.Economy)
 local Rivals = require(ReplicatedStorage.Crew.Rivals)
 
 local FeudService = {}
 FeudService.BOUNTY_CREW = 100
 FeudService.BOUNTY_PLAYER = 250
 FeudService.BOUNTY_AGAIN = 180
+FeudService.BOUNTY_SECOND = 50 -- dollars of a bounty that are worth one second of income (5 s a player, 2 s a member)
 FeudService.KO_XP = 15
 FeudService.LOOK = 120
 FeudService.OUTNUMBERED_BY = 2
@@ -191,9 +193,9 @@ function FeudService.knockout(a: number, b: number, victim: Humanoid)
 		paidAt[victimKey] = os.clock() + FeudService.BOUNTY_AGAIN
 		local bounty = if isPlayer then FeudService.BOUNTY_PLAYER else FeudService.BOUNTY_CREW
 		local currency = require(ServerScriptService.PlayerData.CurrencyService) :: any
-		currency:Add(winner.UserId, bounty)
+		bounty = currency:City(winner.UserId, bounty / FeudService.BOUNTY_SECOND, bounty)
 		grantXp(winner, FeudService.KO_XP)
-		news(a, `Rival down! +${bounty} and {FeudService.KO_XP} XP.`)
+		news(a, `Rival down! +${Economy.short(bounty)} and {FeudService.KO_XP} XP.`)
 	end
 	paint(a)
 	paint(b)

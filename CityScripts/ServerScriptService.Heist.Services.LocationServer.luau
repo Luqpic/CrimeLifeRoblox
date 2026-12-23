@@ -66,6 +66,7 @@ local DuffelBagAttachment = require(Heist.Services.DuffelBagAttachment)
 local DuffelDrop = require(Heist.Services.DuffelDrop)
 local CrewBags = require(Heist.Services.CrewBags)
 local Net = require(Heist.Services.Net)
+local Stash = require(Heist.Services.Stash)
 
 local LocationServer = {}
 LocationServer.__index = LocationServer
@@ -295,8 +296,8 @@ function LocationServer:_bankBag(player)
 	local amount = self.bank:Claim(player) + crew
 	if amount <= 0 then return end
 	local banked = math.floor(amount)
-	self.currency:Add(player.UserId, banked)
-	self.net:Toast(player, if crew > 0
+	local line = Stash.pay(self.currency, player, banked)
+	self.net:Toast(player, if line then line elseif crew > 0
 		then string.format("Banked %d %s, %d of it your crew's.", banked, HeistConfig.CurrencyName, math.floor(crew))
 		else string.format("Banked %d %s.", banked, HeistConfig.CurrencyName))
 	require(ServerScriptService.Heist.Services.HeistEvents).fire("banked", self.name, player, banked)
@@ -438,6 +439,15 @@ function LocationServer:Start()
 	self._running = true
 
 	local bank, zoneService, net = self.bank, self.zoneService, self.net
+	-- (2026-12-23) with everybody gone it shuts at once, and its cooldown starts then: BankInstance.EMPTY_FOR
+	bank.occupied = function(): boolean
+		for _, player in bank:GetParticipants() do
+			if self.getaway:IsNear(player) or bank:GetDuffel(player) > 0 or self.carryState:IsCarrying(player) then
+				return true
+			end
+		end
+		return self.duffelDrop:Lying()
+	end
 	local conns = self._connections
 
 	-- Police and wanted (fix rounds 1-2): a participant of this location's Active session counts as seen

@@ -15,7 +15,6 @@ local PIECES = {
 	level = { { "LevelingGui", "LevelingBar" } },
 	ticket = { { "HudFeaturedGui" } },
 	map = { { "MinimapGui" } },
-	hint = { { "CrewFightGui", "Hint" } },
 	hotbar = { { "Custom Inventory", "hotBar" } },
 } :: { [string]: { { string } } }
 

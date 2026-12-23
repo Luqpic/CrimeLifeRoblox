@@ -7,7 +7,7 @@ local Config = {}
 -- HeistClient's "HEIST"/"SEALED" labels -- so each balance change stays a
 -- single-line edit here, never a duplicated literal elsewhere.
 Config.SessionDuration = 600 -- 10 minutes (spec addendum, 2026-09-09), up from 8
-Config.CooldownDuration = 1800
+Config.CooldownDuration = 480 -- 8 minutes after the last robber left (2026-12-23, vault How It All Connects); was 30
 Config.DuffelCap = 15000 -- up from 10000 (spec addendum, 2026-09-09)
 -- Studs the player must get from this location's StatusBillboardAnchor,
 -- measured horizontally and only once clear of the building, before a

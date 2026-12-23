@@ -7,7 +7,6 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Config = require(ReplicatedStorage.Crew.Config)
 local ChallengeService = require(script.Parent.ChallengeService)
-local ProfileGateway = require(game:GetService("ServerScriptService").Persistence.Scripts.ProfileGateway) :: any
 local RosterService = require(script.Parent.RosterService)
 local TurfService = require(script.Parent.TurfService)
 local safePlayerAdded = require(ReplicatedStorage.Utility.safePlayerAdded)
@@ -53,18 +52,6 @@ remotes.Challenge.OnServerInvoke = function(player: Player, action: unknown, a: 
 	end
 	return { ok = ok, message = message }
 end
-
--- The one-time how-to-play card (2026-12-07, the quests gone): shown while the profile's hintSeen is false (player
--- attribute ShowHint); its OK sends HintSeen.
-ProfileGateway.registerHydrator(function(player: Player, profile)
-	player:SetAttribute("ShowHint", if profile.Data.hintSeen == true then nil else true)
-end)
-remotes.HintSeen.OnServerEvent:Connect(function(player: Player)
-	player:SetAttribute("ShowHint", nil)
-	ProfileGateway.mirror(player, function(profile)
-		profile.Data.hintSeen = true
-	end)
-end)
 
 safePlayerAdded(RosterService.ensure)
 RosterService.start() -- (B5: the training timer, crew XP from kills and banked robberies)

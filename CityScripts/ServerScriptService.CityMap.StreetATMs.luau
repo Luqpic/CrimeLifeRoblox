@@ -11,6 +11,7 @@ local Config = require(ReplicatedStorage.CityMap.Config)
 local carryState = require(ReplicatedStorage.SharedSystems.CarryState)
 local currency = require(ServerScriptService.PlayerData.CurrencyService)
 local WantedService = require(ServerScriptService.Wanted.WantedService)
+local Economy = require(ReplicatedStorage.Tycoon.Economy)
 local HeistEvents = require(ServerScriptService.Heist.Services.HeistEvents)
 local template = ReplicatedStorage.HeistShared.PromptTemplates.RobATMPrompt :: ProximityPrompt
 local ATM = Config.STREET_ATM
@@ -69,8 +70,8 @@ local function wire(atm: Model)
 		end
 		atm:SetAttribute("ReadyAt", workspace:GetServerTimeNow() + ATM.COOLDOWN)
 		prompt.Enabled = false
-		currency:Add(player.UserId, ATM.CASH)
-		HeistEvents.fire("atm", "Street", player, ATM.CASH) -- (Goldie doubles one, Crew.RosterService)
+		local paid = currency:City(player.UserId, Economy.ATM_SECONDS, ATM.CASH)
+		HeistEvents.fire("atm", "Street", player, paid) -- (Goldie doubles one, Crew.RosterService)
 		WantedService.addHeat(player, ATM.HEAT, "street_atm")
 		local sound = host:FindFirstChild("ATMRobSound")
 		if sound and sound:IsA("Sound") then

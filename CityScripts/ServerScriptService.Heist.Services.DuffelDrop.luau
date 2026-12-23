@@ -106,6 +106,11 @@ function DuffelDrop:Drop(owner: any, amount: number, position: Vector3): Model?
 	return bag
 end
 
+-- Does a bag lie on the ground somewhere? (The robbery stays open for it.)
+function DuffelDrop:Lying(): boolean
+	return next(self._bags) ~= nil
+end
+
 -- A crew member takes what fits (`room`) of `bag` for its owner (Crew.CrewRobbery's grab, picker "Bag stakes"): the
 -- owner joins the robbery as a player who picks a bag up does, and the cash goes in the member's crew bag (the caller
 -- adds it). Returns the cash taken (0: none); what does not fit stays on the ground.

@@ -12,6 +12,11 @@ BankInstance.__index = BankInstance
 
 local IDLE, ACTIVE, COOLDOWN = "Idle", "Active", "Cooldown"
 
+-- The tycoon (2026-12-23, vault How It All Connects "Robberies are shut most of the time"): when the owner of an instance
+-- sets `occupied` (is anybody still at it, carrying from it, or a bag of theirs on the ground?), a robbery everybody has
+-- left for EMPTY_FOR s ends there and then and cools down from that moment. Without it the timer alone ends it.
+local EMPTY_FOR = 45
+
 function BankInstance.new(deps)
 	assert(deps and deps.config, "BankInstance requires a config")
 	assert(type(deps.now) == "function",
@@ -113,6 +118,7 @@ function BankInstance:TryStart(player): (boolean, string?)
 	self._runId += 1
 	self._endsAt = self.now() + self.config.effective("SessionDuration")
 	self._cooldownEndsAt = nil
+	self._emptySince = nil
 	self._terminals = {}
 	self._vaultBreached = false
 	-- NOT seeded from Config.GuardCount: a spawn failure would leave this stuck
@@ -165,6 +171,20 @@ end
 -- clock jump in a test) walks through every stage it should have passed.
 function BankInstance:Step()
 	local now = self.now()
+	if self._state == ACTIVE and self.occupied then
+		if self.occupied() then
+			self._emptySince = nil
+		else
+			self._emptySince = self._emptySince or now
+			if now - self._emptySince >= EMPTY_FOR and now < self._endsAt then
+				for _, player in self._participants do -- (gone long since: nobody to throw out)
+					markHeist(player, false)
+				end
+				self._participants = {}
+				self._endsAt = now
+			end
+		end
+	end
 	local guard = 0
 	while guard < 4 do
 		guard += 1

@@ -9,6 +9,8 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 -- Open items pass 2026-11-18: every caller is heist code, so the bound lives beside MaxBagGrant.
 local MAX_CREDIT = require(ReplicatedStorage.HeistShared.Config).MaxCashCredit
 
+local Economy = require(ReplicatedStorage.Tycoon.Economy)
+
 local currency = {}
 
 -- Test seam: CurrencyBridge_Test swaps this to resolve a stand-in player.
@@ -61,6 +63,23 @@ function currency:Earn(userId: number, amount: number): number
 	if type(amount) ~= "number" or amount ~= amount or amount <= 0 or amount > EARN_MAX then return cash.Value end
 	cash.Value += math.floor(amount)
 	return cash.Value
+end
+
+-- City money (2026-12-23, vault How It All Connects): `seconds` of the player's own income (IncomeBase, set by the tycoon),
+-- never under `least`, its old flat number. Pays it and returns what it paid.
+local function incomeOf(userId: number): number
+	local player = currency._playerFor(userId)
+	return tonumber(player and player:GetAttribute("IncomeBase")) or 0
+end
+function currency:City(userId: number, seconds: number, least: number): number
+	local amount = Economy.city(incomeOf(userId), seconds, least)
+	self:Earn(userId, amount)
+	return amount
+end
+
+-- The most anything may take from this player, or hand to them out of another's pocket: two minutes of their income.
+function currency:Most(userId: number, amount: number): number
+	return Economy.take(incomeOf(userId), amount)
 end
 
 -- Spends exactly `price`, or nothing. True when paid.

@@ -85,8 +85,11 @@ return function(t)
 	end)
 
 	t.test("a haul pays at least two minutes of income; the city pays in seconds of it and never takes more than two minutes", function()
-		expect.equal(Economy.haulTopUp(160, 2500), 16700)
-		expect.equal(Economy.haulTopUp(10, 2500), 0)
+		-- half of $2,500 on the spot, at home the rest of two minutes of income; a small tycoon gets the other half
+		expect.equal(Economy.stash(2500), 1250)
+		expect.equal(Economy.haulRest(160, 2500), 19200 - 1250)
+		expect.equal(Economy.haulRest(10, 2500), 1250)
+		expect.equal(Economy.stash(101) + Economy.haulRest(0, 101), 101)
 		expect.equal(Economy.city(10, 20, 250), 250)
 		expect.equal(Economy.city(700, 20, 250), 14000)
 		expect.equal(Economy.take(10, 90000), 1200)

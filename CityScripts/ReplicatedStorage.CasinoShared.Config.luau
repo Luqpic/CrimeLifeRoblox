@@ -8,7 +8,7 @@ local Config = {}
 
 -- Picker "Bank-like, longer": 12 minutes to rob, 40 minutes sealed (the Bank: 10 / 30).
 Config.SessionDuration = 720
-Config.CooldownDuration = 2400
+Config.CooldownDuration = 600 -- 10 minutes after the last robber left (2026-12-23); was 40
 -- Picker "About 2x Bank": the bag holds 25,000 (the Bank's 15,000); the Jewel is a 15,000 heavy carry on top.
 Config.DuffelCap = 25000
 Config.EscapeDistance = 200

@@ -16,6 +16,8 @@ local BlasterConstants = require(ReplicatedStorage.Blaster.Constants)
 local Constants = require(ReplicatedStorage.Enemy.Constants)
 local ProfileGateway = require(ServerScriptService.Persistence.Scripts.ProfileGateway)
 local Schema = require(ReplicatedStorage.Persistence.Schema)
+local CurrencyService = require(ServerScriptService.PlayerData.CurrencyService)
+local Economy = require(ReplicatedStorage.Tycoon.Economy)
 
 local cashTemplate = ServerStorage:WaitForChild("Cash")
 
@@ -207,7 +209,8 @@ local function playPickupSound(position: Vector3)
 end
 
 -- `fling`: a velocity to throw it with (a burst off a body).
-local function spawnCashDrop(position: Vector3, value: number, fling: Vector3?)
+-- `byIncome`: a gang member's drop, worth more to whoever earns more (2026-12-23, Tycoon.Economy.CASH_SECOND).
+local function spawnCashDrop(position: Vector3, value: number, fling: Vector3?, byIncome: boolean?)
 	local cashModel = cashTemplate:Clone()
 	cashModel:PivotTo(CFrame.new(position))
 
@@ -219,7 +222,7 @@ local function spawnCashDrop(position: Vector3, value: number, fling: Vector3?)
 
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.HoldDuration = 0
-	prompt.ObjectText = `${value}`
+	prompt.ObjectText = if byIncome then "Cash" else `${value}`
 	prompt.ActionText = "Take"
 	prompt.MaxActivationDistance = PROMPT_MAX_DISTANCE
 	-- Off, unlike the weapon stations. The prompt's origin is the centre of the cash body, which ends
@@ -240,7 +243,11 @@ local function spawnCashDrop(position: Vector3, value: number, fling: Vector3?)
 			return
 		end
 		collected = true
-		cash.Value += value
+		if byIncome then
+			CurrencyService:City(player.UserId, value / Economy.CASH_SECOND, value)
+		else
+			cash.Value += value
+		end
 		-- Only on collection. The despawn path below deliberately stays silent.
 		playPickupSound(cashModel.PrimaryPart.Position)
 		implode(cashModel)
@@ -304,7 +311,7 @@ eliminatedEvent.Event:Connect(function(shooter: Player | Model, humanoid: Humano
 	local dropPosition = (upperTorso and (upperTorso :: BasePart).Position)
 		or (character :: Model):GetPivot().Position
 
-	spawnCashDrop(dropPosition, CASH_VALUES[getEnemyTier(character :: Model)])
+	spawnCashDrop(dropPosition, CASH_VALUES[getEnemyTier(character :: Model)], nil, true)
 end)
 
 -- Finishers and takedowns (combat, 2026-11-20): a share of the kill's cash drop on top, credited at once.
@@ -313,6 +320,6 @@ require(game:GetService("ServerScriptService").Admin.Hooks).cashBonus = function
 	local leaderstats = player:FindFirstChild("leaderstats")
 	local cash = leaderstats and leaderstats:FindFirstChild("Cash")
 	if cash and typeof(value) == "number" and typeof(fraction) == "number" then
-		cash.Value += math.floor(value * fraction)
+		CurrencyService:City(player.UserId, value * fraction / Economy.CASH_SECOND, math.floor(value * fraction))
 	end
 end

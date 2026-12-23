@@ -13,7 +13,7 @@ return function()
 
 	suite:test("carries the picked tunables", function(expect)
 		expect.equal(Config.SessionDuration, 720, "12 minute session (Bank-like, longer)")
-		expect.equal(Config.CooldownDuration, 2400, "40 minute cooldown")
+		expect.equal(Config.CooldownDuration, 600, "10 minute cooldown")
 		expect.equal(Config.DuffelCap, 25000, "about 2x the Bank's bag")
 		expect.equal(Config.JewelValue, 15000, "the Jewel")
 		expect.equal(Config.ComputerCount, 3, "three computers")

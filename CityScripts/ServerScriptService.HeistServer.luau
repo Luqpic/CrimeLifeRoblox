@@ -991,10 +991,10 @@ local function bankBag(player)
 	local amount = bank:Claim(player) + crew
 	if amount <= 0 then return end
 	local banked = math.floor(amount)
-	currency:Add(player.UserId, banked)
+	local line = require(Heist.Services.Stash).pay(currency, player, banked)
 	-- the Bank speaks HeistEvents like the other places (2026-12-07: its robbery XP, the crew's share)
 	require(Heist.Services.HeistEvents).fire("banked", "Bank", player, banked)
-	net:Toast(player, if crew > 0
+	net:Toast(player, if line then line elseif crew > 0
 		then string.format("Banked %d %s, %d of it your crew's.", banked, Config.CurrencyName, math.floor(crew))
 		else string.format("Banked %d %s.", banked, Config.CurrencyName))
 	-- Cash burst + flying-cash-GUI trigger (spec addendum, 2026-09-09) --
@@ -1019,6 +1019,16 @@ local getaway = Getaway.new({
 	getPlayers = function() return Players:GetPlayers() end,
 	onEscaped = bankBag,
 })
+
+-- (2026-12-23) with everybody gone it shuts at once, and its cooldown starts then: BankInstance.EMPTY_FOR
+bank.occupied = function(): boolean
+	for _, player in bank:GetParticipants() do
+		if getaway:IsNear(player) or bank:GetDuffel(player) > 0 or carryState:IsCarrying(player) then
+			return true
+		end
+	end
+	return duffelDrop:Lying()
+end
 
 -- Heist layers 2026-11-17 (Task 6): the gold bar banks GoldBarValue once its carrier is out of the
 -- building (same isInsideBank) and EscapeDistance from the same anchor as the bag.

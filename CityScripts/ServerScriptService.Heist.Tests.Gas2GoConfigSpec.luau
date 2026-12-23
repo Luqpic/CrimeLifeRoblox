@@ -6,7 +6,7 @@ return function()
 
 	suite:test("carries the spec's tunables", function(expect)
 		expect.equal(Config.SessionDuration, 300, "SessionDuration (5 minutes)")
-		expect.equal(Config.CooldownDuration, 600, "CooldownDuration (10 minutes)")
+		expect.equal(Config.CooldownDuration, 240, "CooldownDuration (4 minutes)")
 		expect.equal(Config.DuffelCap, 4000, "DuffelCap (matches SlowFoods' base)")
 		expect.equal(Config.AccrualPerSecond, 0, "no time-based accrual at Gas2Go")
 		expect.equal(Config.RegisterRobAmount, 2000, "RegisterRobAmount")

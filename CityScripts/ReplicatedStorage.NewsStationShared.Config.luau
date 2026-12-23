@@ -14,7 +14,7 @@ local Config = {}
 -- BankInstance itself is reused unchanged -- same convention
 -- RestaurantShared.Config/Gas2GoShared.Config both already establish.
 Config.SessionDuration = 600 -- 10 minutes, confirmed by the project owner
-Config.CooldownDuration = 1200 -- 20 minutes, confirmed by the project owner
+Config.CooldownDuration = 360 -- 6 minutes after the last robber left (2026-12-23, vault How It All Connects); was 20
 Config.DuffelCap = 10000 -- confirmed by the project owner
 -- Studs the player must get from this location's StatusBillboardAnchor,
 -- measured horizontally and only once clear of the building, before a

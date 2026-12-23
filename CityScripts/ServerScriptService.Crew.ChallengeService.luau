@@ -99,9 +99,11 @@ local function finish(fight: Fight, winner: Player?, why: string)
 	local currency = require(ServerScriptService.PlayerData.CurrencyService)
 	local taken = 0
 	if loser.Parent and winner.Parent then
-		taken = currency:Take(loser.UserId, math.floor(currency:Get(loser.UserId) * Config.CHALLENGE_TAKE))
+		-- never more than two minutes of the loser's income, nor of the winner's (2026-12-23: no feeding a second account)
+		local share = math.floor(currency:Get(loser.UserId) * Config.CHALLENGE_TAKE)
+		taken = currency:Take(loser.UserId, currency:Most(winner.UserId, currency:Most(loser.UserId, share)))
 		if taken > 0 then
-			currency:Add(winner.UserId, taken)
+			currency:Earn(winner.UserId, taken)
 		end
 	end
 	if winner.Parent then

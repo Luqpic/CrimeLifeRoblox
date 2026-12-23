@@ -1,7 +1,7 @@
 --!strict
--- Bringing it home (2026-12-23): a stolen car stopped on the drop is crushed for cash, a banked robbery is topped up to two
--- minutes of the tycoon's income once its robber stands at the press. Either way the machines run hot: x3 for four minutes.
--- The robberies' own banking is not touched (HeistEvents "banked"); dying loses the haul, not the banked cash.
+-- Bringing it home (2026-12-23): a stolen car stopped on the drop is crushed for cash; a robbery paid half on the spot
+-- (Heist.Services.Stash) and pays the rest, topped up to two minutes of the tycoon's income, once its robber stands at the
+-- press. Either way the machines run hot: x3 for four minutes. Dying on the way loses what was still to come.
 local CollectionService = game:GetService("CollectionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -20,7 +20,7 @@ HaulService.CAR_SECONDS = 20 -- a car is worth this much income, never less than
 local homeEvent = Instance.new("BindableEvent")
 HaulService.home = homeEvent.Event -- (player, "car" | "robbery")
 
-local pending: { [Player]: number } = {} -- banked since the last time home
+local pending: { [Player]: number } = {} -- robbed since the last time home (the whole of it, half is paid already)
 local lastCar: { [Player]: number } = {}
 
 function HaulService.pending(player: Player): number?
@@ -83,12 +83,12 @@ local function step()
 		if banked and press and ((press.Position - root.Position) * Vector3.new(1, 0, 1)).Magnitude <= 26 then
 			pending[owner] = nil
 			owner:SetAttribute("HaulWaiting", nil)
-			local more = Economy.haulTopUp(TycoonService.income(owner), banked)
+			local more = Economy.haulRest(TycoonService.income(owner), banked)
 			if more > 0 then
 				TycoonService.pay(owner, more)
 			end
 			TycoonService.addHeat(owner)
-			Remotes.Beat:FireClient(owner, "haul", "robbery", banked + more)
+			Remotes.Beat:FireClient(owner, "haul", "robbery", more)
 			Remotes.Beat:FireAllClients("loot", plot.Name)
 			homeEvent:Fire(owner, "robbery")
 		end
@@ -97,7 +97,7 @@ end
 
 function HaulService.start()
 	HeistEvents.connect(function(kind, _, player, amount)
-		if kind == "banked" and player:IsA("Player") then
+		if (kind == "banked" or kind == "loot") and player:IsA("Player") then
 			pending[player] = (pending[player] or 0) + math.max(0, math.floor(tonumber(amount) or 0))
 			player:SetAttribute("HaulWaiting", true)
 		end

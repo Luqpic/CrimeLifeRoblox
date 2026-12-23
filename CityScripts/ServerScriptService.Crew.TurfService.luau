@@ -4,7 +4,7 @@
 -- A turf is a gang's GangTurf square (Crew.Config.TURFS). Your crew alone in one (no gang member alive in it, no rival
 -- player's crew) for TURF_TAKE_SECONDS takes it. Its spawn points stop (attribute TurfHeld, read by
 -- Enemy.Scripts.EnemySpawner) while it is held and while any crew is in it: the gang refills its 5 at once, so a crew
--- has to beat the ones there, not an endless stream (measured 2026-12-07). A held turf pays TURF_CASH and TURF_HOLD_XP every TURF_PAY_EVERY, and it stays yours until a rival
+-- has to beat the ones there, not an endless stream (measured 2026-12-07). A held turf pays TURF_CASH (more with the owner's income since 2026-12-23) and TURF_HOLD_XP every TURF_PAY_EVERY, and it stays yours until a rival
 -- crew takes it the same way or you leave the server. Inside a turf, sides are rivals (Crew.Rivals): the attribute Turf
 -- (the turf's id) on each Player and crew model standing in one is set here.
 -- For the HUD, the map and the world look (Crew.TurfLook): ReplicatedStorage.Crew.Turfs.<id> (a Configuration) with
@@ -17,6 +17,7 @@ local Workspace = game:GetService("Workspace")
 
 local Config = require(ReplicatedStorage.Crew.Config)
 local SPAWN_POINT_TAG = require(ReplicatedStorage.Enemy.Constants).SPAWN_POINT_TAG
+local Economy = require(ReplicatedStorage.Tycoon.Economy)
 local CrewService = require(script.Parent.CrewService)
 local RosterService = require(script.Parent.RosterService)
 
@@ -125,7 +126,7 @@ local function take(turf: Turf, player: Player)
 	hold(turf, true)
 	publish(turf)
 	grantXp(player, Config.TURF_TAKE_XP)
-	RosterService.news(player, `Your crew took the {turf.name} turf! It pays ${Config.TURF_CASH} a minute.`)
+	RosterService.news(player, `Your crew took the {turf.name} turf! It pays ${Economy.short(Economy.city(tonumber(player:GetAttribute("IncomeBase")) or 0, Economy.TURF_SECONDS, Config.TURF_CASH))} a minute.`)
 	pcall(function() -- (2026-12-21 later) the claim: a green column and ring at the turf's centre
 		require(game:GetService("ReplicatedStorage"):WaitForChild("Combat"):WaitForChild("AnimeFX")).at(turf.region.Position, "TurfBurst", Color3.fromRGB(90, 230, 110), 10)
 	end)
@@ -204,10 +205,13 @@ local function pay()
 		end
 	end
 	for player, count in held do
-		currency:Add(player.UserId, Config.TURF_CASH * count)
+		local paid = 0
+		for _ = 1, count do
+			paid += currency:City(player.UserId, Economy.TURF_SECONDS, Config.TURF_CASH)
+		end
 		grantXp(player, Config.TURF_HOLD_XP * count)
-		RosterService.news(player, if count == 1 then `Your turf paid ${Config.TURF_CASH}.`
-			else `Your {count} turfs paid ${Config.TURF_CASH * count}.`)
+		RosterService.news(player, if count == 1 then `Your turf paid ${Economy.short(paid)}.`
+			else `Your {count} turfs paid ${Economy.short(paid)}.`)
 	end
 end
 

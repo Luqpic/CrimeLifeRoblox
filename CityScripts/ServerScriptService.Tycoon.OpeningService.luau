@@ -287,7 +287,8 @@ function OpeningService.start()
 		end
 		if count == 2 then
 			firstMate(player)
-		elseif count == 5 then
+		elseif count == Opening.RIDE_AT then
+			ScrapService.stripBare(TycoonService.plot(player)) -- (also when a car was stolen before: no "ride" goal then)
 			funnel(player, "fifth")
 		elseif count == 10 then
 			funnel(player, "tenth")

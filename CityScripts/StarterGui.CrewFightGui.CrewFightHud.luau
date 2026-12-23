@@ -1,14 +1,13 @@
 --!strict
--- The crew-against-crew HUD and the one-time how-to-play card (crew phase B7, 2026-12-07). StarterGui.CrewFightGui,
+-- The crew-against-crew HUD (crew phase B7, 2026-12-07). StarterGui.CrewFightGui,
 -- built in Edit from the kit's HUD card and prompt panel:
 --   Cards.Turf    the gang turf you stand in: whose it is, what it does, the take bar while your crew takes it
 --   Cards.Fight   a crew challenge: the time left, who is still standing on each side; else a feud (2026-12-17 night):
 --                 its time left, the knockouts each way, outnumbered
 --   Invite        another player's challenge to answer (ACCEPT / DECLINE, a countdown)
---   Hint          the card a player sees once: the quests are gone, this is the game
 -- Server side: Crew.TurfService (player attribute Turf, ReplicatedStorage.Crew.Turfs), Crew.ChallengeService
--- (ChallengeInvite, Challenge, ChallengeVs, ChallengeEnds, ChallengeCount; remote Crew.Remotes.Challenge), Crew.CrewServer
--- (ShowHint; remote HintSeen). Results come as CREW notifications (CrewNews).
+-- (ChallengeInvite, Challenge, ChallengeVs, ChallengeEnds, ChallengeCount; remote Crew.Remotes.Challenge). Results come as
+-- CREW notifications (CrewNews). The how-to-play card is gone since 2026-12-23: the tycoon's opening teaches the game.
 local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -16,9 +15,10 @@ local UserInputService = game:GetService("UserInputService")
 local Workspace = game:GetService("Workspace")
 
 local CrewConfig = require(ReplicatedStorage:WaitForChild("Crew"):WaitForChild("Config"))
+local Economy = require(ReplicatedStorage:WaitForChild("Tycoon"):WaitForChild("Economy"))
 local Effects = require(ReplicatedStorage:WaitForChild("UI"):WaitForChild("Effects"))
 local NotificationController = require(ReplicatedStorage:WaitForChild("Modules"):WaitForChild("NotificationController"))
--- (the invite and the how-to card free the cursor while they show, over an equipped gun: UI.Panels.modal, 2026-12-16)
+-- (the invite frees the cursor while it shows, over an equipped gun: UI.Panels.modal, 2026-12-16)
 local Panels = require(ReplicatedStorage:WaitForChild("UI"):WaitForChild("Panels"))
 
 local player = Players.LocalPlayer
@@ -27,9 +27,8 @@ local cards = gui:WaitForChild("Cards")
 local turfCard = cards:WaitForChild("Turf") :: GuiObject
 local fightCard = cards:WaitForChild("Fight") :: GuiObject
 local invite = gui:WaitForChild("Invite") :: GuiObject
-local hint = gui:WaitForChild("Hint") :: GuiObject
 local remotes = ReplicatedStorage.Crew:WaitForChild("Remotes")
-local t, f, i, h = turfCard :: any, fightCard :: any, invite :: any, hint :: any
+local t, f, i = turfCard :: any, fightCard :: any, invite :: any
 
 local function text(label: any, value: string)
 	if label.Text ~= value then
@@ -53,7 +52,8 @@ local function paintTurf()
 	local mine = ownerId == player.UserId
 	text(t.Title, if mine then `{name} · YOURS` elseif ownerId ~= 0 then `{name} · {string.upper(tostring(info:GetAttribute("OwnerName")))}'S`
 		else `{name}' TURF`)
-	text(t.Current, if mine then `Pays ${CrewConfig.TURF_CASH} a minute while it is yours.`
+	local pays = Economy.city(tonumber(player:GetAttribute("IncomeBase")) or 0, Economy.TURF_SECONDS, CrewConfig.TURF_CASH)
+	text(t.Current, if mine then `Pays ${Economy.short(pays)} a minute while it is yours.`
 		elseif ownerId ~= 0 then "Beat their crew to take it."
 		else "Clear the gang with your crew to take it.")
 	local taking = info:GetAttribute("TakerId") == player.UserId
@@ -126,19 +126,6 @@ for button, accept in { [i.Ok] = true, [i.Cancel] = false } do
 		answer(accept)
 	end)
 end
-
-Effects.bind(h.Ok)
-h.Ok.Activated:Connect(function()
-	hint.Visible = false
-	Panels.modal("CrewHint", false)
-	remotes.HintSeen:FireServer()
-end)
-local function paintHint()
-	hint.Visible = player:GetAttribute("ShowHint") == true
-	Panels.modal("CrewHint", hint.Visible)
-end
-player:GetAttributeChangedSignal("ShowHint"):Connect(paintHint)
-paintHint()
 
 while true do
 	paintTurf()

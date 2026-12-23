@@ -41,8 +41,12 @@ end
 function CarryGetaway:_bank(player)
 	local cfg = self._cfg
 	if not cfg.carryState:Consume(player) then return end
-	cfg.currency:Add(player.UserId, cfg.value)
-	cfg.net:Toast(player, string.format("Banked %d Cash.", cfg.value))
+	local services = game:GetService("ServerScriptService").Heist.Services
+	local line = require(services.Stash).pay(cfg.currency, player, cfg.value)
+	cfg.net:Toast(player, line or string.format("Banked %d Cash.", cfg.value))
+	if line then
+		require(services.HeistEvents).fire("loot", "Carry", player, cfg.value) -- (a load for the press, HaulService)
+	end
 	cfg.net:NotifyRobberySuccess(player)
 end
 

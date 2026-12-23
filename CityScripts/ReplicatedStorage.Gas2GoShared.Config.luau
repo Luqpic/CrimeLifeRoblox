@@ -14,7 +14,7 @@ Config.SessionDuration = 300 -- 5 minutes (confirmed, spec addendum 2026-09-14)
 -- DEBUG (2026-09-2X): temporarily lowered from 600 (10 minutes, confirmed
 -- spec addendum 2026-09-14) for Supplies Robbery testing -- revert to 600
 -- before ship.
-Config.CooldownDuration = 600 -- city (phase 3 Task 5): the spec's 10 minutes; was 60
+Config.CooldownDuration = 240 -- 4 minutes after the last robber left (2026-12-23, vault How It All Connects); was 10
 Config.DuffelCap = 4000 -- matches SlowFoods' base
 -- Studs the player must get from this location's StatusBillboardAnchor,
 -- measured horizontally and only once clear of the building, before a
