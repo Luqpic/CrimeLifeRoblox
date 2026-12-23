@@ -281,6 +281,13 @@ for name, action in { Heal = "heal", Respawn = "respawn", Freeze = "freeze", Unf
 	end)
 end
 
+wire(actions.Quick.ResetTycoon, function()
+	local row = selectedRow()
+	if confirmed(actions.Quick.ResetTycoon, "RESET TYCOON", `wipe the tycoon and cash of {if row then row.displayName else "this player"}`) then
+		act("resetTycoon", target())
+	end
+end)
+
 local reason = actions.ReasonRow.Value :: TextBox
 for _, button in actions.Moderation:GetChildren() do
 	if button:IsA("TextButton") then

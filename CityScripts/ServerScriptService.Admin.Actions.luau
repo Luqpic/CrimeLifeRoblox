@@ -540,6 +540,15 @@ Actions.list = {
 				else `{targetName(a.target)}: {name} joined their crew.`
 		end,
 	},
+	-- RESET TYCOON (2026-12-23): the target starts over as a new player: an empty plot, no cash, the opening from the top.
+	resetTycoon = {
+		role = "owner",
+		target = true,
+		run = function(ctx, _admin, a)
+			ctx.tycoon.reset(a.target)
+			return true, `{targetName(a.target)}: their tycoon starts over.`
+		end,
+	},
 	heal = {
 		role = "owner",
 		target = true,
@@ -1120,6 +1129,7 @@ function Actions.liveContext(announceRemote: RemoteEvent)
 		hooks = require(script.Parent.Hooks),
 		gacha = require(ServerScriptService.Gacha.GachaService),
 		roster = require(ServerScriptService.Crew.RosterService),
+		tycoon = require(ServerScriptService.Tycoon.TycoonService),
 		currency = require(ServerScriptService.PlayerData.CurrencyService),
 		spraypaint = require(ServerScriptService.Spraypaint.Scripts.SpraypaintService),
 		wanted = require(ServerScriptService.Wanted.WantedService),

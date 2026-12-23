@@ -323,6 +323,7 @@ function TycoonService.isHome(player: Player): boolean
 	return name ~= nil and root ~= nil and PlotBuild.contains(name, root.Position)
 end
 
+local buys = 0
 -- Taking the cash and owning the thing happen without a yield between them: a second press finds it owned.
 function TycoonService.buy(player: Player, id: unknown): (boolean, string)
 	local state = states[player]
@@ -345,6 +346,8 @@ function TycoonService.buy(player: Player, id: unknown): (boolean, string)
 		state.owned[item] = true
 	end
 	save(player, state)
+	buys += 1
+	plot:SetAttribute("LastBuy", `{table.concat(ids, ",")}|{buys}`) -- (TycoonFX: these drop in; what a save brings does not)
 	for _, item in ids do
 		PlotBuild.add(plot, item)
 	end

@@ -45,3 +45,30 @@ for _, name in { "ScrapService", "HaulService", "OpeningService", "GoodsService"
 	end
 end
 TycoonService.start()
+
+-- Three regulars for every bar: civilians' looks, drawn by each client (TycoonWorkers)
+task.spawn(function()
+	local Civilians = require(game:GetService("ServerScriptService").Civilians.CivilianService) :: any
+	local guests = Instance.new("Folder")
+	guests.Name = "TycoonGuests"
+	guests.Parent = ReplicatedStorage
+	local looks = {} -- (three different people, unless the town has fewer looks: ten tries)
+	for try = 1, 60 do
+		if #guests:GetChildren() >= 3 then
+			break
+		end
+		task.wait(4)
+		local ok, model = pcall(Civilians.driverModel)
+		local look = ok and model and model:GetAttribute("Look")
+		if ok and model and (try > 10 or not looks[look]) then
+			looks[look or 0] = true
+			for _, d in model:GetDescendants() do
+				if d:IsA("LuaSourceContainer") or d:IsA("BillboardGui") or d:IsA("Sound") then
+					d:Destroy()
+				end
+			end
+			model.Name = "Guest" .. (#guests:GetChildren() + 1)
+			model.Parent = guests
+		end
+	end
+end)

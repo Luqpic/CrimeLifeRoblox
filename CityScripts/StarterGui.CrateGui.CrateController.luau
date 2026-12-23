@@ -112,6 +112,13 @@ local function showPage(name: string)
 	end
 end
 
+-- What the shown crate's Standard roll costs now: a recruit gets dearer with each one paid for (2026-12-23, the server's
+-- Crew.Config.recruitPrice as player attributes); a weapon does not.
+local function rollPrice(count: number): number
+	local now = if kind.attr == "Crew" then player:GetAttribute(if count == 10 then "RecruitPriceTen" else "RecruitPrice") else nil
+	return tonumber(now) or (if count == 10 then Config.TEN_ROLL_PRICE else Config.ROLL_PRICE)
+end
+
 local function commas(n: number): string
 	local s = tostring(math.floor(n))
 	repeat
@@ -367,7 +374,7 @@ local function revealSingle(result: any, myGeneration: number, flipped: boolean?
 	local freeLeft = (tonumber(player:GetAttribute(kind.attr .. "FreeRolls")) or 0) > 0
 	again.Text = if lastRoll.crate ~= "Standard" then "OPEN AGAIN  1 KEY"
 		elseif freeLeft then "ROLL AGAIN  FREE"
-		else `ROLL AGAIN  {commas(Config.ROLL_PRICE)}`
+		else `ROLL AGAIN  {commas(rollPrice(1))}`
 
 	local back = revealCard:FindFirstChild("Back") :: Frame
 	local zoom = revealCard:FindFirstChild("Zoom") :: UIScale
@@ -572,7 +579,7 @@ local function roll(count: number, crate: string)
 			-- how much more (2026-12-01): the roll's price against the cash you hold
 			local leaderstats = player:FindFirstChild("leaderstats")
 			local held = leaderstats and leaderstats:FindFirstChild("Cash")
-			local price = if count == 10 then Config.TEN_ROLL_PRICE else Config.ROLL_PRICE
+			local price = rollPrice(count)
 			local have = if held and held:IsA("ValueBase") then tonumber((held :: any).Value) or 0 else 0
 			NotificationController.notEnoughCash(if price > have then price - have else nil)
 		else
@@ -788,15 +795,25 @@ local function refreshStandardOne()
 	local free = tonumber(player:GetAttribute(kind.attr .. "FreeRolls")) or 0
 	standardOne.Text = if free > 0 then (if free == 1 then "ROLL  FREE" else `ROLL  FREE x{free}`)
 		elseif player:GetAttribute("GachaAllowed") == false then "FREE ROLLS ONLY"
-		else `ROLL  {commas(Config.ROLL_PRICE)}`
+		else `ROLL  {commas(rollPrice(1))}`
 end
 refreshStandardOne()
 CashIcon.inline(standardOne)
 local standardTen = standard:FindFirstChild("Ten") :: TextButton
-standardTen.Text = `ROLL x10  {commas(Config.TEN_ROLL_PRICE)}`
 CashIcon.inline(standardTen)
 local note = (standard:WaitForChild("Footer")):WaitForChild("Note") :: TextLabel
-note.Text = `Ten rolls save {commas(Config.ROLL_PRICE * 10 - Config.TEN_ROLL_PRICE)} cash`
+local function refreshStandardTen()
+	standardTen.Text = `ROLL x10  {commas(rollPrice(10))}`
+	note.Text = if kind.attr == "Crew" then "Each recruit makes the next one dearer."
+		else `Ten rolls save {commas(Config.ROLL_PRICE * 10 - Config.TEN_ROLL_PRICE)} cash`
+end
+refreshStandardTen()
+for _, name in { "RecruitPrice", "RecruitPriceTen" } do
+	player:GetAttributeChangedSignal(name):Connect(function()
+		refreshStandardOne()
+		refreshStandardTen()
+	end)
+end
 local premiumFooter = premium:WaitForChild("Footer")
 bindButton(premiumFooter:WaitForChild("Buy1"), function() kind.remotes.BuyKeys:FireServer(kind.products[1].key) end)
 bindButton(premiumFooter:WaitForChild("Buy10"), function() kind.remotes.BuyKeys:FireServer(kind.products[2].key) end)
@@ -857,6 +874,7 @@ setKind = function(name: string)
 	end
 	message.Text = ""
 	refreshStandardOne()
+	refreshStandardTen()
 	refreshWallet()
 	task.spawn(refreshPrices)
 end

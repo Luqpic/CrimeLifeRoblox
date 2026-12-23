@@ -406,7 +406,8 @@ while true do
 		card.kind.TextColor3 = CrewConfig.CLASS_COLORS[class] or Color3.new(1, 1, 1)
 		local character = CrewConfig.byKey[key]
 		local entry = roster[key]
-		local level = tonumber(entry and entry.level) or 1
+		-- (a guest, 2026-12-23: on loan at the level they came with, not the roster's)
+		local level = tonumber(if me:GetAttribute("CrewGuest") == key then me:GetAttribute("CrewGuestLevel") else entry and entry.level) or 1
 		local maxed = character ~= nil and level >= CrewConfig.capOf(key)
 		card.level.Text = `LV {level}`
 		card.level.BackgroundColor3 = Gacha.COLORS[character and character.rarity] or Gacha.COLORS.Common

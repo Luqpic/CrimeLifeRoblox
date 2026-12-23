@@ -721,6 +721,7 @@ end
 -- `key` walks with the player in slot 1 for now, at `level` and 1 star; nil sends them off and slot 1 is its own again.
 function RosterService.setGuest(player: Player, key: string?, level: number?)
 	guests[player] = if key and Config.byKey[key] then { key = key, level = level or 1 } else nil
+	player:SetAttribute("CrewGuestLevel", if key then level or 1 else nil) -- (the strip's chip)
 	player:SetAttribute("CrewGuest", if guests[player] then key else nil)
 end
 function RosterService.guest(player: Player): string?

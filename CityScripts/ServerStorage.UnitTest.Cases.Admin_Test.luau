@@ -51,6 +51,7 @@ return function(t)
 				heists = {},
 			},
 			roster = { adminGive = function(_p, _key) count("adminGive") return 1, false end },
+			tycoon = { reset = function(_p) count("resetTycoon") end },
 		}
 		s.d = Actions.newDispatcher(s.ctx)
 		function s.call(p, action, args)
@@ -78,6 +79,12 @@ return function(t)
 		expect.equal(s.d.log[1].target, "Player")
 	end)
 
+	t.test("RESET TYCOON starts the picked player over", function()
+		local s = setup()
+		expect.equal(s.call(s.owner, "resetTycoon", { target = PLAYER }).ok, true)
+		expect.equal(s.calls.resetTycoon, 1)
+	end)
+
 	t.test("every owner-only action is refused for a helper before anything runs", function()
 		local s = setup()
 		local ownerOnly = 0
@@ -89,7 +96,7 @@ return function(t)
 		end
 		-- 23 since giveCrew (2026-12-07); 22 since the crate tools (giveRolls, giveKeys, forceNextRoll, resetPity,
 		-- freeRollAll); 17 before
-		expect.equal(ownerOnly, 26) -- (24 since weather, 25 since skipTime, 2026-12-11; 26 since night, 2026-12-18)
+		expect.equal(ownerOnly, 27) -- (24 since weather, 25 since skipTime, 2026-12-11; 26 since night, 2026-12-18; 27 since resetTycoon)
 		expect.equal(next(s.calls), nil)
 		expect.equal(#s.d.log, 0)
 	end)

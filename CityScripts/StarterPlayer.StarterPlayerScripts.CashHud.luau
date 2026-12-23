@@ -50,6 +50,7 @@ if not pop then
 	pop = s
 end
 local countTween: Tween? = nil
+local lastValue = 0
 
 local function countTo(value: number)
 	if countTween then
@@ -58,6 +59,13 @@ local function countTo(value: number)
 	local gain = value >= shown.Value
 	countTween = TweenService:Create(shown, TweenInfo.new(COUNT_TIME, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Value = value })
 	;(countTween :: Tween):Play()
+	-- (2026-12-23) the tycoon pays every second: that only counts up; the pop and the flash are for real gains
+	local steady = (tonumber(player:GetAttribute("IncomePerSec")) or 0) * 2
+	if gain and value - lastValue <= steady then
+		lastValue = value
+		return
+	end
+	lastValue = value
 	local p = pop :: UIScale
 	p.Scale = 1.15
 	TweenService:Create(p, TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
@@ -72,6 +80,7 @@ local function bindTo(cash: IntValue)
 		connection:Disconnect()
 	end
 	shown.Value = cash.Value
+	lastValue = cash.Value
 	amountLabel.Text = withThousands(cash.Value)
 	connection = cash.Changed:Connect(function(newValue: number)
 		countTo(newValue)

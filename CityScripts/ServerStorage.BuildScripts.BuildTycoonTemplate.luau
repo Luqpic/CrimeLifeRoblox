@@ -665,6 +665,36 @@ return function(): Model
 		box(p, "Bridge", 245, 247, 6, 7.4, 65.2, 67.8, STEEL, M.Metal)
 	end)
 
+	---------------------------------------------------------------- the wreck of the opening: a garage car on blocks, apart in your hands
+	do
+		local car = game:GetService("ReplicatedStorage").Vehicles.Cars.Wagon
+		local wreck = Instance.new("Model")
+		wreck.Name = "Wreck"
+		local turn = at(247.5, 0.2, 21.5) * CFrame.Angles(0, math.rad(8), 0) -- (left of the middle: the way to the press stays open)
+		local chassis = car.Chassis.CFrame
+		local LOOSE = { DoorL = 1, DoorR = 1, DoorRearL = 1, DoorRearR = 1, FL_Wheel = 1, FR_Wheel = 1, RL_Wheel = 1, RR_Wheel = 1, LampHead = 1, LampTail = 1, Glass = 1 }
+		for _, d in car:GetChildren() do
+			if d:IsA("MeshPart") then
+				local p = d:Clone()
+				p:ClearAllChildren()
+				p.Anchored, p.CanCollide, p.CanTouch = true, d.Name == "Body", false
+				p.CFrame = turn * CFrame.new(0, 3.55, 0) * chassis:ToObjectSpace(d.CFrame)
+				if LOOSE[d.Name] then p:SetAttribute("Loose", true) end
+				if d.Name == "Glass" then p.Color = RGB(90, 100, 110) end
+				p.Parent = wreck
+			end
+		end
+		for _, x in { -2.1, 2.1 } do for _, z in { -5.2, 5.2 } do
+			local b = Instance.new("Part")
+			b.Name, b.Anchored, b.Size, b.Material, b.Color = "Block", true, Vector3.new(1.6, 1.7, 2.4), M.Concrete, RGB(128, 130, 134)
+			b.CFrame = turn * CFrame.new(x, 0.85, z)
+			b.Parent = wreck
+		end end
+		wreck.PrimaryPart = nil
+		wreck.WorldPivot = turn
+		wreck.Parent = top
+	end
+
 	top.Parent = ServerStorage
 
 	---------------------------------------------------------------- no two faces in one plane (rule: No Coplanar Faces)
@@ -710,6 +740,8 @@ return function(): Model
 		spot.Parent = ghost
 		ghost.Parent = ghosts
 	end
+	local spots = markers:Clone()
+	spots.Parent = ghosts
 	ghosts.Parent = shared
 	return top
 end

@@ -186,4 +186,42 @@ return function(t)
 		expect.equal(Opening.goal({ scrap = true }, 12), "robbery") -- never went for the car: fine
 		expect.equal(Opening.goal({ scrap = true, robbery = true }, 12), nil)
 	end)
+
+	t.test("one part at a time, two seconds apart; a car every 45 s, only the thief's own", function()
+		local Scrap = require(ServerScriptService.Tycoon.ScrapService)
+		expect.truthy(Scrap.canTear(10, -math.huge, false))
+		expect.falsy(Scrap.canTear(10, 8.5, false))
+		expect.falsy(Scrap.canTear(10, 0, true))
+		local Haul = require(ServerScriptService.Tycoon.HaulService)
+		expect.truthy(Haul.carCounts(7, 7, true, 100, -math.huge))
+		expect.falsy(Haul.carCounts(8, 7, true, 100, 0)) -- somebody else's
+		expect.falsy(Haul.carCounts(nil, 7, true, 100, 0)) -- never stolen
+		expect.falsy(Haul.carCounts(7, 7, false, 100, 0)) -- not on the drop
+		expect.falsy(Haul.carCounts(7, 7, true, 100, 60))
+	end)
+
+	t.test("the first recruit is any Common", function()
+		local OpeningService = require(ServerScriptService.Tycoon.OpeningService)
+		local seen, rng = {}, Random.new(3)
+		for _ = 1, 300 do
+			local key = OpeningService.rollMate(rng)
+			expect.equal(CrewConfig.byKey[key].rarity, "Common")
+			seen[key] = true
+		end
+		local count = 0
+		for _ in seen do count += 1 end
+		expect.truthy(count >= 8)
+	end)
+
+	t.test("every plot has a ride near its gate, and the template what the opening needs", function()
+		for _, name in CityConfig.PLOT_ORDER do
+			expect.truthy(CityConfig.RIDES[name])
+		end
+		local loose = 0
+		for _, d in ServerStorage.TycoonTemplate.Wreck:GetChildren() do
+			if d:GetAttribute("Loose") then loose += 1 end
+		end
+		expect.truthy(loose >= 5) -- the first $250
+		expect.truthy(ReplicatedStorage.TycoonGhosts:FindFirstChild("Markers"))
+	end)
 end

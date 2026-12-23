@@ -70,6 +70,11 @@ function Carjack.canJack(player: Player, car: Instance): (boolean, string?)
 	if not npcCar(car) or car:GetAttribute("Stolen") or car:GetAttribute("Wrecked") then
 		return false, "car"
 	end
+	-- (2026-12-23, the tycoon's opening) a car kept for one player
+	local reserved = car:GetAttribute("ReservedFor")
+	if reserved and reserved ~= player.UserId then
+		return false, "taken"
+	end
 	local seat = car:FindFirstChild("DriveSeat")
 	local chassis = car:FindFirstChild("Chassis")
 	if not (seat and seat:IsA("VehicleSeat") and chassis and chassis:IsA("BasePart")) or seat:GetAttribute("HopBy") then
@@ -285,9 +290,11 @@ function Carjack.jack(thief: Player, car: Model)
 	if prompt then
 		prompt:Destroy()
 	end
-	pcall(function()
-		service({ "Wanted", "WantedService" }).addHeat(thief, 1, "carjack")
-	end)
+	if not car:GetAttribute("NoHeat") then -- (the opening's first car: no police this time)
+		pcall(function()
+			service({ "Wanted", "WantedService" }).addHeat(thief, 1, "carjack")
+		end)
+	end
 	-- anyone else in it (police: up to three more) gets out on foot at once, each beside their own seat
 	for _, other in car:GetChildren() do
 		if other ~= seat and (other:IsA("Seat") or other:IsA("VehicleSeat")) then

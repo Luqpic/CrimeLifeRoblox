@@ -12,6 +12,13 @@ Config.PLOT_ORDER = { "Plot3", "Plot1", "Plot2", "Plot4", "Plot5", "Plot6" }
 -- The tycoon's compound on each plate (2026-12-23): degrees it is turned so its two gates meet the road. Plots 1 to 5 have
 -- their road on the south side, Plot6 on the north (measured by rays).
 Config.PLOT_FACING = { Plot1 = 0, Plot2 = 0, Plot3 = 0, Plot4 = 0, Plot5 = 0, Plot6 = 180 } :: { [string]: number }
+-- The opening's first ride: a parked car about 230 studs of road from each gate (kerbside, on flat road, clear of parts;
+-- measured along Traffic.RoadGraph 2026-12-23). The point on the road and the way it faces, in degrees.
+Config.RIDES = {
+	Plot1 = { at = Vector3.new(-93.5, 1, 1880.9), yaw = 90 }, Plot2 = { at = Vector3.new(-553.1, 1, 2251.9), yaw = -92 },
+	Plot3 = { at = Vector3.new(-142.5, 1, 2229.9), yaw = 90 }, Plot4 = { at = Vector3.new(977.9, 1.06, 2912), yaw = 180 },
+	Plot5 = { at = Vector3.new(535, 1.06, 3312.9), yaw = 90 }, Plot6 = { at = Vector3.new(331, 1.06, 3312.9), yaw = 90 },
+} :: { [string]: { at: Vector3, yaw: number } }
 Config.SPAWN_HEIGHT = 4 -- studs above the plate's top surface
 
 -- The robberies the map shows: location name -> its markers folder (whose StatusBillboard carries the logo).

@@ -27,6 +27,13 @@ local function canDamageHumanoid(shooter: Player | Model, taggedHumanoid: Humano
 
 	local taggedPlayer = Players:GetPlayerFromCharacter(taggedCharacter)
 
+	-- The tycoon's opening (2026-12-23): players and their crews cannot hurt a new player, who cannot hurt players either.
+	-- Police, gangs and guards still can. NewPlayer ends with the first robbery brought home.
+	if taggedPlayer and (shooter:IsA("Player") or shooter:GetAttribute("Faction") == "Crew")
+		and (taggedPlayer:GetAttribute("NewPlayer") or (shooter:IsA("Player") and shooter:GetAttribute("NewPlayer"))) then
+		return false
+	end
+
 	if not shooter:IsA("Player") then
 		-- An AI enemy. Enemies are hostile to every player regardless of the team system -- they are
 		-- deliberately not on a team at all -- but they do not damage each other. An enemy standing

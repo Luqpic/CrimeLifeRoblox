@@ -271,6 +271,17 @@ function HudLayout.heistCard(): Slot
 	return slot(x, y + 6 + 42, 0.5, 0)
 end
 
+-- The tycoon's NEXT card (2026-12-23) shares the robbery strip's place; StarterPlayerScripts.TycoonClient hides it while
+-- a robbery runs. Its width fits the free span of the top centre on a phone. `alone`: no level bar yet (the opening), so
+-- it takes the top.
+HudLayout.NEXT = Vector2.new(330, 74)
+function HudLayout.nextBuy(alone: boolean?): (Slot, number)
+	local left, right = HudLayout.centreSpan()
+	local s = math.min(k(), (right - left) / HudLayout.NEXT.X)
+	local at = if alone then (HudLayout.levelBar()) else HudLayout.heistCard()
+	return HudLayout.inSpan(at, HudLayout.NEXT.X * s), s
+end
+
 -- Top right: the minimap, the cash chip under it.
 function HudLayout.minimap(): Slot
 	local o, size = HudLayout.safe()

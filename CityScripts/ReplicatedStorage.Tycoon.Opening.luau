@@ -1,6 +1,6 @@
 --!strict
 -- The guided opening, pure: what the player has done (marks) and how much stands (count) decide the one goal on screen.
--- Marks: scrap (first part crushed), press, ryder, car (a stolen car brought home), robbery (a robbery brought home).
+-- Marks: scrap (first part crushed), press, mate (the first recruit came), car (a stolen car brought home), robbery (a robbery brought home).
 local Opening = {}
 
 Opening.RIDE_AT = 5 -- buys before the first trip
