@@ -25,6 +25,38 @@ Nothing in the game. In `Roblox Games/Crew Look Lab.rbxlx`: 75 characters, five 
 ## Asset sources
 Creator Store: heads, hair, hats, glasses, masks (ids in `specs.py`; 135, none on two members, heads repeat). Blender by code: 75 meshes with one 1024 texture each, uploaded to the group. Costumes from costume write-ups and wikis; part of the facts from memory. Unused uploads stay in the group (older versions of the meshes, the old shirts and trousers).
 
+Costume sources of the 30, in the order of `specs.py`:
+- https://bamfstyle.com/2024/10/14/pulp-fiction-vincent-black-suit/
+- https://bamfstyle.com/2013/02/27/pulp-fiction-jules/
+- https://interviewmagazine.com/fashion/mia-wallaces-pulp-fiction-outfit-made-dance-scene-iconic
+- https://www.soleretriever.com/news/articles/kill-bill-bruce-lee-sneaker-guide
+- https://www.highsnobiety.com/p/leon-the-professional-get-the-look
+- https://bamfstyle.com/2016/05/12/fightclub-tyler-leather/
+- https://bamfstyle.com/2026/02/09/taxi-driver-field-jacket/
+- https://oscars.org/news/story-keanu-reeves-matrix-costume
+- https://bamfstyle.com/2016/07/13/indiana-jones/
+- https://rockstarintel.com/new-gta-6-cover-art-wallpapers-logo-released/
+- https://www.gamespot.com/articles/gta-6-outfits-jason-lucia-other-characters/
+- https://payday.fandom.com/wiki/Payday_Gang
+- https://www.giantbomb.com/max-payne/3005-697/
+- https://www.rdr2.org/wiki/dutch-van-der-linde/2/
+- https://www.therpf.com/forums/threads/uncharted-nate-drake-outfits-pic-heavy.142889
+- https://www.tombraider.com/news/cosplay/tomb-raider-1996-cosplay-guides
+- https://www.svg.com/1041765/cyberpunk-2077-how-to-get-johnny-silverhands-clothes/
+- https://www.halloweencostumes.com/blog/p-299-how-to-create-a-riddler-costume.aspx
+- https://batman.fandom.com/wiki/The_Penguin
+- https://www.halloweencostumes.com/mens-two-face-costume-suit.html
+- https://empireonline.com/movies/features/bane-dark-knight-rises-costume
+- https://www.therpf.com/forums/threads/v-v-for-vendetta.331996
+- https://www.sideshow.com/geek/cruella-de-vil-style
+- https://halloweencostumes.com/womens-authentic-carmen-sandiego-costume.html
+- https://www.halloweencostumes.com/squid-game-adult-deluxe-front-man-costume.html
+- https://www.spirithalloween.com/product/adult-guard-costume-squid-game/237624.uts
+- https://thewire.fandom.com/wiki/Omar_Little
+- https://shelbybrothers.com/alfie-solomons-hat.html
+- https://www.cbr.com/cowboy-bebop-spike-spiegel-cosplay-best/
+- https://lupin.fandom.com/wiki/Daisuke_Jigen
+
 ## Statement check
 - "Find a workaround to improve the blurry clothes, maybe can use google flow ... or can use blender": done with Blender; Flow not needed.
 - "subtle hints only": done for all 75; the developer may swap any.
