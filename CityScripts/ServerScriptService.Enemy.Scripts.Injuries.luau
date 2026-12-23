@@ -470,6 +470,11 @@ end
 -- cut there (gone already, or a joint above it went first). The piece is thrown along `push` at `speed` (THROW_SPEED)
 -- with a spin (picker "Limbs fly with the blow"); GoreClient gives it a trail and a pool where it lands.
 function Injuries.sever(model: Model, jointName: string, push: Vector3?, speed: number?): boolean
+	-- a crew member's 3D clothes are one skinned mesh: with a limb's joint gone its sleeve would stay on the body and the
+	-- arm fly off bare, so only the head comes off (2026-12-24)
+	if jointName ~= "Neck" and model:FindFirstChild("Clothes3D") then
+		return false
+	end
 	local child = model:FindFirstChild(CHILD[jointName] or "")
 	local parent = model:FindFirstChild(PARENT[jointName] or "")
 	-- (a cut piece is known by its SeveredLimb tag: CanQuery was the test until 2026-12-18, but a car's NPC driver has

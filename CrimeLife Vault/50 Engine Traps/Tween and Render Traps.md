@@ -1,7 +1,7 @@
 ---
 type: trap
 tags: [trap, render, tween, viewport, mesh]
-updated: 2026-12-22
+updated: 2026-12-24
 sources: ["CLAUDE.md (Known traps)", "70 Batches/FPS System/FPS-Skins-Card-Detached-And-Palette-Expansion.md", "70 Batches/FPS System/FPS-Spraypaint-Phase-2.md", "70 Batches/FPS System/FPS-Weaponary-Persistence-Sorting-Sounds-3D-Display.md", "70 Batches/FPS System/FPS-Monetization-Cosmetics-Spec.md", "OBT Vault/50 Engine Traps/Tween and Render Traps.md (generic traps)", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -125,3 +125,8 @@ On a Part a Texture's origin is the face's top-left corner seen from outside (U 
 ## Metal goes brown in a dim room (2026-12-23)
 - **Symptom:** the vault's gold bars (Material Metal, colour ffb000) read as wood. Metal shows what it reflects, and a vault reflects dark walls.
 - **Fix:** paint the metal: SmoothPlastic with a texture that has its own highlights. Judge it in the room, not in Blender. [[70 Batches/2026-12-23 Tycoon Stress Test Car Prices Gold Bar|2026-12-23 Tycoon Stress Test Car Prices Gold Bar]]
+
+## A ViewportFrame does not fade with its parents (2026-12-24)
+- **Symptom:** on a small phone the crew strip's three 3D faces lay over the crew page and every other menu, though the strip was "away".
+- **Cause:** `UI.Transitions` tweens each element's own transparency and did not know `ViewportFrame` (its `ImageTransparency`). On PC the strip also slides off the screen, so nobody saw it; a piece in the middle third of a small screen only fades.
+- **Fix:** `fadeProps` includes ViewportFrame. A new kind of GUI object with a picture needs a line there too. [[70 Batches/2026-12-24 Newcomer Animation Sets And Crew Skill|2026-12-24 Newcomer Animation Sets And Crew Skill]]

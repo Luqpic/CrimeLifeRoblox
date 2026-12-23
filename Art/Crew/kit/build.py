@@ -22,7 +22,7 @@ BODY_Z = [(-2.003, -2.245), (-1.703, -1.933), (-1.033, -1.206), (-.004, -.053), 
 ARM_Z = [(-.004, -.076), (.27, .21), (1.04, 1.03), (1.95, 1.997)]
 def fit(p, w):                                                         # plain block body -> crew body
     k = sum(x for b, x in w.items() if 'Arm' in b)/max(1e-6, sum(w.values())); s = 1 if p[0] >= 0 else -1; z = p[2]
-    m = pw([(-.004, .9955), (.397, .9715)], z) if -.004 < z < .397 else (.9955 if z <= 0 else .9715)
+    m = .9715+.024*(1 if z <= 0 else sum(x for q, x in w.items() if q == 'LowerTorso' or 'Leg' in q))   # the hips are a little wider than the chest
     return Vector((p[0]*m*(1-k)+s*(1.472+(abs(p[0])-1.5))*k, p[1], pw(BODY_Z, z)*(1-k)+pw(ARM_Z, z)*k))
 def build(key):
     d = os.path.join(OUT, key); os.makedirs(d, exist_ok=True); K.reset(); specs.CREW[key]['make'](K); K.under(specs.CREW[key]); K.turn(); W, box, pos, place = K.pack()

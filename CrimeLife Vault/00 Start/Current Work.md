@@ -1,7 +1,7 @@
 ---
 type: reference
 tags: [start, in-progress]
-updated: 2026-12-23
+updated: 2026-12-24
 sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs Combat Stealth Gacha]]"]
 ---
 
@@ -9,7 +9,15 @@ sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs 
 
 **Read this first after a context compaction.** It holds the request in progress, every answer the developer gave, what is done and what is next. Update it after each step. When a part is finished, it moves to a batch note in `70 Batches/` and the line here says so.
 
-## Request (2026-12-23, separate chat): crew look like their movie counterparts; 3D clothing experiment on Thomas Shelby. IN PROGRESS
+## Request (2026-12-23 night): the 30 newcomers' own animation sets, a crew-member skill, all 75 into the game. DONE, saved 2026-12-24
+Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-23 Newcomer Animation Sets And Crew Skill|prompt]]. Into the game: yes, when the GUI chat is out of the main place; new abilities for the new Legendaries; go straight through.
+- [x] 1. Rarity, role, weapons, traits of the 30 (`Crew.Config` in the mirror).
+- [x] 2. Clips in the open Blender: idle, walk, run, calm walk, weapon holds, Legendary ability clips (`Blender/_skill/CrimeLife/Civilians/crew_motion.py`, `crew_walk_clips.py`, `Weapons/crew_holds.py`).
+- [x] 3. Uploaded, seen on the looks in the lab; the clothes of all 75 rebuilt so nothing comes through in motion (`Art/Crew/kit/kit.py`).
+- [x] 4. The skill `crimelife-add-crew-member`.
+- [x] 5. In the main place: clothes, scripts, admin tiles, tests 628 / 628, saved, not published. Batch: [[70 Batches/2026-12-24 Newcomer Animation Sets And Crew Skill|2026-12-24 Newcomer Animation Sets And Crew Skill]]. **Next:** the developer's look (first lines of [[Open Items]]).
+
+## Request (2026-12-23, separate chat): crew look like their movie counterparts; 3D clothing experiment on Thomas Shelby. DONE, in the game since 2026-12-24
 Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-23 Crew Movie Looks 3D Clothing Experiment|prompt]]. Built in its own lab place, not in the main place (another chat works there). Stop for the developer's verdict after the test character.
 - [x] 1 to 3. Built, dressed, compared, run in Play: [[70 Batches/2026-12-23 Crew 3D Clothing Test Thomas Shelby|batch note]] (ids, fits, pipeline). `Art/Crew/Sheets/thomas_first_test.jpg`. **Verdict: 3D for everyone; faces may repeat.**
 - [x] 4. Thomas: neck gap at the collar and coat tails fixed.
@@ -17,7 +25,7 @@ Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-23 Crew Movie L
 - [x] 6. All 45 dressed in the Crew Look Lab, before and after sheets (`Art/Crew/Sheets/crew_1.jpg` to `crew_9.jpg`): [[70 Batches/2026-12-23 Crew 3D Clothes All 45|2026-12-23 Crew 3D Clothes All 45]].
 - [x] 7. The pipeline saved as a project skill: `roblox-character-looks`.
 - [x] 8. The developer's review (seven points): sharp clothes, hint names, hair and beard one colour, hats on the scalp, the eye patch, the Joker's white face, 30 newcomers. All 75 in the lab: [[70 Batches/2026-12-23 Crew Sharp Clothes Names And 30 Newcomers|2026-12-23 Crew Sharp Clothes Names And 30 Newcomers]].
-- [ ] 9. **STOPPED for the second review.** Then all 75 into the game (what it takes: [[Crew]], last section), when no other chat works in the main place; then guns, cars, busts, ragdoll and a phone.
+- [x] 9. Second review passed ("Nice work", 2026-12-23 night; picker "Yes, into the game"). All 75 into the game (what it takes: [[Crew]], last section), when no other chat works in the main place; then guns, cars, busts, ragdoll and a phone.
 
 ## Request (2026-12-23, evening): car prices, gold bar, sharpen the flow, stress test for loopholes. DONE
 Batch: [[70 Batches/2026-12-23 Tycoon Stress Test Car Prices Gold Bar|2026-12-23 Tycoon Stress Test Car Prices Gold Bar]].

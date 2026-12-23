@@ -2619,7 +2619,7 @@ CivilianService.HEADS = {
 	-- Classic Male Face, Old Timer, Mysterious, Sir Rich McMoneyston, III, Sigmund, Daring Blonde Beard Face
 	m = { 11180212350, 113124428065996, 82341909053958, 137223968501825, 107792872043245, 87840847758855 },
 	-- Woman Face, Classic Female Face, Rosey Smile, Embarrassed, Freckled Cheeks
-	f = { 10725626210, 11159990982, 118329081640597, 76072415400788, 125847656534235 },
+	f = { 118329081640597, 76072415400788, 125847656534235 },
 }
 CivilianService.HEAD_STYLED = { m = 0.3, f = 0.7 } -- the share drawn from a style's own list
 

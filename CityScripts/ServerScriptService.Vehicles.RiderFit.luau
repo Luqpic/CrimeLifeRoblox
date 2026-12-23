@@ -5,7 +5,8 @@
 --   1. they slouch back, low-rider style (Catalog.SEAT_CLIPS.SeatSlouch at the weight this roof needs)
 --   2. a hat, hair or mask that would still touch comes off until they get out (hidden, nothing destroyed)
 --   3. only what is left over shrinks them, never below MIN_SCALE
--- and they sit in from the door (CarEntry.inward): the arms stood out through it. The seated root (seat space) is the
+-- and they sit in from the door (CarEntry.inward): the arms stood out through it. A broad crew member (Big Pain, The Puffin) sits
+-- at normal width for the same reason (2026-12-24). The seated root (seat space) is the
 -- seat's attribute RestC0 while someone sits there, for Vehicles.DriveBy.
 -- All of it goes back when they leave the seat. One hook on each seat's Occupant, so no way of seating anyone can miss it.
 --   RiderFit.watch(car)            hook a car's seats (VehicleService, for every PlayerCar / NpcCar)
@@ -105,7 +106,7 @@ local function headwear(character: Model): ({ { item: Accessory, over: number } 
 		return math.abs(cf.RightVector.Y) * half.X + math.abs(cf.UpVector.Y) * half.Y + math.abs(cf.LookVector.Y) * half.Z
 	end
 	for _, item in character:GetChildren() do
-		local handle = item:IsA("Accessory") and item:FindFirstChild("Handle")
+		local handle = item:IsA("Accessory") and item.Name ~= "Clothes3D" and item:FindFirstChild("Handle") -- (a crew member's clothes)
 		if handle and handle:IsA("BasePart") then
 			local cf = head.CFrame:ToObjectSpace(handle.CFrame)
 			local over = cf.Position.Y + reach(cf, handle.Size) - head.Size.Y / 2
@@ -123,7 +124,7 @@ local function headwear(character: Model): ({ { item: Accessory, over: number } 
 end
 
 type Fit = { track: AnimationTrack?, weight: number, hidden: { [BasePart]: number }, character: Model, scale: number?,
-	upright: boolean? }
+	upright: boolean?, broad: { [NumberValue]: number } }
 local fits: { [Humanoid]: Fit } = setmetatable({}, { __mode = "k" }) :: any
 
 local function fit(humanoid: Humanoid, seat: BasePart)
@@ -137,6 +138,14 @@ local function fit(humanoid: Humanoid, seat: BasePart)
 	if not (stand and root) then
 		return
 	end
+	local broad = {}
+	for _, name in { "BodyWidthScale", "BodyDepthScale" } do
+		local value = humanoid:FindFirstChild(name)
+		if value and value:IsA("NumberValue") and value.Value > 1 then
+			broad[value] = value.Value
+			value.Value = 1
+		end
+	end
 	local k = stand / RiderFit.STAND_TOP
 	-- (the weld may not have moved the body yet: the engine sits the root 1.74 up on the city's body)
 	local top = 1.74 * k + stand - RiderFit.SIT_DROP * k
@@ -146,7 +155,7 @@ local function fit(humanoid: Humanoid, seat: BasePart)
 		table.insert(extras, w.over)
 	end
 	local weight, allowed, scale = RiderFit.plan(room, top, extras, k)
-	local f: Fit = { weight = weight, hidden = {}, character = character }
+	local f: Fit = { weight = weight, hidden = {}, character = character, broad = broad }
 	fits[humanoid] = f
 	for _, w in worn do
 		if w.over > allowed then
@@ -198,6 +207,9 @@ local function unfit(humanoid: Humanoid)
 	end
 	if f.scale and f.character.Parent then
 		f.character:ScaleTo(f.scale)
+	end
+	for value, was in f.broad do
+		value.Value = was
 	end
 end
 

@@ -1,7 +1,7 @@
 --!strict
 -- Crew faces (2026-12-08; developer: "can you use the animated faces from the marketplace, is that possible?"; pickers:
 -- a marketplace dynamic head that suits each of the 45, skin matched; blink every few seconds, frown in a fight, grin on
--- the ability, wince when hit, smile in the crate reveal). The head comes from Config.LOOKS (`head`, put on by
+-- the ability, wince when hit, smile in the crate reveal). The head comes from Crew.Looks (`head`, put on by
 -- Crew.CrewService's dress, marked OwnFace so NpcFaces leaves it alone); its FaceControls are posed here, client side
 -- only (start(), CrewFacesRunner): the server only says Aware (EnemyAI) and AbilityAt (Crew.CrewAbilities).
 -- Civilians wear marketplace heads too since 2026-12-08 evening (developer: "Give civilians animated faces too"; picker

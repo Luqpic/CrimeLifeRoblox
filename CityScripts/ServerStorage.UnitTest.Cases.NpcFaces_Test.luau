@@ -35,7 +35,7 @@ return function(t)
 			model:Destroy()
 		end
 		local crew = {}
-		for _, look in require(ReplicatedStorage.Crew.Config).LOOKS do
+		for _, look in require(game:GetService("ServerScriptService").Crew.Looks) do
 			if look.head then
 				crew[look.head] = true
 			end

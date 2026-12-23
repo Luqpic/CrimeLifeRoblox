@@ -1,7 +1,7 @@
 ---
 type: tool
 tags: [tool, skills, workflow]
-updated: 2026-12-23
+updated: 2026-12-24
 sources: ["Documents/Roblox/.claude/skills/roblox-*/SKILL.md (symlinked at CrimeLifeRoblox/.claude/skills)", "~/.claude/skills/roblox-blender-modelling", "Documents/Roblox/.claude/skills/animate-roblox-characters/SKILL.md", "CrimeLifeRoblox/FPSSystem/**/*.luau (grep counts, 2026-11-14)", "OBT Vault/40 Tools/Roblox Skills.md (shape)"]
 ---
 
@@ -33,6 +33,7 @@ Since 2026-12-04 the developer named one more: **rea-games** (`Documents/Roblox/
 | Cosmetics, skins, palettes, Spraypaint ([[Cosmetics and Skins]], [[Spraypaint]]) | `roblox-game-systems`, `roblox-ui` |
 | Ad / game-page thumbnails, Sponsored Ads creatives, Flow prompts with reference shots (made 2026-12-21 at the developer's request) | `roblox-ad-thumbnails` (project skill: pickers, Studio photo stage, MrBeast playbook, Flow prompts, folders) |
 | Crew or NPC looks: 3D clothes, matching shirt and trousers, hair and hat picks and sizes ([[Crew]]; made 2026-12-23 at the developer's request) | `roblox-character-looks` (project skill; the kit is `Art/Crew/kit/`) |
+| **A new crew member, or one member's look, moves, holds or ability again** ([[Crew]]; made 2026-12-24 at the developer's request: "so next time we can call that skill easily") | `crimelife-add-crew-member` (project skill: every table, script and check in order; it calls `roblox-character-looks` and `animate-roblox-characters`) |
 | Gamepasses, RPG pass, Vip, Robux products ([[Gamepasses]]) | `roblox-monetization` (+ `roblox-security` for receipts) |
 | Cash, leaderstats, CashBurst ([[Economy and Cash]]) | `roblox-game-systems`, `roblox-security` |
 | Leveling, Renown, level-up VFX ([[Leveling and Renown]]) | `roblox-game-systems` |
@@ -86,6 +87,7 @@ Installed in `~/.claude/skills/` (read first; their scripts run only local ffmpe
 |---|---|
 | `roblox-ad-thumbnails` (project, 2026-12-21) | Ad and game-page thumbnails: the reference shots (Edit photo stage), MrBeast-style Google Flow prompts, a folder per thumbnail + `All Prompts.txt` + a contact sheet |
 | `animate-roblox-characters` (project) | One hand-keyed character clip through the Blender MCP, when the developer picks Route C ([[Animation Skill and Blender MCP]]) |
+| `crimelife-add-crew-member` (project, 2026-12-24) | A crew member end to end: name, look, tables, lines, Blender animation set, holds, signature, upload, tests, vault |
 | `roblox-analytics-liveops` | Badges, events, funnels (none recorded yet) |
 | `roblox-architecture` | Where a new script or module belongs; replication |
 | `roblox-audio` | Weapon, hover, click, cash and equip sounds |

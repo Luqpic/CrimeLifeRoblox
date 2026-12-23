@@ -18,10 +18,12 @@ def tab(t, z):                                                         # table l
         if z <= z0 and z >= z1: return lerp(a, b, (z0-z)/(z0-z1))
     return t[0][1] if z > t[0][0] else t[-1][1]
 
-# ---------- weights: which body part carries a point (waist bends at z .35, elbow at 1.03) ----------
-def w_body(p):
-    z, x = p[2], p[0]; up = smooth(.22, .52, z); leg = .8*smooth(0, 1, (.02-z)/.75); left = smooth(-.35, .35, x); low = 1-up
+# ---------- weights: which body part carries a point (waist bends at z .397, elbow at 1.03) ----------
+WAIST = .397                                                             # the cloth bends where the body does: blended softer, its hard corners come through on every twist (2026-12-24)
+def w_body(p):                                                         # below the hip the cloth goes with the thigh, all of it, as the trousers do: less, and the thigh comes through (2026-12-24)
+    z, x = p[2], p[0]; up = float(z > WAIST); leg = smooth(0, 1, (.04-z)/.2); left = smooth(-.07, -.05, x); low = 1-up   # what sits on the centre line (buttons) goes with the left half
     return {'UpperTorso': up, 'LowerTorso': low*(1-leg), 'LeftUpperLeg': low*leg*left, 'RightUpperLeg': low*leg*(1-left)}
+def half(w, sg): return lambda p: w((max(p[0], .1) if sg > 0 else min(p[0], -.1), p[1], p[2]))   # one half of a garment, up to its centre line, goes with its own leg
 def w_arm(side):
     def f(p):
         u = smooth(.9, 1.16, p[2]); return {side+'UpperArm': u, side+'LowerArm': 1-u}
@@ -88,23 +90,24 @@ def disc(c, rad, w, isl, h=.03, n=8):
 CUT = {
  'coat':   dict(half=[(2, 1), (0, 1.02), (-.5, 1.035), (-1.2, 1.06)], front=[(2, .57), (1.6, .62), (1, .62), (.4, .61), (0, .62), (-.5, .635), (-1.2, .67)],
                 back=[(2, .56), (1.5, .58), (.6, .56), (.3, .57), (0, .59), (-.5, .61), (-1.2, .66)], hem=-1.2, fold=.028),
- 'jacket': dict(half=[(2, 1), (.9, 1.01), (.4, 1.01), (-.42, 1.045)], front=[(2, .555), (1.6, .59), (1, .59), (.4, .575), (-.42, .60)],
+ 'jacket': dict(half=[(2, 1), (.9, 1.01), (.4, 1.014), (-.42, 1.045)], front=[(2, .555), (1.6, .59), (1, .59), (.4, .575), (-.42, .60)],
                 back=[(2, .55), (1.5, .57), (.5, .545), (-.42, .59)], hem=-.42, fold=.02),
  'bomber': dict(half=[(2, 1.01), (1, 1.035), (.34, 1.05), (.22, 1.02), (.03, 1.015)], front=[(2, .555), (1.5, .60), (.9, .63), (.36, .645), (.22, .585), (.03, .565)],
                 back=[(2, .55), (1.5, .59), (.9, .61), (.36, .63), (.22, .575), (.03, .56)], hem=.03, fold=0),
  'shirt':  dict(half=[(2, 1.008), (1, 1.02), (-.3, 1.035)], front=[(2, .54), (1.5, .565), (.5, .575), (-.3, .59)], back=[(2, .54), (1.5, .56), (.5, .55), (-.3, .58)], hem=-.3, fold=.02),
- 'tight':  dict(half=[(2, 1.006), (.4, 1.006), (-.05, 1.012)], front=[(2, .53), (1.4, .55), (.8, .53), (-.05, .54)], back=[(2, .53), (.8, .53), (-.05, .54)], hem=-.05, fold=0),
+ 'tight':  dict(half=[(2, 1.006), (.4, 1.014), (-.05, 1.018)], front=[(2, .53), (1.4, .55), (.8, .53), (-.05, .54)], back=[(2, .53), (.8, .53), (-.05, .54)], hem=-.05, fold=0),
 }
 class Cut:
     def __init__(s, base, **k):
         d = {**CUT[base], **k}; s.half, s.front, s.back, s.hem, s.fold = d['half'], d['front'], d['back'], d['hem'], d['fold']
         s.open = d.get('open', [(2, 0)]); s.slit = d.get('slit', [(2, 0)]); s.top = d.get('top', 2.0)
+        s.round = d.get('round', [(2, .13), (1.6, .09), (.5, .03 if base == 'tight' else .05)])   # the corners: rounder than this below the chest, and the body's square corner comes through
     def yf(s, z): return -tab(s.front, z)
     def rows(s):
-        z = {round(a, 3) for t in (s.half, s.front, s.back, s.open, s.slit) for a, _ in t} | {1.72, 1.4, 1.1, .8, .5, .3, .08, -.18, -.46, -.8, s.hem, s.top}
-        z = sorted((a for a in z if s.hem <= a <= s.top), reverse=True); return [a for i, a in enumerate(z) if i == 0 or i == len(z)-1 or z[i-1]-a > .035 or any(abs(a-b) < 1e-6 for b, _ in s.open)]
+        z = {round(a, 3) for t in (s.half, s.front, s.back, s.open, s.slit) for a, _ in t} | {1.72, 1.4, 1.1, .8, .5, .3, .08, -.18, -.46, -.8, s.hem, s.top, WAIST+.005, WAIST-.005}
+        z = sorted((a for a in z if s.hem <= a <= s.top), reverse=True); return [a for i, a in enumerate(z) if i == 0 or i == len(z)-1 or z[i-1]-a > .03 or abs(a-WAIST) < .0051 or any(abs(a-b) < 1e-6 for b, _ in s.open)]
     def path(s, z, side, off=0.0, nf=4, ns=3, nb=4):                   # front edge -> side -> centre back (one half)
-        w, f, b, e, l = tab(s.half, z), tab(s.front, z), tab(s.back, z), tab(s.open, z), tab(s.slit, z); r = min(.13, w*.2)
+        w, f, b, e, l = tab(s.half, z)+(.02*smooth(.95, .7, z) if z > WAIST else 0), tab(s.front, z), tab(s.back, z), tab(s.open, z), tab(s.slit, z); r = min(tab(s.round, z), w*.2)
         p = [(lerp(e, w-r, i/(nf-1)), -f) for i in range(nf)]+[(w-r*.3, -f+r*.3)]+[(w, lerp(-f+r, b-r, i/(ns-1))) for i in range(ns)]+[(w-r*.3, b-r*.3)]+[(lerp(w-r, l, i/(nb-1)), b) for i in range(nb)]
         k = max(0, .3-z)*s.fold; n = len(p)
         p = [(side*x, y*(1+k*math.sin(i*2.25+.6)*(0 if i in (0, n-1) else 1)), z) for i, (x, y) in enumerate(p)]
@@ -118,8 +121,9 @@ class Cut:
 def shell(c, name='coat', lining=False, lap=0, shoulders=True, rim=False, edges=True, w=w_body, neck=.555):
     zs = c.rows(); g = group('out'); mid = 6; L = []                   # mid: column of the side seam in path()
     for z in zs:
-        a, b = c.path(z, 1), c.path(z, -1); shut = tab(c.open, z) < 1e-6
+        a, b = c.path(z, 1), c.path(z, -1); shut = tab(c.open, z) < 1e-6; own = w is w_body and z < .04
         if lap and shut: a[0] = (-lap, a[0][1]-.016, z); a[1] = (a[1][0], a[1][1]-.008, z)
+        for k in (0,)*(own and shut and not lap)+(-1,)*(own and tab(c.slit, z) < 1e-6): a[k], b[k] = (.012, *a[k][1:]), (-.012, *b[k][1:])
         L.append((z, a, b, shut, tab(c.slit, z) < 1e-6))
     if shoulders:
         z, a, b, _, k = L[0]; x = lambda p: abs(p[0])
@@ -130,9 +134,9 @@ def shell(c, name='coat', lining=False, lap=0, shoulders=True, rim=False, edges=
         z, a, b, k, l = L[0]; L = [(z+.06, [(p[0]*.97, p[1]*.91, z-.002) for p in a], [(p[0]*.97, p[1]*.91, z-.002) for p in b], k, l)]+L
     ids = []
     for z, a, b, shut, joined in L:
-        ia, ib = [vert(p, w) for p in a], [vert(p, w) for p in b]
-        if shut and not lap: ib[0] = ia[0]
-        if joined: ib[-1] = ia[-1]
+        ia, ib = [vert(p, half(w, 1)) for p in a], [vert(p, half(w, -1)) for p in b]
+        if shut and not lap and a[0][0] != .012: ib[0] = ia[0]
+        if joined and a[-1][0] != .012: ib[-1] = ia[-1]
         ids.append((ia, ib))
     def run(p): 
         d = [0]
@@ -146,10 +150,14 @@ def shell(c, name='coat', lining=False, lap=0, shoulders=True, rim=False, edges=
                 uv = [((sg*(abs(pt[0][0])*(1 if pt[0][0]*sg >= 0 else -1)+d[j]) if fr else -sg*(d[-1]-d[j]+abs(pt[-1][0]))), v) for _, pt, d, j, v in q]
                 if s: q, uv = q[::-1], uv[::-1]                         # the other half runs the other way round
                 face([a for a, *_ in q], uv, name+('F' if fr else 'B'), g)
+        for k, t in ((0, 'F'), (-1, 'B')):                              # the strip
+            A, B, z, y = ids[r][0][k], ids[r][1][k], L[r][0], L[r+1][0]; C, D = ids[r+1][0][k], ids[r+1][1][k]; u = .012 if k == 0 else -.012
+            if L[r+1][1][k][0] != .012 or (A != B and L[r][1][k][0] != .012): continue
+            q = [(B, (-u, z)), (A, (u, z)), (C, (u, y)), (D, (-u, y))]; q = q[1:] if A == B else q; q = q if k == 0 else q[::-1]; face([a for a, _ in q], [e for _, e in q], name+t, g)
     if edges:
-        body = L[2:] if shoulders else L[1:] if rim else L
+        whole = w; body = L[2:] if shoulders else L[1:] if rim else L
         for s, sg in ((0, 1), (1, -1)):
-            op = [z for z, _, _, shut, _ in body if not shut or tab(c.open, z) > 1e-6 or lap]
+            w = half(whole, sg); op = [z for z, _, _, shut, _ in body if not shut or tab(c.open, z) > 1e-6 or lap]
             if len(op) > 1: grid([[c.path(z, sg)[0] for z in op], [c.path(z, sg, .045)[0] for z in op]], w, 'edge', 'mid')
             sl = [z for z in zs if tab(c.slit, z) > 1e-6]
             if len(sl) > 1 and not rim and shoulders: grid([[c.path(z, sg)[-1] for z in sl], [c.path(z, sg, .045)[-1] for z in sl]], w, 'edge', 'mid')
@@ -185,6 +193,11 @@ def sleeves(end=.36, loose=0.0, name='sleeve', flare=0.0, rib=False, two=False):
         g = group('up'); cap = rows[0][:-1]; ids = [vert(p, w) for p in cap]; face(ids, [(p[0]*s-1.5, p[1]) for p in cap], 'sleevetop', g)
         z, a, b, r = prof[-1]; mk = lambda h, k, zz: [(s*x, y, q) for x, y, q in ring(1.505, h, k, zz, .12)]
         grid([mk(a, b, z), mk(.507, .507, z+.02)], w, 'hem', 'down')
+        if end < .7:                                                   # the two arm blocks overlap at the elbow, and bent far their corners come through the cloth: a lining round them in the same cloth (2026-12-24)
+            for part, z0, z1 in (('UpperArm', .77, 1.2), ('LowerArm', 1.311, .86)):
+                box = lambda z: [(s*(1.5+x*.512), y*.512, z) for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1), (-1, -1))]; k = lambda p, part=part: {side+part: 1.0}
+                grid([box(z0), box(z1)], k, 'sleevetop', look, [[(i % 2-.5, 0) for i in range(5)], [(i % 2-.5, .45) for i in range(5)]])
+                g = group('down' if part == 'UpperArm' else 'up'); q = box(z0)[:-1]; face([vert(p, k) for p in q], [(p[0]*s-1.5, p[1]) for p in q], 'sleevetop', g)
     DENS.update(sleevetop=.8, hem=.5)
 def cuff(z0, z1, out, name, inner=None, sides=((1, 'Left'), (-1, 'Right'))):                               # a band round the wrist or arm: shirt cuff, turned back coat cuff, glove rim, roll
     for s, side in sides:
@@ -345,8 +358,10 @@ def w_leg(side):
     def f(p):
         k = smooth(-1.14, -.92, p[2]); return {side+'UpperLeg': k, side+'LowerLeg': 1-k}
     return f
-w_foot = lambda side: (lambda p: {side+'Foot': 1.0})
-def legring(s, hx, hy, z, r=.05, front=0.0, cx=.507):                  # starts behind on the inside, so the seam is hidden; then front, outside, back. r: hx-.293r must pass .5, or the leg's square corner shows
+def w_foot(side):                                                      # a shoe's top edge stays in the trouser leg, the rest turns with the foot
+    def f(p): k = smooth(-1.72, -1.60, p[2]); return {side+'LowerLeg': k, side+'Foot': 1-k}
+    return f
+def legring(s, hx, hy, z, r=.05, front=0.0, cx=.503):                  # starts behind on the inside, so the seam is hidden; then front, outside, back. r: hx-.293r must pass .5, or the leg's square corner shows
     q = ring(cx, hx, hy, z, r, 3)[:-1]; q = q[8:]+q[:8]; return [(s*x, y-(front if y < -.2 else 0), b) for x, y, b in q+q[:1]]
 def legtube(prof, name, wf, two=False, lip=True, r=.05):                      # prof: (z, half width, half depth[, toe]); u = 0 on the front crease, .98 on the outer seam
     for s, side in ((1, 'Left'), (-1, 'Right')):
@@ -358,20 +373,22 @@ def legtube(prof, name, wf, two=False, lip=True, r=.05):                      # 
         look = lambda c, s=s: Vector((c.x-s*.507, c.y, 0)); grid(rows, wf(side), name+(side[0] if two else ''), look, [[(u, p[0]) for u in us[r]] for r, p in enumerate(prof)])
         if lip: z, a, b = prof[-1][:3]; grid([legring(s, a, b, z), legring(s, .503, .503, z+.02)], wf(side), 'hem', 'down')
 def trousers(low=-1.66, two=False, flare=.0, short=False, loose=.0):
-    c = Cut('tight', half=[(.42, 1.0), (-.06, 1.006)], front=[(.42, .512), (-.06, .518)], back=[(.42, .512), (-.06, .518)], hem=-.06, top=.42); shell(c, 'hip', shoulders=False, edges=False, w=w_hip)
+    c = Cut('tight', half=[(.42, 1.008), (-.06, 1.010)], front=[(.42, .514), (-.06, .519)], back=[(.42, .514), (-.06, .519)], hem=-.06, top=WAIST-.005, round=[(2, .03)]); shell(c, 'hip', shoulders=False, edges=False, w=w_hip)
     prof = [(.04, .495, .50), (-.06, .500, .516), (-.5, .506+loose, .522+loose), (-.94, .510+loose, .526+loose), (-1.04, .511+loose, .527+loose), (-1.14, .511+loose, .527+loose), (-1.42, .514+loose, .530+loose)]
-    prof = [p for p in prof if p[0] > low+.06]+[(low, .518+loose+flare, .534+loose+flare)]; legtube(prof, 'leg', w_leg, two)
+    prof = [p for p in prof if p[0] > low+.06]+[(low, .530+loose+flare, .548+loose+flare)]; legtube(prof, 'leg', w_leg, two)
     DENS.update(hem=.5)
 def shoes(boot=None):                                                  # boot: height of the shaft's top; a low shoe ends under the trouser hem
-    legtube([(-1.60, .505, .508), (-1.70, .510, .520), (-1.80, .516, .530, .05), (-1.905, .520, .536, .07)], 'shoe', w_foot, lip=False)
+    legtube([(-1.60, .505, .508), (-1.70, .512, .520), (-1.80, .520, .532, .05), (-1.905, .524, .538, .07)], 'shoe', w_foot, lip=False)
     legtube([(-1.895, .515, .53, .06), (-1.90, .545, .56, .09), (-1.985, .545, .56, .09), (-2.025, .53, .545, .08)], 'sole', w_foot)
     for s, side in ((1, 'Left'), (-1, 'Right')): c = legring(s, .53, .545, -2.025, front=.08)[:-1]; w = w_foot(side); face([vert(p, w) for p in c], [(abs(p[0]), p[1]) for p in c], 'solebase', group('down')) # seen from behind on every step
     if boot: legtube([(boot, .505, .508), (boot, .538, .552), (boot-.07, .540, .554)]+[(z, .532, .546) for z in (-.94, -1.04, -1.14) if z < boot-.12]+[(-1.60, .528, .542), (-1.72, .522, .534)], 'shaft', w_leg, lip=False)
     DENS.update(sole=.6, shoe=1.1, solebase=.3)
-def chest(neck=None, name='under', wide=.80, low=.36):                 # the shirt in the opening of a coat; neck: bare V (half width at the top, depth)
+def chest(neck=None, name='under', wide=.80, low=WAIST+.005):                 # the shirt in the opening of a coat; neck: bare V (half width at the top, depth)
     w, d = neck or (0, 1); e = lambda z: w*max(0, 1-(2.0-z)/d); zs = sorted({2.0, 1.7, 1.35, 1.0, .68, low}|({2-d, 2-d/2} if neck else set()), reverse=True)
     y = lambda x, z: -.509-.012*math.cos(min(1, abs(x)/wide)*math.pi/2)
     for s in (1, -1): rows = [[(s*lerp(e(z), wide, i/3), y(lerp(e(z), wide, i/3), z), z) for i in range(4)] for z in zs]; grid(rows, w_body, name, 'front', [[(q[0], q[2]) for q in r] for r in rows])
+    if neck:                                                           # tucked in behind the trousers and moving with the chest: leaning back lifts the shirt off the belt, and a bare neck means a skin-coloured body (2026-12-24)
+        for s in (1, -1): rows = [[(s*wide*i/3, q, z) for i in range(4)] for z, q in ((low, y(0, 0)), (WAIST-.01, -.506), (.2, -.504))]; grid(rows, w_top, name, 'front', [[(q[0], q[2]) for q in r] for r in rows])
 def under(sp):                                                         # after make: everything the classic shirt and trousers used to be
     q, t, coat = sp['pants'], sp['shirt'], sp['cloth'].get('coat', ('', None))[1]; boot = q.get('boot', 104); H = lambda r: min(-r/64, -1.12) if r is boot else -r/64 # a boot ends under the knee: across the joint it tears
     cover = min([p[2] for i, p in zip(ISL, F) for p in [V[k] for k in p] if i.startswith('sleeve') and i != 'sleevetop'], default=2.1)

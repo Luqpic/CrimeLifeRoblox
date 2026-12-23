@@ -1,7 +1,7 @@
 ---
 type: trap
 tags: [trap, sound, assets, animation, images]
-updated: 2026-12-21
+updated: 2026-12-24
 sources: ["[[2026-12-09 Sound Overhaul earshot Voices]]", "[[2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]", "CLAUDE.md (Known traps)", "70 Batches/FPS System/FPS-Fall-Animation-Dead-Asset.md", "70 Batches/FPS System/FPS-Figma-1to1-Image-Export-And-Font-Fix.md", "70 Batches/FPS System/FPS-Skins-Card-Preview-Hover-Feedback-Vip-On-Hold.md", "70 Batches/FPS System/FPS-Viewmodel-KeyframeSequence-Export.md", "70 Batches/Robbery System/Slice-Transparency-And-Anchor-Fixes.md", "70 Batches/FPS System/FPS-Weapon-Icon-Decals.md", "CrimeLifeRoblox/FPSSystem/ViewmodelAnimations/README.md", "OBT Vault/50 Engine Traps/Sound and Asset Traps.md (generic traps)", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-3-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/progress.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -216,3 +216,8 @@ The Explosion sheet (115996111330046) never loaded, while the six sheets uploade
 ## Headless Blender can empty an add-on's library (2026-12-23)
 - **Symptom:** after `blender --background --factory-startup` runs, the installed add-on `roblox_animations_importer_exporter` had lost its unpacked Python library (`extensions/.local/.../backports`).
 - **Fix:** it was put back from the add-on's own wheel. Run Blender scripts with their own `BLENDER_USER_RESOURCES` folder, as `Art/Crew/kit/make.sh` does. [[70 Batches/2026-12-23 Crew 3D Clothes All 45|2026-12-23 Crew 3D Clothes All 45]]
+
+## Loading and testing 75 dressed bodies (2026-12-24)
+- **A body shown for the first time is undressed.** The mesh takes about 0.5 s, its picture 1 to 4 s (grey). It also loads behind the camera, so build it early out of sight. Setting `MeshPart.Color` to the average colour does not help: the grey stays until the picture is there.
+- **The whole unit suite can exceed the script time limit in one thread:** give each module its own thread and wait for the last.
+- **A script that stops between `TryBeginRecording` and `FinishRecording` leaves the undo recording open** and the next `TryBeginRecording` answers nil. Finish it in a `pcall`. [[70 Batches/2026-12-24 Newcomer Animation Sets And Crew Skill|2026-12-24 Newcomer Animation Sets And Crew Skill]]

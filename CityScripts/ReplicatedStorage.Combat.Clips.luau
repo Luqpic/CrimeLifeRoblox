@@ -114,6 +114,14 @@ Clips.ids = {
 	CrewThrow = "rbxassetid://79885944182341", -- Blaze: a left overarm throw, released at 0.4 s (upper body)
 	CrewDash = "rbxassetid://95193932749725", -- Viper: a low gather, a long left palm strike at 0.27 s (upper body)
 	CrewSlam = "rbxassetid://105913049146035", -- Titan: fists overhead, a squat slam, impact at 0.43 s (full body)
+	-- the six new Legendaries (2026-12-24, legend_clips.py)
+	CrewSpin = "rbxassetid://80682942574784", -- Katana: one full whirl, the blade out from 0.27 to 0.9 s (full body)
+	CrewStopBullets = "rbxassetid://135404519766673", -- Chosen: a sway aside, the palm up at 0.67 s, pushed out at 1.07 s (upper body)
+	CrewKnives = "rbxassetid://131691132164781", -- Fifth: arms crossed, both flung open at 0.53 s (upper body)
+	CrewRedLight = "rbxassetid://80171754527278", -- Host: a hand raised slowly, closed to a fist at 0.67 s (upper body)
+	CrewBodyThrow = "rbxassetid://97756589049272", -- Venom: grabs at 0.3 s, overhead from 0.6 s, throws at 1.1 s (full body)
+	CrewStickUp = "rbxassetid://121717808935472", -- Bonnie: the gun out at 0.3 s, the free hand waves theirs up (upper body)
+	HandsUp = "rbxassetid://114053985703924", -- (the civilians' surrender, held: Bonnie's victims)
 	-- the tycoon (2026-12-23, Blender/_skill/CrimeLife/Civilians/tycoon_clips.py; TycoonWorkers POST, ScrapService)
 	TycoonPress = "rbxassetid://114520752410565", -- cranks a valve wheel, slams the big button, looks up at the ram (loop, 3 s)
 	TycoonBar = "rbxassetid://91884969470127", -- the shaker shaken hard, a high pour, a flourish (loop, 3.2 s)
@@ -202,6 +210,13 @@ Clips.uses = {
 	CrewDash = { "CrewDash" }, -- (crew, Crew.CrewAbilities)
 	CrewSlam = { "CrewSlam" }, -- (crew, Crew.CrewAbilities)
 	CrewBrace = { "CrewBrace" }, -- (crew, Crew.CrewAbilities)
+	CrewSpin = { "CrewSpin" }, -- (crew, Crew.CrewAbilities)
+	CrewStopBullets = { "CrewStopBullets" }, -- (crew, Crew.CrewAbilities)
+	CrewKnives = { "CrewKnives" }, -- (crew, Crew.CrewAbilities)
+	CrewRedLight = { "CrewRedLight" }, -- (crew, Crew.CrewAbilities)
+	CrewBodyThrow = { "CrewBodyThrow" }, -- (crew, Crew.CrewAbilities)
+	CrewStickUp = { "CrewStickUp" }, -- (crew, Crew.CrewAbilities)
+	HandsUp = { "HandsUp" }, -- (crew, Crew.CrewAbilities)
 }
 
 -- The asset id for a use, or nil when none of its clips is uploaded yet.

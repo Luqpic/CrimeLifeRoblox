@@ -1,7 +1,7 @@
 ---
 type: system
 tags: [system, crew, npc-ai, enemies]
-updated: 2026-12-23
+updated: 2026-12-24
 sources: ["[[2026-12-09 AI Combat Speed Movement Spectacle]]", "[[2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]", "[[2026-12-06 Crew B2 One Follower]]", "[[2026-12-06 Crew B3 Roster and Recruit Crate]]", "[[2026-12-06 Crew B4 Crew Menu]]", "[[2026-12-06 Crew B5 Training and Upgrades]]", "[[2026-12-06 Crew B6 Characters Looks Traits Abilities]]", "[[2026-12-07 Crew Icons]]", "[[2026-12-07 Night Real Names Idles Props Police Crew Polish]]", "[[Crew Roster Plan]]", "[[2026-12-09 Crew Weapon Animations]]", "CrimeLifeRoblox/CityScripts/ServerScriptService.Crew.CrewService.luau", "CrimeLifeRoblox/CityScripts/ServerScriptService.Crew.WeaponAnims.luau"]
 ---
 
@@ -40,7 +40,7 @@ A player's own criminal crew: NPCs who follow you, ride in your car and fight po
 - **HUD:** `StarterGui.CrewFightGui` (turf, fight, invite and how-to-play cards); map pins per turf.
 - **Slots and new players:** slot 1 is open from the start; a new profile has one free recruit roll.
 **Roster and slots** (B3, `Crew.Config` + `RosterService`).
-- 45 characters (10 Common, 11 Rare, 14 Epic, 10 Legendary; the ten after Jack Sparrow came 2026-12-08), one of each per player: a duplicate is a star (1 to 5), past 5 the weapon crate's duplicate cash.
+- 75 characters (17 Common, 19 Rare, 23 Epic, 16 Legendary; ten came 2026-12-08, thirty 2026-12-24), one of each per player: a duplicate is a star (1 to 5), past 5 the weapon crate's duplicate cash.
 - Five slots: 1 opens once the guided first robbery is over (or skipped, or a profile from before it), 2 at level 5, 3 at level 15, 4 ($15,000) and 5 ($50,000) bought in order (`BuySlot`, from the crew menu's locked cards).
 - Slots 1 to 3 come out with you; 4 and 5 guard your plot (posts in a line of five at the plot, `homeSpot`).
 - Empty open slots take the best members in no slot (`autofill`), on a recruit, a level up or the end of the guided robbery.
@@ -159,10 +159,10 @@ Measured 2026-12-06: about 0.25 ms of server time a second per member (18 member
 - 2026-12-09: each member's own weapon holds and fire, the Legendaries' own ([[70 Batches/2026-12-09 Crew Weapon Animations|2026-12-09 Crew Weapon Animations]]).
 
 ## Roblox heads (2026-12-08 late)
-All 45 `Config.LOOKS` heads are Roblox's own dynamic heads, one per character by thumbnail (named at the end of each line); none is a civilian's or an NPC's (`Crew_Test`). `Crew.Faces.mood` also looks scared while `Wounded`. [[70 Batches/2026-12-08 Late Grey Arms Roblox Heads Ten Finishers Optimisation|2026-12-08 Late Grey Arms Roblox Heads Ten Finishers Optimisation]]
+(Until 2026-12-24.) All 45 `Config.LOOKS` heads are Roblox's own dynamic heads, one per character by thumbnail (named at the end of each line); none is a civilian's or an NPC's (`Crew_Test`). `Crew.Faces.mood` also looks scared while `Wounded`. [[70 Batches/2026-12-08 Late Grey Arms Roblox Heads Ten Finishers Optimisation|2026-12-08 Late Grey Arms Roblox Heads Ten Finishers Optimisation]]
 
 ## Unique looks, Legendary signatures, Kiryu, turfs (2026-12-09)
-- **Looks.** All 45 `Config.LOOKS` were redone from the Avatar Shop: each character's own hair and signature items, and no id on two characters (`Crew_Test`).
+- **Looks** (until 2026-12-24, now `Crew.Looks`)**.** All 45 `Config.LOOKS` were redone from the Avatar Shop: each character's own hair and signature items, and no id on two characters (`Crew_Test`).
   - A slot holds one id or a list (`Slot`); glasses plus a beard both go in face.
   - An item goes in the slot of its catalog type: many "hair" items are Face (42) or Hat (8) assets.
   - Big Smoke: bald, bowler, square glasses, goatee, a green short-sleeve shirt over white, blue jeans.
@@ -296,9 +296,26 @@ Crew members take wounds, the limp, the aim penalty and the pain faces, but neve
 ## Shared door code (2026-12-23)
 Getting in and out of cars lives in `Vehicles.SeatHop` (`npcEnter`, `npcOut`), shared with the police. [[70 Batches/2026-12-23 Smoke Fade Boost Strips Tougher Cars Police Drive Up|2026-12-23 Smoke Fade Boost Strips Tougher Cars Police Drive Up]]
 
-## 3D clothes, waiting for the second review (2026-12-23)
-75 characters are dressed in a lab place only (`Roblox Games/Crew Look Lab.rbxlx`): today's 45 and 30 newcomers. **Nothing in the game reads it yet.**
-- One skinned mesh per member holds **all** the clothes (coat, shirt front, trousers, shoes, gloves); no classic shirt or trousers. Under it only the six `BodyColors`.
-- Who wears what, the new names and the real counterpart: `Art/Crew/kit/specs.py` (`who(KEY, 'Name', of='Counterpart')`). Mesh ids: `Art/Crew/ids.json`. Pictures: `Art/Crew/Sheets/crew_1.jpg` to `crew_15.jpg`.
-- Skill: `roblox-character-looks`. Batches: [[70 Batches/2026-12-23 Crew Sharp Clothes Names And 30 Newcomers|2026-12-23 Crew Sharp Clothes Names And 30 Newcomers]], [[70 Batches/2026-12-23 Crew 3D Clothes All 45|2026-12-23 Crew 3D Clothes All 45]], [[70 Batches/2026-12-23 Crew 3D Clothing Test Thomas Shelby|2026-12-23 Crew 3D Clothing Test Thomas Shelby]].
-- **To put them in the game:** `Crew.Config.LOOKS` and `CrewService.dress` take a mesh id, body colours, `fit` and `tint` per piece (copy `wear` from `Art/Crew/kit/dress.luau`); `Config.MEMBERS` takes the new names, and the role lines that still name an original ("Dragon of Dojima"); the 30 need rarity, role, plus, minus and ability; `Crew_Test`'s "one head each, none a civilian's" goes. Keys stay, so saved rosters need no change.
+## 3D clothes, hint names, the thirty (2026-12-24)
+All 75 members wear 3D clothes in the game, under names that hint at their character. [[70 Batches/2026-12-24 Newcomer Animation Sets And Crew Skill|2026-12-24 Newcomer Animation Sets And Crew Skill]]
+- **To add a member, or redo one:** the skill `crimelife-add-crew-member`. It lists every table, script and check in order.
+- **Look.** `ServerScriptService.Crew.Looks` (generated by `Art/Crew/kit/game.py` from `specs.py`, never by hand): head, hair, hat, face, neck, skin, size, the body colours that show under the cloth, `tint` (hair and beard in one colour) and `fit` (a piece resized and moved). `CrewConfig.LOOKS` is gone.
+- **Clothes.** `ServerStorage.CrewClothes.<Key>`: one skinned mesh as an accessory, attribute `Rise`. Made by `Art/Crew/kit/clothes.py` from `Art/Crew/ids.json`. `CrewService.dress` puts it on (`wear`), then `tint` and `refit`. No classic shirt or trousers.
+- **Only the head comes off** a dressed member (`Injuries.sever`), and `RiderFit` leaves `Clothes3D` alone: [[Physics and Character Traps]].
+- **Loading.** A member first seen is bare for about 0.5 s, then grey for 1 to 4 s until its picture is there. `Gacha.CrateStage` therefore builds the recruit at the start of the roll, behind the camera; do the same for any other big entrance.
+- **An ability faces its foe:** `ai:_faceTowards(foe.rootPart.Position)` before `play(...)`.
+- **Faces** may repeat among the crew; none is a civilian's or an NPC's (`Crew_Test`).
+- **Names.** The real counterpart is only in `specs.py` (`of=`) and code comments. Keys never change: they are in saves.
+- **Moves of the thirty.** Own idle, combat walk, run and passive walk, all made in Blender (`Civilians/crew_motion.py`, `crew_walk_clips.py`); ids written into `Config.MOTION` and `CALM_WALK` by `Art/Crew/kit/motion_ids.py`. Own holds and shots per weapon group (`Weapons/crew_holds.py`).
+- **The six new Legendaries' signatures** (`CrewAbilities`):
+
+| Member | Weapon | Ability |
+|---|---|---|
+| The Fiancee (`Katana`) | Machete | Whirlwind: three cuts all round, the last throws them back |
+| Mister Anders (`Chosen`) | MP5 | Bullet stop: 4 s no shot hurts him, twelve rounds hang before his palm, then fly at up to six |
+| The Fifth (`Fifth`) | Knife | Knife storm: a blade at up to five within 40 studs |
+| The Host (`Host`) | S&W 29 | Red light: every hostile within 35 studs freezes mid-step for 4 s |
+| Big Pain (`Venom`) | Fists | Body throw: one hostile overhead, then into the nearest other; those near fall too |
+| Lucy Bonnie (`Bonnie`) | SIG M17 | Hands up: hostiles ahead within 28 studs hold their hands up for 4 s |
+
+- Earlier batches: [[70 Batches/2026-12-23 Crew Sharp Clothes Names And 30 Newcomers|2026-12-23 Crew Sharp Clothes Names And 30 Newcomers]], [[70 Batches/2026-12-23 Crew 3D Clothes All 45|2026-12-23 Crew 3D Clothes All 45]], [[70 Batches/2026-12-23 Crew 3D Clothing Test Thomas Shelby|2026-12-23 Crew 3D Clothing Test Thomas Shelby]]. Skill for outfits: `roblox-character-looks`.

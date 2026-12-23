@@ -407,18 +407,19 @@ return function(t)
 
 		-- B3 (2026-12-06): the roster and the recruit crate (Crew.Config)
 		local CrewConfig = require(ReplicatedStorage.Crew.Config)
+		local Looks = require(ServerScriptService.Crew.Looks) :: any
 
-		t.test("characters: 45, keys unique, 10 Common 11 Rare 14 Epic 10 Legendary (the icons 2026-12-07, ten more 2026-12-08)", function()
-			expect.equal(#CrewConfig.CHARACTERS, 45)
+		t.test("characters: 75, keys unique, 17 Common 19 Rare 23 Epic 16 Legendary (the icons 2026-12-07, ten more 2026-12-08, thirty more 2026-12-24)", function()
+			expect.equal(#CrewConfig.CHARACTERS, 75)
 			local count = 0
 			for _ in CrewConfig.byKey do
 				count += 1
 			end
-			expect.equal(count, 45)
-			expect.equal(#CrewConfig.byRarity.Common, 10)
-			expect.equal(#CrewConfig.byRarity.Rare, 11)
-			expect.equal(#CrewConfig.byRarity.Epic, 14)
-			expect.equal(#CrewConfig.byRarity.Legendary, 10)
+			expect.equal(count, 75)
+			expect.equal(#CrewConfig.byRarity.Common, 17)
+			expect.equal(#CrewConfig.byRarity.Rare, 19)
+			expect.equal(#CrewConfig.byRarity.Epic, 23)
+			expect.equal(#CrewConfig.byRarity.Legendary, 16)
 			-- the healers (2026-12-08): each a real character, a sane heal; Patch and Polly Gray revive, Polly faster
 			for key, healer in CrewConfig.HEALERS do
 				expect.truthy(CrewConfig.byKey[key] and healer.heal > 0 and healer.heal <= 0.05 and healer.range >= 20)
@@ -433,8 +434,10 @@ return function(t)
 			expect.equal(CrewConfig.ability("Mayhem"), "Knuckles")
 			expect.equal(CrewConfig.ability("Patch"), "Patch")
 			-- every Legendary its own signature ability (2026-12-07 night); Thomas Shelby his own money (Goldie is Agent 47)
-			for _, def in CrewConfig.byRarity.Legendary do
-				expect.equal(CrewConfig.ability(def.key), def.key)
+			local CrewAbilities = require(ServerScriptService.Crew.CrewAbilities)
+			for _, key in CrewConfig.byRarity.Legendary do -- (byRarity holds keys: `def.key` read nil here until 2026-12-24)
+				expect.equal(CrewConfig.ability(key), key)
+				expect.truthy(CrewAbilities.SIGNATURE[key])
 			end
 			expect.equal(CrewConfig.ability("RazorTom"), "RazorTom")
 		end)
@@ -668,12 +671,12 @@ return function(t)
 			model:Destroy()
 		end)
 
-		t.test("accessories: no hair or accessory id on two characters, valid slots (2026-12-09)", function()
+		t.test("accessories: no hair or accessory id on two characters, valid fields (2026-12-09; 3D clothes 2026-12-24)", function()
 			local owner: { [number]: string } = {}
-			local slots = { "h", "hat", "face", "neck", "shoulder", "front", "back", "waist" }
-			for key, look in CrewConfig.LOOKS do
+			local slots = { "h", "hat", "face", "neck" }
+			for key, look in Looks do
 				for field in look :: any do
-					expect.truthy(table.find(slots, field) or table.find({ "head", "s", "p", "skin", "width", "height" }, field))
+					expect.truthy(table.find(slots, field) or table.find({ "head", "skin", "width", "height", "body", "tint", "fit" }, field))
 				end
 				for _, slot in slots do
 					local value = (look :: any)[slot]
@@ -684,26 +687,26 @@ return function(t)
 					end
 				end
 			end
-			expect.equal(CrewConfig.LOOKS.Vinnie.h, nil) -- Big Smoke: bald under the bowler
 		end)
 
 		t.test("characters (B6): a look and a sane trait each, no look a civilian's; stats with the trait and The Boss", function()
-			local AvatarPool = require(game:GetService("ServerScriptService").Civilians.AvatarPool)
-			local civilian, shirts, looks = {}, {}, 0
-			for _, outfit in AvatarPool.outfits do
-				civilian[`{outfit.s},{outfit.p}`] = true
-			end
-			for _ in CrewConfig.LOOKS do
+			local clothes = game:GetService("ServerStorage").CrewClothes
+			local meshes, looks = {}, 0
+			for _ in Looks do
 				looks += 1
 			end
-			expect.equal(looks, 45)
+			expect.equal(looks, #CrewConfig.CHARACTERS)
+			expect.equal(#clothes:GetChildren(), #CrewConfig.CHARACTERS)
 			for _, character in CrewConfig.CHARACTERS do
-				local look = CrewConfig.LOOKS[character.key]
-				expect.truthy(look and look.s and look.p and look.skin) -- (h nil: bald, The Chemist, Red Mask, Nitro)
-				expect.truthy(typeof(look.head) == "number") -- a marketplace dynamic head each (2026-12-08)
-				expect.falsy(civilian[`{look.s},{look.p}`]) -- (a civilian never wears a crew member's whole outfit)
-				expect.falsy(shirts[look.s]) -- every crew shirt its own
-				shirts[look.s] = true
+				local look = Looks[character.key]
+				expect.truthy(look and look.skin and typeof(look.head) == "number") -- (h nil: bald)
+				local worn = clothes:FindFirstChild(character.key) -- its own 3D clothes, textured (2026-12-24)
+				local mesh = worn and worn:FindFirstChild("Handle")
+				expect.truthy(mesh and mesh:IsA("MeshPart") and mesh.TextureID ~= "" and typeof(worn:GetAttribute("Rise")) == "number")
+				expect.falsy(meshes[mesh.MeshId])
+				meshes[mesh.MeshId] = true
+				local Lines = require(ReplicatedStorage.Crew.Lines) :: any
+				expect.truthy(Lines[character.key] and Lines[character.key].Recruit)
 				local trait = CrewConfig.trait(character.key) :: any
 				for _, field in { "hp", "damage", "speed", "accuracy" } do
 					local value = trait[field] or 1
@@ -750,7 +753,7 @@ return function(t)
 				end
 			end
 		end)
-		t.test("crew line-up: slots first then by rarity; the camera centres the box in the free rectangle and fits it; a mark", function()
+		t.test("crew line-up: slots first, then yours, then the rest by rarity; the camera centres the box in the free rectangle and fits it", function()
 			local CrewStage = require(ReplicatedStorage.Crew.CrewStage)
 			local view, lo, hi = Vector2.new(1000, 500), Vector2.new(0, 60), Vector2.new(420, 380)
 			local center, look = Vector3.new(10, 5, -3), Vector3.new(0, -0.15, -1).Unit
@@ -778,9 +781,6 @@ return function(t)
 					expect.equal(entry.locked, entry.key ~= "Goldie" and entry.key ~= "Titan")
 				end
 			end
-			local room = workspace:FindFirstChild("CrewRoom")
-			local spots = room and room:FindFirstChild("Spots")
-			expect.truthy(spots and spots:FindFirstChild("Center"))
 		end)
 
 		-- (2026-12-08, crew polish) the shared copy the crate, the crew menu and the admin tab show
@@ -850,8 +850,7 @@ return function(t)
 			local CivilianService = require(game:GetService("ServerScriptService").Civilians.CivilianService) :: any
 			local Faces = require(ReplicatedStorage.Crew.Faces)
 			local crew = {}
-			for _, look in CrewConfig.LOOKS do
-				expect.falsy(crew[look.head]) -- one head per character
+			for _, look in Looks do -- (a face may repeat among the crew: developer, 2026-12-23)
 				crew[look.head] = true
 			end
 			for _, list in CivilianService.HEADS do

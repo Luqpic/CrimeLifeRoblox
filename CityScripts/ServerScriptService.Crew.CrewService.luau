@@ -21,7 +21,7 @@
 -- fights nobody), first target (EnemyAI's `rank`: nearest, police, gangs, weakest, protect me: nearest the owner),
 -- gear (a weapon the owner owns: the member comes back carrying it) and name. A downed member's slot shows when it is
 -- back: player attribute CrewBack<slot> (server time).
--- B6: each character's look (Crew.Config.LOOKS on the Offender rig, built once at start), its trait (health, damage,
+-- B6: each character's look (Crew.Looks on the Offender rig, built once at start), its trait (health, damage,
 -- speed, accuracy, can't fight, draws police fire) and the abilities that need no new clip (Patch, The Boss, Lou).
 local CollectionService = game:GetService("CollectionService")
 local Debris = game:GetService("Debris")
@@ -1055,15 +1055,15 @@ local function applyStats(member: Member, ai: any)
 end
 
 -- ===== Looks (B6) =====
--- The Offender rig dressed once per character (Crew.Config.LOOKS) at start, kept in ServerStorage.CrewLooks for
+-- The Offender rig dressed once per character (Crew.Looks) at start, kept in ServerStorage.CrewLooks for
 -- EnemyRig.build to clone; one still loading or failed comes out as the Offender. Only clothes, accessories, skin and
 -- scale change (`GetAppliedDescription` keeps the body parts, so the hand grip and the rig stay as built).
 local SKIN = { Color3.fromRGB(255, 224, 196), Color3.fromRGB(241, 194, 160), Color3.fromRGB(234, 184, 146),
 	Color3.fromRGB(214, 161, 120), Color3.fromRGB(198, 140, 104), Color3.fromRGB(175, 118, 82),
 	Color3.fromRGB(150, 98, 66), Color3.fromRGB(124, 80, 52), Color3.fromRGB(98, 62, 42), Color3.fromRGB(72, 46, 32) }
 	-- (CivilianService's tones, the same 0-based index the civilians' outfits use)
-local ACCESSORY_PROPS = { hat = "HatAccessory", face = "FaceAccessory", neck = "NeckAccessory", shoulder = "ShouldersAccessory",
-	front = "FrontAccessory", back = "BackAccessory", waist = "WaistAccessory" }
+local Looks = require(script.Parent.Looks)
+local ACCESSORY_PROPS = { h = "HairAccessory", hat = "HatAccessory", face = "FaceAccessory", neck = "NeckAccessory" }
 local looks: { [string]: Model } = {}
 
 -- A look is dressed in ServerStorage, where nothing simulates: a new head stays where its asset left it (3 to 745 studs
@@ -1096,7 +1096,69 @@ local function settleHead(model: Model)
 	end
 end
 
-local function dress(model: Model, look: CrewConfig.Look)
+-- The 3D clothes (2026-12-24, developer: "copy real life 1:1 looks ... with 3D clothing"): one skinned mesh a character,
+-- ServerStorage.CrewClothes.<key> (made by Art/Crew/kit), worn as an accessory. No WrapLayer: its bones carry the body parts'
+-- names, so Roblox moves the skin with the parts, as long as a joint (AnimationConstraint or BallSocket) still holds them.
+local function wear(model: Model, humanoid: Humanoid, key: string)
+	local clothes = ServerStorage.CrewClothes:FindFirstChild(key):Clone()
+	clothes.Name = "Clothes3D"
+	local chest = (model:FindFirstChild("UpperTorso") :: any).BodyFrontAttachment :: Attachment
+	clothes.Handle.BodyFrontAttachment.Position = chest.Position - Vector3.new(0, clothes:GetAttribute("Rise"), 0)
+	humanoid:AddAccessory(clothes)
+end
+
+-- The accessories of one kind: how the attachment's name starts (Hair, Hat, Face, Neck), or a word in the item's name.
+local function each(model: Model, kind: string, fn: (Accessory, any, any) -> ())
+	local done = 0
+	for _, a in model:GetChildren() do
+		local at = a:IsA("Accessory") and a:FindFirstChildWhichIsA("Attachment", true)
+		if at and (at.Name:sub(1, #kind) == kind or a.Name:find(kind, 1, true)) then
+			fn(a :: Accessory, a:FindFirstChild("Handle"), at)
+			done += 1
+		end
+	end
+	assert(done > 0, "no accessory of kind " .. kind)
+end
+
+-- A hair or beard in one flat colour, its own texture off, so the two match.
+local function tint(model: Model, kind: string, colour: Color3)
+	each(model, kind, function(_, handle)
+		for _, d in handle:GetDescendants() do
+			if d:IsA("SurfaceAppearance") then
+				d:Destroy()
+			elseif d:IsA("SpecialMesh") then
+				d.TextureId = ""
+			end
+		end
+		if handle:IsA("MeshPart") then
+			handle.TextureID = ""
+		end
+		handle.Color, handle.Material = colour, Enum.Material.SmoothPlastic
+	end)
+end
+
+-- The accessories of a kind in another size, then moved: { sx, sy, sz, dx, dy, dz }. OriginalSize and OriginalPosition too,
+-- or the body's scaling puts the old size back.
+local function refit(model: Model, humanoid: Humanoid, kind: string, n: { number })
+	local size, move = Vector3.new(n[1], n[2], n[3]), Vector3.new(n[4], n[5], n[6])
+	each(model, kind, function(worn)
+		local a = worn:Clone()
+		worn:Destroy()
+		local handle, at = a:FindFirstChild("Handle") :: any, a:FindFirstChildWhichIsA("Attachment", true) :: any
+		for _, d in handle:GetDescendants() do
+			if d:IsA("JointInstance") or d:IsA("RigidConstraint") or d:IsA("WeldConstraint") then
+				d:Destroy()
+			end
+		end
+		handle.Size *= size
+		at.Position = at.Position * size + move
+		handle.OriginalSize.Value *= size
+		at.OriginalPosition.Value = at.OriginalPosition.Value * size + move
+		humanoid:AddAccessory(a)
+	end)
+end
+
+local function dress(model: Model, key: string, look: Looks.Look)
 	local humanoid = model:FindFirstChildOfClass("Humanoid") :: Humanoid
 	for _, child in model:GetChildren() do
 		if child:IsA("Accessory") or child:IsA("Clothing") or child:IsA("ShirtGraphic") then
@@ -1109,28 +1171,34 @@ local function dress(model: Model, look: CrewConfig.Look)
 		"FrontAccessory", "BackAccessory", "WaistAccessory" } do
 		(d :: any)[prop] = ""
 	end
-	d.Shirt, d.Pants, d.GraphicTShirt = look.s, look.p, 0
-	d.HairAccessory = if look.h then tostring(look.h) else "" -- (nil: bald, the icons 2026-12-07)
-	for key, prop in ACCESSORY_PROPS do
-		local id = (look :: any)[key]
+	d.Shirt, d.Pants, d.GraphicTShirt = 0, 0, 0 -- (no classic clothes: Roblox bakes those down to a blur)
+	for slot, prop in ACCESSORY_PROPS do
+		local id = (look :: any)[slot] -- (h nil: bald)
 		if id then
 			(d :: any)[prop] = if type(id) == "table" then table.concat(id, ",") else tostring(id) -- (a slot of several)
 		end
 	end
 	local skin = SKIN[look.skin % #SKIN + 1]
-	d.HeadColor, d.TorsoColor, d.LeftArmColor, d.RightArmColor, d.LeftLegColor, d.RightLegColor =
-		skin, skin, skin, skin, skin, skin
-	d.WidthScale, d.DepthScale, d.HeightScale = look.width or 1, look.width or 1, look.height or 1
-	if look.head then
-		d.Head = look.head -- its marketplace dynamic head (2026-12-08), tinted by HeadColor
+	for _, part in { "Head", "Torso", "LeftArm", "RightArm", "LeftLeg", "RightLeg" } do
+		local cloth = look.body and look.body[part] -- (what shows between the 3D clothes and under them)
+		;(d :: any)[part .. "Color"] = if cloth then Color3.fromHex(cloth) else skin
 	end
+	d.WidthScale, d.DepthScale, d.HeightScale = look.width or 1, look.width or 1, look.height or 1
+	d.Head = look.head -- its marketplace dynamic head (2026-12-08), tinted by HeadColor
 	humanoid:ApplyDescription(d)
+	wear(model, humanoid, key)
+	for kind, hex in look.tint or {} do
+		tint(model, kind, Color3.fromHex(hex))
+	end
+	for kind, n in look.fit or {} do
+		refit(model, humanoid, kind, n)
+	end
 	-- The template's visible head is a block head welded over the mesh head (Head.ClassicHead, NpcFaces, with the face
 	-- decal). A look with its own head shows that one instead, marked OwnFace: NpcFaces leaves it alone and Crew.Faces
 	-- poses its FaceControls. Without one the block head stays, coloured (the description doesn't, 2026-12-08).
 	local head = model:FindFirstChild("Head")
 	local classic = head and head:FindFirstChild("ClassicHead")
-	if look.head and head and head:IsA("BasePart") and head:FindFirstChildOfClass("FaceControls") then
+	if head and head:IsA("BasePart") and head:FindFirstChildOfClass("FaceControls") then
 		if classic then
 			classic:Destroy()
 		end
@@ -1168,12 +1236,12 @@ local function buildLooks()
 	local shown = Instance.new("Folder")
 	shown.Name = "CrewLooks"
 	shown.Parent = ReplicatedStorage
-	for key, look in CrewConfig.LOOKS do
+	for key, look in Looks do
 		task.spawn(function()
 			local model = base:Clone()
 			model.Name = "Crew_" .. key
 			model.Parent = folder
-			local ok, err = pcall(dress, model, look)
+			local ok, err = pcall(dress, model, key, look)
 			if ok then
 				looks[key] = model
 				shownCopy(model).Parent = shown

@@ -480,6 +480,20 @@ function CrateStage.play(results: { any }, crateName: string, cancelled: () -> b
 	end
 	local bestRank = RANK[best.rarity] or 1
 	local bestColor = Config.COLORS[best.rarity] or GOLD
+	-- who steps out at the end (step 7): one roll's recruit, or a ten's best when it is Epic or Legendary. It waits behind
+	-- the camera from here on: a member that has just appeared is bare, then grey, until Roblox has loaded its clothes,
+	-- up to a few seconds (2026-12-24)
+	local hero = if #results == 1 then results[1] elseif bestRank >= 3 then best else nil
+	local model: Model?, lift: CFrame? = nil, nil
+	if hero and hero.key then
+		model, lift = CrewPortrait.copy(hero.key, true)
+		if model then
+			model.Name = "Hero"
+			model:PivotTo(ORIGIN * CFrame.new(0, GROUND, 60))
+			StreetSet.ink(model)
+			model.Parent = folder
+		end
+	end
 	glide(CAM_RING, 1.6)
 
 	-- 1. the crate shakes, harder and harder, the ticks speeding up
@@ -751,16 +765,15 @@ function CrateStage.play(results: { any }, crateName: string, cancelled: () -> b
 		return false
 	end
 
-	-- 7. a recruit steps out (2026-12-08, crew polish): one roll's recruit, or a ten's best when it is Epic or Legendary,
-	-- drops onto the street playing its own idle with its prop, under a light in its tier's colour, to its tier's
-	-- sting; the cards drop away and the camera comes in.
-	local hero = if #results == 1 then results[1] elseif bestRank >= 3 then best else nil
-	if hero and hero.key then
+	-- 7. a recruit steps out (2026-12-08, crew polish): the one waiting behind the camera drops onto the street
+	-- playing its own idle with its prop, under a light in its tier's colour, to its tier's sting; the cards drop away
+	-- and the camera comes in.
+	if model and lift then
 		local still = {}
 		for _, i in order do
 			table.insert(still, cards[i])
 		end
-		CrateStage.hero(hero, still)
+		CrateStage.hero(hero, still, model, lift)
 		wait_(if (RANK[hero.rarity] or 1) >= 4 then 2.6 else 1.9)
 		if cancelled() then
 			return false
@@ -770,13 +783,10 @@ function CrateStage.play(results: { any }, crateName: string, cancelled: () -> b
 	return true
 end
 
--- The entrance itself (step 7 of play): `result` a recruit, `cards` the face-up cards to clear away.
-function CrateStage.hero(result: any, cards: { Part })
+-- The entrance itself (step 7 of play): `result` a recruit, `cards` the face-up cards to clear away, `model` its copy
+-- already on the stage.
+function CrateStage.hero(result: any, cards: { Part }, model: Model, lift: CFrame)
 	if not folder then
-		return
-	end
-	local model, lift = CrewPortrait.copy(result.key, true)
-	if not model then
 		return
 	end
 	local color = Config.COLORS[result.rarity] or GOLD
@@ -807,11 +817,8 @@ function CrateStage.hero(result: any, cards: { Part })
 	TweenService:Create(spot, TweenInfo.new(0.5), { Brightness = 2 + rank * 1.5 }):Play()
 	-- the character, facing the camera (+Z), drops onto the street and lands with a thud (2026-12-23: with no pedestal to
 	-- rise through)
-	model.Name = "Hero"
 	local stand = ORIGIN * CFrame.new(0, GROUND, 0) * CFrame.Angles(0, math.pi, 0) * lift
 	model:PivotTo(stand * CFrame.new(0, 12, 0))
-	StreetSet.ink(model)
-	model.Parent = folder
 	CrewPortrait.animate(model, result.key)
 	local fall = Instance.new("NumberValue")
 	fall.Value = 12

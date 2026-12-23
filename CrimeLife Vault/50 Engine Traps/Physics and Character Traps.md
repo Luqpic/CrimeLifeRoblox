@@ -1,7 +1,7 @@
 ---
 type: trap
 tags: [trap, physics, character, humanoid, raycast]
-updated: 2026-12-23
+updated: 2026-12-24
 sources: ["[[2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]", "70 Batches/FPS System/FPS-Carried-Weapons-Absorbed-Hits.md", "70 Batches/FPS System/FPS-Clustered-Enemies-Stop-Attacking.md", "70 Batches/FPS System/Enemies-Climbing-Each-Other-And-Nameplate-Gap.md", "70 Batches/FPS System/FPS-Shotgun-Kill-Knockback.md", "70 Batches/FPS System/FPS-RPG-Gamepass-Launcher.md", "70 Batches/FPS System/FPS-Viewmodel-KeyframeSequence-Export.md", "70 Batches/FPS System/FPS-Knife-Bleed-Melee.md", "70 Batches/FPS System/FPS-Baton-Stun-Becomes-A-Stagger.md", "OBT Vault/50 Engine Traps/Physics and Character Traps.md (generic traps)", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-1-report.md", "CrimeLifeRoblox/.superpowers/sdd/2026-11-18-open-items-pass/task-2-report.md", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -363,3 +363,9 @@ An NPC driver's parts have `CanQuery` false (shots hit the car), so any rule tha
 
 - **A loose car is flung when people stand up inside it:** anchor it first (`Placement.park`), let them out, then free it.
 - **The plots beside the roads can have no floor.** The pavement starts 19 studs from a road's centre line; past it, raycast before driving or placing anything. Two police cars fell out of the world near (-184, 2319). [[70 Batches/2026-12-23 Smoke Fade Boost Strips Tougher Cars Police Drive Up|2026-12-23 Smoke Fade Boost Strips Tougher Cars Police Drive Up]]
+
+## 2026-12-24: one skinned clothes mesh over a rig
+- **A severed limb leaves its sleeve behind.** A crew member's `Clothes3D` is one skinned mesh whose bones follow the body parts through their joints. With a joint on (AnimationConstraint) or limp (BallSocketConstraint, our ragdoll) the cloth follows. With **no** joint left the arm flies off bare, the sleeve stays on the body and a coat's hem stretches to a lost leg. The neck alone looks right. So `Injuries.sever` refuses every joint but `Neck` on a model with `Clothes3D`.
+- **`RiderFit.headwear` hid it.** It hides any accessory that hangs below the seat; the clothes do, so a dressed member sat bare in a car. It skips `Clothes3D`.
+- **The cloth must bend exactly where the body bends.** A soft blend looks nicer standing still, but the hard R15 blocks come through in every step and twist: thighs through a coat, the waist's corners through a jacket, shoes through the cuffs. Now in `Art/Crew/kit/kit.py`: a sharp bend at the waist (`WAIST`), the skirt goes wholly with the thigh from 0.2 studs under the hip, each half with its own leg and a folded strip of cloth between, a shoe's top edge stays with the shin, and garment corners are squarer than the body's corners need (`round`). Stills hide all of this: check a run and a leaning idle from 9 studs.
+- **OriginalSize and OriginalPosition too.** An accessory resized in code goes back to its old size when the body scales, unless both values are changed with it (`CrewService.refit`).

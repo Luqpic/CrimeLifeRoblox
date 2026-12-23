@@ -1,7 +1,7 @@
 ---
 type: tool
 tags: [tools, studio, mac, environment]
-updated: 2026-11-20
+updated: 2026-12-24
 sources: [".superpowers/sdd/skins-card-sticky-fix-report.md", ".superpowers/sdd/per-weapon-spraypaint-report.md", ".superpowers/sdd/2026-09-23-renown-phase-2/task-1-report.md", "70 Batches/FPS System/FPS-Spraypaint-Phase-2.md", "OBT Vault/40 Tools/Studio Host and Instance Id.md (generic Mac parts)", "70 Batches/2026-11-20 Admin Animations Third Person.md"]
 ---
 
@@ -15,6 +15,7 @@ Every MCP call targets one Studio instance id, which changes. And the Mac runnin
 - Before: `ea0a6094-7699-4852-be8a-dc37e0a66ab1` (2026-09-22 and 2026-09-23), recorded as `FPS System.rbxl`.
 - It changes when Studio restarts. CrimeLife has **no tool scripts with a hard-coded id**, so nothing needs repointing: each session runs `list_roblox_studios`, picks the Crimelife City window (the FPS System window until 2026-11-14), and reads `game.PlaceId` back before any write ([[Which Project This Is]]).
 - Record a new id in the batch note when it changes.
+- **Scripts from disk (2026-12-24):** `python3 tools/studio.py drift|push|run` finds the CrimeLife window by its name, compiles first, and refuses to push over a script somebody changed in Studio since the last commit (two chats share the window). Localhost HTTP and file links are refused by Studio.
 - Several Studio windows can be open at once (OBT and CrimeLife share this Mac and MCP server). The window name and PlaceId are the check, not the order in the list.
 
 ## The Mac

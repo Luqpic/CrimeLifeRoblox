@@ -118,7 +118,8 @@ local function fadeProps(inst: Instance): { string }
 	if inst:IsA("TextLabel") or inst:IsA("TextButton") or inst:IsA("TextBox") then
 		table.insert(props, "TextTransparency")
 		table.insert(props, "TextStrokeTransparency")
-	elseif inst:IsA("ImageLabel") or inst:IsA("ImageButton") then
+	elseif inst:IsA("ImageLabel") or inst:IsA("ImageButton") or inst:IsA("ViewportFrame") then
+		-- (a 3D portrait too, 2026-12-24: on a small phone the crew strip only fades, and its faces lay over every menu)
 		table.insert(props, "ImageTransparency")
 	elseif inst:IsA("UIStroke") then
 		table.insert(props, "Transparency")

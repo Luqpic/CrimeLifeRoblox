@@ -1,7 +1,7 @@
 ---
 type: tool
 tags: [tool, skills, animation, blender, mcp]
-updated: 2026-12-23
+updated: 2026-12-24
 sources: ["70 Batches/2026-12-02 Finisher and Dazed Rework With Animation Skill.md", ".claude/skills/animate-roblox-characters/SKILL.md and references/*.md (github.com/dillydog580/animate-roblox-characters, commit 9f73625)", ".mcp.json", "OBT Vault/40 Tools/Animation Skill and Blender MCP.md (same setup)", "70 Batches/2026-12-02 Animation Skill and Blender MCP.md"]
 ---
 
@@ -171,3 +171,10 @@ Related: [[Animation Pipeline]] · [[Roblox Skills]] · [[Tools MOC]]
 - `Civilians/tycoon_clips.py` made `TycoonPress`, `TycoonLoad`, `TycoonBar`, `TycoonSort`, `TycoonRadio` and `TycoonRip`. **Pose for the machine, then measure in Play:** the hand's world position against the button, wheel or tub, and move the worker's step from the marker (`TycoonWorkers.POST`), not the clip.
 - **A machine needs something to hold.** The press got a button and a valve wheel, the loader a low crate, the bar a glass: hands in the air read as broken.
 - **A part that is ripped off changes hands at a moment of the clip** (`ScrapService.OFF_AT` 0.65 s), with the carry pose already playing under it. [[70 Batches/2026-12-23 Tycoon Run 1|2026-12-23 Tycoon Run 1]]
+
+## Learned on the thirty newcomers' sets (2026-12-24)
+- **Queue long work.** An MCP call gives up after two minutes while Blender works on, and its answer is lost. `Civilians/queue_jobs.py`: `Q.add([(label, fn, args)])`, results in `queue_log.json` (read the LAST job's `left`).
+- **A member is one row each** in `crew_motion.IDLES` / `RUNS`, `crew_walk_clips.MEMBERS` (passive walk) and `crew_holds.STYLE` or `LEGEND`; `M.make('Key')` bakes, audits and exports. Skill: `crimelife-add-crew-member`.
+- **Hands in the CHEST frame** ride the breathing and the lean. A hand nearer than 1.35 studs to its own shoulder puts the forearm in the chest at any elbow angle: move the hand forward, do not turn the elbow. A torso lean over 30 degrees opens the waist.
+- **Holds were slow because every bad grip was audited in full.** `crew_holds.make` now rejects on a coarse pass and audits a clean one whole; `wa.clip_depth` runs on numpy; `right_grip_clean` stops when no later candidate can win. About 5 minutes a member became about one.
+- **See clips on dressed bodies without Play:** in Edit, `track:Play(0)`, set `TimePosition`, `AdjustSpeed(0)`, `animator:StepAnimations(0.0001)`, then a capture. The skinned clothes follow in Edit too.

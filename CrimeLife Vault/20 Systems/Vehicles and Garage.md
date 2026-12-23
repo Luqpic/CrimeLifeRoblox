@@ -142,7 +142,7 @@ old way in and out. [[70 Batches/2026-12-11 Crew Levels Ryder Clips Car Hops Car
 
 ## Cabin fit, windows, shooting out (2026-12-22, latest)
 - **Seat attributes**, baked on the rigs: `HeadRoom`, `SideRoom` (`Art/Cars/bake_headroom.luau`), `Window`, `WindowAt`, `WindowTop` (`bake_windows.luau`). Run both after a new or re-cut body, then `head_stage.luau` and `head_measure.luau` in Play.
-- **`RiderFit`** hooks every seat's Occupant: slouch (`SeatSlouch` by weight), hats hidden, scale at least 0.85. `RestC0` on the seat is the seated root. `CarEntry.inward` keeps the arms inside (`ARM` 2.25, `TORSO` 0.85).
+- **`RiderFit`** hooks every seat's Occupant: slouch (`SeatSlouch` by weight), hats hidden (never `Clothes3D`), scale at least 0.85; a broad crew member sits at normal width and gets its width back outside (2026-12-24). `RestC0` on the seat is the seated root. `CarEntry.inward` keeps the arms inside (`ARM` 2.25, `TORSO` 0.85).
 - **`DriveBy`** holds the rules (`mayUse`, `inArc`, `key`) and the pose (`rootAt`, `driverHand`). `DriveByServer` breaks windows (car attribute `Broken<key>`), checks shots (`mayShoot`) and leans NPCs (`npc`). `DriveByClient` draws every body tagged `CarGun`. RESET mends the windows.
 - **Touch:** `VehicleClient.placeTouch` and `TouchInputController.IN_CAR` fit round each other: change them together. [[70 Batches/2026-12-22 Cabin Fit Drive By Shooting Effects Hurt Surroundings|2026-12-22 Cabin Fit Drive By Shooting Effects Hurt Surroundings]]
 

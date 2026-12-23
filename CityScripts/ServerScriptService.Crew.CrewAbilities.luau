@@ -31,6 +31,14 @@
 --              goes to you, he vanishes and strikes his target from the smoke
 --   Thorn      Poison Ivy: a bloom when one of the crew near her is hurt or hostiles close in: the crew near her healed
 --              at once, the hostiles round her rooted (dazed)
+-- The thirty more (2026-12-24, picker "New abilities for Legendaries"): six new signatures:
+--   Katana     The Fiancee: a whirlwind (CrewSpin); her blade cuts everyone round her three times, the last throws them off
+--   Chosen     Mister Anders: a bullet stop (CrewStopBullets); for STOP_SECONDS shots hang in the air before him and none
+--              hurts him, then they fly back, one at each hostile
+--   Fifth      The Fifth: a knife storm (CrewKnives); a thrown blade at each of up to KNIFE_COUNT hostiles
+--   Host       The Host: red light (CrewRedLight); every hostile near freezes mid-step
+--   Venom      Big Pain: a body throw (CrewBodyThrow); one hostile over his head, then into the others
+--   Bonnie     Lucy Bonnie: hands up (CrewStickUp); every hostile ahead puts its hands up and stops fighting
 -- Thomas Shelby's double ATM and robbery share are Crew.RosterService's (StreetATMs fires HeistEvents "atm").
 -- A stun is EnemyAI's own (the root's StunnedUntil, os.clock): no firing, no moving; the victim plays Dazed.
 local HouseSounds = require(game:GetService("ReplicatedStorage"):WaitForChild("UI"):WaitForChild("SoundIds")) -- (the sound overhaul, 2026-12-09 evening: earshot)
@@ -76,6 +84,14 @@ CrewAbilities.TUNING = {
 	HEAT_PUSH = 5, HEAT_STUN = 0.8,
 	CARD_RANGE = 30, CARD_EVERY = 30, CARD_RADIUS = 14, CARD_STUN = 3, CARD_CASH = 25, CARD_MAX = 4, CARD_HIDE = 2,
 	BLOOM_EVERY = 30, BLOOM_BELOW = 0.6, BLOOM_HEAL = 0.3, BLOOM_RADIUS = 14, BLOOM_ROOT = 3,
+	-- the thirty more (2026-12-24); the _AT times are the clips'
+	SPIN_RANGE = 9, SPIN_EVERY = 22, SPIN_RADIUS = 10, SPIN_AT = { 0.3, 0.55, 0.8 }, SPIN_MULT = 1, SPIN_PUSH = 6, SPIN_STUN = 1.2,
+	STOP_RANGE = 50, STOP_EVERY = 32, STOP_AT = 0.65, STOP_SECONDS = 4, STOP_COUNT = 12, STOP_MULT = 3, STOP_TARGETS = 6,
+	KNIFE_RANGE = 40, KNIFE_EVERY = 24, KNIFE_AT = 0.5, KNIFE_COUNT = 5, KNIFE_MULT = 2.5,
+	LIGHT_RANGE = 35, LIGHT_EVERY = 32, LIGHT_AT = 0.67, LIGHT_SECONDS = 4,
+	THROW_RANGE = 8, THROW_EVERY = 28, THROW_GRAB = 0.3, THROW_TOP = 0.6, THROW_AT = 1.1, THROW_SPEED = 55, THROW_DAMAGE = 0.5,
+	THROW_RADIUS = 7, THROW_DOWN = 2.5,
+	HANDS_RANGE = 28, HANDS_EVERY = 28, HANDS_AT = 0.33, HANDS_SECONDS = 4, HANDS_CONE = 0.35,
 }
 local T = CrewAbilities.TUNING
 local CAMERA_TAGS = { "CasinoCamera", "NewsStationCamera" }
@@ -87,6 +103,12 @@ local GOLD = Color3.fromRGB(255, 200, 60)
 local DRAGON_BLUE = Color3.fromRGB(70, 150, 255)
 local IVY_GREEN = Color3.fromRGB(90, 210, 90)
 local CARD_WHITE = Color3.fromRGB(245, 240, 255)
+local BLADE_YELLOW = Color3.fromRGB(255, 215, 50)
+local CODE_GREEN = Color3.fromRGB(80, 255, 130)
+local MASK_WHITE = Color3.fromRGB(235, 235, 245)
+local LIGHT_RED = Color3.fromRGB(255, 45, 80)
+local PAIN_ORANGE = Color3.fromRGB(255, 130, 50)
+local STICKUP_TEAL = Color3.fromRGB(60, 215, 205)
 -- (all load in Studio, 2026-12-08)
 local SOUND = {
 	laugh = HouseSounds.Laugh, -- (was Creator Store "Evil Laugh")
@@ -95,6 +117,9 @@ local SOUND = {
 	whoosh = HouseSounds.Whoosh, -- (was the cars' whoosh (Vehicles.VehicleFX))
 	heart = HouseSounds.Heartbeat, -- (was Creator Store "Slow Heartbeat")
 	ding = HouseSounds.LiftDing, -- (was the game's ding)
+	clang = HouseSounds.MetalClang,
+	buzzer = HouseSounds.Buzzer,
+	slam = HouseSounds.BodyFall,
 }
 
 local robbing: { [Player]: { at: string, untilAt: number } } = {}
@@ -169,6 +194,39 @@ local function stun(e: any, seconds: number)
 			end)
 		end
 	end
+end
+
+-- Held still for `seconds`: no moving, no firing (StunnedUntil), its pose stopped mid-step; or playing `use` instead.
+local function hold(e: any, seconds: number, use: string?)
+	local root = e.rootPart
+	root:SetAttribute("StunnedUntil", math.max(tonumber(root:GetAttribute("StunnedUntil")) or 0, os.clock() + seconds))
+	local animator = e.humanoid:FindFirstChildOfClass("Animator")
+	if not animator then
+		return
+	end
+	if use then
+		e.crewTracks = e.crewTracks or {}
+		local track = Clips.track(animator, use, e.crewTracks)
+		if track then
+			track.Looped = true
+			track:Play(0.15)
+			task.delay(seconds, function()
+				track:Stop(0.25)
+			end)
+		end
+		return
+	end
+	e:_stopFiring()
+	e:_stopMoving()
+	local paused = animator:GetPlayingAnimationTracks()
+	for _, track in paused do
+		track:AdjustSpeed(0)
+	end
+	task.delay(seconds, function()
+		for _, track in paused do
+			track:AdjustSpeed(1)
+		end
+	end)
 end
 
 local rayParams = RaycastParams.new()
@@ -445,6 +503,100 @@ local function shieldOn(ai: any): BasePart?
 	return shield
 end
 
+-- Venom's throw: `e` lifted from the grab to over his head, then thrown at the nearest other hostile (straight ahead
+-- without one) as a limp body; where it lands, the hostiles near are knocked down with it.
+local function bodyThrow(EnemyAI: any, ai: any, e: any)
+	local root, body = ai.rootPart, e.rootPart
+	local started = os.clock()
+	hold(e, T.THROW_AT + 0.3)
+	body.Anchored = true
+	task.spawn(function()
+		task.wait(T.THROW_GRAB)
+		local from = body.CFrame
+		while os.clock() - started < T.THROW_AT and up(e) and not ai.destroyed do
+			local rise = math.clamp((os.clock() - started - T.THROW_GRAB) / (T.THROW_TOP - T.THROW_GRAB), 0, 1)
+			local over = root.CFrame * CFrame.new(0, 4.6, -0.2) * CFrame.Angles(0, math.rad(90), 0) * CFrame.Angles(math.rad(-90), 0, 0)
+			e.character:PivotTo(from:Lerp(over, 1 - (1 - rise) ^ 2)) -- (on its back across his hands)
+			task.wait()
+		end
+		if body.Parent then
+			body.Anchored = false
+			body:SetNetworkOwner(nil) -- (an unanchored body goes back to automatic ownership, 2026-12-17 trap)
+		end
+		if ai.destroyed or not up(e) then
+			return
+		end
+		local at = nil
+		for _, other in hostiles(EnemyAI, ai, root.Position, T.LIGHT_RANGE) do
+			if other ~= e and (not at or (other.rootPart.Position - root.Position).Magnitude < (at - root.Position).Magnitude) then
+				at = other.rootPart.Position
+			end
+		end
+		local way = if at then flat(at - root.Position) else flat(root.CFrame.LookVector)
+		way = if way.Magnitude > 0.1 then way.Unit else flat(root.CFrame.LookVector).Unit
+		sound(root, SOUND.whoosh, 0.8)
+		local RagdollController = require(ReplicatedStorage.Modules.RagdollController) :: any
+		RagdollController.stagger(e.character, T.THROW_DOWN, { push = way * T.THROW_SPEED + Vector3.new(0, 8, 0) })
+		local last = os.clock()
+		repeat
+			task.wait(0.05)
+		until not body.Parent or os.clock() - last > 1.5 or (os.clock() - last > 0.25 and body.AssemblyLinearVelocity.Magnitude < 25)
+		if not body.Parent then
+			return
+		end
+		local spot = body.Position
+		AnimeFX.at(spot - Vector3.new(0, 1, 0), "Slam", PAIN_ORANGE, T.THROW_RADIUS * 2)
+		sound(body, SOUND.slam, 1)
+		for _, other in hostiles(EnemyAI, ai, spot, T.THROW_RADIUS) do
+			if other ~= e then
+				other.humanoid:TakeDamage(damageOf(ai) * T.KNIFE_MULT)
+				RagdollController.stagger(other.character, T.THROW_DOWN * 0.6, { push = way * 18 })
+			end
+		end
+		if up(e) then
+			e.humanoid:TakeDamage(e.humanoid.MaxHealth * T.THROW_DAMAGE)
+		end
+	end)
+end
+
+-- Chosen's stopped shots: STOP_COUNT rounds hanging in the air before his palm; returned, one flies at each of `targets()`.
+local function stoppedShots(ai: any, seconds: number, targets: () -> { any })
+	local root = ai.rootPart
+	local rounds = {}
+	for i = 1, T.STOP_COUNT do
+		local round = Instance.new("Part")
+		round.Name = "StoppedShot"
+		round.Massless, round.CanCollide, round.CanQuery, round.CanTouch, round.CastShadow = true, false, false, false, false
+		round.Material, round.Color, round.Size = Enum.Material.Neon, BLADE_YELLOW, Vector3.new(0.16, 0.16, 0.6)
+		local spread = Vector3.new(math.random(-22, 22) / 10, math.random(-8, 22) / 10, -3.2 - math.random(0, 12) / 10)
+		round.CFrame = root.CFrame * CFrame.new(spread)
+		local weld = Instance.new("WeldConstraint") -- (they hang before him wherever he walks)
+		weld.Part0, weld.Part1, weld.Parent = root, round, round
+		round.Parent = Workspace
+		rounds[i] = round
+		Debris:AddItem(round, seconds + 2)
+	end
+	AnimeFX.at(rounds[1].Position, "Decoy", CODE_GREEN, 6)
+	task.delay(seconds, function()
+		local struck = targets()
+		for i, round in rounds do
+			local e = struck[(i - 1) % math.max(#struck, 1) + 1]
+			round:ClearAllChildren() -- (off him first)
+			round.Anchored = true
+			local to = if e and up(e) then e.rootPart.Position else round.Position + root.CFrame.LookVector * 30
+			TweenService:Create(round, TweenInfo.new(0.12), { CFrame = CFrame.lookAt(to, to * 2 - round.Position) }):Play()
+			tracer(round.Position, to, CODE_GREEN)
+			Debris:AddItem(round, 0.14)
+		end
+		for _, e in struck do
+			if up(e) then
+				e.humanoid:TakeDamage(damageOf(ai) * T.STOP_MULT)
+				AnimeFX.at(e.rootPart.Position, "Hit", CODE_GREEN, 5)
+			end
+		end
+	end)
+end
+
 local function nearestCamera(at: Vector3): Instance?
 	local best, bestD = nil, T.BLIND_RANGE
 	local now = Workspace:GetServerTimeNow()
@@ -641,7 +793,7 @@ function CrewAbilities.step(owner: Player, crew: { any }, now: number, ctx: any)
 						end)
 					end
 				end)
-				ctx.news(owner, `{member.name}: why so serious?`)
+				ctx.news(owner, `{member.name}: where is the smile?`)
 			end
 		elseif key == "Chemist" then -- Heisenberg's blue flask
 			if ready and foe and foeDist <= T.FLASK_RANGE then
@@ -663,7 +815,7 @@ function CrewAbilities.step(owner: Player, crew: { any }, now: number, ctx: any)
 						end
 					end)
 				end)
-				ctx.news(owner, `{member.name}: say my name.`)
+				ctx.news(owner, `{member.name}: remember the name.`)
 			end
 		elseif key == "TheDon" then -- an offer he can't refuse
 			if ready then
@@ -683,7 +835,7 @@ function CrewAbilities.step(owner: Player, crew: { any }, now: number, ctx: any)
 					cd[key] = now + T.OFFER_EVERY
 					ctx.burst(ai, GOLD)
 					offer(EnemyAI, owner, best)
-					ctx.news(owner, `{member.name} made him an offer he can't refuse.`)
+					ctx.news(owner, `{member.name} made him a very good offer.`)
 				end
 			end
 		elseif key == "BabaYaga" then -- John Wick: dash after dash
@@ -748,7 +900,7 @@ function CrewAbilities.step(owner: Player, crew: { any }, now: number, ctx: any)
 						task.wait(T.VOLLEY_GAP)
 					end
 				end)
-				ctx.news(owner, `{member.name}: say hello to my little friend!`)
+				ctx.news(owner, `{member.name}: meet my loud friend!`)
 			end
 		elseif key == "Goldie" then -- Agent 47: a ghost, and so are you
 			local character = owner.Character
@@ -854,7 +1006,7 @@ function CrewAbilities.step(owner: Player, crew: { any }, now: number, ctx: any)
 						T.HEAT_PUSH, T.HEAT_STUN)
 					guard:Disconnect()
 				end)
-				ctx.news(owner, `{member.name}: the Dragon of Dojima.`)
+				ctx.news(owner, `{member.name}: the dragon wakes.`)
 			end
 		elseif key == "Phantom" then -- Lupin III's calling card
 			if ready and foe and foeDist <= T.CARD_RANGE then
@@ -882,8 +1034,142 @@ function CrewAbilities.step(owner: Player, crew: { any }, now: number, ctx: any)
 						dash(ai, target)
 					end
 				end)
-				ctx.news(owner, if stolen > 0 then `{member.name} left his calling card: ${stolen} lifted.`
+				ctx.news(owner, if stolen > 0 then `{member.name} left his calling card: {stolen} cash lifted.`
 					else `{member.name} left his calling card.`)
+			end
+		elseif key == "Katana" then -- the whirlwind
+			if ready and foe and foeDist <= T.SPIN_RANGE then
+				cd[key] = now + T.SPIN_EVERY
+				ai:_stopMoving()
+				ai.moveLockUntil = os.clock() + 1.2
+				play(member, ai, "CrewSpin")
+				for i, at in T.SPIN_AT do
+					task.delay(at, function()
+						if ai.destroyed then
+							return
+						end
+						sound(root, SOUND.whoosh, 0.7)
+						AnimeFX.at(root.Position, "SpinRing", BLADE_YELLOW, T.SPIN_RADIUS)
+						for _, e in hostiles(EnemyAI, ai, root.Position, T.SPIN_RADIUS) do
+							e.humanoid:TakeDamage(damageOf(ai) * T.SPIN_MULT)
+							AnimeFX.at(e.rootPart.Position, "Slash", BLADE_YELLOW, 6)
+							if i == #T.SPIN_AT then
+								knock(e, root.Position, T.SPIN_PUSH)
+								stun(e, T.SPIN_STUN)
+							end
+						end
+					end)
+				end
+				ctx.news(owner, `{member.name} crosses names off her list.`)
+			end
+		elseif key == "Chosen" then -- the bullet stop
+			if ready and foe and foeDist <= T.STOP_RANGE then
+				cd[key] = now + T.STOP_EVERY
+				ai:_stopMoving()
+				ai.moveLockUntil = os.clock() + 1.4
+				ai:_faceTowards(foe.rootPart.Position)
+				play(member, ai, "CrewStopBullets")
+				local field = Instance.new("ForceField") -- (no shot hurts him while it lasts)
+				field.Visible = false
+				field.Parent = ai.character
+				Debris:AddItem(field, T.STOP_AT + T.STOP_SECONDS)
+				task.delay(T.STOP_AT, function()
+					if ai.destroyed then
+						return
+					end
+					sound(root, SOUND.heart, 1)
+					outline(ai.character, CODE_GREEN, 0.75, T.STOP_SECONDS)
+					stoppedShots(ai, T.STOP_SECONDS, function()
+						if ai.destroyed then
+							return {}
+						end
+						local out = hostiles(EnemyAI, ai, root.Position, T.STOP_RANGE)
+						sound(root, SOUND.whoosh, 0.8)
+						return table.move(out, 1, math.min(#out, T.STOP_TARGETS), 1, {})
+					end)
+				end)
+				ctx.news(owner, `{member.name} stopped their shots.`)
+			end
+		elseif key == "Fifth" then -- the knife storm
+			if ready and foe and foeDist <= T.KNIFE_RANGE then
+				cd[key] = now + T.KNIFE_EVERY
+				ai:_faceTowards(foe.rootPart.Position)
+				play(member, ai, "CrewKnives")
+				task.delay(T.KNIFE_AT, function()
+					if ai.destroyed then
+						return
+					end
+					local near = hostiles(EnemyAI, ai, root.Position, T.KNIFE_RANGE)
+					table.sort(near, function(a, b)
+						return (a.rootPart.Position - root.Position).Magnitude < (b.rootPart.Position - root.Position).Magnitude
+					end)
+					AnimeFX.at(root.Position, "SwingArc", MASK_WHITE, 9)
+					sound(root, SOUND.whoosh, 0.9)
+					for i = 1, math.min(#near, T.KNIFE_COUNT) do
+						local e = near[i]
+						local from, to = hand(ai), e.rootPart.Position
+						tracer(from, to, MASK_WHITE)
+						task.delay((to - from).Magnitude / 200, function()
+							if up(e) and not ai.destroyed then
+								e.humanoid:TakeDamage(damageOf(ai) * T.KNIFE_MULT)
+								AnimeFX.at(e.rootPart.Position, "Slash", MASK_WHITE, 7)
+								sound(e.rootPart, SOUND.clang, 0.4)
+								stun(e, 0.8)
+							end
+						end)
+					end
+				end)
+				ctx.news(owner, `{member.name}: remember this evening.`)
+			end
+		elseif key == "Host" then -- red light
+			if ready and foe and foeDist <= T.LIGHT_RANGE then
+				cd[key] = now + T.LIGHT_EVERY
+				ai:_faceTowards(foe.rootPart.Position)
+				play(member, ai, "CrewRedLight")
+				task.delay(T.LIGHT_AT, function()
+					if ai.destroyed then
+						return
+					end
+					sound(root, SOUND.buzzer, 0.7)
+					AnimeFX.at(root.Position - Vector3.new(0, 2, 0), "RobberyStart", LIGHT_RED, T.LIGHT_RANGE * 0.4)
+					for _, e in hostiles(EnemyAI, ai, root.Position, T.LIGHT_RANGE) do
+						hold(e, T.LIGHT_SECONDS)
+						outline(e.character, LIGHT_RED, 0.5, T.LIGHT_SECONDS)
+					end
+				end)
+				ctx.news(owner, `{member.name}: red light.`)
+			end
+		elseif key == "Venom" then -- the body throw
+			if ready and foe and foeDist <= T.THROW_RANGE and not foe.rootPart.Anchored then
+				cd[key] = now + T.THROW_EVERY
+				ai:_stopMoving()
+				ai.moveLockUntil = os.clock() + 1.5
+				ai:_faceTowards(foe.rootPart.Position)
+				play(member, ai, "CrewBodyThrow")
+				bodyThrow(EnemyAI, ai, foe)
+				ctx.news(owner, `{member.name} threw one of them.`)
+			end
+		elseif key == "Bonnie" then -- hands up
+			if ready and foe and foeDist <= T.HANDS_RANGE then
+				cd[key] = now + T.HANDS_EVERY
+				ai:_faceTowards(foe.rootPart.Position)
+				play(member, ai, "CrewStickUp")
+				local ahead = flat(foe.rootPart.Position - root.Position)
+				task.delay(T.HANDS_AT, function()
+					if ai.destroyed then
+						return
+					end
+					sound(root, SOUND.clang, 0.6)
+					AnimeFX.at(root.Position + ahead.Unit * 3, "ShockCone", STICKUP_TEAL, 8)
+					for _, e in hostiles(EnemyAI, ai, root.Position, T.HANDS_RANGE) do
+						local way = flat(e.rootPart.Position - root.Position)
+						if way.Magnitude < 4 or way.Unit:Dot(ahead.Unit) > T.HANDS_CONE then
+							hold(e, T.HANDS_SECONDS, "HandsUp")
+							AnimeFX.at(e.rootPart.Position + Vector3.new(0, 2.5, 0), "Stun", STICKUP_TEAL, 4)
+						end
+					end
+				end)
+				ctx.news(owner, `{member.name}: hands up, all of you!`)
 			end
 		elseif key == "Thorn" then -- Poison Ivy's bloom
 			if ready then
@@ -981,10 +1267,16 @@ CrewAbilities.SIGNATURE = {
 	Jester = { label = "HA HA HA", colour = GAS, fx = "Smoke", bonus = 0.2, stun = 1.5 }, -- the Joker's laughing gas
 	Chemist = { label = "99.1%", colour = METH_BLUE, fx = "Flash", bonus = 0.5, stun = 1 }, -- Heisenberg's blue
 	TheDon = { label = "AN OFFER", colour = GOLD, fx = "Sparkles", bonus = 0.4, stun = 0.8 }, -- Don Corleone
-	BabaYaga = { label = "BABA YAGA", colour = Color3.fromRGB(255, 215, 0), fx = "Hit", bonus = 1 }, -- John Wick
-	BigTony = { label = "SAY HELLO", colour = Color3.fromRGB(255, 90, 40), fx = "Blast", bonus = 0.3, splash = 8 }, -- Tony
+	BabaYaga = { label = "CANDLE OUT", colour = Color3.fromRGB(255, 215, 0), fx = "Hit", bonus = 1 }, -- John Wick
+	BigTony = { label = "HELLO", colour = Color3.fromRGB(255, 90, 40), fx = "Blast", bonus = 0.3, splash = 8 }, -- Tony
 	Dragon = { label = "DRAGON", colour = DRAGON_BLUE, fx = "Hit", bonus = 0.5, push = 5 }, -- Kiryu's fists
 	Phantom = { label = "CALLING CARD", colour = CARD_WHITE, fx = "Card", bonus = 0.3, stun = 1 }, -- Lupin's Walther
+	Katana = { label = "OFF THE LIST", colour = BLADE_YELLOW, fx = "Slash", bonus = 0.5 },
+	Chosen = { label = "REWRITTEN", colour = CODE_GREEN, fx = "Flash", bonus = 0.4, stun = 0.8 },
+	Fifth = { label = "CURTAIN", colour = MASK_WHITE, fx = "Slash", bonus = 0.7 },
+	Host = { label = "ELIMINATED", colour = LIGHT_RED, fx = "Hit", bonus = 0.6 },
+	Venom = { label = "BROKEN", colour = PAIN_ORANGE, fx = "Slam", bonus = 0.5, push = 6 },
+	Bonnie = { label = "STICK UP", colour = STICKUP_TEAL, fx = "Hit", bonus = 0.4, stun = 0.8 },
 } :: { [string]: { label: string, colour: Color3, fx: string, bonus: number, stun: number?, push: number?,
 	splash: number? } }
 local sigHits: { [Model]: { [Humanoid]: number } } = setmetatable({}, { __mode = "k" }) :: any
