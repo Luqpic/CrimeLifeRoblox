@@ -14,7 +14,7 @@ Developer: "Yep" to "Should gun prices follow the runs like the cars?". Picks: *
 - [x] 1. `Gacha.Config`, `GachaService`, schema, crate page.
 - [x] 2. `Weapons.UpgradeConfig`, `WeaponUpgradeService`, weapon page.
 - [x] 3. Price attributes in `ServerStorage.Weapons`.
-- [x] 4. Unit suite, walk on PC and a small phone, save, notes, commit, push. Batch: [[70 Batches/2026-12-24 Gun Prices By Run|2026-12-24 Gun Prices By Run]]. **Next:** one rerun of `SupplyObjectSpec` in Play.
+- [x] 4. Unit suite, walk on PC and a small phone, save, notes, commit, push. Batch: [[70 Batches/2026-12-24 Gun Prices By Run|2026-12-24 Gun Prices By Run]]. **Next:** the developer's word on Claude's calls ([[Open Items]]).
 
 ## Request (2026-12-23 night): the 30 newcomers' own animation sets, a crew-member skill, all 75 into the game. DONE, saved 2026-12-24
 Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-23 Newcomer Animation Sets And Crew Skill|prompt]]. Into the game: yes, when the GUI chat is out of the main place; new abilities for the new Legendaries; go straight through.

@@ -35,7 +35,7 @@ None new.
 [[Developer Statements]]: cash behind the coin, never "$"; Edit shows the new prices too (`CrateStreetGui` 7,010, `WeaponStreetGui` 3,100); phones checked at the smallest size; nothing published; only vault skills; no subagents.
 
 ## Verified
-- **Heist suite in Play:** 792 of 795. `HazardSpec` (22) and `UITransitionsSpec` (7) are clean alone; `SupplyObjectSpec`'s countdown case left 0.05 s of room and failed on any slow frame: it waits 2 s now. **Its rerun in Play is still to do** (another chat had the Mac; Edit cannot run it, nothing moves there).
+- **Heist suite in Play:** 795 of 795 on a calmer Mac. The first run, at load 60 to 90, gave 792: `HazardSpec` and `UITransitionsSpec` were clean alone; `SupplyObjectSpec`'s countdown case left 0.05 s of room and failed on any slow frame, so it waits 2 s now (36 of 36, three times).
 - **City suite, 631 cases in a server Script in Play:** 630 pass; the miss is the known `Civilians_Test` furniture walk. `ViewmodelGrips_Test` ran out of its 5 s on the loaded Mac and passes alone. Three cases are new in `Gacha_Test`: every tag in its rarity's group, the climb (and that doubles never pay back a roll), the ten levels.
 - **The cheater** (`TycoonAbuse`, new step `guns`): a roll one dollar short, forty rolls in one frame with the cash for one, a free roll, a roll that gives nothing: nothing gained.
 - **Through the real remotes:** 25 upgrades asked in one frame stop at level 10 for exactly $3,171,600; no upgrade on a gun you do not own; no direct buy while the crates are open; twenty buys in one frame with the cash for one Rare: one gun, $28,500. A level 40 save gives the Glock 72 damage (22 + 50).
