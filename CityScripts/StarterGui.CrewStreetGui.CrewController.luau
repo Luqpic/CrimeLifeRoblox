@@ -52,6 +52,7 @@ local turn = 0 -- bumped by every open and close: an ink wipe that covers late k
 local tab = "Roster"
 local selected = 1
 local picking = false -- SWAP: the next member pressed in the roster takes the selected slot
+local holdStart: number? = nil -- FIRE held down since
 local viewKey: string? = nil -- the character in front when it is in no slot
 local line: { CrewStage.Entry } = {} -- who stands at which number (CrewStage.order)
 local asking = "" -- the open prompt: "rename", "train" or "rush"
@@ -524,6 +525,7 @@ local function workRows(key: string, members: { [string]: any }): { CrewStreet.R
 				end)
 				report(ok and done == true, if ok then why else nil)
 				if ok and done then
+					viewKey = key -- (at work they leave their place in the crew: the page stays with them)
 					refreshAll()
 				end
 			end,
@@ -621,6 +623,7 @@ close = function()
 	isOpen, staged = false, false
 	turn += 1
 	viewKey, picking = nil, false
+	holdStart = nil -- (closed with FIRE held, by an arrest: the next opening fired them, 2026-12-24)
 	ContextActionService:UnbindAction("CrewMenuBack")
 	ContextActionService:UnbindAction("CrewStageMove")
 	if GuiService.SelectedObject and GuiService.SelectedObject:IsDescendantOf(street) then
@@ -668,7 +671,6 @@ end
 
 -------------------------------------------------------------------------------------------------- wiring
 -- FIRE: held for HOLD_TO_FIRE (mouse, touch, or A on a pad); let go early and nothing happens.
-local holdStart: number? = nil
 local function hold(on: boolean)
 	if on then
 		holdStart = holdStart or os.clock()

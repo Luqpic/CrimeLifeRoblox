@@ -131,6 +131,7 @@ local steps = {
 		check("a used plate mended by going home", (st.goods.plate or 0) == 0, `on the shelf {st.goods.plate}`)
 	end,
 	bigger = function()
+		if T.state(player).run > 0 then T.reset(player) task.wait(1) end -- (the crew steps went bigger already)
 		buyAll(26)
 		C:Earn(player.UserId, 400000)
 		local ok = T.goBigger(player)
@@ -227,9 +228,165 @@ local steps = {
 		Hooks.giveWeapon = give
 		check("a roll that gives nothing gives its price and its step back", cash.Value == Config.rollPrice(n, 1) and paid() == n, `{cash.Value}, paid {paid()}`)
 	end,
+	crew = function() -- who works stays at work, and the first roll is given once (2026-12-24)
+		local R = require(SSS.Crew.RosterService)
+		local function jobs() return T.state(player).jobs end
+		local function slot1() return string.split(player:GetAttribute("CrewSlots"), ",")[1] end
+		local function body(key)
+			for _, m in workspace.Enemies:GetChildren() do
+				if m:GetAttribute("CrewOwner") == player.UserId and m:GetAttribute("CrewKey") == key then return m end
+			end
+			return nil
+		end
+		local function alone() for key in table.clone(R.roster(player)) do R.manage(player, "fire", key) end end
+		-- the free roll
+		alone()
+		T.reset(player)
+		until_(3, function() return player:GetAttribute("CrewFreeRolls") >= 1 end)
+		check("a new player's goal is the free crate", player:GetAttribute("TycoonGoal") == "roll" and player:GetAttribute("CrewFreeRolls") == 1, `{player:GetAttribute("TycoonGoal")}, {player:GetAttribute("CrewFreeRolls")} free`)
+		local ok, got = R.roll(player, 1, "Standard")
+		R.manage(player, "fire", ok and got[1].key)
+		task.wait(2)
+		check("roll the first one, fire them, hope for another free roll", ok and player:GetAttribute("CrewFreeRolls") == 0 and next(R.roster(player)) == nil, `{player:GetAttribute("CrewFreeRolls")} free, goal {player:GetAttribute("TycoonGoal")}`)
+		R.holdBack(player, false)
+		-- two at work, nobody along
+		R.adminGive(player, "Ace")
+		R.adminGive(player, "Sparky")
+		buyAll(4)
+		T.mark(player, "scrap")
+		buyAll(5)
+		T.assign(player, "PowerPress", "Ace")
+		T.assign(player, "LoaderSpot", "Sparky")
+		task.wait(2)
+		local function working(what)
+			local j = jobs()
+			check(what, j.PowerPress == "Ace" and j.LoaderSpot == "Sparky" and slot1() == "" and not body("Ace") and not body("Sparky"),
+				`press {j.PowerPress}, loader {j.LoaderSpot}, slot 1 "{slot1()}", out {body("Ace")} {body("Sparky")}`)
+		end
+		check("the ride takes nobody along by itself", player:GetAttribute("TycoonGoal") == "ride" and player:GetAttribute("CrewGuest") == nil, `{player:GetAttribute("TycoonGoal")}, guest {player:GetAttribute("CrewGuest")}`)
+		working("put to work, they stay there")
+		local st = T.state(player)
+		st.loaded = false -- (a rejoin: the crew loads before the tycoon)
+		R.refresh(player)
+		st.loaded = true
+		R.refresh(player)
+		task.wait(1)
+		working("after a rejoin they are still there")
+		-- training
+		C:Earn(player.UserId, 1e6)
+		local trains, why = R.manage(player, "train", "Ace")
+		task.wait(1)
+		check("training does not put a worker beside the player", trains and slot1() == "", `{why}, slot 1 "{slot1()}"`)
+		R.manage(player, "rush")
+		task.wait(1.5)
+		working("back from training, back at the post")
+		-- the one on loan, and COME WITH ME beside them
+		R.setGuest(player, "BabaYaga", 10)
+		until_(4, function() return body("BabaYaga") end)
+		T.bring(player, "PowerPress")
+		until_(4, function() return body("Ace") end)
+		check("COME WITH ME while a Legendary is on loan", body("Ace") and body("BabaYaga") and jobs().PowerPress ~= "Ace", `Ace {body("Ace")}, on loan {body("BabaYaga")}`)
+		T.assign(player, "PowerPress", "Ace")
+		R.setGuest(player, nil)
+		task.wait(2)
+		working("back to work, the loan over")
+		-- Go Bigger
+		buyAll(26)
+		C:Earn(player.UserId, 400000)
+		local before = table.clone(jobs())
+		T.goBigger(player)
+		task.wait(3.5)
+		check("Go Bigger: the workers wait for their posts", slot1() == "" and next(jobs()) == nil, `slot 1 "{slot1()}"`)
+		buyAll(8)
+		task.wait(1)
+		check("and take the same ones again", jobs().PowerPress == before.PowerPress and jobs().LoaderSpot == before.LoaderSpot, `press {jobs().PowerPress}, loader {jobs().LoaderSpot}`)
+	end,
+	mates = function() -- the crew beside the player: orders before registers, the bag on a new body, the pick-up (2026-12-24)
+		local R = require(SSS.Crew.RosterService)
+		local Crew = require(SSS.Crew.CrewService)
+		local Robbery = require(SSS.Crew.CrewRobbery)
+		local Tactics = require(SSS.Crew.CrewTactics)
+		local Bags = require(SSS.Heist.Services.CrewBags)
+		local Revive = require(SSS.Crew.PlayerRevive)
+		for key in table.clone(R.roster(player)) do R.manage(player, "fire", key) end
+		go(plan(252, 1, 7))
+		R.adminGive(player, "Ace")
+		for id, key in table.clone(T.state(player).jobs) do if key == "Ace" then T.bring(player, id) end end -- (an empty post took them)
+		R.refresh(player)
+		local function mate() local m = (Crew.crews[player] or {})[1] return m and m.ai and not m.ai.destroyed and m or nil end
+		until_(6, mate)
+		local m = mate()
+		if not m then return check("a crew member beside the player", false, player:GetAttribute("CrewSlots")) end
+		local function job() return { object = {}, phase = "rob", untilAt = os.clock() + 99 } end
+		m.rob = job()
+		Tactics.ordersOf(player).hold = root().Position
+		check("HOLD goes before the register", Robbery.step(m, m.ai, os.clock()) == false and m.rob == nil, tostring(m.rob))
+		Tactics.ordersOf(player).hold = nil
+		m.rob = job()
+		Tactics.ordersOf(player).regroupUntil = os.clock() + 5
+		check("REGROUP goes before the register", Robbery.step(m, m.ai, os.clock()) == false and m.rob == nil, tostring(m.rob))
+		Tactics.ordersOf(player).regroupUntil = nil
+		-- a new weapon is a new body: the bag stays
+		local bank = { GetState = function() return "Active" end, GetRunId = function() return 1 end, IsParticipant = function() return true end,
+			GetDuffelCap = function() return 4000 end, GetBaseDuffelCap = function() return 1000 end }
+		Bags.add(player, bank, 1, 300)
+		local had, was = Bags.bag(player, 1), m.ai.character
+		m.spawnedGear = "something else"
+		R.refresh(player)
+		until_(4, function() return mate() and mate().ai.character ~= was end)
+		check("another weapon in the hand, the bag still on the back", had > 0 and mate() and mate().ai.character ~= was and Bags.bag(player, 1) == had, `{had} then {Bags.bag(player, 1)}`)
+		Bags.take(player, 1)
+		-- downed out in the street (the plot's shield lets nobody fall at home), the crew behind a wall
+		away()
+		until_(5, function() return not player.Character:FindFirstChildOfClass("ForceField") end)
+		task.wait(0.5)
+		m = mate()
+		local here = root().Position
+		local wall = Instance.new("Part")
+		wall.Name, wall.Anchored, wall.Size = "AbuseWall", true, Vector3.new(44, 16, 2)
+		wall.Position = here + Vector3.new(0, 2, 12)
+		wall.Parent = workspace
+		task.wait(1) -- (the paths know it)
+		m.ai.character:PivotTo(CFrame.new(here + Vector3.new(0, 1, 24)))
+		m.rob = job()
+		local human = player.Character:FindFirstChildOfClass("Humanoid")
+		human:TakeDamage(Revive.absorb(human, human.Health + 50))
+		task.wait(0.3)
+		local t0, down, widest = os.clock(), Revive.isDowned(player), 0
+		until_(19, function()
+			local a = mate()
+			if a then widest = math.max(widest, math.abs(a.ai.rootPart.Position.X - here.X)) end
+			return not Revive.isDowned(player)
+		end)
+		wall:Destroy()
+		check("picked up from behind a wall, no register emptied on the way", down and human.Health > 1 and mate() and mate().rob == nil,
+			`downed {down}, up after {math.floor((os.clock() - t0) * 10) / 10} s, health {math.floor(human.Health)}, went {math.floor(widest)} studs round`)
+	end,
+	abort = function() -- walked out of the first robbery, then died somewhere else: the opening goes on (2026-12-24)
+		local function dieAndCome()
+			player.Character:FindFirstChildOfClass("Humanoid").Health = 0
+			task.wait(1)
+			local goal = player:GetAttribute("TycoonGoal")
+			until_(20, function() return root() ~= nil and player.Character:FindFirstChildOfClass("Humanoid").Health > 0 end)
+			task.wait(1)
+			return goal
+		end
+		T.reset(player)
+		task.wait(0.5)
+		for _, mark in { "crate", "mate", "scrap", "car" } do T.mark(player, mark) end
+		buyAll(require(RS.Tycoon.Opening).ROBBERY_AT)
+		local begun = until_(3, function() return player:GetAttribute("TycoonGoal") == "robbery" end)
+		HE.fire("started", "Bank", player)
+		player:SetAttribute("InHeist", "Bank")
+		task.wait(1.5)
+		player:SetAttribute("InHeist", nil)
+		task.wait(1.5)
+		local after = dieAndCome()
+		check("walked out of the robbery, died in the street", begun and after == "robbery", `begun {begun}, goal {after}`)
+	end,
 }
 workspace:SetAttribute("Abuse", "running")
-for name in string.gmatch(workspace:GetAttribute("AbuseSteps") or "split xp arrest death tip goods bigger bigger2 plotless blocked shield numbers guns", "%S+") do
+for name in string.gmatch(workspace:GetAttribute("AbuseSteps") or "split xp arrest death tip goods bigger bigger2 plotless blocked shield numbers guns crew mates abort", "%S+") do
 	local ok, err = pcall(steps[name])
 	if not ok then check(name, false, "error " .. tostring(err)) end
 end

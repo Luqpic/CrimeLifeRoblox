@@ -309,3 +309,13 @@ With `TextWrapped`, a word wider than the box is split across lines: the admin C
 - **When Roblox's own top bar fails to load** (a script timeout on an overloaded Mac), the GUI inset is 0 for that session: injected clicks land 58 px lower than usual and look like dead buttons. Check `GuiService:GetGuiInset()` before calling a button broken. [[Studio MCP Gotchas]]
 - **Luckiest Guy has no small letters:** they draw as small capitals of odd heights. Run display words through `string.upper`.
 - **A hero lit by the city's clock** is burnt out at noon and black at dusk. Menus hold `DayNight`'s `STUDIO` look. [[World Look and Lighting]]
+
+## A scaled page with a smallest text size overlaps itself on phones (2026-12-24)
+- **Symptom:** the crate's reveal card had five lines on top of each other, and a 22 px button.
+- **Cause:** the page scales to about 0.4 on a 338 px high screen while words keep their smallest readable size.
+- **Fix:** a layout of its own under 500 px height (`CrateController.PHONE_REVEAL`). [[70 Batches/2026-12-24 Crew Stays At Work And First Roll|2026-12-24 Crew Stays At Work And First Roll]]
+
+## A full-screen cover needs `Active` (2026-12-24)
+- **Symptom:** a tap on the loading screen pressed a button loaded behind it.
+- **Cause:** a Frame lets input through unless `Active = true`, whatever its `DisplayOrder`.
+- **Fix:** `Active = true` on the backdrop. [[70 Batches/2026-12-24 Crew Stays At Work And First Roll|2026-12-24 Crew Stays At Work And First Roll]]

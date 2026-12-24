@@ -316,12 +316,13 @@ local function cinemaGui(show: boolean)
 		b.Parent = bottom
 		Kit.skin(b, "PillNavy", { always = true })
 		Kit.text(b)
-		b.Activated:Connect(function()
-			skipped = true
-		end)
+		b.Activated:Connect(CrateStage.skip)
 		skip = b
 	end
 	(skip :: TextButton).Visible = show
+end
+function CrateStage.skip()
+	skipped = true
 end
 local function hideSkip()
 	local skip = CinematicBars.bottom():FindFirstChild("Skip")

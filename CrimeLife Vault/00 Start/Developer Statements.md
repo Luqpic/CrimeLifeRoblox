@@ -1,7 +1,7 @@
 ---
 type: reference
 tags: [start, developer, rules, statements]
-updated: 2026-12-23
+updated: 2026-12-24
 sources: ["90 Reference/Original Prompts/Tycoon/ (all 12 prompts, 2026-11-14 to 2026-11-30)", "80 Decisions/ (all nine decision notes)", "10 Rules/ (the quotes each rule cites)", "~/.claude/projects/-Users-luqpic-Documents-Roblox/memory/ (CrimeLife-relevant entries)"]
 ---
 
@@ -462,3 +462,7 @@ Related: [[Start Here]] · [[Rules MOC]] · [[Decisions MOC]] · [[Design and As
 
 ## Gun prices (2026-12-24)
 - "Yep" (gun prices follow the runs like the cars). Pickers: "Crate climbs too"; "10 levels, by run". Whatever cash buys keeps its weight in every run of the tycoon, and nothing bought with cash grows without end. [[70 Batches/2026-12-24 Gun Prices By Run|2026-12-24 Gun Prices By Run]]
+
+## Crew at work, the first roll (2026-12-24)
+- "the crew member doesn't stay in place when I ask him to work". An order holds until the player gives another one: through a rejoin, training, a loan and Go Bigger.
+- "better give the player to roll his crew character in the begining instead of automatically giving him a character without that roll". What a player gets first, they open themselves. Pickers: "Right at the start"; "The crate's real odds". [[70 Batches/2026-12-24 Crew Stays At Work And First Roll|2026-12-24 Crew Stays At Work And First Roll]]

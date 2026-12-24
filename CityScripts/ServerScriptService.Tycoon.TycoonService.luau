@@ -29,6 +29,7 @@ type Set = { [string]: boolean }
 export type State = {
 	owned: Set,
 	jobs: { [string]: string },
+	was: { [string]: string }, -- who worked where before a Go Bigger, until that post stands again
 	marks: Set,
 	goods: { [string]: number }, -- on the shelves (Tycoon.Goods)
 	kit: { [string]: number }, -- out with the player; saved as if it lay on the shelves ...
@@ -61,7 +62,7 @@ TycoonService.loaded = loaded -- (player)
 TycoonService.wentBigger = wentBigger -- (player, run)
 
 local function blank(): State
-	return { owned = {}, jobs = {}, marks = {}, goods = {}, kit = {}, opened = {}, run = 0, box = 0, offline = 0, hotUntil = 0, handUntil = 0, fraction = 0,
+	return { owned = {}, jobs = {}, was = {}, marks = {}, goods = {}, kit = {}, opened = {}, run = 0, box = 0, offline = 0, hotUntil = 0, handUntil = 0, fraction = 0,
 		home = false, loaded = false }
 end
 
@@ -124,6 +125,11 @@ function TycoonService._restore(saved: any, roster: { [string]: any }): State
 	for id, key in (if typeof(saved.jobs) == "table" then saved.jobs else {}) :: any do
 		if state.owned[id] and Catalog.byId[id].post and typeof(key) == "string" and roster[key] then
 			state.jobs[id] = key
+		end
+	end
+	for id, key in (if typeof(saved.was) == "table" then saved.was else {}) :: any do
+		if not state.owned[id] and Catalog.byId[id] and Catalog.byId[id].post and typeof(key) == "string" and roster[key] then
+			state.was[id] = key
 		end
 	end
 	for name, has in (if typeof(saved.marks) == "table" then saved.marks else {}) :: any do
@@ -204,7 +210,7 @@ local function save(player: Player, state: State)
 		return
 	end
 	ProfileGateway.mirror(player, function(profile)
-		profile.Data.tycoon = { owned = table.clone(state.owned), jobs = table.clone(state.jobs), marks = table.clone(state.marks),
+		profile.Data.tycoon = { owned = table.clone(state.owned), jobs = table.clone(state.jobs), was = table.clone(state.was), marks = table.clone(state.marks),
 			goods = Goods.total(state.goods, state.kit, state.opened), run = state.run, box = math.floor(state.box),
 			loan = state.loan and math.floor(state.loan), left = os.time() }
 	end)
@@ -280,12 +286,28 @@ end
 RosterService.staff = function(player, roster, slots, trainKey)
 	local state = states[player]
 	if not (state and state.loaded) then
-		return {}
+		return if typeof(player) == "Instance" then nil else {} -- (nil: ask again once the save is here)
+	end
+	-- (a post bought again goes to whoever had it before the Go Bigger)
+	for id, key in state.was do
+		if state.owned[id] or not roster[key] then
+			state.was[id] = nil
+			local busy = state.jobs[id] ~= nil
+			for _, who in state.jobs do
+				busy = busy or who == key
+			end
+			if not busy then
+				state.jobs[id] = key
+			end
+		end
 	end
 	state.jobs = TycoonService._staff(state.owned, state.jobs, roster, slots, trainKey)
-	local atWork = {}
-	for _, key in state.jobs do
-		atWork[key] = true
+	-- who does not come along by themselves: at a post, waiting for theirs to stand again, or away training
+	local atWork = { [trainKey] = true }
+	for _, set in { state.jobs, state.was } do
+		for _, key in set do
+			atWork[key] = true
+		end
 	end
 	task.defer(function()
 		if states[player] == state then
@@ -331,6 +353,10 @@ function TycoonService.bring(player: Player, id: unknown): (boolean, string)
 	local slot, other = RosterService.place(player)
 	if not slot then
 		return false, "No place with you is open yet."
+	end
+	local spot = PlotBuild.spot(TycoonService.plot(player), post)
+	if spot then
+		RosterService.land(player, key, spot.Position) -- (they come from their machine)
 	end
 	local ok, why = RosterService.manage(player, "swap", slot, key)
 	if not ok then
@@ -404,6 +430,7 @@ function TycoonService.goBigger(player: Player): (boolean, string)
 	end
 	CurrencyService:Spend(player.UserId, CurrencyService:Get(player.UserId))
 	state.run += 1
+	state.was = table.clone(state.jobs) -- (they wait for their post; they all came along and left the new ones empty)
 	state.owned, state.jobs, state.goods, state.kit, state.opened = {}, {}, {}, {}, {}
 	state.box, state.offline, state.hotUntil, state.fraction = 0, 0, 0, 0
 	save(player, state)

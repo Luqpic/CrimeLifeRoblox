@@ -1,13 +1,23 @@
 ---
 type: decision
 tags: [decision, tycoon, merge, crimelife-tycoon]
-updated: 2026-12-23
+updated: 2026-12-24
 sources: ["[[2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]", ".superpowers/sdd/2026-11-17-known-issues-pass/progress.md", ".superpowers/sdd/2026-11-17-police-and-wanted/progress.md", "CrimeLifeRoblox/docs/superpowers/specs/2026-11-17-police-and-wanted-design.md", ".superpowers/sdd/2026-11-16-robbery-systems-into-city/progress.md", "CrimeLifeRoblox/CityMerge/phase3/classification.md", ".superpowers/sdd/2026-11-15-fps-systems-into-city/progress.md", "The developer's request and answers in the 2026-11-14 planning session", "CrimeLife Vault/90 Reference/Tycoon Market Research 2026-11.md", "CrimeLife Vault/90 Reference/Four Places Survey 2026-11-14.md"]
 ---
 
 # CrimeLife Tycoon Decisions
 
 The product calls for **CrimeLife Tycoon**: the game made by merging FPS System, Robbery System and the tycoon building into Crimelife City. Evidence: [[Tycoon Market Research 2026-11]] and [[Four Places Survey 2026-11-14]]. The design is `docs/superpowers/specs/2026-11-14-crimelife-tycoon-design.md`, approved by the developer on 2026-11-14 ("Approve design"). Build plans are written one phase at a time in `docs/superpowers/plans/`.
+
+## 2026-12-24, midday: crew stays at work, the first member is rolled
+[[70 Batches/2026-12-24 Crew Stays At Work And First Roll|2026-12-24 Crew Stays At Work And First Roll]]. Systems: [[Tycoon]], [[Crew]].
+- **Picked by the developer:** the first roll comes **right at the start**, at **the crate's real odds** (replaces "any Common" of 2026-12-23).
+- **Claude's calls, to confirm:**
+  - *The car trip takes no worker:* whoever walks along comes, otherwise the player drives alone.
+  - *One free first roll:* fire them, and the next one costs like any other.
+  - *Go Bigger keeps the jobs:* a post bought again goes to whoever had it.
+  - *A reviver who cannot reach you in 5 s is put beside you.*
+  - *A new weapon keeps the bag* on the member's back.
 
 ## 2026-12-24: gun prices follow the runs
 [[70 Batches/2026-12-24 Gun Prices By Run|2026-12-24 Gun Prices By Run]]. Systems: [[Weapon Shop and Upgrades]], [[Economy and Cash]].

@@ -1,18 +1,22 @@
 --!strict
 -- The people of the tycoons, drawn on each screen (2026-12-23): the crew at their posts (the plot's Jobs), a dark "?" where
--- nobody stands, three regulars on the stools, and the first recruit arriving by cab after the second buy. All copies are local and
+-- nobody stands, three regulars on the stools, and the first recruit arriving by cab. Whoever is put to work walks to the
+-- post from where they were last seen (2026-12-24). All copies are local and
 -- never collide: the server only knows who works where. The nearest SHOWN, none beyond RANGE.
+local PathfindingService = game:GetService("PathfindingService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local Kit = require(ReplicatedStorage:WaitForChild("UI"):WaitForChild("Kit"))
+local Panels = require(ReplicatedStorage.UI:WaitForChild("Panels"))
 local SoundIds = require(ReplicatedStorage.UI:WaitForChild("SoundIds")) :: any
 local Clips = require(ReplicatedStorage:WaitForChild("Combat"):WaitForChild("Clips")) :: any
 local Crew = ReplicatedStorage:WaitForChild("Crew")
 local CrewConfig = require(Crew:WaitForChild("Config")) :: any
 local Portrait = require(Crew:WaitForChild("Portrait"))
 local Catalog = require(ReplicatedStorage:WaitForChild("Tycoon"):WaitForChild("Catalog"))
+local Opening = require(ReplicatedStorage.Tycoon:WaitForChild("Opening"))
 local Shop = require(ReplicatedStorage.Tycoon:WaitForChild("Shop"))
 local Remotes = ReplicatedStorage.Tycoon:WaitForChild("Remotes")
 local Vehicles = ReplicatedStorage:WaitForChild("Vehicles")
@@ -38,9 +42,11 @@ local folder = Instance.new("Folder")
 folder.Name = "TycoonPeople"
 folder.Parent = workspace
 
-type Actor = { key: string, model: Model, tag: BillboardGui?, at: Vector3, tick: (() -> ())? }
+type Actor = { key: string, owner: number, model: Model, tag: BillboardGui?, at: Vector3, tick: (() -> ())? }
 local actors: { [string]: Actor } = {} -- "<plot>/<post>"
 local arriving: { [string]: boolean } = {} -- plots whose first recruit is on the way
+-- "<owner>/<key>": where a crew member was seen last, walking with their owner or at a post
+local seen: { [string]: { at: Vector3, t: number } } = {}
 
 local function load(model: Model, id: string, priority: Enum.AnimationPriority): AnimationTrack?
 	local humanoid = model:FindFirstChildOfClass("Humanoid")
@@ -214,6 +220,64 @@ local function dressPost(model: Model, post: string, work: AnimationTrack?): (()
 	return nil
 end
 
+-- How they walk: their own calm walk, a little faster than it was made for.
+local function strideOf(model: Model, key: string): AnimationTrack?
+	local _, walkId, _ = CrewConfig.motion(key)
+	return load(model, "rbxassetid://" .. tostring(CrewConfig.CALM_WALK[key] or walkId), Enum.AnimationPriority.Movement)
+end
+
+-- `model` along `points` (feet) at `pace` studs a second; false when it was taken away on the way.
+local function walkAlong(model: Model, lift: CFrame, points: { Vector3 }, pace: number): boolean
+	local facing: CFrame? = nil
+	for i = 1, #points - 1 do
+		local from, to = points[i], points[i + 1]
+		local flat = Vector3.new(to.X - from.X, 0, to.Z - from.Z)
+		if flat.Magnitude < 0.05 then
+			continue
+		end
+		local seconds = (to - from).Magnitude / pace
+		local new = CFrame.lookAlong(Vector3.zero, flat.Unit)
+		local old = facing or new
+		facing = new
+		local t0 = os.clock()
+		while true do
+			if not model.Parent then
+				return false
+			end
+			local t = math.min((os.clock() - t0) / seconds, 1)
+			model:PivotTo(CFrame.new(from:Lerp(to, t)) * old:Lerp(new, math.min(t * seconds / 0.2, 1)).Rotation * lift)
+			if t >= 1 then
+				break
+			end
+			RunService.Heartbeat:Wait()
+		end
+	end
+	return true
+end
+
+-- The way round the machines to a post, feet on the ground; nil: too near, too far, or no way there.
+local function wayTo(from: Vector3, to: Vector3): { Vector3 }?
+	local d = (from - to).Magnitude
+	if d < 5 or d > 160 then
+		return nil
+	end
+	local path = PathfindingService:CreatePath({ AgentRadius = 1.5, AgentHeight = 5, AgentCanJump = false, WaypointSpacing = 8 })
+	local ok = pcall(path.ComputeAsync, path, from, to)
+	if not ok or path.Status ~= Enum.PathStatus.Success then
+		return nil
+	end
+	-- (a path's points hover about a stud over the floor)
+	local params = RaycastParams.new()
+	params.FilterDescendantsInstances = { folder, workspace:FindFirstChild("Enemies") or folder }
+	local points = {}
+	for _, point in path:GetWaypoints() do
+		local floor = workspace:Raycast(point.Position + Vector3.new(0, 0.5, 0), Vector3.new(0, -4, 0), params)
+		table.insert(points, if floor then floor.Position else point.Position)
+	end
+	table.insert(points, to)
+	return points
+end
+
 type Wish = { id: string, key: string, post: string, cf: CFrame, d: number, owner: number }
 
 local function stand(wish: Wish): Actor?
@@ -237,7 +301,7 @@ local function stand(wish: Wish): Actor?
 			look:Play(0)
 			look.TimePosition = math.random() * 3
 		end
-		return { key = wish.key, model = model, at = wish.cf.Position }
+		return { key = wish.key, owner = wish.owner, model = model, at = wish.cf.Position }
 	end
 	local empty = wish.key == "?"
 	local look = Portrait.look(if empty then "Rookie" else wish.key)
@@ -255,7 +319,10 @@ local function stand(wish: Wish): Actor?
 		model:SetAttribute("CrewOwner", wish.owner)
 	end
 	local place = POST[wish.post]
-	model:PivotTo(wish.cf * CFrame.new(place.right, -0.5, -place.ahead) * lift)
+	local feet = wish.cf * CFrame.new(place.right, -0.5, -place.ahead)
+	local last = seen[wish.owner .. "/" .. wish.key]
+	local from = last and os.clock() - last.t < 2.5 and last.at
+	model:PivotTo(if from then CFrame.new(from) * feet.Rotation else feet * lift)
 	model.Parent = folder
 	local idle = CrewConfig.idleAnimation(if empty then "Rookie" else wish.key)
 	local rest = idle and load(model, idle, Enum.AnimationPriority.Idle)
@@ -263,18 +330,46 @@ local function stand(wish: Wish): Actor?
 		rest:Play(0)
 	end
 	local buy = Catalog.byId[wish.post]
-	local tag, tick
+	local actor: Actor = { key = wish.key, owner = wish.owner, model = model, at = wish.cf.Position }
 	if empty then
-		tag = plate(model, `? {string.upper(buy.job or "WORKER")} NEEDED`, 1.6, 32, Color3.fromRGB(90, 60, 20))
+		actor.tag = plate(model, `? {string.upper(buy.job or "WORKER")} NEEDED`, 1.6, 32, Color3.fromRGB(90, 60, 20))
 	else
-		local work = load(model, Clips.ids[place.clip], Enum.AnimationPriority.Action)
-		if work then
-			work:Play(0.2)
+		local function begin()
+			local work = load(model, Clips.ids[place.clip], Enum.AnimationPriority.Action)
+			if work then
+				work:Play(0.2)
+			end
+			actor.tick = dressPost(model, wish.post, work)
 		end
-		tick = dressPost(model, wish.post, work)
-		tag = plate(model, `{string.upper(CrewConfig.byKey[wish.key].name)}  {string.upper(buy.job or "")}`, 1.6, 32, Color3.fromRGB(26, 32, 70))
+		if from then
+			task.spawn(function()
+				local points = wayTo(from, feet.Position)
+				if points and model.Parent then
+					local walk = strideOf(model, wish.key)
+					if walk then
+						walk:Play(0.15)
+						walk:AdjustSpeed(1.25)
+					end
+					local length = 0
+					for i = 2, #points do
+						length += (points[i] - points[i - 1]).Magnitude
+					end
+					walkAlong(model, lift, points, math.max(14, length / 5)) -- (five seconds at most: the machine runs already)
+					if walk then
+						walk:Stop(0.2)
+					end
+				end
+				if model.Parent then
+					model:PivotTo(feet * lift)
+					begin()
+				end
+			end)
+		else
+			begin()
+		end
+		actor.tag = plate(model, `{string.upper(CrewConfig.byKey[wish.key].name)}  {string.upper(buy.job or "")}`, 1.6, 32, Color3.fromRGB(26, 32, 70))
 	end
-	return { key = wish.key, model = model, tag = tag, at = wish.cf.Position, tick = tick }
+	return actor
 end
 RunService.Heartbeat:Connect(function()
 	for _, actor in actors do
@@ -290,6 +385,18 @@ local function refresh()
 		return
 	end
 	local eye = camera.CFrame.Position
+	local now = os.clock()
+	for _, body in (workspace:FindFirstChild("Enemies") or folder):GetChildren() do
+		local owner, key = body:GetAttribute("CrewOwner"), body:GetAttribute("CrewKey")
+		if owner and key and body:IsA("Model") then
+			seen[owner .. "/" .. key] = { at = body:GetPivot().Position, t = now }
+		end
+	end
+	for _, actor in actors do
+		if actor.key ~= "?" and actor.key ~= "guest" and actor.model.Parent then
+			seen[actor.owner .. "/" .. actor.key] = { at = actor.model:GetPivot().Position, t = now }
+		end
+	end
 	local wishes: { Wish } = {}
 	for _, plot in tycoons:GetChildren() do
 		local purchases = plot:FindFirstChild("Purchases")
@@ -297,8 +404,6 @@ local function refresh()
 			continue
 		end
 		local jobs = Shop.read(plot, "Jobs")
-		local owner = Players:GetPlayerByUserId(tonumber(plot:GetAttribute("Owner")) or 0)
-		local guest = owner and owner:GetAttribute("CrewGuest")
 		local function want(post: string, spotName: string, key: string)
 			local spot = (purchases :: Instance):FindFirstChild(if key == "guest" then "Stools" else post)
 			local at = spot and spot:FindFirstChild(spotName)
@@ -314,8 +419,8 @@ local function refresh()
 			if type(key) ~= "string" or not CrewConfig.byKey[key] then
 				key = "?"
 			end
-			-- (out with the player, or still in the cab: his post waits without a "?")
-			if key ~= "?" and key == guest or (post == "PowerPress" and arriving[plot.Name]) then
+			-- (still in the cab: the press waits without a "?")
+			if post == "PowerPress" and arriving[plot.Name] then
 				continue
 			end
 			want(post, "Spot_1", key)
@@ -379,7 +484,8 @@ local function lanePath(gate: Vector3, turn: Vector3, stop: Vector3): ((number) 
 	end, whole
 end
 
-local function entrance(plot: Instance, key: string)
+-- `atPress`: they go straight to work, else they wait by the car until their own body takes over (CrewService puts it there).
+local function entrance(plot: Instance, key: string, atPress: boolean)
 	local frame = plot:GetAttribute("Frame")
 	local markers = ReplicatedStorage.TycoonGhosts:FindFirstChild("Markers")
 	local cab = Vehicles.Cars:FindFirstChild("Cab")
@@ -475,15 +581,19 @@ local function entrance(plot: Instance, key: string)
 			RunService.Heartbeat:Wait()
 		end
 	end
-	run(3.9, function(t) return 1 - (1 - t) ^ 1.7 end)
+	run(Opening.DRIVE_IN, function(t) return 1 - (1 - t) ^ 1.7 end)
 
 	-- out of the back left door, round the wreck, to the press
 	out = true
 	for _, track in (mate:FindFirstChildOfClass("Humanoid") :: any).Animator:GetPlayingAnimationTracks() do
 		track:Stop(0.2)
 	end
-	local _, walkId, _ = CrewConfig.motion(key)
-	local walk = load(mate, "rbxassetid://" .. tostring(CrewConfig.CALM_WALK[key] or walkId), Enum.AnimationPriority.Movement)
+	local walk = strideOf(mate, key)
+	local idle = CrewConfig.idleAnimation(key)
+	local rest = idle and load(mate, idle, Enum.AnimationPriority.Idle)
+	if rest then
+		rest:Play(0.2)
+	end
 	if walk then
 		walk:Play(0.15)
 		walk:AdjustSpeed(1.35)
@@ -496,7 +606,11 @@ local function entrance(plot: Instance, key: string)
 	local function plan(x: number, z: number): Vector3
 		return (frame * CFrame.new(x - 180.5, 0.3, z - 150)).Position
 	end
-	local route = { plan(272, 25.5), plan(264, 32.8), plan(247, 34), plan(243.5, 43) }
+	local route = { (frame * CFrame.new(Opening.OUT)).Position, (frame * CFrame.new(Opening.DROP)).Position }
+	if atPress then
+		table.insert(route, plan(247, 34))
+		table.insert(route, plan(243.5, 43))
+	end
 	task.spawn(function()
 		task.wait(0.7)
 		run(4.2, function(t) return 1 - smooth(t) end)
@@ -506,20 +620,25 @@ local function entrance(plot: Instance, key: string)
 			driver:Destroy()
 		end
 	end)
-	for i = 1, #route - 1 do
-		local from, to = route[i], route[i + 1]
-		local seconds = (to - from).Magnitude / 15
-		local t0 = os.clock()
-		local facing = CFrame.lookAlong(Vector3.zero, (to - from).Unit)
-		local before = if i == 1 then facing else CFrame.lookAlong(Vector3.zero, (from - route[i - 1]).Unit)
-		while true do
-			local t = math.min((os.clock() - t0) / seconds, 1)
-			mate:PivotTo(CFrame.new(from:Lerp(to, t)) * before:Lerp(facing, math.min(t * seconds / 0.2, 1)).Rotation * lift)
-			if t >= 1 then
-				break
-			end
-			RunService.Heartbeat:Wait()
+	walkAlong(mate, lift, route, Opening.PACE)
+	if not atPress then
+		if walk then
+			walk:Stop(0.2)
 		end
+		local owner, by = plot:GetAttribute("Owner"), os.clock() + 4
+		local function here(): boolean
+			for _, body in (workspace:FindFirstChild("Enemies") or folder):GetChildren() do
+				if body:GetAttribute("CrewKey") == key and body:GetAttribute("CrewOwner") == owner and body:FindFirstChild("Head") then
+					return true
+				end
+			end
+			return false
+		end
+		while not here() and os.clock() < by do
+			task.wait()
+		end
+		mate:Destroy()
+		return
 	end
 	arriving[plot.Name] = nil
 	refresh()
@@ -534,12 +653,23 @@ local function entrance(plot: Instance, key: string)
 		end)
 	end
 end
-Remotes.Beat.OnClientEvent:Connect(function(kind: string, name: string, key: string)
-	if kind == "mate" then
+Remotes.Beat.OnClientEvent:Connect(function(kind: string, name: string, key: string, atPress: boolean)
+	if kind == "rolled" then
+		-- the first recruit came out of the crate: the cab may come once the player is back in the street to see it
+		local plot = Shop.plot()
+		if plot then
+			arriving[plot.Name] = true
+		end
+		while Panels.current() == "Crates" do
+			task.wait(0.1)
+		end
+		task.wait(0.9) -- (the ink wipe)
+		Remotes:WaitForChild("Arrive"):FireServer()
+	elseif kind == "mate" then
 		local plot = tycoons:FindFirstChild(name)
 		if plot then
 			arriving[name] = true
-			local ok, err = pcall(entrance, plot, key)
+			local ok, err = pcall(entrance, plot, key, atPress)
 			arriving[name] = nil
 			if not ok then
 				warn("[Tycoon] entrance: " .. tostring(err))

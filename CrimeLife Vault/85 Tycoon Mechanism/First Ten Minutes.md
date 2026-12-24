@@ -1,13 +1,15 @@
 ---
 type: reference
 tags: [tycoon, plan, onboarding, mobile, tycoon-mechanism]
-updated: 2026-12-22
+updated: 2026-12-24
 sources: ["[[Tycoon Plan]]", "[[Top 10 Tycoon Study 2026-12]]", "CrimeLifeRoblox/tools/tycoon/pacing.py"]
 ---
 
 # First Ten Minutes
 
 The opening of the tycoon, beat by beat. Part of [[Tycoon Plan]]. Approved 2026-12-22; times come from the pacing model and still need real players.
+
+**Changed 2026-12-24 by the developer:** the first member is **rolled at 0:00** from a free recruit crate at the crate's real odds, not given at 1:15. A cab brings them, they walk along and take the press once it is bought. Read "Ryder" below as whoever was rolled; nobody leaves a post for the car trip. [[70 Batches/2026-12-24 Crew Stays At Work And First Roll|2026-12-24 Crew Stays At Work And First Roll]]
 
 **Rules:** control from the first frame. One goal on screen at a time. No text box that has to be closed. Everything works with one thumb.
 

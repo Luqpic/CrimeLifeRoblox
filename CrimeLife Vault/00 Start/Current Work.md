@@ -9,6 +9,13 @@ sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs 
 
 **Read this first after a context compaction.** It holds the request in progress, every answer the developer gave, what is done and what is next. Update it after each step. When a part is finished, it moves to a batch note in `70 Batches/` and the line here says so.
 
+## Request (2026-12-24, midday): the crew stays at work, the first member is rolled by the player, an agent hunts for bugs. DONE
+Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-24 Crew Stays At Work And First Roll|prompt]]. Roll **right at the start**, with **the crate's real odds**; one agent reads the code for more bugs (developer asked for it). Seen live: Twist had the Loader job and was the "ride" goal's guest in slot 1, so he walked along and his post stood empty.
+- [x] 1. A job wins over the opening's guest; nobody leaves a post unless told to (COME WITH ME).
+- [x] 2. The first roll: goal "roll", the free recruit crate, the cab, walks along, takes the press.
+- [x] 3. The agent's findings: check each, fix the real ones.
+- [x] 4. Unit suite, heist suite, cheater, walk from the first second on PC and a small phone, save, notes, commit, push. Batch: [[70 Batches/2026-12-24 Crew Stays At Work And First Roll|2026-12-24 Crew Stays At Work And First Roll]]. **Next:** the developer plays it as a new player ([[Open Items]]).
+
 ## Request (2026-12-24): gun prices follow the runs, like the cars. DONE
 Developer: "Yep" to "Should gun prices follow the runs like the cars?". Picks: **"Crate climbs too"** ($300, then 20 % more for each roll paid, like the recruit crate; price tags up by rarity: Common and Rare run 1, Epic run 2, Legendary run 3; this replaces the plan's "the weapon crate stays $300") and **"10 levels, by run"** (upgrades: +5 damage a level as before, level 1 $500, each 2.5 times the last, 10 at most; more than 10 already owned counts as 10). Studio is free (the GUI chat said so, saved 06:24); Claude saves after the tests; never published.
 - [x] 1. `Gacha.Config`, `GachaService`, schema, crate page.

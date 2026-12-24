@@ -23,6 +23,7 @@ local CrewConfig = require(ReplicatedStorage:WaitForChild("Crew"):WaitForChild("
 local Tycoon = ReplicatedStorage:WaitForChild("Tycoon")
 local Catalog = require(Tycoon:WaitForChild("Catalog"))
 local Economy = require(Tycoon:WaitForChild("Economy"))
+local Opening = require(Tycoon:WaitForChild("Opening"))
 local Shop = require(Tycoon:WaitForChild("Shop"))
 local Remotes = Tycoon:WaitForChild("Remotes")
 local ghosts = ReplicatedStorage:WaitForChild("TycoonGhosts")
@@ -178,7 +179,9 @@ local function refresh()
 		end
 	end
 	for id, ghost in shown do
-		if not want[id] or not ghost.model.Parent then
+		-- (each room bought after a Go Bigger makes the next one dearer: the old price stayed on the others, 2026-12-24)
+		local price = if want[id] and plot then select(2, Economy.offer(id, ownedSet(plot), run())) else nil
+		if not want[id] or not ghost.model.Parent or price ~= ghost.price then
 			ghost.model:Destroy()
 			shown[id] = nil
 		end
@@ -190,6 +193,63 @@ local function refresh()
 	end
 	for _, ghost in shown do
 		paint(ghost)
+	end
+end
+
+-- ===== The first crate =====
+-- (2026-12-24: the first crew member is rolled, not given) It stands in front of a new player until it is opened; only they
+-- see it. The roll itself is the crates' own page.
+local firstCrate: { model: Model, pop: UIScale, at: Vector3 }? = nil
+local function openFirst()
+	ReplicatedStorage.Gacha.OpenCrates:Fire("Recruits")
+end
+local function refreshFirstCrate()
+	local plot = myPlot()
+	local want = plot ~= nil and player:GetAttribute("TycoonGoal") == "roll"
+	if firstCrate and not want then
+		firstCrate.model:Destroy()
+		firstCrate = nil
+	elseif want and not firstCrate then
+		local source = ReplicatedStorage.Gacha:FindFirstChild("StageCrateStandard")
+		if not (source and source:IsA("Model")) then
+			return
+		end
+		local model = source:Clone()
+		model.Name = "FirstCrate"
+		local box, size = model:GetBoundingBox()
+		local foot = model:GetPivot().Y - (box.Y - size.Y / 2)
+		model:PivotTo((plot :: Model):GetAttribute("Frame") :: CFrame * CFrame.new(Opening.CRATE) * CFrame.new(0, foot, 0) * CFrame.Angles(0, math.rad(200), 0))
+		local at = model:FindFirstChild("Body") :: BasePart
+		local tag = Instance.new("BillboardGui")
+		tag.Name = "Tag"
+		tag.Adornee = at
+		tag.Size = UDim2.fromOffset(260, 74)
+		tag.StudsOffsetWorldSpace = Vector3.new(0, 4.6, 0)
+		tag.AlwaysOnTop = true
+		tag.LightInfluence = 0
+		tag.MaxDistance = 160
+		tag.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+		local pop = Instance.new("UIScale")
+		pop.Name = "Pop"
+		pop.Parent = tag
+		local name = text(tag, "Label", 20, UDim2.fromOffset(0, 0), UDim2.new(1, 0, 0, 30))
+		name.Text = "YOUR FIRST CREW MEMBER"
+		Kit.text(name)
+		local pill = text(tag, "Price", 20, UDim2.new(0.5, -62, 0, 30), UDim2.fromOffset(124, 38))
+		pill.Text = "FREE"
+		Kit.skin(pill, "PillGold", { always = true })
+		Kit.text(pill)
+		tag.Parent = model
+		local prompt = Instance.new("ProximityPrompt")
+		prompt.Name = "OpenPrompt"
+		prompt.HoldDuration, prompt.MaxActivationDistance, prompt.RequiresLineOfSight = 0, 12, false
+		prompt.Style = Enum.ProximityPromptStyle.Custom
+		prompt.ActionText = "OPEN CRATE"
+		prompt:SetAttribute("PromptLabel", true)
+		prompt.Triggered:Connect(openFirst)
+		prompt.Parent = at
+		model.Parent = folder
+		firstCrate = { model = model, pop = pop, at = at.Position }
 	end
 end
 
@@ -267,6 +327,7 @@ CashIcon.inline(priceText)
 gui.Parent = playerGui
 
 local GOALS = {
+	roll = "OPEN YOUR FREE CRATE",
 	scrap = "RIP SCRAP OFF THE CAR",
 	ride = "STEAL THE RED CAR",
 	robbery = "ROB SLOWFOODS",
@@ -336,11 +397,14 @@ local function refreshCard()
 		title.Text = line or `NEXT: {string.upper(ghost.label)}`
 		priceText.Text = Economy.short(ghost.price)
 		progress = math.clamp(have / ghost.price, 0, 1)
+		if goal == "roll" then
+			priceText.Text, progress = "FREE", 1
+		end
 	else
 		title.Text = line or "NEXT: THE UPPER FLOOR"
 		priceText.Text = "SOON"
 	end
-	setPulse(ghost ~= nil and progress >= 1 and line == nil)
+	setPulse(ghost ~= nil and progress >= 1 and (line == nil or goal == "roll"))
 	if math.abs(progress - lastFill) > 0.003 then
 		lastFill = progress
 		TweenService:Create(clip, TweenInfo.new(0.35, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Size = UDim2.new(progress, if progress >= 1 then -4 else 0, 1, -4) }):Play()
@@ -350,7 +414,7 @@ local function refreshCard()
 	local rate = tonumber(player:GetAttribute("IncomePerSec")) or 0
 	local box = tonumber(player:GetAttribute("CashBox")) or 0
 	local boxCap = tonumber(player:GetAttribute("CashBoxCap")) or 0
-	local words = if rate <= 0 then "50 CASH A PART" else `+{Economy.short(rate)} CASH A SECOND`
+	local words = if goal == "roll" then "YOUR FIRST CREW MEMBER" elseif rate <= 0 then "50 CASH A PART" else `+{Economy.short(rate)} CASH A SECOND`
 	if player:GetAttribute("AtHome") == false and rate > 0 then
 		words = if box >= boxCap and boxCap > 0 then `CASH BOX FULL {Economy.short(box)}` else `CASH BOX {Economy.short(box)}`
 	end
@@ -378,6 +442,10 @@ layout()
 
 card.Activated:Connect(function()
 	Sounds.click():Play()
+	if player:GetAttribute("TycoonGoal") == "roll" then
+		openFirst()
+		return
+	end
 	pointAtGhost = os.clock() + 8 -- (once the menu is closed the arrow still leads to the machine)
 	Tycoon.OpenBuild:Fire()
 end)
@@ -395,7 +463,9 @@ local function steer()
 	local want: Vector3? = nil
 	local goal = player:GetAttribute("TycoonGoal")
 	local ghost = nextOffer()
-	if os.clock() < pointAtGhost and ghost then
+	if goal == "roll" then
+		want = firstCrate and firstCrate.at
+	elseif os.clock() < pointAtGhost and ghost then
 		want = ghost.point.Position
 	elseif player:GetAttribute("HaulWaiting") then
 		local press = marker("LoadPoint")
@@ -474,11 +544,11 @@ end
 function beats.recruit()
 	Notifications.show("Word gets around the bar. Open CRATES for a free recruit.", "FREE RECRUIT")
 end
-function beats.joined(key: string)
+function beats.joined(key: string, atPress: boolean)
 	local member = CrewConfig.byKey[key]
 	if member then
 		Sounds.play("CrewRecruit")
-		Notifications.show(`Your first recruit is {member.name}. They take the press.`, "NEW CREW")
+		Notifications.show(if atPress then `{member.name} takes the press.` else `{member.name} walks with you now. Buy the Power Press and they'll run it.`, "NEW CREW")
 	end
 end
 function beats.say(key: string, words: string)
@@ -527,6 +597,7 @@ task.spawn(function()
 		for _, ghost in shown do
 			paint(ghost)
 		end
+		refreshFirstCrate()
 		refreshCard()
 		steer()
 	end
@@ -536,5 +607,8 @@ RunService.Heartbeat:Connect(function()
 	local beat = 1 + 0.07 * math.sin(os.clock() * 5)
 	for _, ghost in shown do
 		ghost.pop.Scale = if ghost.rich then beat else 1
+	end
+	if firstCrate then
+		firstCrate.pop.Scale = beat
 	end
 end)

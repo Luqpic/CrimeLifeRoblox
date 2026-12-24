@@ -276,7 +276,9 @@ function CrewRobbery.step(member: any, ai: any, now: number): boolean
 	CrewBags.publish(owner)
 	wear(member, ai, CrewBags.bag(owner, member.index) > 0)
 	local root = ownerRoot(owner)
+	-- (REGROUP and HOLD go before the registers: they said "regrouping" and robbed on, 2026-12-24)
 	if not root or not CrewConfig.canRob(member.key) or not CrewRobbery.ROB_ORDERS[member.order]
+		or CrewTactics.regrouping(owner) or CrewTactics.ordersOf(owner).hold
 		or (ai.rootPart.Position - root.Position).Magnitude > CrewRobbery.LEASH
 	then
 		stop(member, ai)

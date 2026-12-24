@@ -1,7 +1,7 @@
 ---
 type: trap
 tags: [trap, ui, billboard, surfacegui, prompts]
-updated: 2026-12-08
+updated: 2026-12-24
 sources: ["CLAUDE.md (Known traps)", "70 Batches/FPS System/FPS-Dialogue-Responses-Clickable-Fix.md", "70 Batches/FPS System/FPS-Billboard-Scale-And-Cash-Drop-System.md", "70 Batches/Robbery System/Prompt-Closes-When-Disabled.md", "OBT Vault/50 Engine Traps/Billboard and World GUI Traps.md (generic traps)"]
 ---
 
@@ -75,3 +75,12 @@ The crate stage's card faces (a SurfaceGui, Face Back, `LightInfluence` 0) were 
 - **Symptom:** a plate over a head sits off to one side or behind it from a high or low camera ("isn't vertically centered on top").
 - **Cause:** `BillboardGui.StudsOffset` is in the camera's frame: its Y lifts toward the screen's up, not the world's.
 - **Fix:** lift with `StudsOffsetWorldSpace`. [[70 Batches/2026-12-10 Crew AI Bodyguard Revive Commands Strip Outlines|2026-12-10 Crew AI Bodyguard Revive Commands Strip Outlines]]
+
+## `screen_capture` leaves out always-on-top BillboardGuis (2026-12-24)
+- **Symptom:** signs, prompt faces and price tags are missing from the picture although the player sees them.
+- **Cause:** the capture does not draw BillboardGuis with `AlwaysOnTop = true`.
+- **Fix:** set `AlwaysOnTop = false` on the client for the picture only. [[70 Batches/2026-12-24 Crew Stays At Work And First Roll|2026-12-24 Crew Stays At Work And First Roll]]
+
+## Two prompts on one key, side by side (2026-12-24)
+- **Symptom:** E at the free crate ripped scrap off the wreck beside it.
+- **Fix:** give one of them the key alone: hide the other by a player attribute (`HideIfPlayerAttribute`). [[70 Batches/2026-12-24 Crew Stays At Work And First Roll|2026-12-24 Crew Stays At Work And First Roll]]

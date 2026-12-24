@@ -8,6 +8,7 @@
 -- Registered with UI.Panels (one panel at a time, the HUD hidden); MenuFovBlur blurs the stage behind a result only. The
 -- server (GachaService) draws and grants; this only shows.
 local MarketplaceService = game:GetService("MarketplaceService")
+local ContextActionService = game:GetService("ContextActionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
@@ -66,7 +67,42 @@ local tenSummary = tenPage:WaitForChild("Summary") :: TextLabel
 local revealAll = tenPage:WaitForChild("RevealAll") :: TextButton
 
 local ACCENT = UITheme.Color.accent
-local REVEAL_SIZE = revealCard.Size
+-- The reveal page on a phone (2026-12-24): there the page is scaled to about 0.4 while words keep their smallest readable
+-- size, so the card's five lines lay over each other and DONE was 22 pixels high. A wider card, a shorter picture, one line
+-- for each trait, and buttons for a thumb. { position, size, text size }
+local PHONE_REVEAL: { [string]: { any } } = {
+	Sign = { UDim2.new(0.5, -140, 0, 2), UDim2.fromOffset(280, 84) },
+	Heading = { UDim2.new(0.5, 0, 0, 47), UDim2.fromOffset(236, 52) },
+	Card = { UDim2.new(0.5, 0, 0, 293), UDim2.fromOffset(520, 446) },
+	Art = { UDim2.fromOffset(18, 18), UDim2.new(1, -36, 0, 176) },
+	NameLabel = { UDim2.fromOffset(260, 220), UDim2.fromOffset(480, 46) },
+	Rarity = { UDim2.fromOffset(125, 266), UDim2.fromOffset(170, 40) },
+	Category = { UDim2.fromOffset(360, 266), UDim2.fromOffset(290, 40) },
+	Stats = { UDim2.fromOffset(260, 330), UDim2.fromOffset(490, 80) },
+	Dupe = { UDim2.fromOffset(260, 402), UDim2.fromOffset(490, 68) },
+	Again = { UDim2.new(0.5, -290, 0, 530), UDim2.fromOffset(340, 92), 30 },
+	Done = { UDim2.new(0.5, 70, 0, 530), UDim2.fromOffset(220, 92), 34 },
+}
+local bigReveal: { [string]: { any } } = {} -- the same as the page was made
+local function revealPart(name: string): any
+	return if name == "Card" then revealCard else revealCard:FindFirstChild(name) or revealPage:FindFirstChild(name)
+end
+for name in PHONE_REVEAL do
+	local o = revealPart(name)
+	bigReveal[name] = { o.Position, o.Size, if o:IsA("TextButton") then o.TextSize else nil }
+end
+-- True on a phone.
+local function fitReveal(): boolean
+	local phone = workspace.CurrentCamera.ViewportSize.Y < 500
+	for name, box in if phone then PHONE_REVEAL else bigReveal do
+		local o = revealPart(name)
+		o.Position, o.Size = box[1], box[2]
+		if box[3] then
+			o.TextSize = box[3]
+		end
+	end
+	return phone
+end
 local FLIP_IN = TweenInfo.new(0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
 local FLIP_OUT = TweenInfo.new(0.2, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
 local PULSE = TweenInfo.new(0.16, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, 0, true)
@@ -78,6 +114,7 @@ local crateName = "Standard" -- the crate standing on the street
 local busy = false -- a roll is waiting on the server or spinning
 local generation = 0 -- bumped by a new roll, DONE and closing, so an older roll's animations stop touching the UI
 local lastRoll = { count = 1, crate = "Standard" }
+local opening = false -- the last roll was a new player's first (Tycoon.OpeningService): a cab brings them, and that is all for now
 local raysTween: Tween? = nil
 
 -- 2026-12-01 (developer: "There's no transitions between changing frames such as changing the page ... add
@@ -329,6 +366,8 @@ end
 local function revealSingle(result: any, myGeneration: number, flipped: boolean?)
 	local color = Config.COLORS[result.rarity] or Color3.new(1, 1, 1)
 	local entry = catalog:FindFirstChild(result.weapon or "")
+	local phone = fitReveal()
+	local fullSize = revealCard.Size
 	local heading = revealPage:FindFirstChild("Heading") :: TextLabel
 	heading.Text = if result.key then (if result.duplicate then "STAR UP" else "NEW RECRUIT")
 		elseif result.duplicate then "DUPLICATE" else "NEW WEAPON"
@@ -346,11 +385,12 @@ local function revealSingle(result: any, myGeneration: number, flipped: boolean?
 	local nameLabel = revealCard:FindFirstChild("NameLabel") :: TextLabel
 	nameLabel.Text = string.upper(titleOf(result))
 	local stats = revealCard:FindFirstChild("Stats") :: TextLabel
-	stats.Text = if result.key then `<font color="#9BE15D">{result.plus or ""}</font>     <font color="#FF9F6B">{result.minus or ""}</font>`
+	stats.Text = if result.key then `<font color="#9BE15D">{result.plus or ""}</font>{if phone then "\n" else "     "}<font color="#FF9F6B">{result.minus or ""}</font>`
 		else statsText(entry)
 	local dupe = revealCard:FindFirstChild("Dupe") :: TextLabel
 	dupe.Text = if result.duplicate and (result.cash or 0) > 0 then `{if result.key then "MAX STARS." else "ALREADY OWNED."} +{commas(result.cash)} CASH`
 		elseif result.key and result.duplicate then `{string.rep("★", result.stars or 1)}  {result.stars} stars`
+		elseif result.key and opening then (if phone then "A cab is on its way" else "A cab is bringing them to your base")
 		elseif result.key then (if (result.slot or 0) >= 1 and result.slot <= CrewConfig.FOLLOWERS then `Crew slot {result.slot}: follows you now`
 			elseif (result.slot or 0) > CrewConfig.FOLLOWERS then `Crew slot {result.slot}: stays home`
 			elseif (tonumber(player:GetAttribute("CrewSlotsOpen")) or 0) == 0 then "In your roster. Crew slot 1 opens after your first score"
@@ -363,11 +403,16 @@ local function revealSingle(result: any, myGeneration: number, flipped: boolean?
 	again.Text = if lastRoll.crate ~= "Standard" then "OPEN AGAIN  1 KEY"
 		elseif freeLeft then "ROLL AGAIN  FREE"
 		else `ROLL AGAIN  {Economy.short(rollPrice(1))}`
+	again.Visible = not opening
+	-- (alone under the card, DONE stands in the middle)
+	local done = revealPage:FindFirstChild("Done") :: TextButton
+	if opening then
+		done.Position = UDim2.new(0.5, -done.Size.X.Offset / 2, 0, done.Position.Y.Offset)
+	end
 
 	local back = revealCard:FindFirstChild("Back") :: Frame
 	local zoom = revealCard:FindFirstChild("Zoom") :: UIScale
 	faceDown(revealCard, back, not flipped)
-	revealCard.Size = REVEAL_SIZE
 	zoom.Scale = 0.6
 	showPage("Reveal")
 	startRays(color)
@@ -381,7 +426,7 @@ local function revealSingle(result: any, myGeneration: number, flipped: boolean?
 	if generation ~= myGeneration then
 		return
 	end
-	flip(revealCard, back, REVEAL_SIZE, function()
+	flip(revealCard, back, fullSize, function()
 		-- the flip's moment: the rarity's burst (developer picked "Rarity-scaled")
 		UiParticles.rarityBurst(UiParticles.centreOf(revealCard), RARITY_RANK[result.rarity] or 1, color, 1, panel)
 	end)
@@ -589,14 +634,12 @@ end
 
 -------------------------------------------------------------------------------------------------- flow
 local backToCrates: () -> ()
-local function roll(count: number, crate: string)
-	if busy or not isOpen then
-		return
-	end
+local function rollNow(count: number, crate: string)
 	busy = true
 	generation += 1
 	local myGeneration = generation
 	local rolling = kind
+	local first = rolling == KINDS.Recruits and player:GetAttribute("TycoonGoal") == "roll"
 	local ok, answer = pcall(function()
 		return rolling.remotes.Roll:InvokeServer(count, crate)
 	end)
@@ -625,7 +668,7 @@ local function roll(count: number, crate: string)
 		refresh()
 		return
 	end
-	lastRoll = { count = count, crate = crate }
+	lastRoll, opening = { count = count, crate = crate }, first
 	local results = answer.results
 	for _, result in results do
 		if result.key and result.name then
@@ -657,6 +700,21 @@ local function roll(count: number, crate: string)
 	end
 	panel.Visible = true
 	CrateStreet.padTo(pages[if count == 1 then "Reveal" else "TenReveal"], 0.4)
+end
+
+-- B on a pad skips the roll; it closed the crates, and what came out was never shown (2026-12-24).
+local function roll(count: number, crate: string)
+	if busy or not isOpen then
+		return
+	end
+	ContextActionService:BindActionAtPriority("CrateSkip", function(_, state)
+		if state == Enum.UserInputState.Begin then
+			CrateStage.skip()
+		end
+		return Enum.ContextActionResult.Sink
+	end, false, Enum.ContextActionPriority.High.Value + 1, Enum.KeyCode.ButtonB)
+	rollNow(count, crate)
+	ContextActionService:UnbindAction("CrateSkip")
 end
 
 -- The reveal card's animated recruit goes with the page (it would keep playing hidden).
@@ -761,7 +819,13 @@ CrateStreet.bind(street, {
 	close = close,
 })
 bindButton(revealPage:WaitForChild("Again"), function() roll(1, lastRoll.crate) end)
-bindButton(revealPage:WaitForChild("Done"), backToCrates)
+bindButton(revealPage:WaitForChild("Done"), function()
+	if opening then
+		close() -- (back to the street, where the cab is waiting to come)
+	else
+		backToCrates()
+	end
+end)
 bindButton(tenPage:WaitForChild("RevealAll"), function()
 	for _, slot in slots do
 		if not slot.shown then

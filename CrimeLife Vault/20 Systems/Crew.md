@@ -43,6 +43,7 @@ A player's own criminal crew: NPCs who follow you, ride in your car and fight po
 - 75 characters (17 Common, 19 Rare, 23 Epic, 16 Legendary; ten came 2026-12-08, thirty 2026-12-24), one of each per player: a duplicate is a star (1 to 5), past 5 the weapon crate's duplicate cash.
 - Five slots: 1 opens once the guided first robbery is over (or skipped, or a profile from before it), 2 at level 5, 3 at level 15, 4 ($15,000) and 5 ($50,000) bought in order (`BuySlot`, from the crew menu's locked cards).
 - Slots 1 to 3 come out with you; 4 and 5 guard your plot (posts in a line of five at the plot, `homeSpot`).
+- **Workers are never slotted** (2026-12-24): who is at a tycoon post, waiting for theirs to be bought again or away training stays out of `autofill`; while the tycoon's save loads (`staff` nil) nobody is slotted. A character on loan stands in the first place without a member.
 - Empty open slots take the best members in no slot (`autofill`), on a recruit, a level up or the end of the guided robbery.
 - Player attributes: `CrewKeys`, `CrewSinceEpic`, `CrewSinceLegendary`, `CrewFreeRolls`, `CrewSlots` ("key,key,,,"), `CrewSlotsOpen`, `CrewRoster` (the roster as JSON, for the menu), `CrewBought`, `CrewBack<slot>` (server time a downed member is back).
 
@@ -143,6 +144,7 @@ Measured 2026-12-06: about 0.25 ms of server time a second per member (18 member
 - Hints shown while the menu is open use `report(false, …)` (the red card): `NotificationController.show` waits for the panel to close ([[UI Layout Traps]]).
 
 ## History
+- 2026-12-24: workers stay at their posts; a reviver takes a path and is put beside you after 5 s (`CrewService.REVIVE_RUN`); REGROUP and HOLD stop a robbing crew; a new weapon keeps the bag; the first member is rolled and comes by cab. [[70 Batches/2026-12-24 Crew Stays At Work And First Roll|2026-12-24 Crew Stays At Work And First Roll]]
 - 2026-12-23: jobs at the tycoon's five posts (CREW > WORK, SEND TO WORK), a Standard recruit costs 20 % more each paid roll, turfs pay 4 s of income a minute, the first recruit is a random Common, a Legendary comes on loan for eight minutes; the HOW TO PLAY card is retired. [[Tycoon]] [[70 Batches/2026-12-23 Tycoon Run 1|2026-12-23 Tycoon Run 1]]
 - 2026-12-03: planned ([[Crew Roster Plan]]).
 - 2026-12-06: B1 screens on the Claude Design canvas.

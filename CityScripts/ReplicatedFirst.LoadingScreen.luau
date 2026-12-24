@@ -49,6 +49,7 @@ sky.Name = "Sky"
 sky.Size = UDim2.fromScale(1, 1)
 sky.BackgroundColor3 = INK
 sky.ClipsDescendants = true
+sky.Active = true -- (a tap on the loading screen went through it, onto the buttons already loaded behind, 2026-12-24)
 sky.Parent = gui
 
 local function picture(parent: Instance, name: string, id: string, z: number): ImageLabel

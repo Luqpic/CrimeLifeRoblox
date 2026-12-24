@@ -110,6 +110,7 @@ export type Member = {
 	bestToSpot: number?,
 	fallingSince: number?,
 	reviving: boolean?, -- it is the one picking its downed owner up
+	reviveSince: number?, -- running to them since
 	ownerHealAt: number?, -- a healer: the next big heal it may give its owner
 	channelAt: number?, -- when its kneel beside the owner started
 	channelHealth: number?,
@@ -1380,9 +1381,14 @@ local function spawnMember(member: Member, at: Vector3?)
 	owner:SetAttribute(`CrewBack{member.index}`, nil)
 end
 
-local function remove(member: Member)
+-- `keepBag`: only the body is made again (another weapon), so the bag stays on its back.
+local function remove(member: Member, keepBag: boolean?)
 	local ai = member.ai
-	CrewRobbery.drop(member, ai and ai.rootPart and ai.rootPart.Position) -- (its bag falls)
+	if keepBag then
+		CrewRobbery.stop(member, ai)
+	else
+		CrewRobbery.drop(member, ai and ai.rootPart and ai.rootPart.Position) -- (its bag falls)
+	end
 	getOut(member, ai)
 	member.ai, member.backAt = nil, nil
 	member.owner:SetAttribute(`CrewBack{member.index}`, nil)
@@ -1393,7 +1399,7 @@ end
 
 -- What each slot asks for: the roster's (RosterService.slotMember), or CrewDemo's Rookies following.
 type Want = { key: string, order: string, target: string, gear: string?, name: string, level: number?, hold: Vector3?,
-	health: number?, damage: number? }
+	health: number?, damage: number?, at: Vector3? }
 local function wanted(owner: Player): { [number]: Want }
 	local demo = math.clamp(math.floor(tonumber(Workspace:GetAttribute("CrewDemo")) or 0), 0, CrewService.MAX)
 	local want = {}
@@ -1429,7 +1435,7 @@ local function sync(owner: Player)
 			if ai and not ai.destroyed then
 				if member.spawnedGear ~= w.gear and not member.seat then
 					local at = ai.rootPart.Position
-					remove(member)
+					remove(member, true)
 					spawnMember(member, at)
 					ai = member.ai
 				end
@@ -1468,7 +1474,8 @@ local function sync(owner: Player)
 				root = root or ownerParts(owner)
 				if root then
 					crew[index] = member
-					spawnMember(member, ground(CrewService.formationSpot(root.CFrame, index)) or root.Position)
+					-- (out of the cab, or away from their post: from there, RosterService.land)
+					spawnMember(member, ground(w.at or CrewService.formationSpot(root.CFrame, index)) or w.at or root.Position)
 				end
 			end
 		end
@@ -1745,20 +1752,24 @@ CrewService.rescue = rescue -- (Crew_Test)
 
 -- Picking the downed owner up (Crew.PlayerRevive): the reviver runs to them, kneels CHANNEL s (a hit on it starts the
 -- kneel over) and gets them up. True while it is busy with it.
+CrewService.REVIVE_RUN = 5
 local function reviveStep(member: Member, ai: any, ownerRoot: BasePart, now: number): boolean
 	local root = ai.rootPart :: BasePart
 	local d = flat(ownerRoot.Position - root.Position).Magnitude
 	ai:_setState(require(ServerScriptService.Enemy.Scripts.EnemyAI).State.Patrol)
 	ai.moveLockUntil = now + CrewService.TICK * 2
 	relax(member, ai, false)
+	CrewRobbery.stop(member, ai) -- (it ran over still emptying a register, and was paid for it, 2026-12-24)
 	if d > 4 then
 		member.channelAt = nil
-		if d > CrewService.TELEPORT_AT then
+		member.reviveSince = member.reviveSince or now
+		-- round the walls by a path; not there in REVIVE_RUN s (another floor, a locked room): put beside them
+		if d > CrewService.TELEPORT_AT or now - (member.reviveSince :: number) > CrewService.REVIVE_RUN then
+			member.reviveSince = now
 			besideOwner(member, ai, ownerRoot)
 			return true
 		end
-		ai.humanoid.WalkSpeed = 24
-		ai.humanoid:MoveTo(ownerRoot.Position)
+		ai:_followPath(ownerRoot.Position, 24, now)
 		member.state = "Reviving"
 		return true
 	end
@@ -1787,7 +1798,7 @@ local function reviveStep(member: Member, ai: any, ownerRoot: BasePart, now: num
 	member.channelHealth = health
 	member.state = "Reviving"
 	if now - member.channelAt >= PlayerRevive.CHANNEL then
-		member.channelAt, member.reviving = nil, nil
+		member.channelAt, member.reviving, member.reviveSince = nil, nil, nil
 		PlayerRevive.revive(member.owner, member.name)
 		burst(ai, Color3.fromRGB(110, 235, 130))
 		local ownerRoot = member.owner.Character and member.owner.Character:FindFirstChild("HumanoidRootPart")
@@ -1856,7 +1867,7 @@ local function tick(member: Member, EnemyAI: any)
 				return
 			end
 		else
-			member.reviving, member.channelAt = nil, nil
+			member.reviving, member.channelAt, member.reviveSince = nil, nil, nil
 		end
 		if rescue(member, ai, ownerRoot, ownerHum, now) then
 			return

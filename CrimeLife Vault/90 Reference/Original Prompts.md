@@ -1,7 +1,7 @@
 ---
 type: reference
 tags: [reference, index, prompts]
-updated: 2026-12-23
+updated: 2026-12-24
 sources: ["CrimeLifeRoblox/CrimeLife Vault/90 Reference/Original Prompts/ (listing and first headings, 2026-11-14)", "CrimeLifeRoblox/CrimeLife Vault/70 Batches/ (listing)", "CLAUDE.md (How to work, rule 5)"]
 ---
 
@@ -201,5 +201,6 @@ The working ledger of the getaway change: briefs, reports, fix rounds, pre-chang
 | `Tycoon/2026-12-23 Build The Tycoon Run 1.md` | 2 | Build the approved tycoon in the city: graybox rooms with old HQ props, T1 then all of run 1; new clips through the animation skill; the first recruit is any Common | built, [[70 Batches/2026-12-23 Tycoon Run 1|2026-12-23 Tycoon Run 1]] |
 | `Tycoon/2026-12-23 Car Prices Gold Bar Sharpen The Flow Stress Test.md` | 1 | Car prices by run, a gold bar that looks like gold in the bank vault, a sharper flow, a stress test for bugs and loopholes | built, [[70 Batches/2026-12-23 Tycoon Stress Test Car Prices Gold Bar|2026-12-23 Tycoon Stress Test Car Prices Gold Bar]] |
 | `Tycoon/2026-12-24 Gun Prices Follow The Runs.md` | 1 | Gun prices follow the runs like the cars; picks: the weapon crate climbs, ten upgrade levels | built, [[70 Batches/2026-12-24 Gun Prices By Run\|2026-12-24 Gun Prices By Run]] |
+| `Tycoon/2026-12-24 Crew Stays At Work And First Roll.md` | 1 | Crew stay at the post they are sent to; the first crew member is rolled, right at the start, at the crate's real odds; one agent hunts for bugs | built, [[70 Batches/2026-12-24 Crew Stays At Work And First Roll\|2026-12-24 Crew Stays At Work And First Roll]] |
 
 Related: [[Docs Index]], [[Batch Log]], [[Reference MOC]].

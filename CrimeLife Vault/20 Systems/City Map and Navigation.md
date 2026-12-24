@@ -15,7 +15,7 @@ The city map (M or a tap on the minimap), the always-on minimap, routes to a pic
 ## Where it lives
 - `ReplicatedStorage.CityMap.Config` (map square, plot order, robberies and their door markers, street ATM numbers, route numbers, the guide's steps), `ReplicatedStorage.CityMap.MapMath` (pure: projection, footprints, plot pick, route thinning), `ReplicatedStorage.CityMap.Remotes` (`RequestRoute` RemoteFunction, `SkipFirstScore` RemoteEvent).
 - `StarterGui.CityMapGui` (the full map: `Panel` with `MapFrame.Art`, `Side` with the robbery `List`, `People` chips; `Templates` pins; the `CityMapController` LocalScript) and `StarterGui.MinimapGui` (`Minimap` with its own `Art`, `You`, `Edge`, `Open`; a `UIScale` named `OptOut` on the ScreenGui and one named `UIScale` on the frame). Both built in Edit by `ServerStorage.BuildScripts.BuildCityMapGui` (re-runnable: `require(game.ServerStorage.BuildScripts.BuildCityMapGui)()`; it keeps the controller).
-- Server: `ServerScriptService.CityMap.RouteService`, `.FirstScoreService` (and `PlotService`, `StreetATMs`: [[City Map and Plots]]).
+- Server: `ServerScriptService.CityMap.RouteService` (`FirstScoreService` is retired, in `ServerStorage.CityQuarantine.QuestsScrapped`; [[Quests and Dialogue]]) (and `PlotService`, `StreetATMs`: [[City Map and Plots]]).
 - The guide's card: `StarterPlayer.StarterPlayerScripts.QuestTracker` (a `FirstScore` CanvasGroup above the quest rows).
 - The robbery state: `ReplicatedStorage.HeistShared.LocationState` attributes, written by `Heist.Services.Net:BroadcastState` ([[Robbery Heists and Getaway]]).
 - Mirrors: `CrimeLifeRoblox/CityScripts/*CityMap*.luau`, `...QuestTracker.luau`.

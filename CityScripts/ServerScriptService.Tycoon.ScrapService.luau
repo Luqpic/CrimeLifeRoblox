@@ -117,7 +117,8 @@ local function promptOn(part: BasePart, text: string, reach: number): ProximityP
 	prompt.RequiresLineOfSight = false
 	prompt.Style = Enum.ProximityPromptStyle.Custom
 	prompt:SetAttribute("PromptLabel", true)
-	prompt:SetAttribute("HideIfPlayerAttribute", "CarryingScrap")
+	-- CrateFirst (OpeningService): the free crate stands beside the wreck, and one E press must not mean both
+	prompt:SetAttribute("HideIfPlayerAttribute", "CarryingScrap,CrateFirst")
 	prompt.Parent = part
 	return prompt
 end

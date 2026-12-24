@@ -55,10 +55,16 @@ local busy: { [Player]: boolean } = {}
 local random = Random.new()
 
 -- Set by ServerScriptService.Tycoon.TycoonService: puts free members at empty posts and returns everyone at work, who
--- then do not fill a slot.
-RosterService.staff = nil :: ((Player, { [string]: Config.Member }, { string }, string) -> { [string]: boolean })?
--- A character on loan in slot 1 (the opening's rides): not in the roster, no XP, not saved.
+-- then do not fill a slot; nil while the tycoon's save has not arrived.
+RosterService.staff = nil :: ((Player, { [string]: Config.Member }, { string }, string) -> { [string]: boolean }?)?
+-- Set by ServerScriptService.Tycoon.OpeningService: hears of a roll before anybody comes out.
+RosterService.rolled = nil :: ((Player) -> ())?
+-- A character on loan (the opening's first robbery): not in the roster, no XP, not saved.
 local guests: { [Player]: { key: string, level: number } } = {}
+-- (2026-12-24) nobody walks with the player yet: the opening's cab is still bringing the first one
+local waiting: { [Player]: boolean } = {}
+-- who comes out next stands here instead of behind the player: out of the cab, away from their post
+local landing: { [Player]: { key: string, at: Vector3, by: number } } = {}
 
 local function emptySlots(): { string }
 	local slots = {}
@@ -115,8 +121,12 @@ end
 
 -- Fill open slots from the roster; save and publish when anything moved (or `force`).
 local function settle(player: Player, state: State, force: boolean?)
-	local atWork = if RosterService.staff then RosterService.staff(player, state.roster, state.slots, state.trainKey) else nil
-	if Config.autofill(state.slots, state.roster, open(player, state), atWork) or force then
+	local staff = RosterService.staff
+	local atWork = if staff then staff(player, state.roster, state.slots, state.trainKey) else nil
+	-- (2026-12-24: the crew loads before the tycoon does, and whoever had a post was put in a slot meanwhile: every rejoin
+	-- pulled the workers off their machines. The tycoon looks again as soon as it is there.)
+	local early = staff ~= nil and atWork == nil
+	if (not early and Config.autofill(state.slots, state.roster, open(player, state), atWork)) or force then
 		mirror(player, state)
 	end
 	publish(player, state)
@@ -258,6 +268,9 @@ function RosterService.roll(player: Player, count: unknown, crate: unknown): (bo
 	end
 	if paid > 0 then
 		cash.Value += paid
+	end
+	if RosterService.rolled then
+		RosterService.rolled(player) -- (Tycoon.OpeningService: the first one comes by cab)
 	end
 	settle(player, state, true)
 	for _, result in results do
@@ -690,19 +703,32 @@ local function outInCity(player: Player, state: State, ability: string): (Config
 	return nil, nil
 end
 
+-- Where the one on loan walks: the first place none of the player's own crew has (they took slot 1, and whoever walked there
+-- was gone until the loan ended, 2026-12-24); with all three taken, the third.
+local function guestSlot(player: Player, state: State?): number
+	local isOpen = state and open(player, state)
+	for slot = 1, Config.FOLLOWERS do
+		local key = state and state.slots[slot]
+		if not (state and isOpen and isOpen(slot) and state.roster[key] and key ~= state.trainKey) then
+			return slot
+		end
+	end
+	return Config.FOLLOWERS
+end
+
 -- What Crew.CrewService needs about the member in `slot`, or nil (no member, a closed slot, or away training): its key,
 -- order (Config.orderOf), first target, gear, name, hold spot, and health and damage multipliers (Config.memberStats).
 export type SlotMember = { key: string, order: string, target: string, gear: string?, name: string, level: number,
-	hold: Vector3?, health: number, damage: number }
+	hold: Vector3?, health: number, damage: number, at: Vector3? }
 function RosterService.slotMember(player: Player, slot: number): SlotMember?
 	local state = states[player]
-	local guest = slot == 1 and guests[player]
-	if guest then
+	local guest = guests[player]
+	if guest and slot == guestSlot(player, state) then
 		local health, damage = Config.memberStats(guest.key, guest.level, 1, false)
 		return { key = guest.key, order = "Follow", target = "Nearest", gear = Config.defaultGear(guest.key),
 			name = Config.byKey[guest.key].name, level = guest.level, hold = nil, health = health, damage = damage }
 	end
-	if not state or not open(player, state)(slot) then
+	if not state or waiting[player] or not open(player, state)(slot) then
 		return nil
 	end
 	local key = state.slots[slot]
@@ -713,6 +739,7 @@ function RosterService.slotMember(player: Player, slot: number): SlotMember?
 	local health, damage = Config.memberStats(key, member.level, member.stars, outInCity(player, state, "TheBoss") ~= nil)
 	local order = Config.orderOf(member, slot)
 	local hold = holds[player] and holds[player][key]
+	local land = landing[player]
 	if order == "Hold" and not hold then
 		order = "Follow"
 	end
@@ -727,10 +754,20 @@ function RosterService.slotMember(player: Player, slot: number): SlotMember?
 		hold = hold,
 		health = health,
 		damage = damage,
+		at = if land and land.key == key and os.clock() < land.by then land.at else nil,
 	}
 end
 
--- `key` walks with the player in slot 1 for now, at `level` and 1 star; nil sends them off and slot 1 is its own again.
+-- True keeps the player's own crew back (the cab with the first one is not there yet), false lets them out.
+function RosterService.holdBack(player: Player, on: boolean)
+	waiting[player] = if on then true else nil
+end
+-- When `key` comes out in the next seconds they stand at `at`, not behind the player.
+function RosterService.land(player: Player, key: string, at: Vector3)
+	landing[player] = { key = key, at = at, by = os.clock() + 4 }
+end
+
+-- `key` walks with the player for now, beside their own crew, at `level` and 1 star; nil sends them off.
 function RosterService.setGuest(player: Player, key: string?, level: number?)
 	guests[player] = if key and Config.byKey[key] then { key = key, level = level or 1 } else nil
 	player:SetAttribute("CrewGuestLevel", if key then level or 1 else nil) -- (the strip's chip)
@@ -870,7 +907,7 @@ function RosterService.forget(player: Player)
 	holds[player] = nil
 	newsPending[player] = nil
 	goldieAtm[player] = nil
-	guests[player] = nil
+	guests[player], waiting[player], landing[player] = nil, nil, nil
 end
 
 Players.PlayerRemoving:Connect(RosterService.forget)

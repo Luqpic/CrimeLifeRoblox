@@ -233,15 +233,18 @@ return function(t)
 	end)
 
 	t.test("the goal follows what was done, not the clock", function()
-		expect.equal(Opening.goal({}, 0), "scrap")
-		expect.equal(Opening.goal({ scrap = true }, 1), "buy")
-		expect.equal(Opening.goal({ scrap = true }, 5), "ride")
-		expect.equal(Opening.goal({ scrap = true, car = true }, 5), "buy")
-		expect.equal(Opening.goal({ scrap = true, car = true }, 12), "robbery")
-		expect.equal(Opening.goal({ scrap = true }, 12), "robbery") -- never went for the car: fine
-		expect.equal(Opening.goal({ scrap = true, robbery = true }, 12), nil)
-		expect.equal(Opening.goal({ scrap = true }, 15), "robbery")
-		expect.equal(Opening.goal({ scrap = true }, 16), nil) -- never robbed: the shield does not last for ever
+		expect.equal(Opening.goal({}, 0), "roll") -- the free crate comes first (2026-12-24)
+		expect.equal(Opening.goal({ crate = true }, 3), "roll") -- walked past it and built on: it still waits
+		expect.equal(Opening.goal({ mate = true }, 0), "scrap")
+		expect.equal(Opening.goal({ mate = true, scrap = true }, 1), "buy")
+		expect.equal(Opening.goal({ mate = true, scrap = true }, 5), "ride")
+		expect.equal(Opening.goal({ mate = true, scrap = true, car = true }, 5), "buy")
+		expect.equal(Opening.goal({ mate = true, scrap = true, car = true }, 12), "robbery")
+		expect.equal(Opening.goal({ mate = true, scrap = true }, 12), "robbery") -- never went for the car: fine
+		expect.equal(Opening.goal({ mate = true, scrap = true, robbery = true }, 12), nil)
+		expect.equal(Opening.goal({ mate = true, scrap = true }, 15), "robbery")
+		expect.equal(Opening.goal({ mate = true, scrap = true }, 16), nil) -- never robbed: the shield does not last for ever
+		expect.equal(Opening.goal({}, 16), nil)
 	end)
 
 	t.test("one part at a time, two seconds apart; a car every 45 s, only the thief's own", function()
@@ -317,17 +320,22 @@ return function(t)
 		expect.equal(left, 20)
 	end)
 
-	t.test("the first recruit is any Common", function()
+	t.test("the Legendary on loan is never one the player has already", function()
 		local OpeningService = require(ServerScriptService.Tycoon.OpeningService)
-		local seen, rng = {}, Random.new(3)
-		for _ = 1, 300 do
-			local key = OpeningService.rollMate(rng)
-			expect.equal(CrewConfig.byKey[key].rarity, "Common")
-			seen[key] = true
-		end
-		local count = 0
-		for _ in seen do count += 1 end
-		expect.truthy(count >= 8)
+		expect.equal(OpeningService.legendFor({}), "BabaYaga")
+		local other = OpeningService.legendFor({ BabaYaga = {} })
+		expect.truthy(other ~= "BabaYaga")
+		expect.equal(CrewConfig.byKey[other].rarity, "Legendary")
+		local all = {}
+		for _, member in CrewConfig.CHARACTERS do all[member.key] = {} end
+		expect.equal(OpeningService.legendFor(all), "BabaYaga")
+	end)
+
+	t.test("who worked where is kept through a Go Bigger, for posts that do not stand yet", function()
+		local s = TycoonService._restore({ owned = { PowerPress = true }, run = 1,
+			was = { PowerPress = "Ace", LoaderSpot = "Sparky", SorterSpot = "Gone", Ghost = "Sparky", Conveyor = "Sparky" } }, { Sparky = {}, Ace = {} })
+		expect.equal(s.was.LoaderSpot, "Sparky")
+		expect.equal(TycoonService.count(s.was :: any), 1) -- (stands already, not in the roster, no such post, nobody works there)
 	end)
 
 	t.test("every plot has a ride near its gate, and the template what the opening needs", function()

@@ -33,6 +33,7 @@ end
 -- SlowFoods): a prompt with attribute ShowIfPlayerAttribute shows only to a player whose attribute of that name is
 -- set, one with HideIfPlayerAttribute only to a player without it (the storage door: "Use Key" to the key holder,
 -- the lockpick to everyone else, so the two never share the handle on one screen). Done on this client only, by the
+-- (either may name several, "A,B": any of them counts, 2026-12-24)
 -- prompt's activation distance (0: never shown or triggered here); the server sets that distance once at build, so
 -- the local value holds.
 local ownDistance: { [ProximityPrompt]: number } = {}
@@ -47,9 +48,14 @@ local function applyPersonal(prompt: ProximityPrompt)
 			ownDistance[prompt] = nil
 		end)
 	end
-	local has = function(name)
-		local v = player:GetAttribute(name)
-		return v ~= nil and v ~= false
+	local has = function(names)
+		for name in string.gmatch(names, "[^,]+") do
+			local v = player:GetAttribute(name)
+			if v ~= nil and v ~= false then
+				return true
+			end
+		end
+		return false
 	end
 	local visible = (type(show) ~= "string" or has(show)) and (type(hide) ~= "string" or not has(hide))
 	prompt.MaxActivationDistance = if visible then ownDistance[prompt] else 0
