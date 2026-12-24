@@ -62,7 +62,7 @@ local function sample(): any
 		tab = "Stats", cash = 12500, spray = 740, category = "Pistol", items = items,
 		shown = shown.Name, name = string.upper(shown.Name), line = `<font color="#{GachaConfig.COLORS.Epic:ToHex()}">EPIC PISTOL</font>  LEVEL 2`,
 		note = shown:GetAttribute("Description"), axes = axes, gain = { ratio = better[1].ratio, text = "+5" },
-		act = { label = "UPGRADE", price = "150", icon = Icons.Cash, piece = "ButtonRoll" }, equip = { label = "EQUIP", piece = "ButtonLime" },
+		act = { label = "UPGRADE", price = "3,100", icon = Icons.Cash, piece = "ButtonRoll" }, equip = { label = "EQUIP", piece = "ButtonLime" },
 		slots = {
 			{ name = "Crowbar", image = WeaponIcons.Crowbar, color = GachaConfig.COLORS.Common },
 			{ name = items[1].name, image = items[1].image, color = items[1].color },

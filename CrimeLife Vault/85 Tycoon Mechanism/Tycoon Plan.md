@@ -85,7 +85,7 @@ Rooms, crew and banked cash can never be lost.
 2. **A guided start on the plot.** Today there is none: the SlowFoods guide was scrapped with the quests on 2026-12-07, and a new player gets a how-to-play card and a free recruit crate. SlowFoods becomes the step at minute 8. *(Corrected 2026-12-22, after approval: the plan first said the guide only had to move.)*
 3. **The free recruit comes at 1:15 and is always Ryder,** so the scene can be staged. The free random roll a new player has today moves to the Bar Counter at minute 6.
 4. **Crew get jobs**: Work, Guard, With you. One at a time *(picked)*. See [[Crew Jobs]].
-5. **The recruit crate's price climbs** (from $300, 20% more a roll). At a flat $300 a guaranteed Legendary (100 rolls, $30,000) costs less than a minute of income by minute 20. The weapon crate stays $300.
+5. **The recruit crate's price climbs** (from $300, 20% more a roll). At a flat $300 a guaranteed Legendary (100 rolls, $30,000) costs less than a minute of income by minute 20. ~~The weapon crate stays $300.~~ It climbs the same way since 2026-12-24 (developer's pick).
 6. **Buying:** a ghost and one tap in the room, plus the BUILD menu *(picked; replaces "BUILD menu only", the no-pads rule stands)*.
 7. **The base earns about half** *(picked; replaces "the base earns a trickle, heists are the main income")*.
 8. **HUD for the first ten minutes:** cash, the next buy with its price, one arrow. Store, crates, turf cards and the rest appear when they are first useful.

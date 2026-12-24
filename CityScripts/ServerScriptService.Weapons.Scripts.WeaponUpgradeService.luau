@@ -2,7 +2,7 @@
 -- instance). Weapons are lost on death under the pickup system, so tying a purchased upgrade to a
 -- Tool instance would wipe it on the next death; the level lives on the Player instead.
 --
--- The damage bonus is always recomputed as stock damage + level * DAMAGE_PER_LEVEL, read fresh from
+-- The damage is always recomputed as stock damage + UpgradeConfig.bonus(level), read fresh from
 -- ServerStorage.Weapons each time -- never incrementally added to whatever a Tool's current damage
 -- attribute happens to be -- so repeated upgrades cannot drift or double-apply.
 --
@@ -36,7 +36,7 @@ local function applyToHeldWeapons(player: Player, weaponName: string, stockDamag
 	for _, container in { player:FindFirstChildOfClass("Backpack"), player.Character } do
 		local tool = container and container:FindFirstChild(weaponName)
 		if tool and tool:IsA("Tool") then
-			tool:SetAttribute(BlasterConstants.DAMAGE_ATTRIBUTE, stockDamage + newLevel * UpgradeConfig.DAMAGE_PER_LEVEL)
+			tool:SetAttribute(BlasterConstants.DAMAGE_ATTRIBUTE, stockDamage + UpgradeConfig.bonus(newLevel))
 		end
 	end
 end
@@ -57,6 +57,7 @@ local function hydrate(player: any, profile: any?)
 
 	for weaponName, level in profile.Data.weaponUpgrades do
 		if typeof(level) == "number" and level > 0 then
+			level = math.min(level, UpgradeConfig.MAX_LEVEL) -- (2026-12-24: levels had no end before)
 			player:SetAttribute(UpgradeConfig.attributeFor(weaponName), level)
 
 			local stockTemplate = WEAPONS_FOLDER:FindFirstChild(weaponName)
@@ -110,8 +111,8 @@ upgradeRequest.OnServerEvent:Connect(function(player: Player, weaponName: any)
 	local attributeName = UpgradeConfig.attributeFor(weaponName)
 	local currentLevel = player:GetAttribute(attributeName) or 0
 	local nextLevel = currentLevel + 1
-	local cost = UpgradeConfig.COST_PER_LEVEL * nextLevel
-	if cash.Value < cost then
+	local cost = UpgradeConfig.nextCost(currentLevel)
+	if not cost or cash.Value < cost then
 		return
 	end
 

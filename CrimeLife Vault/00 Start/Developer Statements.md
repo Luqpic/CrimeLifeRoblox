@@ -459,3 +459,6 @@ Related: [[Start Here]] · [[Rules MOC]] · [[Decisions MOC]] · [[Design and As
 - "Owned Vehciles are x3 more durable".
 - "When Polices appear, make them drive up to you with a police car, not spawned out of nowhere". Nobody appears out of nowhere: bring them in through a door or a car.
 - "Also a bug where when you rob, that robbery place notification overlaps with the the robbery HUD". Check HUD pieces together, with everything showing and a gun out, on PC and phone. [[70 Batches/2026-12-23 Smoke Fade Boost Strips Tougher Cars Police Drive Up|2026-12-23 Smoke Fade Boost Strips Tougher Cars Police Drive Up]]
+
+## Gun prices (2026-12-24)
+- "Yep" (gun prices follow the runs like the cars). Pickers: "Crate climbs too"; "10 levels, by run". Whatever cash buys keeps its weight in every run of the tycoon, and nothing bought with cash grows without end. [[70 Batches/2026-12-24 Gun Prices By Run|2026-12-24 Gun Prices By Run]]

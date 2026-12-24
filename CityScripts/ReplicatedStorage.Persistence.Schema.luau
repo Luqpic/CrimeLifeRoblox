@@ -43,6 +43,7 @@ Schema.template = {
 	-- Phase 1 (2026-11-30): free Standard rolls (the first-score reward) and the guided first robbery's step
 	-- (0 not started, 1 to 4 the step, 5 done, -1 skipped, -2 a profile from before the guide).
 	gachaFreeRolls = 0,
+	gachaPaidRolls = 0, -- Standard weapon rolls paid for so far: each one makes the next a fifth dearer (Gacha.Config.rollPrice)
 	firstScoreStep = 0,
 	-- Crew B3 (2026-12-06): the roster ([characterKey] = { stars, level, xp }), the five slots (a key or "" each: a dense
 	-- array, so it survives JSON), how many of the cash slots 4 and 5 are bought, and the recruit crate's own keys, pity,

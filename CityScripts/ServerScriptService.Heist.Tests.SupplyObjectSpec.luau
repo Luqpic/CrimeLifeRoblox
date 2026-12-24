@@ -225,7 +225,7 @@ return function()
 		expect.equal(supply.countdownLabel.Text, "1s", "ticked down to 1 after ~1s")
 		expect.truthy(allPartsUnanchored(model), "still physics-active mid-countdown")
 
-		task.wait(1.2)
+		task.wait(2) -- (1.2 left 0.05 s after the last tick and the 0.35 s implosion: one slow frame failed it)
 		expect.truthy(allPartsVisible(model), "visible again once the countdown reaches 0")
 		expect.equal(model:GetPivot().Position, ORIGIN.Position, "back at its first spot")
 		expect.truthy(allPartsAnchored(model), "re-anchored once the countdown reaches 0")

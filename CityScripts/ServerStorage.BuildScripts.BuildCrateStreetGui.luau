@@ -67,7 +67,7 @@ return function(): ScreenGui
 	C.finish(gui)
 	require(ReplicatedStorage.Gacha.CrateStreet).preview(gui, {
 		kind = "Weapons", crate = "Standard", name = "STANDARD CRATE", cash = 12500, keys = 3,
-		one = Config.ROLL_PRICE, ten = Config.TEN_ROLL_PRICE, free = 0, freeRecruit = false, restricted = false,
+		one = Config.rollPrice(0, 1), ten = Config.rollPrice(0, 10), free = 0, freeRecruit = false, restricted = false,
 		since = { Epic = 12, Legendary = 41 }, robux = { 0, 0 },
 	})
 	return gui

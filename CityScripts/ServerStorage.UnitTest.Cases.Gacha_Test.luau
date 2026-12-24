@@ -59,15 +59,52 @@ return function(t)
 		expect.equal(e + l, 0)
 	end)
 
-	t.test("a weapon's rarity: its attribute, else its old price; none for a gamepass weapon", function()
+	t.test("a weapon's rarity: its attribute, else its price tag; none for a gamepass weapon", function()
 		local tool = Instance.new("Tool")
-		tool:SetAttribute("Price", 600)
+		tool:SetAttribute("Price", 36000)
 		expect.equal(Config.rarityOf(tool), "Rare")
 		tool:SetAttribute("Rarity", "Legendary")
 		expect.equal(Config.rarityOf(tool), "Legendary")
 		tool:SetAttribute("Gamepass", "RPG")
 		expect.equal(Config.rarityOf(tool), nil)
-		expect.equal(Config.rarityForPrice(450), "Common")
-		expect.equal(Config.rarityForPrice(951), "Legendary")
+		expect.equal(Config.rarityForPrice(2250), "Common")
+		expect.equal(Config.rarityForPrice(570000), "Epic")
+		expect.equal(Config.rarityForPrice(4200000), "Legendary")
+	end)
+
+	t.test("every weapon's price tag is in the group of its rarity, so tags follow the runs", function()
+		for _, tool in game:GetService("ServerStorage").Weapons:GetChildren() do
+			local price = tool:IsA("Tool") and tool:GetAttribute("Price")
+			if price then
+				expect.equal(`{tool.Name} {Config.rarityForPrice(price)}`, `{tool.Name} {tool:GetAttribute("Rarity")}`)
+			end
+		end
+	end)
+
+	t.test("a weapon roll climbs a fifth each time, and rolling is never cheaper than what doubles pay back", function()
+		expect.equal(Config.rollPrice(0, 1), 300)
+		expect.equal(Config.rollPrice(1, 1), 360)
+		expect.equal(Config.rollPrice(0, 10), 7010)
+		expect.equal(Config.rollPrice(23, 1), 19870)
+		for _, count in { 1, 10 } do
+			local back = 0
+			for rarity, chance in STANDARD do
+				back += chance * Config.DUPLICATE_CASH[rarity]
+			end
+			expect.truthy(Config.rollPrice(0, count) > back * count)
+		end
+	end)
+
+	t.test("weapon upgrades: ten levels, each dearer, none after the last, old higher saves count as the last", function()
+		local Upgrades = require(ReplicatedStorage.Weapons.UpgradeConfig)
+		expect.equal(Upgrades.MAX_LEVEL, 10)
+		for level = 1, 9 do
+			expect.truthy((Upgrades.nextCost(level) :: number) > (Upgrades.nextCost(level - 1) :: number) * 2)
+		end
+		expect.equal(Upgrades.nextCost(0), 500)
+		expect.equal(Upgrades.nextCost(10), nil)
+		expect.equal(Upgrades.bonus(3), 15)
+		expect.equal(Upgrades.bonus(10), 50)
+		expect.equal(Upgrades.bonus(40), 50)
 	end)
 end

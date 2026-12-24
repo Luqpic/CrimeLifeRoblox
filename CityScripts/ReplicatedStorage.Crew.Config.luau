@@ -191,21 +191,12 @@ Config.TRADES = {
 	Sapling = "Guard", Magnum = "Guard", Chosen = "Guard",
 } :: { [string]: string }
 
--- What the next `count` (1 or 10) Standard recruit rolls cost after `paid` of them: $300, a fifth more for each roll ever
--- paid for, ten together a tenth off, to the nearest $10 (2026-12-23: a flat $300 was under a minute of income by minute
--- 20). The weapon crate keeps its own prices.
-Config.RECRUIT_GROWTH = 1.2
-function Config.recruitPrice(paid: number, count: number): number
-	local total = 0
-	for i = 0, count - 1 do
-		total += Gacha.ROLL_PRICE * Config.RECRUIT_GROWTH ^ (paid + i)
-	end
-	return math.round(total * (if count == 10 then 0.9 else 1) / 10) * 10
-end
+-- What the next `count` (1 or 10) Standard recruit rolls cost after `paid` of them: the weapon crate's climb, counted apart.
+Config.recruitPrice = Gacha.rollPrice
 
 -- Where paid random rolls are not allowed a character is hired by name (HIRE_PRICE), and that climbs the same way.
 function Config.hirePrice(rarity: string, paid: number): number
-	return math.round(Config.HIRE_PRICE[rarity] * Config.RECRUIT_GROWTH ^ paid / 10) * 10
+	return math.round(Config.HIRE_PRICE[rarity] * Gacha.ROLL_GROWTH ^ paid / 10) * 10
 end
 
 -- Empty open slots take the best members in no slot (rarity, then stars, then key), so a new recruit or a newly opened

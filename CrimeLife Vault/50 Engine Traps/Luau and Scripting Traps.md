@@ -313,7 +313,7 @@ A module's `task.spawn` runs in the calling script's context: when that Script i
 
 ## The unit suite dies silently on a loaded Mac (2026-12-23)
 - **Symptom:** "Script timeout: exhausted allowed execution time" at `RunUnitTest`, no summary, after 445 passes: hundreds of cases without a yield count as one long script.
-- **Fix:** run it module by module (`run("=" .. module.Name)`) with a `task.wait()` between, results in a workspace attribute. A module that only misses its 5 s limit under load is run again alone with `run(name, 15)`. In Edit a `require` stays cached: new cases only show in a fresh Play.
+- **Fix:** run it module by module (`run("=" .. module.Name)`) with a `task.wait()` between, results in a workspace attribute. A module that only misses its 5 s limit under load is run again alone with `run(name, 15)`. One module can still die on its own when walking the whole world takes seconds (`NpcFaces_Test`, `ZFighting_Test` at load 80, 2026-12-24): `game:GetService("ScriptContext"):SetTimeout(120)` from a Server `execute_luau` lifts the limit for that Play only. In Edit a `require` stays cached: new cases only show in a fresh Play.
 
 ## A body taken away is not a death (2026-12-23)
 - **Symptom:** an arrest (`LoadCharacterAsync`) kept what a death takes away, and the new body stood at home.

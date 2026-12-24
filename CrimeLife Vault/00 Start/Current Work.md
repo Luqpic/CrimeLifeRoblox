@@ -9,6 +9,13 @@ sources: ["The developer's request, 2026-11-20 evening: [[2026-11-20 Quest NPCs 
 
 **Read this first after a context compaction.** It holds the request in progress, every answer the developer gave, what is done and what is next. Update it after each step. When a part is finished, it moves to a batch note in `70 Batches/` and the line here says so.
 
+## Request (2026-12-24): gun prices follow the runs, like the cars. DONE
+Developer: "Yep" to "Should gun prices follow the runs like the cars?". Picks: **"Crate climbs too"** ($300, then 20 % more for each roll paid, like the recruit crate; price tags up by rarity: Common and Rare run 1, Epic run 2, Legendary run 3; this replaces the plan's "the weapon crate stays $300") and **"10 levels, by run"** (upgrades: +5 damage a level as before, level 1 $500, each 2.5 times the last, 10 at most; more than 10 already owned counts as 10). Studio is free (the GUI chat said so, saved 06:24); Claude saves after the tests; never published.
+- [x] 1. `Gacha.Config`, `GachaService`, schema, crate page.
+- [x] 2. `Weapons.UpgradeConfig`, `WeaponUpgradeService`, weapon page.
+- [x] 3. Price attributes in `ServerStorage.Weapons`.
+- [x] 4. Unit suite, walk on PC and a small phone, save, notes, commit, push. Batch: [[70 Batches/2026-12-24 Gun Prices By Run|2026-12-24 Gun Prices By Run]]. **Next:** one rerun of `SupplyObjectSpec` in Play.
+
 ## Request (2026-12-23 night): the 30 newcomers' own animation sets, a crew-member skill, all 75 into the game. DONE, saved 2026-12-24
 Prompt and picks: [[90 Reference/Original Prompts/Tycoon/2026-12-23 Newcomer Animation Sets And Crew Skill|prompt]]. Into the game: yes, when the GUI chat is out of the main place; new abilities for the new Legendaries; go straight through.
 - [x] 1. Rarity, role, weapons, traits of the 30 (`Crew.Config` in the mirror).

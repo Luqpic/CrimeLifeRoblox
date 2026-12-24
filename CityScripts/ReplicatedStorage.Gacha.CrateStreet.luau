@@ -10,6 +10,7 @@ local UserInputService = game:GetService("UserInputService")
 
 local UI = ReplicatedStorage:WaitForChild("UI")
 local Config = require(script.Parent:WaitForChild("Config"))
+local Economy = require(ReplicatedStorage:WaitForChild("Tycoon"):WaitForChild("Economy"))
 local Icons = require(UI:WaitForChild("Icons")) :: { [string]: string }
 local Kit = require(UI:WaitForChild("Kit"))
 local Lively = require(UI:WaitForChild("Lively"))
@@ -252,11 +253,11 @@ function CrateStreet.refresh(state: State)
 		if state.free > 0 then
 			dress(right.One, WIDTH, place.One[2], "ROLL", free, nil)
 		elseif paid then
-			dress(right.One, WIDTH, place.One[2], "ROLL", commas(state.one), Icons.Cash)
+			dress(right.One, WIDTH, place.One[2], "ROLL", Economy.short(state.one), Icons.Cash)
 		else
 			dress(right.One, WIDTH, place.One[2], "FREE ROLLS ONLY")
 		end
-		dress(right.Ten, WIDTH, place.Ten[2], "ROLL X10", commas(state.ten), Icons.Cash)
+		dress(right.Ten, WIDTH, place.Ten[2], "ROLL X10", Economy.short(state.ten), Icons.Cash)
 	else
 		if paid then
 			dress(right.One, WIDTH, place.One[2], "OPEN", "1", Icons.Key)

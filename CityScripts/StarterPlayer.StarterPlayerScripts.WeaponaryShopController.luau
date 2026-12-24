@@ -10,6 +10,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local UI = ReplicatedStorage:WaitForChild("UI")
 local CashBurst = require(UI.CashBurst)
+local Economy = require(ReplicatedStorage:WaitForChild("Tycoon"):WaitForChild("Economy"))
 local GachaConfig = require(ReplicatedStorage:WaitForChild("Gacha"):WaitForChild("Config"))
 local Icons = require(UI:WaitForChild("Icons")) :: any
 local InkWipe = require(UI:WaitForChild("InkWipe"))
@@ -160,7 +161,7 @@ local function itemOf(entry: Instance): WeaponStreet.Item
 	elseif price and gachaOn() then
 		item.state, item.stateColor = string.upper(rarity or "Common"), item.color
 	elseif price then
-		item.state, item.stateColor, item.coin = commas(price), GOLD, true
+		item.state, item.stateColor, item.coin = Economy.short(price), GOLD, true
 	end
 	return item
 end
@@ -196,7 +197,11 @@ end
 local function actFor(entry: Instance): WeaponStreet.Act
 	local pass, price = gamepassFor(entry), entry:GetAttribute("Price")
 	if isOwned(entry.Name) then
-		return { label = "UPGRADE", price = commas(UpgradeConfig.COST_PER_LEVEL * (levelOf(entry.Name) + 1)), icon = Icons.Cash, piece = "ButtonRoll" }
+		local cost = UpgradeConfig.nextCost(levelOf(entry.Name))
+		if not cost then
+			return { label = "MAX LEVEL", piece = "ButtonGrey" }
+		end
+		return { label = "UPGRADE", price = Economy.short(cost), icon = Icons.Cash, piece = "ButtonRoll" }
 	elseif pass and ownsPass(pass.key) then
 		return { label = "CLAIM", price = "FREE", piece = "ButtonRoll" }
 	elseif pass then
@@ -204,7 +209,7 @@ local function actFor(entry: Instance): WeaponStreet.Act
 	elseif price and gachaOn() then
 		return { label = "CRATES", price = string.upper(GachaConfig.rarityOf(entry) or "Common"), icon = Icons.CrateStandard, piece = "ButtonRoll" }
 	elseif price then
-		return { label = "BUY", price = commas(price), icon = Icons.Cash, piece = "ButtonRoll" }
+		return { label = "BUY", price = Economy.short(price), icon = Icons.Cash, piece = "ButtonRoll" }
 	end
 	return { label = "NOT FOR SALE", piece = "ButtonGrey" }
 end
@@ -236,7 +241,7 @@ local function refresh()
 	end
 	items = listItems()
 	local owned = isOwned(entry.Name)
-	local bonus = levelOf(entry.Name) * UpgradeConfig.DAMAGE_PER_LEVEL
+	local bonus = UpgradeConfig.bonus(levelOf(entry.Name))
 	local carried, locked = {}, {}
 	for i = 1, 4 do
 		local name = inSlot(i)
@@ -263,7 +268,7 @@ local function refresh()
 		category = category, items = items,
 		name = string.upper(entry.Name), shown = entry.Name, line = lineFor(entry), note = entry:GetAttribute("Description") or "",
 		axes = WeaponStats.axesFor(entry, bonus),
-		gain = if owned then {
+		gain = if owned and UpgradeConfig.nextCost(levelOf(entry.Name)) then {
 			ratio = WeaponStats.axesFor(entry, bonus + UpgradeConfig.DAMAGE_PER_LEVEL)[1].ratio,
 			text = "+" .. UpgradeConfig.DAMAGE_PER_LEVEL,
 		} else nil,
@@ -360,7 +365,10 @@ local function act()
 		openCrates:Fire()
 		return
 	end
-	local cost = if owned then UpgradeConfig.COST_PER_LEVEL * (levelOf(name) + 1) elseif pass then 0 else entry:GetAttribute("Price")
+	local cost = if owned then UpgradeConfig.nextCost(levelOf(name)) elseif pass then 0 else entry:GetAttribute("Price")
+	if not cost then
+		return -- at the last level
+	end
 	if cashHeld() < cost then
 		deny()
 		NotificationController.notEnoughCash(cost - cashHeld())
@@ -516,7 +524,7 @@ player.AttributeChanged:Connect(function(name: string)
 			end
 		end)
 		if isOpen and shown and name == UpgradeConfig.attributeFor(shown) then
-			CashBurst.burstFrom(WeaponStreet.spot("Stats"), UpgradeConfig.COST_PER_LEVEL * levelOf(shown))
+			CashBurst.burstFrom(WeaponStreet.spot("Stats"), UpgradeConfig.COSTS[levelOf(shown)])
 		end
 	elseif string.match(name, "^WeaponOwned_") then
 		if bought and name == UpgradeConfig.ownedAttributeFor(bought) and isOwned(bought) then

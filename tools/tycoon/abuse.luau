@@ -195,9 +195,41 @@ local steps = {
 		local now = C:Get(player.UserId)
 		check("broken numbers as money", now >= cash and now - cash < T.income(player) * 10 + 1, `${now - cash}`)
 	end,
+	guns = function() -- the weapon crate's climbing price; nothing in here yields, so the sums are exact
+		local G = require(SSS.Gacha.GachaService)
+		local Config = require(RS.Gacha.Config)
+		local Hooks = require(SSS.Admin.Hooks)
+		local cash = player.leaderstats.Cash
+		local function paid() return Gateway.get(player).Data.gachaPaidRolls end
+		local function gift(results) local sum = 0 for _, r in results do sum += r.cash end return sum end
+		local n = paid()
+		cash.Value = Config.rollPrice(n, 1) - 1
+		local short = G.roll(player, 1, "Standard")
+		check("a roll one dollar short", not short and paid() == n and cash.Value == Config.rollPrice(n, 1) - 1, `{short}`)
+		cash.Value = Config.rollPrice(n, 10)
+		local ok, results = G.roll(player, 10, "Standard")
+		check("ten rolls take their price and make the next dearer", ok and cash.Value == gift(results) and paid() == n + 10
+			and player:GetAttribute("GachaPrice") == Config.rollPrice(n + 10, 1), `left {cash.Value}, next {player:GetAttribute("GachaPrice")}`)
+		n = paid()
+		cash.Value = Config.rollPrice(n, 1)
+		local yes = 0
+		for _ = 1, 40 do if G.roll(player, 1, "Standard") then yes += 1 end end
+		check("forty rolls in one frame with the cash for one", yes == 1 and cash.Value >= 0 and paid() == n + 1, `{yes} yes, {cash.Value} left`)
+		n = paid()
+		G.grantFreeRolls(player, 1)
+		cash.Value = 0
+		local free, got = G.roll(player, 1, "Standard")
+		check("a free roll costs nothing and climbs nothing", free and paid() == n and cash.Value == gift(got), `paid {n} then {paid()}`)
+		local give = Hooks.giveWeapon
+		Hooks.giveWeapon = function() return false, "weapons not loaded yet" end
+		cash.Value = Config.rollPrice(n, 1)
+		G.roll(player, 1, "Standard")
+		Hooks.giveWeapon = give
+		check("a roll that gives nothing gives its price and its step back", cash.Value == Config.rollPrice(n, 1) and paid() == n, `{cash.Value}, paid {paid()}`)
+	end,
 }
 workspace:SetAttribute("Abuse", "running")
-for name in string.gmatch(workspace:GetAttribute("AbuseSteps") or "split xp arrest death tip goods bigger bigger2 plotless blocked shield numbers", "%S+") do
+for name in string.gmatch(workspace:GetAttribute("AbuseSteps") or "split xp arrest death tip goods bigger bigger2 plotless blocked shield numbers guns", "%S+") do
 	local ok, err = pcall(steps[name])
 	if not ok then check(name, false, "error " .. tostring(err)) end
 end

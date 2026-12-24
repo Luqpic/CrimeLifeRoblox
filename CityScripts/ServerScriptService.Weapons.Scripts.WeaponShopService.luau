@@ -86,7 +86,7 @@ local function grantWeapon(player: Player, weaponName: string, container: Instan
 	if upgradeLevel > 0 then
 		local stockDamage = template:GetAttribute(BlasterConstants.DAMAGE_ATTRIBUTE)
 		if typeof(stockDamage) == "number" then
-			weapon:SetAttribute(BlasterConstants.DAMAGE_ATTRIBUTE, stockDamage + upgradeLevel * UpgradeConfig.DAMAGE_PER_LEVEL)
+			weapon:SetAttribute(BlasterConstants.DAMAGE_ATTRIBUTE, stockDamage + UpgradeConfig.bonus(upgradeLevel))
 		end
 	end
 	weapon.Parent = container

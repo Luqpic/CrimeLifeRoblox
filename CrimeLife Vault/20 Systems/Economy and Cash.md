@@ -26,7 +26,7 @@ Cash is the combat currency in the FPS place: earned from enemy cash drops, leve
 - **Start.** New players get `STARTING_CASH`, read from `Schema.template.cash` (500), so the two cannot drift. A returning player is restored from the profile instead (persisted since 2026-09-23, [[Persistence and Saves]]).
 - **Drops.** On an NPC kill, 30% chance (`DROP_CHANCE = 0.3`) to drop a physical cash pickup. Value by the dead enemy's weapon class: Melee 20, Pistol 35, AutoRifle 50. Collected through a prompt (8 studs), plays a collect sound, despawns after 10 s with a shrink/fade. PvP kills pay no cash. Drop chance and values were set as placeholders "to be tuned by playtesting".
 - **Other grants.** Level-up bonus (`LevelingConstants.CASH_PER_LEVEL_UP`; the value lives in `ReplicatedStorage.Leveling.Constants`, not mirrored to the repo), quest hand-in rewards ([[Quests and Dialogue]]), Cash Shop products (six tiers, 5,000 to 1,000,000 Cash for Robux; `Cash100K` is outlined as best value).
-- **Spending.** Weapon prices and `UpgradeConfig.COST_PER_LEVEL` x next level, validated on the server; the client pre-checks and flashes "denied" ([[Weapon Shop and Upgrades]]).
+- **Spending.** Weapon prices and `UpgradeConfig.nextCost(level)`, validated on the server; the client pre-checks and flashes "denied" ([[Weapon Shop and Upgrades]]).
 - **Persistence.** One `GetPropertyChangedSignal("Value")` listener on `leaderstats.Cash` mirrors every writer (pickup, level-up, shop, upgrades, quests, monetisation) into the profile.
 - **Spend feedback.** `CashBurst` throws 8-20 coins (scaled by amount; 11 for a 1500 spend) from the clicked button's centre, scattering and fading. Each call owns and destroys its own overlay. Optional style (image, colour, size) is used for the spray-can burst.
 - **Earn feedback.** Robbery's `CashClaimVFX` flies coins into the cash HUD as the counter ticks — the deliberate mirror of the FPS spend burst, same coin slice.
@@ -37,7 +37,7 @@ GuardPost sets `NoKillReward` on its guard while no robbery runs at its location
 
 
 ### Crates (2026-11-20)
-A Standard roll costs 300 cash (ten for 2,700); a duplicate pays 60 / 150 / 400 / 1,000 by rarity. Premium keys are a Robux product. [[2026-11-20 Weapon Gacha]]
+The first Standard roll costs 300 cash and each paid roll makes the next a fifth dearer, for good, ten at once a tenth off (`Gacha.Config.rollPrice`, since 2026-12-24 the weapon crate's like the recruit crate's, counted apart: `gachaPaidRolls`, player attributes `GachaPrice` / `GachaPriceTen`). A free roll neither costs nor climbs. A duplicate pays 60 / 150 / 400 / 1,000 by rarity. Premium keys are a Robux product. [[2026-11-20 Weapon Gacha]]
 
 ## Extend it
 - New cash source: write to `leaderstats.Cash` on the server; persistence picks it up automatically through the Value listener.

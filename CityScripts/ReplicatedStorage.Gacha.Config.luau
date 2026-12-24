@@ -2,11 +2,22 @@
 -- Weapon gacha (developer, 2026-11-20 evening): weapons come from crates instead of the buy button. Every number here.
 -- Standard crates cost cash; Premium crates open with keys bought with Robux. Odds are shown on the crate page
 -- before any roll (paid random items). A weapon's rarity is its Rarity attribute on the Tool in
--- ServerStorage.Weapons (set in Edit); without one it falls back to its old shop price.
+-- ServerStorage.Weapons (set in Edit); without one it falls back to its price tag.
 local Config = {}
 
+-- What the next `count` (1 or 10) Standard rolls cost after `paid` of them: $300, a fifth more for each roll ever paid for,
+-- ten together a tenth off (and at least one Rare or better), to the nearest $10. The recruit crate's since 2026-12-23
+-- (Crew.Config.recruitPrice), the weapon crate's too since 2026-12-24 (developer: gun prices follow the tycoon's runs,
+-- picker "Crate climbs too"): at a flat $300 a sure Legendary was half a minute of income late in run 1.
 Config.ROLL_PRICE = 300
-Config.TEN_ROLL_PRICE = 2700 -- ten rolls, at least one Rare or better
+Config.ROLL_GROWTH = 1.2
+function Config.rollPrice(paid: number, count: number): number
+	local total = 0
+	for i = 0, count - 1 do
+		total += Config.ROLL_PRICE * Config.ROLL_GROWTH ^ (paid + i)
+	end
+	return math.round(total * (if count == 10 then 0.9 else 1) / 10) * 10
+end
 
 Config.ORDER = { "Common", "Rare", "Epic", "Legendary" }
 
@@ -55,16 +66,18 @@ function Config.keyProductByKey(key: string): { key: string, keys: number, robux
 	return nil
 end
 
--- The old shop price's rarity: Common up to 450, Rare up to 700, Epic up to 950, Legendary above.
+-- A price tag's rarity. The tags (the Tools' Price, paid only where paid crates are not allowed) follow the runs like the
+-- cars' (2026-12-24): Common $1,000 to $2,250 early in run 1, Rare $28,500 to $42,000 late in it, Epic $450,000 to $570,000
+-- in run 2, Legendary $4.2M to $5.2M in run 3.
 function Config.rarityForPrice(price: unknown): string?
 	if typeof(price) ~= "number" then
 		return nil
 	end
-	if price <= 450 then
+	if price <= 10000 then
 		return "Common"
-	elseif price <= 700 then
+	elseif price <= 100000 then
 		return "Rare"
-	elseif price <= 950 then
+	elseif price <= 1000000 then
 		return "Epic"
 	end
 	return "Legendary"

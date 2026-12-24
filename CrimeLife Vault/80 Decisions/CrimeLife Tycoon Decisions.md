@@ -9,6 +9,15 @@ sources: ["[[2026-12-08 Turf Look UGC Moves Grips Faces Blender VFX Ten Crew]]",
 
 The product calls for **CrimeLife Tycoon**: the game made by merging FPS System, Robbery System and the tycoon building into Crimelife City. Evidence: [[Tycoon Market Research 2026-11]] and [[Four Places Survey 2026-11-14]]. The design is `docs/superpowers/specs/2026-11-14-crimelife-tycoon-design.md`, approved by the developer on 2026-11-14 ("Approve design"). Build plans are written one phase at a time in `docs/superpowers/plans/`.
 
+## 2026-12-24: gun prices follow the runs
+[[70 Batches/2026-12-24 Gun Prices By Run|2026-12-24 Gun Prices By Run]]. Systems: [[Weapon Shop and Upgrades]], [[Economy and Cash]].
+- **Picked by the developer:** the weapon crate climbs ("Crate climbs too": $300, 20 % more a paid roll, for good; replaces the plan's "stays $300"); upgrades have **ten levels, by run**, +5 damage each as before, saves above ten count as ten.
+- **Claude's calls, to confirm:**
+  - *Price tags* (only players who may not open paid crates pay them): the old price times 5 (Common), 60 (Rare), 600 (Epic), 4,000 (Legendary).
+  - *Rolls paid before today* do not count: everybody starts at $300.
+  - *Doubles* still pay 60 / 150 / 400 / 1,000 cash, always less than a roll.
+  - *Go Bigger does not reset* the crate's price, as with recruits.
+
 ## 2026-12-23, evening: car prices approved, loopholes closed
 [[70 Batches/2026-12-23 Tycoon Stress Test Car Prices Gold Bar|2026-12-23 Tycoon Stress Test Car Prices Gold Bar]]
 - **Approved by the developer** ("yes use your car prices, and replace the gold bar from the bank vault"): the first two cars keep their price, every other one costs one to two minutes of the income at the end of its run.

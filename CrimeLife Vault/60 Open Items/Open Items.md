@@ -34,7 +34,7 @@ Harvested on 2026-11-14 (city items added the same day; 2026-11-15 items from [[
   1. **Five people who never saw the game** play the first ten minutes; watch, don't help. T3 waits for that (the plan's rule).
   2. **Play it yourself on a real phone**, and once with a second player: visit their plot, let a friend carry scrap.
   3. **Look at the six new clips** in Play (press, loader, bar, sorter, radio, ripping scrap) and say what to redo. GIFs: `Blender/_skill/CrimeLife/Civilians/gif/Tycoon*.gif`.
-  4. ~~Car prices by run~~ approved and in (2026-12-23 evening). **Gun prices** still end at what they were: say if they should follow the runs too.
+  4. ~~Car prices by run~~ approved and in (2026-12-23 evening). ~~**Gun prices**~~ follow the runs since 2026-12-24 ([[70 Batches/2026-12-24 Gun Prices By Run|2026-12-24 Gun Prices By Run]]); Claude's calls in [[CrimeLife Tycoon Decisions]] wait for a yes or no: the price tags, rolls paid before today not counted, Go Bigger keeps the crate's price.
   5. **Confirm Claude's calls** in [[CrimeLife Tycoon Decisions]] (2026-12-23).
   6. **The builder's rooms:** whether [[Builder Notes for the Tycoon]] goes to them.
   7. ~~The gold bar does not draw~~ replaced with our own mesh (2026-12-23 evening).

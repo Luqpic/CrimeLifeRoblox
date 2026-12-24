@@ -13,6 +13,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
 local Config = require(ReplicatedStorage.Gacha.Config)
+local Economy = require(ReplicatedStorage:WaitForChild("Tycoon"):WaitForChild("Economy"))
 local Effects = require(ReplicatedStorage.UI.Effects)
 local NotificationController = require(ReplicatedStorage:WaitForChild("Modules"):WaitForChild("NotificationController"))
 -- 2026-12-01 (developer: "Add money logo on every cash GUI indicator"): the cash icon right before every cash price
@@ -105,11 +106,11 @@ local function showPage(name: string)
 	end
 end
 
--- What the shown crate's Standard roll costs now: a recruit gets dearer with each one paid for (2026-12-23, the server's
--- Crew.Config.recruitPrice as player attributes); a weapon does not.
+-- What the shown crate's Standard roll costs now: each one paid for makes the next dearer, recruits (2026-12-23) and weapons
+-- (2026-12-24) counted apart (Config.rollPrice, worked out on the server and sent as player attributes).
 local function rollPrice(count: number): number
-	local now = if kind.attr == "Crew" then player:GetAttribute(if count == 10 then "RecruitPriceTen" else "RecruitPrice") else nil
-	return tonumber(now) or (if count == 10 then Config.TEN_ROLL_PRICE else Config.ROLL_PRICE)
+	local name = (if kind.attr == "Crew" then "RecruitPrice" else "GachaPrice") .. (if count == 10 then "Ten" else "")
+	return tonumber(player:GetAttribute(name)) or Config.rollPrice(0, count)
 end
 
 local function commas(n: number): string
@@ -361,7 +362,7 @@ local function revealSingle(result: any, myGeneration: number, flipped: boolean?
 	local freeLeft = (tonumber(player:GetAttribute(kind.attr .. "FreeRolls")) or 0) > 0
 	again.Text = if lastRoll.crate ~= "Standard" then "OPEN AGAIN  1 KEY"
 		elseif freeLeft then "ROLL AGAIN  FREE"
-		else `ROLL AGAIN  {commas(rollPrice(1))}`
+		else `ROLL AGAIN  {Economy.short(rollPrice(1))}`
 
 	local back = revealCard:FindFirstChild("Back") :: Frame
 	local zoom = revealCard:FindFirstChild("Zoom") :: UIScale

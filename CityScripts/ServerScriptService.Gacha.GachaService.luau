@@ -3,7 +3,7 @@
 -- (bought with Robux), drawn by ReplicatedStorage.Gacha.Draw with the player's pity counters, and granted through the
 -- weapon shop's own grant (Admin.Hooks.giveWeapon: ownership, the first free slot, the profile); a weapon the player
 -- already owns pays Config.DUPLICATE_CASH instead. Keys and pity counters live in the profile (Schema gachaKeys,
--- gachaSinceEpic, gachaSinceLegendary; gachaReceipts holds the handled key PurchaseIds).
+-- gachaSinceEpic, gachaSinceLegendary, gachaPaidRolls for the climbing price; gachaReceipts holds the handled key PurchaseIds).
 --
 -- Paid random items (Roblox policy): cash can be bought with Robux, so every roll counts. checkPolicy publishes
 -- GachaAllowed on the player from PolicyService (a failed check counts as restricted); a restricted player opens only
@@ -28,7 +28,7 @@ local MAX_RECEIPTS = 100
 
 -- forced: an admin's "force the next roll" (2026-12-01): the next roll's first result is this rarity or this weapon.
 -- Kept in memory only (a rejoin drops it).
-type State = { keys: number, sinceEpic: number, sinceLegendary: number, freeRolls: number, forced: { rarity: string?, weapon: string? }? }
+type State = { keys: number, sinceEpic: number, sinceLegendary: number, freeRolls: number, paidRolls: number, forced: { rarity: string?, weapon: string? }? }
 local states: { [Player]: State } = {}
 local busy: { [Player]: boolean } = {}
 local random = Random.new()
@@ -39,6 +39,8 @@ local function publish(player: Player, state: State)
 	player:SetAttribute("GachaSinceEpic", state.sinceEpic)
 	player:SetAttribute("GachaSinceLegendary", state.sinceLegendary)
 	player:SetAttribute("GachaFreeRolls", state.freeRolls) -- the first-score reward (2026-11-30)
+	player:SetAttribute("GachaPrice", Config.rollPrice(state.paidRolls, 1)) -- (2026-12-24: each paid roll makes the next dearer)
+	player:SetAttribute("GachaPriceTen", Config.rollPrice(state.paidRolls, 10))
 end
 
 local function mirror(player: Player, state: State)
@@ -47,6 +49,7 @@ local function mirror(player: Player, state: State)
 		profile.Data.gachaSinceEpic = state.sinceEpic
 		profile.Data.gachaSinceLegendary = state.sinceLegendary
 		profile.Data.gachaFreeRolls = state.freeRolls
+		profile.Data.gachaPaidRolls = state.paidRolls
 	end)
 end
 
@@ -57,6 +60,7 @@ ProfileGateway.registerHydrator(function(player, profile)
 		sinceEpic = tonumber(data.gachaSinceEpic) or 0,
 		sinceLegendary = tonumber(data.gachaSinceLegendary) or 0,
 		freeRolls = math.max(0, math.floor(tonumber(data.gachaFreeRolls) or 0)),
+		paidRolls = math.max(0, math.floor(tonumber(data.gachaPaidRolls) or 0)),
 	}
 	states[player] = state
 	publish(player, state)
@@ -85,7 +89,7 @@ end
 -- replaces it when the profile arrives (like every service's PlayerAdded default).
 function GachaService.ensure(player: Player)
 	if not states[player] then
-		local state = { keys = 0, sinceEpic = 0, sinceLegendary = 0, freeRolls = 0 }
+		local state = { keys = 0, sinceEpic = 0, sinceLegendary = 0, freeRolls = 0, paidRolls = 0 }
 		states[player] = state
 		publish(player, state)
 	end
@@ -124,7 +128,7 @@ function GachaService.roll(player: Player, count: unknown, crate: unknown): (boo
 		return false, "Opening a crate already."
 	end
 	local rolls = count :: number
-	local price = if rolls == 10 then Config.TEN_ROLL_PRICE else Config.ROLL_PRICE
+	local price = Config.rollPrice(state.paidRolls, rolls)
 	-- A free roll (the first-score reward) pays for a single Standard roll before any cash does.
 	local free = crate == "Standard" and rolls == 1 and state.freeRolls > 0
 	if free then
@@ -135,6 +139,7 @@ function GachaService.roll(player: Player, count: unknown, crate: unknown): (boo
 			return false, "Not enough cash."
 		end
 		cash.Value -= price
+		state.paidRolls += rolls
 	else
 		if state.keys < rolls then
 			return false, "Not enough Premium keys."
@@ -183,6 +188,8 @@ function GachaService.roll(player: Player, count: unknown, crate: unknown): (boo
 				entry.cash = 0
 			elseif free and not entry.duplicate then
 				state.freeRolls += 1 -- a failed free roll gives the free roll back, not cash
+			elseif not entry.duplicate then
+				state.paidRolls -= 1 -- its cost came back, so the next roll is no dearer for it
 			end
 			cash.Value += entry.cash
 		end
